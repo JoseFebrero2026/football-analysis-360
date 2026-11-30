@@ -22,11 +22,21 @@ Deno.serve(async(req)=>{
  const body=await req.json().catch(()=>null);
  const country=body?.country;
  if(country!=="Spain"&&country!=="India")return reply({error:"Selecciona España o India"},400);
- const upstream=await fetch("https://v3.football.api-sports.io/leagues?country="+encodeURIComponent(country),{headers:{"x-apisports-key":key},signal:AbortSignal.timeout(15000),redirect:"error"});
+ const action=body?.action??"coverage";
+ if(!["coverage","standings","fixtures","teams"].includes(action))return reply({error:"Consulta no permitida"},400);
+ let endpoint="leagues?country="+encodeURIComponent(country);
+ if(action!=="coverage"){
+ const league=body?.league,season=body?.season;
+ if(!Number.isInteger(league)||league<1||league>100000||!Number.isInteger(season)||season<1900||season>2100)return reply({error:"Competición o temporada no válida"},400);
+ endpoint=action+"?league="+league+"&season="+season;
+ if(action==="fixtures")endpoint+="&timezone=Europe%2FMadrid";
+ }
+ const upstream=await fetch("https://v3.football.api-sports.io/"+endpoint,{headers:{"x-apisports-key":key},signal:AbortSignal.timeout(15000),redirect:"error"});
  if(!upstream.ok)return reply({error:"Proveedor no disponible",provider_status:upstream.status},502);
  const data=await upstream.json();
  if(Object.keys(data.errors||{}).length)return reply({error:"El proveedor devolvió un error; comprueba el plan, la clave y la cuota."},502);
  if(!Array.isArray(data.response))return reply({error:"Respuesta inesperada"},502);
+ if(action!=="coverage")return reply({source:"API-Football",action,country,league:body.league,season:body.season,checked_at:new Date().toISOString(),items:data.response});
  const leagues=data.response.map((x:any)=>({id:x.league?.id,name:x.league?.name,type:x.league?.type,seasons:(x.seasons||[]).map((y:any)=>({year:y.year,current:y.current,coverage:y.coverage}))}));
  return reply({source:"API-Football",country,checked_at:new Date().toISOString(),leagues});
  }catch{return reply({error:"No se pudo completar la consulta"},502)}
