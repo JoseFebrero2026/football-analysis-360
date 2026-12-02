@@ -25,6 +25,12 @@
 <button id="importStorage" class="gold" disabled>2 · Importar calendario 2025/26</button>
 <div id="storageStatus" class="status" role="status">Pendiente de vista previa. Ningun cambio en la base de datos.</div>
 </div>
+<div class="panel" style="border-color:#b8c5d6;margin-top:18px">
+<h2>Datos por partido · piloto controlado</h2>
+<p>Comprobamos la lectura del calendario 2025/26 desde Supabase y elegimos un partido finalizado, preferiblemente el ya probado <code>m_15slFC</code>. Solo despues podras confirmar la importacion de sus nueve bloques.</p>
+<div class="line"><div><button id="verifyMatch">3 · Verificar partido almacenado</button></div><div><button id="importMatch" class="gold" disabled>4 · Importar 9 bloques de un partido</button></div></div>
+<div id="matchStatus" class="status" role="status">Ningun bloque nuevo importado.</div>
+</div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
 <h2 style="margin-top:22px">Resultados de esta sesion</h2><div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Finalizados</th><th>Estado</th></tr></thead><tbody id="results"></tbody></table></div>
@@ -34,8 +40,9 @@
 </main>
 <script type="module">
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
+import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
 const $=id=>document.getElementById(id);
-let session=null, working=false, currentMatchId=null, storagePreviewReady=false;
+let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null;
 const readable=v=>v==null?"-":String(v);
 const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
 async function request(path,data,access){
@@ -54,6 +61,12 @@ async function callStorage(action,params){
  if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
  return request("/functions/v1/pitch-storage",{action,...params},session.token);
 }
+async function callRead(body){
+ if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
+ return request("/functions/v1/pitch-read",body,session.token);
+}
+const historyClient=createHistoricalClient(body=>callRead(body));
+
 $("login").onsubmit=async e=>{
  e.preventDefault();if(working)return;working=true;$("loginButton").disabled=true;
  setStatus("loginStatus","Iniciando sesion...");
@@ -141,6 +154,48 @@ $("importStorage").onclick=async()=>{
   setStatus("storageStatus","CALENDARIO GUARDADO EN SUPABASE segun pitch-storage.\nTemporada: "+readable(result.summary.season)+"\nPartidos: "+readable(result.summary.matches)+"\nFinalizados: "+readable(result.summary.finished)+"\nCompeticion: "+readable(result.summary.competition)+"\n\nPendiente: importar los nueve bloques de estadisticas por partido.\nCopia este resultado en el chat para continuar.","ok");
  }catch(e){setStatus("storageStatus","No se ha podido confirmar la importacion: "+e.message+"\nNo repitas la accion sin revisar el estado.","err")}
  finally{working=false;$("previewStorage").disabled=false}
+};
+$("verifyMatch").onclick=async()=>{
+ if(working)return;
+ working=true;pilotMatch=null;$("verifyMatch").disabled=true;$("importMatch").disabled=true;
+ setStatus("matchStatus","Comprobando en Supabase los partidos guardados de 2025/26...");
+ try{
+  const matches=await historyClient.matches("l_1qpFVw","2025/2026");
+  const finished=matches.filter(m=>m.status==="finished");
+  if(matches.length!==86||finished.length!==86)throw Error("No coincide el calendario guardado: "+matches.length+" partidos, "+finished.length+" finalizados. No importamos bloques.");
+  const match=finished.find(m=>m.match_id==="m_15slFC")||finished[0];
+  if(!match||!/^m_[A-Za-z0-9]{6}$/.test(match.match_id))throw Error("No se encuentra ningun partido finalizado con identificador valido.");
+  pilotMatch=match;
+  const blocks=await historyClient.matchData(match.match_id);
+  const existing=new Set(blocks.map(b=>b.data_type));
+  setStatus("matchStatus","CALENDARIO VERIFICADO EN SUPABASE\nTemporada: 2025/2026\nPartidos: "+matches.length+"\nFinalizados: "+finished.length+"\nPartido de prueba: "+match.match_id+"\nEncuentro: "+readable(match.home_team_name)+" - "+readable(match.away_team_name)+"\nBloques que ya constan en Supabase: "+existing.size+" de 9\n\nLa importacion de este unico partido requiere confirmacion.","ok");
+  $("importMatch").disabled=false;
+ }catch(e){setStatus("matchStatus","NO SE HA IMPORTADO NADA.\n"+e.message,"err")}
+ finally{working=false;$("verifyMatch").disabled=false}
+};
+$("importMatch").onclick=async()=>{
+ if(working||!pilotMatch)return;
+ const m=pilotMatch;
+ if(!window.confirm("Importar los nueve bloques estadisticos del partido "+m.match_id+" ("+readable(m.home_team_name)+" - "+readable(m.away_team_name)+")?\n\nSolo se importara este partido. Los datos existentes no se sobreescribiran. Puede consumir hasta 9 peticiones de PitchAPI."))return;
+ working=true;$("importMatch").disabled=true;$("verifyMatch").disabled=true;
+ const lines=[],errors=[];
+ for(const [index,block] of BLOCK_TYPES.entries()){
+  setStatus("matchStatus","Importando partido "+m.match_id+" · bloque "+(index+1)+"/9\n"+lines.join("\n"));
+  try{
+   const result=await callStorage("importMatchData",{matchId:m.match_id,dataType:block.key,confirm:true});
+   if(result?.saved!==true||result.matchId!==m.match_id||result.dataType!==block.key)throw Error("Respuesta de almacenamiento no verificable.");
+   lines.push(block.label+": "+(result.alreadyStored===true?"ya guardado":"guardado"));
+  }catch(e){errors.push(block.label+": "+e.message);lines.push(block.label+": ERROR");}
+ }
+ setStatus("matchStatus","Verificando los bloques almacenados en Supabase...");
+ try{
+  const saved=await historyClient.matchData(m.match_id),found=new Set(saved.map(x=>x.data_type));
+  const pending=BLOCK_TYPES.filter(b=>!found.has(b.key)).map(b=>b.label);
+  const msg="Partido: "+m.match_id+"\nBloques verificados en Supabase: "+found.size+"/9\n"+lines.join("\n")+
+   (pending.length?"\n\nPENDIENTES: "+pending.join(", "):"\n\nNUEVE BLOQUES ALMACENADOS, pendientes de validar su contenido.");
+  setStatus("matchStatus",msg,found.size===9?"ok":"err");
+ }catch(e){setStatus("matchStatus","Las llamadas han terminado pero NO SE HA PODIDO VERIFICAR EL ESTADO FINAL EN SUPABASE.\n"+e.message+"\n"+lines.join("\n"),"err")}
+ working=false;$("verifyMatch").disabled=false;$("importMatch").disabled=false;
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
