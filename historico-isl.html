@@ -40,7 +40,7 @@
 <label for="batchSelect">Lote a importar (cinco partidos por lote)</label>
 <select id="batchSelect"></select>
 <button id="importBatch" class="gold">6 · Importar lote seleccionado</button>
-<p><strong>Modo asistido:</strong> procesa hasta tres lotes consecutivos (15 partidos) con una sola confirmacion. Se detiene si encuentra errores, al finalizar los tres lotes o si solicitas parar. Los bloques guardados no se vuelven a importar.</p>
+<p><strong>Modo asistido:</strong> procesa hasta tres lotes consecutivos (15 partidos) con una sola confirmacion. Si una peticion se interrumpe por red o tiempo de espera, consulta lo ya guardado y realiza hasta dos reintentos. Se detiene si persiste el error, si completas los tres lotes o si solicitas parar. Los bloques guardados no se vuelven a importar.</p>
 <button id="importSeries" class="gold">7 · Importar hasta 3 lotes consecutivos</button>
 <button id="stopSeries" disabled>Detener tras el partido actual</button>
 <div id="seriesStatus" class="status" role="status">Modo asistido sin iniciar. Mantener el iPad activo y esta pestana abierta mientras importa.</div>
@@ -62,10 +62,10 @@ const $=id=>document.getElementById(id);
 let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false, stopSeriesRequested=false;
 const readable=v=>v==null?"-":String(v);
 const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
-async function request(path,data,access){
+async function request(path,data,access,timeoutMs=30000){
  const headers={"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"};
  if(access)headers.Authorization="Bearer "+access;
- const r=await fetch(SUPABASE_URL+path,{method:"POST",headers,body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(30000)});
+ const r=await fetch(SUPABASE_URL+path,{method:"POST",headers,body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(timeoutMs)});
  let result;try{result=await r.json()}catch{result={error:"Respuesta no JSON"}};
  if(!r.ok)throw Error("HTTP "+r.status+" · "+readable(result.error||result.message||"Error")+" · proveedor: "+readable(result.providerStatus||result.providerCode));
  return result;
@@ -76,13 +76,42 @@ async function callPitch(action,params){
 }
 async function callStorage(action,params){
  if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
- return request("/functions/v1/pitch-storage",{action,...params},session.token);
+ return request("/functions/v1/pitch-storage",{action,...params},session.token,55000);
 }
 async function callRead(body){
  if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
  return request("/functions/v1/pitch-read",body,session.token);
 }
 const historyClient=createHistoricalClient(body=>callRead(body));
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function importBlockRecoverable(matchId,dataType){
+ const params={matchId,dataType,confirm:true};
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const answer=await callStorage("importMatchData",params);
+   if(answer?.saved!==true||answer.matchId!==matchId||answer.dataType!==dataType){
+    throw Error("Respuesta de almacenamiento no verificable.");
+   }
+   return answer;
+  }catch(e){
+   const msg=String(e?.message||e);
+   // No reintentar rechazos de autenticacion, permisos, cuota o validacion.
+   // Los fallos de red o tiempo de espera son potencialmente transitorios.
+   const recoverable=/fetch is aborted|aborterror|timeouterror|timeout|timed out|failed to fetch|networkerror|load failed|error de conexion|HTTP 500/i.test(msg);
+   if(!recoverable)throw e;
+   // Una respuesta perdida puede haber llegado a guardarse: leer antes de repetir.
+   try{
+    const rows=await historyClient.matchData(matchId);
+    if(rows.some(row=>row.data_type===dataType)){
+     return {saved:true,matchId,dataType,alreadyStored:true,recovered:true};
+    }
+   }catch{}
+   if(attempt===3)throw Error("La solicitud fallo tras tres intentos: "+msg);
+   await pause(900*attempt);
+  }
+ }
+ throw Error("Importacion no confirmada");
+}
 
 $("login").onsubmit=async e=>{
  e.preventDefault();if(working)return;working=true;$("loginButton").disabled=true;
@@ -308,7 +337,7 @@ $("importBatch").onclick=async()=>{
     if(existing.has(b.key)){totalExisting++;continue}
     update("Partido "+(index+1)+"/5: "+m.match_id+" · "+b.label);
     try{
-     const result=await callStorage("importMatchData",{matchId:m.match_id,dataType:b.key,confirm:true});
+     const result=await importBlockRecoverable(m.match_id,b.key);
      if(result?.saved!==true||result.matchId!==m.match_id||result.dataType!==b.key)throw Error("Respuesta de guardado no verificable.");
      if(result.alreadyStored===true)totalExisting++;else totalSaved++;
     }catch(e){
@@ -378,7 +407,7 @@ $("importSeries").onclick=async()=>{
      if(present.has(block.key)){existingBlocks++;continue}
      display("Lote "+(batch+1)+"/17 · "+m.match_id+" · "+block.label);
      try{
-      const answer=await callStorage("importMatchData",{matchId:m.match_id,dataType:block.key,confirm:true});
+      const answer=await importBlockRecoverable(m.match_id,block.key);
       if(answer?.saved!==true||answer.matchId!==m.match_id||answer.dataType!==block.key)throw Error("Respuesta de guardado no verificable.");
       if(answer.alreadyStored===true)existingBlocks++;else savedBlocks++;
      }catch(e){failure=m.match_id+" / "+block.key+" · "+e.message;break}
