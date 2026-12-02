@@ -17,6 +17,14 @@
 <div class="line"><div><label for="season">Temporada</label><select id="season"><option value="2025/2026">2025/26</option><option value="2024/2025">2024/25</option><option value="2026/2027">2026/27</option></select></div>
 <div><button id="check" class="gold">Comprobar calendario</button></div></div>
 <div id="result" class="status" role="status">Selecciona la temporada y pulsa Comprobar calendario.</div>
+<div class="panel" style="border-color:#ffbc00;margin-top:18px">
+<h2>Importacion controlada · 2025/26</h2>
+<p>El calendario 2025/26 ya ha devuelto 86 partidos finalizados. Usa primero la vista previa de almacenamiento. Despues podras confirmar expresamente que quieres guardar el calendario en Supabase.</p>
+<p class="small"><strong>Este paso solo guarda competicion y partidos;</strong> no importa aun estadisticas, mapas de calor ni metricas avanzadas de los 86 encuentros. No modifica la temporada 2026/27.</p>
+<button id="previewStorage">1 · Vista previa del almacenamiento</button>
+<button id="importStorage" class="gold" disabled>2 · Importar calendario 2025/26</button>
+<div id="storageStatus" class="status" role="status">Pendiente de vista previa. Ningun cambio en la base de datos.</div>
+</div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
 <h2 style="margin-top:22px">Resultados de esta sesion</h2><div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Finalizados</th><th>Estado</th></tr></thead><tbody id="results"></tbody></table></div>
@@ -27,7 +35,7 @@
 <script type="module">
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 const $=id=>document.getElementById(id);
-let session=null, working=false, currentMatchId=null;
+let session=null, working=false, currentMatchId=null, storagePreviewReady=false;
 const readable=v=>v==null?"-":String(v);
 const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
 async function request(path,data,access){
@@ -41,6 +49,10 @@ async function request(path,data,access){
 async function callPitch(action,params){
  if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
  return request("/functions/v1/pitch-data",{action,...params},session.token);
+}
+async function callStorage(action,params){
+ if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
+ return request("/functions/v1/pitch-storage",{action,...params},session.token);
 }
 $("login").onsubmit=async e=>{
  e.preventDefault();if(working)return;working=true;$("loginButton").disabled=true;
@@ -102,6 +114,33 @@ $("blocks").onclick=async()=>{
  }
  setStatus("details",list.join("\n"),list.every(x=>x.includes("contenido"))?"ok":"err");
  working=false;$("blocks").disabled=false;$("check").disabled=false;
+};
+$("previewStorage").onclick=async()=>{
+ if(working)return;
+ working=true; storagePreviewReady=false; $("previewStorage").disabled=true; $("importStorage").disabled=true;
+ setStatus("storageStatus","Comprobando la importacion de 2025/26 sin escribir datos...");
+ try{
+  const result=await callStorage("previewCalendar",{leagueId:"l_1qpFVw",season:"2025/2026"});
+  const n=Number(result?.summary?.matches),finished=Number(result?.summary?.finished);
+  if(result?.saved!==false||!Number.isInteger(n)||!Number.isInteger(finished))throw Error("Respuesta de vista previa no reconocida.");
+  if(n!==86||finished!==86)throw Error("Las cifras no coinciden con la comprobacion previa: "+n+" partidos, "+finished+" finalizados. No se habilita la importacion.");
+  storagePreviewReady=true; $("importStorage").disabled=false;
+  setStatus("storageStatus","Vista previa CORRECTA (sin escritura).\nCompeticion: "+readable(result.summary.competition)+"\nTemporada: 2025/2026\nPartidos: "+n+"\nFinalizados: "+finished+"\nQuedan pendientes las estadisticas y mapas de calor.\nPuedes confirmar la importacion del calendario.","ok");
+ }catch(e){setStatus("storageStatus",e.message,"err")}
+ finally{working=false;$("previewStorage").disabled=false}
+};
+$("importStorage").onclick=async()=>{
+ if(working||!storagePreviewReady)return;
+ if(!window.confirm("¿Confirmas guardar en Supabase los 86 partidos de ISL 2025/26?\n\nEsta accion escribira la competicion y el calendario. No importara aun los bloques estadisticos.\n\nLos partidos 2026/27 no se eliminaran."))return;
+ working=true;$("importStorage").disabled=true;$("previewStorage").disabled=true;
+ setStatus("storageStatus","Importando 86 partidos de 2025/26...");
+ try{
+  const result=await callStorage("importCalendar",{leagueId:"l_1qpFVw",season:"2025/2026",confirm:true});
+  if(result?.saved!==true||result?.summary?.season!=="2025/2026"||result?.summary?.matches!==86)throw Error("No se pudo confirmar la importacion completa; revisa el resultado antes de repetir.");
+  storagePreviewReady=false;
+  setStatus("storageStatus","CALENDARIO GUARDADO EN SUPABASE segun pitch-storage.\nTemporada: "+readable(result.summary.season)+"\nPartidos: "+readable(result.summary.matches)+"\nFinalizados: "+readable(result.summary.finished)+"\nCompeticion: "+readable(result.summary.competition)+"\n\nPendiente: importar los nueve bloques de estadisticas por partido.\nCopia este resultado en el chat para continuar.","ok");
+ }catch(e){setStatus("storageStatus","No se ha podido confirmar la importacion: "+e.message+"\nNo repitas la accion sin revisar el estado.","err")}
+ finally{working=false;$("previewStorage").disabled=false}
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
