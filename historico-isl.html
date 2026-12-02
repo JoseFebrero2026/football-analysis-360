@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>FA360 | Verificacion historica ISL</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f2f5f9;color:#061747;margin:0}header{background:#061747;color:#fff;padding:22px;border-bottom:5px solid #ffbc00}header .inside,main{max-width:920px;margin:auto}header b{color:#ffbc00}main{padding:18px}.panel{background:#fff;border:1px solid #dfe4ed;border-radius:12px;padding:22px;margin-bottom:16px}h1{font-size:23px;margin:6px 0}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0 16px}.small{color:#526179;font-size:13px}label{font-weight:650;display:block;margin:10px 0 4px}input,select{width:100%;padding:11px;border:1px solid #aeb8c9;border-radius:7px;font:inherit;color:#061747;background:white}button{background:#061747;color:white;padding:11px 15px;border:0;border-radius:7px;font:inherit;font-weight:650;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.55;cursor:not-allowed}.gold{background:#ffbc00;color:#061747}.line{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.line>*{flex:1;min-width:170px}.status{border-left:4px solid #597699;background:#eef3f8;padding:12px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}.ok{border-color:#168055;background:#e8f7ef}.err{border-color:#b6433e;background:#fff0ee}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e6eaf0;text-align:left;padding:9px}th{background:#061747;color:white}.scroll{overflow-x:auto}[hidden]{display:none!important}.warning{color:#814f08;font-weight:650}
+</style></head>
+<body><header><div class="inside"><small><b>FOOTBALL ANALYSIS 360°</b> / DIAGNOSTICO</small><h1>Indian Super League · Cobertura historica</h1><div>Comprobacion autenticada, solo lectura · 2024/25, 2025/26 y 2026/27</div></div></header>
+<main><section class="panel" id="loginPanel"><h2>1. Acceso privado</h2><p>Utiliza tu cuenta habitual de FA360. La contrasena se envia solamente a Supabase; no se guarda en este navegador.</p>
+<form id="login"><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Contrasena</label><input id="password" type="password" autocomplete="current-password" required>
+<button type="submit" class="gold" id="loginButton">Iniciar sesion</button></form>
+<p class="status" id="loginStatus" role="status">Pendiente de autenticacion.</p></section>
+<section class="panel" id="work" hidden>
+<h2>2. Consulta de temporadas</h2><p id="account"></p>
+<p class="small">Cada consulta consume peticiones de PitchAPI. Esta pagina no importa ni modifica ningun registro de Supabase. Los resultados prueban disponibilidad del proveedor, no que los datos esten guardados en la base.</p>
+<div class="line"><div><label for="season">Temporada</label><select id="season"><option value="2025/2026">2025/26</option><option value="2024/2025">2024/25</option><option value="2026/2027">2026/27</option></select></div>
+<div><button id="check" class="gold">Comprobar calendario</button></div></div>
+<div id="result" class="status" role="status">Selecciona la temporada y pulsa Comprobar calendario.</div>
+<div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
+<div id="details" class="status" hidden role="status"></div>
+<h2 style="margin-top:22px">Resultados de esta sesion</h2><div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Finalizados</th><th>Estado</th></tr></thead><tbody id="results"></tbody></table></div>
+<button id="logout">Cerrar sesion</button>
+</section>
+<section class="panel"><h2>Limites de esta prueba</h2><p class="small">La disponibilidad de un calendario no garantiza estadisticas individuales, alineaciones ni mapas de calor. La integracion definitiva solo debe incorporar las temporadas y partidos con cobertura comprobada. Las solicitudes utilizan exclusivamente el conector existente <code>pitch-data</code>, protegido por autenticacion y autorizado solo para el propietario.</p><p class="warning">No compartas contrasenas, tokens ni respuestas que incluyan informacion privada.</p></section>
+</main>
+<script type="module">
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
+const $=id=>document.getElementById(id);
+let session=null, working=false, currentMatchId=null;
+const readable=v=>v==null?"-":String(v);
+const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
+async function request(path,data,access){
+ const headers={"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"};
+ if(access)headers.Authorization="Bearer "+access;
+ const r=await fetch(SUPABASE_URL+path,{method:"POST",headers,body:JSON.stringify(data),cache:"no-store",signal:AbortSignal.timeout(30000)});
+ let result;try{result=await r.json()}catch{result={error:"Respuesta no JSON"}};
+ if(!r.ok)throw Error("HTTP "+r.status+" · "+readable(result.error||result.message||"Error")+" · proveedor: "+readable(result.providerStatus||result.providerCode));
+ return result;
+}
+async function callPitch(action,params){
+ if(!session||Date.now()+5000>=session.expiresAt)throw Error("La sesion ha caducado. Inicia sesion de nuevo.");
+ return request("/functions/v1/pitch-data",{action,...params},session.token);
+}
+$("login").onsubmit=async e=>{
+ e.preventDefault();if(working)return;working=true;$("loginButton").disabled=true;
+ setStatus("loginStatus","Iniciando sesion...");
+ try{
+  const result=await request("/auth/v1/token?grant_type=password",{email:$("email").value.trim(),password:$("password").value});
+  if(!result.access_token||!result.user?.id)throw Error("Sesion no valida");
+  session={token:result.access_token,expiresAt:Date.now()+Number(result.expires_in||3600)*1000};
+  $("password").value="";
+  $("loginPanel").hidden=true;$("work").hidden=false;
+  $("account").textContent="Sesion: "+readable(result.user.email);
+ }catch(e){setStatus("loginStatus",e.message,"err")}finally{working=false;$("loginButton").disabled=false}
+};
+function toItems(d){
+ if(Array.isArray(d))return d;
+ if(!d||typeof d!=="object")return [];
+ for(const k of ["matches","fixtures","items","results"]){if(Array.isArray(d[k]))return d[k]}
+ if(d.data&&d.data!==d)return toItems(d.data);
+ return [];
+}
+function isFinished(m){
+ const v=String(m?.status?.name||m?.status?.short||m?.status||m?.state||"").toLowerCase();
+ return ["finished","complete","completed","ft"].some(s=>v===s||v.includes(s))||
+ (m?.score?.home!=null&&m?.score?.away!=null&&v!=="not_started");
+}
+function matchId(m){const id=m?.id??m?.match_id??m?.match?.id;return typeof id==="string"&&/^m_[A-Za-z0-9]{1,32}$/.test(id)?id:null;}
+function populated(obj){if(Array.isArray(obj))return obj.length>0;if(obj&&typeof obj==="object")return Object.keys(obj).length>0;return false;}
+$("check").onclick=async()=>{
+ if(working)return;working=true;$("check").disabled=true;$("blocks").disabled=true;
+ const season=$("season").value;currentMatchId=null;$("sample").hidden=true;$("details").hidden=true;
+ setStatus("result","Consultando "+season+"...");
+ let count="-",finished="-",state="Error";
+ try{
+  const d=await callPitch("matches",{leagueId:"l_1qpFVw",season});
+  const data=d.data,arr=toItems(data);
+  if(!Array.isArray(data)&&!arr.length&&!(data&&typeof data==="object"&&Object.keys(data).length)){
+   throw Error("Respuesta vacia o de formato no reconocido.");
+  }
+  count=arr.length;finished=arr.filter(isFinished).length;state="Calendario consultado";
+  let text="Temporada: "+season+"\nPartidos encontrados: "+count+"\nFinalizados: "+finished+
+   "\nFuente: PitchAPI\nConsulta: "+readable(d.updatedAt)+"\nCuota restante: "+readable(d.quotaRemaining);
+  if(!arr.length)text+="\nNo hay partidos reconocibles; no significa que exista cobertura estadistica.";
+  const candidate=arr.find(x=>isFinished(x)&&matchId(x))||arr.find(x=>matchId(x));
+  if(candidate){currentMatchId=matchId(candidate);$("sample").hidden=false;$("sampleText").textContent="Partido de prueba: "+currentMatchId+" (verifica que este finalizado antes de interpretar los datos).";}
+  setStatus("result",text,arr.length?"ok":"err");
+ }catch(e){state="No comprobado";setStatus("result",e.message,"err")}
+ const tr=document.createElement("tr");for(const v of [season,count,finished,state]){const td=document.createElement("td");td.textContent=v;tr.append(td)}$("results").prepend(tr);
+ working=false;$("check").disabled=false;$("blocks").disabled=!currentMatchId;
+};
+$("blocks").onclick=async()=>{
+ if(working||!currentMatchId)return;working=true;$("blocks").disabled=true;$("check").disabled=true;$("details").hidden=false;
+ const list=[];
+ for(const [type,label] of [["players","Estadisticas individuales"],["heatmaps","Mapas de calor"],["advancedPlayers","Metricas avanzadas individuales"]]){
+  setStatus("details","Consultando "+label+"...\n"+list.join("\n"));
+  try{
+   const r=await callPitch(type,{matchId:currentMatchId});
+   list.push(label+": "+(populated(r.data)?"Respuesta con contenido":"Respuesta vacia"));
+  }catch(e){list.push(label+": NO COMPROBADO · "+e.message)}
+ }
+ setStatus("details",list.join("\n"),list.every(x=>x.includes("contenido"))?"ok":"err");
+ working=false;$("blocks").disabled=false;$("check").disabled=false;
+};
+$("logout").onclick=async()=>{
+ const access=session?.token;session=null;
+ if(access){try{await request("/auth/v1/logout?scope=local",{},access)}catch{}}
+ location.reload();
+};
+</script></body></html>
