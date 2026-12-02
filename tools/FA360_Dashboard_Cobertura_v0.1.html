@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>FA360 | Data Coverage Dashboard 0.1</title>
+<style>:root{color-scheme:light;--navy:#061747;--navy2:#0e2853;--yellow:#ffbc00;--ink:#172644;--muted:#607189;--line:#e1e7f0;--paper:#fff;--bg:#f4f6fb;--teal:#086f75;--green:#147d54;--warn:#b8760c;--red:#b13c38;--shadow:0 12px 36px rgba(17,35,72,.055);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffc833;outline-offset:3px}aside.sidebar{position:fixed;inset:0 auto 0 0;width:254px;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:27px 19px;z-index:5;overflow:auto}main{margin-left:254px;padding:32px clamp(18px,3vw,50px) 65px;max-width:1800px}.brand{display:flex;gap:12px;align-items:center;margin-bottom:43px}.brand-mark{background:var(--yellow);color:var(--navy);font-weight:900;letter-spacing:-.7px;border-radius:12px;padding:12px 11px;font-size:17px;line-height:1}.brand-text strong{font-size:13px;letter-spacing:.065em;display:block}.brand-text small{color:#bacbdc;font-size:10px;display:block;letter-spacing:.09em;margin-top:3px}.side-eyebrow{font-size:10px;color:#8aa2c1;font-weight:800;letter-spacing:.16em;margin:4px 11px 14px}.sidebar nav{display:grid;gap:6px}.nav-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;color:#bccbe1;padding:13px 12px;font-size:13px;font-weight:650}.nav-btn span{font-size:11px;font-weight:850;color:#7f9bbb}.nav-btn.active{background:#183765;border-color:#30486a;color:white;box-shadow:inset 3px 0 var(--yellow)}.nav-btn.active span{color:var(--yellow)}.sidebar-foot{margin-top:auto;padding:17px 12px 0;border-top:1px solid #254069}.sidebar-foot strong{font-size:12px;display:flex;gap:8px;align-items:center}.sidebar-foot p{color:#aac0d7;font-size:11px;line-height:1.55}.dot{width:8px;height:8px;background:#67d9ad;border-radius:50%;display:inline-block}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.17em;font-weight:850;text-transform:uppercase;color:#7d8ca0}.eyebrow strong{color:#b17b00}h1{font-size:clamp(28px,3.2vw,42px);line-height:1.12;letter-spacing:-.038em;margin:9px 0}h2{font-size:19px;letter-spacing:-.015em;margin:0}h3{font-size:14px;letter-spacing:-.01em;margin:0}.subtitle{color:var(--muted);font-size:14px;margin:9px 0 0;max-width:720px;line-height:1.55}.top-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}.btn{border-radius:8px;padding:11px 15px;border:1px solid #d5deeb;background:white;color:var(--navy);font-weight:750;font-size:12px;white-space:nowrap;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}.btn-primary{background:var(--navy);color:white;border-color:var(--navy)}.btn-primary:hover{background:#163365}.btn:hover:not(.btn-primary){border-color:#9cacca;background:#f8fbff}.btn-tertiary{padding:10px 12px;color:#58718d}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.chip{display:inline-flex;align-items:center;border:1px solid #d9e3ee;border-radius:50px;padding:6px 10px;background:#fff;color:#5a6c85;font-size:11px;font-weight:740;gap:7px}.chip.warn{color:#8a5900;background:#fff8df;border-color:#f8e6a1}.chip.ok{color:#116c47;background:#e8f7ed;border-color:#bde8cf}.chip.bad{color:#ad302b;background:#ffefeb;border-color:#ffd2c9}.chip.neutral{background:#eff3f8}.scopebar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 23px}.mode-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:15px 19px;border-radius:10px;background:#fff7d9;border:1px solid #eedcaa;margin-bottom:19px;box-shadow:0 2px 6px rgba(31,43,59,.02)}.mode-banner.imported{background:#ebf6f7;border-color:#b9dfe1}.mode-banner.empty{background:#eef2f8;border-color:#dbe4f0}.mode-banner strong{font-size:13px}.mode-banner p{color:#53647d;font-size:12px;margin:5px 0 0;line-height:1.5}.filters{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr));gap:13px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:22px;box-shadow:var(--shadow)}.filter label{display:block;color:#637793;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:840;margin-bottom:7px}.filter select,.search-input{width:100%;border:1px solid #dce5f0;padding:10px 11px;border-radius:7px;background:#fafcff;color:#162c50;font-size:12px;min-height:40px}.page-section{display:none}.page-section.active{display:block}.section-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:23px 0 13px}.section-top small{color:#65758a;font-size:11px}.kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:19px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:19px 17px;min-height:126px;box-shadow:var(--shadow)}.kpi .kname{font-size:11px;color:#63758a;font-weight:750}.kpi .knum{font-size:31px;letter-spacing:-.06em;font-weight:850;line-height:1.15;margin:12px 0 3px;color:var(--navy);font-variant-numeric:tabular-nums}.kpi .sub{font-size:10px;color:#8090a4}.kpi.accent{border-top:3px solid var(--yellow)}.kpi.negative{border-top:3px solid #bd7757}.two-column{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;margin-bottom:17px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:var(--shadow);overflow:hidden}.panel-heading{display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:19px}.panel-heading p{color:#7a8aa0;font-size:11px;line-height:1.5;margin:6px 0 0}.bars{display:grid;gap:15px}.barrow{display:grid;gap:7px}.barlabels{display:flex;justify-content:space-between;gap:9px;font-size:11px}.barlabels strong{max-width:77%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#324561}.barlabels span{color:#74839a;font-variant-numeric:tabular-nums}.track{height:9px;background:#edf1f7;border-radius:25px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3877ad,#1f9ba3);border-radius:25px;min-width:0}.fill.warn{background:linear-gradient(90deg,#ffcf67,#e8a12c)}.note{border-left:3px solid var(--yellow);padding:11px 14px;background:#f6f8fc;font-size:11px;color:#566984;line-height:1.62;border-radius:0 7px 7px 0}.mini-stats{display:grid;gap:13px}.mini-stat{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #e8edf5;font-size:12px}.mini-stat:last-child{border:0}.mini-stat strong{font-variant-numeric:tabular-nums}.muted{color:#78889f}.section-description{color:#66778d;font-size:13px;line-height:1.65;margin:10px 0 20px;max-width:900px}.tablewrap{overflow:auto;max-height:640px;border:1px solid #e8edf4;border-radius:9px}.tablewrap table{width:100%;border-collapse:collapse;min-width:700px}.tablewrap th{position:sticky;top:0;background:#f4f7fb;text-align:left;color:#536783;font-size:10px;letter-spacing:.055em;text-transform:uppercase;padding:12px 13px;border-bottom:1px solid #d9e1eb;white-space:nowrap;z-index:1}.tablewrap td{padding:13px;color:#34465e;font-size:11px;border-bottom:1px solid #edf0f5;vertical-align:middle;line-height:1.35}.tablewrap tbody tr:hover{background:#fbfdff}.tablewrap tbody tr:last-child td{border-bottom:0}.tablewrap .strong{font-weight:750;color:#142c4f}.nowrap{white-space:nowrap}.text-clip{max-width:270px;overflow:hidden;text-overflow:ellipsis}.progress{background:#edf1f6;border-radius:5px;height:7px;width:95px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}.progress span{display:block;background:var(--teal);height:100%;border-radius:5px}.table-controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}.table-controls .search-input{width:min(360px,100%)}.empty{text-align:center;padding:35px 20px;color:#73829a;font-size:12px;line-height:1.6}.divider{height:1px;background:#edf0f5;margin:18px 0}.headline-line{display:flex;align-items:center;gap:7px;color:#425875;font-size:12px}.headline-line b{color:#17284b}.meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.meta-card{border:1px solid #e3eaf3;border-radius:10px;padding:15px;min-width:0}.meta-card small{display:block;color:#71829a;margin-bottom:7px;font-size:10px;text-transform:uppercase;letter-spacing:.05em}.meta-card strong{display:block;font-size:12px;overflow-wrap:anywhere;line-height:1.5}.quality-meter{height:12px;background:#ecf0f7;border-radius:30px;overflow:hidden;display:flex;margin:14px 0 7px}.quality-meter span{height:100%}.quality-known{background:#138f94}.quality-zero{background:#15569b}.quality-null{background:#e2af3e}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:10px;color:#687b95}.legend .dot{width:8px;height:8px}.small-heading{font-size:13px;font-weight:800;color:#263958;margin:6px 0 13px}.status{border-radius:5px;padding:5px 7px;display:inline-flex;font-size:10px;font-weight:800;white-space:normal;line-height:1.25}.status.verified{background:#e8f5ed;color:#14764c}.status.limited{background:#fff5da;color:#91620b}.status.unknown{background:#edf1f7;color:#62738c}.list-steps{display:grid;gap:14px;margin-top:17px}.step{display:flex;gap:12px;align-items:flex-start}.step-num{background:#fbe2a5;color:#745003;width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;font-size:12px;font-weight:850}.step p{margin:1px 0 0;font-size:12px;line-height:1.62;color:#62738a}.step b{color:#263b57}.footer{margin-top:37px;font-size:11px;color:#92a0b2;display:flex;gap:10px;justify-content:space-between;border-top:1px solid #e1e7f0;padding-top:16px}.privacy-note{background:#f3f6fa;border:1px solid #e1e9f2;border-radius:10px;padding:13px;font-size:11px;line-height:1.6;color:#536783}.cut{overflow-wrap:anywhere}.mobile-menu{display:none}.table-info{font-size:11px;color:#7d8ca0}#metric-limit{margin-top:10px;font-size:11px;color:#7b8ba0}.clean-outline{border:1px solid var(--line);border-radius:10px;padding:16px}.badge-eye{font-size:11px;font-weight:850;letter-spacing:.08em}.risk-title{font-size:12px;font-weight:800;color:#7c560b;margin-bottom:5px}.code-sample{background:#f1f5fa;color:#324761;padding:12px 13px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;white-space:normal;overflow-wrap:anywhere}.text-unknown{color:#9aa8ba;font-style:italic}
+@media(max-width:1300px){.filters{grid-template-columns:repeat(3,minmax(150px,1fr))}.kpi-grid{grid-template-columns:repeat(3,1fr)}.two-column{grid-template-columns:1fr}}
+@media(max-width:850px){aside.sidebar{position:static;width:auto;padding:14px 16px}.brand{margin-bottom:10px}.sidebar nav{grid-template-columns:repeat(5,1fr);overflow-x:auto}.nav-btn{display:grid;gap:3px;text-align:center;padding:9px 7px;font-size:10px}.sidebar-foot,.side-eyebrow{display:none}main{margin:0;padding:20px 14px 40px}.topbar{flex-direction:column}.top-actions{justify-content:flex-start}.filters{grid-template-columns:repeat(2,minmax(130px,1fr))}.kpi-grid{grid-template-columns:repeat(2,1fr)}.meta-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:530px){.filters{grid-template-columns:1fr 1fr}.kpi{padding:15px}.kpi .knum{font-size:26px}.scopebar .chip{font-size:10px}.mode-banner{display:block}.meta-grid{grid-template-columns:1fr}.top-actions .btn{flex:1}.sidebar nav{grid-template-columns:repeat(3,1fr)}.footer{display:block}}
+@media print{aside.sidebar,.top-actions,.filters,.table-controls button,.footer{display:none!important}main{margin:0;padding:0}.page-section{display:block;break-after:page}.panel,.kpi{box-shadow:none}.tablewrap{max-height:none;overflow:visible}.mode-banner{border:1px solid #aaa}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<aside class="sidebar" aria-label="Menú principal">
+  <div class="brand"><div class="brand-mark">FA<span style="font-size:11px">360°</span></div><div class="brand-text"><strong>FOOTBALL<br>ANALYSIS 360°</strong><small>Del análisis a la decisión</small></div></div>
+  <div class="side-eyebrow">DATA INTELLIGENCE</div>
+  <nav aria-label="Secciones">
+    <button class="nav-btn active" type="button" data-tab="resumen" aria-current="page"><span>01</span> Resumen</button>
+    <button class="nav-btn" type="button" data-tab="cobertura"><span>02</span> Cobertura</button>
+    <button class="nav-btn" type="button" data-tab="metricas"><span>03</span> Métricas</button>
+    <button class="nav-btn" type="button" data-tab="calidad"><span>04</span> Calidad</button>
+    <button class="nav-btn" type="button" data-tab="trazabilidad"><span>05</span> Fuentes</button>
+    <button class="nav-btn" type="button" data-tab="ayuda"><span>06</span> Guía</button>
+  </nav>
+  <div class="sidebar-foot"><strong><span class="dot"></span> Laboratorio local</strong><p>Sin API · Sin conexión a Supabase · Sin envío de archivos a terceros.</p><p style="color:#ffda65">Los datos importados solo están en la memoria de esta pestaña.</p></div>
+</aside>
+<main>
+  <div class="topbar">
+    <div><div class="eyebrow"><strong>FOOTBALL ANALYSIS 360°</strong> &nbsp;/&nbsp; DATA QUALITY</div><h1>Control de cobertura</h1><p class="subtitle">El estado real de nuestros datos, antes de convertirlos en decisiones deportivas.</p></div>
+    <div class="top-actions">
+      <label class="btn btn-primary" for="import-csv" role="button" tabindex="0">＋ Importar CSV</label>
+      <input id="import-csv" type="file" accept=".csv,text/csv" multiple aria-label="Seleccionar CSV normalizados de Sportian">
+      <button class="btn" id="reset-demo" type="button">↺ Datos ficticios</button>
+      <button class="btn btn-tertiary" id="clear-data" type="button">Vaciar</button>
+    </div>
+  </div>
+  <div class="scopebar" aria-label="Estado y alcance"><span class="chip">Primera Federación · G1 + G2</span><span class="chip">Segunda Federación · G1–G5</span><span class="chip warn">Validación del proveedor pendiente</span><span class="chip ok">Solo lectura local</span></div>
+  <div class="mode-banner" id="mode-banner" role="status" aria-live="polite"><div><strong id="mode-title">Demostración con datos ficticios</strong><p id="mode-description">Las cifras mostradas aquí son inventadas y sirven para ensayar el dashboard. No se ha cargado ninguna exportación real.</p></div><span class="chip warn" id="mode-chip">DEMO</span></div>
+  <div class="filters" aria-label="Filtros del dashboard">
+    <div class="filter"><label for="filter-comp">Competición</label><select id="filter-comp"></select></div>
+    <div class="filter"><label for="filter-group">Grupo</label><select id="filter-group"></select></div>
+    <div class="filter"><label for="filter-season">Temporada</label><select id="filter-season"></select></div>
+    <div class="filter"><label for="filter-team">Equipo</label><select id="filter-team"></select></div>
+    <div class="filter"><label for="filter-period">Período</label><select id="filter-period"><option value="">Todos</option><option value="FT">Partido completo (FT)</option><option value="1H">Primera parte (1H)</option><option value="2H">Segunda parte (2H)</option></select></div>
+    <div class="filter"><label for="filter-match">Partido</label><select id="filter-match"></select></div>
+  </div>
+  <section id="section-resumen" class="page-section active" aria-label="Resumen">
+    <div class="section-top"><h2>Panorama del archivo cargado</h2><small>Los indicadores no equivalen a cobertura de toda la competición.</small></div>
+    <div class="kpi-grid" id="kpis"></div>
+    <div class="two-column">
+      <div class="panel"><div class="panel-heading"><div><h3>Disponibilidad por familia de métricas</h3><p>Proporción de observaciones que contienen valor, por categoría.</p></div><span class="chip neutral" id="category-count">0 familias</span></div><div class="bars" id="category-bars"></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Estado de calidad</h3><p>Ausentes, ceros explícitos y estructura.</p></div></div><div id="quality-summary"></div><div class="divider"></div><div class="note">Una fila con valor no acredita que el proveedor la haya validado. Los cálculos y definiciones siguen sujetos a contraste.</div></div>
+    </div>
+    <div class="panel"><div class="panel-heading"><div><h3>Partidos presentes en los archivos</h3><p>Solo los partidos de los CSV seleccionados; no representa la totalidad del calendario RFEF.</p></div></div><div class="tablewrap"><table><thead><tr><th>Fecha / temporada</th><th>Partido</th><th>Grupo</th><th>Filas</th><th>Valores informados</th><th>Referencia</th></tr></thead><tbody id="recent-matches"></tbody></table></div></div>
+  </section>
+  <section id="section-cobertura" class="page-section" aria-label="Cobertura de competiciones">
+    <div class="section-top"><h2>Inventario de cobertura</h2><span class="chip neutral">Evidencia · 02/12/2026</span></div>
+    <p class="section-description">Esta tabla distingue <b>acceso visto en el portal</b> de <b>archivos realmente importados</b>. «No confirmado» no significa que la competición no exista ni que tenga cero estadísticas. La cobertura de partidos frente a calendario oficial requiere un inventario completo de RFEF.</p>
+    <div class="panel"><div class="tablewrap"><table><thead><tr><th>Competición</th><th>Grupo</th><th>Acceso Sportian observado</th><th>Partidos en esta sesión</th><th>Alcance / limitación</th></tr></thead><tbody id="evidence-table"></tbody></table></div></div>
+    <div class="section-top"><h2>Detalle de partidos importados</h2><small id="inventory-count"></small></div>
+    <div class="panel"><div class="tablewrap"><table><thead><tr><th>Identificador</th><th>Fecha</th><th>Encuentro</th><th>Temporada</th><th>Valores vacíos</th><th>Archivos / versiones</th></tr></thead><tbody id="inventory-table"></tbody></table></div></div>
+  </section>
+  <section id="section-metricas" class="page-section" aria-label="Explorar métricas">
+    <div class="section-top"><h2>Explorador de métricas</h2><span class="chip warn">Sin mezclar definiciones entre proveedores</span></div>
+    <p class="section-description">Cada registro conserva su identificador de origen. <b>No sumamos automáticamente</b> valores de varios partidos, períodos ni claves repetidas. La matriz de pases se analiza aparte de las métricas colectivas.</p>
+    <div class="panel">
+      <div class="table-controls"><input class="search-input" id="metric-search" type="search" placeholder="Buscar métrica por nombre o ID…" aria-label="Buscar métricas"><span class="table-info" id="metric-counter"></span></div>
+      <div class="tablewrap"><table><thead><tr><th>Métrica de origen</th><th>Familia</th><th>Con valor</th><th>Ausentes</th><th>Ceros</th><th>Detalle</th></tr></thead><tbody id="metrics-table"></tbody></table></div><div id="metric-limit"></div>
+    </div>
+    <div class="panel" style="margin-top:17px"><div class="panel-heading"><div><h3>Matriz de pases</h3><p>Las relaciones origen → destino no se suman como estadísticas individuales.</p></div><span class="chip neutral" id="matrix-count">0 relaciones</span></div><div class="note">Para interpretar la matriz de pases hacen falta los identificadores de ambos jugadores y la definición del proveedor. No se infieren posiciones o trayectorias sin coordenadas.</div></div>
+  </section>
+  <section id="section-calidad" class="page-section" aria-label="Auditoría de calidad">
+    <div class="section-top"><h2>Auditoría interna de la muestra</h2><span class="chip warn">No certifica el dato de origen</span></div>
+    <div class="meta-grid" id="quality-kpis"></div>
+    <div class="panel" style="margin-top:17px"><div class="panel-heading"><div><h3>Incidencias estructurales</h3><p>Números inválidos, identificadores ausentes, matriz incompleta o valores incompatibles.</p></div><span class="chip neutral" id="issues-count">0 avisos</span></div><div class="tablewrap"><table><thead><tr><th>Referencia</th><th>Tipo</th><th>Detalle</th></tr></thead><tbody id="issues-table"></tbody></table></div></div>
+    <div class="panel" style="margin-top:17px"><h3>Cómo interpretar un resultado sin incidencias</h3><p class="section-description">Significa que no hemos detectado errores con las reglas implementadas. No confirma el resultado del partido, la validez de xG o tracking, la exactitud de los eventos ni la licencia de almacenamiento y reutilización. Los campos ausentes permanecen vacíos; jamás se convierten en cero.</p></div>
+  </section>
+  <section id="section-trazabilidad" class="page-section" aria-label="Trazabilidad y fuentes">
+    <div class="section-top"><h2>Trazabilidad de las fuentes</h2><span class="chip neutral">No se carga a Supabase</span></div>
+    <p class="section-description">Archivos utilizados en esta pestaña de navegador. Los hashes aquí son <b>valores declarados por el archivo normalizado</b>; para verificar los bytes del CSV original hay que usar nuestro importador Python con el parámetro <code>--original</code>.</p>
+    <div class="meta-grid" id="source-cards"></div>
+    <div class="panel" style="margin-top:16px"><div class="panel-heading"><div><h3>Fuentes por partido</h3><p>Al importar versiones nuevas, se indican múltiples huellas; no se mezclan ni sustituyen automáticamente.</p></div></div><div class="tablewrap"><table><thead><tr><th>Partido / ID</th><th>Fuente y temporada</th><th>Extracción declarada</th><th>SHA-256 declarado</th><th>Versiones en sesión</th></tr></thead><tbody id="sources-table"></tbody></table></div></div>
+    <div class="section-top"><button class="btn" id="download-audit" type="button">↓ Exportar resumen JSON local</button><small>Sin filas originales ni identificadores personales de jugadores</small></div>
+  </section>
+  <section id="section-ayuda" class="page-section" aria-label="Guía de uso">
+    <div class="section-top"><h2>Cómo utilizar el dashboard en tu Mac</h2></div>
+    <div class="two-column"><div class="panel"><h3>Cargar un CSV real en local</h3><div class="list-steps">
+      <div class="step"><div class="step-num">1</div><p>En la Biblioteca de ChatGPT, descarga a tu Mac el archivo <b>FA360_Mediacoach_21977_metricas.csv</b> (normalizado). No utilices el CSV original con punto y coma.</p></div>
+      <div class="step"><div class="step-num">2</div><p>En este dashboard, pulsa <b>Importar CSV</b> y selecciona el archivo. Puedes elegir varios CSV normalizados. Se cargarán para analizarse <b>solo en esta sesión</b>.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Utiliza los filtros de competición, grupo, temporada, equipo, período y partido. Revisa las pestañas <b>Métricas</b>, <b>Calidad</b> y <b>Fuentes</b>.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Al cerrar la pestaña se borran los registros de la memoria. <b>Exportar resumen JSON</b> permite guardar un diagnóstico sin filas originales.</p></div>
+    </div></div><div class="panel"><h3>Límites de esta versión</h3><div class="list-steps">
+      <div class="step"><div class="step-num">✓</div><p>CSV de <b>estadísticas de equipos</b> normalizado, incluyendo matriz de pases.</p></div>
+      <div class="step"><div class="step-num">!</div><p>No se han comprobado todavía el <b>CSV individual Players Post-Match</b> ni los datos físicos ausentes en la muestra.</p></div>
+      <div class="step"><div class="step-num">!</div><p>El porcentaje de completitud se refiere solo a las filas importadas. <b>No mide cobertura de toda una liga.</b></p></div>
+      <div class="step"><div class="step-num">!</div><p>No hay acceso a portal Sportian, no consulta una API ni ofrece actualizaciones automáticas. La conexión futura requerirá permiso y mecanismo oficial.</p></div>
+    </div><div class="divider"></div><div class="privacy-note"><strong>Privacidad:</strong> este archivo HTML no contiene bibliotecas externas, llamadas de red, claves ni conexión a Supabase. Los datos se leen con el navegador y no se guardan automáticamente. No publiques los CSV privados en GitHub Pages.</div></div></div>
+  </section>
+  <div class="footer"><span>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol</span><span>Data Coverage Dashboard 0.1 · prototipo local · 02/12/2026</span></div>
+</main>
+<script>/* FOOTBALL ANALYSIS 360 / Data Coverage core v0.1
+   Local-only, no requests, no implicit provider access, no sports claims.
+*/
+(function(root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.FA360Coverage = api;
+})(typeof window !== 'undefined' ? window : null, function() {
+  'use strict';
+
+  const REQUIRED = [
+    'provider', 'competition', 'season', 'match_date', 'home_team', 'away_team',
+    'source_sha256', 'source_row_number', 'category', 'provider_metric_id',
+    'metric_name', 'team', 'period', 'value', 'provider_match_id'
+  ];
+  const PERIODS = ['1H','2H','FT'];
+  const EVIDENCE = [
+    {comp:'Primera Federación',group:'Grupo 1',state:'CSV de equipos comprobado',tone:'verified',detail:'Primera Federación 2026/27 · muestra de un partido'},
+    {comp:'Primera Federación',group:'Grupo 2',state:'Panel visible',tone:'limited',detail:'Exportación CSV aún sin verificar'},
+    ...[1,2,3,4,5].map(i=>({comp:'Segunda Federación',group:'Grupo '+i,state:'Acceso Sportian sin confirmar',tone:'unknown',detail:'No apareció en el selector inspeccionado · no demuestra inexistencia'}))
+  ];
+
+  function parseCSV(source) {
+    if (typeof source !== 'string') throw new Error('El archivo no contiene texto CSV.');
+    const s = source.replace(/^\uFEFF/, '');
+    if (s.length > 12_000_000) throw new Error('El CSV supera el límite local de 12 MB por archivo.');
+    let rows = [], fields = [], cell = '', quoted = false;
+    for (let i=0; i<s.length; i++) {
+      let c = s[i];
+      if (c === '"') {
+        if (quoted && s[i+1] === '"') { cell += '"'; i++; }
+        else if (!quoted && cell.trim() === '') { quoted = true; }
+        else if (quoted) { quoted = false; }
+        else { cell += c; }
+      } else if (quoted) cell += c;
+      else if (c === ',') { fields.push(cell); cell=''; }
+      else if (c === '\r' || c === '\n') {
+        if (c==='\r' && s[i+1] === '\n') i++;
+        fields.push(cell); cell='';
+        if (fields.some(x=>x!=='')) rows.push(fields);
+        fields=[];
+      } else cell += c;
+    }
+    if (quoted) throw new Error('CSV mal formado: comillas sin cerrar.');
+    fields.push(cell);
+    if (fields.some(x=>x!=='')) rows.push(fields);
+    if (!rows.length) throw new Error('El CSV está vacío.');
+    const headers = rows[0].map(x=>x.trim());
+    const miss = REQUIRED.filter(x=>!headers.includes(x));
+    if (miss.length) throw new Error('Formato no reconocido. Faltan columnas: '+miss.join(', ')+'. Se necesita el CSV normalizado, no el CSV original de Sportian.');
+    if (headers.length !== new Set(headers).size) throw new Error('El CSV contiene nombres de columnas repetidos.');
+    const data=[];
+    for (let n=1;n<rows.length;n++) {
+      const a=rows[n];
+      if (a.length !== headers.length) throw new Error('Fila CSV '+(n+1)+': '+a.length+' columnas, se esperaban '+headers.length+'.');
+      const o = {};
+      headers.forEach((h,i) => {o[h]=a[i];});
+      data.push(o);
+    }
+    return data;
+  }
+  function competitionParts(name) {
+    const s=String(name||'').toLocaleLowerCase('es');
+    let comp = s.includes('segunda') ? 'Segunda Federación' : s.includes('primera') ? 'Primera Federación' : 'Otras / demo';
+    let m=s.match(/grupo\s*[-:]?\s*(\d+)/);
+    return {comp, group:m?'Grupo '+m[1]:'Sin grupo'};
+  }
+  function numeric(value) {
+    if (value === '' || value === null || value === undefined) return null;
+    if (typeof value !== 'string') value=String(value);
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim())) return NaN;
+    return Number(value);
+  }
+  function boundedPercent(metricName) {
+    const s=String(metricName||'');
+    if (!/\(\s*%\s*\)/.test(s)) return false;
+    // Provider signed deltas may legitimately be negative or exceed 100.
+    // Do not impose bounded-percentage rules on unverified ratio definitions.
+    if (/diferencia|variaci[oó]n|balance|cambio|delta|a favor\s*[-–]\s*en contra/i.test(s)) return false;
+    return true;
+  }
+  function normalize(rows, filename, mode='imported') {
+    return rows.map((src,i)=>{
+      const value=numeric(src.value);
+      const parts=competitionParts(src.competition);
+      return {...src, __value:value, __record:i+1, __file:filename, __mode:mode,
+        __comp:parts.comp, __group:parts.group,
+        __matrix:Boolean(src.provider_player_id && src.secondary_provider_player_id) || /MATRIZ DE PASES/i.test(src.category||'')};
+    });
+  }
+  function matchKey(r) { return [r.provider,r.competition,r.season,r.provider_match_id].join('¦'); }
+  function metricKey(r) { return [r.__file,r.source_sha256,matchKey(r),r.provider_team_id||r.team,r.period,r.provider_metric_id,r.provider_player_id,r.secondary_provider_player_id].join('¦'); }
+  function summarize(rows) {
+    const all=rows||[];
+    const nMissing=all.filter(r=>r.__value===null).length;
+    const nZero=all.filter(r=>r.__value===0).length;
+    const nInvalid=all.filter(r=>Number.isNaN(r.__value)).length;
+    const matchSet=new Set(all.map(matchKey));
+    const metrics=new Set(all.map(r=>r.provider_metric_id));
+    const teams=new Set(all.map(r=>[matchKey(r),r.provider_team_id||r.team].join('|')));
+    const keyFirst=new Map();const duplicateMap=new Map();let repeated=0,conflicts=0;
+    const structural=[];
+    const srow=new Set();
+    all.forEach((r,i)=>{
+      const ref=(r.__file||'archivo')+' / fila '+(r.source_row_number||r.__record);
+      if (Number.isNaN(r.__value)) structural.push({ref,type:'Valor no numérico',detail:r.value});
+      if (!r.provider_match_id || !r.provider_metric_id || !r.team) structural.push({ref,type:'Identidad incompleta',detail:'Falta ID de partido, métrica o equipo'});
+      if (!PERIODS.includes(r.period)) structural.push({ref,type:'Periodo no reconocido',detail:r.period||'vacío'});
+      if (r.__matrix && (!r.provider_player_id || !r.secondary_provider_player_id)) structural.push({ref,type:'Matriz incompleta',detail:'Falta ID de origen o destino'});
+      if (r.__value !== null && Number.isFinite(r.__value) && boundedPercent(r.metric_name) && (r.__value<0 || r.__value>100)) structural.push({ref,type:'Porcentaje fuera de rango',detail:r.metric_name+': '+r.value});
+      const keysource = [r.__file,r.source_sha256,r.source_row_number].join('|');
+      if (srow.has(keysource)) structural.push({ref,type:'Número de fila repetido',detail:'Revisar trazabilidad'}); else srow.add(keysource);
+      const k=metricKey(r);
+      if(keyFirst.has(k)) {
+        repeated++;
+        const previous=keyFirst.get(k);
+        const v= r.__value;
+        const mismatch = (v===null)!==(previous===null) || (Number.isNaN(v)!==Number.isNaN(previous)) || (Number.isFinite(v) && Number.isFinite(previous) && v!==previous);
+        if (mismatch) { conflicts++; if(duplicateMap.size<100)duplicateMap.set(k,{ref,type:'Clave repetida con valores diferentes',detail:r.provider_metric_id}); }
+      } else keyFirst.set(k,r.__value);
+    });
+    structural.push(...duplicateMap.values());
+    return {rows:all.length,matches:matchSet.size,teams:teams.size,metricIds:metrics.size,missing:nMissing,zero:nZero,invalid:nInvalid,
+      withValue:all.length-nMissing-nInvalid,matrix:all.filter(r=>r.__matrix).length,
+      repeated, conflicts, issues:structural, issueCount:structural.length,
+      completeness:all.length?100*(all.length-nMissing-nInvalid)/all.length:0};
+  }
+  function filterRows(rows,f) {
+    return (rows||[]).filter(r=>(!f.comp||r.__comp===f.comp)&&(!f.group||r.__group===f.group)&&(!f.season||r.season===f.season)&&(!f.team||r.team===f.team)&&(!f.period||r.period===f.period)&&(!f.match||matchKey(r)===f.match)&&(!f.category||r.category===f.category));
+  }
+  function groupCategories(rows) {
+    const g=new Map();
+    for(const r of rows) {
+      const key=r.category||'Sin categoría';
+      if(!g.has(key))g.set(key,{name:key,rows:0,missing:0,zero:0,known:0,matrix:0});
+      const it=g.get(key);it.rows++;
+      if(r.__value===null||Number.isNaN(r.__value))it.missing++;
+      else {it.known++;if(r.__value===0)it.zero++;}
+      if(r.__matrix)it.matrix++;
+    }
+    return Array.from(g.values()).sort((a,b)=>b.rows-a.rows || a.name.localeCompare(b.name));
+  }
+  function groupMatches(rows) {
+    const g=new Map();
+    for(const r of rows) {
+      const k=matchKey(r);
+      if(!g.has(k))g.set(k,{key:k,comp:r.__comp,group:r.__group,season:r.season,id:r.provider_match_id,
+        date:r.match_date,home:r.home_team,away:r.away_team,source:r.provider,extracted:r.extracted_at,
+        sha:r.source_sha256,files:new Set(),rows:0,missing:0,zero:0,matrix:0,hashes:new Set()});
+      const it=g.get(k);it.rows++;it.files.add(r.__file);it.hashes.add(r.source_sha256);
+      if(r.__value===null||Number.isNaN(r.__value))it.missing++;
+      if(r.__value===0)it.zero++;
+      if(r.__matrix)it.matrix++;
+    }
+    return [...g.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.id.localeCompare(b.id));
+  }
+  function filterMetrics(rows,search) {
+    const q=(search||'').trim().toLocaleLowerCase('es');
+    const g=new Map();
+    for(const r of rows) {
+      if(r.__matrix) continue;
+      if(q && ![r.provider_metric_id,r.metric_name,r.category].some(x=>String(x||'').toLocaleLowerCase('es').includes(q)))continue;
+      const k=[r.provider_metric_id,r.metric_name,r.category].join('¦');
+      if(!g.has(k))g.set(k,{id:r.provider_metric_id,name:r.metric_name,category:r.category,known:0,missing:0,zero:0,values:[],teams:new Set()});
+      const it=g.get(k);
+      if(r.__value===null||Number.isNaN(r.__value))it.missing++;
+      else {it.known++;it.values.push(r.__value);if(r.__value===0)it.zero++;}
+      it.teams.add(r.team);
+    }
+    return [...g.values()].sort((a,b)=>b.known+b.missing-(a.known+a.missing)||a.name.localeCompare(b.name));
+  }
+  function demoRows() {
+    const matches=[
+      {id:'DEMO-101',competition:'Primera División RFEF - Grupo 1',home:'Equipo ficticio Norte',away:'Equipo ficticio Costa',date:'2026-10-10',md:6},
+      {id:'DEMO-202',competition:'Primera División RFEF - Grupo 2',home:'Equipo ficticio Este',away:'Equipo ficticio Sur',date:'2026-10-17',md:7},
+      {id:'DEMO-303',competition:'Segunda Federación - Grupo 1',home:'Equipo ficticio Azul',away:'Equipo ficticio Verde',date:'2026-10-24',md:8}
+    ];
+    const metricList=[
+      ['Pases intentados (Nº)','PassAttempt',44,38,'PASE Y PROGRESIÓN'],
+      ['Pases acertados (Nº)','PassCompleted',34,31,'PASE Y PROGRESIÓN'],
+      ['Posesión del balón (%)','Possession',52.4,47.6,'ESTADÍSTICAS GENERALES'],
+      ['Duelos ganados (Nº)','DuelsWon',12,10,'DUELOS'],
+      ['Recuperaciones (Nº)','Recoveries',20,18,'DEFENSA'],
+      ['Remates (Nº)','Shots',5,0,'ATAQUE'],
+      ['Datos físicos (km)','Distance',null,null,'RENDIMIENTO FÍSICO']
+    ];
+    let rows=[],n=0;
+    matches.forEach((m,idx)=>{[m.home,m.away].forEach((team,t)=>{
+      metricList.forEach(([metric,id,a,b,cat],j)=>{
+        const v=j===6?null : t===0?a:b;
+        rows.push({provider:'FUENTE FICTICIA — NO SPORTIAN',competition:m.competition,season:'2026/27',matchday:String(m.md),match_date:m.date,
+          home_team:m.home,away_team:m.away,source_url:'',extracted_at:'NO APLICA — DEMO',source_sha256:'demo-ficticio',source_row_number:String(++n),category:cat,provider_metric_id:id,
+          metric_name:metric,team,period:'FT',value:v===null?'':String(v),shirt_number:'',player_name:'',secondary_shirt_number:'',secondary_player_name:'',provider_player_id:'',secondary_provider_player_id:'',provider_team_id:'DEMO-'+idx+'-'+t,provider_match_id:m.id});
+      });
+    });});
+    return normalize(rows,'DEMO_FICTICIO_INTERNO.csv','demo');
+  }
+  return {REQUIRED,PERIODS,EVIDENCE,parseCSV,competitionParts,numeric,boundedPercent,normalize,matchKey,metricKey,summarize,filterRows,groupCategories,groupMatches,filterMetrics,demoRows};
+});
+</script>
+<script>/* FOOTBALL ANALYSIS 360 / Coverage UI v0.1 · Browser-only. */
+(() => {
+  'use strict';
+  const C=window.FA360Coverage, $=id=>document.getElementById(id);
+  const state={rows:C.demoRows(),mode:'demo',filenames:[],tab:'resumen'};
+  const selectors={comp:$('filter-comp'),group:$('filter-group'),season:$('filter-season'),team:$('filter-team'),period:$('filter-period'),match:$('filter-match')};
+  const fmt=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(n);
+  const pct=n=>Number.isFinite(n)?fmt(n)+' %':'N/D';
+  function el(tag,txt='',cls='') {const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==null&&txt!==undefined)x.textContent=String(txt);return x;}
+  function clear(n) {while(n.firstChild)n.removeChild(n.firstChild);return n;}
+  function row(target,values,classes=[]) {const tr=el('tr');values.forEach((v,i)=>{const td=el('td',v);if(classes[i])td.className=classes[i];tr.append(td)});target.append(tr);return tr;}
+  function status(label,tone){return el('span',label,'status '+tone)}
+  function options(select,optionsList,defaultText='Todas'){const old=select.value;clear(select);select.append(new Option(defaultText,''));for(const [v,label] of optionsList)select.append(new Option(label,v));if([...select.options].some(o=>o.value===old))select.value=old;else select.value='';}
+  function unique(sorted){return [...new Set(sorted)].filter(x=>x!=null&&x!=='').sort((a,b)=>String(a).localeCompare(String(b),'es',{numeric:true}));}
+  function syncOptions(){
+    const rows=state.rows;const f=currentFilters();
+    options(selectors.comp,unique(rows.map(r=>r.__comp)).map(v=>[v,v]),'Todas las competiciones');
+    const cmp=selectors.comp.value;
+    const rComp=rows.filter(r=>!cmp||r.__comp===cmp);
+    options(selectors.group,unique(rComp.map(r=>r.__group)).map(v=>[v,v]),'Todos los grupos');
+    const grp=selectors.group.value;
+    const rGrp=rComp.filter(r=>!grp||r.__group===grp);
+    options(selectors.season,unique(rGrp.map(r=>r.season)).map(v=>[v,v]),'Todas las temporadas');
+    const season=selectors.season.value;
+    const rSeason=rGrp.filter(r=>!season||r.season===season);
+    options(selectors.team,unique(rSeason.map(r=>r.team)).map(v=>[v,v]),'Ambos / todos');
+    const team=selectors.team.value;
+    const rTeam=rSeason.filter(r=>!team||r.team===team);
+    options(selectors.match,C.groupMatches(rTeam).map(m=>[m.key,m.date+' · '+m.home+' – '+m.away]),'Todos los partidos');
+  }
+  function currentFilters(){return {comp:selectors.comp.value,group:selectors.group.value,season:selectors.season.value,
+    team:selectors.team.value,period:selectors.period.value,match:selectors.match.value};}
+  function sectionChange(tab){state.tab=tab;document.querySelectorAll('.page-section').forEach(x=>x.classList.toggle('active',x.id==='section-'+tab));
+    document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');});}
+  function banner(){const demo=state.mode==='demo',empty=state.mode==='empty';const b=$('mode-banner');b.className='mode-banner '+(demo?'demo':empty?'empty':'imported');
+    $('mode-title').textContent=demo?(state.filenames.length?'MODO DEMOSTRACIÓN · CSV FICTICIO':'MODO DEMOSTRACIÓN · DATOS 100 % FICTICIOS'):empty?'Sin archivos cargados':'CSV local cargado · datos no certificados';
+    $('mode-description').textContent=demo?(state.filenames.length?'Archivo(s) de prueba con datos ficticios. El hecho de importar un CSV no demuestra cobertura real en Sportian.':'Los 3 partidos y todas las cifras son inventados, incluso donde aparecen nombres de competiciones reales. No prueban el acceso a Sportian.'):empty?'Importa CSV normalizados para visualizar únicamente los datos que hayas seleccionado en tu Mac.':'Se analizan '+state.filenames.length+' archivo(s) dentro de la memoria de esta pestaña. Sin conexión de red, Supabase ni actualización automática. Comprueba los permisos antes de cualquier reutilización.';
+    $('mode-chip').textContent=demo?'FICTICIOS':empty?'SIN DATOS':'CSV LOCAL';$('mode-chip').className='chip '+(demo?'warn':empty?'neutral':'ok');}
+  function kpi(label,value,sub,cls=''){const c=el('div',null,'kpi '+cls);c.append(el('div',label,'kname'),el('div',value,'knum'),el('div',sub,'sub'));return c;}
+  function summaryView(rows,summary,matches,cats){
+    const k=clear($('kpis'));k.append(kpi('Partidos en la sesión',fmt(summary.matches),'No equivale a partidos de toda la liga','accent'),
+      kpi('Observaciones',fmt(summary.rows),'Filas originales, sin deduplicar'),
+      kpi('Valores informados',pct(summary.completeness),'Sobre filas cargadas, no sobre calendario'),
+      kpi('Valores ausentes',fmt(summary.missing),'NULL distintos de cero','negative'),
+      kpi('Claves repetidas',fmt(summary.repeated),'No se suman automáticamente'));
+    $('category-count').textContent=fmt(cats.length)+' familias';
+    const b=clear($('category-bars'));if(!cats.length)b.append(el('div','No hay registros con los filtros seleccionados.','empty'));
+    for(const cat of cats.slice(0,9)){
+      const p=cat.rows?100*cat.known/cat.rows:0;
+      const d=el('div',null,'barrow');const h=el('div',null,'barlabels');h.append(el('strong',cat.name),el('span',fmt(cat.known)+'/'+fmt(cat.rows)+' · '+pct(p)));
+      const t=el('div',null,'track'),fill=el('div',null,'fill '+(p<70?'warn':''));fill.style.width=Math.max(0,Math.min(p,100))+'%';t.append(fill);d.append(h,t);b.append(d);
+    }
+    const q=clear($('quality-summary'));
+    if(!summary.rows){q.append(el('div','Selecciona un conjunto con datos.','empty'));}
+    const meter=el('div',null,'quality-meter'),nonZero=Math.max(0,summary.withValue-summary.zero);
+    for(const [n,cls] of [[nonZero,'quality-known'],[summary.zero,'quality-zero'],[summary.missing+summary.invalid,'quality-null']]){
+      const s=el('span',null,cls);s.style.width=100*n/summary.rows+'%';meter.append(s);
+    }
+    q.append(meter);
+    const leg=el('div',null,'legend');for(const [name,count,color] of [['Con valor distinto de 0',nonZero,'#138f94'],['Cero explícito',summary.zero,'#15569b'],['Ausentes / inválidos',summary.missing+summary.invalid,'#e2af3e']]){
+      const p=el('span',null,'headline-line'),d=el('i',null,'dot');d.style.background=color;p.append(d,el('span',name+': '+fmt(count)));leg.append(p);
+    }q.append(leg,el('div','', 'divider'));
+    const st=el('div',null,'mini-stats');for(const [lab,num] of [['Métricas distintas',summary.metricIds],['Matriz de pases · filas',summary.matrix],['Alertas estructurales',summary.issueCount],['Equipos del archivo',summary.teams]]){
+      const l=el('div',null,'mini-stat');l.append(el('span',lab),el('strong',fmt(num)));st.append(l);
+    }q.append(st);
+    const t=clear($('recent-matches'));
+    if(!matches.length)row(t,['Sin partidos con los filtros actuales','','','','','']);
+    for(const m of matches.slice(0,8)){row(t,[m.date+' · '+m.season,m.home+' — '+m.away,m.comp+' / '+m.group,fmt(m.rows),pct(100*(m.rows-m.missing)/m.rows),m.id],['nowrap','strong','', 'nowrap','nowrap','nowrap']);}
+  }
+  function coverageView(){
+    const t=clear($('evidence-table'));
+    const allMatches=C.groupMatches(state.rows);
+    C.EVIDENCE.forEach(e=>{
+      const n=allMatches.filter(x=>x.comp===e.comp&&x.group===e.group).length;
+      const tr=el('tr');const td1=el('td',e.comp,'strong'),td2=el('td',e.group),td3=el('td'),td4=el('td',fmt(n)+' · '+(state.mode==='demo'?'ficticio(s)':'sesión local')),td5=el('td',e.detail);
+      td3.append(status(e.state,e.tone));tr.append(td1,td2,td3,td4,td5);t.append(tr);
+    });
+    const tb=clear($('inventory-table'));$('inventory-count').textContent=allMatches.length+' partidos de los archivos locales';
+    if(!allMatches.length)row(tb,['No hay partidos importados','','','','','']);
+    allMatches.forEach(m=>{row(tb,[m.id,m.date,m.home+' — '+m.away,m.season,m.missing+' / '+m.rows,fmt(m.hashes.size)+' firma(s) · '+m.files.size+' archivo(s)'],['strong','nowrap','strong','','','']);});
+  }
+  function metricView(rows){
+    const all=C.filterMetrics(rows,$('metric-search').value),t=clear($('metrics-table'));
+    $('metric-counter').textContent=fmt(all.length)+' indicadores encontrados';
+    $('matrix-count').textContent=fmt(rows.filter(x=>x.__matrix).length)+' relaciones';
+    if(!all.length)row(t,['Sin métricas para estos filtros','','','','','']);
+    for(const m of all.slice(0,120)){
+      const tr=el('tr');const name=el('td'),nm=el('div',m.name,'strong'),id=el('div',m.id,'muted');id.style.fontSize='10px';nm.style.marginBottom='4px';name.append(nm,id);
+      const info=m.known===1?'1 valor: '+fmt(m.values[0]):m.known>1?m.known+' valores (sin sumar)':m.missing?'N/D':'—';
+      for(const td of [name,el('td',m.category),el('td',fmt(m.known)),el('td',fmt(m.missing)),el('td',fmt(m.zero)),el('td',info)])tr.append(td);t.append(tr);
+    }
+    $('metric-limit').textContent=all.length>120?'Mostrando los primeros 120. Usa el buscador para localizar una métrica concreta.':'';
+  }
+  function qualityView(s){
+    const holder=clear($('quality-kpis'));
+    for(const [label,val] of [['Filas revisadas',fmt(s.rows)],['Valores inválidos',fmt(s.invalid)],['Claves repetidas',fmt(s.repeated)],['Conflictos entre duplicados',fmt(s.conflicts)],['Incidencias estructurales',fmt(s.issueCount)],['Filas de matriz de pases',fmt(s.matrix)]]){
+      const card=el('div',null,'meta-card');card.append(el('small',label),el('strong',val));holder.append(card);
+    }
+    const t=clear($('issues-table'));$('issues-count').textContent=fmt(s.issueCount)+' incidencias';
+    if(!s.issues.length)row(t,[s.rows?'Sin incidencias estructurales detectadas con las reglas implementadas.':'Sin datos para auditar.','','']);
+    s.issues.slice(0,100).forEach(i=>row(t,[i.ref,i.type,i.detail],['nowrap','strong','']));
+    if(s.issues.length>100)row(t,['…','Otras '+(s.issues.length-100)+' incidencias','Consulta el importador para auditoría completa']);
+  }
+  function traceView(rows){
+    const g=C.groupMatches(rows),files=[...new Set(rows.map(r=>r.__file))];
+    const d=clear($('source-cards'));for(const [label,value] of [['Archivos seleccionados',files.length],['Partidos con datos',g.length],['Huellas declaradas',[...new Set(rows.map(r=>r.source_sha256))].length]]){
+      const c=el('div',null,'meta-card');c.append(el('small',label),el('strong',fmt(value)));d.append(c);
+    }
+    const t=clear($('sources-table'));if(!g.length)row(t,['Sin fuentes cargadas','','','','']);
+    g.forEach(m=>row(t,[m.home+' — '+m.away+' / '+m.id,m.source+' · '+m.season,m.extracted||'No informada',[...m.hashes].map(h=>h?h.slice(0,13)+'…':'N/D').join(' / '),String(m.hashes.size)],['strong','','','cut','']));
+  }
+  function render(){banner();const rows=C.filterRows(state.rows,currentFilters()),s=C.summarize(rows),matches=C.groupMatches(rows),cats=C.groupCategories(rows);
+    summaryView(rows,s,matches,cats);coverageView();metricView(rows);qualityView(s);traceView(rows);
+  }
+  function refreshFilters(){syncOptions();render();}
+  function resetSelectors(){for(const select of Object.values(selectors))select.value='';$('metric-search').value='';syncOptions();render();}
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>sectionChange(b.dataset.tab)));
+  for(const s of Object.values(selectors))s.addEventListener('change',()=>refreshFilters());
+  $('metric-search').addEventListener('input',()=>metricView(C.filterRows(state.rows,currentFilters())));
+  $('reset-demo').addEventListener('click',()=>{state.rows=C.demoRows();state.mode='demo';state.filenames=[];resetSelectors();});
+  $('clear-data').addEventListener('click',()=>{state.rows=[];state.mode='empty';state.filenames=[];resetSelectors();});
+  $('import-csv').addEventListener('change',async ev=>{
+    const files=[...(ev.target.files||[])];if(!files.length)return;
+    const previously=state.rows,oldMode=state.mode;
+    try{
+      if(files.length>20)throw new Error('Elige como máximo 20 CSV por importación.');
+      const all=[];
+      for(const file of files){
+        if(file.size>12_000_000)throw new Error(file.name+' supera 12 MB.');
+        const body=await file.text();const raw=C.parseCSV(body);
+        if(!raw.length)throw new Error(file.name+': no hay filas de datos.');
+        all.push(...C.normalize(raw,file.name,'imported'));
+      }
+      if(all.length>150_000)throw new Error('Demasiadas filas para esta versión local (límite: 150.000).');
+      const allSynthetic=all.every(r=>/DEMO|FICTICI|SINT[EÉ]TIC|PRUEBA - NO REAL/i.test(r.provider||'')||/DEMO|SINT[EÉ]TIC/i.test(r.__file||''));
+      const anySynthetic=all.some(r=>/DEMO|FICTICI|SINT[EÉ]TIC|PRUEBA - NO REAL/i.test(r.provider||'')||/DEMO|SINT[EÉ]TIC/i.test(r.__file||''));
+      if(anySynthetic&&!allSynthetic)throw new Error('No mezcles CSV reales con archivos ficticios. Selecciona solo un tipo de datos cada vez.');
+      state.rows=all;state.mode=allSynthetic?'demo':'imported';state.filenames=files.map(x=>x.name);
+      resetSelectors();sectionChange('resumen');
+    }catch(e){state.rows=previously;state.mode=oldMode;alert('No se han modificado los datos.\n\n'+e.message);}
+    finally{ev.target.value='';}
+  });
+  document.querySelector('label[for="import-csv"]').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('import-csv').click();}});
+  $('download-audit').addEventListener('click',()=>{
+    const rows=C.filterRows(state.rows,currentFilters()),s=C.summarize(rows),matches=C.groupMatches(rows);
+    const report={application:'FOOTBALL ANALYSIS 360 / Data Coverage 0.1',mode:state.mode,is_demo:state.mode==='demo',generated_at:new Date().toISOString(),
+      filters:currentFilters(),source_files:[...new Set(rows.map(r=>r.__file))],
+      methodology:'Stats refer to loaded rows only; unknown season coverage not inferred; no metric values aggregated.',
+      summary:{observations:s.rows,matches_loaded:s.matches,distinct_metric_ids:s.metricIds,missing_values:s.missing,explicit_zeros:s.zero,matrix_rows:s.matrix,repeated_keys:s.repeated,conflicts:s.conflicts,structural_issues:s.issueCount},
+      matches:matches.map(m=>({match_id:m.id,competition:m.comp,group:m.group,season:m.season,match_date:m.date,home:m.home,away:m.away,observations:m.rows,missing_values:m.missing,declared_sha256:[...m.hashes]}))};
+    const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);
+    const a=el('a');a.href=url;a.download='FA360_cobertura_auditoria_'+(state.mode==='demo'?'DEMO':'LOCAL')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  });
+  // Programmatic read-only inspection for automated smoke tests. No network or storage.
+  window.__FA360_COVERAGE_DIAGNOSTICS__=()=>({mode:state.mode,summary:C.summarize(state.rows),currentTab:state.tab,files:state.filenames.slice()});
+  resetSelectors();
+})();
+</script>
+</body></html>
