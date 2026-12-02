@@ -47,3 +47,19 @@ Los tres endpoints devolvieron una **respuesta con contenido**:
 - Importación completa de `2025/2026` y comprobación cuantitativa por partido/bloque.
 - Diagnóstico de acceso `2024/2025` sin reducir medidas de seguridad.
 - Verificación de radares, mapas y PDF en cliente Safari con datos importados reales.
+
+
+## Actualización verificada a las 13:26 del 02/12/2026
+
+El usuario aportó captura de la auditoría general de Supabase realizada desde `historico-isl.html`:
+- **2025/2026**: 86/86 partidos revisados y con 9/9 bloques de contenido cada uno.
+- **774/774** bloques presentes y **0** vacíos.
+- **774/774** bloques con `validation_status: pending`: la validación del contenido estadístico, unidades, procedencia y consistencia entre fuentes **aún no se ha completado**.
+- Se repararon cinco partidos previamente omitidos; el verificador posterior confirmó el almacenamiento integral.
+- La auditoría es lectura autenticada desde la base almacenada; no implica licencia comercial ni validación estadística final.
+
+### Estado de la fase
+
+**Cerrada: ingesta y completitud estructural 2025/26.**
+
+**Abierta: validación semántica de datos 2025/26**, definición de métricas comparables y agregaciones por jugador/equipo antes de radares e informes. La temporada 2024/25 continúa sin cobertura verificada (PitchAPI 403).
