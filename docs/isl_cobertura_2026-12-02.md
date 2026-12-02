@@ -1,0 +1,49 @@
+# FOOTBALL ANALYSIS 360° — Registro de cobertura ISL
+
+Fecha de verificación: **2026-12-02** (Europe/Madrid).
+Estado: **prueba de proveedor completada para una muestra; importación histórica pendiente**.
+
+## Origen y alcance
+
+- Proveedor: PitchAPI, consultado a través de la Edge Function `pitch-data` con una sesión autorizada de la plataforma.
+- Liga consultada: `l_1qpFVw` (Indian Super League).
+- Herramienta: `historico-isl.html`, comprobación manual por el propietario.
+- Las cifras siguientes son **resultados comunicados por el usuario** a partir de la respuesta en la interfaz; no constituyen una auditoría independiente del contenido de todos los partidos.
+
+## Verificaciones
+
+| Temporada solicitada | Partidos devueltos | Finalizados informados | Resultado |
+| --- | ---: | ---: | --- |
+| `2025/2026` | 86 | 86 | Consulta `matches` correcta |
+| `2024/2025` | Sin cifra | Sin cifra | `HTTP 502` en la Edge Function; PitchAPI rechazó la petición con `providerStatus: 403` |
+| `2026/2027` | — | — | No evaluada en esta sesión de diagnóstico |
+
+Consulta `2025/2026`: `2026-12-02T09:03:11.363Z`, `quotaRemaining: 14998`.
+
+### Cobertura de bloques para una muestra
+
+Partido `m_15slFC` identificado por el diagnóstico al consultar `2025/2026`.
+
+Los tres endpoints devolvieron una **respuesta con contenido**:
+1. `players` — estadísticas individuales.
+2. `heatmaps` — mapas de calor.
+3. `advancedPlayers` — métricas avanzadas individuales.
+
+**Límites:** los resultados `con contenido` indican solamente respuesta no vacía, sin validar esquema, coordenadas, jugadores ni granularidad. No prueban cobertura en los otros 85 encuentros. El diagnóstico selecciona un partido de prueba automáticamente; la fecha, los equipos y el estado definitivo de ese partido no se verificaron de forma independiente.
+
+## Decisiones de implementación
+
+1. **No asumir** que la temporada `2024/2025` está disponible ni que es de pago: un 403 no identifica por sí solo la causa del rechazo.
+2. **No dar por importada** `2025/2026`: las pruebas consultan al proveedor; no escriben en las tablas `fa360_*`.
+3. Diseñar la carga histórica de forma **idempotente**, con separación estricta `source + leagueId + season + matchId + userId`; conservar procedencia y estado de validación.
+4. Antes de importar, revisar el contrato de `pitch-storage` y la política de autorización/escritura.
+5. Validar disponibilidad y semántica de `players`, `heatmaps`, `advancedPlayers` por partido; ausencias = no disponible, nunca cero inventado.
+6. Evitar exponer la API key de PitchAPI o tokens de sesión; el conector existente usa secretos del servidor.
+7. No extender el uso/comunicación de datos a terceros sin revisar los derechos del proveedor.
+
+## Pendiente
+
+- Inspeccionar código de `pitch-storage` y esquema real de datos antes de integrar un importador histórico.
+- Importación completa de `2025/2026` y comprobación cuantitativa por partido/bloque.
+- Diagnóstico de acceso `2024/2025` sin reducir medidas de seguridad.
+- Verificación de radares, mapas y PDF en cliente Safari con datos importados reales.
