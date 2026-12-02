@@ -1,0 +1,18 @@
+name: FA360 — Validación de motores estadísticos
+on:
+  push:
+    paths:
+      - "fa360/**"
+      - "tests/**"
+      - ".github/workflows/fa360-stat-tests.yml"
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ejecutar pruebas de regresión
+        run: node --test tests/*.test.mjs
