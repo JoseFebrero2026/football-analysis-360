@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f2f5f9;color:#061747;margin:0}header{background:#061747;color:#fff;padding:22px;border-bottom:5px solid #ffbc00}header .inside,main{max-width:920px;margin:auto}header b{color:#ffbc00}main{padding:18px}.panel{background:#fff;border:1px solid #dfe4ed;border-radius:12px;padding:22px;margin-bottom:16px}h1{font-size:23px;margin:6px 0}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0 16px}.small{color:#526179;font-size:13px}label{font-weight:650;display:block;margin:10px 0 4px}input,select{width:100%;padding:11px;border:1px solid #aeb8c9;border-radius:7px;font:inherit;color:#061747;background:white}button{background:#061747;color:white;padding:11px 15px;border:0;border-radius:7px;font:inherit;font-weight:650;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.55;cursor:not-allowed}.gold{background:#ffbc00;color:#061747}.line{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.line>*{flex:1;min-width:170px}.status{border-left:4px solid #597699;background:#eef3f8;padding:12px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}.ok{border-color:#168055;background:#e8f7ef}.err{border-color:#b6433e;background:#fff0ee}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e6eaf0;text-align:left;padding:9px}th{background:#061747;color:white}.scroll{overflow-x:auto}[hidden]{display:none!important}.warning{color:#814f08;font-weight:650}
 </style></head>
-<body><header><div class="inside"><small><b>FOOTBALL ANALYSIS 360°</b> / DIAGNOSTICO</small><h1>Indian Super League · Cobertura historica</h1><div>Comprobacion autenticada, solo lectura · 2024/25, 2025/26 y 2026/27</div></div></header>
+<body><header><div class="inside"><small><b>FOOTBALL ANALYSIS 360°</b> / DIAGNOSTICO</small><h1>Indian Super League · Cobertura historica</h1><div>Diagnostico, importacion confirmada y auditoria · 2024/25, 2025/26 y 2026/27</div></div></header>
 <main><section class="panel" id="loginPanel"><h2>1. Acceso privado</h2><p>Utiliza tu cuenta habitual de FA360. La contrasena se envia solamente a Supabase; no se guarda en este navegador.</p>
 <form id="login"><label for="email">Correo</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Contrasena</label><input id="password" type="password" autocomplete="current-password" required>
@@ -13,7 +13,7 @@
 <p class="status" id="loginStatus" role="status">Pendiente de autenticacion.</p></section>
 <section class="panel" id="work" hidden>
 <h2>2. Consulta de temporadas</h2><p id="account"></p>
-<p class="small">Cada consulta consume peticiones de PitchAPI. Esta pagina no importa ni modifica ningun registro de Supabase. Los resultados prueban disponibilidad del proveedor, no que los datos esten guardados en la base.</p>
+<p class="small">Las consultas de cobertura consultan PitchAPI. Las auditorias solo leen registros de Supabase. Los botones de importacion requieren confirmacion expresa y guardan datos mediante la funcion protegida pitch-storage.</p>
 <div class="line"><div><label for="season">Temporada</label><select id="season"><option value="2025/2026">2025/26</option><option value="2024/2025">2024/25</option><option value="2026/2027">2026/27</option></select></div>
 <div><button id="check" class="gold">Comprobar calendario</button></div></div>
 <div id="result" class="status" role="status">Selecciona la temporada y pulsa Comprobar calendario.</div>
@@ -47,6 +47,12 @@
 <div id="batchStatus" class="status" role="status">Ningun lote nuevo importado. Mantener la pagina abierta durante el proceso.</div>
 <p class="small">Cada bloque se guarda mediante `pitch-storage` y se vuelve a leer de Supabase para comprobar su presencia. Un bloque ausente o rechazado se registra como pendiente. El proceso no borra ni sustituye los ya almacenados.</p>
 </div>
+</div>
+<div class="panel" style="border-color:#124B59;margin-top:18px">
+<h2>Auditoria general · Temporada 2025/26</h2>
+<p>Comprueba en Supabase los 86 partidos y sus nueve bloques estadisticos. No consulta PitchAPI, no importa datos y no cambia ninguna fila. Cada partido se comprueba por separado.</p>
+<button id="auditAll" class="gold">8 · Verificar los 86 partidos</button>
+<div id="auditAllStatus" class="status" role="status">Sin ejecutar. La conclusion de temporada completa requiere esta auditoria.</div>
 </div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
@@ -441,6 +447,50 @@ $("importSeries").onclick=async()=>{
   $("importMatch").disabled=!pilotMatch;
   $("importSeries").disabled=false;$("batchSelect").disabled=false;$("stopSeries").disabled=true;
  }
+};
+$("auditAll").onclick=async()=>{
+ if(working)return;
+ working=true;$("auditAll").disabled=true;
+ let checked=0,full=0,blocks=0,empty=0,pending=0;
+ const incomplete=[],errors=[];
+ const report=(title,kind="")=>setStatus("auditAllStatus",
+  title+"\nPartidos revisados: "+checked+"/86"+
+  "\nPartidos con 9/9 bloques con contenido: "+full+
+  "\nBloques presentes: "+blocks+"/774"+
+  "\nBloques vacios detectados: "+empty+
+  "\nBloques pendientes de validacion estadistica: "+pending+
+  (incomplete.length?"\n\nPartidos incompletos:\n"+incomplete.slice(0,20).join("\n"):"")+
+  (errors.length?"\n\nErrores de consulta:\n"+errors.slice(0,12).join("\n"):""),kind);
+ report("Consultando el calendario almacenado...");
+ try{
+  const matches=await historyClient.matches("l_1qpFVw","2025/2026");
+  if(matches.length!==86||matches.some(m=>m.status!=="finished"))throw Error("El calendario almacenado no tiene exactamente 86 partidos finalizados. Auditoria detenida.");
+  let cursor=0;
+  async function worker(){
+   while(cursor<matches.length){
+    const m=matches[cursor++];
+    try{
+     const rows=await historyClient.matchData(m.match_id);
+     const byType=new Map(rows.map(row=>[row.data_type,row]));
+     const missed=BLOCK_TYPES.filter(t=>!byType.has(t.key)).map(t=>t.key);
+     const emptyTypes=BLOCK_TYPES.filter(t=>byType.has(t.key)&&!populated(byType.get(t.key).payload)).map(t=>t.key);
+     blocks+=byType.size;
+     empty+=emptyTypes.length;
+     pending+=rows.filter(r=>r.validation_status!=="validated").length;
+     if(!missed.length&&!emptyTypes.length)full++;
+     else incomplete.push(m.match_id+" · "+byType.size+"/9 · faltan "+(missed.join(", ")||"-")+" · vacios "+(emptyTypes.join(", ")||"-"));
+    }catch(e){errors.push(m.match_id+" · "+String(e.message||e))}
+    checked++;report("Comprobando todos los partidos de la temporada...");
+   }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  const completed=checked===86&&full===86&&blocks===774&&empty===0&&!errors.length;
+  report(completed?
+   "AUDITORIA DE ALMACENAMIENTO COMPLETA: 86/86 partidos y 774/774 bloques presentes con contenido.\nLa validacion semantica de las estadisticas continua siendo independiente.":
+   "AUDITORIA CON INCIDENCIAS: revisa los partidos pendientes o las consultas fallidas. No se han modificado datos.",
+   completed?"ok":"err");
+ }catch(e){report("AUDITORIA NO CONCLUIDA: "+e.message,"err")}
+ finally{working=false;$("auditAll").disabled=false}
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
