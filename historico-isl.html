@@ -57,6 +57,13 @@
 <button id="repairMissing" class="gold" disabled>9 · Reparar solamente partidos incompletos</button>
 <div id="repairStatus" class="status" role="status">La reparacion se habilitara cuando la auditoria identifique de forma verificable los bloques ausentes.</div>
 </div>
+<div class="panel" style="border-color:#124B59;margin-top:18px">
+<h2>10 · Validacion semantica de muestra 2025/26</h2>
+<p>Inspecciona la estructura real de tres partidos, sus campos numericos, coincidencia de identificadores de jugadores y convenciones de mapas de calor. No altera datos. <strong>Las metricas no se utilizaran en un radar profesional hasta validar sus unidades y denominadores.</strong></p>
+<button id="semanticScan" class="gold">10 · Examinar estructura de 3 partidos</button>
+<div id="semanticStatus" class="status" role="status">Sin ejecutar. La cobertura de almacenamiento ya esta completa; ahora revisaremos el significado de las metricas.</div>
+<details id="semanticDetail" hidden><summary>Ver detalle tecnico del esquema</summary><pre id="semanticJson" style="font-size:12px;line-height:1.55;background:#eef2f8;padding:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+</div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
 <h2 style="margin-top:22px">Resultados de esta sesion</h2><div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Finalizados</th><th>Estado</th></tr></thead><tbody id="results"></tbody></table></div>
@@ -67,6 +74,7 @@
 <script type="module">
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
+import {auditStoredMatch,summariseAudits} from "./fa360/semantic-inspector.js";
 const $=id=>document.getElementById(id);
 let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false, stopSeriesRequested=false, repairCandidates=[];
 const readable=v=>v==null?"-":String(v);
@@ -567,6 +575,43 @@ $("repairMissing").onclick=async()=>{
   repairCandidates=[];
  }catch(e){report("REPARACION INTERRUMPIDA: "+e.message+"\nLos datos guardados se conservan. Repite la auditoria general antes de reintentar.","err")}
  finally{working=false;$("auditAll").disabled=false;$("repairMissing").disabled=true}
+};
+$("semanticScan").onclick=async()=>{
+ if(working)return;
+ working=true;$("semanticScan").disabled=true;
+ $("semanticDetail").hidden=true;$("semanticJson").textContent="";
+ const sample=["m_15slFC","m_0x7W4q","m_4YMPpa"];
+ const results=[];
+ try{
+  for(const [index,id] of sample.entries()){
+   setStatus("semanticStatus","Inspeccionando estructura, partido "+(index+1)+"/3: "+id);
+   const blocks=await readMatchWithRetry(id);
+   const a=auditStoredMatch(id,blocks);
+   results.push(a);
+  }
+  const summary=summariseAudits(results);
+  const lines=[
+   "ESQUEMA OBSERVADO · ISL 2025/26 · MUESTRA DE 3 PARTIDOS",
+   "Partidos examinados: "+summary.matches,
+   "Con 9/9 bloques: "+summary.presentAll,
+   "Coherencia de match_id en los bloques: "+(summary.inconsistentMatchIds.length?summary.inconsistentMatchIds.join(", "):"sin discrepancias detectadas"),
+   "Mapas de calor, sistemas de coordenadas declarados: "+summary.heatmapFrames.join(", "),
+   "Jugadores por partido (basicas): "+summary.basicPlayerCount.map(x=>x.matchId+"="+readable(x.count)).join(", "),
+   "Jugadores por partido (avanzadas): "+summary.advancedPlayerCount.map(x=>x.matchId+"="+readable(x.count)).join(", "),
+   "Campos numericos en estadisticas individuales ("+summary.numericFieldsPlayers.length+"):",
+   summary.numericFieldsPlayers.slice(0,35).join(", ")||"ninguno reconocido",
+   "Campos numericos en metricas avanzadas ("+summary.numericFieldsAdvanced.length+"):",
+   summary.numericFieldsAdvanced.slice(0,35).join(", ")||"ninguno reconocido",
+   "",
+   "ESTADO: verificadas las estructuras observadas, NO las unidades, la semantica, ni los denominadores. No se asignan percentiles ni radares aun."
+  ];
+  setStatus("semanticStatus",lines.join("\n"),summary.presentAll===3&&!summary.inconsistentMatchIds.length?"ok":"err");
+  $("semanticJson").textContent=JSON.stringify({summary,perMatch:results},null,2);
+  $("semanticDetail").hidden=false;
+ }catch(e){
+  setStatus("semanticStatus","No se ha podido completar la inspeccion: "+String(e.message||e)+
+   "\nLos registros almacenados no se han modificado.","err");
+ }finally{working=false;$("semanticScan").disabled=false}
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
