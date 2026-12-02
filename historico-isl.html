@@ -63,6 +63,10 @@
 <button id="semanticScan" class="gold">10 · Examinar estructura de 3 partidos</button>
 <div id="semanticStatus" class="status" role="status">Sin ejecutar. La cobertura de almacenamiento ya esta completa; ahora revisaremos el significado de las metricas.</div>
 <details id="semanticDetail" hidden><summary>Ver detalle tecnico del esquema</summary><pre id="semanticJson" style="font-size:12px;line-height:1.55;background:#eef2f8;padding:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+<p><strong>Diagnostico de campos individuales:</strong> comprobacion de tipos, rutas numericas y valores que puedan estar representados como texto. Solo se muestra estructura tecnica, nunca nombres de jugadores ni credenciales.</p>
+<button id="fieldProbe" class="gold">11 · Analizar campos reales del partido de prueba</button>
+<div id="fieldProbeStatus" class="status" role="status">Pendiente de inspeccion del bloque basico.</div>
+<button id="copyProbe" disabled>Copiar informe tecnico anonimo</button>
 </div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
@@ -75,6 +79,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
 import {auditStoredMatch,summariseAudits} from "./fa360/semantic-inspector.js";
+import {prepareSchemaReport,compactSchemaText} from "./fa360/field-probe.js";
 const $=id=>document.getElementById(id);
 let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false, stopSeriesRequested=false, repairCandidates=[];
 const readable=v=>v==null?"-":String(v);
@@ -612,6 +617,42 @@ $("semanticScan").onclick=async()=>{
   setStatus("semanticStatus","No se ha podido completar la inspeccion: "+String(e.message||e)+
    "\nLos registros almacenados no se han modificado.","err");
  }finally{working=false;$("semanticScan").disabled=false}
+};
+let lastProbeText="";
+$("fieldProbe").onclick=async()=>{
+ if(working)return;
+ working=true;$("fieldProbe").disabled=true;$("copyProbe").disabled=true;
+ lastProbeText="";
+ const matchId="m_15slFC";
+ setStatus("fieldProbeStatus","Analizando los campos almacenados del encuentro "+matchId+"...");
+ try{
+  const rows=await readMatchWithRetry(matchId);
+  const report=prepareSchemaReport(matchId,rows);
+  lastProbeText=compactSchemaText([report]);
+  const basic=report.basicPlayers,advanced=report.advancedPlayers;
+  const basicNumerics=basic.fields.filter(x=>x.types.includes("number")||x.types.includes("numeric_text"));
+  const textNumerics=basic.fields.filter(x=>x.types.includes("numeric_text"));
+  const keys=basic.fields.slice(0,35).map(f=>f.path+" ["+f.types.join("/") +"] ("+f.records+" jugadores)").join("\n");
+  setStatus("fieldProbeStatus","PARTIDO "+matchId+"\nJugadores basicos: "+readable(basic.count)+
+    "\nRutas numericas reconocidas: "+basicNumerics.length+
+    "\nRutas con cifras escritas como texto: "+textNumerics.length+
+    "\nCampos inspeccionados: "+basic.fields.length+
+    (basic.omittedFieldCount?" (+"+basic.omittedFieldCount+" omitidos)":"")+
+    "\nRegistros avanzados: "+readable(advanced.count)+
+    "\nMapas de calor de jugadores: "+readable(report.heatmap.playerCount)+
+    "\n\nPrimeras rutas detectadas:\n"+keys+
+    "\n\nEstos campos NO estan validados como metricas comparables. Copia el informe tecnico para que pueda revisarlos.","ok");
+  $("copyProbe").disabled=false;
+ }catch(e){setStatus("fieldProbeStatus","Error de inspeccion: "+String(e.message||e),"err")}
+ finally{working=false;$("fieldProbe").disabled=false}
+};
+$("copyProbe").onclick=()=>{
+ if(!lastProbeText)return;
+ navigator.clipboard.writeText(lastProbeText).then(()=>{
+  $("copyProbe").textContent="Informe copiado";
+ }).catch(()=>{
+  setStatus("fieldProbeStatus","No se pudo copiar automaticamente. Comprueba los permisos del portapapeles de Safari.","err");
+ });
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
