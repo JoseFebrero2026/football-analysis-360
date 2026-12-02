@@ -40,6 +40,10 @@
 <label for="batchSelect">Lote a importar (cinco partidos por lote)</label>
 <select id="batchSelect"></select>
 <button id="importBatch" class="gold">6 · Importar lote seleccionado</button>
+<p><strong>Modo asistido:</strong> procesa hasta tres lotes consecutivos (15 partidos) con una sola confirmacion. Se detiene si encuentra errores, al finalizar los tres lotes o si solicitas parar. Los bloques guardados no se vuelven a importar.</p>
+<button id="importSeries" class="gold">7 · Importar hasta 3 lotes consecutivos</button>
+<button id="stopSeries" disabled>Detener tras el partido actual</button>
+<div id="seriesStatus" class="status" role="status">Modo asistido sin iniciar. Mantener el iPad activo y esta pestana abierta mientras importa.</div>
 <div id="batchStatus" class="status" role="status">Ningun lote nuevo importado. Mantener la pagina abierta durante el proceso.</div>
 <p class="small">Cada bloque se guarda mediante `pitch-storage` y se vuelve a leer de Supabase para comprobar su presencia. Un bloque ausente o rechazado se registra como pendiente. El proceso no borra ni sustituye los ya almacenados.</p>
 </div>
@@ -55,7 +59,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
 const $=id=>document.getElementById(id);
-let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false;
+let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false, stopSeriesRequested=false;
 const readable=v=>v==null?"-":String(v);
 const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
 async function request(path,data,access){
@@ -256,7 +260,23 @@ $("auditPilot").onclick=async()=>{
    sel.append(o);
   }
   auditPassed=true;$("batchPanel").hidden=false;
-  setStatus("batchStatus","Muestra auditada: 9 bloques con contenido estructurado.\nSelecciona un lote de 5 partidos.\nNingun lote nuevo importado.");
+  let suggested=0,scanError=false;
+  try{
+   for(let j=0;j<17;j++){
+    const five=batchMatches.slice(j*5,j*5+5);
+    const saved=await Promise.all(five.map(m=>historyClient.matchData(m.match_id)));
+    if(saved.every(rows=>BLOCK_TYPES.every(b=>rows.some(r=>r.data_type===b.key))))suggested=j+1;
+    else break;
+   }
+  }catch{scanError=true}
+  if(suggested<17)sel.value=String(suggested);
+  $("importSeries").disabled=suggested===17;
+  setStatus("batchStatus","Muestra auditada: 9 bloques con contenido estructurado.\n"+
+   (suggested===17?"Los 17 lotes ya contienen 9 bloques por partido.":
+   "Primer lote incompleto detectado: "+(suggested+1)+"/17.")+
+   (scanError?"\nAviso: no se pudo terminar la comprobacion automatica de progreso. Comprueba el lote seleccionado.":"")+
+   "\nNo se han modificado datos.");
+
  }catch(e){
   if(!auditPassed)setStatus("batchStatus","Auditoria incompleta: "+e.message,"err");
   if(!String($("auditStatus").textContent).includes("PARTIDO DE PRUEBA"))setStatus("auditStatus","Auditoria incompleta: "+e.message,"err");
@@ -318,6 +338,80 @@ $("importBatch").onclick=async()=>{
  }catch(e){setStatus("batchStatus","Lote interrumpido: "+e.message+"\nNuevos bloques guardados: "+totalSaved+"\nUltimos partidos:\n"+log.join("\n")+
  "\n\nRevisa el estado antes de reintentar.","err")}
  finally{working=false;$("importBatch").disabled=false;$("auditPilot").disabled=false;$("verifyMatch").disabled=false}
+};
+$("stopSeries").onclick=()=>{
+ if(!working)return;
+ stopSeriesRequested=true;
+ $("stopSeries").disabled=true;
+ setStatus("seriesStatus","Detencion solicitada: finalizando el partido actual y verificando su almacenamiento. No se comenzaran otros partidos.");
+};
+$("importSeries").onclick=async()=>{
+ if(working||!auditPassed||batchMatches.length!==85)return;
+ const start=Number($("batchSelect").value);
+ if(!Number.isInteger(start)||start<0||start>=17)return;
+ const last=Math.min(16,start+2);
+ const total=last-start+1;
+ if(!window.confirm("Importar consecutivamente "+total+" lotes de ISL 2025/26 (del "+(start+1)+" al "+(last+1)+", hasta "+(total*5)+" partidos)?\n\nSe guardaran solo los bloques que falten, con verificacion tras cada partido. El proceso se interrumpira al encontrar un error. Mantener esta pestana abierta y el dispositivo activo."))return;
+ working=true;stopSeriesRequested=false;
+ for(const id of ["importSeries","importBatch","auditPilot","verifyMatch","importMatch"])$(id).disabled=true;
+ $("batchSelect").disabled=true;$("stopSeries").disabled=false;
+ const summaries=[],errors=[];let savedBlocks=0,existingBlocks=0,verifiedMatches=0,completedBatches=0;
+ const display=(title,kind="")=>setStatus("seriesStatus",title+"\n"+
+  "Bloques nuevos: "+savedBlocks+" · Ya existentes: "+existingBlocks+
+  "\nPartidos con 9/9 verificados: "+verifiedMatches+
+  "\nLotes completos en esta ejecucion: "+completedBatches+
+  (summaries.length?"\n\n"+summaries.slice(-20).join("\n"):""),kind);
+ display("Preparando importacion de "+total+" lotes...");
+ try{
+  outer:for(let batch=start;batch<=last;batch++){
+   let successful=0;
+   const group=batchMatches.slice(batch*5,batch*5+5);
+   if(group.length!==5)throw Error("Lote incompleto; importacion detenida.");
+   for(const [idx,m] of group.entries()){
+    if(stopSeriesRequested)break outer;
+    if(m.status!=="finished"||!/^m_[A-Za-z0-9]{6}$/.test(m.match_id))throw Error("Partido no finalizado o identificador incorrecto.");
+    display("Lote "+(batch+1)+"/17 · partido "+(idx+1)+"/5: "+m.match_id);
+    const before=await historyClient.matchData(m.match_id);
+    const present=new Set(before.map(x=>x.data_type));
+    let failure="";
+    for(const block of BLOCK_TYPES){
+     if(present.has(block.key)){existingBlocks++;continue}
+     display("Lote "+(batch+1)+"/17 · "+m.match_id+" · "+block.label);
+     try{
+      const answer=await callStorage("importMatchData",{matchId:m.match_id,dataType:block.key,confirm:true});
+      if(answer?.saved!==true||answer.matchId!==m.match_id||answer.dataType!==block.key)throw Error("Respuesta de guardado no verificable.");
+      if(answer.alreadyStored===true)existingBlocks++;else savedBlocks++;
+     }catch(e){failure=m.match_id+" / "+block.key+" · "+e.message;break}
+    }
+    let finalRows;
+    try{finalRows=await historyClient.matchData(m.match_id)}
+    catch(e){failure=failure||"No se pudo verificar el partido "+m.match_id+": "+e.message;finalRows=[]}
+    const finalTypes=new Set(finalRows.map(x=>x.data_type));
+    const full=BLOCK_TYPES.every(b=>finalTypes.has(b.key));
+    if(full){verifiedMatches++;successful++}
+    summaries.push((full?"OK":"INCOMPLETO")+" · Lote "+(batch+1)+"/17 · "+m.match_id+" · "+finalTypes.size+"/9");
+    if(failure||!full){
+     errors.push(failure||"El partido "+m.match_id+" tiene "+finalTypes.size+"/9 bloques almacenados.");
+     display("DETENIDO por incidencia. Se conservan los bloques ya almacenados.\n"+errors.join("\n"),"err");
+     break outer;
+    }
+    if(stopSeriesRequested)break outer;
+   }
+   if(successful!==5){errors.push("El lote "+(batch+1)+" quedo incompleto.");break}
+   completedBatches++;
+   if(batch<16)$("batchSelect").value=String(batch+1);
+   display("Lote "+(batch+1)+"/17 completo.");
+  }
+  const ended=errors.length?"INTERRUMPIDO POR ERROR":stopSeriesRequested?"DETENIDO A PETICION":"EJECUCION COMPLETA";
+  display(ended+"\n"+(errors.length?errors.join("\n"):"Los lotes tratados tienen 9/9 bloques por partido.")+
+   "\nPuedes repetir el lote que haya quedado incompleto: no se duplican bloques.",errors.length?"err":"ok");
+ }catch(e){display("PROCESO INTERRUMPIDO: "+e.message+"\nComprueba el ultimo partido antes de repetir.","err")}
+ finally{
+  working=false;stopSeriesRequested=false;
+  for(const id of ["importBatch","auditPilot","verifyMatch"])$(id).disabled=false;
+  $("importMatch").disabled=!pilotMatch;
+  $("importSeries").disabled=false;$("batchSelect").disabled=false;$("stopSeries").disabled=true;
+ }
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
