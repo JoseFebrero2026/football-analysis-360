@@ -31,6 +31,19 @@
 <div class="line"><div><button id="verifyMatch">3 · Verificar partido almacenado</button></div><div><button id="importMatch" class="gold" disabled>4 · Importar 9 bloques de un partido</button></div></div>
 <div id="matchStatus" class="status" role="status">Ningun bloque nuevo importado.</div>
 </div>
+<div class="panel" style="border-color:#ffbc00;margin-top:18px">
+<h2>Revision de datos y lotes de 5 encuentros</h2>
+<p>Primero comprobamos la estructura de los nueve registros almacenados de <code>m_15slFC</code>. Si todos contienen informacion, se habilitan lotes independientes de cinco partidos, con confirmacion, verificacion y proteccion ante duplicados.</p>
+<button id="auditPilot">5 · Auditar los 9 bloques guardados</button>
+<div id="auditStatus" class="status" role="status">Pendiente: no se han validado las estructuras de los bloques guardados.</div>
+<div id="batchPanel" hidden>
+<label for="batchSelect">Lote a importar (cinco partidos por lote)</label>
+<select id="batchSelect"></select>
+<button id="importBatch" class="gold">6 · Importar lote seleccionado</button>
+<div id="batchStatus" class="status" role="status">Ningun lote nuevo importado. Mantener la pagina abierta durante el proceso.</div>
+<p class="small">Cada bloque se guarda mediante `pitch-storage` y se vuelve a leer de Supabase para comprobar su presencia. Un bloque ausente o rechazado se registra como pendiente. El proceso no borra ni sustituye los ya almacenados.</p>
+</div>
+</div>
 <div id="sample" hidden><p id="sampleText"></p><button id="blocks">Comprobar 3 bloques del partido</button><p class="small">Esta prueba adicional consulta estadisticas individuales, mapas de calor y metricas avanzadas individuales de un unico encuentro finalizado. Consume tres peticiones mas.</p></div>
 <div id="details" class="status" hidden role="status"></div>
 <h2 style="margin-top:22px">Resultados de esta sesion</h2><div class="scroll"><table><thead><tr><th>Temporada</th><th>Partidos</th><th>Finalizados</th><th>Estado</th></tr></thead><tbody id="results"></tbody></table></div>
@@ -42,7 +55,7 @@
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
 const $=id=>document.getElementById(id);
-let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null;
+let session=null, working=false, currentMatchId=null, storagePreviewReady=false, pilotMatch=null, batchMatches=[],auditPassed=false;
 const readable=v=>v==null?"-":String(v);
 const setStatus=(id,text,kind="")=>{$(id).className="status"+(kind?" "+kind:"");$(id).textContent=text};
 async function request(path,data,access){
@@ -196,6 +209,115 @@ $("importMatch").onclick=async()=>{
   setStatus("matchStatus",msg,found.size===9?"ok":"err");
  }catch(e){setStatus("matchStatus","Las llamadas han terminado pero NO SE HA PODIDO VERIFICAR EL ESTADO FINAL EN SUPABASE.\n"+e.message+"\n"+lines.join("\n"),"err")}
  working=false;$("verifyMatch").disabled=false;$("importMatch").disabled=false;
+};
+function describePayload(value){
+ if(Array.isArray(value))return "array, "+value.length+" elementos";
+ if(value&&typeof value==="object"){
+  const keys=Object.keys(value);
+  return "objeto, "+keys.length+" claves ("+keys.slice(0,6).join(", ")+(keys.length>6?", ...":"")+")";
+ }
+ return "contenido no estructurado";
+}
+$("auditPilot").onclick=async()=>{
+ if(working)return;
+ working=true;auditPassed=false;batchMatches=[];$("batchPanel").hidden=true;$("auditPilot").disabled=true;
+ setStatus("auditStatus","Releyendo los nueve bloques de la muestra desde Supabase...");
+ try{
+  const matchId="m_15slFC";
+  const blocks=await historyClient.matchData(matchId);
+  const items=new Map(blocks.map(b=>[b.data_type,b]));
+  const lines=BLOCK_TYPES.map(b=>{
+   const row=items.get(b.key);
+   const p=row?.payload;
+   const content=populated(p);
+   return (content?"OK":"SIN DATOS")+" · "+b.label+": "+(content?describePayload(p):"bloque inexistente o vacio")+
+    " · validacion: "+readable(row?.validation_status);
+  });
+  const allPresent=BLOCK_TYPES.every(b=>items.has(b.key)&&populated(items.get(b.key).payload));
+  const pending=blocks.filter(b=>b.validation_status!=="validated").length;
+  setStatus("auditStatus","PARTIDO DE PRUEBA: "+matchId+"\nBloques presentes: "+blocks.length+"/9\n"+
+   lines.join("\n")+"\n\n"+(allPresent?
+   "Estructura basica comprobada. Esto NO valida la semantica de cada estadistica.":
+   "Hay bloques vacios o ausentes. No se habilita el procesamiento por lotes.")+
+   "\nBloques sin validacion estadistica final: "+pending,allPresent?"ok":"err");
+  if(!allPresent)throw Error("La muestra tiene registros ausentes o vacios.");
+  const matches=await historyClient.matches("l_1qpFVw","2025/2026");
+  const finished=matches.filter(m=>m.status==="finished");
+  if(matches.length!==86||finished.length!==86)throw Error("El calendario almacenado no coincide con los 86 partidos finalizados.");
+  if(!finished.some(m=>m.match_id===matchId))throw Error("El partido piloto no figura en el calendario almacenado.");
+  batchMatches=finished.filter(m=>m.match_id!==matchId).sort((a,b)=>
+   String(a.match_date||a.kickoff_at||"").localeCompare(String(b.match_date||b.kickoff_at||""))||
+   a.match_id.localeCompare(b.match_id));
+  if(batchMatches.length!==85)throw Error("El numero de partidos pendientes no coincide con 85.");
+  const sel=$("batchSelect");sel.replaceChildren();
+  for(let i=0;i<batchMatches.length;i+=5){
+   const o=document.createElement("option");o.value=String(i/5);
+   o.textContent="Lote "+(i/5+1)+" de 17 · Partidos "+(i+1)+" al "+Math.min(i+5,85)+" de los 85";
+   sel.append(o);
+  }
+  auditPassed=true;$("batchPanel").hidden=false;
+  setStatus("batchStatus","Muestra auditada: 9 bloques con contenido estructurado.\nSelecciona un lote de 5 partidos.\nNingun lote nuevo importado.");
+ }catch(e){
+  if(!auditPassed)setStatus("batchStatus","Auditoria incompleta: "+e.message,"err");
+  if(!String($("auditStatus").textContent).includes("PARTIDO DE PRUEBA"))setStatus("auditStatus","Auditoria incompleta: "+e.message,"err");
+ }
+ finally{working=false;$("auditPilot").disabled=false}
+};
+$("importBatch").onclick=async()=>{
+ if(working||!auditPassed||batchMatches.length!==85)return;
+ const batchNumber=Number($("batchSelect").value);
+ if(!Number.isInteger(batchNumber)||batchNumber<0||batchNumber>=17)return;
+ const selection=batchMatches.slice(batchNumber*5,batchNumber*5+5);
+ if(selection.length!==5)return;
+ if(!window.confirm("Importar los bloques estadisticos del lote "+(batchNumber+1)+"/17 (5 partidos) de la ISL 2025/26?\n\nSolo se escribiran bloques que falten. Pueden generarse hasta 45 solicitudes a PitchAPI. Mantener abierta esta pagina hasta ver el resultado."))return;
+ working=true;$("importBatch").disabled=true;$("auditPilot").disabled=true;$("verifyMatch").disabled=true;
+ const log=[],faults=[];let totalSaved=0,totalExisting=0,allVerified=0,stopped=false;
+ const update=(message,kind="")=>setStatus("batchStatus","LOTE "+(batchNumber+1)+"/17 · "+message+
+  "\nGuardados nuevos: "+totalSaved+" · Omitidos por existir: "+totalExisting+
+  "\nPartidos con 9/9 verificados: "+allVerified+"/"+selection.length+
+  (log.length?"\n\n"+log.slice(-9).join("\n"):""),kind);
+ update("Comprobando partidos...");
+ try{
+  for(const [index,m] of selection.entries()){
+   if(stopped)break;
+   if(!/^m_[A-Za-z0-9]{6}$/.test(m.match_id)||m.status!=="finished")throw Error("Partido no valido en el lote.");
+   const stored=await historyClient.matchData(m.match_id);
+   const existing=new Set(stored.map(x=>x.data_type));
+   let errorsForMatch=0;
+   for(const b of BLOCK_TYPES){
+    if(existing.has(b.key)){totalExisting++;continue}
+    update("Partido "+(index+1)+"/5: "+m.match_id+" · "+b.label);
+    try{
+     const result=await callStorage("importMatchData",{matchId:m.match_id,dataType:b.key,confirm:true});
+     if(result?.saved!==true||result.matchId!==m.match_id||result.dataType!==b.key)throw Error("Respuesta de guardado no verificable.");
+     if(result.alreadyStored===true)totalExisting++;else totalSaved++;
+    }catch(e){
+     errorsForMatch++;
+     const message=m.match_id+" / "+b.key+": "+e.message;
+     faults.push(message);
+     if(/HTTP (401|403|429)|Sesion no valida|caducado|Configuracion incompleta/.test(e.message)){
+      stopped=true;break;
+     }
+    }
+   }
+   const final=await historyClient.matchData(m.match_id);
+   const present=new Set(final.map(x=>x.data_type));
+   if(BLOCK_TYPES.every(b=>present.has(b.key)))allVerified++;
+   log.push((errorsForMatch?"INCIDENCIA":"REVISADO")+" · "+m.match_id+" · "+present.size+"/9 bloques almacenados");
+   update("Partido "+(index+1)+"/5 revisado",errorsForMatch?"err":"");
+  }
+  let finalText="Lote "+(batchNumber+1)+"/17 "+(stopped?"INTERRUMPIDO":allVerified===5?"COMPLETO":"PARCIAL")+
+   "\nPartidos con 9/9 verificados: "+allVerified+"/5"+
+   "\nNuevos bloques guardados: "+totalSaved+
+   "\nBloques ya existentes: "+totalExisting+
+   (faults.length?"\nErrores ("+faults.length+"):\n"+faults.slice(0,12).join("\n"):"")+
+   "\n\n"+log.join("\n")+
+   "\n\nPuedes volver a ejecutar este mismo lote: los bloques guardados no se duplican.";
+  setStatus("batchStatus",finalText,allVerified===5?"ok":"err");
+  if(allVerified===5&&batchNumber<16)$("batchSelect").value=String(batchNumber+1);
+ }catch(e){setStatus("batchStatus","Lote interrumpido: "+e.message+"\nNuevos bloques guardados: "+totalSaved+"\nUltimos partidos:\n"+log.join("\n")+
+ "\n\nRevisa el estado antes de reintentar.","err")}
+ finally{working=false;$("importBatch").disabled=false;$("auditPilot").disabled=false;$("verifyMatch").disabled=false}
 };
 $("logout").onclick=async()=>{
  const access=session?.token;session=null;
