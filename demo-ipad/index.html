@@ -37,6 +37,14 @@
 #fu-shell .fu-evidence-footer{margin:11px 0 0;color:#657991;font-size:10px;line-height:1.6}
 @media (max-width:1150px){#fu-shell .fu-evidence-grid{grid-template-columns:1fr}}
 @media (max-width:720px){#fu-shell .fu-evidence{padding:14px}#fu-shell .fu-evidence-match{flex-wrap:wrap}#fu-shell .fu-evidence-links{width:100%}#fu-shell .fu-evidence-mini>div{min-width:85px}}
+
+/* Clear separation between playing a whole match and tagging an action. */
+#fu-shell .fu-evidence-watch{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:#ffbc00;color:#061747;border:1px solid #e8ad00;border-radius:6px;padding:7px 10px;font-size:10px;font-weight:850;line-height:1.1;white-space:nowrap;min-height:30px}
+#fu-shell .fu-evidence-watch:focus-visible{outline:3px solid #176a9b;outline-offset:2px}
+#fu-shell .fu-rival-video-caption{margin-top:8px;display:grid;gap:7px;border:1px solid #cadbef;background:#f5f8fe;border-radius:8px;padding:12px;color:#294360;font-size:12px;line-height:1.5}
+#fu-shell .fu-rival-video-caption[hidden]{display:none}
+#fu-shell .fu-rival-video-caption strong{font-size:13px;color:#061747}
+#fu-shell .fu-rival-video-caption a{color:#154c85;text-decoration:underline;font-weight:800;justify-self:start}
 </style></head><body>
 <style id="fa360-unified-style">
 /* Central hub overlays the old app; original login, stats and PDF code stay untouched. */
@@ -306,6 +314,7 @@ body.fu-legacy-mode #fu-return{display:block}
           <div class="fu-rival-panelhead"><span class="fu-rival-num">02</span><div><h3>Vídeo y procedencia</h3><p>Vincular acciones, no descargar vídeos</p></div></div>
           <div class="fu-rival-info"><b>Segmentos virtuales de YouTube</b><p>Un intervalo se reproduce mediante el reproductor oficial y tiene un enlace al segundo de inicio. No crea ni almacena un MP4. Los minutos se refieren al <b>tiempo del vídeo</b>, que puede diferir del reloj del partido.</p></div>
           <div class="fu-rival-player" id="fu-rival-player"><div class="fu-rival-playerempty"><span>▶</span><strong>Selecciona una acción con enlace de YouTube</strong><small>La reproducción dependerá de que el titular permita insertar ese vídeo.</small></div></div>
+          <div class="fu-rival-video-caption" id="fu-rival-video-caption" hidden aria-live="polite"></div>
           <div class="fu-rival-info fu-rival-history"><b>Partidos completos actuales — ISL 2026/27</b><p>El canal oficial de la Indian Super League publica retransmisiones completas, entre ellas NorthEast United–FC Goa (21/11/2026). Los enlaces deben verificarse antes de asociar secuencias concretas.</p><a href="https://www.youtube.com/channel/UCJk-aQ7NZtqYtpcqKDt_vZg" target="_blank" rel="noopener noreferrer">Abrir canal oficial de la Indian Super League</a></div>
           <div class="fu-rival-info fu-rival-history"><b>No mezclar tiempos ni fuentes</b><p>Las estadísticas de la ISL 2021/22 son útiles para scouting y pruebas técnicas, pero <b>no justifican conclusiones sobre el rival de 2026/27</b>. Tienen su propio módulo, sin trasvase automático a este informe.</p><button type="button" class="fu-btn" data-goto="historico">Ir a Scouting histórico</button></div>
         </div>
@@ -634,7 +643,7 @@ body.fu-legacy-mode #fu-return{display:block}
  function hasClip(a){const s=seconds(a.start),e=seconds(a.end);return Boolean(youtube(a.videourl)&&s!==null&&e!==null&&e>s)}
  function gotoYouTube(a){const id=youtube(a.videourl);return id?'https://www.youtube.com/watch?v='+encodeURIComponent(id)+'&t='+seconds(a.start)+'s':''}
  function showVideo(a){if(!hasClip(a)){alertMsg('La acción todavía no tiene un intervalo válido de YouTube.','error');return}
-  const id=youtube(a.videourl),s=seconds(a.start),e=seconds(a.end),holder=R('player');holder.replaceChildren();const frame=document.createElement('iframe');frame.title='Reproductor de la secuencia · '+a.phase;frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+s+'&end='+e+'&rel=0&playsinline=1';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.loading='eager';holder.append(frame);holder.scrollIntoView({block:'nearest',behavior:'smooth'});alertMsg('Secuencia '+time(a.start)+'–'+time(a.end)+' cargada. Si el canal no permite insertar el vídeo, usa «Abrir en YouTube».');
+  const id=youtube(a.videourl),s=seconds(a.start),e=seconds(a.end),holder=R('player');holder.replaceChildren();const cap=document.getElementById('fu-rival-video-caption');if(cap){cap.hidden=false;cap.replaceChildren();cap.append(document.createTextNode('Secuencia etiquetada: '+a.phase+' · '+time(a.start)+'–'+time(a.end)));}const frame=document.createElement('iframe');frame.title='Reproductor de la secuencia · '+a.phase;frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+s+'&end='+e+'&rel=0&playsinline=1';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.loading='eager';holder.append(frame);holder.scrollIntoView({block:'nearest',behavior:'smooth'});alertMsg('Secuencia '+time(a.start)+'–'+time(a.end)+' cargada. Si el canal no permite insertar el vídeo, usa «Abrir en YouTube».');
  }
  function renderEntries(){statusStat();const d=obj(),q=R('filtertext').value.trim().toLocaleLowerCase('es'),phase=R('filterphase').value;
   const filtered=d.actions.filter(a=>(!phase||a.phase===phase)&&(!q||[a.playername,a.phase,a.subphase,a.sourcematch,a.observation,a.interpretation,a.preparation].join(' ').toLocaleLowerCase('es').includes(q)));
@@ -713,14 +722,38 @@ body.fu-legacy-mode #fu-return{display:block}
  function E(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;}
  function A(text,url,cls='fu-evidence-link'){const a=E('a',cls,text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
  function youtubeLink(m){return m.video || 'https://www.youtube.com/results?search_query='+encodeURIComponent(m.query);}
+ function watchMatch(m){
+  if(!m || !m.video)return;
+  const matchId=(()=>{try{const u=new URL(m.video);return u.searchParams.get('v')||'';}catch{return '';}})();
+  if(!/^[\w-]{11}$/.test(matchId))return;
+  const holder=$('fu-rival-player'),caption=$('fu-rival-video-caption');
+  if(!holder || !caption)return;
+  const iframe=E('iframe');iframe.title='Partido completo: '+m.teams;
+  iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(matchId)+'?playsinline=1&rel=0';
+  iframe.referrerPolicy='strict-origin-when-cross-origin';
+  iframe.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.allowFullscreen=true;iframe.loading='eager';
+  holder.replaceChildren(iframe);
+  caption.hidden=false;caption.replaceChildren(E('strong','',m.teams+' · '+m.fullDate),E('span','',
+   'Reproducción del partido completo desde el canal de YouTube. No es un corte etiquetado ni un análisis táctico. Si no se reproduce aquí, abre el enlace original.'),
+   A('Abrir el partido en YouTube',m.video));
+  holder.scrollIntoView({block:'center',behavior:'smooth'});
+  const status=$('fu-rival-status');if(status){status.textContent='Partido seleccionado: '+m.teams+'. El vídeo está disponible para su revisión; los minutos de vídeo no equivalen automáticamente al reloj del partido.';status.dataset.tone='ok';}
+  window.__FA360_ACTIVE_MATCH_VIDEO__=matchId;
+ }
+ function videoControls(m){
+  if(!m.video)return [A('Buscar vídeo oficial',youtubeLink(m))];
+  const watch=E('button','fu-evidence-watch','▶ Ver aquí');watch.type='button';watch.title='Ver partido completo dentro de FA360';watch.addEventListener('click',()=>watchMatch(m));
+  return [watch,A('Abrir YouTube',m.video)];
+ }
  const results=$('fu-evidence-matches'),brief=$('fu-evidence-moments'),stats=$('fu-evidence-summary');
  const sum=data.reduce((o,m)=>{o.gf+=m.gf;o.ga+=m.ga;if(m.gf>m.ga)o.win++;else if(m.gf===m.ga)o.draw++;else o.loss++;return o;},{win:0,draw:0,loss:0,gf:0,ga:0});
  for(const [v,label] of [[String(data.length),'Partidos contrastados'],[`${sum.win} V  /  ${sum.draw} E  /  ${sum.loss} D`,'Balance en la muestra'],[`${sum.gf} / ${sum.ga}`,'Goles a favor / en contra'],['04','Acciones a comprobar en v\u00eddeo']]){const box=E('div');box.append(E('b','',v),E('span','',label));stats.append(box);}
  data.forEach(m=>{const box=E('article','fu-evidence-match'),date=E('div','fu-evidence-date',m.date+'\n2026'),score=E('div','fu-evidence-score',m.teams),tag=E('span','fu-evidence-result '+(m.gf<m.ga?'loss':''),m.gf<m.ga?'DERROTA':'EMPATE'),links=E('div','fu-evidence-links');
-   links.append(A('Acta ISL',m.source),A(m.video?'Partido completo':'Buscar v\u00eddeo oficial',youtubeLink(m)));box.append(date,score,tag,links);results.append(box);
+   links.append(A('Acta ISL',m.source),...videoControls(m));box.append(date,score,tag,links);results.append(box);
  });
  moments.forEach((m,i)=>{const src=data[m.match],article=E('article','fu-evidence-moment'),tag=E('span','fu-evidence-label','REFERENCIA DOCUMENTAL | '+m.minute),h5=E('h5','',m.title),facts=E('p','',m.facts),q=E('p','', 'Comprobar: '+m.question),links=E('div','fu-evidence-momentlinks'),button=E('button','fu-evidence-action primary','Preparar revisi\u00f3n');
-  button.type='button';button.dataset.action=String(i);links.append(button,A('Fuente',m.url),A(src.video?'Partido completo':'Localizar v\u00eddeo',youtubeLink(src)));article.append(tag,h5,facts,q,links);brief.append(article);
+  button.type='button';button.dataset.action=String(i);links.append(button,A('Fuente',m.url),...videoControls(src));article.append(tag,h5,facts,q,links);brief.append(article);
  });
  function selectMoment(i){const m=moments[i],src=data[m.match];if(!m)return;
   const fields={sourcematch:src.teams+' | '+src.fullDate+' | ISL 2026/27',extraurl:m.url,team:'Rival',review:'Pendiente',priority:'Media'};
