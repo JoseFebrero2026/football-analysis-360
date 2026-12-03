@@ -4,6 +4,7 @@ on:
     paths:
       - "fa360/**"
       - "tests/**"
+      - "demo-ipad/assets/**"
       - ".github/workflows/fa360-stat-tests.yml"
   workflow_dispatch:
 jobs:
@@ -15,4 +16,4 @@ jobs:
         with:
           node-version: "22"
       - name: Ejecutar pruebas de regresión
-        run: node --test tests/*.test.mjs
+        run: node --test tests/*.test.mjs tests/*.test.cjs

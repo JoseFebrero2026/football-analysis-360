@@ -1,0 +1,469 @@
+/*
+ * FA360 Rival dossier model, v2. Pure data functions; no DOM, storage or network.
+ * The seven sections reproduce FA360_Estandar_Informes.json, CSU3-06.
+ * Observation/review states are analyst input, never inferred from a video link.
+ */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.FA360TeamReportModel = api;
+}(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function () {
+  'use strict';
+
+  var SCHEMA = 'fa360-rival-v2';
+  var LEGACY_SCHEMA = 'fa360-rival-v1';
+  var MAX_DOSSIERS = 50;
+  var MAX_ACTIONS = 500;
+  var MAX_VISUAL_BYTES = 600 * 1024;
+  var MAX_DECISIONS = 1000;
+  var MAX_TEXT_LENGTH = 20000;
+  var MAX_DATA_STRING = Math.ceil(MAX_VISUAL_BYTES / 3) * 4 + 1024;
+  var DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+  var own = function (object, key) { return Object.prototype.hasOwnProperty.call(object, key); };
+  var idCounter = 0;
+
+  function node(id, label, children, indicators) {
+    return { id: id, label: label, children: children || [], indicators: indicators || [] };
+  }
+  var SECTIONS = [
+    node('estructura', 'Estructura'),
+    node('fase_ofensiva', 'Fase ofensiva', [
+      node('inicio_juego', 'Inicio del juego'),
+      node('desarrollo_juego', 'Desarrollo del juego'),
+      node('finalizacion', 'Finalización')
+    ]),
+    node('transicion_ataque_defensa', 'Transición ataque-defensa', [], [
+      'Presión / no presión', 'Repliegue', 'Reducción del espacio del balón',
+      'Presión coordinada de los jugadores cercanos', 'Cierre del lado alejado'
+    ]),
+    node('fase_defensiva', 'Fase defensiva', [
+      node('bloque_alto', 'Bloque alto', [], ['Presión', 'Tapa interior', 'Altura de la última línea']),
+      node('bloque_medio', 'Bloque medio', [], ['Dentro / fuera', 'Participación de todos', 'Altura / repliegue']),
+      node('bloque_bajo', 'Bloque bajo', [], ['Área', 'Centros', 'Zona / hombre', 'Borde del área', 'Pase atrás'])
+    ]),
+    node('transicion_defensa_ataque', 'Transición defensa-ataque', [], [
+      'Combinar en el lado del balón', 'Buscar rupturas de la última línea', 'Cambiar al lado contrario'
+    ]),
+    node('abp_ofensivas', 'ABP ofensivas', [
+      node('corners_ofensivos', 'Córneres'), node('faltas_ofensivas', 'Faltas')
+    ]),
+    node('abp_defensivas', 'ABP defensivas', [
+      node('corners_defensivos', 'Córneres'), node('faltas_defensivas', 'Faltas')
+    ])
+  ];
+  var SECTION_IDS = new Set(SECTIONS.map(function (s) { return s.id; }));
+  var ACTION_FIELDS = ['phase', 'subphase', 'team', 'playername', 'sourcematch', 'videourl',
+    'start', 'end', 'observation', 'interpretation', 'preparation', 'review', 'priority', 'extraurl'];
+
+  function fail(message, code, path) {
+    var error = new Error(message + (path ? ' [' + path + ']' : ''));
+    error.name = 'FA360ModelError';
+    error.code = code || 'INVALID_DATA';
+    if (path) error.path = path;
+    throw error;
+  }
+
+  function isRecord(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    var proto = Object.getPrototypeOf(value);
+    // Also accepts plain JSON objects from another window/VM realm.
+    return proto === null || Object.getPrototypeOf(proto) === null;
+  }
+
+  function record(value, path) {
+    if (!isRecord(value)) fail('Se esperaba un objeto de datos.', 'INVALID_OBJECT', path);
+    return value;
+  }
+
+  function ownValue(value, key, path) {
+    var descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor) return undefined;
+    if (!own(descriptor, 'value')) fail('No se permiten propiedades ejecutables.', 'UNSAFE_KEY', path || key);
+    return descriptor.value;
+  }
+
+  // Clone own JSON data only. No inherited values, accessors or dangerous keys.
+  // Retaining safe extension fields avoids discarding drafts/future annotations.
+  function cloneData(value, path, seen, depth, budget) {
+    path = path || 'datos';
+    seen = seen || new Set();
+    depth = depth || 0;
+    budget = budget || { count: 0 };
+    if (++budget.count > 750000 || depth > 30) fail('El respaldo es demasiado complejo.', 'DATA_LIMIT', path);
+    if (value === null || typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+      if (value.length > MAX_DATA_STRING) {
+        if (/^data:image\//i.test(value)) fail('La imagen supera 600 KiB; no se ha recortado.', 'VISUAL_LIMIT', path);
+        fail('Un valor supera el tamaño permitido.', 'DATA_LIMIT', path);
+      }
+      return value;
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value !== 'object') fail('El respaldo contiene un valor no serializable.', 'INVALID_VALUE', path);
+    if (seen.has(value)) fail('El respaldo contiene referencias circulares.', 'INVALID_VALUE', path);
+    if (!Array.isArray(value)) record(value, path);
+    seen.add(value);
+    var out = Array.isArray(value) ? [] : {};
+    var descriptors = Object.getOwnPropertyDescriptors(value);
+    Object.keys(descriptors).forEach(function (key) {
+      if (Array.isArray(value) && key === 'length') return;
+      if (DANGEROUS_KEYS.has(key)) fail('El respaldo contiene una clave no permitida.', 'UNSAFE_KEY', path + '.' + key);
+      var descriptor = descriptors[key];
+      if (!own(descriptor, 'value')) fail('No se permiten propiedades ejecutables.', 'UNSAFE_KEY', path + '.' + key);
+      if (!descriptor.enumerable) return;
+      if (Array.isArray(value) && !/^(0|[1-9]\d*)$/.test(key)) fail('La lista contiene propiedades no válidas.', 'INVALID_ARRAY', path);
+      if (descriptor.value === undefined && !Array.isArray(value)) return;
+      out[key] = cloneData(descriptor.value, path + '.' + key, seen, depth + 1, budget);
+    });
+    if (Array.isArray(value) && (out.length !== value.length || Object.keys(out).length !== value.length)) {
+      fail('La lista contiene registros vacíos no válidos.', 'INVALID_ARRAY', path);
+    }
+    seen.delete(value);
+    return out;
+  }
+
+  function text(value, fallback, path, max) {
+    if (value === undefined || value === null) return fallback === undefined ? '' : fallback;
+    if (typeof value !== 'string') fail('Se esperaba texto.', 'INVALID_TEXT', path);
+    if (value.length > (max || MAX_TEXT_LENGTH)) fail('El texto supera el límite permitido; no se ha recortado.', 'TEXT_LIMIT', path);
+    return value;
+  }
+
+  function fold(value) {
+    return typeof value === 'string' ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ') : '';
+  }
+
+  function createId(prefix) {
+    prefix = typeof prefix === 'string' && /^[A-Za-z][A-Za-z0-9_-]{0,19}$/.test(prefix) ? prefix : 'id';
+    var random;
+    if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+      random = globalThis.crypto.randomUUID();
+    } else {
+      random = Date.now().toString(36) + '_' + (++idCounter).toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    return prefix + '_' + random;
+  }
+
+  function safeId(value, fallback, path) {
+    if (value === undefined || value === null || value === '') return fallback;
+    if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) value = String(value);
+    if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(value) || DANGEROUS_KEYS.has(value)) {
+      fail('Identificador no válido; el respaldo no se ha modificado.', 'INVALID_ID', path);
+    }
+    return value;
+  }
+
+  function stable(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(function (k) { return JSON.stringify(k) + ':' + stable(value[k]); }).join(',') + '}';
+  }
+
+  function hash(value) {
+    var s = typeof value === 'string' ? value : stable(value), a = 2166136261, b = 2246822507;
+    for (var i = 0; i < s.length; i++) {
+      a = Math.imul(a ^ s.charCodeAt(i), 16777619);
+      b = Math.imul(b ^ s.charCodeAt(i), 3266489909);
+    }
+    return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function cleanURL(value, allowEmpty) {
+    if (value === '' || value === null || value === undefined) return allowEmpty === false ? null : '';
+    if (typeof value !== 'string' || /[\u0000-\u001f\u007f]/.test(value)) return null;
+    try {
+      var url = new URL(value.trim());
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+    } catch (error) { return null; }
+  }
+
+  // Incomplete URL drafts are kept as text. Consumers must use cleanURL for href.
+  function urlText(value, path) {
+    var result = text(value, '', path, 4000);
+    var compact = result.replace(/[\u0000-\u0020\u007f]/g, '');
+    var scheme = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
+    if (scheme && !/^https?$/i.test(scheme[1])) fail('Solo se permiten direcciones http o https.', 'UNSAFE_URL', path);
+    return result;
+  }
+
+  function seconds(value) {
+    if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : null;
+    if (typeof value !== 'string' || !/^\d{1,8}(?::\d{1,2}){0,2}$/.test(value.trim())) return null;
+    var parts = value.trim().split(':').map(Number);
+    if (parts.length > 1 && parts[parts.length - 1] >= 60) return null;
+    if (parts.length === 3 && parts[1] >= 60) return null;
+    var result = parts.reduce(function (total, part) { return total * 60 + part; }, 0);
+    return Number.isSafeInteger(result) ? result : null;
+  }
+
+  function youtube(value) {
+    var address = cleanURL(value, false);
+    if (!address) return null;
+    var url = new URL(address), host = url.hostname.toLowerCase(), id = '';
+    if (!['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com',
+      'www.youtube-nocookie.com', 'youtu.be', 'www.youtu.be'].includes(host)) return null;
+    if (host === 'youtu.be' || host === 'www.youtu.be') id = url.pathname.split('/')[1] || '';
+    else if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+    else if (/^\/(embed|live|shorts|v)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  }
+
+  function hasClip(action) {
+    if (!action || typeof action !== 'object') return false;
+    var start = seconds(action.start), end = seconds(action.end);
+    return Boolean(youtube(action.videourl) && start !== null && end !== null && end > start);
+  }
+
+  function sectionForAction(action) {
+    if (!action || typeof action !== 'object') return null;
+    if (typeof action.sectionId === 'string' && action.sectionId.trim()) {
+      return SECTION_IDS.has(action.sectionId) ? action.sectionId : null;
+    }
+    var phase = fold(action.phase), subphase = fold(action.subphase);
+    if (phase === 'estructura') return 'estructura';
+    if (['fase ofensiva', 'organizacion ofensiva', 'momentos con balon', 'ofensiva'].includes(phase)) return 'fase_ofensiva';
+    if (['fase defensiva', 'organizacion defensiva', 'momentos sin balon', 'defensiva'].includes(phase)) return 'fase_defensiva';
+    if (phase === 'transicion ataque defensa') return 'transicion_ataque_defensa';
+    if (phase === 'transicion defensa ataque') return 'transicion_defensa_ataque';
+    if (phase === 'abp ofensivas') return 'abp_ofensivas';
+    if (phase === 'abp defensivas') return 'abp_defensivas';
+    if (['acciones a balon parado', 'accion a balon parado', 'abp'].includes(phase)) {
+      var attacking = /\bofensiv[oa]s?\b/.test(subphase);
+      var defending = /\bdefensiv[oa]s?\b/.test(subphase);
+      if (attacking !== defending) return attacking ? 'abp_ofensivas' : 'abp_defensivas';
+    }
+    return null;
+  }
+
+  function planSectionForAction(action, dossier) {
+    if (!action || !dossier) return null;
+    var team = fold(action.team);
+    if (!team) return null;
+    var ownTeam = fold(dossier.own), rival = fold(dossier.name);
+    var isOwn = Boolean(ownTeam && team === ownTeam) || ['propio', 'equipo propio', 'own team'].includes(team);
+    var isRival = Boolean(rival && team === rival) || ['rival', 'equipo rival', 'opponent', 'opposition'].includes(team);
+    if (isOwn === isRival) return null;
+    var section = sectionForAction(action);
+    if (!section || isOwn) return section;
+    var inverse = {
+      estructura: 'estructura', fase_ofensiva: 'fase_defensiva', fase_defensiva: 'fase_ofensiva',
+      transicion_ataque_defensa: 'transicion_defensa_ataque', transicion_defensa_ataque: 'transicion_ataque_defensa',
+      abp_ofensivas: 'abp_defensivas', abp_defensivas: 'abp_ofensivas'
+    };
+    return inverse[section] || null;
+  }
+
+  function validateVisualDataUrl(value, path) {
+    path = path || 'visual.dataUrl';
+    if (value === '' || value === undefined || value === null) return '';
+    if (typeof value !== 'string') fail('La imagen debe ser una cadena data:image.', 'INVALID_VISUAL', path);
+    if (value.length > Math.ceil(MAX_VISUAL_BYTES / 3) * 4 + 64) fail('La imagen supera 600 KiB; no se ha recortado.', 'VISUAL_LIMIT', path);
+    var match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value);
+    if (!match || match[2].length % 4 !== 0) fail('Solo se admiten imágenes PNG, JPEG o WebP en base64; no SVG ni enlaces externos.', 'INVALID_VISUAL', path);
+    var data = match[2], padding = /==$/.test(data) ? 2 : (/=$/.test(data) ? 1 : 0);
+    if (data.length * 3 / 4 - padding > MAX_VISUAL_BYTES) fail('La imagen supera 600 KiB; no se ha recortado.', 'VISUAL_LIMIT', path);
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', bytes = [], accumulator = 0, bits = 0;
+    for (var i = 0; i < Math.min(data.length, 24) && data[i] !== '='; i++) {
+      accumulator = (accumulator << 6) | alphabet.indexOf(data[i]); bits += 6;
+      if (bits >= 8) { bits -= 8; bytes.push((accumulator >> bits) & 255); }
+    }
+    var mime = match[1].toLowerCase();
+    var png = [137, 80, 78, 71, 13, 10, 26, 10].every(function (n, index) { return bytes[index] === n; });
+    var jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+    var webp = [82, 73, 70, 70].every(function (n, index) { return bytes[index] === n; }) &&
+      [87, 69, 66, 80].every(function (n, index) { return bytes[index + 8] === n; });
+    if (!(mime === 'png' && png || mime === 'jpeg' && jpeg || mime === 'webp' && webp)) {
+      fail('El contenido de la imagen no corresponde a su formato declarado.', 'INVALID_VISUAL', path);
+    }
+    return value;
+  }
+
+  function choice(value, options, fallback, path) {
+    if (value === undefined || value === null || value === '') return fallback;
+    if (!options.includes(value)) fail('Estado o valor no reconocido: ' + String(value) + '.', 'INVALID_CHOICE', path);
+    return value;
+  }
+
+  function optionalRecord(value, path) {
+    return value === undefined || value === null ? {} : record(value, path);
+  }
+
+  function normalizeProfile(value, ownTeam) {
+    var profile = optionalRecord(value, 'reportProfile');
+    profile.brand = choice(profile.brand, ['fa360', 'fc_goa'], fold(ownTeam) === 'fc goa' ? 'fc_goa' : 'fa360', 'reportProfile.brand');
+    profile.structure = optionalRecord(profile.structure, 'reportProfile.structure');
+    profile.structure.system = text(profile.structure.system, '', 'reportProfile.structure.system', 200);
+    profile.structure.notes = text(profile.structure.notes, '', 'reportProfile.structure.notes');
+    profile.blocks = optionalRecord(profile.blocks, 'reportProfile.blocks');
+    SECTIONS.forEach(function (section) {
+      var path = 'reportProfile.blocks.' + section.id;
+      var block = optionalRecord(profile.blocks[section.id], path);
+      block.summary = text(block.summary, '', path + '.summary');
+      block.cue = text(block.cue, '', path + '.cue', 4000);
+      block.status = choice(block.status, ['pending', 'partial', 'reviewed'], 'pending', path + '.status');
+      block.visual = optionalRecord(block.visual, path + '.visual');
+      block.visual.dataUrl = validateVisualDataUrl(block.visual.dataUrl, path + '.visual.dataUrl');
+      block.visual.caption = text(block.visual.caption, '', path + '.visual.caption', 4000);
+      block.visual.source = text(block.visual.source, '', path + '.visual.source', 4000);
+      profile.blocks[section.id] = block;
+    });
+    return profile;
+  }
+
+  function normalizeAction(value, index, dossierId, used) {
+    var path = 'actions.' + index, action = record(value, path);
+    action.id = safeId(action.id, 'a_import_' + hash(dossierId + ':' + index + ':' + stable(action)), path + '.id');
+    if (used.has(action.id)) fail('Identificador de acción duplicado; las referencias serían ambiguas.', 'DUPLICATE_ID', path + '.id');
+    used.add(action.id);
+    ACTION_FIELDS.forEach(function (field) {
+      if (field === 'start' || field === 'end') {
+        if (typeof action[field] === 'number' && Number.isFinite(action[field])) action[field] = String(action[field]);
+      }
+      action[field] = text(action[field], field === 'review' ? 'Pendiente' : (field === 'priority' ? 'Media' : ''), path + '.' + field);
+    });
+    action.videourl = urlText(action.videourl, path + '.videourl');
+    action.extraurl = urlText(action.extraurl, path + '.extraurl');
+    if (action.sectionId !== undefined && action.sectionId !== null) action.sectionId = text(action.sectionId, '', path + '.sectionId', 200);
+    // Unknown explicit section IDs and original phase/subphase text are retained.
+    if (!action.sectionId) action.sectionId = sectionForAction(action);
+    return action;
+  }
+
+  function normalizePlan(value, dossierId, used) {
+    var plan = optionalRecord(value, 'matchPlan');
+    if (plan.decisions === undefined) plan.decisions = [];
+    if (!Array.isArray(plan.decisions)) fail('Las decisiones deben ser una lista.', 'INVALID_ARRAY', 'matchPlan.decisions');
+    if (plan.decisions.length > MAX_DECISIONS) fail('El plan supera el límite de 1000 decisiones; no se ha recortado.', 'DECISION_LIMIT', 'matchPlan.decisions');
+    plan.decisions = plan.decisions.map(function (value, index) {
+      var path = 'matchPlan.decisions.' + index, decision = record(value, path);
+      decision.id = safeId(decision.id, 'p_import_' + hash(dossierId + ':' + index + ':' + stable(decision)), path + '.id');
+      if (used.has(decision.id)) fail('Identificador duplicado dentro del informe.', 'DUPLICATE_ID', path + '.id');
+      used.add(decision.id);
+      decision.sectionId = decision.sectionId === null || decision.sectionId === undefined ? null : text(decision.sectionId, '', path + '.sectionId', 200);
+      ['text', 'owner', 'trigger'].forEach(function (field) { decision[field] = text(decision[field], '', path + '.' + field); });
+      decision.status = choice(decision.status, ['draft', 'agreed'], 'draft', path + '.status');
+      if (decision.actionIds === undefined) decision.actionIds = [];
+      if (!Array.isArray(decision.actionIds)) fail('Las referencias de evidencia deben ser una lista.', 'INVALID_ARRAY', path + '.actionIds');
+      decision.actionIds = decision.actionIds.map(function (id, position) {
+        var result = safeId(id, null, path + '.actionIds.' + position);
+        if (!result) fail('Una referencia de evidencia no puede estar vacía.', 'INVALID_ID', path + '.actionIds.' + position);
+        return result; // Intentionally keep references to deleted/missing actions.
+      });
+      return decision;
+    });
+    return plan;
+  }
+
+  function normalizeDossier(raw) {
+    record(raw, 'dossier');
+    var rawActions = ownValue(raw, 'actions', 'actions');
+    if (Array.isArray(rawActions) && rawActions.length > MAX_ACTIONS) fail('El informe supera el límite de 500 acciones; no se ha importado ni recortado.', 'ACTION_LIMIT', 'actions');
+    var dossier = cloneData(raw, 'dossier');
+    dossier.id = safeId(dossier.id, 'd_import_' + hash(dossier), 'dossier.id');
+    dossier.own = text(dossier.own, 'FC Goa', 'own', 200);
+    ['name', 'comp', 'date'].forEach(function (field) { dossier[field] = text(dossier[field], '', field, 200); });
+    dossier.official = urlText(dossier.official, 'official');
+    dossier.primaryvideo = urlText(dossier.primaryvideo, 'primaryvideo');
+    dossier.context = text(dossier.context, '', 'context');
+    if (dossier.actions === undefined) dossier.actions = [];
+    if (!Array.isArray(dossier.actions)) fail('Las acciones deben ser una lista.', 'INVALID_ARRAY', 'actions');
+    var used = new Set();
+    dossier.actions = dossier.actions.map(function (action, index) { return normalizeAction(action, index, dossier.id, used); });
+    dossier.reportProfile = normalizeProfile(dossier.reportProfile, dossier.own);
+    dossier.matchPlan = normalizePlan(dossier.matchPlan, dossier.id, used);
+    return dossier;
+  }
+
+  function createDossier(options) {
+    var raw = options === undefined ? {} : cloneData(record(options, 'opciones'), 'opciones');
+    if (raw.id === undefined || raw.id === null || raw.id === '') raw.id = createId('d');
+    return normalizeDossier(raw);
+  }
+
+  function comparable(dossier) {
+    var body = {};
+    Object.keys(dossier).forEach(function (key) { if (key !== 'id') body[key] = dossier[key]; });
+    return stable(body);
+  }
+
+  // A conflict gets a deterministic alternate dossier ID. Reimporting the same
+  // conflict is idempotent, while action IDs and all plan references stay local.
+  function appendDossier(list, dossier) {
+    var existing = list.find(function (item) { return item.id === dossier.id; });
+    if (!existing) {
+      if (list.length >= MAX_DOSSIERS) fail('La combinación supera el límite de 50 informes; no se ha aplicado.', 'DOSSIER_LIMIT');
+      list.push(dossier); return dossier.id;
+    }
+    var body = comparable(dossier);
+    if (comparable(existing) === body) return existing.id;
+    var base = dossier.id.slice(0, 68) + '_copy_' + hash(body), candidate = base, suffix = 1;
+    while ((existing = list.find(function (item) { return item.id === candidate; }))) {
+      if (comparable(existing) === body) return existing.id;
+      candidate = base + '_' + (++suffix);
+    }
+    if (list.length >= MAX_DOSSIERS) fail('La combinación supera el límite de 50 informes; no se ha aplicado.', 'DOSSIER_LIMIT');
+    dossier.id = candidate;
+    list.push(dossier);
+    return candidate;
+  }
+
+  function migrateWorkspace(raw) {
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw); } catch (error) { fail('El respaldo no contiene JSON válido.', 'INVALID_JSON'); }
+    }
+    record(raw, 'workspace');
+    var schema = ownValue(raw, 'schema', 'schema'), rawDossiers = ownValue(raw, 'dossiers', 'dossiers');
+    if (![SCHEMA, LEGACY_SCHEMA].includes(schema)) fail('Versión de respaldo no reconocida; se admite fa360-rival-v1 o v2.', 'INVALID_SCHEMA');
+    if (!Array.isArray(rawDossiers)) fail('El respaldo debe contener una lista de informes.', 'INVALID_ARRAY', 'dossiers');
+    if (rawDossiers.length > MAX_DOSSIERS) fail('El respaldo supera el límite de 50 informes; no se ha recortado.', 'DOSSIER_LIMIT', 'dossiers');
+    for (var index = 0; index < rawDossiers.length; index++) {
+      var dossier = ownValue(rawDossiers, String(index), 'dossiers.' + index);
+      record(dossier, 'dossiers.' + index);
+      var actions = ownValue(dossier, 'actions', 'dossiers.' + index + '.actions');
+      if (Array.isArray(actions) && actions.length > MAX_ACTIONS) {
+        fail('El informe supera el límite de 500 acciones; no se ha recortado.', 'ACTION_LIMIT', 'dossiers.' + index + '.actions');
+      }
+    }
+    var source = cloneData(raw, 'workspace'), dossiers = [], selected = null;
+    var wanted = source.selected === undefined || source.selected === null ? null : String(source.selected);
+    source.dossiers.forEach(function (rawDossier) {
+      var dossier = normalizeDossier(rawDossier), originalId = dossier.id;
+      var finalId = appendDossier(dossiers, dossier);
+      if (selected === null && originalId === wanted) selected = finalId;
+    });
+    if (selected === null && dossiers.length) selected = dossiers[0].id;
+    return { schema: SCHEMA, dossiers: dossiers, selected: selected };
+  }
+
+  function mergeWorkspaces(current, incoming) {
+    var present = migrateWorkspace(current), added = migrateWorkspace(incoming);
+    var dossiers = present.dossiers, incomingSelected = null;
+    added.dossiers.forEach(function (dossier) {
+      var originalId = dossier.id, finalId = appendDossier(dossiers, dossier);
+      if (originalId === added.selected) incomingSelected = finalId;
+    });
+    return { schema: SCHEMA, dossiers: dossiers,
+      selected: present.selected || incomingSelected || (dossiers.length ? dossiers[0].id : null) };
+  }
+
+  function freeze(value) {
+    if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+      Object.keys(value).forEach(function (key) { freeze(value[key]); });
+      Object.freeze(value);
+    }
+    return value;
+  }
+
+  return freeze({
+    SCHEMA: SCHEMA, LEGACY_SCHEMA: LEGACY_SCHEMA, SECTIONS: SECTIONS,
+    MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
+    LIMITS: { MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
+      MAX_DECISIONS: MAX_DECISIONS, MAX_TEXT_LENGTH: MAX_TEXT_LENGTH },
+    createDossier: createDossier, normalizeDossier: normalizeDossier, migrateWorkspace: migrateWorkspace,
+    mergeWorkspaces: mergeWorkspaces, sectionForAction: sectionForAction, planSectionForAction: planSectionForAction,
+    seconds: seconds, youtube: youtube, hasClip: hasClip, cleanURL: cleanURL, createId: createId,
+    validateVisualDataUrl: validateVisualDataUrl
+  });
+}));
