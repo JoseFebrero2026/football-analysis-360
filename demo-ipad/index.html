@@ -45,6 +45,12 @@
 #fu-shell .fu-rival-video-caption[hidden]{display:none}
 #fu-shell .fu-rival-video-caption strong{font-size:13px;color:#061747}
 #fu-shell .fu-rival-video-caption a{color:#154c85;text-decoration:underline;font-weight:800;justify-self:start}
+#fu-shell .fu-rival-video-caption{border:1px solid #c9d8ed;background:#f3f7fe;padding:14px 16px;box-shadow:0 6px 24px rgba(6,23,71,.06)}
+#fu-shell .fu-rival-video-caption .fu-video-state{display:block;font-weight:650;font-size:12px;line-height:1.55}
+#fu-shell .fu-rival-video-caption small{font-size:10px;color:#536d88}
+#fu-shell .fu-rival-video-caption a{border:1px solid #b5cbe4;background:#fff;padding:7px 12px;border-radius:6px;text-decoration:none!important}
+#fu-shell .fu-rival-player{box-shadow:0 6px 22px rgba(6,23,71,.18);outline:1px solid #234a80}
+#fu-shell .fu-rival-player iframe{border:0;display:block;width:100%;height:100%}
 </style></head><body>
 <style id="fa360-unified-style">
 /* Central hub overlays the old app; original login, stats and PDF code stay untouched. */
@@ -313,7 +319,7 @@ body.fu-legacy-mode #fu-return{display:block}
           <div class="fu-rival-divider"></div>
           <div class="fu-rival-panelhead"><span class="fu-rival-num">02</span><div><h3>Vídeo y procedencia</h3><p>Vincular acciones, no descargar vídeos</p></div></div>
           <div class="fu-rival-info"><b>Segmentos virtuales de YouTube</b><p>Un intervalo se reproduce mediante el reproductor oficial y tiene un enlace al segundo de inicio. No crea ni almacena un MP4. Los minutos se refieren al <b>tiempo del vídeo</b>, que puede diferir del reloj del partido.</p></div>
-          <div class="fu-rival-player" id="fu-rival-player"><div class="fu-rival-playerempty"><span>▶</span><strong>Selecciona una acción con enlace de YouTube</strong><small>La reproducción dependerá de que el titular permita insertar ese vídeo.</small></div></div>
+          <div class="fu-rival-player" id="fu-rival-player"><div class="fu-rival-playerempty"><span>▶</span><strong>Selecciona un partido o una secuencia con vídeo</strong><small>La reproducción dependerá de que el titular permita insertar ese vídeo.</small></div></div>
           <div class="fu-rival-video-caption" id="fu-rival-video-caption" hidden aria-live="polite"></div>
           <div class="fu-rival-info fu-rival-history"><b>Partidos completos actuales — ISL 2026/27</b><p>El canal oficial de la Indian Super League publica retransmisiones completas, entre ellas NorthEast United–FC Goa (21/11/2026). Los enlaces deben verificarse antes de asociar secuencias concretas.</p><a href="https://www.youtube.com/channel/UCJk-aQ7NZtqYtpcqKDt_vZg" target="_blank" rel="noopener noreferrer">Abrir canal oficial de la Indian Super League</a></div>
           <div class="fu-rival-info fu-rival-history"><b>No mezclar tiempos ni fuentes</b><p>Las estadísticas de la ISL 2021/22 son útiles para scouting y pruebas técnicas, pero <b>no justifican conclusiones sobre el rival de 2026/27</b>. Tienen su propio módulo, sin trasvase automático a este informe.</p><button type="button" class="fu-btn" data-goto="historico">Ir a Scouting histórico</button></div>
@@ -384,7 +390,7 @@ body.fu-legacy-mode #fu-return{display:block}
           <label>Equipo<select id="fu-sb-team"><option value="">Ambos equipos</option></select></label>
           <label>Jugador<select id="fu-sb-player"><option value="">Todos los jugadores</option></select></label>
           <label>Evento<select id="fu-sb-type"><option value="">Todos los eventos</option></select></label>
-          <label>Fase sugerida<select id="fu-sb-phase"><option value="">Todas las fases</option><option>Organización ofensiva</option><option>Organización defensiva</option><option>Transición ataque-defensa</option><option>Transición defensa-ataque</option><option>Acciones a balón parado</option><option>Sin clasificar</option></select></label>
+          <label>Fase sugerida<select id="fu-sb-phase"><option value="">Todas las fases</option><option>Momentos con balón</option><option>Momentos sin balón</option><option>Transición ataque-defensa</option><option>Transición defensa-ataque</option><option>Acciones a balón parado</option><option>Sin clasificar</option></select></label>
         </div>
         <div class="fu-sb-columns">
           <div class="fu-sb-pitchcol">
@@ -590,8 +596,8 @@ body.fu-legacy-mode #fu-return{display:block}
  const R=id=>document.getElementById('fu-rival-'+id);
  const STORAGE='FA360_WEB_PREVIEW_RIVAL_VIDEO_V1';
  const PHASES={
-  'Organización ofensiva':['Inicio de juego','Progresión','Finalización','Otras acciones ofensivas'],
-  'Organización defensiva':['Presión alta','Bloque medio','Bloque bajo','Defensa del área','Otras acciones defensivas'],
+  'Momentos con balón':['Inicio de juego','Progresión','Finalización','Otras acciones ofensivas'],
+  'Momentos sin balón':['Presión alta','Bloque medio','Bloque bajo','Defensa del área','Otras acciones defensivas'],
   'Transición ataque-defensa':['Pérdida','Presión tras pérdida','Repliegue','Otra transición defensiva'],
   'Transición defensa-ataque':['Recuperación','Ataque rápido','Contraataque','Otra transición ofensiva'],
   'Acciones a balón parado':['Córner ofensivo','Córner defensivo','Falta ofensiva','Falta defensiva','Saque de banda','Otras ABP']
@@ -623,7 +629,7 @@ body.fu-legacy-mode #fu-return{display:block}
   const x={id:txt(d.id,100)||stamp(),own:txt(d.own,90)||'FC Goa',name:txt(d.name,100),comp:txt(d.comp,80)||'Indian Super League',date:/^\d{4}-\d{2}-\d{2}$/.test(d.date)?d.date:'',official:cleanURL(d.official)||'',primaryvideo:youtube(d.primaryvideo)?cleanURL(d.primaryvideo):'',context:txt(d.context,4000),actions:[]};
   for(const a of Array.isArray(d.actions)?d.actions.slice(0,MAX_ACTIONS):[]){if(!a||typeof a!=='object')continue;
    const action={};for(const k of FORM)action[k]=txt(a[k],['observation','interpretation','preparation'].includes(k)?2500:190);
-   action.id=txt(a.id,100)||stamp();action.phase=Object.hasOwn(PHASES,action.phase)?action.phase:Object.keys(PHASES)[0];action.subphase=PHASES[action.phase].includes(action.subphase)?action.subphase:PHASES[action.phase][0];
+   action.id=txt(a.id,100)||stamp();action.phase=({'Organización ofensiva':'Momentos con balón','Organización defensiva':'Momentos sin balón'})[action.phase]||action.phase;action.phase=Object.hasOwn(PHASES,action.phase)?action.phase:Object.keys(PHASES)[0];action.subphase=PHASES[action.phase].includes(action.subphase)?action.subphase:PHASES[action.phase][0];
    action.review=['Pendiente','Observado por analista','Contrastado por analista'].includes(action.review)?action.review:'Pendiente';action.priority=['Alta','Media','Baja'].includes(action.priority)?action.priority:'Media';
    action.videourl=youtube(action.videourl)?cleanURL(action.videourl):'';action.extraurl=cleanURL(action.extraurl)||'';
    action.start=seconds(action.start)===null?'':action.start;action.end=seconds(action.end)===null?'':action.end;
@@ -642,8 +648,77 @@ body.fu-legacy-mode #fu-return{display:block}
  function statusStat(){const list=obj().actions,ph=new Set(list.map(a=>a.phase)),clips=list.filter(hasClip).length;R('stat-actions').textContent=list.length;R('stat-videos').textContent=clips;R('stat-reviewed').textContent=list.filter(x=>x.review!=='Pendiente').length;R('stat-phases').textContent=ph.size+' / 5'}
  function hasClip(a){const s=seconds(a.start),e=seconds(a.end);return Boolean(youtube(a.videourl)&&s!==null&&e!==null&&e>s)}
  function gotoYouTube(a){const id=youtube(a.videourl);return id?'https://www.youtube.com/watch?v='+encodeURIComponent(id)+'&t='+seconds(a.start)+'s':''}
- function showVideo(a){if(!hasClip(a)){alertMsg('La acción todavía no tiene un intervalo válido de YouTube.','error');return}
-  const id=youtube(a.videourl),s=seconds(a.start),e=seconds(a.end),holder=R('player');holder.replaceChildren();const cap=document.getElementById('fu-rival-video-caption');if(cap){cap.hidden=false;cap.replaceChildren();cap.append(document.createTextNode('Secuencia etiquetada: '+a.phase+' · '+time(a.start)+'–'+time(a.end)));}const frame=document.createElement('iframe');frame.title='Reproductor de la secuencia · '+a.phase;frame.src='https://www.youtube-nocookie.com/embed/'+id+'?start='+s+'&end='+e+'&rel=0&playsinline=1';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.loading='eager';holder.append(frame);holder.scrollIntoView({block:'nearest',behavior:'smooth'});alertMsg('Secuencia '+time(a.start)+'–'+time(a.end)+' cargada. Si el canal no permite insertar el vídeo, usa «Abrir en YouTube».');
+ // FA360 official embed: no download, no copying frames, respects owner restrictions.
+ const FA360Player=(()=>{
+  let version=0,apiPromise=null;
+  function api(){
+   if(window.YT && typeof window.YT.Player==='function')return Promise.resolve(window.YT);
+   if(apiPromise)return apiPromise;
+   apiPromise=new Promise((resolve,reject)=>{
+    const previous=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=function(){
+     if(typeof previous==='function'){try{previous();}catch(e){}}
+     if(window.YT && window.YT.Player)resolve(window.YT);
+     else reject(new Error('API de YouTube incompleta'));
+    };
+    const existing=document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    if(!existing){
+     const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;
+     script.onerror=()=>reject(new Error('No se puede cargar el reproductor de YouTube'));
+     document.head.append(script);
+    }
+   });
+   return apiPromise;
+  }
+  function play(config){
+   const id=String(config.id||'');if(!/^[A-Za-z0-9_-]{11}$/.test(id))return false;
+   const holder=R('player'),caption=document.getElementById('fu-rival-video-caption');
+   if(!holder||!caption)return false;
+   const request=++version;
+   const q=new URLSearchParams({playsinline:'1',rel:'0',enablejsapi:'1',origin:window.location.origin});
+   if(Number.isFinite(config.start)&&config.start>0)q.set('start',String(config.start));
+   if(Number.isFinite(config.end)&&config.end>0)q.set('end',String(config.end));
+   const iframe=document.createElement('iframe');iframe.title='Reproductor de YouTube: '+String(config.title||'Partido');
+   iframe.src='https://www.youtube.com/embed/'+id+'?'+q.toString();
+   iframe.referrerPolicy='strict-origin-when-cross-origin';
+   iframe.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+   iframe.allowFullscreen=true;iframe.loading='eager';
+   holder.replaceChildren(iframe);
+   caption.hidden=false;caption.replaceChildren();
+   const title=document.createElement('strong');title.textContent=String(config.title||'Vídeo del partido');
+   const note=document.createElement('span');note.className='fu-video-state';
+   const link=document.createElement('a');link.textContent='Abrir vídeo original en YouTube';link.target='_blank';link.rel='noopener noreferrer';
+   link.href='https://www.youtube.com/watch?v='+id+(Number.isFinite(config.start)&&config.start>0?'&t='+config.start+'s':'');
+   const source=document.createElement('small');source.textContent='Reproductor oficial insertado · sin descargas · tiempo de vídeo distinto del minuto de partido';
+   caption.append(title,note,link,source);
+   function state(message,error){if(request!==version)return;note.textContent=message;note.style.color=error?'#a83f27':'#2c5276';}
+   state('Cargando vídeo en FA360. Pulsa ▶ dentro del reproductor cuando aparezca.');
+   api().then(YT=>{
+    if(request!==version||!iframe.isConnected)return;
+    new YT.Player(iframe,{events:{
+     onReady:()=>state('Reproductor preparado. Pulsa ▶ para iniciar el partido en esta pantalla.'),
+     onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING)state('Reproduciendo dentro de FOOTBALL ANALYSIS 360°.');},
+     onError:e=>{
+      const code=Number(e.data);
+      if(code===101||code===150)state('El canal no permite insertar este vídeo, o ya no está disponible. Prueba «Abrir vídeo original en YouTube».',true);
+      else if(code===100)state('El vídeo no está disponible o ha pasado a privado. Compruébalo en YouTube.',true);
+      else if(code===153)state('YouTube no ha recibido la identificación de origen requerida para reproducir aquí. Prueba abrirlo en YouTube.',true);
+      else state('YouTube ha rechazado la reproducción de este vídeo (error '+code+'). Comprueba el enlace original.',true);
+     }
+    }});
+   }).catch(()=>state('No se ha podido cargar el control de YouTube. El vídeo sigue disponible mediante su enlace original.',true));
+   holder.scrollIntoView({block:'center',behavior:'smooth'});
+   window.__FA360_ACTIVE_MATCH_VIDEO__=id;
+   return true;
+  }
+  return {play};
+ })();
+ window.FA360Player=FA360Player;
+ function showVideo(a){
+  if(!hasClip(a)){alertMsg('La acción todavía no tiene un intervalo válido de YouTube.','error');return}
+  const id=youtube(a.videourl),start=seconds(a.start),end=seconds(a.end);
+  FA360Player.play({id,start,end,title:'Secuencia · '+a.phase+' · '+time(a.start)+'–'+time(a.end)});
+  alertMsg('Secuencia preparada en el reproductor integrado. El vídeo puede requerir que pulses ▶.');
  }
  function renderEntries(){statusStat();const d=obj(),q=R('filtertext').value.trim().toLocaleLowerCase('es'),phase=R('filterphase').value;
   const filtered=d.actions.filter(a=>(!phase||a.phase===phase)&&(!q||[a.playername,a.phase,a.subphase,a.sourcematch,a.observation,a.interpretation,a.preparation].join(' ').toLocaleLowerCase('es').includes(q)));
@@ -726,20 +801,8 @@ body.fu-legacy-mode #fu-return{display:block}
   if(!m || !m.video)return;
   const matchId=(()=>{try{const u=new URL(m.video);return u.searchParams.get('v')||'';}catch{return '';}})();
   if(!/^[\w-]{11}$/.test(matchId))return;
-  const holder=$('fu-rival-player'),caption=$('fu-rival-video-caption');
-  if(!holder || !caption)return;
-  const iframe=E('iframe');iframe.title='Partido completo: '+m.teams;
-  iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(matchId)+'?playsinline=1&rel=0';
-  iframe.referrerPolicy='strict-origin-when-cross-origin';
-  iframe.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-  iframe.allowFullscreen=true;iframe.loading='eager';
-  holder.replaceChildren(iframe);
-  caption.hidden=false;caption.replaceChildren(E('strong','',m.teams+' · '+m.fullDate),E('span','',
-   'Reproducción del partido completo desde el canal de YouTube. No es un corte etiquetado ni un análisis táctico. Si no se reproduce aquí, abre el enlace original.'),
-   A('Abrir el partido en YouTube',m.video));
-  holder.scrollIntoView({block:'center',behavior:'smooth'});
-  const status=$('fu-rival-status');if(status){status.textContent='Partido seleccionado: '+m.teams+'. El vídeo está disponible para su revisión; los minutos de vídeo no equivalen automáticamente al reloj del partido.';status.dataset.tone='ok';}
-  window.__FA360_ACTIVE_MATCH_VIDEO__=matchId;
+  if(!window.FA360Player?.play({id:matchId,title:m.teams+' · '+m.fullDate}))return;
+  const status=$('fu-rival-status');if(status){status.textContent='Partido seleccionado: '+m.teams+'. El reproductor oficial se ha abierto dentro de FA360. Pulsa ▶ para comenzar.';status.dataset.tone='ok';}
  }
  function videoControls(m){
   if(!m.video)return [A('Buscar vídeo oficial',youtubeLink(m))];
@@ -850,11 +913,11 @@ body.fu-legacy-mode #fu-return{display:block}
     if(e.passType==='Corner' || (e.type==='Shot' && pattern==='From Corner'))return ['Acciones a balón parado','Córner ofensivo','Contexto de córner; verificar secuencia'];
     if(e.passType==='Free Kick'||(e.type==='Shot'&&pattern==='From Free Kick'))return ['Acciones a balón parado','Falta ofensiva','Contexto de falta; verificar secuencia'];
     if(e.passType==='Throw-in')return ['Acciones a balón parado','Saque de banda','Saque de banda registrado'];
-    if(e.type==='Shot')return ['Organización ofensiva','Finalización','Remate registrado; fase táctica no confirmada'];
+    if(e.type==='Shot')return ['Momentos con balón','Finalización','Remate registrado; fase táctica no confirmada'];
     if(['Ball Recovery','Interception'].includes(e.type))return ['Transición defensa-ataque','Recuperación','Recuperación/intervención; no demuestra transición sin vídeo'];
     if(['Miscontrol','Dispossessed'].includes(e.type))return ['Transición ataque-defensa','Pérdida','Posible pérdida; revisar quién obtiene el balón'];
-    if(['Pressure','Clearance','Block','Duel'].includes(e.type))return ['Organización defensiva','Otras acciones defensivas','Acción defensiva sugerida; contexto pendiente'];
-    if(['Pass','Carry','Dribble','Ball Receipt*'].includes(e.type))return ['Organización ofensiva','Progresión','Acción con balón; subfase por confirmar'];
+    if(['Pressure','Clearance','Block','Duel'].includes(e.type))return ['Momentos sin balón','Otras acciones defensivas','Acción defensiva sugerida; contexto pendiente'];
+    if(['Pass','Carry','Dribble','Ball Receipt*'].includes(e.type))return ['Momentos con balón','Progresión','Acción con balón; subfase por confirmar'];
     return ['Sin clasificar','', 'Tipo de evento sin clasificación táctica automática'];
   }
   function clock(e){return String(e.minute).padStart(2,'0')+':'+String(e.second).padStart(2,'0')}
