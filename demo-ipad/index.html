@@ -466,7 +466,7 @@ body.fu-legacy-mode #fu-return{display:block}
    if($('fu-enter-legacy'))$('fu-enter-legacy').disabled=!isReady;
  }}
  document.querySelectorAll('#fu-shell [data-screen],#fu-shell [data-goto]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.screen||el.dataset.goto)));
- const requestedScreen=new URLSearchParams(location.search).get('vista');if(requestedScreen&&Object.hasOwn(titles,requestedScreen))navigate(requestedScreen);
+ const requestedScreen=new URLSearchParams(location.search).get('vista');
  $('fu-import').addEventListener('click',()=>$('fu-csv').click());
  // CSV reader supports raw semicolon-delimited Sportian in English or Spanish, and FA360 normalised comma-delimited CSV.
  function parseDelimited(source, sep){
@@ -588,7 +588,7 @@ body.fu-legacy-mode #fu-return{display:block}
  });
  $('fu-return').addEventListener('click',()=>{document.body.classList.remove('fu-legacy-mode');navigate('inicio')});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fu-legacy-mode')){document.body.classList.remove('fu-legacy-mode');navigate('inicio')}});
- navigate('inicio');
+ navigate(requestedScreen && Object.hasOwn(titles,requestedScreen) ? requestedScreen : 'inicio');
 })();
 </script>
 
