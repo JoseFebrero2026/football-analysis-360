@@ -2,8 +2,8 @@
 (function (root) {
   'use strict';
   var scriptURL = document.currentScript && document.currentScript.src;
-  var workerURL = new URL('clip-export-worker.mjs?v=1.34.0', scriptURL || document.baseURI).href;
-  var bundleWorkerURL = new URL('clip-bundle-worker.mjs?v=1.34.0', scriptURL || document.baseURI).href;
+  var workerURL = new URL('clip-export-worker.mjs?v=1.34.1', scriptURL || document.baseURI).href;
+  var bundleWorkerURL = new URL('clip-bundle-worker.mjs?v=1.34.1', scriptURL || document.baseURI).href;
   var sequence = 0;
   var MAX_SECONDS = 300;
   var MAX_BYTES = 128 * 1024 * 1024;

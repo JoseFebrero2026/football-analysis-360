@@ -171,11 +171,15 @@
       }
     }
     function stopRange() { clipEnd = null; awaitingRangePlayback = false; loadingAction = null; playingActionId = ''; playlistRun = null; }
+    function currentExportTitle() {
+      var value = typeof options.getExportTitle === 'function' ? options.getExportTitle() : options.exportTitle;
+      return String(value || 'Selección de acciones');
+    }
     function playlistPlan() { return M.playlistExportPlan({ actions: actions, videoPlaylist: playlist }); }
     function playlistSignature() {
       // Include only the selected evidence and export metadata. Unrelated edits
       // must not cancel an export; selected-source/timing edits must cancel it.
-      return JSON.stringify([playlist.actionIds, playlistPlan()]);
+      return JSON.stringify([playlist.actionIds, playlistPlan(), currentExportTitle()]);
     }
     function playlistIssue(plan, forExport) {
       if (plan.issues.length) return plan.issues[0].message;
@@ -403,7 +407,7 @@
       var token = exportGeneration, selectedSource = copy(source), signature = playlistSignature();
       exportMessage = 'Preparando los clips de la selección…';
       exportJob = root.FA360ClipExport.startBundle({ file: localFiles.get(selectedSource.id), source: selectedSource,
-        intervals: copy(plan.intervals), title: options.exportTitle || 'Selección de acciones',
+        intervals: copy(plan.intervals), title: currentExportTitle(),
         onProgress: function (progress) {
           if (destroyed || token !== exportGeneration) return;
           if (Math.floor(progress * 100) !== Math.floor(exportProgress * 100)) { exportProgress = progress; updatePlaylistState(); }

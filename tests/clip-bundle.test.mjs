@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 const bundleURL = process.env.FA360_CLIP_BUNDLE_CORE
@@ -17,13 +18,13 @@ const fixtureBytes = await readFile(process.env.FA360_CLIP_FIXTURE || new URL('.
 const silentBytes = await readFile(process.env.FA360_CLIP_SILENT_FIXTURE || new URL('./fixtures/clip-source-silent.mp4', import.meta.url));
 
 function fixture(bytes = fixtureBytes, FileType = File) { return new FileType([bytes], 'clip-source.mp4', { type: 'video/mp4', lastModified: 0 }); }
-async function sourceFor(file) {
+async function sourceFor(file, duration = 15) {
   const firstEnd = Math.min(file.size, 65536), tailStart = Math.max(firstEnd, file.size - 65536), hash = createHash('sha256');
   hash.update('FA360-local-samples-v1:' + file.size + ':');
   hash.update(new Uint8Array(await file.slice(0, firstEnd).arrayBuffer()));
   hash.update(new Uint8Array(await file.slice(tailStart).arrayBuffer()));
   return Object.freeze({ kind: 'local', id: 'local_' + hash.digest('hex'), name: file.name,
-    size: file.size, duration: 15, mime: 'video/mp4', lastModified: 0 });
+    size: file.size, duration, mime: 'video/mp4', lastModified: 0 });
 }
 function interval(actionId, start, end, extra = {}) {
   return { actionId, start, end, sectionId: 'fase_ofensiva', phase: 'Fase ofensiva', subphase: 'Finalización',
@@ -226,4 +227,87 @@ test('rechaza múltiples ediciones elst que el demuxer solo interpretaría parci
   await rejectsCode(inspectMp4ClipSource({ file, source }), 'UNSUPPORTED_EDITS');
   await rejectsCode(exportMp4Clip({ file, source, start: 1, end: 3 }), 'UNSUPPORTED_EDITS');
   await rejectsCode(exportClipBundle({ file, source, intervals: ranges() }), 'UNSUPPORTED_EDITS');
+});
+
+test('un recorte de otro clip completa los B-frames finales y declara la duración que reproduce FFmpeg', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'fa360-tail-regression-'));
+  function run(program, args) {
+    const result = spawnSync(program, args, { maxBuffer: 8 * 1024 * 1024 });
+    assert.equal(result.status, 0, result.stderr?.toString() || String(result.error));
+    return result;
+  }
+  function decodeFrames(path) {
+    const result = run('ffmpeg', ['-hide_banner', '-loglevel', 'warning', '-i', path, '-map', '0:v:0', '-an',
+      '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', '-f', 'framemd5', '-']);
+    assert.doesNotMatch(result.stderr.toString(), /invalid timestamps|non.?monoton|corrupt|missing reference|error/i);
+    return result.stdout.toString().split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split(',').map(value => value.trim()))
+      .filter(columns => Number(columns[2]) >= 0).map(columns => columns.at(-1));
+  }
+  function probe(path) {
+    return JSON.parse(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name,duration,channels', '-of', 'json', path]).stdout);
+  }
+  try {
+    const original = fixture(), originalSource = await sourceFor(original);
+    const parent = await exportMp4Clip({ file: original, source: originalSource, start: 2.25, end: 5 });
+    const derived = fixture(new Uint8Array(await parent.blob.arrayBuffer()));
+    const source = await sourceFor(derived, parent.duration);
+    const mutableSource = { ...source };
+    let mutated = false;
+    const request = { file: derived, source: mutableSource, start: 1.2, end: 2.5,
+      onProgress(value) {
+        if (!mutated && value > 0.9) {
+          mutated = true; request.start = 0; request.end = 0.5;
+          mutableSource.id = 'local_' + '0'.repeat(64); mutableSource.duration = 20;
+        }
+      }
+    };
+    const result = await exportMp4Clip(request);
+    assert.equal(mutated, true);
+    assert.equal(result.requestedStart, 1.2); assert.equal(result.requestedEnd, 2.5);
+    assert.equal(result.duration, 1.39); assert.equal(result.audioStatus, 'preserved');
+    assert.ok(result.duration - (2.5 - 1.2) <= 0.3);
+    const outputPath = join(directory, 'recorte.mp4'), originalPath = join(directory, 'original.mp4');
+    await writeFile(outputPath, new Uint8Array(await result.blob.arrayBuffer())); await writeFile(originalPath, fixtureBytes);
+    const inspected = probe(outputPath);
+    assert.ok(Math.abs(Number(inspected.format.duration) - result.duration) <= 0.000001);
+    assert.equal(inspected.streams.find(track => track.codec_type === 'video').duration, '1.390000');
+    const audio = inspected.streams.find(track => track.codec_type === 'audio');
+    assert.equal(audio.codec_name, 'aac'); assert.equal(audio.channels, 2);
+    const reference = decodeFrames(originalPath), actual = decodeFrames(outputPath);
+    // Original frames 3.48…4.80 are continuous: the two final reference-tail frames
+    // are retained, within the accepted 90 ms tail, rather than producing a DTS gap.
+    assert.deepEqual(actual, reference.slice(87, 121));
+    const sourcePackets = await packetSignature(derived), outputPackets = await packetSignature(result.blob);
+    for (let index = 0; index < sourcePackets.length; index++) {
+      const hashes = new Set(sourcePackets[index].packets.map(packet => packet.hash));
+      assert.equal(sourcePackets[index].codec, outputPackets[index].codec);
+      assert.ok(outputPackets[index].packets.every(packet => hashes.has(packet.hash)));
+    }
+    const decodedAudio = run('ffmpeg', ['-hide_banner', '-loglevel', 'warning', '-i', outputPath, '-map', '0:a:0', '-vn',
+      '-ac', '2', '-ar', '48000', '-c:a', 'pcm_f32le', '-f', 'f32le', '-']);
+    assert.equal(decodedAudio.stderr.toString(), '');
+    assert.ok(Math.abs(decodedAudio.stdout.length / (48000 * 2 * 4) - Number(audio.duration)) < 0.03);
+    let onset = null;
+    for (let frame = 0; frame + 240 <= decodedAudio.stdout.length / 8; frame += 240) {
+      let sum = 0;
+      for (let sample = 0; sample < 240; sample++) sum += decodedAudio.stdout.readFloatLE((frame + sample) * 8) ** 2;
+      if (Math.sqrt(sum / 240) > 0.03) { onset = frame / 48000; break; }
+    }
+    assert.ok(onset !== null && Math.abs(onset - 0.55) < 0.03, 'el pulso AAC conserva su posición tras el recorte');
+
+    const bundle = await exportClipBundle({ file: derived, source,
+      intervals: [interval('primera', 1.2, 2.5), interval('segunda', 0.2, 0.9)] });
+    const entries = localEntries(Buffer.from(await bundle.blob.arrayBuffer()));
+    const manifest = JSON.parse(entries.get('seleccion.json').bytes);
+    assert.equal(manifest.version, '1.34.1');
+    for (const [index, item] of bundle.files.entries()) {
+      const path = join(directory, item.filename); await writeFile(path, entries.get(item.filename).bytes);
+      const inspectedClip = probe(path);
+      assert.ok(Math.abs(Number(inspectedClip.format.duration) - item.duration) <= 0.000001);
+      assert.equal(manifest.clips[index].duration, item.duration);
+    }
+    assert.equal(bundle.files[0].requestedStart, 1.2); assert.equal(bundle.files[0].requestedEnd, 2.5);
+    assert.equal(bundle.files[0].duration, 1.39); assert.equal(bundle.files[1].duration, 0.71);
+    assert.equal(manifest.totalDuration, bundle.totalDuration);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

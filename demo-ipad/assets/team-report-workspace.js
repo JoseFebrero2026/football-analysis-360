@@ -254,7 +254,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.34<small>Selección y paquetes de clips</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.34.1<small>Selección y paquetes de clips</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -433,7 +433,10 @@
     var ownerId = dossier().id, generation = ++videoGeneration, d = dossier();
     videoWorkspaceHandle = window.FA360VideoWorkspace.mount(target, {
       model: M, dossierId: ownerId, workspace: d.videoWorkspace, playlist: d.videoPlaylist,
-      exportTitle: (d.own || 'Equipo') + ' - ' + (d.name || 'Selección de acciones'),
+      getExportTitle: function () {
+        var owner = state.dossiers.find(function (row) { return row.id === ownerId; });
+        return owner ? (owner.own || 'Equipo') + ' - ' + (owner.name || 'Selección de acciones') : 'Selección de acciones';
+      },
       primaryVideo: d.primaryvideo, actions: d.actions,
       onWorkspaceChange: function (workspace) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
@@ -740,6 +743,7 @@
     if (target.dataset.meta) {
       if (['official', 'primaryvideo'].includes(target.dataset.meta) && !acceptURLDraft(target, d[target.dataset.meta])) return;
       d[target.dataset.meta] = target.value; changed = true; setHeader();
+      if (videoWorkspaceHandle && ['own', 'name'].includes(target.dataset.meta)) videoWorkspaceHandle.refreshActions(d.actions);
     } else if (target.hasAttribute('data-brand')) {
       d.reportProfile.brand = target.value; changed = true;
     } else if (target.dataset.filter) {

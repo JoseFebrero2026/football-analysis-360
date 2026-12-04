@@ -1,6 +1,6 @@
 /* Local MP4 export. Only encoded H.264/AAC packets are copied; no video is uploaded. */
 import {
-  BlobSource, Conversion, Input, MP4, Mp4OutputFormat, Output, QTFF, StreamTarget,
+  BlobSource, Conversion, EncodedPacketSink, Input, MP4, Mp4OutputFormat, Output, QTFF, StreamTarget,
   UnsupportedInputFormatError
 } from './vendor/mediabunny-1.66.5.min.mjs';
 
@@ -181,15 +181,30 @@ async function inspectIsoTracks(file, signal) {
       throw error('METADATA_TOO_LARGE', 'Las cabeceras de este vídeo son demasiado grandes para la exportación local. Utiliza otra copia del archivo.');
     }
     const tracks = [];
+    let movieDuration = null, movieTimescale = null;
     for await (const child of boxes(box.content, box.end, 1)) {
       if (child.type === 'trak') tracks.push(await trackInfo(child));
+      else if (child.type === 'mvhd') {
+        if (movieTimescale !== null || child.end - child.content < 20) throw malformed();
+        const version = (await read(child.content, 4)).getUint8(0);
+        if (version !== 0 && version !== 1) throw malformed();
+        const position = child.content + (version === 1 ? 20 : 12), length = version === 1 ? 12 : 8;
+        if (position + length > child.end) throw malformed();
+        const header = await read(position, length);
+        movieTimescale = header.getUint32(0);
+        if (!movieTimescale) throw malformed();
+        const ticks = version === 1 ? header.getBigUint64(4) : BigInt(header.getUint32(4));
+        if (ticks > BigInt(Number.MAX_SAFE_INTEGER)) throw malformed();
+        // Zero durations are valid for some fragmented inputs, but not our finalized outputs.
+        if (ticks > 0n) movieDuration = Number(ticks) / movieTimescale;
+      }
     }
     const video = tracks.filter(kind => kind === 'video').length;
     const audio = tracks.filter(kind => kind === 'audio').length;
     if (video !== 1 || audio > 1) {
       throw error('UNSUPPORTED_TRACKS', 'Esta versión admite una sola pista de vídeo y, como máximo, una de audio. No se ha descartado ninguna pista para crear el clip.');
     }
-    return { video, audio };
+    return { video, audio, movieDuration, movieTimescale };
   }
   throw malformed();
 }
@@ -284,9 +299,11 @@ async function inspectSourceInput(input, file, expectedDuration, signal) {
   if (inventory.audio !== Number(Boolean(original.audio))) {
     throw error('UNSUPPORTED_TRACKS', 'No se reconocen todas las pistas audiovisuales del archivo. No se exportará un clip con pistas ausentes.');
   }
-  const [realDuration, videoDuration] = await Promise.all([
-    input.computeDuration(original.tracks), original.video.computeDuration()
+  const [packetDuration, videoPacketDuration, videoMetadataDuration] = await Promise.all([
+    input.computeDuration(original.tracks), original.video.computeDuration(), original.video.getDurationFromMetadata()
   ]);
+  const realDuration = inventory.movieDuration ?? packetDuration;
+  const videoDuration = Math.min(realDuration, videoMetadataDuration ?? videoPacketDuration);
   checkCancelled(signal);
   if (!Number.isFinite(realDuration) || realDuration <= 0 || !Number.isFinite(videoDuration) || videoDuration <= 0) {
     throw error('INVALID_DURATION', 'No se ha podido comprobar la duración real del vídeo.');
@@ -322,8 +339,39 @@ export async function inspectMp4ClipSource({ file, source, signal } = {}) {
   } finally { signal?.removeEventListener('abort', stop); input?.dispose(); }
 }
 
-/** Prepare a bounded MP4 from the original local file without decoding or encoding. */
-export async function exportMp4Clip({ file, source, start, end, onProgress, signal, maxBytes = CLIP_EXPORT_LIMITS.maxBytes } = {}) {
+/** Prepare a bounded MP4; a single tail-completion retry can retain required B-frames. */
+export async function exportMp4Clip(options = {}) {
+  options = { ...options, source: options.source ? { ...options.source } : options.source };
+  validateRequest({ ...options, maxBytes: options.maxBytes === undefined ? CLIP_EXPORT_LIMITS.maxBytes : options.maxBytes });
+  let lastProgress = -1;
+  function report(value) {
+    checkCancelled(options.signal);
+    if (value > lastProgress) { lastProgress = value; options.onProgress?.(value); }
+    checkCancelled(options.signal);
+  }
+  let result;
+  try {
+    result = await exportMp4ClipAttempt({ ...options, onProgress: value => report(value * 0.95) });
+  } catch (reason) {
+    if (reason?.code !== 'TIMING_RETRY_REQUIRED') throw reason;
+    if (!Number.isFinite(reason.retryEnd) || reason.retryEnd <= options.end ||
+        reason.retryEnd - options.end > CLIP_EXPORT_LIMITS.maxTailSeconds) {
+      throw error('TRIM_NOT_SUPPORTED', 'Este intervalo no permite conservar una temporización correcta. Ajusta las marcas o utiliza otra copia del vídeo.');
+    }
+    try {
+      result = await exportMp4ClipAttempt({ ...options, onProgress: value => report(0.95 + value * 0.049) }, reason.retryEnd);
+    } catch (retryReason) {
+      if (retryReason?.code === 'TIMING_RETRY_REQUIRED') {
+        throw error('TRIM_NOT_SUPPORTED', 'Este intervalo no permite conservar una temporización correcta. Ajusta las marcas o utiliza otra copia del vídeo.');
+      }
+      throw retryReason;
+    }
+  }
+  report(1);
+  return result;
+}
+
+async function exportMp4ClipAttempt({ file, source, start, end, onProgress, signal, maxBytes = CLIP_EXPORT_LIMITS.maxBytes }, copyEnd) {
   validateRequest({ file, source, start, end, maxBytes, signal, onProgress });
   const expectedSource = { id: source.id.toLowerCase(), duration: source.duration };
   const requestedStart = start, requestedEnd = end;
@@ -353,7 +401,7 @@ export async function exportMp4Clip({ file, source, start, end, onProgress, sign
     if (start >= videoDuration || end > Math.min(realDuration, videoDuration) + RANGE_TOLERANCE) {
       throw error('RANGE_OUT_OF_BOUNDS', 'El tramo queda fuera de la duración real del vídeo. Revisa las marcas.');
     }
-    const trimEnd = Math.min(end, videoDuration, realDuration);
+    const trimEnd = Math.min(copyEnd ?? end, videoDuration, realDuration);
     collector = pagedCollector(maxBytes, signal);
     output = new Output({ target: new StreamTarget(collector.stream), format: new Mp4OutputFormat({ fastStart: false }) });
     conversion = await Conversion.init({
@@ -374,12 +422,34 @@ export async function exportMp4Clip({ file, source, start, end, onProgress, sign
     report(0.97);
     verification = new Input({ source: new BlobSource(blob, { maxCacheSize: CLIP_EXPORT_LIMITS.maxCacheBytes, useStreamReader: false }), formats: [MP4] });
     const verified = await readTracks(verification, signal);
-    const [duration, exportedVideoDuration] = await Promise.all([
-      verification.computeDuration(verified.tracks), verified.video.computeDuration()
+    const [container, metadataDurations, packetDurations, resolutions] = await Promise.all([
+      inspectIsoTracks(blob, signal),
+      Promise.all(verified.tracks.map(track => track.getDurationFromMetadata())),
+      Promise.all(verified.tracks.map(track => track.computeDuration())),
+      Promise.all(verified.tracks.map(track => track.getTimeResolution()))
     ]);
     checkCancelled(signal);
     if (Boolean(verified.audio) !== Boolean(original.audio) || verified.videoCodec !== original.videoCodec || verified.audioCodec !== original.audioCodec) {
       throw error('TRACKS_NOT_PRESERVED', 'El archivo resultante no conserva las pistas del original. No se ofrecerá para descargar.');
+    }
+    const duration = container.movieDuration, exportedVideoDuration = metadataDurations[0];
+    if ([duration, ...metadataDurations].some(value => !Number.isFinite(value) || value <= 0)) {
+      throw error('TRIM_NOT_SUPPORTED', 'No se ha podido comprobar la duración declarada del clip generado.');
+    }
+    const consistentPackets = packetDurations.every((value, index) => Number.isFinite(value) &&
+      Math.abs(value - metadataDurations[index]) <= Math.max(0.000001, 1 / resolutions[index]) * 1.01);
+    const consistentContainer = Math.abs(duration - Math.max(...metadataDurations)) <= 1 / container.movieTimescale + 0.000001;
+    if (!consistentPackets || !consistentContainer) {
+      // Conversion may include a future reference frame but stop before its trailing B-frames.
+      // Reusing the largest already-included PTS as trim.end retains that small decode tail
+      // without deliberately pulling in the next future reference. Never retry more than once.
+      const last = await new EncodedPacketSink(verified.video).getPacket(Infinity, { metadataOnly: true });
+      checkCancelled(signal);
+      const resolution = await original.video.getTimeResolution();
+      const candidate = last ? Math.round((last.timestamp + start) * resolution) / resolution : NaN;
+      const reason = error('TIMING_RETRY_REQUIRED', 'El grupo final de imágenes necesita completar su temporización.');
+      reason.retryEnd = candidate > trimEnd && candidate <= videoDuration ? candidate : NaN;
+      throw reason;
     }
     if ([duration, exportedVideoDuration].some(value => !Number.isFinite(value) || value <= 0 ||
         value < expectedDuration - RANGE_TOLERANCE || value - expectedDuration > CLIP_EXPORT_LIMITS.maxTailSeconds + 0.000001)) {

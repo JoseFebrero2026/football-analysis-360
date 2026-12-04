@@ -1,4 +1,4 @@
-import { exportClipBundle } from './clip-bundle-core.mjs?v=1.34.0';
+import { exportClipBundle } from './clip-bundle-core.mjs?v=1.34.1';
 let activeJob = null;
 self.addEventListener('message', async event => {
   const data = event.data;

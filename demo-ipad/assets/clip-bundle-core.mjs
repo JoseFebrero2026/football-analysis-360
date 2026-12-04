@@ -1,5 +1,5 @@
-import { CLIP_EXPORT_LIMITS, exportMp4Clip, inspectMp4ClipSource } from './clip-export-core.mjs?v=1.34.0';
-import { createStoreZip, zipStoreSize } from './zip-store.mjs?v=1.34.0';
+import { CLIP_EXPORT_LIMITS, exportMp4Clip, inspectMp4ClipSource } from './clip-export-core.mjs?v=1.34.1';
+import { createStoreZip, zipStoreSize } from './zip-store.mjs?v=1.34.1';
 
 export const CLIP_BUNDLE_LIMITS = Object.freeze({ maxClips: 20, maxDuration: 300, maxBytes: CLIP_EXPORT_LIMITS.maxBytes });
 const TEXT_FIELDS = ['phase', 'subphase', 'playername', 'team', 'review', 'priority', 'sourcematch',
@@ -80,7 +80,7 @@ function documents(plan, files, createdAt) {
     requestedEnd: interval.end, duration: files[index]?.duration ?? null,
     audioStatus: files[index]?.audioStatus ?? null }));
   const totalDuration = files.reduce((sum, file) => sum + file.duration, 0);
-  const manifest = { schema: 'fa360-clip-bundle-v1', version: '1.34.0', title: plan.title, createdAt,
+  const manifest = { schema: 'fa360-clip-bundle-v1', version: '1.34.1', title: plan.title, createdAt,
     source: plan.source, count: clips.length, totalRequestedDuration: plan.totalRequestedDuration, totalDuration, clips };
   const cards = clips.map(clip => {
     const details = [['Observación', clip.observation], ['Interpretación', clip.interpretation], ['Aplicación', clip.preparation]]

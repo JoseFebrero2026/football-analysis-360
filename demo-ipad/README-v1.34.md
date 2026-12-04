@@ -1,5 +1,7 @@
 # v1.34 — Selección ordenada y paquetes de clips
 
+La revisión vigente de esta entrega es **v1.34.1**.
+
 ## Alcance y uso
 
 Esta entrega amplía el visor de `demo-ipad/` con una **selección ordenada de acciones**, reproducción consecutiva y descarga de un **ZIP de clips MP4 independientes**. Reutiliza el dossier, las evidencias y el exportador individual de v1.33. El esquema sigue siendo `fa360-rival-v2`.
@@ -42,7 +44,9 @@ Se mantiene Mediabunny **1.66.5**, distribuida bajo MPL-2.0 con licencia, aviso 
 
 ## Verificación y continuidad
 
-Desde la raíz del repositorio:
+La comprobación de la descarga pública permitió corregir dos incidencias en v1.34.1. El título del paquete se toma del dossier actualizado al preparar la selección; cambiar el equipo propio o el rival invalida un paquete anterior. Además, el exportador contrasta las duraciones de las pistas, los paquetes y la cabecera del MP4. Si el grupo final de imágenes queda incompleto, permite un único reintento para completar la pequeña cola de decodificación ya incluida. Las marcas solicitadas se conservan y sigue vigente el margen final máximo de 300 ms. Si la coherencia no se puede verificar, se rechaza el corte. La regresión reproduce el recorte de un MP4 previamente exportado y lo inspecciona con FFprobe y FFmpeg.
+
+Las pruebas de integración requieren Node.js, Python 3 y FFmpeg/FFprobe. Desde la raíz del repositorio:
 
 ```bash
 node --test tests/*.test.mjs tests/*.test.cjs
