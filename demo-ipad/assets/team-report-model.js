@@ -19,6 +19,13 @@
   var MAX_DECISIONS = 1000;
   var MAX_TEXT_LENGTH = 20000;
   var MAX_DATA_STRING = Math.ceil(MAX_VISUAL_BYTES / 3) * 4 + 1024;
+  var MAX_MEDIA_SIZE_BYTES = 512 * 1024 * 1024 * 1024;
+  var MAX_MEDIA_DURATION = 7 * 24 * 60 * 60;
+  var MAX_MEDIA_METADATA_LENGTH = 16384;
+  var CLIP_END_TOLERANCE = 0.05;
+  var TRANSIENT_MEDIA_KEYS = new Set(['file', 'blob', 'bloburl', 'objecturl', 'dataurl',
+    'base64', 'content', 'bytes', 'arraybuffer', 'buffer', 'src', 'stream', 'handle',
+    'filehandle', 'path', 'localpath', 'absolutepath', 'webkitrelativepath']);
   var DANGEROUS_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
   var own = function (object, key) { return Object.prototype.hasOwnProperty.call(object, key); };
   var idCounter = 0;
@@ -189,13 +196,27 @@
   }
 
   function seconds(value) {
-    if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : null;
-    if (typeof value !== 'string' || !/^\d{1,8}(?::\d{1,2}){0,2}$/.test(value.trim())) return null;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER / 1000) return null;
+      return Math.max(0, Math.round(value * 1000) / 1000);
+    }
+    if (typeof value !== 'string' || !/^\d{1,8}(?::\d{1,2}){0,2}(?:\.\d{1,3})?$/.test(value.trim())) return null;
     var parts = value.trim().split(':').map(Number);
     if (parts.length > 1 && parts[parts.length - 1] >= 60) return null;
     if (parts.length === 3 && parts[1] >= 60) return null;
     var result = parts.reduce(function (total, part) { return total * 60 + part; }, 0);
-    return Number.isSafeInteger(result) ? result : null;
+    return Number.isFinite(result) && result <= Number.MAX_SAFE_INTEGER / 1000
+      ? Math.round(result * 1000) / 1000 : null;
+  }
+
+  function formatTime(value) {
+    var parsed = seconds(value);
+    if (parsed === null) return '';
+    var milliseconds = Math.round(parsed * 1000), whole = Math.floor(milliseconds / 1000);
+    var h = Math.floor(whole / 3600), m = Math.floor(whole / 60) % 60, s = whole % 60;
+    var fraction = milliseconds % 1000;
+    return (h ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' +
+      String(s).padStart(2, '0') + (fraction ? '.' + String(fraction).padStart(3, '0') : '');
   }
 
   function youtube(value) {
@@ -210,10 +231,139 @@
     return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
   }
 
+  // Persist metadata only. Browser File/Blob instances already fail cloneData;
+  // these checks also reject JSON-shaped copies of transient handles or bytes.
+  function assertMediaMetadata(value, path) {
+    if (typeof value === 'string') {
+      if (/^(?:blob|data|file|filesystem):/i.test(value.replace(/[\u0000-\u0020\u007f]/g, ''))) {
+        fail('El respaldo del vídeo solo puede contener metadatos, no archivos ni direcciones temporales.', 'UNSAFE_MEDIA_DATA', path);
+      }
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    Object.keys(value).forEach(function (key) {
+      var compact = key.toLowerCase().replace(/[^a-z]/g, '');
+      if (TRANSIENT_MEDIA_KEYS.has(compact)) {
+        fail('El respaldo del vídeo no puede incluir archivos, contenido ni rutas locales.', 'UNSAFE_MEDIA_DATA', path + '.' + key);
+      }
+      assertMediaMetadata(value[key], path + '.' + key);
+    });
+  }
+
+  function normalizeMediaSource(value, path) {
+    path = path || 'media';
+    if (value === undefined || value === null) return null;
+    var source = cloneData(record(value, path), path);
+    assertMediaMetadata(source, path);
+    if (JSON.stringify(source).length > MAX_MEDIA_METADATA_LENGTH) {
+      fail('Los metadatos del vídeo superan el límite permitido; no se han recortado.', 'MEDIA_LIMIT', path);
+    }
+    if (source.kind === 'youtube') {
+      var address = cleanURL(source.url, false);
+      if (!address || !youtube(address)) fail('La fuente debe contener un enlace válido de YouTube.', 'INVALID_MEDIA_SOURCE', path + '.url');
+      source.url = address;
+      return source;
+    }
+    if (source.kind !== 'local') fail('Tipo de fuente de vídeo no reconocido.', 'INVALID_MEDIA_SOURCE', path + '.kind');
+    source.id = safeId(source.id, null, path + '.id');
+    if (!source.id || !/^local_[A-Za-z0-9_-]+$/.test(source.id)) {
+      fail('La referencia del archivo local debe tener un identificador local válido.', 'INVALID_MEDIA_SOURCE', path + '.id');
+    }
+    source.name = text(source.name, '', path + '.name', 1024);
+    if (!source.name.trim() || /[\u0000-\u001f\u007f/\\]/.test(source.name)) {
+      fail('Indica el nombre del archivo de vídeo, sin una ruta local.', 'INVALID_MEDIA_SOURCE', path + '.name');
+    }
+    if (!Number.isSafeInteger(source.size) || source.size <= 0 || source.size > MAX_MEDIA_SIZE_BYTES) {
+      fail('El tamaño declarado del archivo de vídeo no es válido.', 'INVALID_MEDIA_SOURCE', path + '.size');
+    }
+    if (!Number.isSafeInteger(source.lastModified) || source.lastModified < 0) {
+      fail('La fecha de modificación declarada del vídeo no es válida.', 'INVALID_MEDIA_SOURCE', path + '.lastModified');
+    }
+    if (typeof source.duration !== 'number' || !Number.isFinite(source.duration) || source.duration <= 0 || source.duration > MAX_MEDIA_DURATION) {
+      fail('La duración declarada del vídeo no es válida.', 'INVALID_MEDIA_SOURCE', path + '.duration');
+    }
+    source.mime = text(source.mime, '', path + '.mime', 120);
+    if (source.mime && !/^(?:video\/[a-z0-9][a-z0-9.+-]*|application\/octet-stream)$/i.test(source.mime)) {
+      fail('El tipo declarado del archivo debe corresponder a un vídeo.', 'INVALID_MEDIA_SOURCE', path + '.mime');
+    }
+    if (own(source, 'url')) fail('Un archivo local se vincula por sus metadatos, no por una URL.', 'UNSAFE_MEDIA_DATA', path + '.url');
+    return source;
+  }
+
+  function clipSource(action) {
+    try {
+      if (!isRecord(action)) return null;
+      var media = ownValue(action, 'media', 'action.media');
+      // An explicit source is authoritative. Never attach a bad local interval
+      // to an unrelated legacy YouTube URL as a silent fallback.
+      if (media !== undefined && media !== null) {
+        var source = normalizeMediaSource(media);
+        // action.media stores local descriptors only. YouTube actions retain
+        // their existing videourl field so editor, export and player agree.
+        return source && source.kind === 'local' ? source : null;
+      }
+      var address = ownValue(action, 'videourl', 'action.videourl');
+      return youtube(address) ? { kind: 'youtube', url: cleanURL(address, false) } : null;
+    } catch (error) { return null; }
+  }
+
   function hasClip(action) {
-    if (!action || typeof action !== 'object') return false;
-    var start = seconds(action.start), end = seconds(action.end);
-    return Boolean(youtube(action.videourl) && start !== null && end !== null && end > start);
+    try {
+      var source = clipSource(action);
+      if (!source) return false;
+      var start = seconds(ownValue(action, 'start', 'action.start'));
+      var end = seconds(ownValue(action, 'end', 'action.end'));
+      if (start === null || end === null || end <= start) return false;
+      return source.kind !== 'local' || start < source.duration && end <= source.duration + CLIP_END_TOLERANCE;
+    } catch (error) { return false; }
+  }
+
+  function normalizeVideoWorkspace(value) {
+    var path = 'videoWorkspace';
+    var workspace = value === undefined || value === null ? {} : cloneData(record(value, path), path);
+    workspace.source = normalizeMediaSource(workspace.source, path + '.source');
+    var drafts = optionalRecord(workspace.markerDrafts, path + '.markerDrafts');
+    ['inPoint', 'outPoint'].forEach(function (field) {
+      var raw = workspace[field], parsed = seconds(raw);
+      if (raw === undefined || raw === null || raw === '') {
+        workspace[field] = null;
+      } else if (parsed !== null) {
+        workspace[field] = parsed;
+        delete drafts[field];
+      } else {
+        if (typeof raw !== 'string' && !(typeof raw === 'number' && Number.isFinite(raw))) {
+          fail('La marca debe contener un tiempo o quedar vacía.', 'INVALID_MARKER', path + '.' + field);
+        }
+        if (typeof raw === 'string') text(raw, '', path + '.' + field);
+        workspace[field] = null;
+        drafts[field] = raw;
+      }
+      if (own(drafts, field) && typeof drafts[field] !== 'string' && !(typeof drafts[field] === 'number' && Number.isFinite(drafts[field]))) {
+        fail('El borrador de una marca debe conservar texto o un número.', 'INVALID_MARKER', path + '.markerDrafts.' + field);
+      }
+    });
+    if (Object.keys(drafts).length) workspace.markerDrafts = drafts;
+    else delete workspace.markerDrafts;
+    // Keep numeric ranges even if incomplete, reversed or outside the source.
+    // The viewer explains issues; importing a draft must not discard a dossier.
+    return workspace;
+  }
+
+  function videoWorkspaceIssues(value) {
+    var workspace;
+    try { workspace = normalizeVideoWorkspace(value); }
+    catch (error) { return [error.code === 'INVALID_MEDIA_SOURCE' || error.code === 'UNSAFE_MEDIA_DATA' ? 'invalid_source' : 'invalid_workspace']; }
+    var issues = [], start = workspace.inPoint, end = workspace.outPoint, source = workspace.source;
+    if (workspace.markerDrafts && own(workspace.markerDrafts, 'inPoint')) issues.push('invalid_in_point');
+    if (workspace.markerDrafts && own(workspace.markerDrafts, 'outPoint')) issues.push('invalid_out_point');
+    if (!source && (start !== null || end !== null)) issues.push('missing_source');
+    if ((start === null) !== (end === null)) issues.push('incomplete_range');
+    if (start !== null && end !== null && end <= start) issues.push('inverted_or_empty_range');
+    if (source && source.kind === 'local') {
+      if (start !== null && start >= source.duration) issues.push('in_point_outside_source');
+      if (end !== null && end > source.duration + CLIP_END_TOLERANCE) issues.push('out_point_outside_source');
+    }
+    return issues;
   }
 
   function sectionForAction(action) {
@@ -325,6 +475,10 @@
     });
     action.videourl = urlText(action.videourl, path + '.videourl');
     action.extraurl = urlText(action.extraurl, path + '.extraurl');
+    if (action.media !== undefined && action.media !== null) {
+      action.media = normalizeMediaSource(action.media, path + '.media');
+      if (action.media.kind !== 'local') fail('Las acciones de YouTube utilizan videourl; media se reserva para archivos locales.', 'INVALID_MEDIA_SOURCE', path + '.media.kind');
+    }
     if (action.sectionId !== undefined && action.sectionId !== null) action.sectionId = text(action.sectionId, '', path + '.sectionId', 200);
     // Unknown explicit section IDs and original phase/subphase text are retained.
     if (!action.sectionId) action.sectionId = sectionForAction(action);
@@ -373,6 +527,7 @@
     dossier.actions = dossier.actions.map(function (action, index) { return normalizeAction(action, index, dossier.id, used); });
     dossier.reportProfile = normalizeProfile(dossier.reportProfile, dossier.own);
     dossier.matchPlan = normalizePlan(dossier.matchPlan, dossier.id, used);
+    dossier.videoWorkspace = normalizeVideoWorkspace(dossier.videoWorkspace);
     return dossier;
   }
 
@@ -460,10 +615,14 @@
     SCHEMA: SCHEMA, LEGACY_SCHEMA: LEGACY_SCHEMA, SECTIONS: SECTIONS,
     MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
     LIMITS: { MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
-      MAX_DECISIONS: MAX_DECISIONS, MAX_TEXT_LENGTH: MAX_TEXT_LENGTH },
+      MAX_DECISIONS: MAX_DECISIONS, MAX_TEXT_LENGTH: MAX_TEXT_LENGTH,
+      MAX_MEDIA_SIZE_BYTES: MAX_MEDIA_SIZE_BYTES, MAX_MEDIA_DURATION: MAX_MEDIA_DURATION,
+      MAX_MEDIA_METADATA_LENGTH: MAX_MEDIA_METADATA_LENGTH, CLIP_END_TOLERANCE: CLIP_END_TOLERANCE },
     createDossier: createDossier, normalizeDossier: normalizeDossier, migrateWorkspace: migrateWorkspace,
     mergeWorkspaces: mergeWorkspaces, sectionForAction: sectionForAction, planSectionForAction: planSectionForAction,
-    seconds: seconds, youtube: youtube, hasClip: hasClip, cleanURL: cleanURL, createId: createId,
+    seconds: seconds, formatTime: formatTime, youtube: youtube, hasClip: hasClip, clipSource: clipSource,
+    normalizeMediaSource: normalizeMediaSource, normalizeVideoWorkspace: normalizeVideoWorkspace,
+    videoWorkspaceIssues: videoWorkspaceIssues, cleanURL: cleanURL, createId: createId,
     validateVisualDataUrl: validateVisualDataUrl
   });
 }));

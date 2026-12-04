@@ -40,6 +40,8 @@
   var notice = '';
   var noticeTone = 'info';
   var imageBusy = false;
+  var videoWorkspaceHandle = null;
+  var videoGeneration = 0;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -87,14 +89,15 @@
   }
   function videoId(value) { try { return M.youtube(value); } catch (_) { return null; } }
   function videoLink(a) {
-    var vid = videoId(a.videourl);
+    var source = M.clipSource(a);
+    if (!source || source.kind !== 'youtube') return '';
+    var vid = videoId(source.url);
     return vid ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + (sec(a.start) !== null ? '&t=' + sec(a.start) + 's' : '') : '';
   }
   function time(value) {
     var n = sec(value);
     if (n === null) return '—';
-    var h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, s = n % 60;
-    return (h ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return M.formatTime ? M.formatTime(n) : String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(Math.floor(n % 60)).padStart(2, '0');
   }
   function nameOf(d) { return (d.own || 'Equipo propio') + ' → ' + (d.name || 'Rival por identificar') + (d.date ? ' · ' + d.date : ''); }
   function fileName(value) {
@@ -102,6 +105,7 @@
   }
   function links(a) {
     var out = '';
+    if (a.media && a.media.kind === 'local') out += '<span class="fatw-local-reference">Vídeo local · ' + esc(a.media.name) + (clip(a) ? ' · ' + esc(time(a.start)) + '–' + esc(time(a.end)) : '') + '</span>';
     if (videoLink(a)) out += '<a href="' + esc(videoLink(a)) + '" target="_blank" rel="noopener noreferrer">YouTube' + (clip(a) ? ' · ' + esc(time(a.start)) + '–' + esc(time(a.end)) : '') + '</a>';
     if (cleanURL(a.extraurl)) out += '<a href="' + esc(cleanURL(a.extraurl)) + '" target="_blank" rel="noopener noreferrer">Fuente documental</a>';
     return out;
@@ -208,7 +212,7 @@
       else key = 'field-' + index;
       if (!control.id) control.id = 'fatw-control-' + controlIdPart(key);
       if (!control.name) control.name = control.id;
-      var label = control.closest('label');
+      var label = control.closest('label') || (control.labels && control.labels[0]);
       if (label) {
         label.htmlFor = control.id;
       } else if (!control.hasAttribute('aria-label') && !control.hasAttribute('aria-labelledby')) {
@@ -246,10 +250,11 @@
     if (counter) counter.innerHTML = '<span><b>' + d.actions.length + '</b> evidencias</span><span><b>' + d.actions.filter(clip).length + '</b> secuencias</span><span><b>' + SECTIONS.filter(function (s) { return d.reportProfile.blocks[s.id].status === 'reviewed'; }).length + ' / 7</b> bloques revisados</span><span><b>' + d.matchPlan.decisions.length + '</b> decisiones</span>';
   }
   function buildShell() {
+    destroyVideoWorkspace();
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.31<small>Espacio de trabajo</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.32<small>Vídeo y acciones</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -269,6 +274,7 @@
     setHeader(); renderTab(); associateControls(host); storedDisplay(); note(notice, noticeTone);
   }
   function renderTab() {
+    destroyVideoWorkspace();
     var content = host.querySelector('#fatw-content');
     content.setAttribute('aria-labelledby', 'fatw-tab-' + tab);
     host.querySelectorAll('[data-do="tab"]').forEach(function (b) {
@@ -296,13 +302,13 @@
   }
   function renderEvidence(content) {
     content.innerHTML = '<div class="fatw-panel-head"><div><h3>Evidencias del dossier</h3><p>Hecho, interpretación y aplicación se registran por separado.</p></div>' + button('new-action', '+ Nueva evidencia', 'fatw-primary') + '</div>' +
-      '<div id="fatw-editor"></div><div id="fatw-player" hidden></div>' +
+      '<div id="fatw-video-workspace"></div><div id="fatw-editor"></div>' +
       '<div class="fatw-filter"><label>Bloque<select data-filter="section">' + phaseOptions(filter.section, 'Todos los bloques') + option('unclassified', 'Sin clasificar', filter.section) + '</select></label>' +
       '<label>Revisión<select data-filter="review">' + reviewOptions(filter.review, true) + '</select></label>' +
       '<label class="fatw-grow">Buscar<input type="search" data-filter="text" value="' + esc(filter.text) + '" placeholder="Jugador, partido, comportamiento…" maxlength="160"></label></div>' +
       '<p id="fatw-filter-count" class="fatw-small"></p><div id="fatw-evidence-list" class="fatw-evidence-list"></div>' +
       (referencePanel ? '<details class="fatw-card fatw-archive"><summary>Referencias anteriores <span>Fotografía documental · 03/12/2026</span></summary><p class="fatw-small">Contexto conservado de la plataforma anterior. Sus referencias no se incorporan automáticamente a las evidencias del dossier.</p><div id="fatw-archive-content"></div></details>' : '');
-    renderActionEditor(); renderEvidenceList();
+    mountVideoWorkspace(); renderActionEditor(); renderEvidenceList();
     if (referencePanel) host.querySelector('#fatw-archive-content').appendChild(referencePanel.cloneNode(true));
   }
   function renderEvidenceList() {
@@ -316,6 +322,7 @@
         (!q || [a.playername, a.team, a.phase, a.subphase, a.sourcematch, a.observation, a.interpretation, a.preparation].join(' ').toLocaleLowerCase('es').includes(q));
     });
     host.querySelector('#fatw-filter-count').textContent = rows.length + ' de ' + dossier().actions.length + ' evidencias';
+    if (videoWorkspaceHandle) videoWorkspaceHandle.refreshActions(rows);
     list.innerHTML = rows.length ? rows.map(actionCard).join('') : '<div class="fatw-empty"><b>' + (dossier().actions.length ? 'No hay coincidencias' : 'Empieza con una evidencia real') + '</b><p>' + (dossier().actions.length ? 'Ajusta el bloque, la revisión o la búsqueda.' : 'Añade la observación, su fuente y, cuando esté disponible, el intervalo de vídeo.') + '</p></div>';
   }
   function renderActionEditor() {
@@ -330,9 +337,11 @@
       '<label>Equipo observado<select data-action-field="team">' + ['Rival', 'Equipo propio', 'Ambos', 'Sin determinar'].map(function (v) { return option(v, v, a.team); }).join('') + '</select></label>' +
       input('Jugador / jugadores', a.playername, 'data-action-field="playername" maxlength="160" placeholder="Nombre y dorsal verificados"') +
       '<div class="fatw-wide">' + input('Partido de procedencia', a.sourcematch, 'data-action-field="sourcematch" maxlength="180"') + '</div>' +
-      '<div class="fatw-wide">' + input('Vídeo YouTube de la acción', a.videourl, 'data-action-field="videourl" maxlength="2000" placeholder="https://youtu.be/…" ', 'url') + '</div>' +
-      input('Inicio en el vídeo', a.start, 'data-action-field="start" maxlength="12" placeholder="24:15" inputmode="numeric"') +
-      input('Final en el vídeo', a.end, 'data-action-field="end" maxlength="12" placeholder="24:40" inputmode="numeric"') +
+      (a.media && a.media.kind === 'local'
+        ? '<div class="fatw-wide fatw-local-source"><strong>Vídeo local de esta acción</strong><p>' + esc(a.media.name) + ' · ' + esc(time(a.media.duration)) + '</p><small>La referencia y los tiempos se guardan en el dossier. Para reproducirlos, vuelve a elegir el archivo en el visor cuando sea necesario.</small></div>'
+        : '<div class="fatw-wide">' + input('Vídeo YouTube de la acción', a.videourl, 'data-action-field="videourl" maxlength="2000" placeholder="https://youtu.be/…" ', 'url') + '</div>') +
+      input('Inicio en el vídeo', a.start, 'data-action-field="start" maxlength="16" placeholder="24:15.000" inputmode="text"') +
+      input('Final en el vídeo', a.end, 'data-action-field="end" maxlength="16" placeholder="24:40.000" inputmode="text"') +
       '<div class="fatw-wide">' + textarea(observationLabel(a.review), a.observation, 'data-action-field="observation" maxlength="2500" placeholder="Contenido de la evidencia, sin mezclarlo con su interpretación"', 3) + '</div>' +
       textarea('Interpretación táctica', a.interpretation, 'data-action-field="interpretation" maxlength="2500"', 2) +
       textarea('Aplicación para preparar el partido', a.preparation, 'data-action-field="preparation" maxlength="2500"', 2) +
@@ -407,44 +416,79 @@
     if (unknown.length) content.insertAdjacentHTML('beforeend', '<section class="fatw-card"><h3>Decisiones pendientes de clasificar</h3>' + unknown.map(function (p) { return decisionCard(p, d); }).join('') + '</section>');
   }
 
+  function destroyVideoWorkspace() {
+    videoGeneration++;
+    if (videoWorkspaceHandle) {
+      try { videoWorkspaceHandle.destroy(); } catch (_) { /* A failed media teardown must not discard the dossier. */ }
+      videoWorkspaceHandle = null;
+    }
+  }
+  function mountVideoWorkspace() {
+    var target = host.querySelector('#fatw-video-workspace');
+    if (!target || host.getAttribute('aria-hidden') === 'true' || videoWorkspaceHandle) return;
+    if (!window.FA360VideoWorkspace) {
+      target.innerHTML = '<div class="fatw-card" role="status">No se ha podido cargar el visor de vídeo. Recarga la página para volver a intentarlo; los datos del dossier se conservan.</div>';
+      return;
+    }
+    var ownerId = dossier().id, generation = ++videoGeneration, d = dossier();
+    videoWorkspaceHandle = window.FA360VideoWorkspace.mount(target, {
+      model: M, dossierId: ownerId, workspace: d.videoWorkspace,
+      primaryVideo: d.primaryvideo, actions: d.actions,
+      onWorkspaceChange: function (workspace) {
+        if (generation !== videoGeneration || state.selected !== ownerId) return false;
+        var owner = state.dossiers.find(function (row) { return row.id === ownerId; });
+        if (!owner) return false;
+        try {
+          var candidate = JSON.parse(JSON.stringify(owner));
+          candidate.videoWorkspace = workspace;
+          var safe = M.normalizeDossier(candidate);
+          owner.videoWorkspace = safe.videoWorkspace;
+          persist();
+          return true;
+        } catch (error) { note('No se han guardado estas marcas: ' + error.message, 'error'); return false; }
+      },
+      onClipCreate: function (segment) {
+        if (generation !== videoGeneration || state.selected !== ownerId) return false;
+        return newAction(segment);
+      },
+      onNotice: function (message, tone) {
+        if (generation === videoGeneration && state.selected === ownerId) note(message, tone);
+      }
+    });
+  }
   function showVideo(a) {
     if (!clip(a)) { note('La evidencia todavía no tiene un intervalo válido de vídeo.', 'warn'); return; }
     if (tab !== 'evidence') { tab = 'evidence'; renderTab(); }
-    var player = host.querySelector('#fatw-player');
-    player.hidden = false;
-    player.className = 'fatw-card fatw-player-card';
-    player.innerHTML = '<div class="fatw-panel-head"><div><h3>Secuencia · ' + esc(time(a.start)) + '–' + esc(time(a.end)) + '</h3><p>' + esc(a.sourcematch || 'Vídeo de la evidencia') + '</p></div>' + button('close-player', 'Cerrar vídeo') + '</div><div class="fatw-video-frame" id="fu-rival-player"></div><div class="fatw-player-status" id="fu-rival-video-caption"></div>';
-    if (window.FA360Player && typeof window.FA360Player.play === 'function') {
-      try {
-        if (window.FA360Player.play({ id: videoId(a.videourl), start: sec(a.start), end: sec(a.end), title: 'Secuencia · ' + (a.sourcematch || a.phase || 'Evidencia') })) {
-          player.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          return;
-        }
-      } catch (_) { /* Keep the native iframe and external link available below. */ }
-    }
-    var frame = document.createElement('iframe');
-    frame.title = 'Secuencia de ' + (a.playername || a.phase || 'la evidencia');
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId(a.videourl) + '?start=' + sec(a.start) + '&end=' + sec(a.end) + '&playsinline=1&rel=0';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.allowFullscreen = true;
-    player.querySelector('.fatw-video-frame').appendChild(frame);
-    player.querySelector('.fatw-player-status').innerHTML = '<p class="fatw-small">Secuencia preparada en el reproductor oficial. Pulsa reproducir. Si el canal o el navegador bloquea la inserción, abre el vídeo en YouTube.</p><div class="fatw-links"><a class="fatw-btn fatw-primary" href="' + esc(videoLink(a)) + '" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a></div>';
-    player.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    mountVideoWorkspace();
+    if (!videoWorkspaceHandle) { note('El visor no está disponible. Recarga la página.', 'warn'); return; }
+    videoWorkspaceHandle.playAction(a);
+    host.querySelector('#fatw-video-workspace').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
-  function newAction() {
+  function newAction(segment) {
     var d = dossier();
-    if (d.actions.length >= M.LIMITS.MAX_ACTIONS) { note('Este dossier ha alcanzado el límite de ' + M.LIMITS.MAX_ACTIONS + ' evidencias. Conserva un respaldo y abre otro dossier.', 'error'); return; }
+    if (d.actions.length >= M.LIMITS.MAX_ACTIONS) { note('Este dossier ha alcanzado el límite de ' + M.LIMITS.MAX_ACTIONS + ' evidencias. Conserva un respaldo y abre otro dossier.', 'error'); return false; }
     var a = {
       id: id(), sectionId: '', phase: 'Sin clasificar', subphase: '', team: 'Rival',
       playername: '', sourcematch: '', videourl: d.primaryvideo || '', start: '', end: '',
       observation: '', interpretation: '', preparation: '', review: 'Pendiente',
       priority: 'Media', extraurl: '', draft: true
     };
-    d.actions.push(a); editId = a.id; persist(); setHeader();
-    tab = 'evidence'; renderTab();
+    if (segment) {
+      try {
+        a.start = M.formatTime(M.seconds(segment.start));
+        a.end = M.formatTime(M.seconds(segment.end));
+        a.videourl = segment.videourl || '';
+        if (segment.media) a.media = M.normalizeMediaSource(segment.media);
+        if (!clip(a)) throw new Error('El inicio, el final o la fuente del tramo no son válidos.');
+      } catch (error) { note('No se ha creado la acción: ' + error.message, 'error'); return false; }
+    }
+    d.actions.push(a); editId = a.id; var actionSaved = persist(); setHeader();
+    if (tab !== 'evidence') { tab = 'evidence'; renderTab(); }
+    else { renderActionEditor(); renderEvidenceList(); }
     host.querySelector('#fatw-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     host.querySelector('[data-action-field="observation"]').focus({ preventScroll: true });
+    if (segment) note('Tramo añadido como borrador. Clasifica la fase, identifica al jugador si procede y describe la acción.' + (actionSaved ? '' : ' El navegador no ha permitido guardarlo; descarga el respaldo para conservarlo.'), actionSaved ? 'ok' : 'warn');
+    return true;
   }
   function newDecision(sectionId, sourceAction) {
     var d = dossier();
@@ -593,7 +637,7 @@
     var unclassified = isPlan ? d.matchPlan.decisions.filter(function (p) { return !section(p.sectionId); }) : d.actions.filter(function (a) { return !actionSection(a); });
     if (unclassified.length) body += '<section class="report-block appendix"><div class="section-heading"><span>+</span><h2>Pendiente de clasificar</h2></div>' + unclassified.map(function (row) { return isPlan ? exportPlanDecision(row, d) : exportEvidence(row); }).join('') + '</section>';
     var css = ':root{--navy:' + brand.navy + ';--accent:' + brand.accent + '}*{box-sizing:border-box}body{margin:0;background:#edf1f7;color:#182a44;font:15px/1.5 Arial,Helvetica,sans-serif}main{max-width:1120px;margin:26px auto;background:#fff;padding:30px;border-radius:12px}header{border-top:7px solid var(--accent);border-bottom:1px solid #d5dce7;padding:22px 0;display:flex;align-items:center;gap:22px}header img{width:85px;height:85px;object-fit:contain;flex:none}header small{font-weight:bold;letter-spacing:1.2px;color:var(--navy)}header h1{font-size:30px;line-height:1.15;color:var(--navy);margin:7px 0}header p{margin:5px 0;color:#586b83}.doc-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;padding:13px 0;color:#566b83}.context{font-size:13px;background:#f3f5f9;padding:12px 16px;border-radius:8px;white-space:pre-wrap}.report-block{margin:30px 0 42px}.section-heading{display:flex;align-items:center;gap:14px;border-bottom:2px solid #e1e6ee;padding-bottom:12px;margin-bottom:16px}.section-heading>span{display:grid;place-items:center;min-width:42px;height:42px;background:var(--navy);color:var(--accent);border-radius:8px;font-weight:bold}.section-heading h2{margin:0;color:var(--navy);font-size:23px}.status{display:inline-block;background:#f0f3f8;color:#52637d;border:1px solid #dce3ed;border-radius:30px;padding:4px 11px;font-size:12px;margin-bottom:12px}.summary{font-size:20px;white-space:pre-wrap;margin:8px 0 18px}.overview.has-visual{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.cue{background:var(--navy);color:white;border-left:5px solid var(--accent);border-radius:7px;padding:14px 18px}.cue small{color:var(--accent);font-weight:bold;letter-spacing:1px}.cue p{font-size:17px;font-weight:bold;margin:5px 0;white-space:pre-wrap}.areas{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.areas span{padding:4px 8px;background:#f0f3f8;border-radius:5px;font-size:12px}.visual{margin:0;break-inside:avoid}.visual img{width:100%;max-height:340px;object-fit:contain;display:block;background:#f2f4f8;border-radius:8px}.visual figcaption{font-size:12px;color:#536780;margin:8px 0 15px;overflow-wrap:anywhere;white-space:pre-wrap}.structure{border:1px solid #dce3ed;padding:13px 16px;border-radius:8px;margin-bottom:15px}.structure>b{color:var(--navy);font-size:22px}.structure p{white-space:pre-wrap;margin:6px 0 0}.evidence-heading{font-size:17px;color:var(--navy);margin:24px 0 10px}.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.evidence{border:1px solid #dce3ed;border-left:3px solid var(--accent);padding:13px 15px;border-radius:7px;break-inside:avoid;margin-bottom:10px}.tags,.source{font-size:11px;color:#64758c}.evidence h4{margin:6px 0;color:var(--navy);font-size:15px}.evidence p{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.links{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}a{color:var(--navy);overflow-wrap:anywhere}.empty{padding:16px;border:1px dashed #c9d4e4;background:#f7f9fc;border-radius:7px;color:#65758a;font-size:14px}.perspective{color:#5d7087;font-size:13px}.decision{border:1px solid #dce3ed;border-top:4px solid var(--accent);padding:16px 19px;border-radius:8px;break-inside:avoid;margin-bottom:16px}.decision>h3{font-size:20px;white-space:pre-wrap;color:var(--navy);margin:6px 0 12px}.decision-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px}.decision-meta p{font-size:14px;white-space:pre-wrap;margin:0 0 12px}.reference{background:#f2f5fa;border-radius:6px;padding:10px 12px;margin:8px 0;font-size:12px;overflow-wrap:anywhere}.reference b,.reference span{display:block}.reference p{white-space:pre-wrap}.missing{background:#fff5e8}.print-help{margin:20px 0;color:#66798f;font-size:12px}footer{border-top:1px solid #dce3ed;margin-top:24px;padding-top:12px;font-size:11px;color:#65768b}@media(max-width:720px){main{margin:0;padding:16px;border-radius:0}.overview.has-visual,.evidence-grid{grid-template-columns:1fr}header h1{font-size:24px}.decision-meta{grid-template-columns:1fr}}@media print{body{background:#fff;font-size:11pt}main{margin:0;padding:0;max-width:none;border-radius:0}header{padding:10px 0}header h1{font-size:25px}header img{width:65px;height:65px}.print-help{display:none}.report-block{break-before:page;margin:0 0 20px}.report-block:first-of-type{break-before:auto}.section-heading h2{font-size:20px}.summary{font-size:16px}.overview.has-visual{grid-template-columns:1fr 1fr}.evidence-grid{grid-template-columns:1fr 1fr}.visual img{max-height:65mm}.cue,.section-heading>span{-webkit-print-color-adjust:exact;print-color-adjust:exact}.evidence p{font-size:10pt}.decision>h3{font-size:16px}a{text-decoration:underline}footer{font-size:9pt}}@page{size:A4 landscape;margin:12mm}';
-    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(brand.name + ' · ' + title + ' · ' + (d.name || 'Rival')) + '</title><style>' + css + '</style></head><body><main><header>' + (brand.logo ? '<img src="' + esc(brand.logo) + '" alt="' + esc(brand.name) + '">' : '') + '<div><small>' + esc(brand.name) + '</small><h1>' + esc(title) + '</h1><p>' + esc(d.own || 'Equipo propio') + ' · ' + esc(d.name || 'Rival por identificar') + '</p></div></header><div class="doc-meta"><span>' + esc(d.comp || 'Competición pendiente') + '</span><span>Partido: ' + esc(d.date || 'Fecha pendiente') + '</span><span>Edición: ' + esc(date) + '</span><span>' + (isPlan ? 'Perspectiva del equipo propio' : 'Observación del rival') + '</span></div>' + (d.context ? '<div class="context">' + esc(d.context) + '</div>' : '') + (cleanURL(d.official) ? '<p class="links"><a href="' + esc(cleanURL(d.official)) + '" target="_blank" rel="noopener noreferrer">Fuente oficial del dossier</a></p>' : '') + '<p class="print-help">Documento imprimible · Imprimir → Guardar como PDF. Las secuencias se consultan mediante enlaces; los estados corresponden a la revisión indicada por el analista.</p>' + body + '<footer>' + esc(brand.name) + ' · Uso interno del cuerpo técnico · Hechos, interpretaciones y decisiones diferenciados. Los bloques sin datos se muestran expresamente.</footer></main></body></html>';
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(brand.name + ' · ' + title + ' · ' + (d.name || 'Rival')) + '</title><style>' + css + '</style></head><body><main><header>' + (brand.logo ? '<img src="' + esc(brand.logo) + '" alt="' + esc(brand.name) + '">' : '') + '<div><small>' + esc(brand.name) + '</small><h1>' + esc(title) + '</h1><p>' + esc(d.own || 'Equipo propio') + ' · ' + esc(d.name || 'Rival por identificar') + '</p></div></header><div class="doc-meta"><span>' + esc(d.comp || 'Competición pendiente') + '</span><span>Partido: ' + esc(d.date || 'Fecha pendiente') + '</span><span>Edición: ' + esc(date) + '</span><span>' + (isPlan ? 'Perspectiva del equipo propio' : 'Observación del rival') + '</span></div>' + (d.context ? '<div class="context">' + esc(d.context) + '</div>' : '') + (cleanURL(d.official) ? '<p class="links"><a href="' + esc(cleanURL(d.official)) + '" target="_blank" rel="noopener noreferrer">Fuente oficial del dossier</a></p>' : '') + '<p class="print-help">Documento imprimible · Imprimir → Guardar como PDF. Las secuencias de YouTube se consultan mediante enlaces. Las de archivo local requieren el vídeo original en el visor; el documento conserva su nombre y tiempos. Los estados corresponden a la revisión indicada por el analista.</p>' + body + '<footer>' + esc(brand.name) + ' · Uso interno del cuerpo técnico · Hechos, interpretaciones y decisiones diferenciados. Los bloques sin datos se muestran expresamente.</footer></main></body></html>';
   }
   function exportDocument(kind) {
     try {
@@ -643,12 +687,12 @@
     if (cmd === 'import') { host.querySelector('#fatw-import-file').click(); return; }
     if (cmd === 'new-action') { newAction(); return; }
     if (cmd === 'edit-action') {
-      editId = control.dataset.id; tab = 'evidence'; renderTab();
+      editId = control.dataset.id;
+      if (tab !== 'evidence') { tab = 'evidence'; renderTab(); } else renderActionEditor();
       host.querySelector('#fatw-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return;
     }
     if (cmd === 'close-editor') { editId = ''; renderActionEditor(); renderEvidenceList(); return; }
     if (cmd === 'watch') { a = actionById(control.dataset.id); if (a) showVideo(a); return; }
-    if (cmd === 'close-player') { var player = host.querySelector('#fatw-player'); player.replaceChildren(); player.hidden = true; return; }
     if (cmd === 'delete-action') {
       if (!window.confirm('¿Eliminar esta evidencia? Las decisiones conservarán su referencia como no disponible.')) return;
       d.actions = d.actions.filter(function (row) { return row.id !== control.dataset.id; });
@@ -691,6 +735,7 @@
       var a = actionById(editId);
       if (!a) return;
       var key = target.dataset.actionField;
+      var previousValue = a[key], previousReview = a.review;
       if (['videourl', 'extraurl'].includes(key) && !acceptURLDraft(target, a[key])) return;
       if (key === 'sectionId') {
         a.sectionId = target.value;
@@ -705,10 +750,13 @@
       } else {
         a[key] = target.value;
       }
-      if (['start', 'end', 'videourl', 'extraurl'].includes(key) && reviewError(a, a.review)) {
+      var evidenceChanged = previousValue !== a[key] && ['start', 'end', 'videourl', 'extraurl'].includes(key);
+      var needsNewReview = evidenceChanged && (['Observado por analista', 'Contrastado por analista'].includes(previousReview) || (key === 'extraurl' && previousReview === 'Reportado por fuente'));
+      if (needsNewReview || (['start', 'end', 'videourl', 'extraurl'].includes(key) && reviewError(a, a.review))) {
         a.review = 'Pendiente';
         var review = host.querySelector('[data-action-field="review"]');
         if (review) review.value = 'Pendiente';
+        if (needsNewReview) note('Han cambiado los tiempos o la fuente. La evidencia queda pendiente de una nueva revisión.', 'info');
       }
       var observationField = host.querySelector('[data-action-field="observation"]');
       if (observationField && observationField.parentElement.firstChild) observationField.parentElement.firstChild.textContent = observationLabel(a.review);
@@ -767,8 +815,8 @@
     var a = actionById(editId);
     if (!a) return;
     if (!String(a.observation || '').trim()) { note('Completa el contenido de la evidencia. Los campos siguen guardados como borrador.', 'warn'); host.querySelector('[data-action-field="observation"]').focus(); return; }
-    if (a.videourl && !videoId(a.videourl)) { note('Revisa el enlace de YouTube. El borrador se conserva.', 'warn'); return; }
-    if ((a.start || a.end) && !clip(a)) { note('Indica un inicio y un final posterior dentro de un vídeo YouTube. El borrador se conserva.', 'warn'); return; }
+    if (!(a.media && a.media.kind === 'local') && a.videourl && !videoId(a.videourl)) { note('Revisa el enlace de YouTube. El borrador se conserva.', 'warn'); return; }
+    if ((a.start || a.end) && !clip(a)) { note('Indica un inicio y un final posterior dentro del vídeo asociado. El borrador se conserva.', 'warn'); return; }
     if (a.extraurl && !cleanURL(a.extraurl)) { note('Revisa la URL de la fuente documental. El borrador se conserva.', 'warn'); return; }
     if (reviewError(a, a.review)) { note(reviewError(a, a.review) + ' El borrador se conserva.', 'warn'); return; }
     if (!actionSection(a)) { note('Selecciona un bloque antes de completar la evidencia. Las referencias heredadas sin clasificar se conservan.', 'warn'); return; }
@@ -787,12 +835,17 @@
   window.addEventListener('beforeunload', function (event) {
     if (!storageOK || imageBusy) { event.preventDefault(); event.returnValue = ''; }
   });
+  var videoVisibility = new MutationObserver(function () {
+    if (host.getAttribute('aria-hidden') === 'true') destroyVideoWorkspace();
+    else if (tab === 'evidence') mountVideoWorkspace();
+  });
+  videoVisibility.observe(host, { attributes: true, attributeFilter: ['aria-hidden'] });
   load(); buildShell(); persist();
   if (startupMessage) note(startupMessage, storageOK ? 'info' : 'warn');
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.31', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.32', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
