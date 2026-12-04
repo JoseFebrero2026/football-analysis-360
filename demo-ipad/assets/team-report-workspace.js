@@ -254,7 +254,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.32<small>Vídeo y acciones</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.33<small>Vídeo y clips MP4</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -833,7 +833,7 @@
     tab = keys[index]; renderTab(); host.querySelector('#fatw-tab-' + tab).focus();
   });
   window.addEventListener('beforeunload', function (event) {
-    if (!storageOK || imageBusy) { event.preventDefault(); event.returnValue = ''; }
+    if (!storageOK || imageBusy || (videoWorkspaceHandle && videoWorkspaceHandle.isExporting())) { event.preventDefault(); event.returnValue = ''; }
   });
   var videoVisibility = new MutationObserver(function () {
     if (host.getAttribute('aria-hidden') === 'true') destroyVideoWorkspace();
@@ -845,7 +845,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.32', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.33', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,

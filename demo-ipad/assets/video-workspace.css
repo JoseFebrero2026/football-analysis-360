@@ -72,3 +72,20 @@
 @media(max-width:850px){#fu-shell .favw-card{padding:16px}#fu-shell .favw-mode{display:none}#fu-shell .favw-source{align-items:flex-start;flex-direction:column}#fu-shell .favw-source-actions{width:100%}#fu-shell .favw-transport{gap:10px}#fu-shell .favw-clock{font-size:14px}#fu-shell .favw-speed{margin-left:auto}#fu-shell .favw-action-bar>div{width:100%}#fu-shell .favw-action-bar>div button{flex:1}}
 @media(max-width:600px){#fu-shell .favw-card{padding:13px}#fu-shell .favw h3{font-size:19px!important}#fu-shell .favw-sources{padding:12px}#fu-shell .favw-youtube-choice>div{flex-direction:column}#fu-shell .favw-marks{grid-template-columns:1fr;padding:12px}#fu-shell .favw-mark>div{flex-wrap:nowrap}#fu-shell .favw-mark>div input{min-width:0}#fu-shell .favw-mark>div button{flex:none}#fu-shell .favw-action-bar>div{display:grid;grid-template-columns:1fr 1fr}#fu-shell .favw-action-bar>div button:last-child{grid-column:1/-1}#fu-shell .favw-stage{min-height:205px}#fu-shell .favw-transport-buttons{width:100%}#fu-shell .favw-transport-buttons button{flex:1}#fu-shell .favw-sequence>strong{min-width:0;font-size:12px}#fu-shell .favw-sequence{gap:8px}#fu-shell .favw-sequence-nav button{flex:1}}
 @media(prefers-reduced-motion:reduce){#fu-shell .favw *{scroll-behavior:auto!important}}
+
+/* A single temporary export, separate from the dossier's saved marks. */
+#fu-shell .favw-export{margin:18px 0;padding:17px;border:1px solid #b9d1d6;border-left:4px solid #124b59;border-radius:9px;background:#f4f9fa}
+#fu-shell .favw-export-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#fu-shell .favw-export h4{font-size:18px!important;line-height:1.35;margin:0 0 5px!important;color:#124b59}
+#fu-shell .favw-export-head p{font-size:14px;line-height:1.5;color:#3b5f6b;margin:0}
+#fu-shell .favw-export-head>button{flex:none}
+#fu-shell .favw-export-progress{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;margin:15px 0}
+#fu-shell .favw-export-progress label{grid-column:1/-1;margin:0}
+#fu-shell .favw-export-progress progress{width:100%;height:18px;accent-color:#124b59}
+#fu-shell .favw-export-progress span{font-size:14px;font-variant-numeric:tabular-nums;color:#124b59;min-width:40px;text-align:right}
+#fu-shell .favw-export-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#fu-shell .favw-export-help{margin-top:7px}
+#fu-shell .favw-export-help summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:14px;color:#355967}
+#fu-shell .favw-export-help p{font-size:14px;line-height:1.5;color:#3b5f6b;margin:6px 0 12px;max-width:80ch}
+#fu-shell .favw-sequence:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:850px){#fu-shell .favw-export-head{align-items:flex-start;flex-direction:column}#fu-shell .favw-export-head>button{width:100%}#fu-shell .favw-export-actions>*{flex:1}}
