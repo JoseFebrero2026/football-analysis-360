@@ -15,6 +15,8 @@
   var LEGACY_SCHEMA = 'fa360-rival-v1';
   var MAX_DOSSIERS = 50;
   var MAX_ACTIONS = 500;
+  var MAX_PLAYLIST_EXPORT_ACTIONS = 20;
+  var MAX_PLAYLIST_EXPORT_SECONDS = 300;
   var MAX_VISUAL_BYTES = 600 * 1024;
   var MAX_DECISIONS = 1000;
   var MAX_TEXT_LENGTH = 20000;
@@ -366,6 +368,89 @@
     return issues;
   }
 
+  function normalizeVideoPlaylist(value) {
+    var path = 'videoPlaylist';
+    var playlist = value === undefined || value === null ? {} : cloneData(record(value, path), path);
+    if (playlist.actionIds === undefined) playlist.actionIds = [];
+    if (!Array.isArray(playlist.actionIds)) fail('La selección de vídeo debe contener una lista de referencias.', 'INVALID_ARRAY', path + '.actionIds');
+    if (playlist.actionIds.length > MAX_ACTIONS) {
+      fail('La selección supera el límite de 500 referencias; no se ha importado ni recortado.', 'PLAYLIST_LIMIT', path + '.actionIds');
+    }
+    var used = new Set();
+    playlist.actionIds = playlist.actionIds.map(function (id, index) {
+      var idPath = path + '.actionIds.' + index, result = safeId(id, null, idPath);
+      if (!result) fail('Una referencia de la selección no puede estar vacía.', 'INVALID_ID', idPath);
+      if (used.has(result)) fail('Una acción aparece repetida en la selección.', 'DUPLICATE_ID', idPath);
+      used.add(result);
+      return result; // Missing actions remain explicit references, as in the match plan.
+    });
+    return playlist;
+  }
+
+  function resolveVideoPlaylist(dossier) {
+    record(dossier, 'dossier');
+    var playlist = normalizeVideoPlaylist(ownValue(dossier, 'videoPlaylist', 'videoPlaylist'));
+    var rawActions = ownValue(dossier, 'actions', 'actions');
+    if (rawActions === undefined) rawActions = [];
+    if (!Array.isArray(rawActions)) fail('Las acciones deben ser una lista.', 'INVALID_ARRAY', 'actions');
+    if (rawActions.length > MAX_ACTIONS) fail('El informe supera el límite de 500 acciones.', 'ACTION_LIMIT', 'actions');
+    // Resolve only within this dossier and return snapshots, never live action references.
+    var actions = cloneData(rawActions, 'actions'), byId = new Map();
+    actions.forEach(function (action, index) {
+      var path = 'actions.' + index;
+      record(action, path);
+      var id = safeId(action.id, null, path + '.id');
+      if (!id) fail('La acción debe tener un identificador antes de seleccionarla.', 'INVALID_ID', path + '.id');
+      if (byId.has(id)) fail('Identificador de acción duplicado; las referencias serían ambiguas.', 'DUPLICATE_ID', path + '.id');
+      byId.set(id, action);
+    });
+    return playlist.actionIds.map(function (id) {
+      var action = byId.get(id) || null, source = action ? clipSource(action) : null;
+      var issue = !action ? 'missing_action' : !hasClip(action) ? 'invalid_clip' :
+        source.kind !== 'local' ? 'non_local_source' : null;
+      return { actionId: id, action: action, sectionId: action ? sectionForAction(action) : null, issue: issue };
+    });
+  }
+
+  function playlistExportPlan(dossier) {
+    var rows = resolveVideoPlaylist(dossier), source = null, intervals = [], issues = [], totalMilliseconds = 0;
+    var messages = {
+      missing_action: 'Una acción seleccionada ya no está disponible. Quítala de la selección o recupera su evidencia.',
+      invalid_clip: 'Una acción seleccionada no tiene un intervalo de vídeo válido. Revisa sus marcas y su fuente.',
+      non_local_source: 'La exportación necesita el archivo local de todas las acciones seleccionadas.',
+      mixed_sources: 'Todas las acciones de esta exportación deben pertenecer al mismo vídeo local.',
+      source_metadata_mismatch: 'Las referencias del mismo vídeo contienen tamaños o duraciones incompatibles.',
+      empty_playlist: 'Selecciona al menos una acción para preparar la exportación.',
+      too_many_actions: 'Puedes preparar hasta 20 acciones por exportación. La selección completa se conserva.',
+      duration_limit: 'La duración total seleccionada supera cinco minutos. Reduce la selección para exportarla.'
+    };
+    function issue(code, actionId) { issues.push({ code: code, actionId: actionId || null, message: messages[code] }); }
+    if (!rows.length) issue('empty_playlist');
+    if (rows.length > MAX_PLAYLIST_EXPORT_ACTIONS) issue('too_many_actions');
+    rows.forEach(function (row) {
+      var action = row.action, start = action ? seconds(action.start) : null, end = action ? seconds(action.end) : null;
+      if (action && hasClip(action)) totalMilliseconds += Math.round(end * 1000) - Math.round(start * 1000);
+      if (row.issue) { issue(row.issue, row.actionId); return; }
+      var currentSource = clipSource(action);
+      if (!source) source = currentSource;
+      else if (currentSource.id !== source.id) issue('mixed_sources', row.actionId);
+      else if (currentSource.size !== source.size || Math.abs(currentSource.duration - source.duration) > 1) {
+        issue('source_metadata_mismatch', row.actionId);
+      }
+      var interval = { actionId: row.actionId, sectionId: row.sectionId, start: start, end: end };
+      ['phase', 'subphase', 'playername', 'team', 'review', 'observation', 'interpretation',
+        'preparation', 'sourcematch', 'priority'].forEach(function (field) {
+        interval[field] = text(action[field], '', 'actions.' + row.actionId + '.' + field);
+      });
+      intervals.push(interval);
+    });
+    var totalDuration = totalMilliseconds / 1000;
+    if (totalMilliseconds > MAX_PLAYLIST_EXPORT_SECONDS * 1000) issue('duration_limit');
+    // A blocked selection never yields an accidentally exportable partial list.
+    return { source: issues.length ? null : source, intervals: issues.length ? [] : intervals,
+      totalDuration: totalDuration, issues: issues };
+  }
+
   function sectionForAction(action) {
     if (!action || typeof action !== 'object') return null;
     if (typeof action.sectionId === 'string' && action.sectionId.trim()) {
@@ -528,6 +613,7 @@
     dossier.reportProfile = normalizeProfile(dossier.reportProfile, dossier.own);
     dossier.matchPlan = normalizePlan(dossier.matchPlan, dossier.id, used);
     dossier.videoWorkspace = normalizeVideoWorkspace(dossier.videoWorkspace);
+    dossier.videoPlaylist = normalizeVideoPlaylist(dossier.videoPlaylist);
     return dossier;
   }
 
@@ -614,7 +700,9 @@
   return freeze({
     SCHEMA: SCHEMA, LEGACY_SCHEMA: LEGACY_SCHEMA, SECTIONS: SECTIONS,
     MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
+    MAX_PLAYLIST_EXPORT_ACTIONS: MAX_PLAYLIST_EXPORT_ACTIONS, MAX_PLAYLIST_EXPORT_SECONDS: MAX_PLAYLIST_EXPORT_SECONDS,
     LIMITS: { MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
+      MAX_PLAYLIST_EXPORT_ACTIONS: MAX_PLAYLIST_EXPORT_ACTIONS, MAX_PLAYLIST_EXPORT_SECONDS: MAX_PLAYLIST_EXPORT_SECONDS,
       MAX_DECISIONS: MAX_DECISIONS, MAX_TEXT_LENGTH: MAX_TEXT_LENGTH,
       MAX_MEDIA_SIZE_BYTES: MAX_MEDIA_SIZE_BYTES, MAX_MEDIA_DURATION: MAX_MEDIA_DURATION,
       MAX_MEDIA_METADATA_LENGTH: MAX_MEDIA_METADATA_LENGTH, CLIP_END_TOLERANCE: CLIP_END_TOLERANCE },
@@ -622,6 +710,8 @@
     mergeWorkspaces: mergeWorkspaces, sectionForAction: sectionForAction, planSectionForAction: planSectionForAction,
     seconds: seconds, formatTime: formatTime, youtube: youtube, hasClip: hasClip, clipSource: clipSource,
     normalizeMediaSource: normalizeMediaSource, normalizeVideoWorkspace: normalizeVideoWorkspace,
+    normalizeVideoPlaylist: normalizeVideoPlaylist, resolveVideoPlaylist: resolveVideoPlaylist,
+    playlistExportPlan: playlistExportPlan,
     videoWorkspaceIssues: videoWorkspaceIssues, cleanURL: cleanURL, createId: createId,
     validateVisualDataUrl: validateVisualDataUrl
   });

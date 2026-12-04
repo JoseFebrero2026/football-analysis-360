@@ -118,11 +118,33 @@ async function inspectIsoTracks(file, signal) {
   }
   async function trackInfo(track) {
     const handlers = [], entries = [];
+    let editLists = 0;
+    const unsupportedEdits = () => error('UNSUPPORTED_EDITS', 'Este archivo contiene una edición temporal que no se puede conservar con seguridad. Utiliza el vídeo original sin montaje.');
+    async function checkEdits(box) {
+      if (++editLists > 1 || box.end - box.content < 8) throw unsupportedEdits();
+      const header = await read(box.content, 8);
+      const version = header.getUint8(0), count = header.getUint32(4);
+      if ((version !== 0 && version !== 1) || count < 1 || count > 256) throw unsupportedEdits();
+      const size = version === 1 ? 20 : 12;
+      if (box.end - box.content !== 8 + count * size) throw unsupportedEdits();
+      let foundMedia = false;
+      for (let index = 0; index < count; index++) {
+        const position = box.content + 8 + index * size;
+        const data = await read(position, version === 1 ? 16 : 12);
+        const mediaTime = version === 1 ? data.getBigInt64(8) : BigInt(data.getInt32(4));
+        const rate = version === 1 ? (await read(position + 16, 4)).getUint32(0) : data.getUint32(8);
+        if (foundMedia || mediaTime < -1n || rate !== 0x00010000) throw unsupportedEdits();
+        if (mediaTime >= 0n) foundMedia = true;
+      }
+      if (!foundMedia) throw unsupportedEdits();
+    }
     async function descend(container, parent, depth) {
       for await (const box of boxes(container.content, container.end, depth)) {
-        if ((parent === 'trak' && box.type === 'mdia') || (parent === 'mdia' && box.type === 'minf') ||
+        if ((parent === 'trak' && (box.type === 'mdia' || box.type === 'edts')) || (parent === 'mdia' && box.type === 'minf') ||
             (parent === 'minf' && box.type === 'stbl')) {
           await descend(box, box.type, depth + 1);
+        } else if (parent === 'edts' && box.type === 'elst') {
+          await checkEdits(box);
         } else if (parent === 'mdia' && box.type === 'hdlr') {
           if (box.end - box.content < 12) throw malformed();
           handlers.push(fourcc(await read(box.content + 8, 4), 0));
@@ -254,6 +276,52 @@ async function readTracks(input, signal) {
   return { video, audio, videoCodec, audioCodec, tracks: [video, ...(audio ? [audio] : [])] };
 }
 
+async function inspectSourceInput(input, file, expectedDuration, signal) {
+  await input.getFormat();
+  checkCancelled(signal);
+  const inventory = await inspectIsoTracks(file, signal);
+  const original = await readTracks(input, signal);
+  if (inventory.audio !== Number(Boolean(original.audio))) {
+    throw error('UNSUPPORTED_TRACKS', 'No se reconocen todas las pistas audiovisuales del archivo. No se exportará un clip con pistas ausentes.');
+  }
+  const [realDuration, videoDuration] = await Promise.all([
+    input.computeDuration(original.tracks), original.video.computeDuration()
+  ]);
+  checkCancelled(signal);
+  if (!Number.isFinite(realDuration) || realDuration <= 0 || !Number.isFinite(videoDuration) || videoDuration <= 0) {
+    throw error('INVALID_DURATION', 'No se ha podido comprobar la duración real del vídeo.');
+  }
+  if (Math.abs(realDuration - expectedDuration) > 1) {
+    throw error('SOURCE_MISMATCH', 'La duración del archivo no coincide con el vídeo vinculado. Selecciona el original.');
+  }
+  return { original, realDuration, videoDuration };
+}
+
+/** Read-only preflight for a bundle: validate every range before producing its first clip. */
+export async function inspectMp4ClipSource({ file, source, signal } = {}) {
+  validateRequest({ file, source, start: 0, end: 1, maxBytes: CLIP_EXPORT_LIMITS.maxBytes, signal });
+  const expectedSource = { id: source.id.toLowerCase(), duration: source.duration };
+  let input;
+  const stop = () => input?.dispose();
+  signal?.addEventListener('abort', stop, { once: true });
+  try {
+    if (await localIdentity(file, signal) !== expectedSource.id) {
+      throw error('SOURCE_MISMATCH', 'El archivo no coincide con las marcas de este vídeo. Vuelve a seleccionar el original.');
+    }
+    input = new Input({ source: new BlobSource(file, { maxCacheSize: CLIP_EXPORT_LIMITS.maxCacheBytes, useStreamReader: false }), formats: [MP4, QTFF] });
+    const { original, realDuration, videoDuration } = await inspectSourceInput(input, file, expectedSource.duration, signal);
+    return { duration: realDuration, videoDuration, videoCodec: original.videoCodec,
+      audioCodec: original.audioCodec, audioStatus: original.audio ? 'preserved' : 'absent' };
+  } catch (reason) {
+    if (signal?.aborted) throw cancelled();
+    if (reason instanceof ClipExportError) throw reason;
+    if (reason instanceof UnsupportedInputFormatError) {
+      throw error('UNSUPPORTED_CONTAINER', 'Esta versión prepara clips desde archivos MP4 o MOV compatibles. El formato del archivo no se reconoce.');
+    }
+    throw error('EXPORT_FAILED', 'No se ha podido comprobar el archivo original antes de preparar los clips.');
+  } finally { signal?.removeEventListener('abort', stop); input?.dispose(); }
+}
+
 /** Prepare a bounded MP4 from the original local file without decoding or encoding. */
 export async function exportMp4Clip({ file, source, start, end, onProgress, signal, maxBytes = CLIP_EXPORT_LIMITS.maxBytes } = {}) {
   validateRequest({ file, source, start, end, maxBytes, signal, onProgress });
@@ -281,23 +349,7 @@ export async function exportMp4Clip({ file, source, start, end, onProgress, sign
       throw error('SOURCE_MISMATCH', 'El archivo no coincide con las marcas de este vídeo. Vuelve a seleccionar el original.');
     }
     input = new Input({ source: new BlobSource(file, { maxCacheSize: CLIP_EXPORT_LIMITS.maxCacheBytes, useStreamReader: false }), formats: [MP4, QTFF] });
-    await input.getFormat();
-    checkCancelled(signal);
-    const inventory = await inspectIsoTracks(file, signal);
-    const original = await readTracks(input, signal);
-    if (inventory.audio !== Number(Boolean(original.audio))) {
-      throw error('UNSUPPORTED_TRACKS', 'No se reconocen todas las pistas audiovisuales del archivo. No se exportará un clip con pistas ausentes.');
-    }
-    const [realDuration, videoDuration] = await Promise.all([
-      input.computeDuration(original.tracks), original.video.computeDuration()
-    ]);
-    checkCancelled(signal);
-    if (!Number.isFinite(realDuration) || realDuration <= 0 || !Number.isFinite(videoDuration) || videoDuration <= 0) {
-      throw error('INVALID_DURATION', 'No se ha podido comprobar la duración real del vídeo.');
-    }
-    if (Math.abs(realDuration - expectedSource.duration) > 1) {
-      throw error('SOURCE_MISMATCH', 'La duración del archivo no coincide con el vídeo vinculado. Selecciona el original.');
-    }
+    const { original, realDuration, videoDuration } = await inspectSourceInput(input, file, expectedSource.duration, signal);
     if (start >= videoDuration || end > Math.min(realDuration, videoDuration) + RANGE_TOLERANCE) {
       throw error('RANGE_OUT_OF_BOUNDS', 'El tramo queda fuera de la duración real del vídeo. Revisa las marcas.');
     }

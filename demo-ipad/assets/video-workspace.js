@@ -85,6 +85,9 @@
     var probeCleanups = new Set();
     var exportJob = null, exportGeneration = 0, exportURL = '', exportResult = null;
     var exportProgress = 0, exportMessage = '', exportTone = 'info';
+    var exportMode = 'clip', playlistUI = null, playlistRun = null;
+    var playlist = M.normalizeVideoPlaylist(options.playlist);
+    var lastPlaylistSignature = '';
     var initial = options.workspace || {};
     try { source = M.normalizeMediaSource(initial.source); } catch (_) { source = null; }
     inPoint = M.seconds(initial.inPoint); outPoint = M.seconds(initial.outPoint);
@@ -167,7 +170,65 @@
         return false;
       }
     }
-    function stopRange() { clipEnd = null; awaitingRangePlayback = false; loadingAction = null; playingActionId = ''; }
+    function stopRange() { clipEnd = null; awaitingRangePlayback = false; loadingAction = null; playingActionId = ''; playlistRun = null; }
+    function playlistPlan() { return M.playlistExportPlan({ actions: actions, videoPlaylist: playlist }); }
+    function playlistSignature() {
+      // Include only the selected evidence and export metadata. Unrelated edits
+      // must not cancel an export; selected-source/timing edits must cancel it.
+      return JSON.stringify([playlist.actionIds, playlistPlan()]);
+    }
+    function playlistIssue(plan, forExport) {
+      if (plan.issues.length) return plan.issues[0].message;
+      if (!ready || !source || source.kind !== 'local' || !localFiles.has(source.id)) return 'Abre el vídeo original de las acciones seleccionadas.';
+      if (!equalSource(source, plan.source) || source.size !== plan.source.size || Math.abs(source.duration - plan.source.duration) > 1) return 'La selección pertenece a otro vídeo. Abre su archivo original.';
+      if (forExport && (!root.FA360ClipExport || !root.FA360ClipExport.supported())) return 'Este navegador no dispone del procesador local de clips.';
+      return '';
+    }
+    function updatePlaylistState() {
+      if (!playlistUI || destroyed) return;
+      playlistUI.setState({ source: source, ready: ready, busy: busy || Boolean(exportJob),
+        playingActionId: playingActionId, playing: Boolean(playlistRun),
+        exportRunning: Boolean(exportJob) && exportMode === 'bundle', progress: exportProgress,
+        result: exportMode === 'bundle' && exportURL && exportResult ? {
+          url: exportURL, filename: exportResult.filename, count: exportResult.count, totalDuration: exportResult.totalDuration
+        } : null,
+        exportMessage: exportMode === 'bundle' ? exportMessage : '', exportTone: exportTone });
+    }
+    function changePlaylist(value) {
+      try {
+        var next = M.normalizeVideoPlaylist(value);
+        if (typeof options.onPlaylistChange === 'function' && options.onPlaylistChange(next) === false) return false;
+        if (playlistRun) { pause(); stopRange(); }
+        if (exportMode === 'bundle') clearExport();
+        playlist = next; lastPlaylistSignature = playlistSignature();
+        updateControls(); return true;
+      } catch (error) { status('No se pudo guardar la selección: ' + error.message, 'error', true); return false; }
+    }
+    function stopPlaylist() {
+      if (!playlistRun) return;
+      pause(); stopRange(); updateControls(); renderActions();
+      status('Reproducción de la selección detenida. El orden permanece guardado.');
+    }
+    function beginPlaylistItem() {
+      if (!playlistRun || destroyed) return false;
+      var interval = playlistRun.intervals[playlistRun.index];
+      inPoint = interval.start; outPoint = interval.end; markerDrafts = {};
+      save(); showMarks();
+      if (!beginRange(interval.start, interval.end, interval.actionId)) {
+        pause(); stopRange(); updateControls(); return false;
+      }
+      status('Selección · acción ' + (playlistRun.index + 1) + ' de ' + playlistRun.intervals.length + '.');
+      updatePlaylistState(); return true;
+    }
+    function playPlaylist() {
+      if (destroyed || busy || exportJob) return false;
+      var plan = playlistPlan(), issue = playlistIssue(plan, false);
+      if (issue) { status(issue, 'warn', true); return false; }
+      pause(); stopRange();
+      if (exportMode === 'clip') clearExport();
+      playlistRun = { intervals: copy(plan.intervals), index: 0 };
+      return beginPlaylistItem();
+    }
     function rangeIssue() {
       if (!source) return 'Elige un vídeo para empezar a marcar acciones.';
       if (markerDrafts.inPoint || markerDrafts.outPoint) return 'Revisa el formato de las marcas: minutos:segundos o horas:minutos:segundos.';
@@ -178,7 +239,7 @@
       return '';
     }
     function clearMedia() {
-      ready = false; knownDuration = 0; clipEnd = null; awaitingRangePlayback = false;
+      ready = false; knownDuration = 0; clipEnd = null; awaitingRangePlayback = false; playlistRun = null;
       if (raf) cancelAnimationFrame(raf); raf = 0;
       if (poll) clearInterval(poll); poll = 0;
       if (localVideo) {
@@ -217,10 +278,17 @@
       // YouTube can expose its duration after onReady without another state
       // change. Start a requested action once that metadata becomes available.
       if (loadingAction && ready && validDuration(d)) { applyLoadedAction(); return; }
-      if (clipEnd !== null && !awaitingRangePlayback && isPlaying() && !(localVideo && localVideo.seeking) && t >= clipEnd - 0.015) {
+      if (clipEnd !== null && !awaitingRangePlayback && (isPlaying() || localVideo && localVideo.ended) && !(localVideo && localVideo.seeking) && t >= clipEnd - 0.015) {
         var finish = clipEnd; clipEnd = null;
         pause(); seek(finish);
-        status('Tramo finalizado. Las marcas permanecen guardadas.', 'ok');
+        if (playlistRun && playlistRun.index + 1 < playlistRun.intervals.length) {
+          playlistRun.index++; beginPlaylistItem(); return;
+        }
+        if (playlistRun) {
+          playlistRun = null; playingActionId = '';
+          status('Selección finalizada. El orden de las acciones permanece guardado.', 'ok');
+          renderActions();
+        } else status('Tramo finalizado. Las marcas permanecen guardadas.', 'ok');
         t = finish;
       }
       el('clock').textContent = fmt(t) + ' / ' + (validDuration(d) ? fmt(d) : '—');
@@ -255,14 +323,15 @@
       el('youtube-open').disabled = busy || Boolean(exportJob);
       el('relink').disabled = busy || Boolean(exportJob);
       el('url').disabled = Boolean(exportJob);
-      if (localVideo) localVideo.controls = !exportJob;
+      if (localVideo) localVideo.controls = !exportJob && !playlistRun;
       updateExport();
+      updatePlaylistState();
     }
     function clearExport() {
       exportGeneration++;
       if (exportJob) { var job = exportJob; exportJob = null; job.cancel(); }
       if (exportURL) URL.revokeObjectURL(exportURL);
-      exportURL = ''; exportResult = null; exportProgress = 0; exportMessage = ''; exportTone = 'info';
+      exportURL = ''; exportResult = null; exportProgress = 0; exportMessage = ''; exportTone = 'info'; exportMode = 'clip';
     }
     function exportIssue() {
       if (!root.FA360ClipExport || !root.FA360ClipExport.supported()) return 'Este navegador no dispone del procesador local de clips.';
@@ -274,8 +343,8 @@
     }
     function updateExport() {
       if (destroyed || !el('export-prepare')) return;
-      var issue = exportIssue(), running = Boolean(exportJob);
-      el('export-prepare').disabled = running || busy || Boolean(issue);
+      var issue = exportIssue(), running = Boolean(exportJob) && exportMode === 'clip';
+      el('export-prepare').disabled = Boolean(exportJob) || busy || Boolean(issue);
       el('export-prepare').textContent = running ? 'Preparando clip…' : 'Preparar clip MP4';
       el('export-cancel').hidden = !running;
       el('export-progress-wrap').hidden = !running;
@@ -283,15 +352,16 @@
       el('export-percent').textContent = Math.round(exportProgress * 100) + ' %';
       el('export-hint').textContent = running ? 'Mantén esta vista abierta. Cambiar de vista cancela la preparación.' : (issue || 'Hasta cinco minutos por clip. El archivo se prepara en tu dispositivo.');
       var message = el('export-status');
-      message.textContent = exportMessage; message.dataset.tone = exportTone; message.hidden = !exportMessage;
-      var save = el('export-save'); save.hidden = !exportURL;
-      if (exportURL && exportResult) {
+      message.textContent = exportMode === 'clip' ? exportMessage : ''; message.dataset.tone = exportTone; message.hidden = !message.textContent;
+      var save = el('export-save'); save.hidden = !exportURL || exportMode !== 'clip';
+      if (exportURL && exportResult && exportMode === 'clip') {
         save.href = exportURL; save.download = exportResult.filename;
       } else { save.removeAttribute('href'); save.removeAttribute('download'); }
     }
     function cancelExport() {
       if (!exportJob) return;
-      clearExport(); exportMessage = 'Preparación cancelada. Las marcas y la evidencia se conservan.';
+      var previousMode = exportMode;
+      clearExport(); exportMode = previousMode; exportMessage = 'Preparación cancelada. Las marcas y la selección se conservan.';
       updateControls(); renderActions();
     }
     function prepareExport() {
@@ -324,6 +394,33 @@
         exportJob = null; exportMessage = error.message || 'No se pudo preparar el clip. Las marcas se conservan.';
         exportTone = error.code === 'CANCELED' ? 'info' : 'warn'; updateControls(); renderActions();
       });
+    }
+    function prepareBundle() {
+      if (destroyed || busy || exportJob) return false;
+      var plan = playlistPlan(), issue = playlistIssue(plan, true);
+      if (issue) { status(issue, 'warn', true); return false; }
+      clearExport(); pause(); stopRange(); exportMode = 'bundle';
+      var token = exportGeneration, selectedSource = copy(source), signature = playlistSignature();
+      exportMessage = 'Preparando los clips de la selección…';
+      exportJob = root.FA360ClipExport.startBundle({ file: localFiles.get(selectedSource.id), source: selectedSource,
+        intervals: copy(plan.intervals), title: options.exportTitle || 'Selección de acciones',
+        onProgress: function (progress) {
+          if (destroyed || token !== exportGeneration) return;
+          if (Math.floor(progress * 100) !== Math.floor(exportProgress * 100)) { exportProgress = progress; updatePlaylistState(); }
+        }
+      });
+      updateControls(); renderActions();
+      exportJob.promise.then(function (result) {
+        if (destroyed || token !== exportGeneration || !equalSource(source, selectedSource) || signature !== playlistSignature()) return;
+        exportJob = null; exportResult = result; exportURL = URL.createObjectURL(result.blob); exportProgress = 1;
+        exportMessage = 'Paquete preparado · ' + result.count + (result.count === 1 ? ' clip' : ' clips') + ' · ' + fmt(result.totalDuration) + ' de vídeo. El índice incluye las duraciones reales.';
+        exportTone = 'ok'; updateControls(); renderActions();
+      }).catch(function (error) {
+        if (destroyed || token !== exportGeneration) return;
+        exportJob = null; exportMessage = error.message || 'No se pudo preparar el paquete. La selección permanece guardada.';
+        exportTone = error.code === 'CANCELED' ? 'info' : 'warn'; updateControls(); renderActions();
+      });
+      return true;
     }
     function showMarks() {
       el('in').value = markerDrafts.inPoint || (inPoint === null ? '' : fmt(inPoint));
@@ -365,10 +462,11 @@
         var phase = a.phase || 'Sin clasificar';
         return '<button type="button" class="favw-sequence' + (a.id === playingActionId ? ' is-active' : '') + '" data-vw="clip" data-vw-action="' + esc(a.id) + '"' + (exportJob ? ' disabled' : '') + ' aria-label="Reproducir acción ' + esc(label + ', ' + who + ', ' + phase) + '"><strong>' + esc(label) + '</strong><span>' + esc(who) + '<small>' + esc(phase + (a.subphase ? ' · ' + a.subphase : '')) + '</small></span><b aria-hidden="true">▶</b></button>';
       }).join('') : '<p class="favw-empty-list">Las acciones que guardes de este vídeo aparecerán aquí.</p>';
+      updatePlaylistState();
     }
     function localError() {
       if (destroyed) return;
-      ready = false; clipEnd = null;
+      ready = false; stopRange();
       status('Este navegador no puede reproducir el archivo. Vuelve a seleccionarlo o utiliza una copia en un formato compatible.', 'error', true);
       showSource(); updateClock();
     }
@@ -403,7 +501,7 @@
       video.addEventListener('timeupdate', function () { if (currentVideo()) updateClock(); });
       video.addEventListener('play', function () { if (currentVideo()) { updateClock(); startFrameWatch(); } });
       video.addEventListener('pause', function () { if (currentVideo()) updateClock(); });
-      video.addEventListener('ended', function () { if (currentVideo()) { clipEnd = null; updateClock(); } });
+      video.addEventListener('ended', function () { if (currentVideo()) updateClock(); });
       video.addEventListener('ratechange', function () { if (currentVideo()) el('speed').value = String(video.playbackRate); });
       el('media').hidden = false; el('media').appendChild(video);
       video.src = objectURL; video.load();
@@ -565,10 +663,11 @@
       if (destroyed) return false;
       if (exportJob) { status('Cancela la preparación del clip antes de abrir otra acción.', 'info', true); return false; }
       if (!M.hasClip(action)) { status('Esta acción todavía no tiene un intervalo de vídeo válido.', 'warn', true); return false; }
+      if (playlistRun) { pause(); stopRange(); }
       var next = M.clipSource(action);
       if (!next) return false;
       if (equalSource(source, next) && ready) {
-        if (inPoint !== M.seconds(action.start) || outPoint !== M.seconds(action.end)) clearExport();
+        if (exportMode === 'clip' && (inPoint !== M.seconds(action.start) || outPoint !== M.seconds(action.end))) clearExport();
         inPoint = M.seconds(action.start); outPoint = M.seconds(action.end); markerDrafts = {};
         save(); showMarks(); return beginRange(inPoint, outPoint, action.id);
       }
@@ -576,20 +675,20 @@
     }
     function mark(which) {
       if (!ready || exportJob || !validDuration(getDuration())) return;
-      clearExport();
+      if (exportMode === 'clip') clearExport();
       var t = roundTime(Math.max(0, Math.min(getTime(), getDuration())));
       if (which === 'inPoint') inPoint = t; else outPoint = t;
-      delete markerDrafts[which]; clipEnd = null; playingActionId = '';
+      delete markerDrafts[which]; stopRange();
       save(); showMarks(); renderActions();
       status((which === 'inPoint' ? 'Inicio marcado: ' : 'Final marcado: ') + fmt(t) + '.', 'ok');
     }
     function onMarkerChange(target) {
       var key = target.dataset.vwMarker, raw = target.value.trim(), value = M.seconds(raw);
       if (!source || exportJob) return;
-      clearExport();
+      if (exportMode === 'clip') clearExport();
       if (key === 'inPoint') inPoint = value; else outPoint = value;
       if (raw && value === null) markerDrafts[key] = raw; else delete markerDrafts[key];
-      clipEnd = null; playingActionId = ''; save(); updateControls(); renderActions();
+      stopRange(); save(); updateControls(); renderActions();
     }
     function createAction() {
       var issue = rangeIssue();
@@ -628,10 +727,10 @@
         stopRange(); seek(getTime() + (action === 'back' ? -5 : 5)); renderActions();
       } else if (action === 'mark-in') mark('inPoint');
       else if (action === 'mark-out') mark('outPoint');
-      else if (action === 'preview') beginRange(inPoint, outPoint, '');
+      else if (action === 'preview') { stopRange(); beginRange(inPoint, outPoint, ''); }
       else if (action === 'create') createAction();
       else if (action === 'reset') {
-        clearExport();
+        if (exportMode === 'clip') clearExport();
         inPoint = null; outPoint = null; markerDrafts = {}; stopRange(); save(); showMarks(); renderActions();
         status('Marcas reiniciadas. Las acciones ya guardadas se conservan.');
       } else if (action === 'clip') {
@@ -685,23 +784,43 @@
       '<div class="favw-export-progress" data-vw-el="export-progress-wrap" hidden><label for="' + uid + '-export-progress">Preparación del clip</label><progress id="' + uid + '-export-progress" data-vw-el="export-progress" max="100" value="0"></progress><span data-vw-el="export-percent" aria-hidden="true">0 %</span></div>' +
       '<p class="favw-status" data-vw-el="export-status" role="status" aria-live="polite" hidden></p><div class="favw-export-actions">' + button('export-cancel', 'Cancelar preparación', '', 'data-vw-el="export-cancel" hidden') + '<a class="favw-btn favw-primary" data-vw="export-save" data-vw-el="export-save" hidden>Guardar clip MP4</a></div>' +
       '<details class="favw-export-help"><summary>Formatos y conservación</summary><p>MP4 o MOV con vídeo H.264 y audio AAC, o sin audio desde el origen. Hasta cinco minutos y 128 MiB por clip. Se conservan las pistas originales; algunos archivos pueden incluir un pequeño margen final.</p><p>El MP4 preparado no se incluye en el respaldo JSON. Guárdalo antes de cambiar de vídeo o de vista. Los enlaces de YouTube se utilizan para reproducir y marcar acciones; la descarga de clips requiere el archivo local.</p></details></section>' +
-      '<details class="favw-sequences"><summary>Secuencias de este vídeo <span data-vw-el="sequence-count">0 acciones</span></summary><div class="favw-sequence-nav">' + button('previous', 'Acción anterior', '', 'data-vw-el="previous"') + button('next', 'Acción siguiente', '', 'data-vw-el="next"') + '</div><div class="favw-sequence-list" data-vw-el="sequence-list"></div></details>' +
+      '<div data-vw-el="playlist"></div><details class="favw-sequences"><summary>Secuencias de este vídeo <span data-vw-el="sequence-count">0 acciones</span></summary><div class="favw-sequence-nav">' + button('previous', 'Acción anterior', '', 'data-vw-el="previous"') + button('next', 'Acción siguiente', '', 'data-vw-el="next"') + '</div><div class="favw-sequence-list" data-vw-el="sequence-list"></div></details>' +
       '<p class="favw-help">Las marcas y las referencias se guardan en el dossier. Los clips MP4 se preparan y descargan por separado desde un vídeo local compatible.</p></section>';
     el('url').value = source && source.kind === 'youtube' ? source.url : (options.primaryVideo || '');
     container.addEventListener('click', onClick);
     container.addEventListener('change', onChange);
     container.addEventListener('input', onInput);
     document.addEventListener('visibilitychange', onVisibility);
+    lastPlaylistSignature = playlistSignature();
+    if (root.FA360VideoPlaylist) {
+      playlistUI = root.FA360VideoPlaylist.mount(el('playlist'), { model: M, actions: actions, playlist: playlist,
+        onPlaylistChange: changePlaylist, onPlay: playPlaylist, onStop: stopPlaylist,
+        onPrepare: prepareBundle, onCancelExport: cancelExport,
+        onNotice: function (message, tone) { status(message, tone, true); }
+      });
+    } else el('playlist').innerHTML = '<p class="favw-status" role="status">No se ha podido cargar la selección de clips. Recarga la página para recuperarla.</p>';
     showSource();
     if (source) openSource(source, true); else updateClock();
 
     return {
       playAction: playAction,
       isExporting: function () { return Boolean(exportJob); },
-      refreshActions: function (next) { if (!destroyed) { actions = Array.isArray(next) ? next.slice() : []; renderActions(); } },
+      refreshActions: function (next) {
+        if (destroyed) return;
+        actions = Array.isArray(next) ? next.slice() : [];
+        var signature = playlistSignature();
+        if (signature !== lastPlaylistSignature) {
+          if (playlistRun) { pause(); stopRange(); }
+          if (exportMode === 'bundle') { clearExport(); status('La selección ha cambiado. Prepara de nuevo el paquete para incluir los datos actuales.'); }
+          lastPlaylistSignature = signature;
+        }
+        if (playlistUI) playlistUI.refresh(actions);
+        renderActions(); updateControls();
+      },
       destroy: function () {
         if (destroyed) return;
         clearExport();
+        if (playlistUI) { playlistUI.destroy(); playlistUI = null; }
         destroyed = true; generation++; selectionGeneration++;
         probeCleanups.forEach(function (cancel) { cancel(); }); probeCleanups.clear();
         clearMedia();

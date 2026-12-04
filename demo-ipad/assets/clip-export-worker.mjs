@@ -1,4 +1,4 @@
-import { exportMp4Clip } from './clip-export-core.mjs?v=1.33.0';
+import { exportMp4Clip } from './clip-export-core.mjs?v=1.34.0';
 
 let activeJob = null;
 

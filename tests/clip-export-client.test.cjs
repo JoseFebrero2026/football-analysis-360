@@ -80,6 +80,44 @@ function result(extra = {}) {
   };
 }
 
+function bundleRequest(extra = {}) {
+  const { file, source } = request();
+  return {
+    file, source, title: 'Selección técnica',
+    intervals: [
+      { actionId: 'a_late', start: 7.25, end: 9, sectionId: 'fase_defensiva',
+        phase: 'Fase defensiva', subphase: 'Bloque medio', playername: 'Jugador sintético',
+        team: 'Rival', review: 'Pendiente', observation: 'Observación sintética tardía.',
+        interpretation: 'Hipótesis sintética.', preparation: 'Consigna sintética.',
+        sourcematch: 'Partido de prueba', priority: 'Alta' },
+      { actionId: 'a_early', start: 2.25, end: 5, sectionId: 'fase_ofensiva',
+        phase: 'Fase ofensiva', subphase: 'Inicio del juego', playername: '',
+        team: 'Rival', review: 'Observada', observation: 'Observación sintética inicial.',
+        interpretation: '', preparation: '', sourcematch: 'Partido de prueba', priority: 'Media' },
+    ],
+    ...extra,
+  };
+}
+
+// ZIP bytes, like MP4 bytes above, are opaque here: only the client protocol is tested.
+function bundleResult(extra = {}, intervals = bundleRequest().intervals) {
+  const files = intervals.map((interval, index) => ({
+    actionId: interval.actionId,
+    filename: String(index + 1).padStart(2, '0') + '_accion.mp4',
+    requestedStart: interval.start,
+    requestedEnd: interval.end,
+    duration: interval.end - interval.start + 0.013333,
+    audioStatus: 'preserved',
+  }));
+  return {
+    blob: new Blob(['opaque validated ZIP bytes'], { type: 'application/zip' }),
+    mime: 'application/zip', count: files.length,
+    totalRequestedDuration: intervals.reduce((total, item) => total + item.end - item.start, 0),
+    totalDuration: files.reduce((total, file) => total + file.duration, 0),
+    files, ...extra,
+  };
+}
+
 function assertReleased(h, worker) {
   assert.equal(worker.terminateCount, 1, 'the worker must be terminated exactly once');
   assert.equal(worker.onmessage, null);
@@ -236,4 +274,156 @@ test('un navegador sin worker no inicia procesamiento ni deja temporizadores', a
   await assert.rejects(job.promise, error => error.code === 'UNSUPPORTED_BROWSER');
   assert.equal(h.workers.length, 0);
   assert.equal(h.timers.size, 0);
+});
+
+test('el paquete captura orden, textos, título y fuente y acepta solo el ZIP del trabajo actual', async () => {
+  const h = harness();
+  const options = bundleRequest();
+  const capturedIntervals = JSON.parse(JSON.stringify(options.intervals));
+  const capturedSource = JSON.parse(JSON.stringify(options.source));
+  const job = h.api.startBundle(options);
+  const worker = h.workers[0];
+  assert.ok(new URL(worker.url).pathname.endsWith('/clip-bundle-worker.mjs'));
+  const jobId = worker.sent[0].jobId;
+  let delivered = false;
+  job.promise.then(() => { delivered = true; }, () => {});
+  worker.reply({ type: 'ready', jobId: 'old-bundle', result: bundleResult() });
+  await Promise.resolve();
+  assert.equal(delivered, false);
+
+  options.intervals.reverse();
+  options.intervals[0].start = 0;
+  options.intervals[0].observation = 'Anotación cambiada después de iniciar';
+  options.intervals[0].review = 'Nueva revisión';
+  options.source.id = 'local_other';
+  options.source.name = 'other.mp4';
+  options.title = 'Otro título';
+  assert.deepEqual(JSON.parse(JSON.stringify(worker.sent[0].intervals)), capturedIntervals);
+  assert.deepEqual(JSON.parse(JSON.stringify(worker.sent[0].source)), capturedSource);
+  assert.equal(worker.sent[0].title, 'Selección técnica');
+
+  worker.reply({ type: 'ready', jobId, result: bundleResult({}, capturedIntervals) });
+  const output = await job.promise;
+  assert.equal(output.sourceId, capturedSource.id);
+  assert.equal(output.mime, 'application/zip');
+  assert.equal(output.blob.type, 'application/zip');
+  assert.match(output.filename, /Seleccion_tecnica\.zip$/);
+  assert.deepEqual(output.files.map(file => file.actionId), ['a_late', 'a_early']);
+  assert.equal(output.count, 2);
+  assert.equal(output.totalRequestedDuration, 4.5);
+  assert.equal(output.totalDuration, output.files[0].duration + output.files[1].duration);
+  assertReleased(h, worker);
+});
+
+test('un ZIP con MIME, recuento, orden, nombres, rangos o totales incoherentes se rechaza completo', async () => {
+  const changedFile = patch => {
+    const output = bundleResult();
+    Object.assign(output.files[0], patch);
+    return output;
+  };
+  const duplicateNames = bundleResult();
+  duplicateNames.files[1].filename = duplicateNames.files[0].filename;
+  const reversed = bundleResult();
+  reversed.files.reverse();
+  const missingFile = bundleResult();
+  missingFile.files.pop();
+  const invalid = [
+    null,
+    bundleResult({ blob: new Blob([], { type: 'application/zip' }) }),
+    bundleResult({ blob: { size: 12, type: 'application/zip' } }),
+    bundleResult({ mime: 'video/mp4' }),
+    bundleResult({ blob: new Blob(['output'], { type: 'video/mp4' }) }),
+    bundleResult({ count: 1 }), bundleResult({ count: '2' }),
+    bundleResult({ files: [] }), bundleResult({ files: null }),
+    missingFile, reversed, duplicateNames,
+    changedFile({ filename: '../accion.mp4' }),
+    changedFile({ filename: '01_accion.webm' }),
+    changedFile({ actionId: 'a_different' }),
+    changedFile({ requestedStart: 7.5 }), changedFile({ requestedEnd: 9.5 }),
+    changedFile({ duration: 0 }), changedFile({ duration: NaN }),
+    changedFile({ audioStatus: 'discarded' }),
+    bundleResult({ totalRequestedDuration: 4.4 }),
+    bundleResult({ totalRequestedDuration: NaN }),
+    bundleResult({ totalDuration: 4.5 }), bundleResult({ totalDuration: NaN }),
+  ];
+  for (const badResult of invalid) {
+    const h = harness();
+    const job = h.api.startBundle(bundleRequest());
+    const worker = h.workers[0];
+    const rejection = assert.rejects(job.promise, error => error.code === 'INVALID_RESULT');
+    worker.reply({ type: 'ready', jobId: worker.sent[0].jobId, result: badResult });
+    await rejection;
+    assertReleased(h, worker);
+  }
+});
+
+test('un resultado ZIP con una posición vacía no puede hacerse pasar por una lista completa', async () => {
+  const h = harness();
+  const job = h.api.startBundle(bundleRequest());
+  const worker = h.workers[0];
+  const badResult = bundleResult();
+  const sparseFiles = Array(2);
+  sparseFiles[0] = badResult.files[0];
+  badResult.files = sparseFiles;
+  badResult.totalDuration = sparseFiles[0].duration;
+  const rejection = assert.rejects(job.promise, error => error.code === 'INVALID_RESULT');
+  worker.reply({ type: 'ready', jobId: worker.sent[0].jobId, result: badResult });
+  await rejection;
+  assertReleased(h, worker);
+});
+
+test('listas vacías, 21 acciones, IDs repetidos o más de 300 segundos fallan antes de crear el worker', async () => {
+  const cases = [
+    [[], 'INVALID_SELECTION'], [null, 'INVALID_SELECTION'],
+    [Array.from({ length: 21 }, (_, i) => ({ actionId: 'a_' + i, start: 0, end: 1 })), 'INVALID_SELECTION'],
+    [[{ actionId: 'a_same', start: 0, end: 1 }, { actionId: 'a_same', start: 2, end: 3 }], 'INVALID_SELECTION'],
+    [[{ actionId: '', start: 0, end: 1 }], 'INVALID_SELECTION'],
+    [[{ actionId: 'a_invalid', start: 2, end: 2 }], 'INVALID_SELECTION'],
+    [[{ actionId: 'a_invalid', start: -1, end: 2 }], 'INVALID_SELECTION'],
+    [[{ actionId: 'a_long', start: 0, end: 300.001 }], 'RANGE_TOO_LONG'],
+  ];
+  for (const [intervals, code] of cases) {
+    const h = harness();
+    const options = bundleRequest({ intervals });
+    options.source.duration = 600;
+    const job = h.api.startBundle(options);
+    await assert.rejects(job.promise, error => error.code === code);
+    assert.equal(h.workers.length, 0);
+    assert.equal(h.timers.size, 0);
+  }
+});
+
+test('el paquete acepta el límite completo de 20 acciones y 300 segundos sin truncarlo', async () => {
+  const h = harness();
+  const intervals = Array.from({ length: 20 }, (_, i) => ({ actionId: 'a_' + i, start: 0, end: 15 }));
+  const job = h.api.startBundle(bundleRequest({ intervals }));
+  const worker = h.workers[0];
+  assert.equal(worker.sent[0].intervals.length, 20);
+  worker.reply({ type: 'ready', jobId: worker.sent[0].jobId, result: bundleResult({}, intervals) });
+  const output = await job.promise;
+  assert.equal(output.count, 20);
+  assert.equal(output.totalRequestedDuration, 300);
+  assert.equal(output.files.length, 20);
+  assertReleased(h, worker);
+});
+
+test('cancelar un paquete termina el worker, rechaza e ignora ZIP y progreso tardíos', async () => {
+  const h = harness();
+  const progress = [];
+  const job = h.api.startBundle(bundleRequest({ onProgress(value) { progress.push(value); } }));
+  const worker = h.workers[0];
+  const jobId = worker.sent[0].jobId;
+  const queuedListener = worker.onmessage;
+  let delivered = false;
+  job.promise.then(() => { delivered = true; }, () => {});
+  const rejection = assert.rejects(job.promise, error => error.name === 'AbortError' && error.code === 'CANCELED');
+  job.cancel();
+  await rejection;
+  queuedListener({ data: { type: 'ready', jobId, result: bundleResult() } });
+  queuedListener({ data: { type: 'progress', jobId, progress: 0.9 } });
+  await Promise.resolve();
+  assert.equal(delivered, false);
+  assert.deepEqual(progress, []);
+  job.cancel();
+  assertReleased(h, worker);
 });

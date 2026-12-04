@@ -254,7 +254,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.33<small>Vídeo y clips MP4</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.34<small>Selección y paquetes de clips</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -322,7 +322,7 @@
         (!q || [a.playername, a.team, a.phase, a.subphase, a.sourcematch, a.observation, a.interpretation, a.preparation].join(' ').toLocaleLowerCase('es').includes(q));
     });
     host.querySelector('#fatw-filter-count').textContent = rows.length + ' de ' + dossier().actions.length + ' evidencias';
-    if (videoWorkspaceHandle) videoWorkspaceHandle.refreshActions(rows);
+    if (videoWorkspaceHandle) videoWorkspaceHandle.refreshActions(dossier().actions);
     list.innerHTML = rows.length ? rows.map(actionCard).join('') : '<div class="fatw-empty"><b>' + (dossier().actions.length ? 'No hay coincidencias' : 'Empieza con una evidencia real') + '</b><p>' + (dossier().actions.length ? 'Ajusta el bloque, la revisión o la búsqueda.' : 'Añade la observación, su fuente y, cuando esté disponible, el intervalo de vídeo.') + '</p></div>';
   }
   function renderActionEditor() {
@@ -432,7 +432,8 @@
     }
     var ownerId = dossier().id, generation = ++videoGeneration, d = dossier();
     videoWorkspaceHandle = window.FA360VideoWorkspace.mount(target, {
-      model: M, dossierId: ownerId, workspace: d.videoWorkspace,
+      model: M, dossierId: ownerId, workspace: d.videoWorkspace, playlist: d.videoPlaylist,
+      exportTitle: (d.own || 'Equipo') + ' - ' + (d.name || 'Selección de acciones'),
       primaryVideo: d.primaryvideo, actions: d.actions,
       onWorkspaceChange: function (workspace) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
@@ -450,6 +451,18 @@
       onClipCreate: function (segment) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
         return newAction(segment);
+      },
+      onPlaylistChange: function (playlist) {
+        if (generation !== videoGeneration || state.selected !== ownerId) return false;
+        var owner = state.dossiers.find(function (row) { return row.id === ownerId; });
+        if (!owner) return false;
+        try {
+          var candidate = JSON.parse(JSON.stringify(owner));
+          candidate.videoPlaylist = playlist;
+          var safe = M.normalizeDossier(candidate);
+          owner.videoPlaylist = safe.videoPlaylist;
+          persist(); return true;
+        } catch (error) { note('No se ha guardado la selección: ' + error.message, 'error'); return false; }
       },
       onNotice: function (message, tone) {
         if (generation === videoGeneration && state.selected === ownerId) note(message, tone);
@@ -845,7 +858,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.33', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.34', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
