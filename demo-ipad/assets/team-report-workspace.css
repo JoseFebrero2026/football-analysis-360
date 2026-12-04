@@ -129,3 +129,6 @@
 @media(prefers-reduced-motion:reduce){#fu-shell .fatw *{scroll-behavior:auto!important}}
 
 #fu-shell .fatw-local-source{padding:14px;border:1px solid #cad7e6;border-radius:8px;background:#f3f6fb;overflow-wrap:anywhere}#fu-shell .fatw-local-source p{margin:7px 0;font-size:16px}#fu-shell .fatw-local-source small{font-size:13px;color:#51677f}#fu-shell .fatw-local-reference{overflow-wrap:anywhere;font-size:13px;color:#3e6079}
+
+/* Derived match time; video intervals stay authoritative. */
+#fu-shell .fatw-match-clock{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:14px;line-height:1.5;color:#124b59;background:#edf5f5;border:1px solid #cfe0e3;padding:8px 11px;border-radius:7px;font-variant-numeric:tabular-nums}

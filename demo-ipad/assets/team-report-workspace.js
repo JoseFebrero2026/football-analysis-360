@@ -254,7 +254,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.34.1<small>Selección y paquetes de clips</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.0<small>Reloj del partido y acciones</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -288,10 +288,13 @@
   }
   function actionCard(a) {
     var s = actionSection(a);
+    var matchRange = M.matchClockRange(dossier().videoWorkspace.matchClock, M.clipSource(a), M.seconds(a.start), M.seconds(a.end));
+    var matchPeriod = matchRange && M.MATCH_PERIODS.find(function (period) { return period.id === matchRange.period; });
     return '<article class="fatw-evidence-card" data-evidence-id="' + esc(a.id) + '">' +
       '<div class="fatw-tags"><span>' + esc(sectionLabel(s)) + '</span><span class="' + (a.review === 'Pendiente' ? 'fatw-tag-warn' : ['Observado por analista', 'Contrastado por analista'].includes(a.review) ? 'fatw-tag-ok' : '') + '">' + esc(a.draft ? 'Borrador · ' + (a.review || 'Pendiente') : a.review || 'Pendiente') + '</span><span>Prioridad ' + esc(a.priority || 'Media') + '</span></div>' +
       '<h4>' + esc(a.playername || a.team || 'Acción colectiva') + '</h4>' +
       '<p class="fatw-source">' + esc(a.sourcematch || 'Partido de procedencia pendiente') + (a.subphase ? ' · ' + esc(a.subphase) : '') + '</p>' +
+      (matchRange ? '<p class="fatw-match-clock"><b>Partido · ' + esc(matchPeriod.label) + '</b> ' + esc(matchRange.startLabel + '–' + matchRange.endLabel) + '</p>' : '') +
       '<p class="fatw-observation">' + esc(a.observation || 'Hecho observado pendiente de completar.') + '</p>' +
       (a.interpretation || a.preparation ? '<details class="fatw-detail"><summary>Interpretación y aplicación</summary>' + (a.interpretation ? '<p><b>Interpretación:</b> ' + esc(a.interpretation) + '</p>' : '') + (a.preparation ? '<p><b>Para preparar el partido:</b> ' + esc(a.preparation) + '</p>' : '') + '</details>' : '') +
       '<div class="fatw-links">' + links(a) + '</div><div class="fatw-row">' +
@@ -438,6 +441,9 @@
         return owner ? (owner.own || 'Equipo') + ' - ' + (owner.name || 'Selección de acciones') : 'Selección de acciones';
       },
       primaryVideo: d.primaryvideo, actions: d.actions,
+      onClockChange: function () {
+        if (generation === videoGeneration && state.selected === ownerId) renderEvidenceList();
+      },
       onWorkspaceChange: function (workspace) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
         var owner = state.dossiers.find(function (row) { return row.id === ownerId; });
@@ -862,7 +868,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.34', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.35.0', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,

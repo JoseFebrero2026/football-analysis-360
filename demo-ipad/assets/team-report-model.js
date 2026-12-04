@@ -25,6 +25,15 @@
   var MAX_MEDIA_DURATION = 7 * 24 * 60 * 60;
   var MAX_MEDIA_METADATA_LENGTH = 16384;
   var CLIP_END_TOLERANCE = 0.05;
+  var MAX_MATCH_CLOCK_SOURCES = 50;
+  var MAX_MATCH_CLOCK_SEGMENTS = 100;
+  var MAX_MATCH_CLOCK_SECONDS = 24 * 60 * 60;
+  var MATCH_PERIODS = [
+    { id: 'first', label: '1.ª parte', start: 0, end: 2700 },
+    { id: 'second', label: '2.ª parte', start: 2700, end: 5400 },
+    { id: 'extra_first', label: 'Prórroga · 1.ª parte', start: 5400, end: 6300 },
+    { id: 'extra_second', label: 'Prórroga · 2.ª parte', start: 6300, end: 7200 }
+  ];
   var TRANSIENT_MEDIA_KEYS = new Set(['file', 'blob', 'bloburl', 'objecturl', 'dataurl',
     'base64', 'content', 'bytes', 'arraybuffer', 'buffer', 'src', 'stream', 'handle',
     'filehandle', 'path', 'localpath', 'absolutepath', 'webkitrelativepath']);
@@ -324,6 +333,9 @@
     var path = 'videoWorkspace';
     var workspace = value === undefined || value === null ? {} : cloneData(record(value, path), path);
     workspace.source = normalizeMediaSource(workspace.source, path + '.source');
+    // Keep old backups byte-for-byte compatible in shape. A clock is optional
+    // and never changes the file-time markers or saved evidence intervals.
+    if (own(workspace, 'matchClock')) workspace.matchClock = normalizeMatchClock(workspace.matchClock);
     var drafts = optionalRecord(workspace.markerDrafts, path + '.markerDrafts');
     ['inPoint', 'outPoint'].forEach(function (field) {
       var raw = workspace[field], parsed = seconds(raw);
@@ -349,6 +361,189 @@
     // Keep numeric ranges even if incomplete, reversed or outside the source.
     // The viewer explains issues; importing a draft must not discard a dossier.
     return workspace;
+  }
+
+  function matchPeriod(value) {
+    return MATCH_PERIODS.find(function (period) { return period.id === value; }) || null;
+  }
+
+  function matchNumber(value, maximum) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maximum
+      ? Math.round(value * 1000) / 1000 : null;
+  }
+
+  // Match minutes stay separate from the video clock. For example, 45+02:10
+  // in the first half and 47:10 in the second are different match instants.
+  function parseMatchTime(value, periodId) {
+    var period = matchPeriod(periodId);
+    if (!period || typeof value !== 'string') return null;
+    var raw = value.trim(), parts, result;
+    if (/^\d{1,4}:\d{2}(?:\.\d{1,3})?$/.test(raw)) {
+      result = seconds(raw);
+    } else if ((parts = /^(45|90|105|120)\+(\d{1,4}:\d{2}(?:\.\d{1,3})?)$/.exec(raw))) {
+      if (Number(parts[1]) * 60 !== period.end) return null;
+      var added = seconds(parts[2]);
+      result = added === null ? null : period.end + added;
+    } else return null;
+    return result !== null && result >= period.start && result <= MAX_MATCH_CLOCK_SECONDS
+      ? Math.round(result * 1000) / 1000 : null;
+  }
+
+  function formatMatchTime(value, periodId) {
+    var period = matchPeriod(periodId), parsed = matchNumber(value, MAX_MATCH_CLOCK_SECONDS);
+    if (!period || parsed === null || parsed < period.start) return '';
+    var added = parsed > period.end, shown = added ? Math.round((parsed - period.end) * 1000) : Math.round(parsed * 1000);
+    var whole = Math.floor(shown / 1000), fraction = shown % 1000;
+    return (added ? String(period.end / 60) + '+' : '') + String(Math.floor(whole / 60)).padStart(2, '0') + ':' +
+      String(whole % 60).padStart(2, '0') + (fraction ? '.' + String(fraction).padStart(3, '0') : '');
+  }
+
+  function matchClockSourceKey(value) {
+    try {
+      var source = normalizeMediaSource(value);
+      if (!source) return '';
+      return source.kind === 'youtube' ? 'youtube:' + youtube(source.url)
+        : JSON.stringify(['local', source.id, source.size, Math.round(source.duration * 1000)]);
+    } catch (error) { return ''; }
+  }
+
+  function normalizeMatchClock(value) {
+    var path = 'matchClock';
+    var clock = value === undefined || value === null ? {} : cloneData(record(value, path), path);
+    if (clock.version === undefined) clock.version = 1;
+    if (clock.version !== 1) fail('Versión del reloj de partido no reconocida.', 'INVALID_MATCH_CLOCK', path + '.version');
+    if (clock.sources === undefined) clock.sources = [];
+    if (!Array.isArray(clock.sources)) fail('Las sincronizaciones deben contener una lista de vídeos.', 'INVALID_ARRAY', path + '.sources');
+    if (clock.sources.length > MAX_MATCH_CLOCK_SOURCES) {
+      fail('El reloj supera el límite de 50 vídeos; no se ha recortado.', 'MATCH_CLOCK_LIMIT', path + '.sources');
+    }
+    var sourceIds = new Set(), segmentIds = new Set();
+    clock.sources.forEach(function (entry, sourceIndex) {
+      var sourcePath = path + '.sources.' + sourceIndex;
+      record(entry, sourcePath);
+      entry.source = normalizeMediaSource(entry.source, sourcePath + '.source');
+      if (!entry.source) fail('Cada sincronización necesita una fuente de vídeo.', 'INVALID_MATCH_CLOCK', sourcePath + '.source');
+      // Reusing a local ID with contradictory size/duration is not a second
+      // source: reject the ambiguous backup instead of choosing one silently.
+      var identity = entry.source.kind === 'local' ? 'local:' + entry.source.id : 'youtube:' + youtube(entry.source.url);
+      if (sourceIds.has(identity)) fail('La sincronización contiene un vídeo duplicado o ambiguo.', 'DUPLICATE_ID', sourcePath + '.source');
+      sourceIds.add(identity);
+      if (entry.segments === undefined) entry.segments = [];
+      if (!Array.isArray(entry.segments)) fail('Los tramos continuos deben ser una lista.', 'INVALID_ARRAY', sourcePath + '.segments');
+      if (entry.segments.length > MAX_MATCH_CLOCK_SEGMENTS) {
+        fail('El vídeo supera el límite de 100 tramos de reloj; no se han recortado.', 'MATCH_CLOCK_LIMIT', sourcePath + '.segments');
+      }
+      entry.segments.forEach(function (segment, index) {
+        var segmentPath = sourcePath + '.segments.' + index;
+        record(segment, segmentPath);
+        segment.id = safeId(segment.id, null, segmentPath + '.id');
+        if (!segment.id) fail('El tramo necesita un identificador.', 'INVALID_ID', segmentPath + '.id');
+        if (segmentIds.has(segment.id)) fail('Identificador de tramo de reloj duplicado.', 'DUPLICATE_ID', segmentPath + '.id');
+        segmentIds.add(segment.id);
+        var period = matchPeriod(segment.period);
+        if (!period) fail('Selecciona el periodo del partido para este tramo.', 'INVALID_MATCH_CLOCK', segmentPath + '.period');
+        ['videoStart', 'videoEnd', 'matchStart'].forEach(function (field) {
+          var parsed = matchNumber(segment[field], field === 'matchStart' ? MAX_MATCH_CLOCK_SECONDS : MAX_MEDIA_DURATION);
+          if (parsed === null) fail('Los tiempos del tramo deben ser segundos válidos, sin valores negativos.', 'INVALID_MATCH_TIME', segmentPath + '.' + field);
+          segment[field] = parsed;
+        });
+        if (segment.videoEnd <= segment.videoStart) fail('El final del tramo debe estar después del inicio.', 'INVALID_MATCH_TIME', segmentPath);
+        if (entry.source.kind === 'local' && segment.videoEnd > entry.source.duration) {
+          fail('El tramo de reloj supera la duración del vídeo.', 'INVALID_MATCH_TIME', segmentPath + '.videoEnd');
+        }
+        if (segment.matchStart < period.start || segment.matchStart + segment.videoEnd - segment.videoStart > MAX_MATCH_CLOCK_SECONDS) {
+          fail('El minuto del partido no corresponde al periodo o supera el límite permitido.', 'INVALID_MATCH_TIME', segmentPath + '.matchStart');
+        }
+      });
+      for (var i = 0; i < entry.segments.length; i++) {
+        var current = entry.segments[i];
+        for (var j = 0; j < i; j++) {
+          var previous = entry.segments[j];
+          if (current.videoStart < previous.videoEnd && previous.videoStart < current.videoEnd) {
+            fail('Los tramos de reloj se solapan en el vídeo. Ajusta sus límites.', 'MATCH_CLOCK_OVERLAP', sourcePath + '.segments.' + i);
+          }
+          var currentEnd = Math.round((current.matchStart + current.videoEnd - current.videoStart) * 1000) / 1000;
+          var previousEnd = Math.round((previous.matchStart + previous.videoEnd - previous.videoStart) * 1000) / 1000;
+          if (current.period === previous.period && current.matchStart < previousEnd && previous.matchStart < currentEnd) {
+            fail('Dos tramos asignan imágenes distintas al mismo minuto del periodo.', 'MATCH_CLOCK_OVERLAP', sourcePath + '.segments.' + i);
+          }
+        }
+      }
+    });
+    return clock;
+  }
+
+  function canonicalClockSource(clock, source) {
+    if (!source || source.kind !== 'local') return source;
+    var entry = clock.sources.find(function (item) {
+      return item.source.kind === 'local' && item.source.id === source.id;
+    });
+    if (!entry) return source;
+    if (entry.source.size !== source.size || Math.abs(entry.source.duration - source.duration) > 1) {
+      fail('El archivo tiene el mismo identificador, pero su tamaño o duración no coincide con el vídeo sincronizado. Selecciona el original.',
+        'INVALID_MEDIA_SOURCE', 'matchClock.source');
+    }
+    // Browser metadata can vary slightly across decoders. Preserve the saved
+    // descriptor as the canonical identity; never shift or rescale its marks.
+    return entry.source;
+  }
+
+  function canonicalMatchClockSource(value, source) {
+    var safe = normalizeMediaSource(source);
+    return canonicalClockSource(normalizeMatchClock(value), safe);
+  }
+
+  function matchClockSegments(value, source) {
+    try {
+      var safe = normalizeMediaSource(source);
+      if (!safe) return [];
+      var clock = normalizeMatchClock(value), key = matchClockSourceKey(canonicalClockSource(clock, safe));
+      var entry = clock.sources.find(function (item) { return matchClockSourceKey(item.source) === key; });
+      return entry ? entry.segments : [];
+    } catch (error) { return []; }
+  }
+
+  function matchClockAt(value, source, videoSeconds) {
+    var videoTime = matchNumber(videoSeconds, MAX_MEDIA_DURATION);
+    if (videoTime === null) return null;
+    var candidates = matchClockSegments(value, source).filter(function (segment) {
+      return videoTime >= segment.videoStart && videoTime <= segment.videoEnd;
+    });
+    // Adjacent segments may share an endpoint. The segment beginning at that
+    // frame owns it; a range ending there can still use the previous segment.
+    candidates.sort(function (a, b) { return b.videoStart - a.videoStart; });
+    if (!candidates.length) return null;
+    var segment = candidates[0], matchTime = Math.round((segment.matchStart + videoTime - segment.videoStart) * 1000) / 1000;
+    return { period: segment.period, seconds: matchTime, label: formatMatchTime(matchTime, segment.period), segmentId: segment.id };
+  }
+
+  function matchClockToVideo(value, source, periodId, matchTime) {
+    var period = matchPeriod(periodId);
+    var parsed = typeof matchTime === 'string' ? parseMatchTime(matchTime, periodId) : matchNumber(matchTime, MAX_MATCH_CLOCK_SECONDS);
+    if (!period || parsed === null || parsed < period.start) return null;
+    var candidates = matchClockSegments(value, source).filter(function (segment) {
+      var end = Math.round((segment.matchStart + segment.videoEnd - segment.videoStart) * 1000) / 1000;
+      return segment.period === periodId && parsed >= segment.matchStart && parsed <= end;
+    });
+    candidates.sort(function (a, b) { return b.matchStart - a.matchStart; });
+    if (!candidates.length) return null;
+    var segment = candidates[0];
+    return { videoTime: Math.round((segment.videoStart + parsed - segment.matchStart) * 1000) / 1000,
+      period: periodId, seconds: parsed, label: formatMatchTime(parsed, periodId), segmentId: segment.id };
+  }
+
+  function matchClockRange(value, source, videoStart, videoEnd) {
+    var start = matchNumber(videoStart, MAX_MEDIA_DURATION), end = matchNumber(videoEnd, MAX_MEDIA_DURATION);
+    if (start === null || end === null || end <= start) return null;
+    var segments = matchClockSegments(value, source).filter(function (segment) {
+      return start >= segment.videoStart && end <= segment.videoEnd;
+    });
+    if (segments.length !== 1) return null;
+    var segment = segments[0];
+    var from = Math.round((segment.matchStart + start - segment.videoStart) * 1000) / 1000;
+    var to = Math.round((segment.matchStart + end - segment.videoStart) * 1000) / 1000;
+    return { period: segment.period, start: from, end: to,
+      startLabel: formatMatchTime(from, segment.period), endLabel: formatMatchTime(to, segment.period), segmentId: segment.id };
   }
 
   function videoWorkspaceIssues(value) {
@@ -699,17 +894,24 @@
 
   return freeze({
     SCHEMA: SCHEMA, LEGACY_SCHEMA: LEGACY_SCHEMA, SECTIONS: SECTIONS,
+    MATCH_PERIODS: MATCH_PERIODS,
     MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
     MAX_PLAYLIST_EXPORT_ACTIONS: MAX_PLAYLIST_EXPORT_ACTIONS, MAX_PLAYLIST_EXPORT_SECONDS: MAX_PLAYLIST_EXPORT_SECONDS,
     LIMITS: { MAX_DOSSIERS: MAX_DOSSIERS, MAX_ACTIONS: MAX_ACTIONS, MAX_VISUAL_BYTES: MAX_VISUAL_BYTES,
       MAX_PLAYLIST_EXPORT_ACTIONS: MAX_PLAYLIST_EXPORT_ACTIONS, MAX_PLAYLIST_EXPORT_SECONDS: MAX_PLAYLIST_EXPORT_SECONDS,
       MAX_DECISIONS: MAX_DECISIONS, MAX_TEXT_LENGTH: MAX_TEXT_LENGTH,
       MAX_MEDIA_SIZE_BYTES: MAX_MEDIA_SIZE_BYTES, MAX_MEDIA_DURATION: MAX_MEDIA_DURATION,
+      MAX_MATCH_CLOCK_SOURCES: MAX_MATCH_CLOCK_SOURCES, MAX_MATCH_CLOCK_SEGMENTS: MAX_MATCH_CLOCK_SEGMENTS,
+      MAX_MATCH_CLOCK_SECONDS: MAX_MATCH_CLOCK_SECONDS,
       MAX_MEDIA_METADATA_LENGTH: MAX_MEDIA_METADATA_LENGTH, CLIP_END_TOLERANCE: CLIP_END_TOLERANCE },
     createDossier: createDossier, normalizeDossier: normalizeDossier, migrateWorkspace: migrateWorkspace,
     mergeWorkspaces: mergeWorkspaces, sectionForAction: sectionForAction, planSectionForAction: planSectionForAction,
     seconds: seconds, formatTime: formatTime, youtube: youtube, hasClip: hasClip, clipSource: clipSource,
     normalizeMediaSource: normalizeMediaSource, normalizeVideoWorkspace: normalizeVideoWorkspace,
+    normalizeMatchClock: normalizeMatchClock, matchClockSourceKey: matchClockSourceKey,
+    canonicalMatchClockSource: canonicalMatchClockSource,
+    parseMatchTime: parseMatchTime, formatMatchTime: formatMatchTime,
+    matchClockAt: matchClockAt, matchClockToVideo: matchClockToVideo, matchClockRange: matchClockRange,
     normalizeVideoPlaylist: normalizeVideoPlaylist, resolveVideoPlaylist: resolveVideoPlaylist,
     playlistExportPlan: playlistExportPlan,
     videoWorkspaceIssues: videoWorkspaceIssues, cleanURL: cleanURL, createId: createId,

@@ -85,10 +85,11 @@
     var probeCleanups = new Set();
     var exportJob = null, exportGeneration = 0, exportURL = '', exportResult = null;
     var exportProgress = 0, exportMessage = '', exportTone = 'info';
-    var exportMode = 'clip', playlistUI = null, playlistRun = null;
+    var exportMode = 'clip', playlistUI = null, playlistRun = null, matchClockUI = null;
     var playlist = M.normalizeVideoPlaylist(options.playlist);
     var lastPlaylistSignature = '';
     var initial = options.workspace || {};
+    var matchClock = initial.matchClock === undefined ? null : M.normalizeMatchClock(initial.matchClock);
     try { source = M.normalizeMediaSource(initial.source); } catch (_) { source = null; }
     inPoint = M.seconds(initial.inPoint); outPoint = M.seconds(initial.outPoint);
     if (initial.markerDrafts && typeof initial.markerDrafts === 'object') markerDrafts = copy(initial.markerDrafts);
@@ -117,7 +118,41 @@
     function workspace() {
       var value = { source: source ? copy(source) : null, inPoint: inPoint, outPoint: outPoint };
       if (Object.keys(markerDrafts).length) value.markerDrafts = copy(markerDrafts);
+      if (matchClock !== null) value.matchClock = copy(matchClock);
       return value;
+    }
+    function changeMatchClock(next) {
+      if (destroyed || busy || exportJob) return false;
+      var previous = matchClock;
+      try { matchClock = M.normalizeMatchClock(next); }
+      catch (error) { status(error.message, 'error', true); return false; }
+      if (!save()) { matchClock = previous; return false; }
+      // Calibration is a display/conversion layer. Source marks and clip bytes
+      // remain authoritative and are never shifted by a clock edit.
+      renderActions();
+      if (typeof options.onClockChange === 'function') options.onClockChange();
+      return true;
+    }
+    function useMatchRange(start, end) {
+      if (destroyed || !ready || busy || exportJob || !source) return false;
+      if (!validDuration(getDuration()) || start < 0 || end > getDuration() + 0.001) return false;
+      if (!M.matchClockRange(matchClock, source, start, end)) return false;
+      var previous = { start: inPoint, end: outPoint, drafts: markerDrafts };
+      pause(); stopRange();
+      inPoint = start; outPoint = end; markerDrafts = {};
+      if (!save()) {
+        inPoint = previous.start; outPoint = previous.end; markerDrafts = previous.drafts;
+        return false;
+      }
+      if (exportMode === 'clip') clearExport();
+      showMarks(); renderActions(); seek(start);
+      return true;
+    }
+    function matchRangeLabel(action) {
+      var range = M.matchClockRange(matchClock, M.clipSource(action), M.seconds(action.start), M.seconds(action.end));
+      if (!range) return '';
+      var period = M.MATCH_PERIODS.find(function (item) { return item.id === range.period; });
+      return 'Partido · ' + (period ? period.label : '') + ' · ' + range.startLabel + '–' + range.endLabel;
     }
     function save() {
       if (destroyed) return false;
@@ -295,7 +330,7 @@
         } else status('Tramo finalizado. Las marcas permanecen guardadas.', 'ok');
         t = finish;
       }
-      el('clock').textContent = fmt(t) + ' / ' + (validDuration(d) ? fmt(d) : '—');
+      el('clock').textContent = 'Vídeo · ' + fmt(t) + ' / ' + (validDuration(d) ? fmt(d) : '—');
       var slider = el('seek');
       slider.max = validDuration(d) ? String(d) : '1';
       slider.value = String(Math.min(t, validDuration(d) ? d : 1));
@@ -330,6 +365,7 @@
       if (localVideo) localVideo.controls = !exportJob && !playlistRun;
       updateExport();
       updatePlaylistState();
+      if (matchClockUI) matchClockUI.update();
     }
     function clearExport() {
       exportGeneration++;
@@ -464,7 +500,8 @@
         var label = fmt(M.seconds(a.start)) + '–' + fmt(M.seconds(a.end));
         var who = a.playername || a.team || 'Acción colectiva';
         var phase = a.phase || 'Sin clasificar';
-        return '<button type="button" class="favw-sequence' + (a.id === playingActionId ? ' is-active' : '') + '" data-vw="clip" data-vw-action="' + esc(a.id) + '"' + (exportJob ? ' disabled' : '') + ' aria-label="Reproducir acción ' + esc(label + ', ' + who + ', ' + phase) + '"><strong>' + esc(label) + '</strong><span>' + esc(who) + '<small>' + esc(phase + (a.subphase ? ' · ' + a.subphase : '')) + '</small></span><b aria-hidden="true">▶</b></button>';
+        var matchLabel = matchRangeLabel(a);
+        return '<button type="button" class="favw-sequence' + (a.id === playingActionId ? ' is-active' : '') + '" data-vw="clip" data-vw-action="' + esc(a.id) + '"' + (exportJob ? ' disabled' : '') + ' aria-label="Reproducir acción ' + esc(label + ', ' + who + ', ' + phase + (matchLabel ? ', ' + matchLabel : '')) + '"><strong>Vídeo ' + esc(label) + '</strong><span>' + esc(who) + '<small>' + esc(phase + (a.subphase ? ' · ' + a.subphase : '')) + '</small>' + (matchLabel ? '<small>' + esc(matchLabel) + '</small>' : '') + '</span><b aria-hidden="true">▶</b></button>';
       }).join('') : '<p class="favw-empty-list">Las acciones que guardes de este vídeo aparecerán aquí.</p>';
       updatePlaylistState();
     }
@@ -568,7 +605,7 @@
     function openSource(next, preserveMarks, action) {
       if (destroyed) return;
       var safe;
-      try { safe = M.normalizeMediaSource(next); }
+      try { safe = M.canonicalMatchClockSource(matchClock, next); }
       catch (error) { status('No se pudo abrir la fuente de vídeo: ' + error.message, 'error', true); return; }
       clearExport(); generation++; selectionGeneration++;
       clearMedia();
@@ -627,6 +664,9 @@
           expected.size !== descriptor.size || Math.abs(expected.duration - descriptor.duration) > 1)) {
           throw new Error('El archivo no coincide con el vídeo vinculado. Las marcas se conservan; selecciona el original o utiliza «Elegir vídeo del dispositivo» para abrir otro.');
         }
+        // Browser metadata can vary slightly for the same original. Reuse its
+        // saved calibration descriptor instead of creating an ambiguous source.
+        descriptor = M.canonicalMatchClockSource(matchClock, descriptor);
         localFiles.set(descriptor.id, file);
         var same = equalSource(source, descriptor);
         var pending = same && loadingAction ? loadingAction : null;
@@ -782,7 +822,8 @@
       '<div class="favw-stage" data-vw-el="media" hidden></div><div class="favw-empty" data-vw-el="empty"></div>' +
       '<div class="favw-transport"><div class="favw-transport-buttons">' + button('back', '−5 s', '', 'data-vw-el="back" aria-label="Retroceder cinco segundos"') + button('toggle', 'Reproducir', 'favw-primary', 'data-vw-el="toggle"') + button('forward', '+5 s', '', 'data-vw-el="forward" aria-label="Avanzar cinco segundos"') + '</div><output class="favw-clock" data-vw-el="clock">00:00 / —</output><div class="favw-speed"><label for="' + uid + '-speed">Velocidad</label><select id="' + uid + '-speed" data-vw-el="speed"><option value="1">1×</option></select></div></div>' +
       '<div class="favw-timeline"><span class="favw-selection-band" data-vw-el="selection-band" hidden></span><label for="' + uid + '-seek" class="favw-sr">Posición en el vídeo</label><input id="' + uid + '-seek" data-vw-el="seek" type="range" min="0" max="1" step="0.01" value="0"></div>' +
-      '<div class="favw-marks"><div class="favw-mark"><label for="' + uid + '-in">Inicio de la acción</label><div><input id="' + uid + '-in" data-vw-el="in" data-vw-marker="inPoint" type="text" placeholder="00:00.000" maxlength="20" autocomplete="off" spellcheck="false">' + button('mark-in', 'Marcar inicio', '', 'data-vw-el="mark-in"') + '</div></div><div class="favw-mark"><label for="' + uid + '-out">Final de la acción</label><div><input id="' + uid + '-out" data-vw-el="out" data-vw-marker="outPoint" type="text" placeholder="00:00.000" maxlength="20" autocomplete="off" spellcheck="false">' + button('mark-out', 'Marcar final', '', 'data-vw-el="mark-out"') + '</div></div></div>' +
+      '<div data-vw-el="match-clock"></div>' +
+      '<div class="favw-marks"><div class="favw-mark"><label for="' + uid + '-in">Inicio de la acción · vídeo</label><div><input id="' + uid + '-in" data-vw-el="in" data-vw-marker="inPoint" type="text" placeholder="00:00.000" maxlength="20" autocomplete="off" spellcheck="false">' + button('mark-in', 'Marcar inicio', '', 'data-vw-el="mark-in"') + '</div></div><div class="favw-mark"><label for="' + uid + '-out">Final de la acción · vídeo</label><div><input id="' + uid + '-out" data-vw-el="out" data-vw-marker="outPoint" type="text" placeholder="00:00.000" maxlength="20" autocomplete="off" spellcheck="false">' + button('mark-out', 'Marcar final', '', 'data-vw-el="mark-out"') + '</div></div></div>' +
       '<div class="favw-action-bar"><p data-vw-el="range-message"></p><div>' + button('reset', 'Reiniciar marcas', '', 'data-vw-el="reset"') + button('preview', 'Reproducir tramo', '', 'data-vw-el="preview"') + button('create', 'Crear acción', 'favw-primary', 'data-vw-el="create"') + '</div></div>' +
       '<section class="favw-export" aria-labelledby="' + uid + '-export-title"><div class="favw-export-head"><div><h4 id="' + uid + '-export-title">Clip descargable</h4><p data-vw-el="export-hint"></p></div>' + button('export-prepare', 'Preparar clip MP4', 'favw-primary', 'data-vw-el="export-prepare"') + '</div>' +
       '<div class="favw-export-progress" data-vw-el="export-progress-wrap" hidden><label for="' + uid + '-export-progress">Preparación del clip</label><progress id="' + uid + '-export-progress" data-vw-el="export-progress" max="100" value="0"></progress><span data-vw-el="export-percent" aria-hidden="true">0 %</span></div>' +
@@ -795,6 +836,19 @@
     container.addEventListener('change', onChange);
     container.addEventListener('input', onInput);
     document.addEventListener('visibilitychange', onVisibility);
+    if (root.FA360MatchClockWorkspace) {
+      matchClockUI = root.FA360MatchClockWorkspace.mount(el('match-clock'), {
+        model: M,
+        getClock: function () { return matchClock; },
+        getPlayback: function () { return { source: source, ready: ready, busy: busy || Boolean(exportJob), time: getTime(), duration: getDuration() }; },
+        onChange: changeMatchClock,
+        onSeek: function (time) {
+          if (destroyed || !ready || busy || exportJob) return false;
+          pause(); stopRange(); var moved = seek(time); renderActions(); return moved;
+        },
+        onRange: useMatchRange
+      });
+    } else el('match-clock').innerHTML = '<p class="favw-status" role="status">No se ha podido cargar el reloj del partido. Recarga la página para recuperarlo.</p>';
     lastPlaylistSignature = playlistSignature();
     if (root.FA360VideoPlaylist) {
       playlistUI = root.FA360VideoPlaylist.mount(el('playlist'), { model: M, actions: actions, playlist: playlist,
@@ -825,6 +879,7 @@
         if (destroyed) return;
         clearExport();
         if (playlistUI) { playlistUI.destroy(); playlistUI = null; }
+        if (matchClockUI) { matchClockUI.destroy(); matchClockUI = null; }
         destroyed = true; generation++; selectionGeneration++;
         probeCleanups.forEach(function (cancel) { cancel(); }); probeCleanups.clear();
         clearMedia();
