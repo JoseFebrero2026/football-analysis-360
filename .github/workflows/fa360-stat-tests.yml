@@ -15,5 +15,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Instalar herramientas de verificación de vídeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
       - name: Ejecutar pruebas de regresión
         run: node --test tests/*.test.mjs tests/*.test.cjs
