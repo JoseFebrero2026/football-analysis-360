@@ -42,17 +42,31 @@
       return [get("year"), get("month"), get("day")].join("-");
     } catch { return date.toISOString().slice(0,10); }
   }
-  function completedMatch(fixture, results) {
-    return (results || []).some(r => r.date === fixture.date &&
-      r.home === fixture.home && r.away === fixture.away &&
-      (Number.isFinite(r.home_goals) && Number.isFinite(r.away_goals) ||
-      r.ft_home !== "" && r.ft_home != null && r.ft_away !== "" && r.ft_away != null));
+  function canonicalTeam(team) {
+    return text(team).normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .toLocaleLowerCase("es").replace(/\s+/g," ").trim();
+  }
+  function validScore(value) {
+    return typeof value === "number" && Number.isFinite(value) ||
+      typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value));
+  }
+  function completedMatch(fixture, results = []) {
+    if (!fixture || !Array.isArray(results)) return false;
+    return results.some(r => r?.date === fixture.date &&
+      canonicalTeam(r.home) === canonicalTeam(fixture.home) &&
+      canonicalTeam(r.away) === canonicalTeam(fixture.away) &&
+      ((validScore(r.home_goals) && validScore(r.away_goals)) ||
+       (validScore(r.ft_home) && validScore(r.ft_away))));
+  }
+  function fixtureStatus(fixture, results = [], day = madridDate()) {
+    if (!fixture || !/^\d{4}-\d{2}-\d{2}$/.test(fixture.date || "")) return "invalid";
+    if (completedMatch(fixture, results)) return "completed";
+    if (fixture.date < day) return "result-pending";
+    if (fixture.date === day) return "today-unconfirmed";
+    return "upcoming";
   }
   function isUpcoming(fixture, results = [], day = madridDate()) {
-    if (!fixture || !/^\d{4}-\d{2}-\d{2}$/.test(fixture.date || "")) return false;
-    // Un encuentro del día vigente no se etiqueta "futuro" sin conocer su estado.
-    // Nunca se presenta como próximo un encuentro con resultado ya registrado.
-    return fixture.date > day && !completedMatch(fixture, results);
+    return fixtureStatus(fixture, results, day) === "upcoming";
   }
   function isFiniteScore(value) { return typeof value === "number" && Number.isFinite(value); }
   function field(value) { return value === null || value === undefined ? "" : value; }
@@ -101,7 +115,7 @@
     return normalizeLeague(raw);
   }
   global.FA360WarehouseBridge = Object.freeze({
-    KEY, ROOT, madridDate, isUpcoming, completedMatch, normalizeLeague,
+    KEY, ROOT, madridDate, isUpcoming, fixtureStatus, completedMatch, normalizeLeague,
     readContext, saveContext, fetchLeague
   });
 })(typeof window !== "undefined" ? window : globalThis);
