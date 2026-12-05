@@ -28,7 +28,7 @@ function execChrome(profile,mode,kind,target){
  return r.stdout||'';
 }
 test('Chromium real: cuatro mapas de juego e informe actual visibles',{
- skip:!browser?'Runner sin Chromium':false,timeout:140000
+ skip:!browser?'Runner sin Chromium':false,timeout:190000
 },()=>{
  const dir=path.join(root,'qa');fs.mkdirSync(dir,{recursive:true});
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'fa360-vis-'));
@@ -53,5 +53,15 @@ test('Chromium real: cuatro mapas de juego e informe actual visibles',{
   execChrome(profile,'actual','image',b);assert.ok(fs.statSync(b).size>20000);
   const pdfB=path.join(dir,'FA360-Deportivo-jugadores-2026-27.pdf');
   execChrome(profile,'actual','pdf',pdfB);assert.ok(fs.statSync(pdfB).size>30000);
+  const barca=execChrome(profile,'club=FC%20Barcelona','dom');
+  assert.match(barca,/FC Barcelona/);
+  assert.match(barca,/JUGADORES IMPORTANTES/);
+  assert.match(barca,/Raphinha/);
+  assert.match(barca,/Pedri/);
+  assert.match(barca,/RADIOGRAFÍA ESTADÍSTICA/);
+  const c=path.join(dir,'ESTUDIO-FC-Barcelona-2026-27.png');
+  execChrome(profile,'club=FC%20Barcelona','image',c);assert.ok(fs.statSync(c).size>20000);
+  const pdfC=path.join(dir,'FA360-Barcelona-jugadores-2026-27.pdf');
+  execChrome(profile,'club=FC%20Barcelona','pdf',pdfC);assert.ok(fs.statSync(pdfC).size>30000);
  }finally{fs.rmSync(profile,{recursive:true,force:true})}
 });
