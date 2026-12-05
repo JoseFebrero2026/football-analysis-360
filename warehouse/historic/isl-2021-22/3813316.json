@@ -2,12 +2,17 @@
   "schema": "fa360.spatial-events-v1",
   "competition": "IND_1_super-league",
   "season": "2021/22",
-  "updated_at": "2026-12-05T19:13:38.244Z",
+  "updated_at": "2026-12-05T19:24:31.086Z",
   "match": {
     "source_match_id": 3813316,
     "date": "2021-12-04",
     "home": "NorthEast United",
     "away": "Goa",
+    "home_team_id": 7285,
+    "away_team_id": 7288,
+    "source_home_team_name": "NorthEast United",
+    "source_away_team_name": "Goa",
+    "identity_version": 2,
     "home_score": 2,
     "away_score": 1
   },
@@ -18,12 +23,14 @@
     "raw_events_url": "https://raw.githubusercontent.com/hudl/open-data/master/data/events/3813316.json",
     "coordinate_system": "StatsBomb 120x80, attacking orientation provider-defined",
     "metric_definition": "Progressive on-ball events: passes +10m or carries +5m in opponent 2/3 (x>=40); not a tracking model",
-    "method": "Coordinates of selected on-ball actions; not player movement without ball. Network counts completed passes only.",
+    "method": "Team events linked by stable StatsBomb team ID, not mutable team name; selected on-ball actions, not tracking. Network counts completed passes only.",
+    "historical_name_rule": "Source team ID 7289 => Hyderabad FC in 2021/22; 7282 => ATK Mohun Bagan; preserves source names in match metadata.",
     "attribution": "StatsBomb (Hudl), credit and logo when publishing"
   },
   "teams": [
     {
       "team": "NorthEast United",
+      "team_id": 7285,
       "played_match_id": 3813316,
       "passes": 296,
       "passes_success": 182,
@@ -1077,6 +1084,7 @@
     },
     {
       "team": "Goa",
+      "team_id": 7288,
       "played_match_id": 3813316,
       "passes": 586,
       "passes_success": 458,

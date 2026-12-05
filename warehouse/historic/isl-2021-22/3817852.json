@@ -2,12 +2,17 @@
   "schema": "fa360.spatial-events-v1",
   "competition": "IND_1_super-league",
   "season": "2021/22",
-  "updated_at": "2026-12-05T19:08:42.645Z",
+  "updated_at": "2026-12-05T19:24:31.086Z",
   "match": {
     "source_match_id": 3817852,
     "date": "2022-02-06",
     "home": "Chennaiyin",
     "away": "Mumbai City",
+    "home_team_id": 7290,
+    "away_team_id": 7287,
+    "source_home_team_name": "Chennaiyin",
+    "source_away_team_name": "Mumbai City",
+    "identity_version": 2,
     "home_score": 0,
     "away_score": 1
   },
@@ -18,12 +23,14 @@
     "raw_events_url": "https://raw.githubusercontent.com/hudl/open-data/master/data/events/3817852.json",
     "coordinate_system": "StatsBomb 120x80, attacking orientation provider-defined",
     "metric_definition": "Progressive on-ball events: passes +10m or carries +5m in opponent 2/3 (x>=40); not a tracking model",
-    "method": "Coordinates of selected on-ball actions; not player movement without ball. Network counts completed passes only.",
+    "method": "Team events linked by stable StatsBomb team ID, not mutable team name; selected on-ball actions, not tracking. Network counts completed passes only.",
+    "historical_name_rule": "Source team ID 7289 => Hyderabad FC in 2021/22; 7282 => ATK Mohun Bagan; preserves source names in match metadata.",
     "attribution": "StatsBomb (Hudl), credit and logo when publishing"
   },
   "teams": [
     {
       "team": "Chennaiyin",
+      "team_id": 7290,
       "played_match_id": 3817852,
       "passes": 346,
       "passes_success": 240,
@@ -1011,6 +1018,7 @@
     },
     {
       "team": "Mumbai City",
+      "team_id": 7287,
       "played_match_id": 3817852,
       "passes": 465,
       "passes_success": 349,
