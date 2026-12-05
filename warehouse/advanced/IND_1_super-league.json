@@ -1,0 +1,123 @@
+{
+  "schema": "fa360.advanced-team-snapshot-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "checked_at": "2026-12-05T19:32:45.560Z",
+  "original_capture_date": "2026-12-05",
+  "source_id": "https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/codex/csu-demo-14-diciembre-2026/csu-demo/datos-publicos/advanced-isl-2026-27.json",
+  "archive_only": true,
+  "refresh_semantics": "Weekly check of FA360 archived copy, NOT live retrieval from original provider.",
+  "coverage": {
+    "teams": 2,
+    "samples": 12,
+    "with_xg": 2
+  },
+  "sources": [
+    {
+      "id": "orcascore-isl-2026",
+      "name": "OrcaScore · Indian Super League 2026/27",
+      "url": "https://orcascore.com/en/league/indian-super-league?tab=stats",
+      "kind": "tercero",
+      "fields": [
+        "games",
+        "goals",
+        "xg",
+        "shots",
+        "shots_on_target",
+        "big_chances",
+        "possession"
+      ]
+    },
+    {
+      "id": "isl-official-table-2026",
+      "name": "Indian Super League · clasificación oficial",
+      "url": "https://www.indiansuperleague.com/standings",
+      "kind": "oficial",
+      "fields": [
+        "games",
+        "goals_for",
+        "goals_against"
+      ]
+    },
+    {
+      "id": "isl-official-goa-mumbai-2026",
+      "name": "Indian Super League · FC Goa 2–0 Mumbai City, 05/12/2026",
+      "url": "https://www.indiansuperleague.com/matchcentre/194675",
+      "kind": "oficial",
+      "fields": [
+        "match_result"
+      ]
+    },
+    {
+      "id": "isl-yt-official",
+      "name": "Indian Super League · canal oficial de partidos y resúmenes",
+      "url": "https://www.youtube.com/@IndianSuperLeague",
+      "kind": "video_catalog",
+      "fields": [
+        "replays",
+        "highlights"
+      ]
+    },
+    {
+      "id": "isl-official-preview-2026",
+      "name": "Indian Super League · previa oficial FC Goa–Mumbai del 04/12/2026",
+      "url": "https://www.indiansuperleague.com/news/fc-goa-eye-first-home-win-as-struggling-mumbai-city-fc-seek-respite-of-their-own",
+      "kind": "oficial",
+      "fields": [
+        "coaching_change",
+        "match_context",
+        "recent_results"
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "team": "FC GOA",
+      "competition": "IND_1_super-league",
+      "season": "2026/27",
+      "sample_matches": 6,
+      "sample_scope": "antes del partido del 05/12/2026",
+      "goals": 8,
+      "expected_goals": 6.89,
+      "shots": 90,
+      "shots_on_target": 25,
+      "big_chances": 9,
+      "possession_pct": 56,
+      "goals_per_match": 1.333,
+      "xg_per_match": 1.148,
+      "shots_per_match": 15,
+      "source_id": "orcascore-isl-2026",
+      "source_url": "https://orcascore.com/en/league/indian-super-league?tab=stats",
+      "original_capture_date": "2026-12-05",
+      "video_analyzed": false,
+      "passing_network_available": false
+    },
+    {
+      "team": "Mumbai City FC",
+      "competition": "IND_1_super-league",
+      "season": "2026/27",
+      "sample_matches": 6,
+      "sample_scope": "antes del partido del 05/12/2026",
+      "goals": 4,
+      "expected_goals": 7.94,
+      "shots": 75,
+      "shots_on_target": 28,
+      "big_chances": 8,
+      "possession_pct": 51,
+      "goals_per_match": 0.667,
+      "xg_per_match": 1.323,
+      "shots_per_match": 12.5,
+      "source_id": "orcascore-isl-2026",
+      "source_url": "https://orcascore.com/en/league/indian-super-league?tab=stats",
+      "original_capture_date": "2026-12-05",
+      "video_analyzed": false,
+      "passing_network_available": false
+    }
+  ],
+  "players": [],
+  "notes": [
+    "Provider xG models differ and must not be aggregated across providers without calibration.",
+    "ISL sample of 6 games is BEFORE Goa-Mumbai 2026-12-05; standings after that game use 7 games.",
+    "No individual positions, passing networks or heatmaps are inferred from aggregate xG."
+  ]
+}
