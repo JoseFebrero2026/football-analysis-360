@@ -72,6 +72,12 @@ Los conjuntos de open-matchday se destinan a **uso académico no comercial**, de
 
 **Limitaciones pendientes:** no se ha probado aún la interfaz en navegadores físicos Safari/Chrome/iPad ni el PDF impreso, la consulta CORS a TheSportsDB ni la compatibilidad con proveedores privados. La instantánea del 05/12 será histórica para la presentación del día 14 si no se actualiza.
 
+## 4 bis. Regresión reproducible
+
+- Suite añadida: `tests/csu-scouting.test.cjs` (Node.js 22, pruebas sin peticiones de red externas).
+- Verifica la apertura de LaLiga, los ocho recuentos de plantillas, el cálculo de goles/90 de Málaga, la comparación de distintos clubes sin métricas inventadas, FC GOA y el tratamiento de nulos.
+- GitHub Actions se ha configurado para ejecutar la regresión cuando cambie `csu-demo/**`, `tests/**` o los motores existentes. La comprobación programática en este chat ha sido satisfactoria; una ejecución completa de CI solo se considera aprobada si GitHub muestra conclusión `success`.
+
 ## 5. Próximo bloque técnico
 
 1. Normalizar perfiles de jugadores e incorporar métricas individuales verificadas para más clubes de LaLiga, sin mezclar competiciones o temporadas.
