@@ -221,12 +221,35 @@ function scouting(){
  '<div class="bigpanel scout-compare"><span class="metriclabel">COMPARADOR PROFESIONAL</span><h2>Dos equipos · dos jugadores</h2><p class="muted">Elige un club y un futbolista a cada lado. Las métricas por 90 minutos solo se calculan cuando temporada, fuente y alcance son comparables.</p><div class="grid2"><div><label for="compareTeamA">Equipo A</label>'+teamSelectForComparison("compareTeamA",aTeam)+'</div><div><label for="compareTeamB">Equipo B</label>'+teamSelectForComparison("compareTeamB",bTeam)+'</div><div><label for="compareA">Jugador A</label>'+playerSelect("compareA",state.compareA,aTeam)+'</div><div><label for="compareB">Jugador B</label>'+playerSelect("compareB",state.compareB,bTeam)+'</div></div><div id="comparison">'+scoutComparison()+'</div></div>'+
  '<div class="bigpanel"><h3>Ficha profesional: dato, interpretación y evidencia</h3><div class="grid2"><div class="empty"><b>Identificación</b><p>Futbolista, dorsal, posición, temporada y fuente.</p></div><div class="empty"><b>Rendimiento</b><p>Solo métricas comparables y normalizadas con minutos reales.</p></div><div class="empty"><b>Vídeo</b><p>Evidencias etiquetadas con minuto y enlace comprobado.</p></div><div class="empty"><b>Decisión</b><p>Encaje táctico fundamentado, no deducido automáticamente de goles.</p></div></div></div></section>';
 }
+
+function selectClub(team){
+ if(!teamNames().includes(team))return;
+ state.team=team;state.players=[];state.officialPlayers=[];state.lookupStatus="";
+ state.playerPosition="";state.playerSearch="";state.maxAge="";state.showCount=20;
+ const next=nextFor(team);state.opponent=next?(next.home===team?next.away:next.home):"";
+ state.compareTeamA=team;state.compareTeamB=state.opponent||team;
+ state.compareA="";state.compareB="";
+ renderSelect($("team"),teamNames(),team);
+ renderSelect($("opponent"),teamNames().filter(x=>x!==team),state.opponent,"Todos los rivales");
+ render();loadOfficialRoster();if(state.compareTeamB!==team)loadOtherRoster(state.compareTeamB);
+}
 function bindScouting(){
  const search=$("playerSearch"),pos=$("playerPosition"),maxAge=$("ageMax"),file=$("playerFile"),more=$("morePlayers");
  if(search)search.addEventListener("input",()=>{state.playerSearch=search.value;state.showCount=20;updateScoutingList()});
  if(pos)pos.addEventListener("change",()=>{state.playerPosition=pos.value;state.showCount=20;updateScoutingList()});
  if(maxAge)maxAge.addEventListener("change",()=>{state.maxAge=maxAge.value;state.showCount=20;updateScoutingList()});
  if(more)more.addEventListener("click",()=>{state.showCount+=20;updateScoutingList()});
+ document.querySelectorAll("[data-club]").forEach(el=>el.addEventListener("click",()=>selectClub(el.dataset.club)));
+ const teamA=$("compareTeamA"),teamB=$("compareTeamB");
+ if(teamA)teamA.addEventListener("change",()=>{
+  state.compareTeamA=teamA.value;state.compareA="";render();
+  if(state.compareTeamA!==state.team)loadOtherRoster(state.compareTeamA);
+ });
+ if(teamB)teamB.addEventListener("change",()=>{
+  state.compareTeamB=teamB.value;state.compareB="";render();
+  if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
+ });
+
  $("compareA")?.addEventListener("change",e=>{state.compareA=e.target.value;$("comparison").innerHTML=scoutComparison()});
  $("compareB")?.addEventListener("change",e=>{state.compareB=e.target.value;$("comparison").innerHTML=scoutComparison()});
  if(file)file.addEventListener("change",async()=>{
@@ -264,9 +287,10 @@ async function selectLeague(id){
   const favorite=id==="IND_1_super-league"?teams.find(x=>/goa/i.test(x)):id==="ESP_1_la-liga"?teams.find(x=>/racing/i.test(x)):null;
   state.team=teams.includes(state.team)?state.team:(favorite||teams[0]||"");
   const next=nextFor(state.team);state.opponent=next?(next.home===state.team?next.away:next.home):"";
+  state.compareTeamA=state.team;state.compareTeamB=state.opponent||state.team;state.compareA="";state.compareB="";state.officialPlayers=[];
   renderSelect($("team"),teams,state.team);
   renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");
-  $("team").disabled=false;$("opponent").disabled=false;render();loadOfficialRoster();
+  $("team").disabled=false;$("opponent").disabled=false;render();loadOfficialRoster();if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
   if(fixtureWarning)$("status").textContent+=" · "+fixtureWarning;
  } catch(e) {if(seq!==selectionSeq)return;$("status").textContent="No se pudieron cargar los datos: "+e.message;$("content").innerHTML='<div class="empty">Fallo al cargar la fuente local. Comprueba los archivos y reintenta.</div>'; }
 }
@@ -300,7 +324,8 @@ async function refreshLeague(){
   state.dates[id]=new Date().toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Madrid"})+" · consulta web";
   const teams=teamNames();state.team=teams.includes(state.team)?state.team:teams[0]||"";
   state.opponent=teams.includes(state.opponent)&&state.opponent!==state.team?state.opponent:"";
-  renderSelect($("team"),teams,state.team);renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");render();loadOfficialRoster();
+  state.compareTeamA=state.team;state.compareTeamB=state.opponent||state.team;state.compareA="";state.compareB="";state.officialPlayers=[];
+  renderSelect($("team"),teams,state.team);renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");render();loadOfficialRoster();if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
   $("status").textContent+=" · actualización descargada de open-matchday. Confirmar con fuente oficial antes de usar profesionalmente.";
  }catch(e){if(seq===selectionSeq)$("status").textContent="No se ha podido actualizar desde el proveedor ("+e.message+"). Se mantienen los CSV de la demostración."}
  finally{btn.disabled=false}
@@ -338,11 +363,7 @@ async function loadOtherRoster(team){
 function setMode(mode){if(!["rival","analytics","scouting","metodo"].includes(mode))mode="rival";state.mode=mode;if(location.hash.slice(1)!==mode)history.replaceState(null,"","#"+mode);render()}
 $("league").innerHTML=LEAGUES.map(x=>'<option value="'+x.id+'">'+escape(x.name)+'</option>').join("");
 $("league").value=state.league;$("league").addEventListener("change",e=>selectLeague(e.target.value));
-$("team").addEventListener("change",e=>{
- state.team=e.target.value;state.players=[];state.lookupStatus="";
- const next=nextFor(state.team);state.opponent=next?(next.home===state.team?next.away:next.home):"";
- renderSelect($("opponent"),teamNames().filter(x=>x!==state.team),state.opponent,"Todos los rivales");state.officialPlayers=[];render();loadOfficialRoster();
-});
+$("team").addEventListener("change",e=>selectClub(e.target.value));
 $("opponent").addEventListener("change",e=>{state.opponent=e.target.value;render()});
 
 document.querySelectorAll("[data-mode]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();setMode(el.dataset.mode)}));
