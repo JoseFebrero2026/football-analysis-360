@@ -26,6 +26,11 @@ Deno.serve(async req=>{
  if(body?.action==="matches"&&Object.hasOwn(clubs,body.club)){
  const q=new URLSearchParams({competition_id:"competition_vff2g8ztwqzb",season_id:"season_lrh53qex64og",team_id:clubs[body.club],status:"finished",per_page:"100",sort:"-utc_date"});
  path="/matches?"+q;
+ }else if(body?.action==="live-matches"&&Object.hasOwn(clubs,body.club)){
+ const q=new URLSearchParams({competition_id:"competition_vff2g8ztwqzb",team_id:clubs[body.club],status:"live",per_page:"20"});
+ path="/matches?"+q;
+ }else if(["live-timeline","timeline","live-stats"].includes(body?.action)&&typeof body.match_id==="string"&&/^match_[a-z0-9]{12}$/.test(body.match_id)){
+ path="/matches/"+body.match_id+"/"+body.action;
  }else if(["player-stats","stats"].includes(body?.action)&&typeof body.match_id==="string"&&/^match_[a-z0-9]{12}$/.test(body.match_id)){
  path="/matches/"+body.match_id+"/"+body.action;
  }else return reply({ok:false,error:"Consulta no permitida"},400);
@@ -36,10 +41,10 @@ Deno.serve(async req=>{
  const quota=res.headers.get("X-Daily-Quota-Remaining");
  const json=await res.json().catch(()=>null);
  if(!res.ok){
- const messages:Record<number,string>={401:"Clave no válida o revocada",403:"Endpoint no incluido en el plan",404:"Estadísticas no disponibles o partido desconocido",409:"Partido todavía en juego",429:"Límite del proveedor alcanzado"};
+ const messages:Record<number,string>={401:"Clave no válida o revocada",403:"Endpoint no incluido en el plan",404:"Estadísticas no disponibles o partido desconocido",409:body.action.startsWith("live-")?"Partido no esta en directo":"Partido todavia en juego",429:"Límite del proveedor alcanzado"};
  return reply({ok:false,error:messages[res.status]||"Error del proveedor",provider_status:res.status,remaining:quota});
  }
- if(!json||!Object.hasOwn(json,"data")||(body.action!=="stats"&&!Array.isArray(json.data)))return reply({ok:false,error:"Respuesta inesperada del proveedor"});
+ if(!json||!Object.hasOwn(json,"data")||(["matches","live-matches","player-stats"].includes(body.action)&&!Array.isArray(json.data)))return reply({ok:false,error:"Respuesta inesperada del proveedor"});
  return reply({ok:true,source:"Soccer Data",checked_at:new Date().toISOString(),remaining:quota,data:json.data,meta:json.meta||null});
  }catch{return reply({ok:false,error:"No se pudo completar la consulta"})}
 });
