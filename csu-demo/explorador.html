@@ -90,8 +90,13 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 <div id="content" aria-live="polite"></div>
 <div class="footnotes">Fuente de resultados: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener noreferrer">open-matchday</a> (uso informativo y académico no comercial, atribución obligatoria). Instantánea incorporada: 5 diciembre 2026. La fuente original combina proveedores; consultar sus condiciones. Los resultados y calendarios no equivalen a eventos tácticos, xG, vídeo ni rendimiento individual. <a href="https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Condiciones de datos</a>.</div>
 </main></div>
+<script src="./assets/fa360-warehouse-bridge.js"></script>
 <script>
 (()=>{"use strict";
+const BRIDGE=window.FA360WarehouseBridge;
+const savedContext=BRIDGE?.readContext()||null;
+const today=BRIDGE?.madridDate()||new Date().toISOString().slice(0,10);
+function persistContext(){BRIDGE?.saveContext({league:state.league,team:state.team,opponent:state.opponent,view:state.mode});}
 const OFFICIAL_ROSTERS={"ESP_1_la-liga|R. Racing Club":"racing-plantilla-oficial.csv","ESP_1_la-liga|FC Barcelona":"barcelona-plantilla-oficial.csv","ESP_1_la-liga|Real Madrid":"real-madrid-plantilla-oficial.csv","ESP_1_la-liga|Atlético de Madrid":"atletico-plantilla-oficial.csv","ESP_1_la-liga|Athletic Club":"athletic-plantilla-oficial.csv","ESP_1_la-liga|Real Betis":"betis-plantilla-oficial.csv","ESP_1_la-liga|RC Deportivo":"deportivo-plantilla-oficial.csv","ESP_1_la-liga|Málaga CF":"malaga-plantilla-oficial.csv","IND_1_super-league|FC GOA":"goa-plantilla-publicada.csv"};
 const LEAGUES=[
 {id:"ESP_1_la-liga",name:"España · LaLiga EA SPORTS",short:"LaLiga",level:"Primera división"},
@@ -124,8 +129,8 @@ function commonInfo(){return '<span class="pill ok">Dato de resultados</span><sp
 function matchesFor(t){return state.rows.filter(r=>r.home===t||r.away===t).sort((a,b)=>b.date.localeCompare(a.date))}
 function recent(t){return table(matchesFor(t).slice(0,12).map(r=>'<tr><td>'+escape(r.date)+'</td><td>'+escape(r.home)+'</td><td><b>'+escape(r.ft_home)+' – '+escape(r.ft_away)+'</b></td><td>'+escape(r.away)+'</td><td>'+fmt(val(r.home_shots))+' / '+fmt(val(r.away_shots))+'</td></tr>'),["Fecha","Local","Marcador","Visitante","Tiros L/V"])}
 
-function fixtureFor(a,b){return state.fixtures.filter(r=>((r.home===a&&r.away===b)||(r.away===a&&r.home===b))&&r.date>="2026-12-05").sort((x,y)=>x.date.localeCompare(y.date))[0]||null}
-function nextFor(t){return state.fixtures.filter(r=>(r.home===t||r.away===t)&&r.date>="2026-12-05").sort((x,y)=>x.date.localeCompare(y.date))[0]||null}
+function fixtureFor(a,b){return state.fixtures.filter(r=>((r.home===a&&r.away===b)||(r.away===a&&r.home===b))&&(BRIDGE?.isUpcoming(r,state.rows,today)??r.date>today)).sort((x,y)=>x.date.localeCompare(y.date))[0]||null}
+function nextFor(t){return state.fixtures.filter(r=>(r.home===t||r.away===t)&&(BRIDGE?.isUpcoming(r,state.rows,today)??r.date>today)).sort((x,y)=>x.date.localeCompare(y.date))[0]||null}
 function summary(team,subset=null){const rows=(subset||state.rows).filter(r=>r.home===team||r.away===team);let p=0,w=0,d=0,l=0,gf=0,ga=0,shots=0,shotN=0,corners=0,cornerN=0,target=0,targetN=0;for(const r of rows){const home=r.home===team,a=val(home?r.ft_home:r.ft_away),b=val(home?r.ft_away:r.ft_home);if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b))continue;p++;gf+=a;ga+=b;if(a>b)w++;else if(a<b)l++;else d++;for(const [field,add] of [["shots","shots"],["corners","corners"],["target","target"]]){const n=val(r[(home?"home_":"away_")+field]);if(n!==null&&Number.isFinite(n)){if(add==="shots"){shots+=n;shotN++}else if(add==="corners"){corners+=n;cornerN++}else {target+=n;targetN++}}}}return {team,p,w,d,l,gf,ga,points:3*w+d,gfAvg:p?gf/p:null,gaAvg:p?ga/p:null,shotsAvg:shotN?shots/shotN:null,shotsN:shotN,cornersAvg:cornerN?corners/cornerN:null,cornersN:cornerN,targetAvg:targetN?target/targetN:null,targetN}}
 function formHTML(team){const rows=matchesFor(team).slice(0,5).reverse();if(!rows.length)return '<p class="muted">Sin partidos en la muestra</p>';return '<div class="formline">'+rows.map(r=>{const h=r.home===team,a=val(h?r.ft_home:r.ft_away),b=val(h?r.ft_away:r.ft_home);const code=a>b?"V":a===b?"E":"D";const cls=code==="V"?"win":code==="E"?"draw":"loss";return '<span class="formdot '+cls+'" title="'+escape(r.date+": "+r.home+" "+r.ft_home+"-"+r.ft_away+" "+r.away)+'">'+code+'</span>'}).join("")+'</div><p class="muted">Últimos cinco partidos disponibles, del más antiguo al más reciente · V/E/D</p>'}
 function comparativeBar(label,a,b,unit){if(a===null||b===null||!Number.isFinite(a)||!Number.isFinite(b))return '<div class="chartgroup"><div class="title"><span>'+escape(label)+'</span><span>Datos no comparables</span></div><p class="muted">Falta al menos una métrica en la fuente.</p></div>';const max=Math.max(1,a,b)*1.12;const widthA=Math.max(0,Math.min(100,a/max*100)),widthB=Math.max(0,Math.min(100,b/max*100));return '<div class="chartgroup"><div class="title"><span>'+escape(label)+'</span><span>'+fmt(a)+' / '+fmt(b)+escape(unit||"")+'</span></div><div class="track"><i style="width:'+widthA+'%"></i></div><div class="track yellow"><i style="width:'+widthB+'%"></i></div></div>'}
@@ -282,7 +287,7 @@ function selectClub(team){
  state.compareA="";state.compareB="";
  renderSelect($("team"),teamNames(),team);
  renderSelect($("opponent"),teamNames().filter(x=>x!==team),state.opponent,"Todos los rivales");
- render();loadOfficialRoster();if(state.compareTeamB!==team)loadOtherRoster(state.compareTeamB);
+ render();persistContext();loadOfficialRoster();if(state.compareTeamB!==team)loadOtherRoster(state.compareTeamB);
 }
 function bindScouting(){
  const search=$("playerSearch"),pos=$("playerPosition"),maxAge=$("ageMax"),file=$("playerFile"),more=$("morePlayers");
@@ -365,26 +370,59 @@ async function loadPlayers(){
 }
 async function selectLeague(id){
  if(!LEAGUES.some(x=>x.id===id))return;
- const seq=++selectionSeq;state.league=id;state.players=[];state.lookupStatus="";state.opponent="";
- $("team").disabled=true;$("opponent").disabled=true;$("status").textContent="Cargando "+league().name+"…";
- try {
-  if(!state.all.has(id)){const r=await fetch("./datos-publicos/"+encodeURIComponent(id)+".csv",{cache:"no-store"});if(!r.ok)throw Error("Resultados no disponibles ("+r.status+")");const parsed=csvRows(await r.text());if(!parsed.length)throw Error("El archivo de resultados está vacío");state.all.set(id,parsed)}
-  let fixtureWarning="";
-  if(!state.calendars.has(id)){try{const f=await fetch("./datos-publicos/"+encodeURIComponent(id)+"-calendario.csv",{cache:"no-store"});if(!f.ok)throw Error("HTTP "+f.status);state.calendars.set(id,csvRows(await f.text()))}catch(e){fixtureWarning="Calendario no disponible: "+e.message;state.calendars.set(id,[])}}
+ const seq=++selectionSeq, previousLeague=state.league;
+ state.league=id;state.players=[];state.lookupStatus="";
+ const wantedTeam=previousLeague===id?state.team:savedContext?.league===id?savedContext.team:"";
+ const wantedOpponent=previousLeague===id?state.opponent:savedContext?.league===id?savedContext.opponent:"";
+ $("team").disabled=true;$("opponent").disabled=true;$("status").textContent="Consultando almacén para "+league().name+"…";
+ let sourceLabel="";
+ try{
+  // Fuente principal: el mismo JSON verificado que utilizan otros módulos.
+  // Los CSV locales se reservan únicamente para el fallo de red.
+  try{
+   const fresh=await BRIDGE.fetchLeague(id);
+   if(seq!==selectionSeq)return;
+   state.all.set(id,fresh.results);
+   state.calendars.set(id,fresh.fixtures);
+   state.dates[id]=fresh.updated_at+" · almacén semanal";
+   sourceLabel="Almacén público: "+fresh.provider+" · "+fresh.updated_at+" · cobertura parcial";
+  }catch(error){
+   if(!state.all.has(id)){
+    const r=await fetch("./datos-publicos/"+encodeURIComponent(id)+".csv",{cache:"no-store"});
+    if(!r.ok)throw Error("Ni almacén ni resultados locales disponibles (HTTP "+r.status+")");
+    const parsed=csvRows(await r.text());
+    if(!parsed.length)throw Error("Archivo de resultados de respaldo vacío");
+    state.all.set(id,parsed);
+   }
+   if(!state.calendars.has(id)){
+    try{
+     const f=await fetch("./datos-publicos/"+encodeURIComponent(id)+"-calendario.csv",{cache:"no-store"});
+     if(!f.ok)throw Error("HTTP "+f.status);
+     state.calendars.set(id,csvRows(await f.text()));
+    }catch{state.calendars.set(id,[])}
+   }
+   sourceLabel="Respaldo local 05/12/2026 · no se pudo consultar data/weekly ("+error.message+")";
+  }
   if(seq!==selectionSeq)return;
   state.rows=state.all.get(id);state.fixtures=state.calendars.get(id);
   const teams=teamNames();
   const favorite=id==="IND_1_super-league"?teams.find(x=>/goa/i.test(x)):id==="ESP_1_la-liga"?teams.find(x=>/racing/i.test(x)):null;
-  state.team=teams.includes(state.team)?state.team:(favorite||teams[0]||"");
-  const next=nextFor(state.team);state.opponent=next?(next.home===state.team?next.away:next.home):"";
+  state.team=teams.includes(wantedTeam)?wantedTeam:(favorite||teams[0]||"");
+  const next=nextFor(state.team);
+  state.opponent=teams.includes(wantedOpponent)&&wantedOpponent!==state.team?wantedOpponent:next?(next.home===state.team?next.away:next.home):"";
   state.compareTeamA=state.team;state.compareTeamB=state.opponent||state.team;state.compareA="";state.compareB="";state.officialPlayers=[];
   renderSelect($("team"),teams,state.team);
   renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");
-  $("team").disabled=false;$("opponent").disabled=false;render();loadOfficialRoster();if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
-  if(fixtureWarning)$("status").textContent+=" · "+fixtureWarning;
- } catch(e) {if(seq!==selectionSeq)return;$("status").textContent="No se pudieron cargar los datos: "+e.message;$("content").innerHTML='<div class="empty">Fallo al cargar la fuente local. Comprueba los archivos y reintenta.</div>'; }
+  $("team").disabled=false;$("opponent").disabled=false;
+  $("status").textContent=sourceLabel;
+  render();persistContext();loadOfficialRoster();
+  if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
+ }catch(e){
+  if(seq!==selectionSeq)return;
+  $("status").textContent="No se pudieron cargar datos: "+e.message;
+  $("content").innerHTML='<div class="empty">Fallo de la fuente y el respaldo. Comprueba los archivos y reintenta.</div>';
+ }
 }
-
 function bindReport(){
  const form=$("tactical");if(!form)return;document.querySelectorAll("#tactical textarea[data-phase]").forEach(el=>el.addEventListener("input",()=>{
   const key=reportKey();if(!state.notes[key])state.notes[key]={};state.notes[key][el.dataset.phase]=el.value;
@@ -401,23 +439,24 @@ function bindReport(){
 try{const saved=localStorage.getItem("fa360-demo-tactical-notes");if(saved){const obj=JSON.parse(saved);if(obj&&typeof obj==="object"&&!Array.isArray(obj))state.notes=obj}}catch(e){state.reportStatus="No se han recuperado los borradores locales."}
 
 async function refreshLeague(){
- const btn=$("refresh"),id=state.league,seq=++selectionSeq;
- btn.disabled=true;$("status").textContent="Consultando actualización gratuita de "+league().name+"…";
- const origin="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/"+encodeURIComponent(id)+"/";
+ const btn=$("refresh"),id=state.league;
+ const team=state.team,opponent=state.opponent;
+ btn.disabled=true;$("status").textContent="Consultando última instantánea disponible del almacén…";
  try{
-  const [results,fixtures]=await Promise.all([fetch(origin+"results_2627.csv",{cache:"no-store"}),fetch(origin+"fixtures_2627.csv",{cache:"no-store"})]);
-  if(!results.ok||!fixtures.ok)throw Error("Origen no disponible ("+results.status+"/"+fixtures.status+")");
-  const [newrows,newcal]=await Promise.all([results.text(),fixtures.text()]).then(a=>a.map(x=>csvRows(x)));
-  if(newrows.length<1)throw Error("CSV de resultados sin registros");
-  if(seq!==selectionSeq)return;
-  state.all.set(id,newrows);state.calendars.set(id,newcal);state.rows=newrows;state.fixtures=newcal;
-  state.dates[id]=new Date().toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Madrid"})+" · consulta web";
-  const teams=teamNames();state.team=teams.includes(state.team)?state.team:teams[0]||"";
-  state.opponent=teams.includes(state.opponent)&&state.opponent!==state.team?state.opponent:"";
-  state.compareTeamA=state.team;state.compareTeamB=state.opponent||state.team;state.compareA="";state.compareB="";state.officialPlayers=[];
-  renderSelect($("team"),teams,state.team);renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");render();loadOfficialRoster();if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
-  $("status").textContent+=" · actualización descargada de open-matchday. Confirmar con fuente oficial antes de usar profesionalmente.";
- }catch(e){if(seq===selectionSeq)$("status").textContent="No se ha podido actualizar desde el proveedor ("+e.message+"). Se mantienen los CSV de la demostración."}
+  const fresh=await BRIDGE.fetchLeague(id);
+  if(id!==state.league)return;
+  state.all.set(id,fresh.results);state.calendars.set(id,fresh.fixtures);
+  state.rows=fresh.results;state.fixtures=fresh.fixtures;
+  state.dates[id]=fresh.updated_at+" · almacén semanal";
+  const teams=teamNames();state.team=teams.includes(team)?team:teams[0]||"";
+  state.opponent=teams.includes(opponent)&&opponent!==state.team?opponent:"";
+  state.compareTeamA=state.team;state.compareTeamB=state.opponent||state.team;
+  state.compareA="";state.compareB="";state.officialPlayers=[];
+  renderSelect($("team"),teams,state.team);renderSelect($("opponent"),teams.filter(x=>x!==state.team),state.opponent,"Todos los rivales");
+  render();persistContext();loadOfficialRoster();
+  if(state.compareTeamB!==state.team)loadOtherRoster(state.compareTeamB);
+  $("status").textContent="Datos consultados: "+fresh.provider+" · corte "+fresh.updated_at+". La cobertura sigue siendo parcial.";
+ }catch(e){if(id===state.league)$("status").textContent="Error al actualizar data/weekly ("+e.message+"). Se conserva la última copia cargada."}
  finally{btn.disabled=false}
 }
 $("refresh").addEventListener("click",refreshLeague);
@@ -450,15 +489,15 @@ async function loadOtherRoster(team){
  catch(e){if(id===state.league){state.lookupStatus="No se pudo leer la plantilla de "+team+": "+e.message;if(state.mode==="scouting")render()}}
 }
 
-function setMode(mode){if(!["rival","analytics","scouting","metodo"].includes(mode))mode="rival";state.mode=mode;if(location.hash.slice(1)!==mode)history.replaceState(null,"","#"+mode);render()}
+function setMode(mode){if(!["rival","analytics","scouting","metodo"].includes(mode))mode="rival";state.mode=mode;if(location.hash.slice(1)!==mode)history.replaceState(null,"","#"+mode);render();persistContext()}
 $("league").innerHTML=LEAGUES.map(x=>'<option value="'+x.id+'">'+escape(x.name)+'</option>').join("");
 $("league").value=state.league;$("league").addEventListener("change",e=>selectLeague(e.target.value));
 $("team").addEventListener("change",e=>selectClub(e.target.value));
-$("opponent").addEventListener("change",e=>{state.opponent=e.target.value;render()});
+$("opponent").addEventListener("change",e=>{state.opponent=e.target.value;render();persistContext()});
 
 document.querySelectorAll("[data-mode]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();setMode(el.dataset.mode)}));
 window.addEventListener("hashchange",()=>setMode(location.hash.slice(1)));
 $("print").addEventListener("click",()=>window.print());state.mode=["rival","analytics","scouting","metodo"].includes(location.hash.slice(1))?location.hash.slice(1):"rival";
-selectLeague(state.league);
+selectLeague(LEAGUES.some(x=>x.id===savedContext?.league)?savedContext.league:state.league);
 })();
 </script></body></html>
