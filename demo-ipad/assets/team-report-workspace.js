@@ -43,6 +43,7 @@
   var videoWorkspaceHandle = null;
   var videoGeneration = 0;
   var liveCandidates = null;
+  var liveCandidateVisible = 80;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -290,7 +291,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.36.0<small>Reloj · eventing experimental</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.36.1<small>Detección · revisión en lote</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -354,20 +355,54 @@
   function renderLiveCandidates() {
     var target = host.querySelector('#fatw-eventing-candidates');
     if (!target) return;
-    if (!liveCandidates) {
-      target.innerHTML = '<p class="fatw-small">Sin candidatos importados en esta sesión. El detector funciona en una pantalla experimental separada; sus resultados no se consideran eventos confirmados.</p>';
+    if (!liveCandidates || !window.FA360LiveEventingBridge) {
+      target.innerHTML = '<p class="fatw-small">Sin candidatos importados en esta sesión. El detector no verifica automáticamente lo que ocurre en las imágenes.</p>';
       return;
     }
-    var items = liveCandidates.events;
-    target.innerHTML = '<p class="fatw-small">' + items.length + ' candidatos del vídeo ' + esc(liveCandidates.sourceId) + '. Las ventanas de ± segundos son propuestas para localizar el evento; comprueba el momento exacto y los hechos narrados.</p>' +
-      '<div class="fatw-eventing-list">' + items.map(function (e, i) {
-        var t = e.position;
-        var href = liveCandidates.youtubeUrl + (t === null ? '' : '&t=' + Math.floor(t) + 's');
-        return '<article class="fatw-eventing-item"><div><strong>' + esc(e.label) + '</strong> <span>· ' + esc(t === null ? 'Sin tiempo' : time(t)) + '</span><p>' + esc(e.excerpt || 'Comentario no disponible') + '</p><small>Pendiente de revisión audiovisual · ' + esc(e.source || 'Fuente no especificada') + '</small></div><div class="fatw-row">' +
+    var d = dossier(), model = window.FA360LiveEventingBridge;
+    var currentId = M.youtube(d.primaryvideo);
+    var matches = currentId === liveCandidates.sourceId;
+    var plan = matches ? model.planBatch(liveCandidates, d.actions, { videoId: currentId, maxActions: M.LIMITS.MAX_ACTIONS, limit: 30 }) : null;
+    var canCreate = Boolean(plan && plan.capacity > 0);
+    var existing = new Set(d.actions.map(function (a) { return a.eventingRef || ''; }));
+    var source = { kind: 'youtube', url: liveCandidates.youtubeUrl };
+    var items = liveCandidates.events.slice(0, liveCandidateVisible);
+    var status = matches ?
+      '<p class="fatw-small">Fuente vinculada al dossier · ' + liveCandidates.events.length + ' candidatos. ' +
+      (plan.duplicate ? plan.duplicate + ' ya importados o duplicados · ' : '') +
+      (plan.deferred ? plan.deferred + ' restantes para otra tanda.' : 'Revisa cada acción antes de darla por válida.') + '</p>' :
+      '<p class="fatw-notice" data-tone="warn">La fuente de estos candidatos no coincide con el vídeo principal de este dossier. ' +
+      'Introduce el enlace ' + esc(liveCandidates.youtubeUrl) + ' en la ficha del dossier para habilitar las evidencias. No se modificarán otras fuentes.</p>';
+    target.innerHTML = status +
+      (canCreate && plan.selected.length ? '<div class="fatw-row">' +
+        button('eventing-batch', 'Crear ' + plan.selected.length + ' borradores de una vez', 'fatw-primary') +
+        '<span class="fatw-small">Máximo 30 por tanda · todos pendientes de revisión · sin duplicados</span></div>' : '') +
+      '<div class="fatw-eventing-list">' + items.map(function (e, k) {
+        var videoTime = e.position;
+        var href = liveCandidates.youtubeUrl + (videoTime === null ? '' : '&t=' + Math.floor(videoTime) + 's');
+        var synced = videoTime !== null && matches ?
+          M.matchClockAt(d.videoWorkspace.matchClock, source, videoTime) : null;
+        var period = synced && M.MATCH_PERIODS.find(function (p) { return p.id === synced.period; });
+        var isExisting = existing.has(model.candidateKey(e, liveCandidates.sourceId)) ||
+          d.actions.some(function (a) {
+            var converted = model.toDraft(e, liveCandidates.sourceId);
+            return a.videourl === converted.videourl &&
+              a.observation === converted.observation && a.sourcematch === converted.sourcematch;
+          });
+        return '<article class="fatw-eventing-item"><div><strong>' + esc(e.label) + '</strong> <span>· vídeo ' +
+          esc(videoTime === null ? 'sin posición' : time(videoTime)) + '</span>' +
+          (synced ? '<p class="fatw-match-clock">Partido · ' + esc(period.label) + ' · ' + esc(synced.label) + '</p>' :
+            '<small>Minuto de partido no sincronizado o no disponible</small>') +
+          '<p>' + esc(e.excerpt || 'Comentario no disponible') + '</p>' +
+          '<small>' + (isExisting ? 'Ya importado · ' : '') + 'Candidato por contrastar · ' +
+          esc(e.source || 'Fuente no especificada') + '</small></div><div class="fatw-row">' +
           '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" class="fatw-btn">Abrir en YouTube</a>' +
-          button('eventing-draft', 'Crear borrador', 'fatw-primary', ' data-candidate-index="' + i + '"') +
+          (matches && videoTime !== null ? button('eventing-preview', 'Ver tramo propuesto', '', ' data-candidate-index="' + k + '"') : '') +
+          (canCreate && !isExisting ? button('eventing-draft', 'Crear borrador', 'fatw-primary', ' data-candidate-index="' + k + '"') : '') +
           '</div></article>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      (liveCandidateVisible < liveCandidates.events.length ? '<div class="fatw-row">' +
+        button('eventing-more', 'Mostrar más candidatos (' + (liveCandidates.events.length - liveCandidateVisible) + ')') + '</div>' : '');
   }
   function renderEvidenceList() {
     var list = host.querySelector('#fatw-evidence-list');
@@ -497,7 +532,7 @@
       },
       primaryVideo: d.primaryvideo, actions: d.actions,
       onClockChange: function () {
-        if (generation === videoGeneration && state.selected === ownerId) renderEvidenceList();
+        if (generation === videoGeneration && state.selected === ownerId) { renderEvidenceList(); renderLiveCandidates(); }
       },
       onWorkspaceChange: function (workspace) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
@@ -617,7 +652,8 @@
         var empty = M.createDossier();
         state.dossiers.push(empty); state.selected = empty.id;
       }
-      editId = ''; pendingPlanAction = ''; filter = { section: '', text: '', review: '' };
+      editId = ''; pendingPlanAction = ''; liveCandidates = null; liveCandidateVisible = 80;
+      filter = { section: '', text: '', review: '' };
       var saved = persist(); buildShell();
       note('Importación combinada. Antes: ' + before.dossiers + ' dossiers, ' + before.actions + ' evidencias y ' + before.decisions + ' decisiones. Después: ' + after.dossiers + ' dossiers, ' + after.actions + ' evidencias y ' + after.decisions + ' decisiones. Los datos anteriores se conservan.' + (saved ? '' : ' Descarga el respaldo para conservar esta sesión.'), saved ? 'ok' : 'warn');
     } catch (error) {
@@ -750,36 +786,61 @@
         var rawCandidates = localStorage.getItem('fa360.auto-events.v1.' + videoId);
         if (!rawCandidates) { note('No hay candidatos de este vídeo guardados por el detector en este navegador.', 'info'); return; }
         liveCandidates = window.FA360LiveEventingBridge.parse(rawCandidates);
-        renderLiveCandidates();
+        liveCandidateVisible = 80; renderLiveCandidates();
         note(liveCandidates.events.length + ' candidatos recuperados del detector de este vídeo. Requieren contraste audiovisual.', 'info');
       } catch (error) { note('No se han podido recuperar los candidatos: ' + error.message, 'error'); }
       return;
     }
     if (cmd === 'eventing-import') { host.querySelector('#fatw-eventing-file').click(); return; }
-    if (cmd === 'eventing-draft') {
+    if (cmd === 'eventing-more') { liveCandidateVisible += 80; renderLiveCandidates(); return; }
+    if (cmd === 'eventing-batch' || cmd === 'eventing-draft' || cmd === 'eventing-preview') {
       if (!liveCandidates || !window.FA360LiveEventingBridge) return;
-      var candidate = liveCandidates.events[Number(control.dataset.candidateIndex)];
-      if (!candidate) return;
+      var currentSource = M.youtube(dossier().primaryvideo);
+      if (currentSource !== liveCandidates.sourceId) {
+        note('El vídeo del dossier es distinto al del eventing. Corrige el enlace principal antes de continuar.', 'warn'); return;
+      }
+      var bridge = window.FA360LiveEventingBridge, d0 = dossier();
       try {
-        var draft = window.FA360LiveEventingBridge.toDraft(candidate, liveCandidates.sourceId);
-        var source = draft.videourl, d0 = dossier();
-        var action = {
-          id: id(), sectionId: '', phase: 'Sin clasificar', subphase: '', team: '',
-          playername: '', sourcematch: draft.sourcematch, videourl: source,
-          start: draft.startSeconds === null ? '' : time(draft.startSeconds),
-          end: draft.endSeconds === null ? '' : time(draft.endSeconds),
-          observation: draft.observation, interpretation: '', preparation: '',
-          review: 'Pendiente', priority: 'Media', extraurl: '', draft: true
-        };
-        if (d0.actions.length >= M.LIMITS.MAX_ACTIONS) throw new Error('Dossier lleno de evidencias.');
-        if (draft.startSeconds !== null && !clip(action)) {
-          action.start = ''; action.end = '';
+        if (cmd === 'eventing-preview') {
+          var preview = liveCandidates.events[Number(control.dataset.candidateIndex)];
+          if (!preview || preview.position === null) { note('No se conoce el tiempo de este comentario.', 'warn'); return; }
+          var sample = bridge.toAction(preview, liveCandidates.sourceId, 'candidate_preview', M.formatTime);
+          if (!clip(sample)) { note('La ventana propuesta no es reproducible. Revisa la fuente y el tiempo.', 'warn'); return; }
+          mountVideoWorkspace();
+          if (!videoWorkspaceHandle || videoWorkspaceHandle.playAction(sample) === false) {
+            note('El visor no puede abrir esta secuencia. Comprueba el vídeo.', 'warn'); return;
+          }
+          host.querySelector('#fatw-video-workspace').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          note('Ventana aproximada del comentario. No implica verificación de la jugada.', 'info'); return;
         }
-        d0.actions.push(action); editId = action.id;
-        persist(); setHeader(); renderActionEditor(); renderEvidenceList();
-        host.querySelector('#fatw-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        note('Candidato añadido como borrador NO VERIFICADO. Ajusta el tramo, visualiza la acción y valida el contenido antes de completar la evidencia.', 'warn');
-      } catch (error) { note('No se pudo crear el borrador: ' + error.message, 'error'); }
+        var candidates = cmd === 'eventing-draft' ?
+          [liveCandidates.events[Number(control.dataset.candidateIndex)]] : liveCandidates.events;
+        if (!candidates.every(Boolean)) throw new Error('El candidato ya no está disponible.');
+        var proposal = bridge.planBatch({sourceId:liveCandidates.sourceId, events:candidates},
+          d0.actions, {videoId:currentSource,maxActions:M.LIMITS.MAX_ACTIONS,limit:cmd === 'eventing-batch' ? 30 : 1});
+        if (!proposal.selected.length) {
+          note('No hay nuevos candidatos para añadir: ya están importados o el dossier está completo.', 'info'); return;
+        }
+        var actions = proposal.selected.map(function (candidate) {
+          return bridge.toAction(candidate, liveCandidates.sourceId, id(), M.formatTime);
+        });
+        // Validate the entire candidate dossier before mutating stored data.
+        var validated = JSON.parse(JSON.stringify(d0));
+        validated.actions = validated.actions.concat(actions);
+        M.normalizeDossier(validated);
+        d0.actions = validated.actions;
+        var saved = persist();
+        editId = cmd === 'eventing-draft' ? actions[0].id : '';
+        filter = {section:'',text:'',review:''};
+        setHeader(); renderActionEditor(); renderEvidenceList(); renderLiveCandidates();
+        if (editId && host.querySelector('#fatw-editor')) {
+          host.querySelector('#fatw-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        note(actions.length + ' candidatos convertidos en borradores SIN VERIFICAR. ' +
+          (proposal.withoutTime ? proposal.withoutTime + ' sin posición temporal. ' : '') +
+          'Revisa imágenes, tiempos y fase antes de completar la evidencia.' +
+          (saved ? '' : ' Guarda un respaldo: el navegador no ha permitido conservar los cambios.'), saved ? 'ok' : 'warn');
+      } catch (error) { note('No se pudo completar la importación: ' + error.message, 'error'); }
       return;
     }
     if (cmd === 'tab') { tab = control.dataset.tab; renderTab(); return; }
@@ -800,7 +861,7 @@
       if (!window.confirm('¿Eliminar este dossier, sus evidencias y su plan? Puedes descargar antes un respaldo JSON.')) return;
       state.dossiers = state.dossiers.filter(function (row) { return row.id !== d.id; });
       if (!state.dossiers.length) state.dossiers.push(M.createDossier());
-      state.selected = state.dossiers[0].id; editId = ''; pendingPlanAction = '';
+      state.selected = state.dossiers[0].id; editId = ''; pendingPlanAction = ''; liveCandidates = null; liveCandidateVisible = 80;
       persist(); buildShell(); note('Dossier eliminado de esta sesión.'); return;
     }
     if (cmd === 'backup') {
@@ -856,6 +917,7 @@
       if (['official', 'primaryvideo'].includes(target.dataset.meta) && !acceptURLDraft(target, d[target.dataset.meta])) return;
       d[target.dataset.meta] = target.value; changed = true; setHeader();
       if (videoWorkspaceHandle && ['own', 'name'].includes(target.dataset.meta)) videoWorkspaceHandle.refreshActions(d.actions);
+      if (target.dataset.meta === 'primaryvideo') renderLiveCandidates();
     } else if (target.hasAttribute('data-brand')) {
       d.reportProfile.brand = target.value; changed = true;
     } else if (target.dataset.filter) {
@@ -926,7 +988,7 @@
   host.addEventListener('change', function (event) {
     var target = event.target;
     if (target.id === 'fatw-dossier') {
-      state.selected = target.value; editId = ''; pendingPlanAction = '';
+      state.selected = target.value; editId = ''; pendingPlanAction = ''; liveCandidates = null; liveCandidateVisible = 80;
       filter = { section: '', text: '', review: '' }; persist(); buildShell(); note('Dossier seleccionado.'); return;
     }
     if (target.id === 'fatw-eventing-file') {
@@ -934,9 +996,11 @@
       if (!eventingFile) return;
       if (eventingFile.size > 2 * 1024 * 1024) { note('El archivo supera el límite de 2 MiB.', 'warn'); return; }
       if (!window.FA360LiveEventingBridge) { note('El puente de eventing no está disponible.', 'error'); return; }
+      var loadingDossier = state.selected;
       eventingFile.text().then(function (raw) {
+        if (state.selected !== loadingDossier) return;
         liveCandidates = window.FA360LiveEventingBridge.parse(raw);
-        renderLiveCandidates();
+        liveCandidateVisible = 80; renderLiveCandidates();
         note(liveCandidates.events.length + ' candidatos importados. No son eventos confirmados; comprueba cada tramo antes de incorporarlo al informe.', 'info');
       }).catch(function (error) { note('No se pudo importar el eventing: ' + error.message, 'error'); });
       return;
@@ -986,7 +1050,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.36.0', eventingCandidates: liveCandidates ? liveCandidates.events.length : 0, quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.36.1', eventingCandidates: liveCandidates ? liveCandidates.events.length : 0, quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
