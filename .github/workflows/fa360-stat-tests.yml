@@ -26,9 +26,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fa360-centro-mando-qa
+          name: fa360-informes-visuales-y-centro-mando
           path: |
             csu-demo/qa/*.png
+            csu-demo/qa/*.pdf
             csu-demo/FA360-CENTRO-DE-MANDO.html
+            csu-demo/FA360-ESTUDIO-VISUAL-AUTONOMO.html
           if-no-files-found: ignore
           retention-days: 7
