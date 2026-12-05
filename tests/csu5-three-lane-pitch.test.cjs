@@ -50,3 +50,16 @@ test("Vista espacial utiliza campograma y mantiene fuente histórica",()=>{
  assert.match(html,/ISL 2021\/22/);
  assert.doesNotMatch(html,/<h2>Cinco carriles de progresión<\/h2>/);
 });
+
+test("Flechas visuales rellenas: central recta, exteriores curvas hacia el centro",()=>{
+ const src=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-three-lane-pitch.js"),"utf8");
+ const geometry=src.match(/const ADVANCE_ARROWS=\[([\s\S]*?)\];/);
+ assert.ok(geometry,"deben existir las tres flechas con geometría independiente");
+ assert.match(geometry[1],/lane:"Carril izquierdo",d:"M338 92 C/);
+ assert.match(geometry[1],/lane:"Carril central",d:"M338 244 H/);
+ assert.match(geometry[1],/lane:"Carril derecho",d:"M338 387 C/);
+ assert.match(src,/fill:"#ffd46c",stroke:"#103a41"/);
+ assert.doesNotMatch(src,/marker-end":"url\(#fa360-lane-head\)"/);
+ const html=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
+ assert.match(html,/flechas-curvas-rellenas-20261205/);
+});

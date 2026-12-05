@@ -8,6 +8,14 @@
 const LABELS=["Carril izquierdo","Carril central","Carril derecho"];
 const GROUPS=[[0,1],[2],[3,4]];
 const SVG_NS="http://www.w3.org/2000/svg";
+// Flechas esquemáticas, no trayectorias medidas. X crece hacia la portería rival.
+// Las dos exteriores avanzan y se orientan SUAVEMENTE hacia el carril central.
+// Geometría fija: no se calcula ni modifica a partir de porcentajes de progresión.
+const ADVANCE_ARROWS=[
+ {lane:"Carril izquierdo",d:"M338 92 C390 90 435 100 479 117 L479 103 L547 131 L479 159 L479 145 C434 126 391 114 338 116 Z"},
+ {lane:"Carril central",d:"M338 244 H478 V226 L548 259 L478 292 V273 H338 Z"},
+ {lane:"Carril derecho",d:"M338 387 C391 389 433 385 479 368 L479 353 L547 375 L479 411 L479 395 C433 413 392 414 338 411 Z"}
+];
 function summarize(lanes,expectedTotal){
  if(!Array.isArray(lanes)||lanes.length!==5||!Number.isSafeInteger(expectedTotal)||expectedTotal<=0)return null;
  const byIndex=new Map();
@@ -54,8 +62,7 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
    data.segments.map(x=>x.label+" "+x.percentage).join("; ")});
  svg.append(node(doc,"title",{},"Distribución de progresiones ofensivas · ISL 2021/22"));
  svg.append(node(doc,"desc",{},"El carril izquierdo agrupa lateral e interior superiores del esquema con ataque a la derecha; el central corresponde al carril central y el derecho agrupa interior y lateral inferiores. Es una convención de orientación visual del proveedor. Datos históricos StatsBomb."));
- const defs=node(doc,"defs");const marker=node(doc,"marker",{id:"fa360-lane-head",viewBox:"0 0 12 12",refX:11,refY:6,markerWidth:6,markerHeight:6,orient:"auto"});
- marker.append(node(doc,"path",{d:"M1 1L11 6L1 11Z",fill:"#ffd46c"}));defs.append(marker);svg.append(defs);
+ // No hay marcadores de línea: las flechas se pintan como figuras rellenas.
  const x=38,y=26,w=764,h=414,lh=h/3,max=Math.max(...data.segments.map(v=>v.count),1);
  svg.append(node(doc,"rect",{x:18,y:10,width:804,height:448,rx:14,fill:"#0b3440"}));
  data.segments.forEach((lane,i)=>{
@@ -86,11 +93,13 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
     "font-size":40,"font-weight":900,"paint-order":"stroke",stroke:"#0b3440",
     "stroke-width":5,"stroke-linejoin":"round"},lane.percentage);
   svg.append(label,pct);
-  const posY=top+95;
-  svg.append(node(doc,"line",{x1:269,y1:posY,x2:595,y2:posY,stroke:"#08313a",
-    "stroke-width":12,"stroke-linecap":"round","stroke-opacity":.58}));
-  svg.append(node(doc,"line",{x1:269,y1:posY,x2:595,y2:posY,stroke:"#ffd46c",
-    "stroke-width":5,"stroke-linecap":"round","marker-end":"url(#fa360-lane-head)"}));
+  const arrow=ADVANCE_ARROWS[i];
+  const shape=node(doc,"path",{
+    d:arrow.d,fill:"#ffd46c",stroke:"#103a41","stroke-width":3,
+    "stroke-linejoin":"round","data-arrow-lane":String(i)
+  });
+  shape.append(node(doc,"title",{},arrow.lane+" · flecha orientativa de avance hacia el centro cuando corresponde; NO es la trayectoria de una acción"));
+  svg.append(shape);
  });
  svg.append(node(doc,"text",{x:420,y:467,"text-anchor":"middle",fill:"#cfe9e8",
    "font-size":17,"font-weight":750},"SENTIDO DEL ATAQUE →"));
