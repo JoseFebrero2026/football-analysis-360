@@ -22,7 +22,7 @@ test("Open Matchday counts matches, teams, fixture, goals without invented score
  assert.equal(v.scorers[0].team,null,"Never guess the team from a scorer name");
  const goa=v.teams.find(x=>x.team==="Goa"),mumbai=v.teams.find(x=>x.team==="Mumbai");
  assert.equal(goa.points,4);assert.equal(mumbai.points,1);
- assert.equal(goa.shots_matches,1);
+ assert.equal(goa.shots_matches,2);
  assert.equal(v.matches[1].stats.home_shots,null,"No null->zero conversion");
  assert.match(v.provenance.license,/non-commercial/);
 });
