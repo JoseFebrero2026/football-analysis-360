@@ -42,6 +42,7 @@
   var imageBusy = false;
   var videoWorkspaceHandle = null;
   var videoGeneration = 0;
+  var liveCandidates = null;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -289,7 +290,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.2<small>Reloj · revisión de evidencias</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.36.0<small>Reloj · eventing experimental</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -341,14 +342,32 @@
   }
   function renderEvidence(content) {
     content.innerHTML = '<div class="fatw-panel-head"><div><h3>Evidencias del dossier</h3><p>Hecho, interpretación y aplicación se registran por separado.</p></div>' + button('new-action', '+ Nueva evidencia', 'fatw-primary') + '</div>' +
-      '<div id="fatw-video-workspace"></div><div id="fatw-editor"></div>' +
+      '<div id="fatw-video-workspace"></div><section class="fatw-card fatw-eventing"><div class="fatw-panel-head"><div><h3>Eventing automático · laboratorio</h3><p>Importa los candidatos JSON del detector de comentarios. Cada posible evento requiere revisión visual.</p></div>' + button('eventing-open-lab', 'Abrir detector', 'fatw-primary') + '</div>' + '<div class="fatw-row">' + button('eventing-import', 'Importar candidatos JSON') + '<input type="file" accept=".json,application/json" id="fatw-eventing-file" hidden></div>' + '<div id="fatw-eventing-candidates"></div></section><div id="fatw-editor"></div>' +
       '<div class="fatw-filter"><label>Bloque<select data-filter="section">' + phaseOptions(filter.section, 'Todos los bloques') + option('unclassified', 'Sin clasificar', filter.section) + '</select></label>' +
       '<label>Revisión<select data-filter="review">' + reviewOptions(filter.review, true) + '</select></label>' +
       '<label class="fatw-grow">Buscar<input type="search" data-filter="text" value="' + esc(filter.text) + '" placeholder="Jugador, partido, comportamiento…" maxlength="160"></label></div>' +
       '<p id="fatw-filter-count" class="fatw-small"></p><div id="fatw-evidence-list" class="fatw-evidence-list"></div>' +
       (referencePanel ? '<details class="fatw-card fatw-archive"><summary>Referencias anteriores <span>Fotografía documental · 03/12/2026</span></summary><p class="fatw-small">Contexto conservado de la plataforma anterior. Sus referencias no se incorporan automáticamente a las evidencias del dossier.</p><div id="fatw-archive-content"></div></details>' : '');
-    mountVideoWorkspace(); renderActionEditor(); renderEvidenceList();
+    mountVideoWorkspace(); renderLiveCandidates(); renderActionEditor(); renderEvidenceList();
     if (referencePanel) host.querySelector('#fatw-archive-content').appendChild(referencePanel.cloneNode(true));
+  }
+  function renderLiveCandidates() {
+    var target = host.querySelector('#fatw-eventing-candidates');
+    if (!target) return;
+    if (!liveCandidates) {
+      target.innerHTML = '<p class="fatw-small">Sin candidatos importados en esta sesión. El detector funciona en una pantalla experimental separada; sus resultados no se consideran eventos confirmados.</p>';
+      return;
+    }
+    var items = liveCandidates.events;
+    target.innerHTML = '<p class="fatw-small">' + items.length + ' candidatos del vídeo ' + esc(liveCandidates.sourceId) + '. Las ventanas de ± segundos son propuestas para localizar el evento; comprueba el momento exacto y los hechos narrados.</p>' +
+      '<div class="fatw-eventing-list">' + items.map(function (e, i) {
+        var t = e.position;
+        var href = liveCandidates.youtubeUrl + (t === null ? '' : '&t=' + Math.floor(t) + 's');
+        return '<article class="fatw-eventing-item"><div><strong>' + esc(e.label) + '</strong> <span>· ' + esc(t === null ? 'Sin tiempo' : time(t)) + '</span><p>' + esc(e.excerpt || 'Comentario no disponible') + '</p><small>Pendiente de revisión audiovisual · ' + esc(e.source || 'Fuente no especificada') + '</small></div><div class="fatw-row">' +
+          '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" class="fatw-btn">Abrir en YouTube</a>' +
+          button('eventing-draft', 'Crear borrador', 'fatw-primary', ' data-candidate-index="' + i + '"') +
+          '</div></article>';
+      }).join('') + '</div>';
   }
   function renderEvidenceList() {
     var list = host.querySelector('#fatw-evidence-list');
@@ -718,6 +737,34 @@
     var control = event.target.closest('[data-do]');
     if (!control || !host.contains(control)) return;
     var cmd = control.dataset.do, d = dossier(), a;
+    if (cmd === 'eventing-open-lab') { window.open('auto-eventing.html', '_blank', 'noopener,noreferrer'); return; }
+    if (cmd === 'eventing-import') { host.querySelector('#fatw-eventing-file').click(); return; }
+    if (cmd === 'eventing-draft') {
+      if (!liveCandidates || !window.FA360LiveEventingBridge) return;
+      var candidate = liveCandidates.events[Number(control.dataset.candidateIndex)];
+      if (!candidate) return;
+      try {
+        var draft = window.FA360LiveEventingBridge.toDraft(candidate, liveCandidates.sourceId);
+        var source = draft.videourl, d0 = dossier();
+        var action = {
+          id: id(), sectionId: '', phase: 'Sin clasificar', subphase: '', team: '',
+          playername: '', sourcematch: draft.sourcematch, videourl: source,
+          start: draft.startSeconds === null ? '' : time(draft.startSeconds),
+          end: draft.endSeconds === null ? '' : time(draft.endSeconds),
+          observation: draft.observation, interpretation: '', preparation: '',
+          review: 'Pendiente', priority: 'Media', extraurl: '', draft: true
+        };
+        if (d0.actions.length >= M.LIMITS.MAX_ACTIONS) throw new Error('Dossier lleno de evidencias.');
+        if (draft.startSeconds !== null && !clip(action)) {
+          action.start = ''; action.end = '';
+        }
+        d0.actions.push(action); editId = action.id;
+        persist(); setHeader(); renderActionEditor(); renderEvidenceList();
+        host.querySelector('#fatw-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        note('Candidato añadido como borrador NO VERIFICADO. Ajusta el tramo, visualiza la acción y valida el contenido antes de completar la evidencia.', 'warn');
+      } catch (error) { note('No se pudo crear el borrador: ' + error.message, 'error'); }
+      return;
+    }
     if (cmd === 'tab') { tab = control.dataset.tab; renderTab(); return; }
     if (cmd === 'quality-unclassified' || cmd === 'quality-pending') {
       filter = { section: cmd === 'quality-unclassified' ? 'unclassified' : '', text: '', review: cmd === 'quality-pending' ? 'Pendiente' : '' };
@@ -865,6 +912,18 @@
       state.selected = target.value; editId = ''; pendingPlanAction = '';
       filter = { section: '', text: '', review: '' }; persist(); buildShell(); note('Dossier seleccionado.'); return;
     }
+    if (target.id === 'fatw-eventing-file') {
+      var eventingFile = target.files && target.files[0]; target.value = '';
+      if (!eventingFile) return;
+      if (eventingFile.size > 2 * 1024 * 1024) { note('El archivo supera el límite de 2 MiB.', 'warn'); return; }
+      if (!window.FA360LiveEventingBridge) { note('El puente de eventing no está disponible.', 'error'); return; }
+      eventingFile.text().then(function (raw) {
+        liveCandidates = window.FA360LiveEventingBridge.parse(raw);
+        renderLiveCandidates();
+        note(liveCandidates.events.length + ' candidatos importados. No son eventos confirmados; comprueba cada tramo antes de incorporarlo al informe.', 'info');
+      }).catch(function (error) { note('No se pudo importar el eventing: ' + error.message, 'error'); });
+      return;
+    }
     if (target.id === 'fatw-import-file') {
       var file = target.files && target.files[0]; target.value = ''; importWorkspace(file); return;
     }
@@ -910,7 +969,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.35.2', quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.36.0', eventingCandidates: liveCandidates ? liveCandidates.events.length : 0, quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
