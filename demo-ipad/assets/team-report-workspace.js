@@ -311,6 +311,7 @@
     var confirm = host.querySelector('[data-do="auto-confirm"]');
     if (confirm) confirm.disabled = true;
     if (!file) { autoEventingLabel(); return; }
+    var requestedDossier = dossier().id;
     if (file.size > 1200000) { autoEventingResult = 'Archivo superior al límite de 1,2 MB. No se ha leído.'; autoEventingLabel(); return; }
     try {
       var text = await file.text(), data = JSON.parse(text), events, kind, sourceId;
@@ -334,6 +335,7 @@
         kind = 'proveedor'; events = bridge.normalizeProviderExport(data);
         sourceId = data.record.match_id;
       }
+      if (requestedDossier !== dossier().id) throw new Error('El dossier cambió durante la lectura; selecciona de nuevo el archivo.');
       if (!events.length) throw new Error('No hay candidatos en el archivo.');
       if (events.length > M.LIMITS.MAX_ACTIONS) throw new Error('Demasiados eventos para un dossier.');
       autoEventingPending = { events: events, kind: kind, sourceId: sourceId, dossierId: dossier().id };
@@ -364,6 +366,7 @@
       var existing = new Set(d.actions.map(function (a) { return a.eventingKey; }).filter(Boolean));
       var generated = [], ignored = 0, unlocated = 0, known = new Set(existing);
       for (var candidate of payload.events) {
+        if (d.id !== dossier().id) throw new Error('El dossier cambió durante la importación; no se ha guardado nada.');
         var draft = bridge.candidateToDraft({ candidate: candidate, source: source, dossier: d, model: M, offset: offset });
         if (known.has(draft.eventingKey)) { ignored++; continue; }
         known.add(draft.eventingKey);
@@ -373,6 +376,7 @@
       if (d.actions.length + generated.length > M.LIMITS.MAX_ACTIONS) {
         throw new Error('El dossier admite hasta ' + M.LIMITS.MAX_ACTIONS + ' acciones. No se ha hecho una importación parcial.');
       }
+      if (d.id !== dossier().id) throw new Error('Dossier cambiado: no se ha guardado la importación.');
       if (generated.length) {
         var candidateDossier = JSON.parse(JSON.stringify(d));
         candidateDossier.actions.push.apply(candidateDossier.actions, generated);
