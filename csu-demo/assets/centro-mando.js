@@ -1,0 +1,375 @@
+/* FOOTBALL ANALYSIS 360° | Centro de Mando CSU 4
+   Datos: CSV públicos de resultados (open-matchday, 05/12/2026) y plantillas descriptivas con fuente.
+   Uso académico. Nunca inferir sistemas tácticos, métricas avanzadas o conclusiones no verificadas. */
+(()=>{
+"use strict";
+const SNAP="2026-12-05";
+const LEAGUES=[
+{id:"ESP_1_la-liga",name:"LaLiga EA SPORTS",country:"España",short:"LaLiga"},
+{id:"ESP_2_segunda-division",name:"LaLiga Hypermotion",country:"España",short:"Segunda"},
+{id:"ENG_1_premier-league",name:"Premier League",country:"Inglaterra",short:"Premier"},
+{id:"GER_1_bundesliga",name:"Bundesliga",country:"Alemania",short:"Bundesliga"},
+{id:"ITA_1_serie-a",name:"Serie A",country:"Italia",short:"Serie A"},
+{id:"FRA_1_ligue-1",name:"Ligue 1",country:"Francia",short:"Ligue 1"},
+{id:"IND_1_super-league",name:"Indian Super League",country:"India",short:"ISL India"}
+];
+const SQUADS={
+"ESP_1_la-liga|R. Racing Club":"racing-plantilla-oficial.csv",
+"ESP_1_la-liga|FC Barcelona":"barcelona-plantilla-oficial.csv",
+"ESP_1_la-liga|Real Madrid":"real-madrid-plantilla-oficial.csv",
+"ESP_1_la-liga|Atlético de Madrid":"atletico-plantilla-oficial.csv",
+"ESP_1_la-liga|Athletic Club":"athletic-plantilla-oficial.csv",
+"ESP_1_la-liga|Real Betis":"betis-plantilla-oficial.csv",
+"ESP_1_la-liga|RC Deportivo":"deportivo-plantilla-oficial.csv",
+"ESP_1_la-liga|Málaga CF":"malaga-plantilla-oficial.csv",
+"IND_1_super-league|FC GOA":"goa-plantilla-publicada.csv"
+};
+const ALIASES={"FRA_1_ligue-1":{"Stade Rennais":"Stade Rennais FC"}};
+const PHASES=[
+{id:"conbalon",title:"Momentos con balón",label:"Inicio · Desarrollo · Finalización",prompt:"¿Cómo inicia, progresa y termina sus posesiones? Registrar alturas, estructuras y ejemplos con minuto de vídeo."},
+{id:"sinbalon",title:"Momentos sin balón",label:"Bloque alto · Medio · Bajo",prompt:"¿Dónde orienta la presión? ¿Qué zonas protege? Observar alturas, coberturas y comportamiento de líneas."},
+{id:"perdida",title:"Transición ataque-defensa",label:"Presión · Repliegue",prompt:"¿Qué hace inmediatamente después de perder el balón? Distinguir presión tras pérdida y reorganización."},
+{id:"recuperacion",title:"Transición defensa-ataque",label:"Salida · Progresión",prompt:"¿Cómo aprovecha la recuperación? Revisar primer pase, apoyos y ocupación del espacio."},
+{id:"abp",title:"Acciones a balón parado",label:"ABP a favor · En contra",prompt:"Separar córner, faltas y saques. Identificar responsabilidades y trayectorias con fotogramas."}
+];
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const toNumber=x=>x===undefined||x===null||String(x).trim()===""?null:Number.isFinite(Number(String(x).replace(",",".")))?Number(String(x).replace(",",".")):null;
+const fmt=x=>x===null||x===undefined||!Number.isFinite(x)?"—":Number.isInteger(x)?String(x):x.toFixed(2).replace(".",",");
+const pct=(x,den)=>den>0?Math.round(100*x/den):0;
+function parseCSV(input){
+ const lines=[];let row=[],cell="",quoted=false;const s=String(input||"");
+ for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'&&quoted&&s[i+1]==='"'){cell+='"';i++;continue}
+  if(c==='"'){quoted=!quoted;continue}
+  if(c===','&&!quoted){row.push(cell);cell="";continue}
+  if((c==="\r"||c==="\n")&&!quoted){if(c==="\r"&&s[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v!==""))lines.push(row);row=[];cell="";continue}
+  cell+=c}
+ if(cell||row.length){row.push(cell);lines.push(row)}
+ const fields=(lines.shift()||[]).map((v,i)=>i===0?v.replace(/^\uFEFF/,""):v);
+ return lines.map(r=>Object.fromEntries(fields.map((f,i)=>[f,r[i]??""])));
+}
+const rawLeagues=window.__fa360BundledLeagueCSV||{};
+const rawRosters=window.__fa360BundledRosterCSV||{};
+const cache=new Map(),rosterCache=new Map();
+const state={league:"ESP_1_la-liga",team:"",opponent:"",view:"inicio",playerSearch:"",position:"",compareTeam:"",compareA:"",compareB:"",notes:{},selectedPlayer:"",imported:[],info:""};
+try{const saved=localStorage.getItem("fa360_csu4_pro_notes");if(saved){const o=JSON.parse(saved);if(o&&typeof o==="object"&&!Array.isArray(o))state.notes=o}}catch(e){}
+const currentLeague=()=>LEAGUES.find(l=>l.id===state.league)||LEAGUES[0];
+function leagueData(id=state.league){
+ if(cache.has(id))return cache.get(id);
+ const root="datos-publicos/"+id;
+ const results=rawLeagues[root+".csv"],fixture=rawLeagues[root+"-calendario.csv"];
+ if(!results||!fixture)throw Error("Falta CSV de competición "+id);
+ const normalize=row=>{const a=ALIASES[id]||{};return {...row,home:a[row.home]||row.home,away:a[row.away]||row.away}};
+ const r=parseCSV(results).filter(x=>x.home&&x.away).map(normalize);
+ const f=parseCSV(fixture).filter(x=>x.home&&x.away).map(normalize);
+ const clubs=[...new Set([...r,...f].flatMap(x=>[x.home,x.away]))].sort((a,b)=>a.localeCompare(b,"es"));
+ const out={results:r,fixtures:f,teams:clubs};cache.set(id,out);return out;
+}
+function roster(team=state.team){
+ const key=state.league+"|"+team,file=SQUADS[key],c=state.imported.filter(p=>clean(p.team)===clean(team));
+ if(!file)return c;
+ if(!rosterCache.has(key)){
+  const s=rawRosters["datos-publicos/"+file]||"";
+  const parsed=parseCSV(s).filter(p=>p.jugador&&p.equipo).map((p,i)=>({
+    id:key+"-"+i,name:p.jugador,team:p.equipo,position:p.posicion||"Sin demarcación",dorsal:p.dorsal||"",age:toNumber(p.edad),minutes:toNumber(p.minutos),goals:toNumber(p.goles),assists:toNumber(p.asistencias),matches:toNumber(p.partidos),season:p.temporada||"Sin confirmar",source:p.fuente||"",scope:p.alcance_estadistico||"Información descriptiva",kind:"oficial"
+  }));
+  rosterCache.set(key,parsed);
+ }
+ return [...c,...rosterCache.get(key).filter(x=>!c.some(y=>clean(y.name)===clean(x.name)))];
+}
+function matchesFor(team){return leagueData().results.filter(r=>r.home===team||r.away===team).sort((a,b)=>b.date.localeCompare(a.date))}
+function fixturesFor(team){return leagueData().fixtures.filter(r=>r.home===team||r.away===team).sort((a,b)=>a.date.localeCompare(b.date))}
+function nextFor(team){return fixturesFor(team).find(r=>r.date>=SNAP)||null}
+function duelFixture(){return leagueData().fixtures.filter(r=>r.date>=SNAP&&((r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team))).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
+function matchScore(r,team){return r.home===team?[toNumber(r.ft_home),toNumber(r.ft_away)]:[toNumber(r.ft_away),toNumber(r.ft_home)]}
+function summary(team,subset=null){
+ const rows=(subset||leagueData().results).filter(r=>r.home===team||r.away===team);
+ const a={team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,shots:0,shotsN:0,target:0,targetN:0,corners:0,cornersN:0,fouls:0,foulsN:0};
+ for(const r of rows){
+  const [gf,ga]=matchScore(r,team);if(gf===null||ga===null)continue;
+  a.p++;a.gf+=gf;a.ga+=ga;if(gf>ga)a.w++;else if(gf===ga)a.d++;else a.l++;
+  const home=r.home===team;for(const [field,fieldInCsv] of [["shots","shots"],["target","target"],["corners","corners"],["fouls","fouls"]]){
+   const n=toNumber(r[(home?"home_":"away_")+fieldInCsv]);if(n!==null){a[field]+=n;a[field+"N"]++}
+  }
+ }
+ a.pts=3*a.w+a.d;a.ppg=a.p?a.pts/a.p:null;a.gf90=a.p?a.gf/a.p:null;a.ga90=a.p?a.ga/a.p:null;
+ for(const f of ["shots","target","corners","fouls"])a[f+"Avg"]=a[f+"N"]?a[f]/a[f+"N"]:null;
+ return a;
+}
+function leaderboard(){return leagueData().teams.map(summary).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
+function leagueRank(team){return leaderboard().findIndex(r=>r.team===team)+1}
+function recent5(team){return matchesFor(team).slice(0,5).reverse()}
+function resultDots(team){
+ const rows=recent5(team);if(!rows.length)return '<p class="muted small">Sin resultados en la copia.</p>';
+ return '<div class="form-strip">'+rows.map(r=>{const [f,a]=matchScore(r,team);const code=f>a?"w":f===a?"d":"l";const text=code==="w"?"V":code==="d"?"E":"D";
+ return '<span class="minidot '+code+'" title="'+esc(r.date+" · "+r.home+" "+r.ft_home+"-"+r.ft_away+" "+r.away)+'">'+text+'</span>'}).join("")+'</div>';
+}
+function noteKey(){return [state.league,state.team,state.opponent||"-"].join("|")}
+function getNotes(){return state.notes[noteKey()]||{}}
+function writeNote(phase,patch){const key=noteKey();const own=state.notes[key]||{};state.notes[key]={...own,[phase]:{...own[phase],...patch}};try{localStorage.setItem("fa360_csu4_pro_notes",JSON.stringify(state.notes))}catch(e){state.info="El navegador no ha permitido almacenar las notas; expórtalas al dosier."}}
+function phaseNote(id){return getNotes()[id]||{text:"",source:"",status:"pendiente"}}
+function noteProgress(){const x=PHASES.map(p=>phaseNote(p.id));return {withText:x.filter(n=>(n.text||"").trim()).length,withSource:x.filter(n=>(n.source||"").trim()).length,contrasted:x.filter(n=>n.status==="contrastado").length}}
+function badge(text,style="neutral"){return '<span class="tag '+style+'">'+esc(text)+'</span>'}
+function renderSelect(id,items,selected,empty){const el=$(id);if(!el)return;el.innerHTML=(empty?'<option value="">'+esc(empty)+'</option>':"")+items.map(t=>'<option value="'+esc(t)+'"'+(selected===t?' selected':'')+'>'+esc(t)+'</option>').join("");el.value=selected}
+function setupLeague(id){
+ if(!LEAGUES.some(x=>x.id===id))return;
+ state.league=id;const teams=leagueData().teams;
+ const preferred=id==="ESP_1_la-liga"?"R. Racing Club":id==="IND_1_super-league"?"FC GOA":"";
+ state.team=teams.includes(preferred)?preferred:teams[0]||"";
+ const f=nextFor(state.team);state.opponent=f?(f.home===state.team?f.away:f.home):teams.find(t=>t!==state.team)||"";
+ state.compareTeam=state.team;state.selectedPlayer="";state.compareA="";state.compareB="";state.position="";state.playerSearch="";
+ syncSelectors();render();
+}
+function chooseTeam(team){
+ if(!leagueData().teams.includes(team))return;
+ state.team=team;const f=nextFor(team);state.opponent=f?(f.home===team?f.away:f.home):leagueData().teams.find(t=>t!==team)||"";
+ state.compareTeam=team;state.selectedPlayer="";state.compareA="";state.compareB="";state.position="";state.playerSearch="";
+ syncSelectors();render();
+}
+function syncSelectors(){
+ renderSelect("leagueSelect",LEAGUES.map(x=>x.name),currentLeague().name);
+ const select=$("leagueSelect");select.innerHTML=LEAGUES.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===state.league?' selected':'')+'>'+esc(x.country+" · "+x.name)+'</option>').join("");select.value=state.league;
+ renderSelect("teamSelect",leagueData().teams,state.team);
+ renderSelect("opponentSelect",leagueData().teams.filter(t=>t!==state.team),state.opponent,"Elegir rival");
+}
+function fixtureMarkup(f){
+ if(!f)return 'No hay un enfrentamiento futuro entre ambos en la copia de calendario.';
+ return 'Registrado en calendario: '+esc(f.date.slice(8,10)+"/"+f.date.slice(5,7)+"/"+f.date.slice(0,4))+(f.time?" · "+esc(f.time):"")+' · '+esc(f.home)+' vs '+esc(f.away);
+}
+function sharedMeta(){
+ return badge(currentLeague().name,"ink")+badge("Temporada 2026/27")+badge("Copia: 05/12/2026","warn");
+}
+function hero(){
+ const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),rankA=leagueRank(state.team),rankB=leagueRank(state.opponent);
+ return '<div class="hero"><div><div class="eyebrow">'+esc(currentLeague().country+' · '+currentLeague().name+' / 2026–27')+'</div><div class="hero-vs"><span class="club">'+esc(state.team)+'</span><span class="vs">VS</span><span class="club">'+esc(state.opponent||"Selecciona rival")+'</span></div><div class="hero-meta">Tabla de muestra: <strong>'+rankA+'/'+leagueData().teams.length+'</strong> · '+esc(state.team)+' <span style="color:#ffdc89">|</span> <strong>'+(rankB||"—")+'/'+leagueData().teams.length+'</strong> · '+esc(state.opponent||"—")+'</div><p>Contexto competitivo basado en partidos registrados. Cualquier conclusión táctica deberá contrastarse con secuencias de vídeo o informes del analista.</p><div class="btn-row" style="margin-top:20px"><button class="btn gold" data-nav="rival">Abrir análisis del rival ↗</button><button class="btn ghost" data-nav="analytics">Comparar rendimiento</button></div></div><div class="hero-side"><span class="event-label">CONTEXTO DE PARTIDO</span><div class="event-big">'+(f?esc(f.date.slice(8,10)+"/"+f.date.slice(5,7)+"/2026"):'Sin fecha registrada')+'</div><div class="event-data">'+(f?esc(f.home)+" · "+esc(f.away)+'<br>'+(f.time?esc(f.time)+" · ":"")+'Horario indicado en la copia de calendario':'Selecciona otro rival para consultar un posible encuentro')+'</div><span class="chip dark">Sincronización en directo: no activada</span></div></div>';
+}
+function metric(label,value,sub){return '<div class="metric"><div class="mlabel">'+esc(label)+'</div><div class="mval">'+fmt(value)+'</div><div class="msub">'+esc(sub)+'</div></div>'}
+function scorecards(){
+ const a=summary(state.team),b=summary(state.opponent);
+ return '<div class="grid grid-4">'+metric("Puntos / partido",a.ppg,"Rival: "+fmt(b.ppg)+" · muestra de "+a.p+" PJ")+metric("Goles a favor / partido",a.gf90,"Rival: "+fmt(b.gf90)+" · solo resultados")+metric("Goles encajados / partido",a.ga90,"Rival: "+fmt(b.ga90)+" · menos puede ser mejor")+metric("Partidos en la muestra",a.p,"Rival: "+b.p+" · clasificación no oficial")+'</div>';
+}
+function dualBar(label,a,b,explainer="",lower=false){
+ const has=a!==null&&b!==null&&Number.isFinite(a)&&Number.isFinite(b);const value=has?(a+b||1):1,share=has?Math.round(100*a/value):50;
+ return '<div class="comp-row"><div class="comp-title"><span>'+esc(label)+'</span><span>'+esc(explainer)+(lower?' · menos es mejor':'')+'</span></div>'+(has?'<div class="comp-bars"><span class="comp-number">'+fmt(a)+'</span><div class="dual"><span style="width:'+share+'%"></span><span style="width:'+(100-share)+'%"></span></div><span class="comp-number right">'+fmt(b)+'</span></div>':'<div class="stat-empty">No hay cobertura suficiente para comparar esta métrica.</div>')+'</div>';
+}
+function comparison(){
+ const a=summary(state.team),b=summary(state.opponent);
+ return '<div class="legend"><span class="key"><i class="dot blue"></i>'+esc(state.team)+'</span><span class="key"><i class="dot gold"></i>'+esc(state.opponent)+'</span></div>'+
+ dualBar("Puntos por partido",a.ppg,b.ppg,"Puntos / PJ")+dualBar("Goles a favor",a.gf90,b.gf90,"Goles / PJ")+dualBar("Goles encajados",a.ga90,b.ga90,"Goles / PJ",true)+dualBar("Tiros",a.shotsAvg,b.shotsAvg,"Disponibilidad parcial");
+}
+function leagueContext(){
+ const rank=leaderboard(),place=rank.findIndex(x=>x.team===state.team),a=summary(state.team),prev=rank[Math.max(0,place-1)],next=rank[Math.min(rank.length-1,place+1)];
+ return '<div class="section-title"><h2>Contexto de competición</h2><p>Posición calculada sobre una muestra incompleta</p></div><div class="panel"><div class="grid grid-3">'+
+ metric("Posición en muestra",place+1,"de "+rank.length+" equipos")+
+ metric("Balance",a.w,"Victorias · "+a.d+" empates · "+a.l+" derrotas")+
+ metric("Diferencia de goles",a.gf-a.ga,a.gf+" GF / "+a.ga+" GC")+'</div><p class="muted tiny" style="margin:15px 0 0">Club anterior en la tabla: '+esc(prev.team)+' · club siguiente: '+esc(next.team)+'. No constituye clasificación oficial de la liga.</p></div>';
+}
+function matchLog(team,count=6){
+ const r=matchesFor(team).slice(0,count);
+ if(!r.length)return '<div class="outline">No constan resultados para este equipo en el CSV importado.</div>';
+ return '<div class="table-box"><table class="data-table"><thead><tr><th>Fecha</th><th>Partido</th><th>Resultado</th><th>Nota</th></tr></thead><tbody>'+r.map(x=>{const [gf,ga]=matchScore(x,team),result=gf>ga?"Victoria":gf===ga?"Empate":"Derrota";return '<tr><td>'+esc(x.date.slice(8,10)+"/"+x.date.slice(5,7))+'</td><td>'+esc(x.home+' – '+x.away)+'</td><td><strong>'+esc(x.ft_home+' – '+x.ft_away)+'</strong></td><td>'+esc(result)+'</td></tr>'}).join("")+'</tbody></table></div>';
+}
+function questions(){
+ const a=summary(state.team),b=summary(state.opponent),last=recent5(state.opponent);
+ const recentGF=last.reduce((t,r)=>t+(matchScore(r,state.opponent)[0]||0),0);
+ const lastNum=last.length;
+ const items=[
+ {phase:"sinbalon",label:"PROTECCIÓN DEL ÁREA",signal:"El rival ha marcado "+fmt(b.gf90)+" goles por partido en "+b.p+" resultados.",q:"¿Qué patrones producen sus situaciones de gol y cómo podemos limitar esos accesos?"},
+ {phase:"conbalon",label:"ESPACIOS PARA PROGRESAR",signal:fmt(b.ga90)+" goles encajados por partido en la muestra del rival.",q:"¿Cuándo aparecen espacios para progresar o finalizar? Revisar secuencias de pérdidas y defensa de área."},
+ {phase:"perdida",label:"REACCIÓN EN TRANSICIÓN",signal: "En los últimos "+lastNum+" resultados disponibles, el rival registró "+recentGF+" goles a favor.",q:"¿Qué ocurre en los primeros segundos tras cada recuperación o pérdida? Localizar y etiquetar acciones de vídeo."}
+ ];
+ return items.map((item,i)=>({...item,id:"q"+i}));
+}
+function questionsHTML(){
+ return questions().map((q,i)=>'<div class="question"><div class="qnum">0'+(i+1)+'</div><div style="min-width:0;flex:1"><h4>'+esc(q.label)+'</h4><p><strong>Señal:</strong> '+esc(q.signal)+'</p><p><strong>Pregunta de vídeo:</strong> '+esc(q.q)+'</p><div class="btn-row">'+badge("Hipótesis por contrastar","warn")+'<button type="button" class="btn soft small" data-addnote="'+esc(q.phase)+'" data-q="'+i+'">Llevar al cuaderno ↗</button></div></div></div>').join("");
+}
+function progressSteps(){
+ const pr=noteProgress();const steps=[
+ ["01","CONTEXTO","Datos de competición", "inicio"],
+ ["02","OBSERVACIÓN",pr.withText+"/5 áreas anotadas", "rival"],
+ ["03","CONTRASTE",pr.contrasted+"/5 áreas contrastadas","analytics"],
+ ["04","DECISIÓN","Dosier exportable","dossier"]
+ ];
+ return '<div class="step-row">'+steps.map(s=>'<button type="button" class="step" data-nav="'+s[3]+'"><span class="step-index">FA360 / '+s[0]+'</span><strong>'+s[1]+'</strong><span class="status">'+esc(s[2])+'</span></button>').join("")+'</div>';
+}
+function renderInicio(){
+ const a=summary(state.team),b=summary(state.opponent);
+ return hero()+'<section class="section">'+scorecards()+'</section>'+
+ '<section class="section"><div class="section-title"><h2>De la información a la decisión</h2><p>Itinerario de trabajo profesional</p></div>'+progressSteps()+'</section>'+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Radiografía comparativa</h2><p>Métricas / partido</p></div>'+comparison()+'<div class="story">Los resultados permiten priorizar qué observar, pero no demuestran un sistema de juego ni una debilidad táctica.</div></div>'+
+ '<div class="panel"><div class="section-title"><h2>Forma reciente</h2><p>Últimos cinco partidos disponibles</p></div><div class="form-club"><strong>'+esc(state.team)+'</strong>'+badge(a.pts+" puntos muestra")+'</div>'+resultDots(state.team)+'<div class="separator"></div><div class="form-club"><strong>'+esc(state.opponent)+'</strong>'+badge(b.pts+" puntos muestra")+'</div>'+resultDots(state.opponent)+'<div class="btn-row" style="margin-top:22px"><button class="btn ghost small" data-nav="analytics">Ver resultados y tabla ↗</button></div></div></section>'+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Inteligencia aplicada</h2><p>Preguntas que orientan el videoanálisis</p></div>'+questionsHTML()+'</div><div class="panel"><div class="section-title"><h2>Últimos partidos: '+esc(state.opponent)+'</h2><p>Datos para decidir qué vídeo revisar</p></div>'+matchLog(state.opponent,6)+'<div class="btn-row" style="margin-top:17px"><button class="btn gold" data-nav="rival">Abrir ficha del rival</button></div></div></section>';
+}
+function pitchBoard(){
+ return '<div class="heat"><svg class="pitch-svg" viewBox="0 0 600 370" role="img" aria-label="Campo táctico de referencia, no posicionamiento ni mapa de calor real"><defs><linearGradient id="pitchBg" x1="0" x2="1"><stop offset="0" stop-color="#0b394a"/><stop offset="1" stop-color="#0a3145"/></linearGradient></defs><rect width="600" height="370" fill="url(#pitchBg)"/><g stroke="#bce0dd" stroke-width="1.7" fill="none" opacity=".6"><rect x="36" y="24" width="528" height="322" rx="1"/><path d="M300 24V346"/><circle cx="300" cy="185" r="52"/><circle cx="300" cy="185" r="2" fill="#bce0dd"/><rect x="36" y="95" width="88" height="180"/><rect x="476" y="95" width="88" height="180"/><rect x="36" y="138" width="28" height="92"/><rect x="536" y="138" width="28" height="92"/><path d="M124 154A45 45 0 0 1 124 216M476 154A45 45 0 0 0 476 216"/></g><g stroke="#f8cb67" fill="#ffd47f" opacity=".9"><circle cx="112" cy="185" r="7"/><circle cx="300" cy="185" r="7"/><circle cx="488" cy="185" r="7"/></g><g font-family="system-ui,Arial" fill="#f3f5f6" text-anchor="middle" font-size="12" font-weight="700"><text x="112" y="167">INICIO</text><text x="300" y="167">PROGRESIÓN</text><text x="488" y="167">FINALIZACIÓN</text></g><text x="300" y="318" font-size="10" text-anchor="middle" fill="#f8c962">REFERENCIA METODOLÓGICA · NO ES TRACKING NI FORMACIÓN</text></svg><div class="pitch-cover"><strong>Tablero de observación</strong><p>Sirve para ordenar el registro de secuencias. No representa posiciones, mapas de calor, ni alineaciones de los equipos seleccionados.</p></div></div>';
+}
+function phaseForms(){
+ return '<div class="grid grid-2">'+PHASES.map((p,i)=>{
+ const n=phaseNote(p.id),status=n.status||"pendiente",statLabel=status==="contrastado"?"Contrastado":status==="observado"?"Observado":"Pendiente";
+ return '<article class="phase-card"><div class="phase-head"><div><span class="eyebrow">MOMENTO '+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.title)+'</h3></div>'+badge(statLabel,status==="contrastado"?"good":status==="observado"?"neutral":"warn")+'</div><div class="phase-body"><span class="tiny strong">'+esc(p.label)+'</span><p class="prompt">'+esc(p.prompt)+'</p><label for="phase-'+p.id+'">Observación o hipótesis del analista</label><textarea data-note-text="'+p.id+'" id="phase-'+p.id+'" maxlength="3000" placeholder="Registra qué has observado. Añade rival, minuto y partido cuando dispongas de evidencia.">'+esc(n.text||"")+'</textarea><div class="field2"><div><label for="evidence-'+p.id+'">Evidencia / partido / minuto</label><input id="evidence-'+p.id+'" data-note-source="'+p.id+'" value="'+esc(n.source||"")+'" maxlength="350" placeholder="Ej.: vídeo partido A, 24:10"></div><div><label for="status-'+p.id+'">Estado</label><select id="status-'+p.id+'" data-note-status="'+p.id+'"><option value="pendiente"'+(status==="pendiente"?" selected":"")+'>Pendiente</option><option value="observado"'+(status==="observado"?" selected":"")+'>Observado</option><option value="contrastado"'+(status==="contrastado"?" selected":"")+'>Contrastado</option></select></div></div><div class="phase-help">Solo puede marcarse «Contrastado» cuando existe una observación y una referencia de evidencia.</div></div></article>'}).join("")+'</div>';
+}
+function renderRival(){
+ const h2h=leagueData().results.filter(r=>(r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team)).sort((a,b)=>b.date.localeCompare(a.date));
+ const pr=noteProgress();
+ return hero()+'<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Hipótesis para validar</h2><p>Fuentes de resultados · sin inferir táctica</p></div>'+questionsHTML()+'</div><div>'+pitchBoard()+'</div></section>'+
+ '<section class="section"><div class="section-title"><h2>Cuaderno de observación</h2><p>'+pr.withText+'/5 momentos anotados · '+pr.contrasted+'/5 contrastados</p></div>'+phaseForms()+'</section>'+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Enfrentamientos directos</h2><p>Copia de resultados 2026/27</p></div>'+(h2h.length?'<div class="table-box"><table class="data-table"><thead><tr><th>Fecha</th><th>Local</th><th>Resultado</th><th>Visitante</th></tr></thead><tbody>'+h2h.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.home)+'</td><td>'+esc(r.ft_home+' – '+r.ft_away)+'</td><td>'+esc(r.away)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="outline">No consta un enfrentamiento directo en la copia de resultados. No significa que nunca se hayan enfrentado.</div>')+'</div><div class="panel"><div class="section-title"><h2>Cerrar el análisis</h2></div><p class="muted small">Las observaciones se guardan en este navegador cuando es posible. Debes revisar su fuente antes de enviarlas a un cuerpo técnico.</p><div class="btn-row" style="margin-top:16px"><button class="btn gold" data-nav="dossier">Preparar dosier ↗</button><button class="btn ghost" data-export="json">Exportar observaciones (JSON)</button></div>'+badge("Datos externos distintos de observaciones propias","warn")+'</div></section>';
+}
+function trend(team){
+ const rows=matchesFor(team).slice(0,8).reverse();
+ if(!rows.length)return '<div class="outline">No hay resultados para graficar.</div>';
+ const max=Math.max(2,...rows.flatMap(r=>matchScore(r,team).map(x=>x??0))),W=650,H=200,base=164,top=16,step=(W-40)/rows.length,bar=Math.min(20,step*.25);
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de goles a favor y en contra del equipo '+esc(team)+' en últimos ocho partidos" style="width:100%;height:auto;max-height:210px">';
+ for(let n=0;n<=max;n++){const y=base-(base-top)*n/max;svg+='<line x1="22" y1="'+y+'" x2="630" y2="'+y+'" stroke="#e1e9f1" stroke-dasharray="4,4"/><text x="5" y="'+(y+3)+'" font-size="9" fill="#8a9bb0">'+n+'</text>'}
+ rows.forEach((r,i)=>{
+ const [gf,ga]=matchScore(r,team),x=22+(i+.5)*step,h1=(gf||0)/max*(base-top),h2=(ga||0)/max*(base-top);
+ svg+='<rect x="'+(x-bar-2)+'" y="'+(base-h1)+'" width="'+bar+'" height="'+Math.max(h1,1)+'" rx="3" fill="#14617e"><title>'+esc(r.date+" · "+r.home+" "+r.ft_home+"-"+r.ft_away+" "+r.away)+'</title></rect>';
+ svg+='<rect x="'+(x+2)+'" y="'+(base-h2)+'" width="'+bar+'" height="'+Math.max(h2,1)+'" rx="3" fill="#f9bd37"/><text x="'+x+'" y="185" text-anchor="middle" font-size="9" fill="#7489a3">'+esc(r.date.slice(8,10)+"/"+r.date.slice(5,7))+'</text>';
+ });
+ return svg+'</svg><div class="legend"><span class="key"><i class="dot blue"></i>Goles a favor</span><span class="key"><i class="dot gold"></i>Goles en contra</span><span>Últimos '+rows.length+' partidos de la muestra</span></div>';
+}
+function coverageCards(){
+ const teams=[state.team,state.opponent],ind=[["Tiros","shotsN"],["Tiros a puerta","targetN"],["Córners","cornersN"]];
+ return '<div class="grid grid-3">'+ind.map(([title,field])=>'<div class="panel"><span class="eyebrow">'+esc(title)+'</span>'+teams.map(team=>{const s=summary(team),n=s[field],r=pct(n,s.p);return '<div class="quality-track"><div style="flex:1;min-width:0"><div class="tiny strong">'+esc(team)+'</div><div class="track"><i style="width:'+r+'%"></i></div></div><span class="coverage-level">'+n+'/'+s.p+' · '+r+'%</span></div>'}).join("")+'</div>').join("")+'</div>';
+}
+function renderAnalytics(){
+ const rows=leaderboard();
+ return '<div class="section-title"><h2>Análisis contextual de rendimiento</h2><p>'+esc(currentLeague().name)+' · 2026/27 · muestra de '+leagueData().results.length+' resultados</p></div>'+scorecards()+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Comparativa de dos equipos</h2><p>Normalizado por partido cuando procede</p></div>'+comparison()+'</div><div class="panel"><div class="section-title"><h2>Tendencia reciente</h2><p>'+esc(state.team)+'</p></div>'+trend(state.team)+'</div></section>'+
+ '<section class="section"><div class="section-title"><h2>Calidad del dato</h2><p>Porcentaje de partidos con el indicador presente</p></div>'+coverageCards()+'<p class="tiny muted" style="margin:10px 0">Las cifras sin cobertura se muestran como ausencia, no como cero. No se incluyen métricas de xG, presión, duelos ni GPS si el proveedor no las facilita.</p></section>'+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Tabla derivada de resultados</h2><p>No es clasificación oficial</p></div><div class="table-box"><table class="data-table"><thead><tr><th>#</th><th>Club</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>PTS</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(r.team===state.team||r.team===state.opponent?"selected":"")+'"><td>'+(i+1)+'</td><td>'+esc(r.team)+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td><strong>'+r.pts+'</strong></td></tr>').join("")+'</tbody></table></div></div><div class="panel"><div class="section-title"><h2>Últimos resultados</h2><p>'+esc(state.team)+'</p></div>'+matchLog(state.team,9)+'<div class="story">Utiliza las series de resultados para orientar la revisión de partidos; cualquier explicación táctica sigue pendiente de vídeo.</div></div></section>';
+}
+function profileBadge(p){return p.minutes!==null&&p.goals!==null?badge("Rendimiento disponible","good"):badge("Solo identificación","warn")}
+function scoutCards(){
+ const all=roster(),s=clean(state.playerSearch);
+ const selected=all.filter(p=>(!s||clean(p.name).includes(s))&&(!state.position||p.position===state.position));
+ if(!all.length)return '<div class="outline">No hay plantilla de jugadores disponible para '+esc(state.team)+' en esta copia. Puedes cambiar a Racing, Barcelona, Madrid, Atlético, Athletic, Betis, Deportivo, Málaga o FC Goa. El club sí está disponible para análisis de equipo.</div>';
+ if(!selected.length)return '<div class="outline">No hay jugadores que coincidan con los filtros seleccionados.</div>';
+ return '<div class="scout-grid">'+selected.map(p=>'<button type="button" class="scout-card '+(state.selectedPlayer===p.id?"active":"")+'" data-player="'+esc(p.id)+'"><span class="avatar">'+esc(p.dorsal||p.name.trim().slice(0,2).toUpperCase())+'</span><span style="min-width:0"><span class="scout-name">'+esc(p.name)+'</span><span class="scout-role" style="display:block">'+esc(p.position)+'</span><span class="scout-stats"><span>'+esc(p.minutes===null?"Min s/d":fmt(p.minutes)+" min")+'</span><span>'+esc(p.goals===null?"Goles s/d":fmt(p.goals)+" goles")+'</span></span></span></button>').join("")+'</div>';
+}
+function profileDetail(){
+ const p=roster().find(p=>p.id===state.selectedPlayer)||roster()[0];
+ if(!p)return '<div class="outline">Selecciona un club con plantilla para consultar perfiles.</div>';
+ const href=/^https:\/\//.test(p.source)?'<a href="'+esc(p.source)+'" target="_blank" rel="noopener noreferrer">Abrir fuente de la plantilla ↗</a>':'No hay enlace público de referencia';
+ return '<div class="btn-row" style="justify-content:space-between"><div class="avatar" style="width:55px;height:55px;font-size:18px">'+esc(p.dorsal||"FA")+'</div>'+profileBadge(p)+'</div><h2 style="margin:13px 0 4px;line-height:1.15">'+esc(p.name)+'</h2><p class="muted small" style="margin:0">'+esc(p.position)+' · '+esc(p.team)+'</p><div class="grid grid-3" style="margin:20px 0">'+metric("Minutos",p.minutes,"De la fuente declarada")+metric("Goles",p.goals,"De la fuente declarada")+metric("Goles / 90",p.minutes>0&&p.goals!==null?p.goals*90/p.minutes:null,"Solo si hay minutos")+'</div><div class="story">Las fichas no incluyen valoraciones individuales, radar, mapa de calor ni atributos técnicos sin datos trazables.</div><p class="muted tiny">Temporada: '+esc(p.season)+'<br>Fuente: '+href+'</p>';
+}
+function playerSelect(id,value,team){
+ const rows=roster(team);
+ return '<select id="'+id+'" data-cmp="'+id+'" '+(!rows.length?'disabled':'')+'><option value="">'+(rows.length?'Elegir futbolista':'Sin fichas de jugadores')+'</option>'+rows.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===value?' selected':'')+'>'+esc(p.name)+' · '+esc(p.position)+'</option>').join("")+'</select>';
+}
+function selectedCompare(){
+ const teamA=state.team,teamB=state.compareTeam||state.team,p=roster(teamA).find(x=>x.id===state.compareA),q=roster(teamB).find(x=>x.id===state.compareB);
+ if(!p||!q)return '<div class="outline">Selecciona un jugador a cada lado. Los valores ausentes aparecerán como no disponibles y no se calcularán ratios por 90.</div>';
+ if(p.id===q.id)return '<div class="outline">Selecciona dos futbolistas diferentes.</div>';
+ const compatible=p.season===q.season&&p.source===q.source&&p.scope===q.scope&&p.minutes>0&&q.minutes>0&&p.kind==="oficial"&&q.kind==="oficial";
+ const goalsP=compatible&&p.goals!==null?p.goals*90/p.minutes:null,goalsQ=compatible&&q.goals!==null?q.goals*90/q.minutes:null;
+ const html=dualBar("Goles por 90",goalsP,goalsQ,compatible?"Mismo origen de datos":"Sin métricas comparables");
+ return '<div class="section-title"><h2>'+esc(p.name)+' / '+esc(q.name)+'</h2></div><div class="grid grid-2">'+metric("Minutos A / Goles A",p.minutes,fmt(p.goals)+" goles · "+esc(teamA))+metric("Minutos B / Goles B",q.minutes,fmt(q.goals)+" goles · "+esc(teamB))+'</div><div style="margin-top:13px">'+html+'</div><p class="muted tiny">'+(compatible?"Mismo proveedor, temporada y alcance declarados; verificar metodología antes de inferir diferencias deportivas.":"Datos descriptivos de distinta procedencia o incompletos; se omiten ratios no homogéneos.")+'</p>';
+}
+function renderScouting(){
+ const players=roster(),positions=[...new Set(players.map(x=>x.position))].sort((a,b)=>a.localeCompare(b,"es")),teamCount=leagueData().teams.filter(t=>SQUADS[state.league+"|"+t]).length;
+ const options=leagueData().teams.map(t=>'<option value="'+esc(t)+'"'+(t===(state.compareTeam||state.team)?' selected':'')+'>'+esc(t)+'</option>').join("");
+ return '<div class="section-title"><h2>Directorio y evaluación de jugadores</h2><p>Identificación por club · rendimiento solo con fuente disponible</p></div><div class="grid grid-3">'+metric("Clubes con plantilla",teamCount,"de "+leagueData().teams.length+" en esta competición")+metric("Jugadores disponibles",players.length,esc(state.team))+metric("Con minutos registrados",players.filter(x=>x.minutes!==null).length,"Ausente ≠ cero")+'</div>'+
+ '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Localizador de jugadores</h2><p>'+esc(state.team)+'</p></div><div class="grid grid-2"><div><label for="scoutSearch">Buscar nombre</label><input id="scoutSearch" value="'+esc(state.playerSearch)+'" placeholder="Nombre o apellido"></div><div><label for="scoutPosition">Posición</label><select id="scoutPosition"><option value="">Todas</option>'+positions.map(p=>'<option value="'+esc(p)+'"'+(p===state.position?' selected':'')+'>'+esc(p)+'</option>').join("")+'</select></div></div>'+scoutCards()+'</div><div class="panel"><div class="section-title"><h2>Ficha del futbolista</h2><p>Descriptivo · sin valoración inventada</p></div>'+profileDetail()+'</div></section>'+
+ '<section class="section"><div class="panel"><div class="section-title"><h2>Comparador de perfiles</h2><p>Dos jugadores · igualar fuente y posición antes de sacar conclusiones</p></div><div class="grid grid-3"><div><label for="cmpTeam">Segundo club</label><select id="cmpTeam" data-cmp="team">'+options+'</select></div><div><label for="cmpA">Jugador · '+esc(state.team)+'</label>'+playerSelect("cmpA",state.compareA,state.team)+'</div><div><label for="cmpB">Jugador · '+esc(state.compareTeam||state.team)+'</label>'+playerSelect("cmpB",state.compareB,state.compareTeam||state.team)+'</div></div><div style="margin-top:17px">'+selectedCompare()+'</div></div></section>';
+}
+function dossierData(){
+ const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),notes=getNotes(),progress=noteProgress();
+ return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
+}
+function summaryNotes(){
+ return PHASES.map(p=>{const n=phaseNote(p.id);return '<div class="note-preview"><strong>'+esc(p.title)+'</strong> '+badge(n.status==="contrastado"?"Contrastado":n.status==="observado"?"Observado":"Pendiente",n.status==="contrastado"?"good":"warn")+'<p style="white-space:pre-wrap;margin:8px 0 4px">'+esc(n.text||"Sin observaciones registradas.")+'</p><span class="muted tiny">Evidencia: '+esc(n.source||"No aportada")+'</span></div>'}).join("");
+}
+function dossierSheet(){
+ const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),pr=noteProgress();
+ return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME PREPARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p><p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
+}
+function renderDossier(){
+ const pr=noteProgress();return '<div class="section-title"><h2>Dosier profesional de partido</h2><p>Exportación y lectura para cuerpo técnico</p></div><div class="panel" style="margin-bottom:15px"><div class="btn-row" style="justify-content:space-between"><div>'+badge(pr.withText+"/5 momentos anotados",pr.withText?"good":"warn")+' '+badge(pr.contrasted+"/5 con evidencia contrastada",pr.contrasted?"good":"warn")+'</div><div class="btn-row"><button type="button" class="btn gold" data-print="1">Imprimir / Guardar PDF</button><button type="button" class="btn ghost" data-export="json">Exportar JSON</button></div></div><p class="tiny muted" style="margin:10px 0 0">El dosier es un formato profesional de trabajo; su apartado táctico depende de observaciones verificadas del analista, no de algoritmos que inventen comportamientos.</p></div>'+dossierSheet();
+}
+function sourceTile(name,description,link,desc2){
+ return '<article class="panel"><span class="eyebrow">'+esc(name)+'</span><p class="small">'+esc(description)+'</p><a class="btn ghost small" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Consultar origen ↗</a><p class="tiny muted">'+esc(desc2)+'</p></article>';
+}
+function renderMetodo(){
+ const s=leagueData();return '<div class="section-title"><h2>Gobierno de datos y trazabilidad</h2><p>Una fuente, una fecha, una definición por indicador</p></div><div class="grid grid-3">'+
+ metric("Competiciones",LEAGUES.length,"Con resultados y calendario importados")+
+ metric("Partidos en esta liga",s.results.length,"Incluidos en los CSV")+
+ metric("Plantillas disponibles",Object.keys(SQUADS).length,"Ocho LaLiga + FC Goa")+'</div>'+
+ '<section class="section grid grid-3">'+
+ sourceTile("RESULTADOS","Goles, marcadores, tiros y otros campos disponibles en los CSV de open-matchday. No se presume cobertura completa ni carácter oficial.","https://github.com/oladeeayo/open-matchday","Uso académico no comercial y atribución; revisar términos de proveedores originales.")+
+ sourceTile("PLANTILLAS","Identificación de futbolistas desde páginas oficiales de clubes y liga, con instantánea fechada. No se garantizan altas ni bajas posteriores.","https://www.laliga.com/laliga-easports/clubes","Los campos ausentes permanecen vacíos; las edades no se suponen.")+
+ sourceTile("DATOS AVANZADOS","El proyecto contempla StatsBomb Open Data y otras fuentes, pero no asigna xG, PPDA ni mapas de calor a una competición sin eventos auditables.","https://github.com/statsbomb/open-data","Cobertura histórica distinta de la temporada 2026/27.")+'</section>'+
+ '<section class="section"><div class="panel"><div class="section-title"><h2>Cadena de evidencia</h2><p>Arquitectura de decisión</p></div>'+progressSteps()+'<div class="story">Las señales estadísticas nunca sustituyen la observación: dato → pregunta → secuencia de vídeo → interpretación → decisión deportiva.</div><div class="separator"></div><h3 style="margin:0 0 10px">Estado de las integraciones</h3><div class="grid grid-3">'+
+ '<div class="outline"><strong>Datos de equipos</strong><p class="tiny">Operativos en esta copia académica; actualización en directo no garantizada.</p>'+badge("Disponible","good")+'</div>'+
+ '<div class="outline"><strong>Scouting individual</strong><p class="tiny">Fichas en nueve clubes; rendimiento individual incompleto.</p>'+badge("Cobertura parcial","warn")+'</div>'+
+ '<div class="outline"><strong>Vídeo / Sportian / Supabase</strong><p class="tiny">Integraciones y permisos por verificar para producción. No se exponen claves ni datos privados.</p>'+badge("En desarrollo","warn")+'</div></div></div></section>';
+}
+const views={
+inicio:{title:"Centro de mando",desc:"El partido y sus preguntas de análisis, conectados con resultados, scouting y dosier.",render:renderInicio},
+rival:{title:"Análisis del rival",desc:"Observación por momentos del juego: hipótesis, evidencia, verificación y decisiones.",render:renderRival},
+analytics:{title:"Data Analytics",desc:"Comparativas y evolución por equipo sin mezclar muestras ni fabricar indicadores.",render:renderAnalytics},
+scouting:{title:"Scouting",desc:"Consulta de jugadores y comparación individual con controles de procedencia.",render:renderScouting},
+dossier:{title:"Dosier de partido",desc:"Documento de trabajo para exportar y compartir tras verificar las observaciones.",render:renderDossier},
+metodo:{title:"Fuentes y método",desc:"Estado de la información, licencias, cobertura y arquitectura de evidencias.",render:renderMetodo}
+};
+function render(){
+ const view=views[state.view]||views.inicio;
+ $("mainTitle").textContent=view.title;$("mainLead").textContent=view.desc;$("crumb").textContent=view.title.toUpperCase();
+ document.querySelectorAll("[data-view]").forEach(b=>{b.classList.toggle("active",b.dataset.view===state.view);b.setAttribute("aria-current",b.dataset.view===state.view?"page":"false")});
+ $("workspaceContent").innerHTML=view.render();
+ $("footerSource").textContent="Origen: open-matchday · "+leagueData().results.length+" resultados en "+currentLeague().name+" · 05/12/2026";
+ $("printReport").innerHTML=dossierSheet();
+}
+function setView(id){if(!views[id])return;state.view=id;render();window.scrollTo?.({top:0,behavior:"instant"})}
+function saveStatus(phase,value,el){
+ const n=phaseNote(phase);
+ if(value==="contrastado"&&(!(n.text||"").trim()||!(n.source||"").trim())){state.info="Para contrastar una observación necesitas texto y referencia de evidencia.";if(el)el.value=n.status||"pendiente";alert("Añade una observación y una evidencia (partido y minuto, o fuente comprobable) antes de marcarla como contrastada.");return}
+ writeNote(phase,{status:value});render();
+}
+function importQuestion(i,phase){
+ const q=questions()[i];if(!q||q.phase!==phase)return;
+ const existing=phaseNote(phase).text||"";
+ const add="SEÑAL DE DATOS (NO ES HALLAZGO TÁCTICO)\n"+q.signal+"\nPregunta a verificar: "+q.q;
+ if(!existing.includes(add))writeNote(phase,{text:existing?existing+"\n\n"+add:add,status:"pendiente"});
+ setView("rival");const f=document.querySelector('[data-note-text="'+phase+'"]');if(f)f.focus();
+}
+function downloadJSON(){
+ const text=JSON.stringify(dossierData(),null,2),blob=new Blob([text],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="FA360_"+state.league+"_"+clean(state.team).slice(0,30)+"_dossier.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function printDossier(){if(state.view!=="dossier")setView("dossier");$("printReport").innerHTML=dossierSheet();window.print()}
+function bind(){
+ const $league=$("leagueSelect");
+ $league.addEventListener("change",()=>setupLeague($league.value));
+ $("teamSelect").addEventListener("change",e=>chooseTeam(e.target.value));
+ $("opponentSelect").addEventListener("change",e=>{state.opponent=e.target.value;state.compareB="";render()});
+ $("goDossier").addEventListener("click",()=>setView("dossier"));
+ $("openRival").addEventListener("click",()=>setView("rival"));
+ $("sideNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)setView(b.dataset.view)});
+ const root=$("workspaceContent");
+ root.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-nav]");if(nav){setView(nav.dataset.nav);return}
+  const note=e.target.closest("[data-addnote]");if(note){importQuestion(Number(note.dataset.q),note.dataset.addnote);return}
+  const profile=e.target.closest("[data-player]");if(profile){state.selectedPlayer=profile.dataset.player;render();return}
+  const print=e.target.closest("[data-print]");if(print){printDossier();return}
+  const exportBtn=e.target.closest("[data-export]");if(exportBtn){downloadJSON();return}
+ });
+ root.addEventListener("input",e=>{
+  const target=e.target;
+  if(target.matches("[data-note-text]")){writeNote(target.dataset.noteText,{text:target.value});return}
+  if(target.matches("[data-note-source]")){writeNote(target.dataset.noteSource,{source:target.value});return}
+  if(target.id==="scoutSearch"){const caret=target.selectionStart;state.playerSearch=target.value;render();const next=$("scoutSearch");next?.focus();next?.setSelectionRange(caret,caret);return}
+ });
+ root.addEventListener("change",e=>{
+  const target=e.target;
+  if(target.matches("[data-note-status]")){saveStatus(target.dataset.noteStatus,target.value,target);return}
+  if(target.id==="scoutPosition"){state.position=target.value;render();return}
+  if(target.id==="cmpTeam"){state.compareTeam=target.value;state.compareB="";render();return}
+  if(target.id==="cmpA"){state.compareA=target.value;render();return}
+  if(target.id==="cmpB"){state.compareB=target.value;render();return}
+ });
+}
+function start(){try{bind();setupLeague(state.league)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
+start();
+})();
