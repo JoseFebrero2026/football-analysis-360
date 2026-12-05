@@ -33,9 +33,15 @@ footer{padding:16px 3px 32px;color:var(--muted);font-size:12px}.hidden{display:n
 @media(max-width:850px){.gridtwo,.mosaic{grid-template-columns:1fr}.player-list{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.player-list{grid-template-columns:1fr}.tabstrip{display:grid;grid-template-columns:1fr 1fr}.tabstrip button{font-size:11px;padding:10px 6px}.panel{padding:14px}}
 @media print{body{background:#fff}header nav,.tabstrip,#status,.no-print{display:none!important}header{color:#061747;background:#fff;padding:6mm 0}main{max-width:none;padding:0}.pane[hidden]{display:none!important}.panel{break-inside:avoid;border-color:#aaa}.pitch{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),radial-gradient(circle at 8% 77%,#d0e7e833 0,transparent 30%),linear-gradient(180deg,#edf3f7,#f6f9fc)}body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0,transparent 139px,#0b465009 140px,#0b465009 141px);z-index:0}header{box-shadow:0 10px 24px #06263724}main{position:relative;z-index:1}.panel,.stat{box-shadow:0 8px 26px rgba(6,31,53,.065),0 2px 6px rgba(6,31,53,.02)}.panel:hover{border-color:#c5d6e0}.club-watermark{position:fixed;right:2vw;top:34vh;z-index:0;color:#154759;opacity:.045;font-size:clamp(70px,13vw,200px);font-weight:1000;letter-spacing:-.08em;line-height:1;text-align:right;max-width:70vw;overflow:hidden;pointer-events:none;transform:rotate(-8deg);filter:blur(.5px)}.section-eyebrow{font-size:10px;font-weight:900;letter-spacing:.14em;color:#196374;margin-bottom:10px}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}.section-head p{font-size:12px;color:#577085;max-width:750px}.context-showcase{border-left:4px solid var(--gold)}.spatial-current{display:flex;justify-content:space-between;gap:22px;align-items:center;flex-wrap:wrap}.spatial-current p{margin:5px 0;color:#5d778b;max-width:680px}.availability-banner{background:#fff7e2;border:1px solid #f0dfab;padding:12px 16px;border-radius:10px;display:grid;gap:5px;max-width:280px}.availability-banner span{font-size:10px;color:#895d13;font-weight:800;letter-spacing:.03em}.availability-banner strong{font-size:17px;color:#79510e}.availability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}.availability-grid>div{border:1px dashed #c8d7e1;border-radius:9px;padding:12px;display:grid;gap:6px;background:#f9fbfd}.availability-grid strong{font-size:12px}.availability-grid small{font-size:11px;color:#708395}.reference-panel{background:linear-gradient(125deg,#fff,#f8fbfc)}.lab-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.lab-controls label{font-size:10px;letter-spacing:.08em}.lab-identity{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:12px}.lab-identity strong{font-size:16px}.provenance-line{font-size:12px;border-left:3px solid #37a98d;background:#edf8f4;border-radius:6px;padding:9px 12px;margin-top:12px;color:#185446}.provenance-line[data-warning="true"]{border-left-color:#e0a02e;background:#fff7e7;color:#755015}.campogram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:15px 0}.campogram-card{min-width:0}.campogram-header{display:flex;align-items:center;gap:10px;justify-content:flex-start;min-height:60px;margin-bottom:11px}.campogram-header h3{margin:0;font-size:17px}.campogram-header div{flex:1}.campogram-header div span{font-size:11px;color:#617b8a;display:block}.index-token{height:36px;width:36px;display:grid;place-items:center;background:var(--navy);color:var(--gold);font-size:13px;font-weight:900;border-radius:9px}.campogram-state{font-size:10px;font-weight:800;background:#fff0c8;color:#926111;padding:6px 8px;border-radius:30px;white-space:nowrap}.campogram-card .pitch{max-width:none;min-height:250px;padding:8px;display:grid;align-items:center;aspect-ratio:760/485}.campogram-card .pitch svg{max-height:460px;width:100%;height:auto}.chart-footnote{font-size:11px;color:#526b80;line-height:1.55}.empty-pitch{min-height:220px;color:#dfedea;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:9px;padding:30px}.empty-pitch strong{font-size:19px;color:#fff}.empty-pitch span{font-size:11px;max-width:290px}.empty-mark{font-size:40px!important;color:#ffd46c}.connection-list{display:grid;gap:0;margin-top:12px}.connection-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid #e6edf2;padding:7px 0;font-size:11px}.connection-row strong{color:#143b51}.method-note{border-top:1px solid #dfebf0;margin-top:17px;padding-top:13px;font-size:11px;color:#5d788e}
+@media(max-width:900px){.campogram-grid{grid-template-columns:1fr}.lab-controls{grid-template-columns:1fr 1fr}.availability-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.lab-controls{grid-template-columns:1fr}.availability-grid{grid-template-columns:1fr 1fr}.campogram-header{flex-wrap:wrap}.campogram-card .pitch{min-height:180px}.club-watermark{font-size:70px}}
+@media print{.availability-grid,.campogram-state{print-color-adjust:exact;-webkit-print-color-adjust:exact}.lab-controls{display:none}.campogram-grid{grid-template-columns:1fr 1fr}.campogram-card{break-inside:avoid}.club-watermark{display:none}}
 </style>
 </head>
 <body>
+<div class="club-watermark" id="clubWatermark" aria-hidden="true">FA360</div>
 <header>
 <div style="font-size:12px;font-weight:900;letter-spacing:.15em">FOOTBALL ANALYSIS <span class="gold">360°</span> · CSU 5</div>
 <h1>Del análisis a la <span class="gold">toma de decisiones</span></h1>
@@ -77,13 +83,59 @@ footer{padding:16px 3px 32px;color:var(--muted);font-size:12px}.hidden{display:n
 <section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
 </section>
 <section id="pane-espacial" class="pane" data-pane="espacial" role="tabpanel" hidden>
-<section class="panel"><h2>Estudio posicional: eventos reales ISL 2021/22</h2>
-<p class="muted">Módulo histórico independiente. La temporada 2021/22 no representa los comportamientos de los equipos en 2026/27. Elige un club histórico para estudiar su ocupación del campo.</p>
-<div class="controls"><div><label for="historic">CLUB HISTÓRICO · ISL 2021/22</label><select id="historic" disabled><option>Cargando eventos históricos…</option></select></div><div><span class="badge">Fuente: StatsBomb / Hudl Open Data</span><span class="badge warn">Histórico · 2021/22</span></div><div><a class="source-link" href="./warehouse-season.html">Abrir visor espacial avanzado</a></div></div>
-<div class="two" style="margin-top:15px">
-<div><h3>Mapa de intervenciones registradas con balón</h3><div id="pitch" class="pitch"><div class="muted" style="color:white">Selecciona un club para dibujar el mapa.</div></div></div>
-<div><h3>Distribución por cinco carriles de progresión</h3><div id="lanes" class="bars">Selecciona un club.</div><p class="muted" id="spatial-meta"></p></div>
+<section class="panel context-showcase">
+  <div class="section-eyebrow">01 · COMPETICIÓN Y CLUB SELECCIONADOS</div>
+  <div class="spatial-current">
+    <div><h2 id="currentSpatialTeam">Equipo por seleccionar · 2026/27</h2><p id="currentSpatialLeague" class="muted">Consultando contexto de competición…</p>
+    <p>La información de resultados no permite conocer la ubicación de los pases o los remates. Para este corte no disponemos de registros individuales de eventos actuales.</p></div>
+    <div class="availability-banner"><span id="currentCoverage">SIN EVENTOS ESPACIALES ACTUALES VERIFICADOS</span><strong>NO DISPONIBLE</strong></div>
+  </div>
+  <div class="availability-grid">
+    <div><strong>Mapa de calor</strong><small>Sin localizaciones actuales</small></div>
+    <div><strong>Red de pases</strong><small>Sin conexiones individuales actuales</small></div>
+    <div><strong>Remates a favor</strong><small>Sin origen de disparos actual</small></div>
+    <div><strong>Remates en contra</strong><small>Sin origen de disparos recibido actual</small></div>
+  </div>
+</section>
+<section class="panel reference-panel">
+  <div class="section-eyebrow">02 · LABORATORIO CON EVENTOS REALES · REFERENCIA HISTÓRICA</div>
+  <div class="section-head"><div><h2>Cuatro campogramas para estudiar un equipo</h2><p>Ejemplo verificable de la ISL <strong>2021/22</strong>, independiente del equipo seleccionado en 2026/27. No extrapolamos resultados ni comportamientos tácticos a la actualidad.</p></div>
+  <span class="badge warn">Histórico StatsBomb 2021/22</span></div>
+  <div class="lab-controls">
+    <div><label for="historic">CLUB HISTÓRICO</label><select id="historic" disabled><option>Cargando clubes con eventos…</option></select></div>
+    <div><label for="histMatch">PARTIDO PARA REMATES</label><select id="histMatch" disabled><option>Cargando partidos…</option></select></div>
+    <div><label for="passPlayer">JUGADOR EN RED DE PASES</label><select id="passPlayer" disabled><option value="">Todas las conexiones</option></select></div>
+  </div>
+  <div class="lab-identity"><strong id="historicalTeam">ISL 2021/22</strong><span id="historyCoverage" class="muted">Consultando cobertura histórica…</span></div>
+  <div id="spatialDataStatus" class="provenance-line" role="status" aria-live="polite">Cargando índice de eventos originales.</div>
+</section>
+<div class="campogram-grid">
+  <article class="panel campogram-card">
+    <div class="campogram-header"><span class="index-token">01</span><div><h3>Mapa de calor</h3><span>Acciones localizadas con balón · temporada completa disponible</span></div><span class="campogram-state">Histórico</span></div>
+    <div id="pitch" class="pitch"><div class="muted" style="color:white">Selecciona un club con registros.</div></div>
+    <p id="spatial-meta" class="chart-footnote">Fuente: StatsBomb 2021/22. No es tracking ni movimiento sin balón.</p>
+  </article>
+  <article class="panel campogram-card">
+    <div class="campogram-header"><span class="index-token">02</span><div><h3>Red de pases</h3><span>Quién pasa a quién · conexiones dirigidas y completadas</span></div><span class="campogram-state">Histórico</span></div>
+    <div id="passNetworkPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Consultando eventos</strong><span>Red de pases histórica, no actual.</span></div></div>
+    <p id="passFoot" class="chart-footnote">Grosor proporcional al número de pases. Posiciones: media de acciones, no alineación.</p>
+    <div id="passLinks" class="connection-list"></div>
+  </article>
+  <article class="panel campogram-card">
+    <div class="campogram-header"><span class="index-token">03</span><div><h3>Remates a favor</h3><span>Ubicación exacta del disparo · partido seleccionado</span></div><span class="campogram-state">Validación original</span></div>
+    <div id="shotsForPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
+    <p id="shotsForCount" class="chart-footnote">Solo se dibujan puntos respaldados por coordenadas originales.</p>
+  </article>
+  <article class="panel campogram-card">
+    <div class="campogram-header"><span class="index-token">04</span><div><h3>Remates en contra</h3><span>Ubicaciones concedidas · espejo hacia la portería propia</span></div><span class="campogram-state">Validación original</span></div>
+    <div id="shotsAgainstPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
+    <p id="shotsAgainstCount" class="chart-footnote">La representación se orienta hacia el área que defiende el equipo.</p>
+  </article>
 </div>
+<section class="panel">
+  <h2>Cinco carriles de progresión</h2><div class="gridtwo"><div><div id="lanes" class="bars">Selecciona un club histórico.</div></div>
+  <div><h3>Método y límites</h3><p class="muted" id="shotMethod">El mapa de remates de partido se calcula a partir de la ubicación real del evento StatsBomb y se contrasta con su resumen antes de mostrarse.</p><p class="muted">Los pases se agregan en la temporada histórica, mientras que los remates representan únicamente el partido seleccionado. Estas muestras no deben compararse como si fueran del mismo periodo.</p></div></div>
+  <p class="method-note">Datos: <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data / Hudl</a> · <a href="https://statsbomb.com/media-pack/" target="_blank" rel="noopener noreferrer">Atribución y material oficial del proveedor</a>. La interpretación de ocupaciones, superioridades y debilidades requiere contraste en vídeo, no basta con el diagrama.</p>
 </section>
 </section>
 <section id="pane-scouting" class="pane" data-pane="scouting" role="tabpanel" hidden>
@@ -254,6 +306,7 @@ recent.forEach(({m,flag})=>{const tr=document.createElement("tr");td(tr,m.date||
 clear($("comparison"));metricBar($("comparison"),"Goles a favor",n?gf:null,Math.max(gf,ga,1));metricBar($("comparison"),"Goles encajados",n?ga:null,Math.max(gf,ga,1));metricBar($("comparison"),"Puntos obtenidos",n?pts:null,Math.max(n*3,1));
 const shots=matches.map(m=>m.home===team?m.stats?.home_shots:m.stats?.away_shots).filter(Number.isFinite);const shotsSum=shots.reduce((a,b)=>a+b,0);metricBar($("comparison"),"Tiros (partidos con cobertura: "+shots.length+"/"+n+")",shots.length?shotsSum:null,Math.max(shotsSum,1));
 put("interpretation","Lectura inicial de "+team+": "+n+" partidos con resultado en la muestra 2026/27. "+(n?"Balance "+gf+" goles a favor y "+ga+" en contra, "+fmt(pts/n,2)+" puntos por partido.":"No hay muestra suficiente.")+" No inferir patrones posicionales, presión o comportamiento colectivo sin eventos y vídeo de la misma temporada.");
+window.FA360SpatialLab?.updateCurrent?.(team,$("competition").value);
 renderRivalExtras();
 }
 async function loadLeague(){const slug=$("competition").value;if(!slug)return;$("team").disabled=true;show("Consultando "+slug+"…");try{const doc=await get("live/leagues/"+encodeURIComponent(slug)+".json");state.league=doc;const names=[...new Set((doc.matches||[]).flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));clear($("team"));names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;const desired=savedContext?.league===slug?names.find(x=>x===savedContext.team):null;const prefer=desired||names.find(x=>/FC GOA/i.test(x));if(prefer)$("team").value=prefer;
@@ -271,7 +324,7 @@ const svg=element("svg",{viewBox:"0 0 720 495",role:"img","aria-label":"Mapa de 
 const max=Math.max(1,...grid.map(Number));const cellW=680/12,cellH=450/8;
 grid.forEach((value,i)=>{const x=20+(i%12)*cellW,y=20+Math.floor(i/12)*cellH;svg.appendChild(element("rect",{x,y,width:cellW,height:cellH,fill:"#ffd46c",opacity:Math.max(.05,Math.min(.9,Number(value)/max*.9))}))});
 const lines=[element("rect",{x:20,y:20,width:680,height:450,fill:"none",stroke:"#fff","stroke-width":3}),element("line",{x1:360,y1:20,x2:360,y2:470,stroke:"#fff","stroke-width":2}),element("circle",{cx:360,cy:245,r:65,stroke:"#fff","stroke-width":2,fill:"none"}),element("rect",{x:20,y:135,width:115,height:220,stroke:"#fff","stroke-width":2,fill:"none"}),element("rect",{x:585,y:135,width:115,height:220,stroke:"#fff","stroke-width":2,fill:"none"})];lines.forEach(e=>svg.appendChild(e));root.appendChild(svg)}
-function renderHistoric(){const name=$("historic").value;const team=state.history?.teams?.find(x=>x.team===name);if(!team)return;drawPitch(team.heat_grid);clear($("lanes"));const lanes=team.progression_lanes||[];lanes.forEach(x=>metricBar($("lanes"),x.label||"Carril "+x.lane,Number.isFinite(x.count)?x.count:null,Math.max(...lanes.map(y=>y.count||0),1)));put("spatial-meta",name+" · ISL 2021/22 · "+(team.matches??"Sin dato")+" partidos · "+(team.ball_actions??"Sin dato")+" acciones con balón · "+(team.passes??"Sin dato")+" pases. Progresiones contabilizadas mediante eventos; no son trayectorias sin balón.");}
+function renderHistoric(){const name=$("historic").value;const team=state.history?.teams?.find(x=>x.team===name);if(!team)return;drawPitch(team.heat_grid);clear($("lanes"));const lanes=team.progression_lanes||[];lanes.forEach(x=>metricBar($("lanes"),x.label||"Carril "+x.lane,Number.isFinite(x.count)?x.count:null,Math.max(...lanes.map(y=>y.count||0),1)));put("spatial-meta",name+" · ISL 2021/22 · "+(team.matches??"Sin dato")+" partidos · "+(team.ball_actions??"Sin dato")+" acciones con balón · "+(team.passes??"Sin dato")+" pases. Progresiones contabilizadas mediante eventos; no son trayectorias sin balón.");window.FA360SpatialLab?.onTeamChange?.(team);}
 async function loadHistoric(){try{const data=await get("historic/isl-2021-22/teams.json");state.history=data;clear($("historic"));(data.teams||[]).map(t=>t.team).sort((a,b)=>a.localeCompare(b)).forEach(t=>option($("historic"),t,t));$("historic").disabled=false;renderHistoric()}catch(e){put("spatial-meta","No disponible el conjunto histórico: "+e.message);$("historic").disabled=true}}
 $("competition").addEventListener("change",()=>{loadLeague()});
 $("team").addEventListener("change",()=>{
@@ -416,4 +469,5 @@ $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
+<script src="./assets/fa360-spatial-lab.js"></script>
 </body></html>

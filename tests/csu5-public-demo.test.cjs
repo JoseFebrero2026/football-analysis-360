@@ -6,16 +6,19 @@ const path=require("node:path");
 const vm=require("node:vm");
 const html=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
 
-test("La demo pública se puede abrir como un solo HTML sin JS externo",()=>{
+test("La demo pública mantiene datos públicos sin dependencias de SDK externo",()=>{
  assert.match(html,/<!doctype html>/i);
  assert.match(html,/<meta name="viewport"/);
- assert.doesNotMatch(html,/<script[^>]+src=/i);
+ assert.match(html,/<script src="\.\/assets\/fa360-spatial-lab\.js"><\/script>/);
+ assert.doesNotMatch(html,/<script[^>]+src="https?:/i);
  assert.match(html,/const ROOT="https:\/\/raw\.githubusercontent\.com\/JoseFebrero2026\/football-analysis-360\/data\/weekly\/warehouse\//);
 });
-test("Cada script se compila y los cuatro recorridos tienen paneles",()=>{
+test("Cada script inline y el laboratorio externo se compilan, y existen los cuatro módulos",()=>{
  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);
  assert.ok(scripts.length>=2);
  scripts.forEach((s,i)=>assert.doesNotThrow(()=>new vm.Script(s,{filename:"csu5-"+i+".js"})));
+ const spatial=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-spatial-lab.js"),"utf8");
+ assert.doesNotThrow(()=>new vm.Script(spatial,{filename:"fa360-spatial-lab.js"}));
  for(const name of ["rival","scouting","espacial","videos"]){
   assert.match(html,new RegExp('id="pane-'+name+'"'));
   assert.match(html,new RegExp('data-tab="'+name+'"'));
@@ -44,4 +47,14 @@ test("La navegación y el uso móvil son accesibles",()=>{
  assert.match(html,/@media\(max-width:480px\)/);
  assert.match(html,/<button[^>]+id="printRival"/);
  assert.match(html,/role="status"/);
+});
+
+test("La presentación espacial contiene datos históricos separados de los actuales",()=>{
+ for(const field of ["passNetworkPitch","shotsForPitch","shotsAgainstPitch","historyCoverage","currentCoverage","histMatch","passPlayer"]){assert.match(html,new RegExp('id="'+field+'"'))}
+ assert.match(html,/SIN EVENTOS ESPACIALES ACTUALES VERIFICADOS/);
+ assert.match(html,/2021\/22/);
+ const spatial=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-spatial-lab.js"),"utf8");
+ assert.match(spatial,/raw\.githubusercontent\.com\/hudl\/open-data\/master\/data\/events/);
+ assert.match(spatial,/Recuento de tiros diferente/);
+ assert.match(spatial,/originales de los tiros/);
 });
