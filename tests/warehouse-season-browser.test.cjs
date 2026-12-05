@@ -31,7 +31,8 @@ test("The 11-club spatial viewer loads real event-derived season maps and saves 
   assert.match(html,/Cinco carriles de progresión/);
   assert.match(html,/Red dirigida de pases/);
   assert.match(html,/30153|30\.153|30,153/,"The Goa total should come from source events");
-  assert.doesNotMatch(html,/No se ha podido abrir el acumulado/);
+  assert.match(html,/id="status"[^>]*>Actualización de cálculo:/,"The spatial report must be loaded, not just its template");
+  assert.doesNotMatch(html,/id="status"[^>]*>No se ha podido abrir el acumulado/);
   const output=path.join(__dirname,"..","warehouse-qa");fs.mkdirSync(output,{recursive:true});
   const filename=path.join(output,"isl-2021-22-onball-lanes-network.png");
   const shot=spawnSync(chrome,[...base,"--screenshot="+filename,url],{encoding:"utf8",timeout:50000,maxBuffer:2*1024*1024});
