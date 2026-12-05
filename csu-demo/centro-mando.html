@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081b32">
+<meta name="description" content="FOOTBALL ANALYSIS 360° · Centro de Mando. Análisis del rival, inteligencia de partido, scouting y dosieres verificables.">
+<title>FOOTBALL ANALYSIS 360° · Centro de Mando</title>
+<style>
+:root{--ink:#17243a;--nav:#071a32;--nav2:#0e294a;--accent:#f9bd37;--teal:#126071;--white:#fff;--bg:#f0f3f8;--line:#e1e6ef;--muted:#60718a;--green:#107d61;--red:#af5158;--amber:#a16a08;--shadow:0 10px 30px rgba(10,30,58,.045)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,select,input,textarea{font:inherit}button{cursor:pointer}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}a{color:inherit}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.shell{min-height:100vh;display:grid;grid-template-columns:235px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;padding:24px 16px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(160deg,#061629,#102c51);color:white;overflow-y:auto}
+.brand{padding:7px 8px 20px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #ffffff24}
+.brand-mark{height:42px;width:42px;flex-shrink:0;border:1.5px solid #f9bd37;border-radius:12px;display:grid;place-items:center;position:relative;font-size:17px;font-weight:900;letter-spacing:-.08em;color:#ffcf61}
+.brand-mark:before{content:"";height:22px;width:22px;border:1px solid #ffffff76;border-radius:50%;position:absolute}
+.brand-title{font-size:15px;font-weight:870;line-height:1.05;letter-spacing:.025em}.brand-title strong{color:var(--accent)}
+.brand-caption{color:#c4d6eb;font-size:9px;letter-spacing:.05em;margin-top:7px}
+.nav-label{color:#93b3d2;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:0 12px}
+.side-nav{display:flex;flex-direction:column;gap:5px}
+.side-link{display:flex;align-items:center;gap:13px;border:0;text-align:left;width:100%;padding:12px;border-radius:10px;color:#c7d8ed;background:transparent;font-size:12px;font-weight:730}
+.side-link:hover{background:#ffffff12}.side-link.active{background:#ffffff16;color:#fff;box-shadow:inset 3px 0 var(--accent)}
+.side-link .nav-icon{font-size:16px;width:20px;text-align:center;filter:grayscale(.4)}
+.side-number{margin-left:auto;font-size:10px;font-weight:800;opacity:.5}
+.side-foot{margin-top:auto;border-top:1px solid #ffffff20;padding:18px 10px 6px;color:#bdd1e9;font-size:11px}
+.side-foot strong{display:block;color:white;margin-bottom:8px}.side-foot .focus{color:#ffdc89}
+.workspace{min-width:0}.topbar{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--line);padding:11px clamp(16px,2.4vw,36px);position:sticky;top:0;z-index:10}
+.breadcrumb{font-size:11px;font-weight:830;letter-spacing:.11em;color:#6b7b92;text-transform:uppercase}.breadcrumb strong{color:#102f59}.top-right{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:100px;border:1px solid #dfe6f0;padding:6px 10px;background:#f7f9fc;color:#596e87;font-size:11px;font-weight:740;white-space:nowrap}
+.chip.snapshot{background:#fef6e1;border-color:#f5e1ad;color:#8a6210}.chip.green{background:#e8f6f0;border-color:#cee9dc;color:#176e57}.chip.dark{background:#132f54;color:#eaf1fa;border-color:#395375}
+.workspace main{max-width:1510px;margin:0 auto;padding:27px clamp(17px,2.5vw,39px) 55px}
+.page-heading{display:flex;gap:15px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:17px}
+.eyebrow{font-size:10px;font-weight:870;letter-spacing:.14em;color:#24647b;text-transform:uppercase}.page-heading h1{font-size:clamp(25px,3vw,34px);line-height:1.13;margin:6px 0 6px;letter-spacing:-.045em;color:#101f36}.page-heading p{color:#677b95;font-size:13px;max-width:790px;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;min-height:38px;padding:10px 15px;border:1px solid transparent;text-decoration:none;background:#0d3157;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.btn:hover{filter:brightness(1.09)}.btn.gold{background:var(--accent);color:#182a42}.btn.ghost{color:#1b3c65;background:white;border-color:#dbe4f0}.btn.small{min-height:33px;padding:7px 12px;font-size:11px}.btn.soft{background:#e8f0f8;color:#164368}
+.filters{display:grid;grid-template-columns:1.15fr 1fr 1fr auto;gap:15px;align-items:end;background:#fff;padding:19px 22px 18px;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);margin-bottom:20px}
+label{display:block;color:#56708b;text-transform:uppercase;letter-spacing:.09em;font-size:10px;font-weight:850;margin-bottom:7px}
+select,input:not([type="checkbox"]),textarea{width:100%;background:#fff;border:1px solid #cfd9e7;border-radius:9px;padding:11px 12px;color:#142a49;min-height:43px;outline:none}
+select:focus,textarea:focus,input:focus{border-color:#b99a39}textarea{resize:vertical;min-height:98px}
+.filters .filter-tip{font-size:11px;color:#8da0b6;margin-top:5px}
+.section{margin-top:22px}.section-title{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:13px}
+.section-title h2{margin:0;font-size:18px;font-weight:850;letter-spacing:-.024em;color:#132948}.section-title p{margin:0;font-size:12px;color:#72829b}
+.panel{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:15px;padding:21px;min-width:0}
+.grid{display:grid;gap:15px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:stretch;background:radial-gradient(circle at 85% 20%,#2b527d,transparent 55%),linear-gradient(120deg,#06182f,#10315b);border-radius:17px;color:#fff;overflow:hidden;padding:28px 30px;box-shadow:0 15px 34px rgba(7,25,48,.15);position:relative}
+.hero:after{content:"";width:380px;height:380px;border:2px solid rgba(255,255,255,.075);border-radius:50%;position:absolute;right:-170px;top:-135px;pointer-events:none;box-shadow:0 0 0 46px rgba(255,255,255,.04),0 0 0 93px rgba(255,255,255,.03)}
+.hero>*{position:relative;z-index:1}.hero .eyebrow{color:#ffdc86}
+.hero .hero-vs{margin:16px 0 12px;display:flex;align-items:center;gap:16px}.hero .club{font-size:clamp(20px,2.6vw,29px);font-weight:860;line-height:1.16;max-width:260px;letter-spacing:-.035em}
+.hero .vs{color:var(--accent);font-size:14px;font-weight:900;border:1px solid #ffffff55;border-radius:7px;padding:7px 9px}
+.hero .hero-meta{color:#c7d6e8;font-size:12px;line-height:1.8}.hero p{color:#dbe5f0;font-size:12px;margin:10px 0 0;max-width:575px}
+.hero-side{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border-left:1px solid #ffffff30;padding-left:28px;gap:9px}.hero-side .event-label{color:#a7c0da;font-size:10px;letter-spacing:.13em;font-weight:830}.hero-side .event-big{font-size:22px;font-weight:830;line-height:1.25;color:#fff}.hero-side .event-data{color:#cad9e8;font-size:12px;line-height:1.6}.hero-side .chip{margin-top:7px}
+.metric{padding:17px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.metric .mlabel{font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:850;color:#72859c}
+.metric .mval{margin:8px 0 3px;font-size:29px;font-weight:900;color:#142f53;letter-spacing:-.05em;line-height:1}.metric .msub{font-size:11px;color:#7a8a9e}.metric b{font-weight:850}
+.legend{display:flex;flex-wrap:wrap;gap:13px;align-items:center;font-size:11px;color:#6b7e96}.key{display:inline-flex;gap:5px;align-items:center}.dot{display:inline-block;width:10px;height:10px;border-radius:3px}.dot.blue{background:#17617f}.dot.gold{background:var(--accent)}
+.mini-chart{display:grid;gap:13px;margin:17px 0 7px}.compare-line{display:grid;grid-template-columns:130px 1fr 65px;gap:11px;align-items:center;font-size:11px;color:#526a83}.track{height:9px;background:#e6edf5;border-radius:100px;position:relative;overflow:hidden}.track > i{display:block;height:100%;border-radius:100px;background:#17617f}.track.gold > i{background:var(--accent)}
+.comp-row{padding:13px 0;border-bottom:1px solid #edf1f6}.comp-row:last-child{border-bottom:0}.comp-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#385778;font-size:11px;font-weight:750;margin-bottom:10px}
+.comp-bars{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.comp-bars .right{text-align:right}
+.dual{display:flex;gap:3px;height:14px;border-radius:20px;overflow:hidden;background:#e7edf5}.dual>span{display:block;min-width:0}.dual>span:first-child{background:#14607c}.dual>span:last-child{background:#f6bf46}.comp-number{font-size:18px;font-weight:870;color:#1b3555}
+.tag{display:inline-flex;padding:5px 8px;border-radius:7px;background:#e7f1f8;font-size:10px;font-weight:800;color:#225875;white-space:nowrap}.tag.warn{background:#fff3dd;color:#85601d}.tag.good{background:#e5f6ed;color:#26714f}.tag.ink{background:#112e51;color:#fff}.tag.neutral{background:#f1f4f9;color:#526984}
+.btn-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.muted{color:#71829a}.small{font-size:12px}.tiny{font-size:11px}.strong{font-weight:830}.minidot{display:inline-flex;align-items:center;justify-content:center;height:29px;width:29px;border-radius:7px;color:white;font-size:11px;font-weight:850}
+.minidot.w{background:#157a56}.minidot.d{background:#a67a22}.minidot.l{background:#b75357}
+.form-strip{display:flex;gap:6px;margin:13px 0;flex-wrap:wrap}.form-club{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.question{display:flex;gap:12px;border:1px solid #e8edf5;border-radius:11px;padding:14px;margin:10px 0;background:#fbfcff}
+.question .qnum{height:26px;width:26px;border-radius:7px;background:#e8eef6;display:grid;place-items:center;color:#164668;font-weight:900;font-size:11px;flex-shrink:0}
+.question h4{margin:0 0 3px;font-size:12px;font-weight:850;color:#243b58}.question p{margin:0 0 8px;color:#72849a;font-size:11px}
+.quality-track{display:flex;align-items:center;gap:9px;margin:10px 0}.quality-track .track{flex:1}
+.coverage-level{font-size:11px;color:#5e7691;font-weight:760}
+.table-box{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px}.data-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.data-table th{color:#677b91;font-size:10px;letter-spacing:.09em;text-transform:uppercase;text-align:left;background:#f4f7fb;padding:12px 14px;position:sticky;top:0;z-index:1}
+.data-table td{padding:12px 14px;border-top:1px solid #eef2f7}.data-table tbody tr:nth-child(even){background:#fbfcff}.data-table tbody tr.selected{background:#fff8e6;font-weight:800}
+.data-table tr:hover td{background:#f3f8fc}
+.heat{background:#09263b;border-radius:14px;min-height:300px;position:relative;overflow:hidden;color:white}
+.pitch-svg{width:100%;height:auto;max-height:330px;display:block}
+.pitch-cover{padding:14px 18px 16px;position:relative;margin-top:-3px;background:#09263b}.pitch-cover strong{display:block;font-size:12px}.pitch-cover p{font-size:11px;color:#bcd3de;margin:5px 0 0}
+.phase-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
+.phase-head{padding:14px 17px;border-bottom:1px solid #ebeff5;display:flex;justify-content:space-between;align-items:center;gap:8px}.phase-head h3{margin:0;font-size:13px}
+.phase-body{padding:17px}.phase-body .prompt{font-size:11px;color:#687b94;margin:0 0 11px}.phase-body textarea{min-height:105px;background:#fbfcfe;border-color:#dce4ef}
+.phase-body .field2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:11px}.phase-body select{min-width:130px}.phase-body input{font-size:11px}
+.phase-help{font-size:10px;color:#8594a8;margin-top:8px}
+.note-preview{padding:13px;background:#f5f8fb;border-radius:9px;border-left:3px solid #28758f;font-size:12px;color:#3b536d;margin:9px 0}
+.step-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.step{border:1px solid #dfe7ef;border-radius:10px;padding:13px;background:#fff;text-align:left}
+.step:hover{border-color:#a5bdd5}.step .step-index{display:block;font-size:9px;font-weight:900;letter-spacing:.15em;color:#7f91a6}.step strong{font-size:12px;display:block;margin:6px 0 3px;color:#1b3552}.step .status{font-size:10px;color:#708198}
+.story{border-left:3px solid var(--accent);padding:9px 13px;background:#fff8e7;border-radius:0 7px 7px 0;color:#6c581f;font-size:12px;margin-top:14px}
+.scout-card{display:flex;gap:12px;align-items:flex-start;border:1px solid #e1e8f0;border-radius:11px;padding:13px;background:#fff;cursor:pointer;text-align:left;min-width:0;width:100%}.scout-card:hover,.scout-card.active{border-color:#1e7091;background:#f3faff}
+.avatar{display:grid;place-items:center;flex-shrink:0;background:linear-gradient(140deg,#123b62,#20758c);color:#fff;height:42px;width:42px;border-radius:11px;font-size:13px;font-weight:850}
+.scout-name{font-size:12px;font-weight:850;color:#1d3858;overflow-wrap:anywhere}.scout-role{font-size:11px;color:#69809a;margin-top:2px}.scout-stats{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.scout-stats span{font-size:10px;color:#627891;background:#f2f5f9;border-radius:5px;padding:3px 6px}
+.scout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.dossier{background:#fff;border:1px solid #e2e8ef;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.dossier-cover{background:#071c36;color:#fff;padding:26px 28px}.dossier-cover .eyebrow{color:#ffdc8a}.dossier-cover h2{font-size:25px;margin:8px 0;letter-spacing:-.035em}.dossier-cover p{color:#b6cadd;font-size:12px;margin:0}
+.dossier-body{padding:24px 28px}.dossier-body h3{font-size:14px;color:#1b3658;margin:14px 0 8px}.dossier-body p{font-size:12px;color:#667991}
+.separator{border:0;border-top:1px solid var(--line);margin:18px 0}
+.footer{margin-top:28px;color:#8a9aaf;font-size:11px;padding:16px 0;border-top:1px solid #dce5ef;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.outline{border:1px dashed #c9d6e5;padding:14px;border-radius:9px;background:#f9fbfe;color:#667991;font-size:12px}
+.hidden{display:none!important}.report-only{display:none}.stat-empty{color:#8ea0b5;font-size:12px}
+@media(min-width:1450px){.hero .club{font-size:32px}.metric .mval{font-size:32px}}
+@media(max-width:1110px){.shell{grid-template-columns:205px minmax(0,1fr)}.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1.3fr 1fr}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters .filter-actions{grid-column:span 3}.scout-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.shell{display:block}.sidebar{position:static;height:auto;padding:15px;gap:9px}.brand{border:0;padding:0 0 10px}.brand-caption{display:none}.side-nav{display:flex;flex-direction:row;gap:5px;overflow-x:auto}.side-link{white-space:nowrap;width:auto;padding:9px 12px}.side-link .side-number{display:none}.nav-label,.side-foot{display:none}.topbar{position:static}.hero{grid-template-columns:1fr;gap:12px}.hero-side{border-left:0;border-top:1px solid #ffffff27;padding:16px 0 0}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.step-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.workspace main{padding:18px 12px 40px}.topbar{padding:10px 12px}.breadcrumb{font-size:9px}.top-right .chip{display:none}.filters{grid-template-columns:1fr;gap:10px;padding:15px}.filters .filter-actions{grid-column:span 1}.grid-4,.grid-3{grid-template-columns:1fr}.hero{padding:20px 19px}.hero .hero-vs{gap:9px;flex-wrap:wrap}.hero .club{font-size:21px}.hero .vs{padding:4px 7px}.panel{padding:16px}.scout-grid{grid-template-columns:1fr}.phase-body .field2{grid-template-columns:1fr}.comp-bars{gap:5px}.btn-row .btn{white-space:normal}}
+@media print{body{background:#fff!important}.sidebar,.topbar,.page-heading,.filters,.footer,.screen-only,.btn{display:none!important}.workspace main{padding:0!important;max-width:none!important}.shell{display:block}.report-only{display:block!important}.workspace-content:not(.printing-report){display:none!important}.dossier{box-shadow:none;border:0}.dossier-cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}.dossier-body{padding:18px 5px}.panel{box-shadow:none;break-inside:avoid}.dossier{break-inside:auto}}
+</style></head>
+<body><div class="shell">
+<aside class="sidebar">
+<div class="brand"><div class="brand-mark" aria-hidden="true">F</div><div><div class="brand-title">FOOTBALL<br>ANALYSIS <strong>360°</strong></div><div class="brand-caption">Del análisis a la toma de decisiones</div></div></div>
+<div class="nav-label">ESPACIO DE TRABAJO</div>
+<nav class="side-nav" id="sideNav" aria-label="Módulos de análisis">
+<button type="button" class="side-link active" data-view="inicio"><span class="nav-icon">◈</span>Centro de mando<span class="side-number">01</span></button>
+<button type="button" class="side-link" data-view="rival"><span class="nav-icon">▣</span>Análisis del rival<span class="side-number">02</span></button>
+<button type="button" class="side-link" data-view="analytics"><span class="nav-icon">▤</span>Data Analytics<span class="side-number">03</span></button>
+<button type="button" class="side-link" data-view="scouting"><span class="nav-icon">◎</span>Scouting<span class="side-number">04</span></button>
+<button type="button" class="side-link" data-view="dossier"><span class="nav-icon">▤</span>Dosier de partido<span class="side-number">05</span></button>
+<button type="button" class="side-link" data-view="metodo"><span class="nav-icon">◆</span>Fuentes y método<span class="side-number">06</span></button>
+</nav>
+<div class="side-foot"><strong>PROYECTO CSU · 2026</strong>Demostración académica<br><span class="focus">Objetivo: 14 diciembre</span><p style="font-size:10px">Esta vista no es una base profesional validada ni publica datos privados de proveedores.</p></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="breadcrumb">FOOTBALL ANALYSIS 360° <span style="color:#9aa8b9;margin:0 5px">/</span> <strong id="crumb">CENTRO DE MANDO</strong></div><div class="top-right"><span class="chip snapshot">Copia · 05 dic 2026</span><span class="chip">v2 · Demo CSU</span><button type="button" class="btn ghost small" id="goDossier">Generar dosier ↗</button></div></header>
+<main>
+<div class="page-heading"><div><div class="eyebrow">INTELIGENCIA DE FÚTBOL · FUENTES TRAZABLES</div><h1 id="mainTitle">Centro de mando</h1><p id="mainLead">Del contexto de competición a la observación táctica, el scouting y un dosier listo para revisar.</p></div><div class="btn-row screen-only"><span class="tag warn">Datos públicos · muestra parcial</span><span class="tag good">Sin métricas inventadas</span></div></div>
+<div class="filters screen-only" id="selectors">
+<div><label for="leagueSelect">Competición</label><select id="leagueSelect"></select><div class="filter-tip">Resultados y calendario de la copia</div></div>
+<div><label for="teamSelect">Equipo de estudio</label><select id="teamSelect"></select><div class="filter-tip">Contexto de análisis</div></div>
+<div><label for="opponentSelect">Rival / comparar</label><select id="opponentSelect"></select><div class="filter-tip">Comparación y dosier</div></div>
+<div class="filter-actions"><button class="btn gold" type="button" id="openRival">Preparar partido ↗</button></div>
+</div>
+<div class="workspace-content" id="workspaceContent" aria-live="polite"><div class="panel">Cargando datos locales y contexto del partido…</div></div>
+<div class="report-only" id="printReport"></div>
+<div class="footer screen-only"><span>FA360 · Del análisis a la toma de decisiones · Uso académico no comercial</span><span id="footerSource">Origen resultados: open-matchday · Copia del 05/12/2026</span></div>
+</main></div></div>
+<script src="./assets/csu4-bundle-leagues.js"></script>
+<script src="./assets/csu4-bundle-rosters.js"></script>
+<script src="./assets/centro-mando.js"></script>
+</body></html>
