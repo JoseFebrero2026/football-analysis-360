@@ -90,7 +90,24 @@ test('Los veinte clubes de LaLiga permiten radiografía xG y remates sin fabrica
  const other=element('stage').innerHTML;
  assert.match(other,/FC Barcelona/);
  assert.match(other,/48,09/);
- assert.match(other,/no hay una tabla de líderes individuales/i);
+ assert.match(other,/JUGADORES IMPORTANTES/);
+ assert.match(other,/Raphinha/);
+ assert.match(other,/Pedri/);
+ assert.match(other,/LaLiga · ficha del partido con líderes del club/);
+ events.change({target:{id:'teamChoice',value:'Getafe CF'}});
+ assert.match(element('stage').innerHTML,/Fichas individuales todavía no disponibles/);
  assert.doesNotMatch(other,/Diagrama REAL de pases/);
  assert.equal(win.__fa360AdvancedSnapshots['ESP_1_la-liga'].advanced.length,20);
+});
+
+test('Líderes individuales oficiales de ocho clubes y ausencias trazadas',()=>{
+ const win=getWindow();
+ assert.equal(Object.keys(win.__fa360CurrentPlayerLeaders.teams||{}).length,2);
+ assert.equal(Object.keys(win.__fa360CurrentPlayerLeaders.officialLeaderExtras||{}).length,6);
+ for(const [team,data] of Object.entries(win.__fa360CurrentPlayerLeaders.officialLeaderExtras)){
+  assert.equal(data.goals.length,5,'máximos goleadores '+team);
+  assert.equal(data.shots.length,5,'rematadores '+team);
+  assert.equal(data.passes.length,5,'pasadores '+team);
+  assert.ok(data.sourceUrl.startsWith('https://'),'origen oficial '+team);
+ }
 });
