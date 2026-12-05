@@ -1,0 +1,59 @@
+# FOOTBALL ANALYSIS 360° — Almacén semanal de fútbol
+
+**Versión:** 2026-12-05 | **Código:** `feature/weekly-data-warehouse-2026-12`  
+**Interfaz:** `warehouse.html` | **Almacén:** rama `data/weekly` / carpeta `warehouse/`  
+**Frecuencia programada:** lunes a las 07:17 UTC (08:17 Madrid en invierno y 09:17 en verano), GitHub Actions.
+
+## Qué hace la automatización
+
+1. **Explora automáticamente el índice vigente de open-matchday**, donde se han identificado 101 carpetas de competiciones con `results_2627.csv`, incluidos LaLiga, Segunda División e Indian Super League. Descarga resultados, calendarios y registros de gol cuando existen, sin asumir la presencia de nombres de futbolistas.
+2. **Normaliza partidos y equipos**, mantiene el identificador de competición y una clave de encuentro determinista; guarda GF, GC, puntos, tiros, tiros a puerta, córners, faltas y cobertura por indicador. Los datos no facilitados se conservan como `null`.
+3. **Contrasta calendarios** contra `openfootball/football.json` bajo licencia CC0 para ocho campeonatos. No une registros por nombres ambiguos ni elimina discrepancias.
+4. **Descarga eventos StatsBomb Open Data** de la ISL 2021/22 de Goa y Mumbai, hasta 12 nuevos partidos por ejecución; transforma las coordenadas de pase, conducción y tiro en cinco carriles, distribución de intervención con balón 12×8, protagonistas y redes de pase completado. Un dato 2021/22 nunca se mezcla como si fuera de 2026/27.
+5. **Actualiza el catálogo de enlaces del canal oficial Indian Super League** desde YouTube Data API si existe su secret `YOUTUBE_API_KEY`; sin él intenta el feed oficial Atom de publicaciones recientes. Guarda únicamente metadatos/URL de vídeos y miniaturas enlazadas; no descarga contenido protegido ni fotogramas.
+6. **Publica JSON versionados en `data/weekly`**. Los archivos permanecen accesibles para el explorador web sin alterar la aplicación existente. Incluye manifiesto con fecha, origen, número de partidos, cobertura por fuente y errores. Si una liga no responde, se conserva su última copia válida y se marca `stale`.
+7. **Realiza pruebas antes de actualizar**. El proceso se detiene si no hay resultados válidos de competición o el manifiesto declara menos de 20 competiciones.
+
+## Fuentes y permisos
+
+| Fuente | Datos | Cobertura/condición |
+|---|---|---|
+| [open-matchday](https://github.com/oladeeayo/open-matchday) | Resultados, tiros, córners, calendarios y gol cuando existe | Información pública de atribución obligatoria, no comercial; la cobertura de jugadores no es completa |
+| [openfootball/football.json](https://github.com/openfootball/football.json) | Resultados y calendarios alternativos | CC0 |
+| [StatsBomb/Hudl Open Data](https://github.com/hudl/open-data) | Eventos con coordenadas, jugadores, pases, tiros y xG | Competiciones y temporadas incluidas explícitamente, con crédito a StatsBomb |
+| [Canal oficial ISL](https://www.youtube.com/@IndianSuperLeague) | URL, título, fecha y miniaturas externas del vídeo | Solo metadatos y enlaces; no se guardan vídeos |
+| Sportian / MediaCoach | Información federativa de acceso condicionado | **No se descarga automáticamente** sin autorización y exportación/API oficial |
+| API-Football, Soccer Data, YouTube Data API | Fuentes opcionales según plan y permisos | Requieren claves, cuotas y acceso contractual; nunca se incluyen claves en GitHub |
+
+## Estructura de datos
+
+```
+data/weekly
+└── warehouse
+    ├── manifest.json
+    ├── live
+    │   ├── index.json
+    │   ├── crosscheck-openfootball.json
+    │   └── leagues/{competition_id}.json
+    ├── historic
+    │   └── isl-2021-22
+    │       ├── index.json
+    │       └── {match_id}.json
+    └── videos
+        └── isl-catalog.json
+```
+
+La web lee el manifiesto y luego descarga solo los detalles solicitados, para evitar cargar todos los partidos de golpe. Los partidos históricos proporcionan el material visual real, con fecha, coordenadas y fuente.
+
+## Estado y límites
+
+Este código configura un **almacén automático de fuentes públicas**, no una promesa de cobertura individual en todas las ligas. No hay proveedor público único que ofrezca por completo todos los jugadores, redes de pase y vídeos de los 101 campeonatos actuales. Tampoco se pueden inferir desplazamientos sin balón a partir de eventos de pase.
+
+**Es obligatorio comprobar la primera ejecución del flujo en GitHub Actions** para considerar activada la actualización semanal. No afirmar datos cargados hasta que exista `warehouse/manifest.json` en la rama `data/weekly`.
+
+Se puede ampliar la ingesta con fuentes autorizadas en el futuro sin alterar las tablas ni el contrato visual. Las credenciales pertenecen a Secrets de GitHub/Supabase y jamás a HTML o repositorios públicos.
+
+## Registro de cambios
+
+- **v0.1 (2026-12-05):** nuevo motor modular, 101 ligas detectadas, eventos históricos ISL, enlaces a YouTube oficial, pruebas automáticas y visor responsive en `warehouse.html`.
+- **Pendiente:** integración directa con tablas de Supabase y conectores individuales con cobertura verificable; evaluación formal de licencias de redistribución, fuentes RFEF, métricas físicas y videoanálisis de secuencias actuales.
