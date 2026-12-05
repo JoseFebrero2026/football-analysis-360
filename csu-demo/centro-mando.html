@@ -97,6 +97,23 @@ select:focus,textarea:focus,input:focus{border-color:#b99a39}textarea{resize:ver
 @media(max-width:850px){.shell{display:block}.sidebar{position:static;height:auto;padding:15px;gap:9px}.brand{border:0;padding:0 0 10px}.brand-caption{display:none}.side-nav{display:flex;flex-direction:row;gap:5px;overflow-x:auto}.side-link{white-space:nowrap;width:auto;padding:9px 12px}.side-link .side-number{display:none}.nav-label,.side-foot{display:none}.topbar{position:static}.hero{grid-template-columns:1fr;gap:12px}.hero-side{border-left:0;border-top:1px solid #ffffff27;padding:16px 0 0}.grid-2{grid-template-columns:1fr}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.step-row{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.workspace main{padding:18px 12px 40px}.topbar{padding:10px 12px}.breadcrumb{font-size:9px}.top-right .chip{display:none}.filters{grid-template-columns:1fr;gap:10px;padding:15px}.filters .filter-actions{grid-column:span 1}.grid-4,.grid-3{grid-template-columns:1fr}.hero{padding:20px 19px}.hero .hero-vs{gap:9px;flex-wrap:wrap}.hero .club{font-size:21px}.hero .vs{padding:4px 7px}.panel{padding:16px}.scout-grid{grid-template-columns:1fr}.phase-body .field2{grid-template-columns:1fr}.comp-bars{gap:5px}.btn-row .btn{white-space:normal}}
 @media print{body{background:#fff!important}.sidebar,.topbar,.page-heading,.filters,.footer,.screen-only,.btn{display:none!important}.workspace main{padding:0!important;max-width:none!important}.shell{display:block}.report-only{display:block!important}.workspace-content:not(.printing-report){display:none!important}.dossier{box-shadow:none;border:0}.dossier-cover{print-color-adjust:exact;-webkit-print-color-adjust:exact}.dossier-body{padding:18px 5px}.panel{box-shadow:none;break-inside:avoid}.dossier{break-inside:auto}}
+
+/* Eventing: hechos registrados y grado de comprobación */
+.event-timeline{display:flex;align-items:flex-end;gap:7px;min-height:145px;border:1px solid #dfe7ef;border-radius:12px;padding:13px 15px 20px;overflow-x:auto;background:linear-gradient(180deg,#f9fbfe,#f1f6fa)}
+.event-block{min-width:28px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#234669;flex:0 0 28px}
+.event-block .stem{width:7px;min-height:7px;border-radius:5px 5px 2px 2px;background:#1f7188;max-height:92px}
+.event-block.goal .stem{background:#e2a72c}
+.event-block span{font-size:9px;font-weight:840;white-space:nowrap}
+.event-row{display:grid;grid-template-columns:52px minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 8px;border-top:1px solid #edf1f6}
+.event-row:first-child{border-top:0}
+.event-minute{font-size:16px;font-weight:850;color:#173757}
+.event-main{font-size:12px;color:#183858;font-weight:750}
+.event-detail{font-size:11px;color:#657b96;overflow-wrap:anywhere}
+.event-tags{display:flex;gap:5px;flex-wrap:wrap}
+.event-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.event-controls select{width:auto;min-width:160px}
+@media(max-width:780px){.event-row{grid-template-columns:56px 1fr}.event-row .event-detail{grid-column:span 2}.event-row .btn{grid-column:span 2}}
+
 </style></head>
 <body><div class="shell">
 <aside class="sidebar">
@@ -106,9 +123,10 @@ select:focus,textarea:focus,input:focus{border-color:#b99a39}textarea{resize:ver
 <button type="button" class="side-link active" data-view="inicio"><span class="nav-icon">◈</span>Centro de mando<span class="side-number">01</span></button>
 <button type="button" class="side-link" data-view="rival"><span class="nav-icon">▣</span>Análisis del rival<span class="side-number">02</span></button>
 <button type="button" class="side-link" data-view="analytics"><span class="nav-icon">▤</span>Data Analytics<span class="side-number">03</span></button>
-<button type="button" class="side-link" data-view="scouting"><span class="nav-icon">◎</span>Scouting<span class="side-number">04</span></button>
-<button type="button" class="side-link" data-view="dossier"><span class="nav-icon">▤</span>Dosier de partido<span class="side-number">05</span></button>
-<button type="button" class="side-link" data-view="metodo"><span class="nav-icon">◆</span>Fuentes y método<span class="side-number">06</span></button>
+<button type="button" class="side-link" data-view="eventing"><span class="nav-icon">◷</span>Banco de eventos<span class="side-number">04</span></button>
+<button type="button" class="side-link" data-view="scouting"><span class="nav-icon">◎</span>Scouting<span class="side-number">05</span></button>
+<button type="button" class="side-link" data-view="dossier"><span class="nav-icon">▤</span>Dosier de partido<span class="side-number">06</span></button>
+<button type="button" class="side-link" data-view="metodo"><span class="nav-icon">◆</span>Fuentes y método<span class="side-number">07</span></button>
 </nav>
 <div class="side-foot"><strong>PROYECTO CSU · 2026</strong>Demostración académica<br><span class="focus">Objetivo: 14 diciembre</span><p style="font-size:10px">Esta vista no es una base profesional validada ni publica datos privados de proveedores.</p></div>
 </aside>
