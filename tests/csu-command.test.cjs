@@ -15,6 +15,9 @@ function loadJsonBundle(filename,variable){
 function boot(){
  const leagues=loadJsonBundle('csu4-bundle-leagues.js','__fa360BundledLeagueCSV');
  const rosters=loadJsonBundle('csu4-bundle-rosters.js','__fa360BundledRosterCSV');
+ const advanced=loadJsonBundle('advanced-isl-2026-27.js','__fa360AdvancedSnapshot');
+ const dafo=require(path.join(demo,'assets','auto-dafo.js'));
+ assert.equal(typeof dafo.generate,'function');
  const elements=new Map(),storage=new Map(),alerts=[];
  class El{
   constructor(){this.value='';this.innerHTML='';this.textContent='';this.dataset={};this.events={};this.disabled=false;this.title='';this.selectionStart=0;}
@@ -25,12 +28,12 @@ function boot(){
  }
  const el=id=>{if(!elements.has(id))elements.set(id,new El());return elements.get(id)};
  const doc={getElementById:el,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>new El()};
- const win={__fa360BundledLeagueCSV:leagues,__fa360BundledRosterCSV:rosters,scrollTo(){},print(){}};
+ const win={__fa360BundledLeagueCSV:leagues,__fa360BundledRosterCSV:rosters,__fa360AdvancedSnapshot:advanced,FA360AutoDAFO:dafo,scrollTo(){},print(){}};
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))};
  let js=source('assets/centro-mando.js');
  const suffix='start();\n})();';
  assert.ok(js.endsWith(suffix),'main script should end in start call');
- js=js.slice(0,-suffix.length)+'start();\nreturn {state,setupLeague,chooseTeam,setView,summary,roster,dossierData,render,writeNote,phaseNote,saveStatus,questions,leaderboard,renderAnalytics,renderRival,renderScouting,renderDossier,leagueData,notes:getNotes};\n})();';
+ js=js.slice(0,-suffix.length)+'start();\nreturn {state,setupLeague,chooseTeam,setView,summary,roster,dossierData,render,writeNote,phaseNote,saveStatus,questions,leaderboard,renderAnalytics,renderRival,renderDafo,getAutomaticDAFO,renderScouting,renderDossier,leagueData,notes:getNotes};\n})();';
  const fn=new Function('window','document','localStorage','alert','return '+js.replace(/^\/\*[\s\S]*?\*\/\s*/,''));
  const app=fn(win,doc,localStorage,(value)=>alerts.push(value));
  return {app,el,alerts,storage,win};
@@ -55,7 +58,7 @@ test('Las siete ligas renderizan los seis módulos sin fallo',()=>{
   app.setupLeague(id);
   assert.equal(app.leagueData().results.length,n,id);
   assert.ok(app.state.team&&app.state.opponent,'must have selected club and rival: '+id);
-  for(const view of ['inicio','rival','analytics','scouting','dossier','metodo']){
+  for(const view of ['inicio','dafo','rival','analytics','scouting','dossier','metodo']){
    app.setView(view);
    const html=el('workspaceContent').innerHTML;
    assert.ok(html.length>600,id+'/'+view+' is empty');
@@ -101,4 +104,39 @@ test('Acceso a módulo por evento de interfaz y navegación al dosier',()=>{
  assert.match(el('workspaceContent').innerHTML,/Cuaderno de observación/);
  app.setView('dossier');
  assert.match(el('workspaceContent').innerHTML,/Dosier profesional de partido/);
+});
+
+test('El sistema genera automáticamente un DAFO para Mumbai sin observaciones escritas',()=>{
+ const {app,el}=boot();
+ app.setupLeague('IND_1_super-league');
+ app.chooseTeam('FC GOA');
+ app.state.opponent='Mumbai City FC';
+ const report=app.getAutomaticDAFO();
+ assert.equal(report.rival,'Mumbai City FC');
+ assert.equal(report.quality.hasAdvanced,true);
+ assert.equal(report.advanced.xg,7.94);
+ assert.equal(report.quality.videoReviewed,false);
+ assert.equal(report.quality.officialContext,true);
+ for(const key of ['fortalezas','debilidades','oportunidades','amenazas'])assert.ok(report.sections[key].length>=1,key);
+ assert.match(report.sections.debilidades.map(x=>x.title).join(','),/Conversión por debajo de los goles esperados/);
+ assert.match(report.sections.amenazas.map(x=>x.title).join(','),/Peligro latente/);
+ app.setView('dafo');
+ const screen=el('workspaceContent').innerHTML;
+ assert.match(screen,/FORTALEZAS/);
+ assert.match(screen,/OrcaScore/);
+ assert.match(screen,/Qué preparar/);
+ assert.doesNotMatch(screen,/No se pudo generar el DAFO/);
+ const exported=app.dossierData();
+ assert.equal(exported.automatic_dafo.advanced.xg,7.94);
+ assert.match(app.renderDossier(),/DAFO automático del rival/);
+});
+test('En LaLiga no se fabrican xG ni análisis de vídeo',()=>{
+ const {app,el}=boot();
+ app.setView('dafo');
+ const data=app.getAutomaticDAFO();
+ assert.equal(data.quality.hasAdvanced,false);
+ assert.equal(data.advanced,null);
+ assert.equal(data.quality.videoReviewed,false);
+ assert.match(el('workspaceContent').innerHTML,/Solo datos de partidos/);
+ assert.doesNotMatch(el('workspaceContent').innerHTML,/>7,94 xG</);
 });
