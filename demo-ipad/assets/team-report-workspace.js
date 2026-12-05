@@ -302,6 +302,7 @@
       (source && source.kind === 'local' ? '<p>Vídeo local seleccionado en el visor: ' + esc(source.name || '') + '. Para asociar marcas se utilizará el archivo local actual.</p>' : '') +
       '<label>Desfase de subtítulos respecto al vídeo (segundos)<input id="fatw-auto-offset" type="number" step="0.5" min="-3600" max="3600" value="0"></label>' +
       '<p>Ejemplo: si el minuto 10:00 de los subtítulos corresponde al 10:05 del vídeo, indica +5. Los eventos de proveedor solo se localizan si vinculas su ID al dossier y has sincronizado el reloj del vídeo.</p>' +
+      '<div class="fatw-row">' + button('auto-fetch-lab', 'Traer del laboratorio (este navegador)') + '</div>' +
       '<div class="fatw-row"><label>Archivo de candidatos (JSON)<input id="fatw-auto-file" type="file" accept=".json,application/json"></label>' +
       button('auto-confirm', 'Incorporar como borradores', 'fatw-primary', ' disabled') + '</div>' +
       '<p id="fatw-auto-status" role="status" aria-live="polite"></p></div></details>';
@@ -348,6 +349,24 @@
       autoEventingResult = 'No se ha importado: ' + error.message;
     }
     autoEventingLabel();
+  }
+  function fetchAutoEventingFromLab() {
+    var src = autoEventingSource(dossier());
+    if (!src || src.kind !== 'youtube') {
+      autoEventingResult = 'Indica el vídeo de YouTube del laboratorio antes de recuperar sus candidatos.';
+      autoEventingLabel(); return;
+    }
+    var id = M.youtube(src.url), raw;
+    try { raw = localStorage.getItem('fa360.auto-events.v1.' + id); }
+    catch (error) {
+      autoEventingResult = 'El navegador no permite consultar las detecciones locales. Utiliza el archivo JSON.';
+      autoEventingLabel(); return;
+    }
+    if (!raw) {
+      autoEventingResult = 'No hay candidatos locales de ese vídeo en este navegador. Abre el laboratorio y genera detecciones o utiliza el archivo JSON.';
+      autoEventingLabel(); return;
+    }
+    void readAutoEventingFile(new Blob([raw], { type: 'application/json' }));
   }
   async function importAutoEventing() {
     var input = host.querySelector('[data-do="auto-confirm"]');
@@ -869,6 +888,7 @@
     }
     if (cmd === 'recovery') { download(recoveryRaw, 'FA360_Almacenamiento_Original_Recuperacion.json'); return; }
     if (cmd === 'import') { host.querySelector('#fatw-import-file').click(); return; }
+    if (cmd === 'auto-fetch-lab') { fetchAutoEventingFromLab(); return; }
     if (cmd === 'auto-confirm') { void importAutoEventing(); return; }
     if (cmd === 'new-action') { newAction(); return; }
     if (cmd === 'edit-action') {
