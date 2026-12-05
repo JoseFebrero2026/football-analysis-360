@@ -42,6 +42,9 @@
   var imageBusy = false;
   var videoWorkspaceHandle = null;
   var videoGeneration = 0;
+  var autoEventingPending = null;
+  var autoEventingResult = '';
+  var autoEventingFileName = '';
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -276,6 +279,117 @@
       (q.unclassified ? button('quality-unclassified', 'Ver sin clasificar') : '') +
       (q.pendingReview ? button('quality-pending', 'Ver pendientes de revisión') : '');
   }
+  function autoEventingSource(d) {
+    var current = d.videoWorkspace && d.videoWorkspace.source;
+    if (current && current.kind === 'local') return current;
+    var field = host.querySelector('#fatw-auto-source');
+    var url = field ? field.value.trim() : (current && current.kind === 'youtube' ? current.url : d.primaryvideo);
+    return M.youtube(url) ? { kind: 'youtube', url: url } : null;
+  }
+  function autoEventingLabel() {
+    var box = host.querySelector('#fatw-auto-status');
+    if (!box) return;
+    box.textContent = autoEventingResult || 'Importa un JSON exportado por el laboratorio de narración o por la cronología de FA360. Las detecciones se propondrán como borradores.';
+  }
+  function autoEventingPanel() {
+    var d = dossier(), source = d.videoWorkspace && d.videoWorkspace.source;
+    var url = source && source.kind === 'youtube' ? source.url : d.primaryvideo || '';
+    return '<details class="fatw-card fatw-auto"><summary>Eventing automático experimental · importar y revisar</summary>' +
+      '<div class="fatw-auto-body"><p>Las detecciones de comentarios o del proveedor NO se consideran hechos observados. Se importan como borradores sin fase, equipo ni jugador atribuidos automáticamente.</p>' +
+      '<p><a href="auto-eventing.html" target="_blank" rel="noopener noreferrer">Abrir laboratorio de detección de comentarios</a> · El laboratorio utiliza subtítulos autorizados o micrófono ambiental, no captura el audio interno de YouTube.</p>' +
+      '<label>Vídeo YouTube que se va a vincular<input id="fatw-auto-source" type="url" maxlength="2000" value="' + esc(url) + '" placeholder="https://www.youtube.com/watch?v=…"></label>' +
+      (source && source.kind === 'local' ? '<p>Vídeo local seleccionado en el visor: ' + esc(source.name || '') + '. Para asociar marcas se utilizará el archivo local actual.</p>' : '') +
+      '<label>Desfase de subtítulos respecto al vídeo (segundos)<input id="fatw-auto-offset" type="number" step="0.5" min="-3600" max="3600" value="0"></label>' +
+      '<p>Ejemplo: si el minuto 10:00 de los subtítulos corresponde al 10:05 del vídeo, indica +5. Los eventos de proveedor usan únicamente segmentos de reloj que hayas sincronizado.</p>' +
+      '<div class="fatw-row"><label>Archivo de candidatos (JSON)<input id="fatw-auto-file" type="file" accept=".json,application/json"></label>' +
+      button('auto-confirm', 'Incorporar como borradores', 'fatw-primary', ' disabled') + '</div>' +
+      '<p id="fatw-auto-status" role="status" aria-live="polite"></p></div></details>';
+  }
+  async function readAutoEventingFile(file) {
+    autoEventingPending = null;
+    autoEventingResult = '';
+    var confirm = host.querySelector('[data-do="auto-confirm"]');
+    if (confirm) confirm.disabled = true;
+    if (!file) { autoEventingLabel(); return; }
+    if (file.size > 1200000) { autoEventingResult = 'Archivo superior al límite de 1,2 MB. No se ha leído.'; autoEventingLabel(); return; }
+    try {
+      var text = await file.text(), data = JSON.parse(text), events, kind, sourceId;
+      var bridge = await import('./auto-eventing-dossier.mjs');
+      if (data.schema === 'fa360-commentary-candidates-v1' && Array.isArray(data.events)) {
+        if (data.events.length > 500) throw new Error('El archivo supera 500 candidatos.');
+        kind = 'comentario'; sourceId = String(data.sourceId || '');
+        if (!/^[A-Za-z0-9_-]{11}$/.test(sourceId) && !/^local_[A-Za-z0-9_-]+$/.test(sourceId)) throw new Error('Fuente de vídeo no identificada.');
+        events = data.events.map(function (e) {
+          if (!e || e.sourceId !== sourceId || e.status !== 'pending_video_review' ||
+              !Number.isFinite(Date.parse(e.capturedAt)) || typeof e.excerpt !== 'string' ||
+              e.excerpt.length > 500 || !/^[a-z_]{2,40}$/.test(e.type || '') ||
+              !['speech-recognition', 'authorized_captions'].includes(e.source) ||
+              !(e.captionSeconds === null || (Number.isFinite(e.captionSeconds) && e.captionSeconds >= 0)) ||
+              !(e.videoSeconds === null || (Number.isFinite(e.videoSeconds) && e.videoSeconds >= 0))) {
+            throw new Error('Un candidato no cumple el formato de la exportación de comentarios.');
+          }
+          return e;
+        });
+      } else {
+        kind = 'proveedor'; events = bridge.normalizeProviderExport(data);
+        sourceId = data.record.match_id;
+      }
+      if (!events.length) throw new Error('No hay candidatos en el archivo.');
+      if (events.length > M.LIMITS.MAX_ACTIONS) throw new Error('Demasiados eventos para un dossier.');
+      autoEventingPending = { events: events, kind: kind, sourceId: sourceId, dossierId: dossier().id };
+      autoEventingFileName = String(file.name || '').slice(0, 100);
+      autoEventingResult = events.length + ' candidatos leídos (' + kind + ') · origen ' + sourceId +
+        '. Ninguna acción se añadirá hasta pulsar Incorporar como borradores.';
+      if (confirm) confirm.disabled = false;
+    } catch (error) {
+      autoEventingResult = 'No se ha importado: ' + error.message;
+    }
+    autoEventingLabel();
+  }
+  async function importAutoEventing() {
+    var input = host.querySelector('[data-do="auto-confirm"]');
+    if (input) input.disabled = true;
+    if (!autoEventingPending || autoEventingPending.dossierId !== dossier().id) {
+      autoEventingResult = 'Selecciona un JSON para el dossier activo.'; autoEventingLabel(); return;
+    }
+    var d = dossier(), source = autoEventingSource(d), field = host.querySelector('#fatw-auto-offset');
+    var offset = Number(field ? field.value : 0), payload = autoEventingPending;
+    if (!Number.isFinite(offset) || Math.abs(offset) > 3600) {
+      autoEventingResult = 'El desfase debe estar entre −3600 y +3600 segundos.';
+      if (input) input.disabled = false;
+      autoEventingLabel(); return;
+    }
+    try {
+      var bridge = await import('./auto-eventing-dossier.mjs');
+      var existing = new Set(d.actions.map(function (a) { return a.eventingKey; }).filter(Boolean));
+      var generated = [], ignored = 0, unlocated = 0, known = new Set(existing);
+      for (var candidate of payload.events) {
+        var draft = bridge.candidateToDraft({ candidate: candidate, source: source, dossier: d, model: M, offset: offset });
+        if (known.has(draft.eventingKey)) { ignored++; continue; }
+        known.add(draft.eventingKey);
+        if (!M.hasClip(draft)) unlocated++;
+        generated.push(draft);
+      }
+      if (d.actions.length + generated.length > M.LIMITS.MAX_ACTIONS) {
+        throw new Error('El dossier admite hasta ' + M.LIMITS.MAX_ACTIONS + ' acciones. No se ha hecho una importación parcial.');
+      }
+      if (generated.length) {
+        var candidateDossier = JSON.parse(JSON.stringify(d));
+        candidateDossier.actions.push.apply(candidateDossier.actions, generated);
+        var normalized = M.normalizeDossier(candidateDossier);
+        d.actions = normalized.actions;
+        persist(); setHeader(); renderEvidenceList();
+      }
+      autoEventingResult = generated.length + ' borradores incorporados · ' + ignored +
+        ' duplicados omitidos · ' + unlocated + ' sin intervalo de vídeo comprobable. ' +
+        'La revisión táctica y audiovisual sigue pendiente.';
+      autoEventingPending = null;
+    } catch (error) {
+      autoEventingResult = 'No se han añadido eventos: ' + error.message;
+      if (input) input.disabled = false;
+    }
+    autoEventingLabel();
+  }
   function setHeader() {
     var d = dossier(), pick = host.querySelector('#fatw-dossier');
     if (pick) pick.innerHTML = state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('');
@@ -289,7 +403,7 @@
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.2<small>Reloj · revisión de evidencias</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.36.0<small>Eventing experimental · reloj y evidencias</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -341,7 +455,7 @@
   }
   function renderEvidence(content) {
     content.innerHTML = '<div class="fatw-panel-head"><div><h3>Evidencias del dossier</h3><p>Hecho, interpretación y aplicación se registran por separado.</p></div>' + button('new-action', '+ Nueva evidencia', 'fatw-primary') + '</div>' +
-      '<div id="fatw-video-workspace"></div><div id="fatw-editor"></div>' +
+      '<div id="fatw-video-workspace"></div>' + autoEventingPanel() + '<div id="fatw-editor"></div>' +
       '<div class="fatw-filter"><label>Bloque<select data-filter="section">' + phaseOptions(filter.section, 'Todos los bloques') + option('unclassified', 'Sin clasificar', filter.section) + '</select></label>' +
       '<label>Revisión<select data-filter="review">' + reviewOptions(filter.review, true) + '</select></label>' +
       '<label class="fatw-grow">Buscar<input type="search" data-filter="text" value="' + esc(filter.text) + '" placeholder="Jugador, partido, comportamiento…" maxlength="160"></label></div>' +
@@ -598,7 +712,7 @@
         var empty = M.createDossier();
         state.dossiers.push(empty); state.selected = empty.id;
       }
-      editId = ''; pendingPlanAction = ''; filter = { section: '', text: '', review: '' };
+      editId = ''; pendingPlanAction = ''; autoEventingPending = null; autoEventingResult = ''; filter = { section: '', text: '', review: '' };
       var saved = persist(); buildShell();
       note('Importación combinada. Antes: ' + before.dossiers + ' dossiers, ' + before.actions + ' evidencias y ' + before.decisions + ' decisiones. Después: ' + after.dossiers + ' dossiers, ' + after.actions + ' evidencias y ' + after.decisions + ' decisiones. Los datos anteriores se conservan.' + (saved ? '' : ' Descarga el respaldo para conservar esta sesión.'), saved ? 'ok' : 'warn');
     } catch (error) {
@@ -749,6 +863,7 @@
     }
     if (cmd === 'recovery') { download(recoveryRaw, 'FA360_Almacenamiento_Original_Recuperacion.json'); return; }
     if (cmd === 'import') { host.querySelector('#fatw-import-file').click(); return; }
+    if (cmd === 'auto-confirm') { void importAutoEventing(); return; }
     if (cmd === 'new-action') { newAction(); return; }
     if (cmd === 'edit-action') {
       editId = control.dataset.id;
@@ -862,9 +977,10 @@
   host.addEventListener('change', function (event) {
     var target = event.target;
     if (target.id === 'fatw-dossier') {
-      state.selected = target.value; editId = ''; pendingPlanAction = '';
+      state.selected = target.value; editId = ''; pendingPlanAction = ''; autoEventingPending = null; autoEventingResult = '';
       filter = { section: '', text: '', review: '' }; persist(); buildShell(); note('Dossier seleccionado.'); return;
     }
+    if (target.id === 'fatw-auto-file') { var autoFile = target.files && target.files[0]; void readAutoEventingFile(autoFile); return; }
     if (target.id === 'fatw-import-file') {
       var file = target.files && target.files[0]; target.value = ''; importWorkspace(file); return;
     }
@@ -910,7 +1026,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.35.2', quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.36.0', eventingDrafts: d.actions.filter(function (a) { return Boolean(a.eventingKey); }).length, quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
