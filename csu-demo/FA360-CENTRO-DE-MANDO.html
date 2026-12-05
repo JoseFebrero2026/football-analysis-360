@@ -1004,7 +1004,7 @@ function bind(){
   if(target.id==="eventFile"){const file=target.files?.[0];if(!file)return;if(file.size>3000000){alert("Archivo demasiado grande (máximo 3 MB).");return}file.text().then(text=>{const parsed=validateEventing(JSON.parse(text));state.eventLog=parsed;state.eventFilter="all";state.eventShowAll=false;setView("eventing")}).catch(err=>alert("No se pudo importar el registro: "+err.message));return}
  });
 }
-function start(){try{bind();setupLeague(state.league)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
+function start(){try{bind();setupLeague(state.league);const initial=String(window.location?.hash||"").replace(/^#/,"");if(views[initial])setView(initial)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
 start();
 })();
 </script>
