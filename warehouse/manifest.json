@@ -1,0 +1,50 @@
+{
+  "schema": "fa360.warehouse-manifest-v1",
+  "generated_at": "2026-12-05T19:08:42.645Z",
+  "run_started_at": "2026-12-05T19:08:42.645Z",
+  "storage": "GitHub branch data/weekly (separate from site main)",
+  "public_only": true,
+  "academic_use": true,
+  "competitions": 101,
+  "matches": 13818,
+  "fixtures": 9278,
+  "club_season_records": 2772,
+  "players_with_named_goals": 550,
+  "historical_spatial_matches": 12,
+  "historical_spatial_events": 37245,
+  "recent_official_video_links": 15,
+  "sources": [
+    {
+      "source": "open-matchday",
+      "status": "ok",
+      "success": 101,
+      "stale": 0,
+      "unavailable": 0
+    },
+    {
+      "source": "openfootball",
+      "status": "ok",
+      "success": 8
+    },
+    {
+      "source": "StatsBomb historical ISL",
+      "status": "ok",
+      "available_matches": 12,
+      "total_matches": 38,
+      "processed_this_run": 12,
+      "errors": 0
+    },
+    {
+      "source": "Official ISL YouTube channel",
+      "status": "ok",
+      "method": "official-channel-feed",
+      "video_links": 15
+    }
+  ],
+  "limits": [
+    "Not all competitions have player data",
+    "Spatial events refer to Indian Super League 2021/22, not current 2026/27",
+    "Video links are metadata, not copies or analysed footage",
+    "Provider data can be stale; inspect source and update date"
+  ]
+}

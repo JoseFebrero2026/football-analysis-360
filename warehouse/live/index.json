@@ -1,0 +1,1629 @@
+{
+  "schema": "fa360.league-catalog-v1",
+  "updated_at": "2026-12-05T19:08:42.645Z",
+  "season": "2026/27",
+  "provider": "open-matchday",
+  "license": "informational-non-commercial",
+  "upstream": "https://github.com/oladeeayo/open-matchday",
+  "available": 101,
+  "stale": 0,
+  "failed": 0,
+  "competitions": [
+    {
+      "id": "ARG_1_liga-profesional",
+      "status": "ok",
+      "matches": 501,
+      "fixtures": 2,
+      "teams": 30,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ARG_2_primera-nacional",
+      "status": "ok",
+      "matches": 664,
+      "fixtures": 4,
+      "teams": 36,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "AUS_1_a-league",
+      "status": "ok",
+      "matches": 30,
+      "fixtures": 126,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "AUT_1_bundesliga",
+      "status": "ok",
+      "matches": 85,
+      "fixtures": 47,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "AUT_CUP_ofb-cup",
+      "status": "ok",
+      "matches": 56,
+      "fixtures": 4,
+      "teams": 64,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BEL_1_pro-league",
+      "status": "ok",
+      "matches": 117,
+      "fixtures": 189,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BEL_2_challenger-pro-league",
+      "status": "ok",
+      "matches": 86,
+      "fixtures": 110,
+      "teams": 15,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BEL_U21_pro-league",
+      "status": "ok",
+      "matches": 53,
+      "fixtures": 57,
+      "teams": 11,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BOL_1_division-profesional",
+      "status": "ok",
+      "matches": 249,
+      "fixtures": 20,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BRA_1_serie-a",
+      "status": "ok",
+      "matches": 380,
+      "fixtures": 0,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BRA_2_serie-b",
+      "status": "ok",
+      "matches": 384,
+      "fixtures": 0,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "BUL_1_efbet-liga",
+      "status": "ok",
+      "matches": 96,
+      "fixtures": 61,
+      "teams": 14,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "CHI_1_primera-division",
+      "status": "ok",
+      "matches": 232,
+      "fixtures": 8,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "CHN_1_super-league",
+      "status": "ok",
+      "matches": 240,
+      "fixtures": 0,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "COL_1_primera-a",
+      "status": "ok",
+      "matches": 408,
+      "fixtures": 4,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "CRO_1_hnl",
+      "status": "ok",
+      "matches": 75,
+      "fixtures": 105,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "CYP_1_first-division",
+      "status": "ok",
+      "matches": 84,
+      "fixtures": 98,
+      "teams": 14,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "CZE_1_chance-liga",
+      "status": "ok",
+      "matches": 105,
+      "fixtures": 111,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "DEN_1_superliga",
+      "status": "ok",
+      "matches": 96,
+      "fixtures": 36,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "EGY_1_premier-league",
+      "status": "ok",
+      "matches": 90,
+      "fixtures": 100,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_1_premier-league",
+      "status": "ok",
+      "matches": 130,
+      "fixtures": 250,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_2_championship",
+      "status": "ok",
+      "matches": 217,
+      "fixtures": 335,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_3_league-one",
+      "status": "ok",
+      "matches": 203,
+      "fixtures": 349,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_4_league-two",
+      "status": "ok",
+      "matches": 211,
+      "fixtures": 341,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_5_national-league",
+      "status": "ok",
+      "matches": 236,
+      "fixtures": 316,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_6_national-league-north",
+      "status": "ok",
+      "matches": 118,
+      "fixtures": 123,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_6_national-league-south",
+      "status": "ok",
+      "matches": 109,
+      "fixtures": 113,
+      "teams": 24,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_7_northern-premier-league",
+      "status": "ok",
+      "matches": 114,
+      "fixtures": 119,
+      "teams": 22,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_CUP_efl-cup",
+      "status": "ok",
+      "matches": 84,
+      "fixtures": 4,
+      "teams": 92,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_CUP_fa-cup",
+      "status": "ok",
+      "matches": 144,
+      "fixtures": 18,
+      "teams": 166,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_U21_premier-league-2",
+      "status": "ok",
+      "matches": 108,
+      "fixtures": 114,
+      "teams": 31,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ENG_U21_professional-development-league",
+      "status": "ok",
+      "matches": 86,
+      "fixtures": 103,
+      "teams": 17,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ESP_1_la-liga",
+      "status": "ok",
+      "matches": 142,
+      "fixtures": 238,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ESP_2_segunda-division",
+      "status": "ok",
+      "matches": 173,
+      "fixtures": 278,
+      "teams": 22,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ESP_CUP_copa-del-rey",
+      "status": "ok",
+      "matches": 111,
+      "fixtures": 17,
+      "teams": 129,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "FIN_1_veikkausliiga",
+      "status": "ok",
+      "matches": 109,
+      "fixtures": 0,
+      "teams": 13,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "FRA_1_ligue-1",
+      "status": "ok",
+      "matches": 109,
+      "fixtures": 197,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "FRA_2_ligue-2",
+      "status": "ok",
+      "matches": 123,
+      "fixtures": 183,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GER_1_bundesliga",
+      "status": "ok",
+      "matches": 100,
+      "fixtures": 206,
+      "teams": 18,
+      "named_goal_events": 344,
+      "players_identified": 164,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": true
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GER_2_2-bundesliga",
+      "status": "ok",
+      "matches": 119,
+      "fixtures": 187,
+      "teams": 18,
+      "named_goal_events": 346,
+      "players_identified": 174,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": true
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GER_3_3-liga",
+      "status": "ok",
+      "matches": 151,
+      "fixtures": 229,
+      "teams": 20,
+      "named_goal_events": 391,
+      "players_identified": 212,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": true
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GER_CUP_dfb-pokal",
+      "status": "ok",
+      "matches": 59,
+      "fixtures": 0,
+      "teams": 68,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GRE_1_super-league",
+      "status": "ok",
+      "matches": 83,
+      "fixtures": 99,
+      "teams": 14,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "GRE_2_super-league-2",
+      "status": "ok",
+      "matches": 104,
+      "fixtures": 112,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "HKG_1_premier-league",
+      "status": "ok",
+      "matches": 45,
+      "fixtures": 64,
+      "teams": 11,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "HUN_1_nb-i",
+      "status": "ok",
+      "matches": 90,
+      "fixtures": 108,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "IDN_1_liga-1",
+      "status": "ok",
+      "matches": 103,
+      "fixtures": 103,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "IND_1_super-league",
+      "status": "ok",
+      "matches": 41,
+      "fixtures": 115,
+      "teams": 13,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "IRE_1_premier-division",
+      "status": "ok",
+      "matches": 108,
+      "fixtures": 0,
+      "teams": 11,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "IRE_2_first-division",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 0,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "IRE_3_national-league",
+      "status": "ok",
+      "matches": 63,
+      "fixtures": 0,
+      "teams": 15,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ISL_1_besta-deild-karla",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 0,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ISR_1_premier-league",
+      "status": "ok",
+      "matches": 80,
+      "fixtures": 91,
+      "teams": 14,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ITA_1_serie-a",
+      "status": "ok",
+      "matches": 131,
+      "fixtures": 249,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ITA_2_serie-b",
+      "status": "ok",
+      "matches": 141,
+      "fixtures": 239,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ITA_CUP_coppa-italia",
+      "status": "ok",
+      "matches": 31,
+      "fixtures": 5,
+      "teams": 39,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "JPN_1_j1-league",
+      "status": "ok",
+      "matches": 367,
+      "fixtures": 30,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "KAZ_1_premier-league",
+      "status": "ok",
+      "matches": 107,
+      "fixtures": 0,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "KOR_1_k-league-1",
+      "status": "ok",
+      "matches": 107,
+      "fixtures": 3,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "MAR_1_botola-pro",
+      "status": "ok",
+      "matches": 59,
+      "fixtures": 13,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "MEX_1_liga-mx",
+      "status": "ok",
+      "matches": 163,
+      "fixtures": 2,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "MEX_2_liga-expansion",
+      "status": "ok",
+      "matches": 134,
+      "fixtures": 0,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "MKD_1_1-mfl",
+      "status": "ok",
+      "matches": 80,
+      "fixtures": 10,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "NED_1_eredivisie",
+      "status": "ok",
+      "matches": 127,
+      "fixtures": 179,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "NED_2_eerste-divisie",
+      "status": "ok",
+      "matches": 169,
+      "fixtures": 211,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "NED_CUP_knvb-beker",
+      "status": "ok",
+      "matches": 108,
+      "fixtures": 8,
+      "teams": 125,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "NOR_1_eliteserien",
+      "status": "ok",
+      "matches": 107,
+      "fixtures": 15,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POL_1_ekstraklasa",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 117,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POL_2_division-1",
+      "status": "ok",
+      "matches": 105,
+      "fixtures": 115,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POL_3_division-2",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 116,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POR_1_primeira-liga",
+      "status": "ok",
+      "matches": 108,
+      "fixtures": 198,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POR_2_liga-portugal-2",
+      "status": "ok",
+      "matches": 105,
+      "fixtures": 117,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "POR_CUP_taca-de-portugal",
+      "status": "ok",
+      "matches": 129,
+      "fixtures": 8,
+      "teams": 145,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "ROU_1_liga-1",
+      "status": "ok",
+      "matches": 104,
+      "fixtures": 103,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "RSA_1_premiership",
+      "status": "ok",
+      "matches": 81,
+      "fixtures": 159,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "RUS_1_premier-liga",
+      "status": "ok",
+      "matches": 105,
+      "fixtures": 108,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SAU_1_pro-league",
+      "status": "ok",
+      "matches": 121,
+      "fixtures": 185,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_1_premiership",
+      "status": "ok",
+      "matches": 95,
+      "fixtures": 103,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_2_championship",
+      "status": "ok",
+      "matches": 79,
+      "fixtures": 101,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_3_league-one",
+      "status": "ok",
+      "matches": 79,
+      "fixtures": 101,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_4_league-two",
+      "status": "ok",
+      "matches": 75,
+      "fixtures": 105,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_CUP_league-cup",
+      "status": "ok",
+      "matches": 94,
+      "fixtures": 1,
+      "teams": 45,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SCO_CUP_scottish-cup",
+      "status": "ok",
+      "matches": 70,
+      "fixtures": 16,
+      "teams": 90,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SUI_1_super-league",
+      "status": "ok",
+      "matches": 90,
+      "fixtures": 42,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SUI_CUP_swiss-cup",
+      "status": "ok",
+      "matches": 56,
+      "fixtures": 4,
+      "teams": 64,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SVK_1_nike-liga",
+      "status": "ok",
+      "matches": 96,
+      "fixtures": 36,
+      "teams": 12,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SVN_1_prva-liga",
+      "status": "ok",
+      "matches": 86,
+      "fixtures": 94,
+      "teams": 10,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "SWE_1_allsvenskan",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 1,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "THA_1_thai-league-1",
+      "status": "ok",
+      "matches": 76,
+      "fixtures": 108,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "TUR_1_super-lig",
+      "status": "ok",
+      "matches": 118,
+      "fixtures": 188,
+      "teams": 18,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "TUR_2_1-lig",
+      "status": "ok",
+      "matches": 106,
+      "fixtures": 120,
+      "teams": 20,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "UEFA_1_champions-league",
+      "status": "ok",
+      "matches": 90,
+      "fixtures": 54,
+      "teams": 36,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "UEFA_1_conference-league",
+      "status": "ok",
+      "matches": 72,
+      "fixtures": 36,
+      "teams": 36,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "UEFA_1_europa-league",
+      "status": "ok",
+      "matches": 90,
+      "fixtures": 54,
+      "teams": 36,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": true,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "UKR_1_premier-league",
+      "status": "ok",
+      "matches": 103,
+      "fixtures": 111,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "USA_1_mls",
+      "status": "ok",
+      "matches": 566,
+      "fixtures": 4,
+      "teams": 36,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "USA_2_usl-championship",
+      "status": "ok",
+      "matches": 390,
+      "fixtures": 0,
+      "teams": 25,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "USA_3_usl-league-two",
+      "status": "ok",
+      "matches": 141,
+      "fixtures": 0,
+      "teams": 143,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "WAL_1_cymru-premier",
+      "status": "ok",
+      "matches": 113,
+      "fixtures": 95,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "WAL_2_cymru-north",
+      "status": "ok",
+      "matches": 107,
+      "fixtures": 115,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    },
+    {
+      "id": "WAL_3_cymru-south",
+      "status": "ok",
+      "matches": 103,
+      "fixtures": 105,
+      "teams": 16,
+      "named_goal_events": 0,
+      "players_identified": 0,
+      "coverage_flags": {
+        "fixture_files": true,
+        "goal_files": false,
+        "player_scorers": false
+      },
+      "source": "open-matchday",
+      "updated_at": "2026-12-05T19:08:42.645Z"
+    }
+  ]
+}
