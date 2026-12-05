@@ -21,6 +21,35 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 .empty{border:1px dashed #b6c6d9;border-radius:11px;padding:18px;background:#f8fafc;color:#516684;font-size:13px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.metriclabel{font-size:11px;letter-spacing:.09em;color:#6b7b92;font-weight:800;text-transform:uppercase}.footnotes{font-size:11px;color:#657991;line-height:1.7;margin-top:20px}
 @media(max-width:1050px){.filters{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:730px){.layout{display:block}aside{position:static;height:auto;gap:10px;padding:14px}.logo strong{font-size:20px}.nav{display:flex;overflow:auto;gap:6px}.nav a{white-space:nowrap;font-size:12px;padding:9px}.foot{display:none}main{padding:15px 13px}.hero{padding:22px}.cards,.grid2{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.barrow{grid-template-columns:105px 1fr 38px}}
 @media print{aside,.top,.filters,.tabs,.button{display:none!important}.layout{display:block}main{padding:0}.hero{box-shadow:none}.bigpanel,.card{break-inside:avoid}body{background:white}}
+
+/* FA360 CSU · ficha comparativa */
+.duel{border-radius:16px;background:linear-gradient(125deg,#061747,#214878);color:white;padding:25px;margin-top:17px}
+.duel-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.duel-top .pill{background:#ffffff20;color:#fff}
+.duel-vs{display:grid;grid-template-columns:1fr 90px 1fr;gap:15px;align-items:center;margin-top:18px;text-align:center}
+.clubname{font-weight:850;font-size:clamp(20px,2.4vw,32px);line-height:1.15;letter-spacing:-.03em}
+.clubname small{font-size:11px;color:#cad9ef;font-weight:650;display:block;margin-bottom:8px;letter-spacing:.13em}
+.vs{font-size:25px;font-weight:900;color:#ffcb39}
+.duel-caption{margin-top:15px;text-align:center;font-size:12px;color:#d4e1f3}
+.formline{display:flex;gap:5px;margin:9px 0;align-items:center;flex-wrap:wrap}
+.formdot{min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;color:#fff;font-size:12px;font-weight:850;background:#7586a0}
+.formdot.win{background:#126e52}.formdot.draw{background:#8c6a22}.formdot.loss{background:#a34343}
+.matchcards{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}
+.matchcards .card{padding:18px}
+.chartgroup{margin:11px 0 17px;border-bottom:1px solid #e8edf4;padding-bottom:13px}
+.chartgroup .title{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:750;margin-bottom:9px}
+.chartgroup .track{height:13px;margin:5px 0}.chartgroup .track.yellow>i{background:linear-gradient(90deg,#d9a51f,#ffbc00)}
+.tacticalgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
+.tactical-item{border-radius:11px;border:1px solid #dfe7f3;padding:16px;background:#fcfdff}
+.tactical-item strong{display:block;color:#112e5e;margin-bottom:6px}
+.tactical-item textarea{width:100%;min-height:84px;resize:vertical;font:inherit;border:1px solid #d4dfeb;background:#fff;border-radius:7px;padding:10px;color:#112e5e;margin-top:10px}
+.reportbar{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.duel .mini-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px;justify-content:center}
+.duel .mini-stats span{background:#ffffff14;border:1px solid #ffffff24;padding:7px 10px;border-radius:8px;font-size:12px}
+.datawarn{padding:12px 14px;background:#fff8e4;color:#775000;border-left:3px solid #dca700;border-radius:7px;font-size:12px;margin:11px 0}
+@media(max-width:850px){.matchcards,.tacticalgrid{grid-template-columns:1fr}}
+@media(max-width:520px){.duel{padding:19px}.duel-vs{grid-template-columns:1fr 32px 1fr;gap:7px}.vs{font-size:18px}.clubname{font-size:17px}}
+@media print{.tactical-item textarea{display:none}.print-note{display:block!important;white-space:pre-wrap}.duel{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head>
 <body><div class="layout"><aside>
 <div class="logo"><small>FOOTBALL</small><strong>ANALYSIS <b>360°</b></strong><p>Del análisis a la toma de decisiones</p></div>
@@ -32,7 +61,7 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 <div id="status" class="status" role="status">Cargando catálogo de equipos…</div>
 <div class="tabs" role="group" aria-label="Área de análisis"><button data-mode="rival" type="button">Análisis del rival</button><button data-mode="analytics" type="button">Data Analytics</button><button data-mode="scouting" type="button">Scouting</button><button data-mode="metodo" type="button">Fuentes</button></div>
 <div id="content" aria-live="polite"></div>
-<div class="footnotes">Fuente de resultados: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener noreferrer">open-matchday</a> (uso informativo y académico no comercial, atribución obligatoria). Instantánea incorporada: 5 diciembre 2026. La fuente original combina proveedores; consultar sus condiciones. Los resultados no equivalen a eventos tácticos, xG, vídeo ni rendimiento individual. <a href="https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Condiciones de datos</a>.</div>
+<div class="footnotes">Fuente de resultados: <a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener noreferrer">open-matchday</a> (uso informativo y académico no comercial, atribución obligatoria). Instantánea incorporada: 5 diciembre 2026. La fuente original combina proveedores; consultar sus condiciones. Los resultados y calendarios no equivalen a eventos tácticos, xG, vídeo ni rendimiento individual. <a href="https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">Condiciones de datos</a>.</div>
 </main></div>
 <script>
 (()=>{"use strict";
@@ -45,13 +74,13 @@ const LEAGUES=[
 {id:"FRA_1_ligue-1",name:"Francia · Ligue 1",short:"Ligue 1",level:"Primera división"},
 {id:"IND_1_super-league",name:"India · Indian Super League",short:"ISL India",level:"Primera división"}
 ];
-const $=id=>document.getElementById(id); const state={league:"ESP_1_la-liga",team:"",opponent:"",mode:"rival",rows:[],source:"",verifiedAt:"05/12/2026",all:new Map(),players:[],playerTeam:"",lookupStatus:""};
+const $=id=>document.getElementById(id); const state={league:"ESP_1_la-liga",team:"",opponent:"",mode:"rival",rows:[],fixtures:[],source:"",verifiedAt:"05/12/2026",all:new Map(),calendars:new Map(),players:[],importedPlayers:[],playerTeam:"",lookupStatus:"",playerSearch:"",playerPosition:"",showCount:20,notes:{},reportStatus:""};let selectionSeq=0;
 const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function csvRows(csv){const out=[];let row=[],str="",quote=false;for(let i=0;i<csv.length;i++){const c=csv[i];if(c==='"'&&csv[i+1]==='"'&&quote){str+='"';i++;continue}if(c==='"'){quote=!quote;continue}if(c===','&&!quote){row.push(str);str="";continue}if((c==="\n"||c==="\r")&&!quote){if(c==="\r"&&csv[i+1]==="\n")i++;row.push(str);if(row.some(x=>x.trim()))out.push(row);row=[];str="";continue}str+=c}if(str||row.length){row.push(str);out.push(row)}const fields=out.shift()||[];return out.map(r=>Object.fromEntries(fields.map((f,i)=>[f,r[i]??""]))).filter(x=>x.home&&x.away)}
 const val=x=>x===""||x===undefined||x===null?null:Number(x);
 const fmt=x=>x===null||x===undefined?"—":Number.isInteger(x)?String(x):x.toFixed(2).replace(".",",");
 const league=()=>LEAGUES.find(x=>x.id===state.league);
-const teamNames=()=>[...new Set(state.rows.flatMap(r=>[r.home,r.away]))].sort((a,b)=>a.localeCompare(b,"es"));
+const teamNames=()=>[...new Set([...state.rows,...state.fixtures].flatMap(r=>[r.home,r.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
 function stat(team){const rows=state.rows.filter(r=>r.home===team||r.away===team);let gf=0,ga=0,w=0,d=0,l=0,shots=0,shotsN=0,corners=0,cornersN=0,onTarget=0,targetN=0, fouls=0,foulsN=0;
 for(const r of rows){const home=r.home===team,a=val(home?r.ft_home:r.ft_away),b=val(home?r.ft_away:r.ft_home);if(a===null||b===null)continue;gf+=a;ga+=b;if(a>b)w++;else if(a<b)l++;else d++;for(const [field,fieldN,prop] of [["shots","shotsN","shots"],["onTarget","targetN","target"],["corners","cornersN","corners"],["fouls","foulsN","fouls"]]){const n=val(r[(home?"home_":"away_")+prop]);if(n!==null){if(field==="shots")shots+=n;if(field==="onTarget")onTarget+=n;if(field==="corners")corners+=n;if(field==="fouls")fouls+=n;if(fieldN==="shotsN")shotsN++;if(fieldN==="targetN")targetN++;if(fieldN==="cornersN")cornersN++;if(fieldN==="foulsN")foulsN++;}}}
 return {team,pj:w+d+l,w,d,l,gf,ga,points:3*w+d,shots:shotsN?shots/shotsN:null,shotsN,onTarget:targetN?onTarget/targetN:null,targetN,corners:cornersN?corners/cornersN:null,cornersN,fouls:foulsN?fouls/foulsN:null,foulsN}}
