@@ -372,8 +372,8 @@ async function selectLeague(id){
  if(!LEAGUES.some(x=>x.id===id))return;
  const seq=++selectionSeq, previousLeague=state.league;
  state.league=id;state.players=[];state.lookupStatus="";
- const wantedTeam=previousLeague===id?state.team:savedContext?.league===id?savedContext.team:"";
- const wantedOpponent=previousLeague===id?state.opponent:savedContext?.league===id?savedContext.opponent:"";
+ const wantedTeam=previousLeague===id&&state.team?state.team:savedContext?.league===id?savedContext.team:"";
+ const wantedOpponent=previousLeague===id&&state.opponent?state.opponent:savedContext?.league===id?savedContext.opponent:"";
  $("team").disabled=true;$("opponent").disabled=true;$("status").textContent="Consultando almacén para "+league().name+"…";
  let sourceLabel="";
  try{
