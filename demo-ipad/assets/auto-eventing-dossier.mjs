@@ -75,8 +75,8 @@ export function candidateToDraft({candidate, source, dossier, model, offset = 0}
   const hasRange = source && from != null && Number.isFinite(to) && to > from;
   const sourceMatches = candidate.source === 'soccer_data_export'
     ? Boolean(dossier.eventingMatchId && dossier.eventingMatchId === candidate.sourceId) : !candidate.sourceId ||
-    (source.kind === 'youtube' && model.youtube(source.url) === candidate.sourceId) ||
-    (source.kind === 'local' && source.id === candidate.sourceId);
+    (source?.kind === 'youtube' && model.youtube(source.url) === candidate.sourceId) ||
+    (source?.kind === 'local' && source.id === candidate.sourceId);
   const isYT = source?.kind === 'youtube' && model.youtube(source.url);
   const isLocal = source?.kind === 'local';
   const located = hasRange && sourceMatches && (isYT || isLocal);
