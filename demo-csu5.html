@@ -38,7 +38,7 @@ body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),r
 @media(max-width:900px){.campogram-grid{grid-template-columns:1fr}.lab-controls{grid-template-columns:1fr 1fr}.availability-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.lab-controls{grid-template-columns:1fr}.availability-grid{grid-template-columns:1fr 1fr}.campogram-header{flex-wrap:wrap}.campogram-card .pitch{min-height:180px}.club-watermark{font-size:70px}}
 @media print{.availability-grid,.campogram-state{print-color-adjust:exact;-webkit-print-color-adjust:exact}.lab-controls{display:none}.campogram-grid{grid-template-columns:1fr 1fr}.campogram-card{break-inside:avoid}.club-watermark{display:none}}
-</style>
+.zone-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}.zone-breakdown>div{border:1px solid #dfe9ef;background:#f8fbfc;border-radius:8px;padding:8px 7px;text-align:center}.zone-breakdown strong{display:block;color:#123e52;font-size:18px}.zone-breakdown span{display:block;color:#667f90;font-size:10px}.lab-controls{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){.lab-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:720px){.lab-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){.lab-controls{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div class="club-watermark" id="clubWatermark" aria-hidden="true">FA360</div>
@@ -105,6 +105,8 @@ body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),r
     <div><label for="historic">CLUB HISTÓRICO</label><select id="historic" disabled><option>Cargando clubes con eventos…</option></select></div>
     <div><label for="histMatch">PARTIDO PARA REMATES</label><select id="histMatch" disabled><option>Cargando partidos…</option></select></div>
     <div><label for="passPlayer">JUGADOR EN RED DE PASES</label><select id="passPlayer" disabled><option value="">Todas las conexiones</option></select></div>
+    <div><label for="networkScope">ALCANCE DE LA RED</label><select id="networkScope"><option value="season">Temporada histórica · agregado</option><option value="match">Partido seleccionado</option></select></div>
+    <div><label for="matchPeriod">PERIODO DEL PARTIDO</label><select id="matchPeriod"><option value="all">Partido completo</option><option value="1">Primer tiempo (periodo 1)</option><option value="2">Segundo tiempo (periodo 2)</option><option value="extra">Prórroga (periodos 3 y 4)</option></select></div>
   </div>
   <div class="lab-identity"><strong id="historicalTeam">ISL 2021/22</strong><span id="historyCoverage" class="muted">Consultando cobertura histórica…</span></div>
   <div id="spatialDataStatus" class="provenance-line" role="status" aria-live="polite">Cargando índice de eventos originales.</div>
@@ -124,17 +126,17 @@ body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),r
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">03</span><div><h3>Remates a favor</h3><span>Ubicación exacta del disparo · partido seleccionado</span></div><span class="campogram-state">Validación original</span></div>
     <div id="shotsForPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
-    <p id="shotsForCount" class="chart-footnote">Solo se dibujan puntos respaldados por coordenadas originales.</p>
+    <p id="shotsForCount" class="chart-footnote">Solo se dibujan puntos respaldados por coordenadas originales.</p><div id="shotsForZones" class="zone-breakdown" aria-label="Distribución de remates realizados por zona"></div>
   </article>
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">04</span><div><h3>Remates en contra</h3><span>Ubicaciones concedidas · espejo hacia la portería propia</span></div><span class="campogram-state">Validación original</span></div>
     <div id="shotsAgainstPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
-    <p id="shotsAgainstCount" class="chart-footnote">La representación se orienta hacia el área que defiende el equipo.</p>
+    <p id="shotsAgainstCount" class="chart-footnote">La representación se orienta hacia el área que defiende el equipo.</p><div id="shotsAgainstZones" class="zone-breakdown" aria-label="Distribución de remates recibidos por zona"></div>
   </article>
 </div>
 <section class="panel">
   <h2>Cinco carriles de progresión</h2><div class="gridtwo"><div><div id="lanes" class="bars">Selecciona un club histórico.</div></div>
-  <div><h3>Método y límites</h3><p class="muted" id="shotMethod">El mapa de remates de partido se calcula a partir de la ubicación real del evento StatsBomb y se contrasta con su resumen antes de mostrarse.</p><p class="muted">Los pases se agregan en la temporada histórica, mientras que los remates representan únicamente el partido seleccionado. Estas muestras no deben compararse como si fueran del mismo periodo.</p></div></div>
+  <div><h3>Método y límites</h3><p class="muted" id="shotMethod">El mapa de remates de partido se calcula a partir de la ubicación real del evento StatsBomb y se contrasta con su resumen antes de mostrarse.</p><p class="muted">La red puede consultarse por temporada completa o por el partido escogido. El filtro por periodo solo se aplica a los eventos originales del encuentro; nunca divide por mitades una cifra agregada de temporada.</p></div></div>
   <p class="method-note">Datos: <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data / Hudl</a> · <a href="https://statsbomb.com/media-pack/" target="_blank" rel="noopener noreferrer">Atribución y material oficial del proveedor</a>. La interpretación de ocupaciones, superioridades y debilidades requiere contraste en vídeo, no basta con el diagrama.</p>
 </section>
 </section>

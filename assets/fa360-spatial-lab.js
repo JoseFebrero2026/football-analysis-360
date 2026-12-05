@@ -8,7 +8,7 @@
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/historic/isl-2021-22/";
 const RAW="https://raw.githubusercontent.com/hudl/open-data/master/data/events/";
 const $=id=>document.getElementById(id);
-const V={index:null,team:null,match:null,shotRequest:0,loadingIndex:null,rawCache:new Map()};
+const V={index:null,team:null,match:null,shotRequest:0,loadingIndex:null,rawCache:new Map(),matchSample:null};
 const SVG="http://www.w3.org/2000/svg";
 function number(v){return typeof v==="number"&&Number.isFinite(v)}
 function count(n){return number(n)?n.toLocaleString("es-ES"):"Sin dato"}
@@ -47,19 +47,57 @@ function emptyPitch(id,reason){
  const x=$(id);if(!x)return;clear(x);const box=el("div",{class:"empty-pitch"});
  box.append(el("span",{class:"empty-mark"},"—"),el("strong",{},"No disponible"),el("span",{},reason));x.append(box);
 }
-function getPlayers(){return V.team?.pass_network?.nodes?.filter(n=>location(n.location)&&n.id!=null)||[]}
+function getPlayers(){const info=networkData();return info?.nodes?.filter(n=>location(n.location)&&n.id!=null)||[]}
+function periodAllowed(event,period){
+ if(period==="all")return true;
+ if(period==="extra")return event?.period===3||event?.period===4;
+ return event?.period===Number(period);
+}
+function shotZone(p){
+ if(!p?.loc)return null;
+ const [x,y]=p.loc;
+ if(x>=114&&y>=30&&y<=50)return "Área pequeña";
+ if(x>=102&&y>=18&&y<=62)return "Área grande";
+ return "Fuera del área";
+}
+function matchPassNetwork(events,id,period="all"){
+ const byId=new Map(),edges=new Map();
+ for(const e of events){
+  if(e?.type?.name!=="Pass"||String(e.team?.id)!==String(id)||!periodAllowed(e,period)||e.pass?.outcome)continue;
+  const from=e.player,to=e.pass?.recipient,loc=location(e.location);
+  if(!from?.id||!to?.id||!loc)continue;
+  const key=String(from.id)+"|"+String(to.id);
+  edges.set(key,(edges.get(key)||0)+1);
+  let p=byId.get(String(from.id));
+  if(!p){p={id:String(from.id),name:from.name||"No identificado",passes:0,actions:0,sx:0,sy:0,n:0};byId.set(String(from.id),p)}
+  p.passes++;p.sx+=loc[0];p.sy+=loc[1];p.n++;
+  if(!byId.has(String(to.id)))byId.set(String(to.id),{id:String(to.id),name:to.name||"No identificado",passes:0,actions:0,sx:0,sy:0,n:0});
+ }
+ // Receptor sin acciones propias en esta muestra: posición desconocida, se omite del dibujo.
+ const nodes=[...byId.values()].filter(p=>p.n>0).map(p=>({
+  id:p.id,name:p.name,passes:p.passes,location:[p.sx/p.n,p.sy/p.n]
+ }));
+ const validIds=new Set(nodes.map(n=>n.id));
+ const links=[...edges].map(([key,passes])=>{const [from,to]=key.split("|");return {from,to,passes}})
+  .filter(x=>validIds.has(x.from)&&validIds.has(x.to)).sort((a,b)=>b.passes-a.passes);
+ return {nodes,links};
+}
+function networkData(){
+ return $("networkScope")?.value==="match"?V.matchSample?.network:V.team?.pass_network;
+}
 function renderPassNetwork(){
  const target=$("passNetworkPitch");if(!target)return;
- const data=V.team?.pass_network;
+ const data=networkData();
  if(!data||!Array.isArray(data.nodes)||!Array.isArray(data.links)||!data.links.length){
   emptyPitch("passNetworkPitch","No existen conexiones verificadas de pases para el club histórico.");put("passFoot","");return;
  }
  const nodes=getPlayers(),nodesById=new Map(nodes.map(n=>[String(n.id),n]));
  const only=$("passPlayer").value;
+ const isMatch=$("networkScope")?.value==="match";
  const raw=data.links.filter(l=>nodesById.has(String(l.from))&&nodesById.has(String(l.to))&&number(l.passes)&&l.passes>0);
  const filtered=raw.filter(l=>!only||String(l.from)===only||String(l.to)===only).sort((a,b)=>b.passes-a.passes);
- if(!filtered.length){emptyPitch("passNetworkPitch","No existen conexiones para el filtro elegido.");put("passFoot","");return}
- const subset=filtered.slice(0,40),max=Math.max(...subset.map(l=>l.passes),1),svg=fieldSVG("Red dirigida de pases completados en la ISL 2021/22. Club "+V.team.team);
+ if(!filtered.length){emptyPitch("passNetworkPitch",isMatch?"No hay conexiones completas verificadas en este partido y periodo.":"No existen conexiones para el filtro elegido.");put("passFoot","");clear($("passLinks"));return}
+ const subset=filtered.slice(0,40),max=Math.max(...subset.map(l=>l.passes),1),svg=fieldSVG("Red de pases completados: "+V.team.team+" · "+(isMatch?"partido "+V.match?.date:"temporada")+" · ISL 2021/22");
  const defs=svgEl("defs"),marker=svgEl("marker",{id:"f360Arrow",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:4,markerHeight:4,orient:"auto-start-reverse"});
  marker.append(svgEl("path",{d:"M0 0 L10 5 L0 10 z",fill:"#ffd46c"}));defs.append(marker);svg.prepend(defs);
  for(const l of subset){
@@ -77,7 +115,7 @@ function renderPassNetwork(){
  }
  clear(target);target.append(svg);
  const top=subset.slice(0,3).map(l=>nodesById.get(String(l.from)).name+" → "+nodesById.get(String(l.to)).name+": "+count(l.passes)).join(" · ");
- put("passFoot",count(subset.length)+" conexiones visibles (máximo 40) de "+count(raw.length)+" disponibles. "+top+". Los nodos indican coordenadas medias de acciones, NO posición táctica ni tracking.");
+ put("passFoot",(isMatch?"Partido seleccionado · "+periodLabel($("matchPeriod").value):"Temporada 2021/22")+" · "+count(subset.length)+" conexiones visibles (máximo 40) de "+count(raw.length)+" disponibles. "+top+". Posición media de eventos de pase, NO formación táctica ni tracking.");
  renderPassTable(subset,nodesById);
 }
 function renderPassTable(links,nodes){
@@ -103,9 +141,10 @@ function renderTeam(){
  if(!team)return;
  put("historicalTeam",team.team+" · ISL 2021/22");
  put("historyCoverage",count(team.matches)+" partidos con eventos · "+count(team.ball_actions)+" acciones con balón · "+count(team.passes_success)+" pases completados");
+ V.matchSample=null;
  const ticker=$("historicBadge");
  if(ticker)ticker.textContent=team.team;
- initPlayerFilter();renderPassNetwork();
+ if($("networkScope").value==="season"){initPlayerFilter();renderPassNetwork()}else{emptyPitch("passNetworkPitch","Selecciona un partido; se analizarán únicamente sus pases cotejados.");clear($("passLinks"))}
  const items=matchesForTeam(team),select=$("histMatch"),prior=select.value;
  clear(select);select.append(el("option",{value:""},"Selecciona un partido documentado"));
  items.forEach(m=>select.append(el("option",{value:m.id},m.date+" · "+m.home+" "+m.home_goals+"-"+m.away_goals+" "+m.away)));
@@ -129,16 +168,17 @@ function onTeamChange(team){
  V.team=team;V.match=null;V.shotRequest++;put("historyCoverage","Consultando catálogo histórico…");
  if(V.index)renderTeam();else setStatus("Consultando catálogo histórico StatsBomb…");
 }
-function shotPoints(events,id){
- return events.filter(e=>e?.type?.name==="Shot"&&String(e.team?.id)===String(id))
+function periodLabel(value){return value==="1"?"1.ª parte":value==="2"?"2.ª parte":value==="extra"?"prórroga":"partido completo"}
+function shotPoints(events,id,period="all"){
+ return events.filter(e=>e?.type?.name==="Shot"&&String(e.team?.id)===String(id)&&periodAllowed(e,period))
   .map(e=>({id:e.id,player:e.player?.name||"Jugador no identificado",minute:e.minute,
-   loc:location(e.location),xg:number(e.shot?.statsbomb_xg)?e.shot.statsbomb_xg:null,
+   loc:location(e.location),period:e.period,xg:number(e.shot?.statsbomb_xg)?e.shot.statsbomb_xg:null,
    outcome:e.shot?.outcome?.name||"Desconocido"}));
 }
-function drawShots(id,shots,{attacking,team,opponent,date,game},coverage){
+function drawShots(id,shots,{attacking,team,date}){
  const box=$(id);clear(box);
- if(!shots.length){emptyPitch(id,"Ningún tiro registrado por el proveedor en este encuentro.");return}
- if(shots.some(s=>!s.loc)){emptyPitch(id,"La fuente no aporta coordenadas para todos los tiros. Se omite el mapa para no aparentar cobertura completa.");return}
+ if(!shots.length){emptyPitch(id,"Ningún tiro registrado por el proveedor en el periodo elegido.");renderShotZones(attacking?"shotsForZones":"shotsAgainstZones",[]);return}
+ if(shots.some(s=>!s.loc)){emptyPitch(id,"La fuente no aporta coordenadas para todos los tiros. Se omite el mapa para no aparentar cobertura completa.");renderShotZones(attacking?"shotsForZones":"shotsAgainstZones",[]);return}
  const svg=fieldSVG((attacking?"Remates efectuados por ":"Remates recibidos por ")+team+" · "+date);
  for(const s of shots){
   const x=attacking?s.loc[0]:120-s.loc[0],y=attacking?s.loc[1]:80-s.loc[1];
@@ -153,7 +193,18 @@ function drawShots(id,shots,{attacking,team,opponent,date,game},coverage){
   svgEl("circle",{cx:139,cy:460,r:6,fill:"#f9c84e"}),svgEl("text",{x:151,y:464},"Gol"));
  svg.append(legend);box.append(svg);
  const goals=shots.filter(s=>s.outcome==="Goal").length,xgCount=shots.filter(s=>s.xg!==null).length;
- put(attacking?"shotsForCount":"shotsAgainstCount",count(shots.length)+" remates · "+count(goals)+" goles en eventos"+(xgCount===shots.length?" · xG total "+decimal(shots.reduce((sum,s)=>sum+s.xg,0)):" · xG incompleto"));
+ put(attacking?"shotsForCount":"shotsAgainstCount",periodLabel($("matchPeriod").value)+" · "+count(shots.length)+" remates · "+count(goals)+" goles"+(xgCount===shots.length?" · xG total "+decimal(shots.reduce((sum,s)=>sum+s.xg,0)):" · xG incompleto"));
+ renderShotZones(attacking?"shotsForZones":"shotsAgainstZones",shots);
+}
+function renderShotZones(id,shots){
+ const root=$(id);if(!root)return;clear(root);
+ if(!shots.length||shots.some(s=>!s.loc))return;
+ const areas=["Área pequeña","Área grande","Fuera del área"];
+ areas.forEach(name=>{
+  const countInZone=shots.filter(s=>shotZone(s)===name).length;
+  const box=el("div"),n=el("strong",{},count(countInZone)),title=el("span",{},name);
+  box.append(n,title);root.append(box);
+ });
 }
 function validateAndRender(match,summary,raw){
  if(!Array.isArray(raw)||raw.length<30)throw Error("Origen sin suficientes eventos");
@@ -166,21 +217,27 @@ function validateAndRender(match,summary,raw){
  if(!own||!against)throw Error("Inconsistencia de identificadores originales del proveedor");
  const ours=shotPoints(raw,teamId),theirs=shotPoints(raw,opponentId);
  if(ours.length!==own.shots||theirs.length!==against.shots)throw Error("Recuento de tiros diferente entre fuente original y almacén. Diagrama bloqueado.");
- drawShots("shotsForPitch",ours,{attacking:true,team:V.team.team,date:match.date},own);
- drawShots("shotsAgainstPitch",theirs,{attacking:false,team:V.team.team,date:match.date},against);
+ const period=$("matchPeriod").value;
+ const subsetOurs=shotPoints(raw,teamId,period),subsetAgainst=shotPoints(raw,opponentId,period);
+ V.matchSample={id:String(match.id),raw,network:matchPassNetwork(raw,teamId,period)};
+ // No reutilizar la red agregada de temporada para un partido filtrado.
+ if($("networkScope").value==="match"){initPlayerFilter();renderPassNetwork()}
+ drawShots("shotsForPitch",subsetOurs,{attacking:true,team:V.team.team,date:match.date});
+ drawShots("shotsAgainstPitch",subsetAgainst,{attacking:false,team:V.team.team,date:match.date});
  put("shotMethod","En ataque: el origen del remate en coordenadas 120×80 (portería rival a la derecha). En contra: coordenadas espejadas x'=120−x, y'=80−y para mostrar el área propia a la izquierda; no representa la orientación física del estadio. "+count(raw.length)+" eventos inspeccionados del partido.");
- setStatus("Tiros cotejados con el archivo del partido · "+match.date+" · "+match.home+" "+match.home_goals+"-"+match.away_goals+" "+match.away+". Fuente: StatsBomb Open Data · 2021/22.");
+ setStatus("Eventos cotejados contra recuento COMPLETO del partido antes de filtrar · "+periodLabel($("matchPeriod").value)+" · "+match.date+" · "+match.home+" "+match.home_goals+"-"+match.away_goals+" "+match.away+" · StatsBomb 2021/22.");
 }
 async function loadShots(){
  const id=$("histMatch").value,seq=++V.shotRequest;
  if(!id||!pathSafe(id))return;
  const match=matchesForTeam(V.team).find(m=>String(m.id)===id);
  if(!match){setStatus("Partido no localizado en índice histórico.",true);return}
- V.match=match;
+ V.match=match;V.matchSample=null;
+ if($("networkScope").value==="match"){emptyPitch("passNetworkPitch","Verificando pases del partido seleccionado…");clear($("passLinks"))}
  setStatus("Contrastando eventos de "+match.home+"–"+match.away+" con StatsBomb 2021/22…");
  emptyPitch("shotsForPitch","Consultando ubicaciones originales de los tiros…");
  emptyPitch("shotsAgainstPitch","Contrastando con los recuentos del almacén…");
- put("shotsForCount","");put("shotsAgainstCount","");put("shotMethod","");
+ put("shotsForCount","");put("shotsAgainstCount","");put("shotMethod","");clear($("shotsForZones"));clear($("shotsAgainstZones"));
  try{
   let pair=V.rawCache.get(id);
   if(!pair){
@@ -194,6 +251,7 @@ async function loadShots(){
   emptyPitch("shotsForPitch","No disponible: "+e.message);
   emptyPitch("shotsAgainstPitch","No disponible: "+e.message);
   setStatus("No se pueden certificar los puntos del encuentro: "+e.message,true);
+  V.matchSample=null;if($("networkScope").value==="match"){emptyPitch("passNetworkPitch","Datos de partido no contrastados.");clear($("passLinks"))}
  }
 }
 function updateCurrent(name,league){
@@ -205,6 +263,22 @@ function updateCurrent(name,league){
 function init(){
  $("histMatch").addEventListener("change",loadShots);
  $("passPlayer").addEventListener("change",renderPassNetwork);
+ $("networkScope").addEventListener("change",()=>{
+  if($("networkScope").value==="match"){
+   if(V.matchSample){initPlayerFilter();renderPassNetwork()}else{emptyPitch("passNetworkPitch","Esperando datos cotejados del partido.");clear($("passLinks"))}
+  }else{initPlayerFilter();renderPassNetwork()}
+ });
+ $("matchPeriod").addEventListener("change",()=>{
+  // Se parte siempre del encuentro completo; nunca se divide un total agregado.
+  if(V.matchSample?.raw&&V.match){
+   try{
+    const id=V.match.home===V.team.team?V.match.home_team_id:V.match.away_team_id;
+    V.matchSample.network=matchPassNetwork(V.matchSample.raw,id,$("matchPeriod").value);
+    if($("networkScope").value==="match"){initPlayerFilter();renderPassNetwork()}
+    loadShots();
+   }catch{loadShots()}
+  }else loadShots();
+ });
  const club=$("historic");if(club)club.addEventListener("change",()=>{const t=global.FA360HistoricTeam?.();if(t)onTeamChange(t)});
  updateCurrent($("team")?.value,$("competition")?.value);
  loadIndex();
