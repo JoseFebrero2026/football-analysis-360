@@ -176,3 +176,14 @@
 @media screen and (prefers-reduced-motion: reduce) {
   #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn) { transition: none; }
 }
+
+/* v1.35.2 · auditoría de evidencias, complementaria a la revisión humana */
+#fu-shell .fatw-quality { border-top: 3px solid #ffbc00; }
+#fu-shell .fatw-quality summary { cursor: pointer; font-weight: 800; }
+#fu-shell .fatw-quality #fatw-quality { padding: 8px 0 2px; }
+#fu-shell .fatw-quality #fatw-quality > strong { color: #061747; }
+#fu-shell .fatw-quality #fatw-quality > p { font-size: 12px; line-height: 1.55; }
+#fu-shell .fatw-quality-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 8px; margin: 12px 0; }
+#fu-shell .fatw-quality-grid span { display: flex; flex-direction: column; border: 1px solid #d3ddeb; border-radius: 8px; padding: 10px 12px; background: #f9fbfe; color: #52647e; font-size: 12px; }
+#fu-shell .fatw-quality-grid b { font-size: 22px; color: #061747; }
+#fu-shell .fatw-quality .fatw-btn { margin: 4px 8px 4px 0; }
