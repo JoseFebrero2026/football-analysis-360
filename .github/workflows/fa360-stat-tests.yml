@@ -21,3 +21,11 @@ jobs:
           sudo apt-get install --yes --no-install-recommends ffmpeg
       - name: Ejecutar pruebas de regresión
         run: node --test tests/*.test.mjs tests/*.test.cjs
+      - name: Guardar capturas de la aplicación para control visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa360-visual-qa
+          path: warehouse-qa/*.png
+          if-no-files-found: ignore
+          retention-days: 7
