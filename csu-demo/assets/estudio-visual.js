@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const fmt=(x,n=0)=>!Number.isFinite(Number(x))?"—":Number(x).toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n});
 const state={mode:"spatial",team:"Mumbai City",player:null,currentTeam:"RC Deportivo",rank:"passes"};
-const hash=String(window.location?.hash||"").toLowerCase();if(hash==="#actual")state.mode="current";if(hash==="#goa")state.team="Goa";
+const rawHash=String(window.location?.hash||"");const hash=rawHash.toLowerCase();if(hash==="#actual")state.mode="current";if(hash==="#goa")state.team="Goa";if(hash.startsWith("#club=")){state.mode="current";try{const selected=decodeURIComponent(rawHash.slice(6));if((window.__fa360AdvancedSnapshots?.["ESP_1_la-liga"]?.advanced||[]).some(x=>x.team===selected))state.currentTeam=selected}catch(e){}}
 const CLANE=["Exterior izquierdo","Interior izquierdo","Central","Interior derecho","Exterior derecho"];
 const ALIAS={"Mumbai City":"Mumbai City FC","Goa":"FC Goa"};
 function mainNav(){
