@@ -1,0 +1,178 @@
+/* FA360 · acabado del visor y dossier. Cargar después de los estilos funcionales. */
+@media screen {
+  #fu-shell {
+    --pro-navy: #061747;
+    --pro-gold: #ffbc00;
+    --pro-line: #d3ddeb;
+    --pro-shadow: 0 16px 36px -24px #06174750, 0 3px 8px #06174706, inset 0 1px #fff;
+    background:
+      radial-gradient(ellipse at 100% 0, #ffbc001a, transparent 36rem),
+      radial-gradient(ellipse at 30% 45%, #17345e08, transparent 42rem),
+      linear-gradient(#17345e06 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, #17345e06 1px, transparent 1px) 0 0 / 32px 32px,
+      #f2f5f9;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+  #fu-shell .fu-side {
+    background: radial-gradient(ellipse at 100% 0, #244c7e75, transparent 58%), linear-gradient(160deg, #102450, #061747 65%, #061333);
+    border-right: 1px solid #344d7477;
+    box-shadow: 8px 0 32px -24px #06174790, inset -1px 0 #ffffff0c;
+  }
+  #fu-shell .fu-side::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--pro-gold), transparent);
+    pointer-events: none;
+  }
+  #fu-shell .fu-brand, #fu-shell .fu-foot { border-color: #c8d7f326; }
+  #fu-shell .fu-brandmark {
+    background: linear-gradient(145deg, #ffdd73, #ffbc00 75%);
+    box-shadow: 0 4px 14px #020b2440, inset 0 1px #fff7;
+  }
+  #fu-shell .fu-nav button:not([aria-current="page"]):hover:not(:disabled) {
+    background: #d3ddff0c !important;
+    border-color: #d3ddff26 !important;
+  }
+  #fu-shell .fu-nav button[aria-current="page"],
+  #fu-shell .fu-nav .fu-rival-tab[aria-current="page"] {
+    background: linear-gradient(110deg, #617ca44d, #415a8326) !important;
+    border-color: #c8d7f33d !important;
+    color: #fff !important;
+    box-shadow: inset 3px 0 var(--pro-gold), 0 4px 16px #020b2429, inset 0 1px #ffffff12 !important;
+  }
+  #fu-shell .fu-nav .fu-rival-tab[aria-current="page"] span { color: var(--pro-gold) !important; }
+  #fu-shell .fu-top {
+    position: relative;
+    background: radial-gradient(ellipse at 100% 0, #fff4d8, transparent 42%), linear-gradient(125deg, #fff, #f8faff);
+    border-bottom-color: var(--pro-line);
+    box-shadow: 0 5px 16px -12px #06174744;
+  }
+  #fu-shell .fu-top::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 25px;
+    width: 74px;
+    height: 2px;
+    background: var(--pro-gold);
+    pointer-events: none;
+  }
+  #fu-shell :is(.fu-hero, .fu-rival-hero, .fatw-hero) {
+    background: radial-gradient(ellipse at 100% 0, #e0b83b26, transparent 45%), linear-gradient(130deg, #17345e, #061747 72%);
+    box-shadow: 0 12px 24px -20px #061747a0, inset 0 1px #ffffff24;
+  }
+  #fu-shell .fatw-version { background: #ffffff08; border-color: #ffffff30; }
+  #fu-shell :is(.fu-card, .fu-kpi, .fatw-card, .favw-card, .famc, .favp):where(:not(.fatw-plan-chooser)) {
+    position: relative;
+    background: radial-gradient(ellipse at 100% 0, #ffbc0012, transparent 300px), linear-gradient(145deg, #fff 60%, #f8faff);
+    border-color: var(--pro-line);
+    box-shadow: var(--pro-shadow);
+  }
+  #fu-shell :is(.fu-kpi, .fatw-report-block, .fatw-plan-block, .fatw-action-form, .favw-card, .famc, .favp) {
+    border-top-color: var(--pro-gold);
+  }
+  #fu-shell :is(.fu-card, .favw-card)::after,
+  #fu-shell .fatw-card:not(.fatw-meta):not(.fatw-archive):not(.fatw-plan-chooser)::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 30px;
+    height: 14px;
+    border-top: 1px solid #17345e1c;
+    border-right: 1px solid #17345e1c;
+    border-radius: 0 5px 0 0;
+    background: linear-gradient(135deg, transparent 15px, #ffbc002e 16px, transparent 17px);
+    pointer-events: none;
+  }
+  #fu-shell .fatw-counts > span {
+    background: linear-gradient(135deg, #fff 55%, #f7f9fd);
+    border-color: var(--pro-line);
+    border-top-color: var(--pro-gold);
+    box-shadow: 0 6px 16px -13px #06174755, inset 0 1px #fff;
+  }
+  #fu-shell .fatw-toolbar { border-color: var(--pro-line); background: linear-gradient(120deg, #fff, #f8faff); box-shadow: 0 6px 16px -14px #06174744; }
+  #fu-shell .fatw-tabs { background: #f2f5f9; }
+  #fu-shell .fatw-tabs > button {
+    background: linear-gradient(180deg, #fff, #f8faff) !important;
+    box-shadow: 0 2px 4px #06174706, inset 0 1px #fff !important;
+  }
+  #fu-shell .fatw-tabs > button[aria-selected="true"] {
+    background: linear-gradient(135deg, #1d3764, #0b204c) !important;
+    box-shadow: inset 0 -3px var(--pro-gold), inset 0 1px #ffffff1a, 0 4px 10px -7px #06174780 !important;
+  }
+  #fu-shell :is(.fatw-filter, .fatw-structure, .favw-sources, .famc-search, .favp-selection) {
+    background: linear-gradient(125deg, #eef3fa, #f7f9fc);
+    box-shadow: inset 0 1px #fff;
+  }
+  #fu-shell :is(.fatw-evidence-card, .fatw-decision, .famc-calibration, .famc-segment, .favp-panel, .favp-candidate) {
+    background: #fff;
+    box-shadow: 0 3px 8px -6px #06174736;
+  }
+  #fu-shell .fatw-number { background: linear-gradient(145deg, #23416e, #061747); box-shadow: inset 0 1px #ffffff25, 0 3px 7px #06174715; }
+  #fu-shell .famc { --mc-petrol: #17345e; --mc-navy: #061747; --mc-line: #d3ddeb; --mc-muted: #52627b; }
+  #fu-shell .favp { --vp-petrol: #17345e; --vp-navy: #061747; --vp-line: #d3ddeb; --vp-muted: #52627b; }
+  #fu-shell :is(.favw-mode, .favp-summary-count, .favp-order, .fatw-match-clock) { color: #17345e; border-color: #cad7e9; background: #edf2fa; }
+  #fu-shell .famc-live[data-synced="true"] { background: #edf2fa; border-color: #b6c8e2; color: #061747; box-shadow: inset 3px 0 var(--pro-gold); }
+  #fu-shell .favp-queue-item.is-playing { background: #fff8e6; border-color: #b58b14; box-shadow: inset 4px 0 var(--pro-gold); }
+  #fu-shell :is(.favw-export, .favp-export, .favp-playback, .famc-preview) {
+    background: linear-gradient(125deg, #f0f4fb, #f9fbfe);
+    border-color: #c5d3e6;
+  }
+  #fu-shell .favw-export { border-left-color: var(--pro-gold); }
+  #fu-shell .favw-export h4, #fu-shell .favw-export-progress span { color: #17345e; }
+  #fu-shell .favw-export-progress progress { accent-color: #17345e; }
+  /* Sólo se sobreescriben los !important que ya usan los controles originales. */
+  #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn) {
+    background: linear-gradient(180deg, #fff, #f7f9fd) !important;
+    border-color: #bdcce1 !important;
+    box-shadow: 0 2px 4px #06174708, inset 0 1px #fff !important;
+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn):hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffdf6, #fff6df) !important;
+    border-color: #b2913c !important;
+    box-shadow: 0 4px 8px -5px #06174744, inset 0 1px #fff !important;
+  }
+  #fu-shell :is(.fu-btn-primary, .fatw-primary, .favw-primary, .famc-primary, .favp-primary) {
+    background: linear-gradient(180deg, #1d3764, #0b204c) !important;
+    border-color: #17345e !important;
+    color: #fff !important;
+    box-shadow: 0 3px 6px #06174718, inset 0 1px #ffffff20 !important;
+  }
+  #fu-shell :is(.fu-btn-primary, .fatw-primary, .favw-primary, .famc-primary, .favp-primary):hover:not(:disabled) {
+    background: linear-gradient(180deg, #294a7a, #17345e) !important;
+    border-color: #49638c !important;
+    color: #fff !important;
+  }
+  #fu-shell .fu-btn-call, #fu-shell .fu-btn-call:hover:not(:disabled) {
+    background: linear-gradient(155deg, #ffdc72, #ffbc00) !important;
+    border-color: #d9a215 !important;
+    color: #061747 !important;
+  }
+  #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn):disabled {
+    background: #e7ecf4 !important;
+    border-color: #d7dfeb !important;
+    color: #66758c !important;
+    box-shadow: none !important;
+    opacity: 1;
+  }
+  #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn):focus-visible {
+    outline: 3px solid #a47700;
+    outline-offset: 3px;
+  }
+}
+@media screen and (max-width: 650px) {
+  #fu-shell { background-size: auto, auto, 40px 40px, 40px 40px, auto; }
+  #fu-shell .fu-top::after { left: 16px; width: 50px; }
+  #fu-shell :is(.fu-card, .favw-card)::after,
+  #fu-shell .fatw-card:not(.fatw-meta):not(.fatw-archive):not(.fatw-plan-chooser)::after { width: 22px; right: 9px; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  #fu-shell :is(.fu-btn, .fatw-btn, .favw-btn, .famc-btn, .favp-btn) { transition: none; }
+}
