@@ -914,7 +914,7 @@
         note('El ID debe tener el formato match_ seguido de 12 caracteres en minúsculas o quedar vacío.');
         return;
       }
-      d[target.dataset.meta] = target.value.trim(); changed = true; setHeader();
+      d[target.dataset.meta] = target.dataset.meta === 'eventingMatchId' ? target.value.trim() : target.value; changed = true; setHeader();
       if (videoWorkspaceHandle && ['own', 'name'].includes(target.dataset.meta)) videoWorkspaceHandle.refreshActions(d.actions);
     } else if (target.hasAttribute('data-brand')) {
       d.reportProfile.brand = target.value; changed = true;
