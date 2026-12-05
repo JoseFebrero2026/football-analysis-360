@@ -52,7 +52,7 @@ function parseCSV(input){
 const rawLeagues=window.__fa360BundledLeagueCSV||{};
 const rawRosters=window.__fa360BundledRosterCSV||{};
 const cache=new Map(),rosterCache=new Map();
-const state={league:"ESP_1_la-liga",team:"",opponent:"",view:"inicio",playerSearch:"",position:"",compareTeam:"",compareA:"",compareB:"",notes:{},selectedPlayer:"",imported:[],info:""};
+const state={league:"ESP_1_la-liga",team:"",opponent:"",view:"inicio",playerSearch:"",position:"",compareTeam:"",compareA:"",compareB:"",notes:{},selectedPlayer:"",imported:[],info:"",eventLog:window.__fa360CaseStudy||null,eventFilter:"all",eventShowAll:false};
 try{const saved=localStorage.getItem("fa360_csu4_pro_notes");if(saved){const o=JSON.parse(saved);if(o&&typeof o==="object"&&!Array.isArray(o))state.notes=o}}catch(e){}
 const currentLeague=()=>LEAGUES.find(l=>l.id===state.league)||LEAGUES[0];
 function leagueData(id=state.league){
@@ -282,6 +282,79 @@ function selectedCompare(){
  const html=dualBar("Goles por 90",goalsP,goalsQ,compatible?"Mismo origen de datos":"Sin métricas comparables");
  return '<div class="section-title"><h2>'+esc(p.name)+' / '+esc(q.name)+'</h2></div><div class="grid grid-2">'+metric("Minutos A / Goles A",p.minutes,fmt(p.goals)+" goles · "+esc(teamA))+metric("Minutos B / Goles B",q.minutes,fmt(q.goals)+" goles · "+esc(teamB))+'</div><div style="margin-top:13px">'+html+'</div><p class="muted tiny">'+(compatible?"Mismo proveedor, temporada y alcance declarados; verificar metodología antes de inferir diferencias deportivas.":"Datos descriptivos de distinta procedencia o incompletos; se omiten ratios no homogéneos.")+'</p>';
 }
+
+const EVENT_LABELS={goal:"Gol",shot_on_target:"Remate a puerta",shot_off_target:"Remate fuera",shot_blocked:"Remate bloqueado",corner:"Saque de esquina",yellow_card:"Tarjeta amarilla",red_card:"Tarjeta roja",substitution:"Sustitución"};
+function eventLabel(type){return EVENT_LABELS[type]||String(type||"Evento").replaceAll("_"," ")}
+function eventMoment(e){return String(e.match_minute??e.minute??"—")}
+function eventSort(a,b){
+ const ma=Number(String(a.minute??0).split("+")[0])||0,mb=Number(String(b.minute??0).split("+")[0])||0;
+ return ma-mb||(Number(a.period)||0)-(Number(b.period)||0);
+}
+function safeExternal(url){
+ try{const u=new URL(String(url||""));return u.protocol==="https:"?u.toString():""}catch(e){return ""}
+}
+function caseEvents(){return Array.isArray(state.eventLog?.events)?state.eventLog.events.filter(x=>x&&typeof x==="object"):[]}
+function caseMatchesContext(){
+ const match=state.eventLog?.match||{};
+ const home=clean(match.home_team),away=clean(match.away_team);
+ return (home===clean(state.team)&&away===clean(state.opponent))||(away===clean(state.team)&&home===clean(state.opponent));
+}
+function validateEventing(o){
+ if(!o||typeof o!=="object"||Array.isArray(o)||!Array.isArray(o.events))throw Error("El archivo no contiene un array de eventos.");
+ if(o.events.length>3000)throw Error("El archivo supera el límite de 3000 eventos.");
+ if(!o.match||typeof o.match!=="object")throw Error("El archivo no identifica el partido.");
+ const limited=o.events.filter(e=>e&&typeof e==="object").map(e=>({
+  id:String(e.id||""),minute:e.minute,match_minute:e.match_minute,period:e.period,
+  event_type:String(e.event_type||""),team:String(e.team||""),player:String(e.player||""),
+  source:String(e.source||""),source_url:String(e.source_url||""),video_offset_seconds:e.video_offset_seconds??null,
+  verification:String(e.verification||"")
+ }));
+ return {schema:String(o.schema||"FA360-imported-eventing"),match:o.match,
+  capture:o.capture||{},data_quality:o.data_quality||{},score_snapshots:Array.isArray(o.score_snapshots)?o.score_snapshots.slice(0,20):[],
+  statistics_snapshots:Array.isArray(o.statistics_snapshots)?o.statistics_snapshots.slice(0,10):[],events:limited};
+}
+function eventTile(e,index){
+ const url=safeExternal(e.source_url),video=e.video_offset_seconds;
+ const className=e.event_type==="goal"?"good":e.event_type==="yellow_card"?"warn":"neutral";
+ return '<div class="event-row"><span class="event-minute">'+esc(eventMoment(e))+"′"+'</span><div><div class="event-main">'+esc(eventLabel(e.event_type))+' · '+esc(e.player||"Jugador no identificado")+'</div><div class="event-detail">'+esc(e.team||"Equipo por revisar")+'</div></div><div><div class="event-tags">'+badge(e.source||"Fuente no declarada",className)+badge(video===null?"Sin enlace temporal de vídeo":"Vídeo sincronizado","warn")+'</div>'+(url?'<a class="tiny" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente ↗</a>':'<span class="tiny muted">Sin enlace de fuente</span>')+'</div><div><button type="button" class="btn ghost small" data-event-attach="'+index+'">Referenciar en análisis</button></div></div>';
+}
+function renderEventing(){
+ const log=state.eventLog,events=caseEvents(),counts={};
+ for(const e of events)counts[e.event_type]=(counts[e.event_type]||0)+1;
+ const match=log?.match||{},score=log?.score_snapshots?.at(-1)||null,filter=state.eventFilter;
+ const meta=log?.capture||{};
+ let head='<div class="section-title"><h2>Banco de eventos y evidencias</h2><p>Registro de proveedores · la verificación visual es otra capa</p></div>'+
+ '<div class="panel"><div class="btn-row" style="justify-content:space-between"><div>'+badge("Privado en esta sesión","good")+' '+badge("Sin vídeo sincronizado","warn")+'</div><div class="event-controls"><label for="eventFile" style="margin:0">Importar eventing JSON</label><input id="eventFile" type="file" accept=".json,application/json" style="max-width:230px;font-size:11px"></div></div><p class="tiny muted">Importación local: no se envía el archivo a ningún servidor. Para registrar una evidencia táctica, el analista debe revisar el vídeo y documentar el minuto.</p></div>';
+ if(!log||!events.length)return head+'<div class="panel section"><h3>No hay un registro de eventos incorporado</h3><div class="outline">Importa un eventing JSON con partido, fecha y eventos. La plataforma no genera eventos ni vídeos ficticios.</div></div>';
+ const types=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ const selected=events.map((e,i)=>({...e,_index:i})).filter(e=>filter==="all"||e.event_type===filter).sort(eventSort);
+ const shown=state.eventShowAll?selected:selected.slice(0,20);
+ const hasMatch=caseMatchesContext(),top3=types.slice(0,3);
+ head+='<div class="section grid grid-4">'+metric("Eventos recopilados",events.length,"Proveedor · no exhaustivos")+metric("Goles registrados",counts.goal||0,"Verificar con marcador final")+metric("Remates registrados",(counts.shot_on_target||0)+(counts.shot_off_target||0)+(counts.shot_blocked||0),"Cobertura parcial")+metric("Cortes de vídeo validados",events.filter(e=>e.video_offset_seconds!==null&&e.video_offset_seconds!==undefined).length,"No equiparar minuto con offset")+'</div>';
+ head+='<div class="section grid grid-2"><div class="panel"><span class="eyebrow">CASO DE PARTIDO</span><h2 style="margin:8px 0">'+esc(match.home_team||"Club local")+' <span style="color:#e4b540">vs</span> '+esc(match.away_team||"Club visitante")+'</h2><p class="muted small">'+esc(match.competition||"Competición no declarada")+' · '+esc(match.date||"Fecha no declarada")+' · '+esc(meta.match_status||"Estado sin registrar")+'</p><div class="btn-row">'+(score?badge("Marcador informado: "+score.home_score+" – "+score.away_score,"good"):"")+badge(hasMatch?"Contexto actual coincidente":"Caso independiente",hasMatch?"good":"warn")+'</div><div class="story">Fuente: registro FA360 de eventos públicos reportados por proveedores. Ninguno está contrastado mediante visionado de vídeo en el fichero importado.</div>'+
+ '<div class="btn-row" style="margin-top:16px"><button type="button" class="btn gold" data-event-context="1">Analizar este partido</button>'+(safeExternal(match.official_matchcentre)?'<a class="btn ghost small" href="'+esc(safeExternal(match.official_matchcentre))+'" target="_blank" rel="noopener noreferrer">Matchcentre ↗</a>':"")+'</div></div>'+
+ '<div class="panel"><span class="eyebrow">FUENTES · TRAZABILIDAD</span><h2 style="margin:8px 0">Estado de verificación</h2><p class="small">'+esc(log.data_quality?.observations||"Eventos reportados por proveedor; verificación visual pendiente.")+'</p><div class="outline">Minuto de partido no equivale a segundo de vídeo. Sin sincronización comprobada no se generan clips ni fotogramas.</div><p class="tiny muted">Última consulta declarada: '+esc(meta.last_check_madrid||"Sin dato")+'</p></div></div>';
+ head+='<section class="section"><div class="section-title"><h2>Cronología de eventos</h2><p>Distribución por minuto de partido · no es timeline del archivo audiovisual</p></div><div class="panel"><div class="event-timeline">'+events.filter(e=>e.event_type==="goal"||e.event_type==="shot_on_target"||e.event_type==="corner").slice().sort(eventSort).map(e=>{
+  const key=e.event_type==="goal"?"goal":"",len=e.event_type==="goal"?85:e.event_type==="shot_on_target"?56:28;
+  return '<div class="event-block '+key+'" title="'+esc(eventLabel(e.event_type)+' '+eventMoment(e)+' '+(e.player||""))+'"><span class="stem" style="height:'+len+'px"></span><span>'+esc(eventMoment(e))+"′"+'</span></div>';
+ }).join("")+'</div><div class="legend" style="margin-top:12px"><span>Altura: categoría de evento, no intensidad ni posición</span><span>Goles en dorado</span></div></div></section>';
+ head+='<section class="section"><div class="section-title"><h2>Registro auditado por procedencia</h2><p>'+shown.length+' de '+selected.length+' registros para el filtro</p></div><div class="panel"><div class="btn-row" style="margin-bottom:13px"><button class="btn '+(filter==="all"?"gold":"ghost")+' small" data-event-filter="all">Todos ('+events.length+')</button>'+types.map(([type,n])=>'<button class="btn '+(filter===type?"gold":"ghost")+' small" data-event-filter="'+esc(type)+'">'+esc(eventLabel(type))+' ('+n+')</button>').join("")+'</div>'+
+ '<div class="event-controls" style="margin:10px 0 15px"><label for="eventPhase" style="margin:0">Momento para referencia:</label><select id="eventPhase">'+PHASES.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("")+'</select><span class="tiny muted">El analista elige la fase; no se clasifica tácticamente de forma automática.</span></div>'+
+ shown.map(e=>eventTile(e,e._index)).join("")+(selected.length>20?'<div style="margin-top:12px"><button class="btn ghost small" data-event-more="1">'+(state.eventShowAll?"Mostrar menos":"Mostrar todos los "+selected.length+" eventos")+'</button></div>':"")+'</div></section>';
+ return head;
+}
+function attachEvent(index){
+ const e=caseEvents()[index];if(!e)return;
+ const phase=$("eventPhase")?.value||"conbalon";if(!PHASES.some(p=>p.id===phase))return;
+ const eventText="Referencia de proveedor: "+eventLabel(e.event_type)+" · "+(e.team||"")+" · "+(e.player||"")+" · minuto "+eventMoment(e)+". Pendiente de comprobar en vídeo.";
+ const src=(e.source||"Origen no identificado")+(safeExternal(e.source_url)?" · "+safeExternal(e.source_url):"");
+ const match=state.eventLog?.match||{};
+ if(clean(match.home_team)==="fcgoa"&&clean(match.away_team)==="mumbaicityfc"){setupLeague("IND_1_super-league");chooseTeam("FC GOA");state.opponent="Mumbai City FC";syncSelectors()}
+ const prior=phaseNote(phase),text=prior.text?prior.text+"\n\n"+eventText:eventText;
+ writeNote(phase,{text,source:prior.source?prior.source+" | "+src:src,status:"pendiente"});
+ setView("rival");
+}
+
 function renderScouting(){
  const players=roster(),positions=[...new Set(players.map(x=>x.position))].sort((a,b)=>a.localeCompare(b,"es")),teamCount=leagueData().teams.filter(t=>SQUADS[state.league+"|"+t]).length;
  const options=leagueData().teams.map(t=>'<option value="'+esc(t)+'"'+(t===(state.compareTeam||state.team)?' selected':'')+'>'+esc(t)+'</option>').join("");
@@ -291,14 +364,24 @@ function renderScouting(){
 }
 function dossierData(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),notes=getNotes(),progress=noteProgress();
- return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
+ return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),match_eventing:caseMatchesContext()?state.eventLog:null,sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
 }
 function summaryNotes(){
  return PHASES.map(p=>{const n=phaseNote(p.id);return '<div class="note-preview"><strong>'+esc(p.title)+'</strong> '+badge(n.status==="contrastado"?"Contrastado":n.status==="observado"?"Observado":"Pendiente",n.status==="contrastado"?"good":"warn")+'<p style="white-space:pre-wrap;margin:8px 0 4px">'+esc(n.text||"Sin observaciones registradas.")+'</p><span class="muted tiny">Evidencia: '+esc(n.source||"No aportada")+'</span><p style="white-space:pre-wrap;margin:9px 0 3px"><strong>Decisión:</strong> '+esc(n.action||"Sin recomendación registrada")+'</p><span class="muted tiny">Prioridad: '+esc(n.priority||"Sin asignar")+'</span></div>'}).join("");
 }
+
+function eventingAppendix(){
+ const events=caseEvents();if(!events.length||!caseMatchesContext())return "";
+ const goals=events.filter(e=>e.event_type==="goal"),score=state.eventLog?.score_snapshots?.at(-1);
+ return '<h3>05 · Registro de eventos del partido (proveedores)</h3><div class="btn-row">'+badge(events.length+" eventos reportados","warn")+(score?badge("Marcador final informado: "+score.home_score+" – "+score.away_score,"good"):"")+'</div>'+
+ '<p>Acciones seleccionadas del registro, no una captura exhaustiva ni verificación mediante vídeo. Los minutos de partido no son enlaces temporales de vídeo.</p>'+
+ goals.map(e=>'<p><strong>'+esc(eventMoment(e))+"′ · "+esc(eventLabel(e.event_type))+':</strong> '+esc(e.player||"Jugador sin confirmar")+' ('+esc(e.team||"")+' ) · Fuente '+esc(e.source||"no declarada")+'</p>').join("")+
+ '<p class="tiny muted">Para revisar los '+events.length+' registros y sus enlaces de procedencia, abre el módulo Banco de eventos.</p>';
+}
+
 function dossierSheet(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),pr=noteProgress();
- return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME PREPARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista; '+pr.withDecision+' con decisiones propuestas. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p><p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
+ return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME PREPARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+eventingAppendix()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista; '+pr.withDecision+' con decisiones propuestas. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p><p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
 }
 function renderDossier(){
  const pr=noteProgress();return '<div class="section-title"><h2>Dosier profesional de partido</h2><p>Exportación y lectura para cuerpo técnico</p></div><div class="panel" style="margin-bottom:15px"><div class="btn-row" style="justify-content:space-between"><div>'+badge(pr.withText+"/5 momentos anotados",pr.withText?"good":"warn")+' '+badge(pr.contrasted+"/5 con evidencia contrastada",pr.contrasted?"good":"warn")+'</div><div class="btn-row"><button type="button" class="btn gold" data-print="1">Imprimir / Guardar PDF</button><button type="button" class="btn ghost" data-export="json">Exportar JSON</button></div></div><p class="tiny muted" style="margin:10px 0 0">El dosier es un formato profesional de trabajo; su apartado táctico depende de observaciones verificadas del analista, no de algoritmos que inventen comportamientos.</p></div>'+dossierSheet();
@@ -324,6 +407,7 @@ const views={
 inicio:{title:"Centro de mando",desc:"El partido y sus preguntas de análisis, conectados con resultados, scouting y dosier.",render:renderInicio},
 rival:{title:"Análisis del rival",desc:"Observación por momentos del juego: hipótesis, evidencia, verificación y decisiones.",render:renderRival},
 analytics:{title:"Data Analytics",desc:"Comparativas y evolución por equipo sin mezclar muestras ni fabricar indicadores.",render:renderAnalytics},
+eventing:{title:"Banco de eventos",desc:"Acciones registradas por proveedores, cronología y enlace a evidencias, sin fingir sincronización con el vídeo.",render:renderEventing},
 scouting:{title:"Scouting",desc:"Consulta de jugadores y comparación individual con controles de procedencia.",render:renderScouting},
 dossier:{title:"Dosier de partido",desc:"Documento de trabajo para exportar y compartir tras verificar las observaciones.",render:renderDossier},
 metodo:{title:"Fuentes y método",desc:"Estado de la información, licencias, cobertura y arquitectura de evidencias.",render:renderMetodo}
@@ -366,6 +450,10 @@ function bind(){
  root.addEventListener("click",e=>{
   const nav=e.target.closest("[data-nav]");if(nav){setView(nav.dataset.nav);return}
   const note=e.target.closest("[data-addnote]");if(note){importQuestion(Number(note.dataset.q),note.dataset.addnote);return}
+  const caseNav=e.target.closest("[data-event-context]");if(caseNav){if(state.eventLog?.match){setupLeague("IND_1_super-league");chooseTeam("FC GOA");state.opponent="Mumbai City FC";syncSelectors();setView("eventing")}return}
+  const eventFilter=e.target.closest("[data-event-filter]");if(eventFilter){state.eventFilter=eventFilter.dataset.eventFilter;state.eventShowAll=false;render();return}
+  const eventMore=e.target.closest("[data-event-more]");if(eventMore){state.eventShowAll=!state.eventShowAll;render();return}
+  const eventLink=e.target.closest("[data-event-attach]");if(eventLink){attachEvent(Number(eventLink.dataset.eventAttach));return}
   const profile=e.target.closest("[data-player]");if(profile){state.selectedPlayer=profile.dataset.player;render();return}
   const print=e.target.closest("[data-print]");if(print){printDossier();return}
   const exportBtn=e.target.closest("[data-export]");if(exportBtn){downloadJSON();return}
@@ -385,6 +473,7 @@ function bind(){
   if(target.id==="cmpTeam"){state.compareTeam=target.value;state.compareB="";render();return}
   if(target.id==="cmpA"){state.compareA=target.value;render();return}
   if(target.id==="cmpB"){state.compareB=target.value;render();return}
+  if(target.id==="eventFile"){const file=target.files?.[0];if(!file)return;if(file.size>3000000){alert("Archivo demasiado grande (máximo 3 MB).");return}file.text().then(text=>{const parsed=validateEventing(JSON.parse(text));state.eventLog=parsed;state.eventFilter="all";state.eventShowAll=false;setView("eventing")}).catch(err=>alert("No se pudo importar el registro: "+err.message));return}
  });
 }
 function start(){try{bind();setupLeague(state.league)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
