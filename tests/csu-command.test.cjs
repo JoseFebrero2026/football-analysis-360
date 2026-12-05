@@ -66,7 +66,7 @@ test('Las siete ligas renderizan los seis módulos sin fallo',()=>{
 test('El informe conserva evidencias y no permite marcar contrastado sin fuente',()=>{
  const {app,storage,alerts}=boot();
  app.saveStatus('conbalon','contrastado',{value:'contrastado'});
- assert.equal(app.phaseNote('conbalon').status,undefined);
+ assert.equal(app.phaseNote('conbalon').status,'pendiente');
  assert.ok(alerts.length===1,'must warn about absent evidence');
  app.writeNote('conbalon',{text:'Observación hipotética validable: progresión por fuera',status:'observado'});
  app.writeNote('conbalon',{source:'Vídeo autorizado, minuto 13:15'});
