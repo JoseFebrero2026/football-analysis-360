@@ -182,6 +182,8 @@ async function main(){
   club_season_records:leagueCounts.teams,players_with_named_goals:leagueCounts.scorer_records,
   historical_spatial_matches:spatial.status==="fulfilled"?spatial.value.available_matches:null,
   historical_spatial_events:spatial.status==="fulfilled"?spatial.value.events_total:null,
+  historical_spatial_clubs:spatial.status==="fulfilled"?spatial.value.aggregated_clubs??null:null,
+  historical_player_records:spatial.status==="fulfilled"?spatial.value.player_season_records??null:null,
   recent_official_video_links:video.status==="fulfilled"?video.value.count:null,
   sources:statuses,
   limits:["Not all competitions have player data","Spatial events refer to Indian Super League 2021/22, not current 2026/27",
