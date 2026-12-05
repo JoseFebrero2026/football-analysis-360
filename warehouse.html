@@ -20,7 +20,7 @@ h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.045em;line-height:1.13;margin
 .lead{color:#6b819a;max-width:900px;margin:0 0 20px;font-size:13px}.eyebrow{font-size:10px;color:#367181;letter-spacing:.13em;font-weight:900;text-transform:uppercase}
 .hero{background:radial-gradient(circle at 90% 0,#294b71,transparent 58%),linear-gradient(110deg,#08182f,#103652);color:white;padding:24px 28px;border-radius:16px;box-shadow:0 10px 24px #10264819;margin-bottom:17px}
 .hero .eyebrow{color:#ffe28d}.hero h1{margin:8px 0;font-size:clamp(23px,3.2vw,34px)}.hero p{color:#d5e0ec;margin:0;max-width:800px;font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 6px 18px #132a4810;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 6px 18px #132a4810;min-width:0}
 .card .k{color:#6d849e;letter-spacing:.11em;font-size:10px;text-transform:uppercase;font-weight:850}
 .card .v{font-size:29px;font-weight:900;letter-spacing:-.055em;color:#153657;line-height:1.4;margin:3px 0}
 .card .n{font-size:11px;color:#788ba3}.tag{display:inline-block;background:#e7f0f7;color:#235572;border-radius:30px;font-weight:750;font-size:10px;padding:5px 9px}
@@ -56,7 +56,7 @@ tr.current{background:#fff6e2}tr.selectable{cursor:pointer}.tiny{font-size:11px;
 <body><div class="shell">
 <aside><div class="brand">FOOTBALL<br>ANALYSIS <em>360°</em><small>Del análisis a la toma de decisiones</small></div>
 <a class="aside-link active" href="#competiciones">◈ Competiciones</a>
-<a class="aside-link" href="#clubes">▥ Equipos y partidos</a>
+<a class="aside-link" href="#clubes">▥ Equipos, jugadores y partidos</a>
 <a class="aside-link" href="#espacial">⌗ Mapas y pases reales</a>
 <a class="aside-link" href="./warehouse-season.html" style="border:1px solid #ffcb54;color:#ffe099">◈ Informe visual por club ↗</a>
 <a class="aside-link" href="#videos">▣ Videoteca ISL</a>
@@ -277,7 +277,9 @@ async function boot(){
    metric("Competiciones disponibles",m.competitions,"Con registros actuales o copia anterior")+
    metric("Partidos almacenados",m.matches,"Resultados de 2026/27")+
    metric("Registros equipo-temporada",m.club_season_records,"Equipos por competición")+
-   metric("Eventos históricos",m.historical_spatial_events,"Acciones StatsBomb ISL 2021/22");
+   metric("Eventos históricos",m.historical_spatial_events,"Acciones StatsBomb ISL 2021/22")+
+   metric("Fichas individuales",m.current_player_roster_records,"Nueve plantillas con fuente y fecha")+
+   metric("Vídeos oficiales",m.recent_official_video_links,"Enlaces sin copiar el archivo");
   $("status").textContent="Actualizado · "+date(m.generated_at);
   $("status").className="tag ok";
   $("lastUpdate").textContent="Última ejecución: "+date(m.generated_at);
