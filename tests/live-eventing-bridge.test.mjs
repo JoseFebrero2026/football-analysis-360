@@ -47,3 +47,62 @@ test('bound candidate count and document length',()=>{
   assert.throws(()=>bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:Array.from({length:501},()=>candidate())}),/500/);
   assert.throws(()=>bridge.parse('x'.repeat(2*1024*1024+1)),/2 MiB/);
 });
+
+test('batch planner accepts up to thirty, with stable provenance and pending review',()=>{
+  const events=Array.from({length:42},(_,i)=>candidate({id:'c_'+i,videoSeconds:i*20}));
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events});
+  const plan=bridge.planBatch(parsed,[],{videoId:id,limit:30,maxActions:500});
+  assert.equal(plan.selected.length,30);
+  assert.equal(plan.deferred,12);
+  const a=bridge.toAction(plan.selected[0],id,'a_unique_1',String);
+  assert.equal(a.eventingRef,id+':c_0');
+  assert.equal(a.review,'Pendiente');
+  assert.equal(a.draft,true);
+  assert.equal(a.team,'');
+  assert.equal(a.playername,'');
+  assert.equal(a.sectionId,'');
+});
+test('batch planner rejects another dossier video without mutating evidence',()=>{
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:[candidate()]});
+  const old=[{id:'unchanged'}];
+  assert.throws(()=>bridge.planBatch(parsed,old,{videoId:'another12345'}),/no coincide/);
+  assert.deepEqual(old,[{id:'unchanged'}]);
+});
+test('the same imported candidate is not cloned on a second batch',()=>{
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:[candidate()]});
+  const action=bridge.toAction(parsed.events[0],id,'stable',String);
+  const plan=bridge.planBatch(parsed,[action],{videoId:id});
+  assert.equal(plan.selected.length,0);
+  assert.equal(plan.duplicate,1);
+});
+test('legacy v1.36.0 imported draft without event ref is deduplicated',()=>{
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:[candidate()]});
+  const legacy=bridge.toDraft(parsed.events[0],id);
+  const previous={videourl:legacy.videourl,observation:legacy.observation,sourcematch:legacy.sourcematch};
+  const plan=bridge.planBatch(parsed,[previous],{videoId:id});
+  assert.equal(plan.selected.length,0);
+  assert.equal(plan.duplicate,1);
+});
+test('capacity prevents overfilling a dossier and leaves remaining candidates',()=>{
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:[candidate(),candidate({id:'c_2'})]});
+  const plan=bridge.planBatch(parsed,[{id:'one'}],{videoId:id,maxActions:2,limit:30});
+  assert.equal(plan.selected.length,1);
+  assert.equal(plan.deferred,1);
+  assert.equal(plan.capacity,1);
+});
+test('candidate with missing time is imported without a made-up range',()=>{
+  const parsed=bridge.parse({schema:bridge.SCHEMA,sourceId:id,events:[candidate({videoSeconds:null,captionSeconds:null})]});
+  const plan=bridge.planBatch(parsed,[],{videoId:id});
+  const action=bridge.toAction(plan.selected[0],id,'a_no_time',String);
+  assert.equal(plan.withoutTime,1);
+  assert.equal(action.start,'');
+  assert.equal(action.end,'');
+  assert.equal(action.eventingType,'shot');
+});
+test('duplicate IDs within the candidates are never imported more than once',()=>{
+  const a=candidate(),b=candidate({excerpt:'a repeated narration'});
+  const data={sourceId:id,events:[a,b]};
+  const plan=bridge.planBatch(data,[],{videoId:id});
+  assert.equal(plan.selected.length,1);
+  assert.equal(plan.duplicate,1);
+});
