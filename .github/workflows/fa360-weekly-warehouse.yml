@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - feature/weekly-data-warehouse-2026-12
     paths:
       - "pipeline/**"
       - ".github/workflows/fa360-weekly-warehouse.yml"
@@ -27,7 +28,7 @@ jobs:
       - name: Código de ingestion desde main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           path: code
           persist-credentials: true
       - name: Almacén separado de la web pública
