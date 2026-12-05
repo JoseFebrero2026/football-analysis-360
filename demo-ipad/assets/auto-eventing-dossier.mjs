@@ -70,22 +70,25 @@ export function candidateToDraft({candidate, source, dossier, model, offset = 0}
   const from = usableTime == null ? null : Math.max(0, usableTime - 8);
   const to = usableTime == null ? null : Math.min(maxDuration, usableTime + 8);
   const hasRange = source && from != null && Number.isFinite(to) && to > from;
+  const sourceMatches = candidate.source === 'soccer_data_export' || !candidate.sourceId ||
+    (source.kind === 'youtube' && model.youtube(source.url) === candidate.sourceId) ||
+    (source.kind === 'local' && source.id === candidate.sourceId);
   const isYT = source?.kind === 'youtube' && model.youtube(source.url);
   const isLocal = source?.kind === 'local';
-  const located = hasRange && (isYT || isLocal);
+  const located = hasRange && sourceMatches && (isYT || isLocal);
   const label = String(candidate.label || candidate.type).slice(0, 140);
   const excerpt = candidate.excerpt.slice(0, 500);
   const note = candidate.source === 'soccer_data_export'
     ? 'Evento comunicado por proveedor; sin comprobación audiovisual.'
     : 'Indicio extraído de narración o subtítulos; sin comprobación audiovisual.';
-  const location = located ? ' Localización de vídeo aproximada (±8 s; revisar antes de usar).' :
+  const location = located ? ' Localización de vídeo aproximada (margen inicial y final de 8 s; revisar antes de usar).' :
     ' Sin localización de vídeo confirmada.';
   return {
     id: model.createId('a'), eventingKey: key, eventingSchema: BRIDGE_SCHEMA,
     eventingOrigin: String(candidate.source || '').slice(0, 80),
     eventingStatus: 'pending_video_review',
     eventingMatchId: candidate.source === 'soccer_data_export' ? String(candidate.sourceId || '') : '',
-    eventingVideoSeconds: usableTime,
+    eventingVideoSeconds: sourceMatches ? usableTime : null,
     sectionId: '', phase: 'Sin clasificar', subphase: '', team: 'Sin determinar',
     playername: '', sourcematch: String(dossier.comp || '').slice(0, 120),
     videourl: located && isYT ? source.url : '',
