@@ -49,6 +49,17 @@
         "replays",
         "highlights"
       ]
+    },
+    {
+      "id": "isl-official-preview-2026",
+      "name": "Indian Super League · previa oficial FC Goa–Mumbai del 04/12/2026",
+      "url": "https://www.indiansuperleague.com/news/fc-goa-eye-first-home-win-as-struggling-mumbai-city-fc-seek-respite-of-their-own",
+      "kind": "oficial",
+      "fields": [
+        "coaching_change",
+        "match_context",
+        "recent_results"
+      ]
     }
   ],
   "advanced": [
@@ -119,6 +130,35 @@
       "scope": "Vídeo completo publicado por la ISL; aún no procesado mediante visión.",
       "verified_media_available": true,
       "video_analyzed": false
+    },
+    {
+      "title": "Vídeos oficiales del Mumbai City FC · ISL",
+      "url": "https://www.indiansuperleague.com/clubs/506-mumbai-city-fc-profile/videos",
+      "scope": "Resúmenes y clips públicos para localizar partidos; todavía no analizados.",
+      "verified_media_available": true,
+      "video_analyzed": false
+    }
+  ],
+  "team_context": [
+    {
+      "team": "Mumbai City FC",
+      "tag": "Cambio de entrenador",
+      "fact": "La previa oficial del 4 de diciembre de 2026 identifica a Ashvir Singh Johal como técnico tras la salida de Manolo Márquez. El equipo había perdido 0–2 ante Bengaluru y 0–2 ante Chennaiyin.",
+      "interpretation": "La estructura y las prioridades pueden haber variado respecto a la etapa anterior; el cambio no demuestra ningún patrón táctico en sí mismo.",
+      "action": "Priorizar vídeo de encuentros dirigidos por el entrenador actual y comprobar sus comportamientos con y sin balón antes de fijar mecanismos específicos.",
+      "source_id": "isl-official-preview-2026",
+      "as_of": "2026-12-04",
+      "video_validated": false
+    },
+    {
+      "team": "FC GOA",
+      "tag": "Cambio de entrenador",
+      "fact": "Ángel Viadero asumió el cargo en noviembre de 2026. La previa oficial del 4 de diciembre recoge cambios con y sin balón respecto a la etapa anterior según el entrenador de Mumbai.",
+      "interpretation": "Existe un cambio de contexto táctico, pero la noticia no identifica sistema, pressing, alturas ni ocupación de espacios.",
+      "action": "Comparar partidos recientes de Viadero y no transferir conclusiones de entrenadores anteriores.",
+      "source_id": "isl-official-preview-2026",
+      "as_of": "2026-12-04",
+      "video_validated": false
     }
   ]
 }
