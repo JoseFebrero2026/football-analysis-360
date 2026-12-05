@@ -1,11 +1,11 @@
 /* FOOTBALL ANALYSIS 360° — Visualización de progresiones en tres carriles.
  * Única fuente: progression_lanes (cinco zonas) y progressions de StatsBomb ISL 2021/22.
  * Nunca se calculan porcentajes con datos faltantes, incoherentes o de otra temporada.
- * Agrupación: banda superior (carriles 0+1); central (2); banda inferior (3+4).
+ * Agrupación: carril izquierdo (carriles 0+1); central (2); carril derecho (3+4).
  */
 (function(global){
 "use strict";
-const LABELS=["Banda superior","Carril central","Banda inferior"];
+const LABELS=["Carril izquierdo","Carril central","Carril derecho"];
 const GROUPS=[[0,1],[2],[3,4]];
 const SVG_NS="http://www.w3.org/2000/svg";
 function summarize(lanes,expectedTotal){
@@ -53,7 +53,7 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
    "aria-label":"Campograma de tres carriles. Sentido de ataque hacia la derecha. "+
    data.segments.map(x=>x.label+" "+x.percentage).join("; ")});
  svg.append(node(doc,"title",{},"Distribución de progresiones ofensivas · ISL 2021/22"));
- svg.append(node(doc,"desc",{},"La banda superior agrupa lateral e interior superior; la central corresponde al carril central y la banda inferior agrupa interior y lateral inferior. Datos históricos StatsBomb."));
+ svg.append(node(doc,"desc",{},"El carril izquierdo agrupa lateral e interior superiores del esquema con ataque a la derecha; el central corresponde al carril central y el derecho agrupa interior y lateral inferiores. Es una convención de orientación visual del proveedor. Datos históricos StatsBomb."));
  const defs=node(doc,"defs");const marker=node(doc,"marker",{id:"fa360-lane-head",viewBox:"0 0 12 12",refX:11,refY:6,markerWidth:6,markerHeight:6,orient:"auto"});
  marker.append(node(doc,"path",{d:"M1 1L11 6L1 11Z",fill:"#ffd46c"}));defs.append(marker);svg.append(defs);
  const x=38,y=26,w=764,h=414,lh=h/3,max=Math.max(...data.segments.map(v=>v.count),1);
