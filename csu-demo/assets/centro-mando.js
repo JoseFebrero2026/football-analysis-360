@@ -85,16 +85,18 @@ function duelFixture(){return leagueData().fixtures.filter(r=>r.date>=SNAP&&((r.
 function matchScore(r,team){return r.home===team?[toNumber(r.ft_home),toNumber(r.ft_away)]:[toNumber(r.ft_away),toNumber(r.ft_home)]}
 function summary(team,subset=null){
  const rows=(subset||leagueData().results).filter(r=>r.home===team||r.away===team);
- const a={team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,shots:0,shotsN:0,target:0,targetN:0,corners:0,cornersN:0,fouls:0,foulsN:0};
+ const a={team,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,shots:0,shotsN:0,target:0,targetN:0,corners:0,cornersN:0,fouls:0,foulsN:0,shotsAgainst:0,shotsAgainstN:0,targetAgainst:0,targetAgainstN:0,cornersAgainst:0,cornersAgainstN:0};
  for(const r of rows){
   const [gf,ga]=matchScore(r,team);if(gf===null||ga===null)continue;
   a.p++;a.gf+=gf;a.ga+=ga;if(gf>ga)a.w++;else if(gf===ga)a.d++;else a.l++;
   const home=r.home===team;for(const [field,fieldInCsv] of [["shots","shots"],["target","target"],["corners","corners"],["fouls","fouls"]]){
    const n=toNumber(r[(home?"home_":"away_")+fieldInCsv]);if(n!==null){a[field]+=n;a[field+"N"]++}
+   if(["shots","target","corners"].includes(field)){const against=toNumber(r[(home?"away_":"home_")+fieldInCsv]);if(against!==null){a[field+"Against"]+=against;a[field+"AgainstN"]++}}
   }
  }
  a.pts=3*a.w+a.d;a.ppg=a.p?a.pts/a.p:null;a.gf90=a.p?a.gf/a.p:null;a.ga90=a.p?a.ga/a.p:null;
  for(const f of ["shots","target","corners","fouls"])a[f+"Avg"]=a[f+"N"]?a[f]/a[f+"N"]:null;
+ for(const f of ["shots","target","corners"])a[f+"AgainstAvg"]=a[f+"AgainstN"]?a[f+"Against"]/a[f+"AgainstN"]:null;
  return a;
 }
 function leaderboard(){return leagueData().teams.map(team=>summary(team)).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
