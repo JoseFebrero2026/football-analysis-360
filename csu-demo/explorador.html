@@ -50,6 +50,16 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 @media(max-width:850px){.matchcards,.tacticalgrid{grid-template-columns:1fr}}
 @media(max-width:520px){.duel{padding:19px}.duel-vs{grid-template-columns:1fr 32px 1fr;gap:7px}.vs{font-size:18px}.clubname{font-size:17px}}
 @media print{.tactical-item textarea{display:none}.print-note{display:block!important;white-space:pre-wrap}.duel{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.clubgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin-top:12px}
+.clubpick{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;background:white;border:1px solid #d5deed;border-radius:8px;color:#23436d;font-size:12px;font-weight:700;padding:8px 11px;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.clubpick.ready{border-left:3px solid #157b60}.clubpick.current{background:#e8f1fb;border-color:#7591b3}
+.clubpick small{font-size:10px;font-weight:850;flex:none;color:#5a6c85}
+.clubpick.ready small{color:#176447}
+.coverage-kpi{background:#f7faff;border:1px solid #dfe8f3;padding:11px 15px;border-radius:9px;font-size:12px;color:#385473;margin:12px 0}
+.scout-compare .grid2{margin-top:12px}
+.scout-compare .grid2 label{min-height:17px}
+@media print{.clubgrid,.clubpick{display:none!important}}
 </style></head>
 <body><div class="layout"><aside>
 <div class="logo"><small>FOOTBALL</small><strong>ANALYSIS <b>360°</b></strong><p>Del análisis a la toma de decisiones</p></div>
@@ -158,23 +168,38 @@ function scoutProfiles(){
  });
  return '<div class="cards">'+cards.join("")+'</div>'+(filtered.length>state.showCount?'<button type="button" class="button light" id="morePlayers" style="margin-top:15px">Mostrar más ('+(filtered.length-state.showCount)+')</button>':"");
 }
-function playerSelect(id,value){
- const ps=playersForTeam();return '<select id="'+id+'"><option value="">Selecciona jugador…</option>'+ps.map(p=>'<option value="'+escape(p.key)+'"'+(p.key===value?" selected":"")+'>'+escape(p.name)+" · "+escape(p.position)+'</option>').join("")+'</select>';
+
+function playerSelect(id,value,team){
+ const ps=playersForTeam(team);const options=ps.map(p=>'<option value="'+escape(p.key)+'"'+(p.key===value?" selected":"")+'>'+escape(p.name)+" · "+escape(p.position)+'</option>').join("");
+ return '<select id="'+id+'" '+(!ps.length?"disabled":"")+'><option value="">'+(ps.length?"Selecciona jugador…":"Sin fichas de jugadores")+'</option>'+options+'</select>';
+}
+function teamSelectForComparison(id,value){
+ return '<select id="'+id+'">'+teamNames().map(t=>'<option value="'+escape(t)+'"'+(t===value?" selected":"")+'>'+escape(t)+'</option>').join("")+'</select>';
 }
 function scoutComparison(){
- const ps=playersForTeam(),a=ps.find(p=>p.key===state.compareA),b=ps.find(p=>p.key===state.compareB);
- if(!a||!b)return '<div class="empty">Selecciona dos jugadores para comparar sus fichas. Para métricas por 90 minutos se necesita un CSV con minutos, goles y asistencias y la misma temporada y definición de origen.</div>';
- const matchSeason=a.season===b.season&&a.season!=="Sin confirmar"&&a.season!=="No confirmada";
- const matchSource=a.source===b.source&&a.kind==="csv"&&b.kind==="csv"&&!a.source.includes("sin procedencia");
- const safe=matchSeason&&matchSource&&a.minutes>0&&b.minutes>0;
+ const teamA=state.compareTeamA||state.team,teamB=state.compareTeamB||state.team;
+ const a=playersForTeam(teamA).find(p=>p.key===state.compareA),b=playersForTeam(teamB).find(p=>p.key===state.compareB);
+ if(!a||!b)return '<div class="empty">Selecciona dos futbolistas para mostrar la comparativa. Cuando no existe una plantilla, cambia de club o importa un CSV autorizado. Los valores ausentes nunca se sustituyen por cero.</div>';
+ if(a.key===b.key&&normName(teamA)===normName(teamB))return '<div class="empty">Selecciona dos jugadores diferentes para comparar.</div>';
+ const matchSeason=a.season===b.season&&a.season!=="Sin confirmar"&&a.season!=="No confirmada"&&a.season!=="Temporada por confirmar";
+ const matchSource=a.source===b.source&&!/sin procedencia/i.test(a.source)&&((a.kind==="csv"&&b.kind==="csv")||(a.kind==="official"&&b.kind==="official"));
+ const matchScope=(a.scope||"") === (b.scope||"");
+ const comparable=matchSeason&&matchSource&&matchScope;
+ const per90=comparable&&a.minutes>0&&b.minutes>0;
  const row=(label,x,y)=>'<tr><td>'+escape(label)+'</td><td>'+escape(x)+'</td><td>'+escape(y)+'</td></tr>';
- const tableHTML=table([
-  row("Demarcación",a.position,b.position),row("Temporada",a.season,b.season),row("Fuente",a.source,b.source),
-  row("Minutos",fmt(a.minutes),fmt(b.minutes)),row("Goles",fmt(a.goals),fmt(b.goals)),row("Asistencias",fmt(a.assists),fmt(b.assists)),
-  row("Goles por 90",safe&&a.goals!==null&&b.goals!==null?fmt(90*a.goals/a.minutes):"—",safe&&a.goals!==null&&b.goals!==null?fmt(90*b.goals/b.minutes):"—"),
-  row("Asistencias por 90",safe&&a.assists!==null&&b.assists!==null?fmt(90*a.assists/a.minutes):"—",safe&&a.assists!==null&&b.assists!==null?fmt(90*b.assists/b.minutes):"—")
- ],["Indicador",a.name,b.name]);
- return '<div class="datawarn">'+(safe?"Cifras calculadas sobre CSV locales con temporada y fuente declaradas iguales. No se ha certificado aún su equivalencia metodológica.":"Comparación descriptiva: no se calculan ratios por 90 porque faltan minutos fiables o las fuentes/temporadas no son equivalentes.")+'</div>'+tableHTML;
+ const goal90a=per90&&a.goals!==null?90*a.goals/a.minutes:null;
+ const goal90b=per90&&b.goals!==null?90*b.goals/b.minutes:null;
+ const assist90a=per90&&a.assists!==null?90*a.assists/a.minutes:null;
+ const assist90b=per90&&b.assists!==null?90*b.assists/b.minutes:null;
+ const rows=[
+ row("Equipo",teamA,teamB),row("Posición",a.position,b.position),row("Temporada",a.season,b.season),
+ row("Partidos declarados",fmt(a.matches),fmt(b.matches)),row("Minutos",fmt(a.minutes),fmt(b.minutes)),
+ row("Goles",fmt(a.goals),fmt(b.goals)),row("Asistencias",fmt(a.assists),fmt(b.assists)),
+ row("Goles por 90 min",fmt(goal90a),fmt(goal90b)),row("Asistencias por 90 min",fmt(assist90a),fmt(assist90b))
+ ];
+ const notice=per90?"Las métricas por 90 se calculan sobre jugadores con minutos disponibles del mismo proveedor, temporada y alcance declarados. Verifica que las estadísticas corresponden a la misma competición.":!comparable?"Comparación descriptiva: fuentes, temporadas o alcances distintos. No se calculan métricas normalizadas entre estos jugadores.":"No hay minutos completos y positivos para los dos jugadores. Las métricas por 90 se mantienen vacías.";
+ const figures=per90&&goal90a!==null&&goal90b!==null?'<div class="grid2"><article class="card"><span class="metriclabel">GOLES / 90 MIN</span><h3>'+escape(a.name)+' vs '+escape(b.name)+'</h3>'+comparativeBar("Goles / 90",goal90a,goal90b)+'</article><article class="card"><span class="metriclabel">GOLES POR JUGADOR</span><div class="num">'+fmt(a.goals)+' <span style="font-size:15px">/ '+fmt(b.goals)+'</span></div><p>'+escape(a.name)+" / "+escape(b.name)+'</p><p class="muted">Comparativa de sus registros de origen, no pronóstico de un partido.</p></article></div>':"";
+ return '<div class="datawarn">'+escape(notice)+'</div>'+figures+table(rows,["Indicador",a.name+" · "+teamA,b.name+" · "+teamB])+'<p class="muted">Fuentes: '+escape(a.source)+' | '+escape(b.source)+'. Fecha de copia: 05/12/2026.</p>';
 }
 function scouting(){const ps=playersForTeam(),positions=[...new Set(ps.map(p=>p.position))].sort((a,b)=>a.localeCompare(b,"es"));
  return '<section class="section"><span class="metriclabel">SCOUTING · '+escape(league().short)+'</span><h2>Jugadores de '+escape(state.team)+'</h2><p class="muted">Filtra jugadores por nombre y posición. El catálogo de equipos y el de jugadores tienen orígenes diferentes y no deben confundirse.</p>'+commonInfo()+
