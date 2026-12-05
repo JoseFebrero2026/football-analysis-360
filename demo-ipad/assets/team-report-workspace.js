@@ -300,7 +300,7 @@
       '<label>Vídeo YouTube que se va a vincular<input id="fatw-auto-source" type="url" maxlength="2000" value="' + esc(url) + '" placeholder="https://www.youtube.com/watch?v=…"></label>' +
       (source && source.kind === 'local' ? '<p>Vídeo local seleccionado en el visor: ' + esc(source.name || '') + '. Para asociar marcas se utilizará el archivo local actual.</p>' : '') +
       '<label>Desfase de subtítulos respecto al vídeo (segundos)<input id="fatw-auto-offset" type="number" step="0.5" min="-3600" max="3600" value="0"></label>' +
-      '<p>Ejemplo: si el minuto 10:00 de los subtítulos corresponde al 10:05 del vídeo, indica +5. Los eventos de proveedor usan únicamente segmentos de reloj que hayas sincronizado.</p>' +
+      '<p>Ejemplo: si el minuto 10:00 de los subtítulos corresponde al 10:05 del vídeo, indica +5. Los eventos de proveedor solo se localizan si vinculas su ID al dossier y has sincronizado el reloj del vídeo.</p>' +
       '<div class="fatw-row"><label>Archivo de candidatos (JSON)<input id="fatw-auto-file" type="file" accept=".json,application/json"></label>' +
       button('auto-confirm', 'Incorporar como borradores', 'fatw-primary', ' disabled') + '</div>' +
       '<p id="fatw-auto-status" role="status" aria-live="polite"></p></div></details>';
@@ -415,6 +415,7 @@
       '<details class="fatw-card fatw-meta"' + (!d.name ? ' open' : '') + '><summary>Ficha del dossier <span>Equipos, partido y referencias</span></summary><div class="fatw-grid fatw-meta-fields">' +
       input('Equipo propio', d.own, 'data-meta="own" maxlength="90"') + input('Rival', d.name, 'data-meta="name" maxlength="100"') +
       input('Competición', d.comp, 'data-meta="comp" maxlength="100"') + input('Fecha del partido', d.date, 'data-meta="date"', 'date') +
+      input('ID del partido del proveedor · vinculación explícita (opcional)', d.eventingMatchId || '', 'data-meta="eventingMatchId" maxlength="32" placeholder="match_..."') +
       input('Fuente oficial', d.official, 'data-meta="official" maxlength="2000" placeholder="https://…" ', 'url') +
       input('Vídeo de referencia · YouTube', d.primaryvideo, 'data-meta="primaryvideo" maxlength="2000" placeholder="https://youtu.be/…" ', 'url') +
       '<div class="fatw-wide">' + textarea('Contexto confirmado y cuestiones por observar', d.context, 'data-meta="context" maxlength="4000"', 2) + '</div>' +
@@ -909,7 +910,11 @@
     var d = dossier(), changed = false;
     if (target.dataset.meta) {
       if (['official', 'primaryvideo'].includes(target.dataset.meta) && !acceptURLDraft(target, d[target.dataset.meta])) return;
-      d[target.dataset.meta] = target.value; changed = true; setHeader();
+      if (target.dataset.meta === 'eventingMatchId' && target.value.trim() && !/^match_[a-z0-9]{12}$/.test(target.value.trim())) {
+        note('El ID debe tener el formato match_ seguido de 12 caracteres en minúsculas o quedar vacío.');
+        return;
+      }
+      d[target.dataset.meta] = target.value.trim(); changed = true; setHeader();
       if (videoWorkspaceHandle && ['own', 'name'].includes(target.dataset.meta)) videoWorkspaceHandle.refreshActions(d.actions);
     } else if (target.hasAttribute('data-brand')) {
       d.reportProfile.brand = target.value; changed = true;
