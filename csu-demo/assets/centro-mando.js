@@ -202,7 +202,7 @@ function getAutomaticDAFO(){
  try{return window.FA360AutoDAFO.generate({
   leagueId:state.league,own:state.team,opponent:state.opponent,
   statsOwn:summary(state.team),statsOpp:summary(state.opponent),leagueStats:leaderboard(),
-  advancedSnapshot:window.__fa360AdvancedSnapshot||null,
+  advancedSnapshot:window.__fa360AdvancedSnapshots?.[state.league]||null,
   events:caseMatchesContext()?state.eventLog:null
  })}catch(e){state.info=e.message;return null}
 }
@@ -225,7 +225,7 @@ function autoDafoMarkup(brief=false,forPrint=false){
  if(brief)return '<section class="section"><div class="section-title"><h2>DAFO automático del rival</h2><p>Elaborado desde fuentes de datos</p></div>'+head+quadrants+(forPrint?"":'<div class="btn-row" style="margin-top:12px"><button class="btn gold" data-nav="dafo">Ver análisis táctico completo ↗</button></div>')+'</section>';
  const recommendations='<section class="section"><div class="section-title"><h2>Recomendaciones para el plan de partido</h2><p>Acciones propuestas por la herramienta, pendientes de contraste táctico</p></div>'+r.topRecommendations.map((x,i)=>'<div class="recommendation-row"><div class="priority-num">'+(i+1)+'</div><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.category.toUpperCase())+' · '+esc(x.source)+' · vídeo no revisado</p></div></div>').join("")+'</section>';
  const phases='<section class="section"><div class="section-title"><h2>Comportamientos por momentos del juego</h2><p>Indicios frente a aspectos que requieren vídeo</p></div><div class="dafo-phases">'+r.phases.map(p=>'<article class="dafo-phase"><span class="eyebrow">'+esc(p.status)+'</span><h4>'+esc(p.name)+'</h4><p>'+esc(p.summary)+'</p><p class="verify">Verificación: '+esc(p.tacticalCheck)+'</p></article>').join("")+'</div></section>';
- const media=window.__fa360AdvancedSnapshot?.competition===state.league?window.__fa360AdvancedSnapshot.media||[]:[];
+ const media=(window.__fa360AdvancedSnapshots?.[state.league]?.media||[]).filter(x=>!x.teams||x.teams.includes(state.opponent));
  const video=forPrint?"":'<section class="section"><div class="panel"><h3>Material de vídeo localizado</h3><p class="no-footage">Las fuentes de vídeo enlazadas no han sido procesadas por el sistema. No se asignan secuencias tácticas ni se producen clips sin análisis y permiso de uso.</p><div class="btn-row">'+media.filter(x=>safeExternal(x.url)).map(x=>'<a class="btn ghost small" href="'+esc(safeExternal(x.url))+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>').join("")+'</div></div></section>';
  const links=forPrint?"":'<div class="btn-row" style="margin-top:12px"><button class="btn gold" data-nav="dossier">Generar dosier con este DAFO ↗</button><button class="btn ghost" data-export="json">Exportar resultados y DAFO</button></div>';
  return head+quadrants+recommendations+phases+video+links;
