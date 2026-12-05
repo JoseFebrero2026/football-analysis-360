@@ -11,6 +11,7 @@ Dar a la plataforma una presentación profesional para su uso con clubes, conser
 - Hoja de estilos `fa360/professional-ui.css`, enlazada desde la página principal.
 - Navegación con degradado, iluminación suave, iconos lineales y una señal amarilla de sección activa.
 - Cabecera compacta, tarjetas con bordes y sombras suaves, y líneas decorativas en las cabeceras destacadas.
+- Ajuste solicitado en la zona clara: retícula tenue en el fondo, línea amarilla de luz en el borde superior de los paneles, detalle geométrico en las esquinas y degradados suaves. Decoración sin interacción, manteniendo el espacio de lectura.
 - Botones con relieve, estados de foco y controles de al menos 44 píxeles de alto.
 - Tablas más espaciadas, cabeceras legibles y desplazamiento interno cuando resulta necesario.
 - Adaptación de la navegación y los controles a pantallas estrechas; reducción de movimiento según la preferencia del dispositivo.
