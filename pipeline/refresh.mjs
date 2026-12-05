@@ -21,7 +21,7 @@ export async function fetchText(url,{maxBytes=20000000,timeout=30000,retries=2}=
    const res=await fetch(url,{headers:{"user-agent":"FA360-Academic-Research/1.0; source-attributed; noncommercial",
       accept:"application/json,text/csv,text/plain,application/atom+xml,*/*"},signal:AbortSignal.timeout(timeout)});
    if(res.status===404)return null;
-   if(!res.ok)throw Error("HTTP "+res.status+" "+url);
+   if(!res.ok)throw Error("Source HTTP "+res.status+" on "+new URL(url).hostname+" (request parameters omitted)");
    const length=Number(res.headers.get("content-length")||0);
    if(length>maxBytes)throw Error("Oversized source: "+length+" bytes");
    const text=await res.text();
