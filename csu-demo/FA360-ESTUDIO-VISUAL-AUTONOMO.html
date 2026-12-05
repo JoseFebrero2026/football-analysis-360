@@ -89,6 +89,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
 const fmt=(x,n=0)=>!Number.isFinite(Number(x))?"—":Number(x).toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n});
 const state={mode:"spatial",team:"Mumbai City",player:null,currentTeam:"RC Deportivo",rank:"passes"};
+const hash=String(window.location?.hash||"").toLowerCase();if(hash==="#actual")state.mode="current";if(hash==="#goa")state.team="Goa";
 const CLANE=["Exterior izquierdo","Interior izquierdo","Central","Interior derecho","Exterior derecho"];
 const ALIAS={"Mumbai City":"Mumbai City FC","Goa":"FC Goa"};
 function mainNav(){
@@ -179,7 +180,7 @@ function current(){
  '<section class="section grid-2"><article class="panel"><div class="sectionhead"><h2>Intercepciones</h2><p>Participación defensiva</p></div>'+T.interceptions.map(([name,n])=>'<div class="ribbon"><span class="name">'+esc(name)+'</span><div class="bar"><span style="width:'+Math.round(n/T.interceptions[0][1]*100)+'%"></span></div><b class="count">'+n+'</b></div>').join("")+
  '<div class="callout"><strong>Lectura de analista:</strong> los pases completados no indican a quién se entregó el balón ni la coordenada del pase. Es incorrecto convertir estos totales en un diagrama de conexiones.</div><a class="btn soft" href="'+esc(C.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir ficha oficial y datos del partido ↗</a></article>'+
  '<article class="panel"><div class="sectionhead"><h2>Vídeos y evidencias oficiales</h2><p>Reproducción mediante la fuente; no se han inventado minutajes</p></div>'+V.map(videoCard).join("")+'</article></section>'+
- '<section class="section"><div class="panel"><h2>Cobertura espacial para temporada 2026/27</h2><div class="grid-2"><div class="callout">**Mapa por carriles:** todavía no hay un conjunto de eventos posicionales autorizado y comprobado para esta temporada. La plantilla operativa se muestra en el modo «ISL histórica», calculada con datos reales.</div><div class="callout">**Mapa de calor y red de pase:** faltan las coordenadas de acciones y la relación pasador-receptor. Los rankings de arriba sí están contrastados. Es una limitación de fuente, no un fallo del gráfico.</div></div></div></section>';
+ '<section class="section"><div class="panel"><h2>Cobertura espacial para temporada 2026/27</h2><div class="grid-2"><div class="callout"><strong>Mapa por carriles:</strong> todavía no hay un conjunto de eventos posicionales autorizado y comprobado para esta temporada. La plantilla operativa se muestra en el modo «ISL histórica», calculada con datos reales.</div><div class="callout"><strong>Mapa de calor y red de pase:</strong> faltan las coordenadas de acciones y la relación pasador-receptor. Los rankings de arriba sí están contrastados. Es una limitación de fuente, no un fallo del gráfico.</div></div></div></section>';
 }
 function badge(t,kind){return '<span class="badge '+(kind||"")+'">'+esc(t)+'</span>'}
 function render(){
