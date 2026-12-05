@@ -342,7 +342,7 @@
   }
   function renderEvidence(content) {
     content.innerHTML = '<div class="fatw-panel-head"><div><h3>Evidencias del dossier</h3><p>Hecho, interpretación y aplicación se registran por separado.</p></div>' + button('new-action', '+ Nueva evidencia', 'fatw-primary') + '</div>' +
-      '<div id="fatw-video-workspace"></div><section class="fatw-card fatw-eventing"><div class="fatw-panel-head"><div><h3>Eventing automático · laboratorio</h3><p>Importa los candidatos JSON del detector de comentarios. Cada posible evento requiere revisión visual.</p></div>' + button('eventing-open-lab', 'Abrir detector', 'fatw-primary') + '</div>' + '<div class="fatw-row">' + button('eventing-import', 'Importar candidatos JSON') + '<input type="file" accept=".json,application/json" id="fatw-eventing-file" hidden></div>' + '<div id="fatw-eventing-candidates"></div></section><div id="fatw-editor"></div>' +
+      '<div id="fatw-video-workspace"></div><section class="fatw-card fatw-eventing"><div class="fatw-panel-head"><div><h3>Eventing automático · laboratorio</h3><p>Importa los candidatos JSON del detector de comentarios. Cada posible evento requiere revisión visual.</p></div>' + button('eventing-open-lab', 'Abrir detector', 'fatw-primary') + '</div>' + '<div class="fatw-row">' + button('eventing-import', 'Importar candidatos JSON') + button('eventing-sync', 'Recuperar detector abierto') + '<input type="file" accept=".json,application/json" id="fatw-eventing-file" hidden></div>' + '<div id="fatw-eventing-candidates"></div></section><div id="fatw-editor"></div>' +
       '<div class="fatw-filter"><label>Bloque<select data-filter="section">' + phaseOptions(filter.section, 'Todos los bloques') + option('unclassified', 'Sin clasificar', filter.section) + '</select></label>' +
       '<label>Revisión<select data-filter="review">' + reviewOptions(filter.review, true) + '</select></label>' +
       '<label class="fatw-grow">Buscar<input type="search" data-filter="text" value="' + esc(filter.text) + '" placeholder="Jugador, partido, comportamiento…" maxlength="160"></label></div>' +
@@ -737,7 +737,24 @@
     var control = event.target.closest('[data-do]');
     if (!control || !host.contains(control)) return;
     var cmd = control.dataset.do, d = dossier(), a;
-    if (cmd === 'eventing-open-lab') { window.open('auto-eventing.html', '_blank', 'noopener,noreferrer'); return; }
+    if (cmd === 'eventing-open-lab') {
+      var activeVideo = M.youtube(dossier().primaryvideo);
+      window.open('auto-eventing.html' + (activeVideo ? '?video=' + encodeURIComponent(activeVideo) : ''), '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (cmd === 'eventing-sync') {
+      if (!window.FA360LiveEventingBridge) { note('No se ha cargado el puente del detector.', 'error'); return; }
+      var videoId = M.youtube(dossier().primaryvideo);
+      if (!videoId) { note('Añade primero el enlace YouTube del partido a la ficha del dossier.', 'warn'); return; }
+      try {
+        var rawCandidates = localStorage.getItem('fa360.auto-events.v1.' + videoId);
+        if (!rawCandidates) { note('No hay candidatos de este vídeo guardados por el detector en este navegador.', 'info'); return; }
+        liveCandidates = window.FA360LiveEventingBridge.parse(rawCandidates);
+        renderLiveCandidates();
+        note(liveCandidates.events.length + ' candidatos recuperados del detector de este vídeo. Requieren contraste audiovisual.', 'info');
+      } catch (error) { note('No se han podido recuperar los candidatos: ' + error.message, 'error'); }
+      return;
+    }
     if (cmd === 'eventing-import') { host.querySelector('#fatw-eventing-file').click(); return; }
     if (cmd === 'eventing-draft') {
       if (!liveCandidates || !window.FA360LiveEventingBridge) return;
