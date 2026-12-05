@@ -78,6 +78,16 @@ Los conjuntos de open-matchday se destinan a **uso académico no comercial**, de
 - Verifica la apertura de LaLiga, los ocho recuentos de plantillas, el cálculo de goles/90 de Málaga, la comparación de distintos clubes sin métricas inventadas, FC GOA y el tratamiento de nulos.
 - GitHub Actions se ha configurado para ejecutar la regresión cuando cambie `csu-demo/**`, `tests/**` o los motores existentes. La comprobación programática en este chat ha sido satisfactoria; una ejecución completa de CI solo se considera aprobada si GitHub muestra conclusión `success`.
 
+## 4 ter. Demo integral en ChatGPT y archivo independiente (05/12/2026)
+
+- **Vista de ChatGPT**: https://chatgpt.com/space/page_34669e32b3548191a5fa8d567cac30c1 . Se reemplazó la visualización inicial de dos ligas por otra que integra los siete CSV de resultados, sus siete calendarios y las nueve plantillas ya disponibles. La copia funciona con datos locales embebidos; la consulta remota de actualización se desactiva en ese contexto.
+- **Archivo autónomo**: `csu-demo/FA360-DEMO-CSU4-AUTONOMA.html` . Es un único HTML con CSS, JS y los CSV integrados para guardar en Mac y abrir en Safari/Chrome sin servidor. Al descargarlo, utilizar el control de GitHub «Download raw file» (no confundir la vista de código con la web en ejecución).
+- **Data Analytics visual**: gráfico SVG de goles a favor/en contra en los últimos ocho partidos disponibles por club y barras de cobertura para tiros, tiros a puerta y córners. Los datos se derivan de la instantánea; si no existen valores, se indica ausencia y no cero.
+- **Pruebas reproducibles**: `tests/csu-offline.test.cjs` comprueba apertura offline de LaLiga, siete ligas, gráficos de cobertura y tendencia, Racing, Málaga y FC Goa, además de bloqueo de actualización externa. Ejecución GitHub Actions n.º 47551192359 concluida con `success`.
+- **Limitación**: la correcta ejecución en simulación Node.js y la publicación de la visualización de ChatGPT no sustituyen una inspección visual real en Safari de Mac/iPad. La versión autónoma no sincroniza contenidos con Supabase y los CSV permanecen fechados en 05/12/2026.
+
+**Importante:** versión pública `main` y GitHub Pages original sin modificar.
+
 ## 5. Próximo bloque técnico
 
 1. Normalizar perfiles de jugadores e incorporar métricas individuales verificadas para más clubes de LaLiga, sin mezclar competiciones o temporadas.
