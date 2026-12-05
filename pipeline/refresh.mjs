@@ -5,10 +5,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {normalizeLeague,spatialSummary} from "./normalize.mjs";
 import {ingestVideoLinks} from "./videos.mjs";
+import {aggregateSpatialMatches} from "./aggregate-spatial.mjs";
 const args=process.argv.slice(2);
 const arg=(flag,def)=>{const i=args.indexOf(flag);return i>=0&&i<args.length-1?args[i+1]:def};
 const output=path.resolve(arg("--output","warehouse"));
-const maxEvents=Math.max(0,Math.min(50,Number(arg("--max-event-matches",process.env.MAX_EVENT_MATCHES||"12"))||0));
+const maxEvents=Math.max(0,Math.min(120,Number(arg("--max-event-matches",process.env.MAX_EVENT_MATCHES||"12"))||0));
 const leaguesLimit=Math.max(0,Number(arg("--leagues-limit","0"))||0);
 const started=new Date(), now=started.toISOString();
 const ROOT_OM="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/";
@@ -115,7 +116,7 @@ async function ingestOpenFootball(){
 async function ingestSpatial(){
  const list=await fetchText(ROOT_SB+"data/matches/1238/108.json",{maxBytes:700000});
  if(!list)throw Error("No StatsBomb ISL 2021/22 match list");
- const matches=JSON.parse(list).filter(m=>["Goa","Mumbai City"].some(n=>[m.home_team?.home_team_name,m.away_team?.away_team_name].includes(n)))
+ const matches=JSON.parse(list).filter(m=>m.match_id && m.home_team?.home_team_name && m.away_team?.away_team_name)
   .sort((a,b)=>String(b.match_date).localeCompare(String(a.match_date)));
  const dir=file("historic","isl-2021-22");
  const existing=await readJson(path.join(dir,"index.json"),{matches:[]});
@@ -143,8 +144,23 @@ async function ingestSpatial(){
   events_total:[...known.values()].reduce((s,m)=>s+(m.events||0),0),
   matches:[...known.values()].sort((a,b)=>b.date.localeCompare(a.date))};
  await writeJson(path.join(dir,"index.json"),index);
+ // Persist a true team-season layer over all available source-identified match reports.
+ // Retain the old valid aggregate if some match report is missing.
+ const matchReports=await Promise.all(
+  [...known.values()].map(m=>readJson(path.join(dir,m.id+".json")))
+ );
+ const valid=matchReports.filter(x=>x?.schema==="fa360.spatial-events-v1"&&x.season==="2021/22");
+ if(valid.length){
+  const aggregated=aggregateSpatialMatches(valid,now);
+  await writeJson(path.join(dir,"teams.json"),aggregated);
+  index.aggregated_clubs=aggregated.clubs;
+  index.player_season_records=aggregated.players_with_events;
+  index.aggregated_matches=aggregated.source_matches;
+  await writeJson(path.join(dir,"index.json"),index);
+ }
  statuses.push({source:"StatsBomb historical ISL",status:"ok",available_matches:known.size,
-  total_matches:matches.length,processed_this_run:completed,errors});
+  total_matches:matches.length,processed_this_run:completed,
+  aggregated_clubs:index.aggregated_clubs||0,player_season_records:index.player_season_records||0,errors});
  return index;
 }
 async function main(){
@@ -166,6 +182,8 @@ async function main(){
   club_season_records:leagueCounts.teams,players_with_named_goals:leagueCounts.scorer_records,
   historical_spatial_matches:spatial.status==="fulfilled"?spatial.value.available_matches:null,
   historical_spatial_events:spatial.status==="fulfilled"?spatial.value.events_total:null,
+  historical_spatial_clubs:spatial.status==="fulfilled"?spatial.value.aggregated_clubs??null:null,
+  historical_player_records:spatial.status==="fulfilled"?spatial.value.player_season_records??null:null,
   recent_official_video_links:video.status==="fulfilled"?video.value.count:null,
   sources:statuses,
   limits:["Not all competitions have player data","Spatial events refer to Indian Super League 2021/22, not current 2026/27",

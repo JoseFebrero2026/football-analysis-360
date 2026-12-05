@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {parseCSV,normalizeLeague,spatialSummary} from "../pipeline/normalize.mjs";
 import {parseOfficialFeed} from "../pipeline/videos.mjs";
+import {aggregateSpatialMatches} from "../pipeline/aggregate-spatial.mjs";
 test("CSV parser preserves quoted fields and commas",()=>{
  const rows=parseCSV('date,home,away,score\n2026-12-01,"Atlético, Madrid",Getafe,2\n');
  assert.equal(rows.length,1);assert.equal(rows[0].home,"Atlético, Madrid");
@@ -67,4 +68,34 @@ test("YouTube Atom feed stores official link metadata without video media",()=>{
  assert.equal(rows[0].url,"https://www.youtube.com/watch?v=Ay1gYmJoFMk");
  assert.equal(rows[0].match_candidate,true);
  assert.equal(rows[0].video_data,undefined);
+});
+
+test("ISL 2021/22: season aggregates combine real match maps, players and directed passes",()=>{
+ const match={match_id:42,match_date:"2022-01-03",home_team:{home_team_name:"Goa"},away_team:{away_team_name:"Mumbai City"},home_score:1,away_score:0};
+ const e=[
+  {type:{name:"Pass"},team:{name:"Goa"},player:{id:1,name:"Central A"},location:[45,10],
+   pass:{recipient:{id:2,name:"Striker B"},end_location:[71,20]}},
+  {type:{name:"Carry"},team:{name:"Goa"},player:{id:2,name:"Striker B"},location:[83,44],
+   carry:{end_location:[101,43]}},
+  {type:{name:"Shot"},team:{name:"Goa"},player:{id:2,name:"Striker B"},location:[107,40],
+   shot:{statsbomb_xg:0.36,outcome:{name:"Goal"}}},
+  ...Array.from({length:34},()=>({type:{name:"Pressure"},team:{name:"Mumbai City"},location:[60,40]}))
+ ];
+ const first=spatialSummary(match,e,"2026-12-05T00:00:00Z");
+ const second=spatialSummary({...match,match_id:43},e,"2026-12-05T00:00:00Z");
+ const season=aggregateSpatialMatches([first,second,first],"2026-12-05T00:00:00Z");
+ assert.equal(season.source_matches,2,"Duplicate source matches must not double count");
+ assert.equal(season.clubs,2);
+ const goa=season.teams.find(x=>x.team==="Goa");
+ assert.equal(goa.matches,2);
+ assert.equal(goa.passes,2);
+ assert.equal(goa.goals,2);
+ assert.equal(goa.xg,0.72);
+ assert.equal(goa.progressions,4);
+ assert.equal(goa.heat_grid.reduce((n,x)=>n+x,0),6);
+ assert.equal(goa.pass_network.links[0].passes,2);
+ assert.equal(goa.players.find(x=>x.name==="Striker B").goals,2);
+ assert.ok(goa.players.find(x=>x.name==="Striker B").mean_location[0]>80);
+ assert.equal(goa.progression_lanes.reduce((n,x)=>n+x.count,0),4);
+ assert.match(season.provenance.season_scope,/Only matches imported/);
 });

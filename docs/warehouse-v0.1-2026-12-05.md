@@ -9,7 +9,7 @@
 1. **Explora automáticamente el índice vigente de open-matchday**, donde se han identificado 101 carpetas de competiciones con `results_2627.csv`, incluidos LaLiga, Segunda División e Indian Super League. Descarga resultados, calendarios y registros de gol cuando existen, sin asumir la presencia de nombres de futbolistas.
 2. **Normaliza partidos y equipos**, mantiene el identificador de competición y una clave de encuentro determinista; guarda GF, GC, puntos, tiros, tiros a puerta, córners, faltas y cobertura por indicador. Los datos no facilitados se conservan como `null`.
 3. **Contrasta calendarios** contra `openfootball/football.json` bajo licencia CC0 para ocho campeonatos. No une registros por nombres ambiguos ni elimina discrepancias.
-4. **Descarga eventos StatsBomb Open Data** de la ISL 2021/22 de Goa y Mumbai, hasta 12 nuevos partidos por ejecución; transforma las coordenadas de pase, conducción y tiro en cinco carriles, distribución de intervención con balón 12×8, protagonistas y redes de pase completado. Un dato 2021/22 nunca se mezcla como si fuera de 2026/27.
+4. **Descarga eventos StatsBomb Open Data** de todos los equipos de la ISL 2021/22, hasta 90 partidos nuevos por ejecución (115 en el índice de origen). Calcula cinco carriles, distribución 12×8, protagonistas y redes de pase completado por partido **y acumulados por equipo/temporada**. La muestra histórica nunca se confunde con la temporada actual.
 5. **Actualiza el catálogo de enlaces del canal oficial Indian Super League** desde YouTube Data API si existe su secret `YOUTUBE_API_KEY`; sin él intenta el feed oficial Atom de publicaciones recientes. Guarda únicamente metadatos/URL de vídeos y miniaturas enlazadas; no descarga contenido protegido ni fotogramas.
 6. **Publica JSON versionados en `data/weekly`**. Los archivos permanecen accesibles para el explorador web sin alterar la aplicación existente. Incluye manifiesto con fecha, origen, número de partidos, cobertura por fuente y errores. Si una liga no responde, se conserva su última copia válida y se marca `stale`.
 7. **Realiza pruebas antes de actualizar**. El proceso se detiene si no hay resultados válidos de competición o el manifiesto declara menos de 20 competiciones.
@@ -38,6 +38,7 @@ data/weekly
     ├── historic
     │   └── isl-2021-22
     │       ├── index.json
+    │       ├── teams.json  (perfiles por club 2021/22)
     │       └── {match_id}.json
     └── videos
         └── isl-catalog.json
@@ -57,3 +58,11 @@ Se puede ampliar la ingesta con fuentes autorizadas en el futuro sin alterar las
 
 - **v0.1 (2026-12-05):** nuevo motor modular, 101 ligas detectadas, eventos históricos ISL, enlaces a YouTube oficial, pruebas automáticas y visor responsive en `warehouse.html`.
 - **Pendiente:** integración directa con tablas de Supabase y conectores individuales con cobertura verificable; evaluación formal de licencias de redistribución, fuentes RFEF, métricas físicas y videoanálisis de secuencias actuales.
+
+## Ampliación v0.2 — Archivo espacial de todos los clubes ISL 2021/22
+
+- Fuente original: [StatsBomb/Hudl](https://github.com/hudl/open-data/blob/master/data/matches/1238/108.json), **115 partidos indexados** y **11 clubes**. La cifra de partidos efectivamente importados figura en `warehouse/historic/isl-2021-22/index.json`.
+- Motor `pipeline/aggregate-spatial.mjs`: suma únicamente eventos reales por club, jugador y dirección de pase, con deduplicación de ID de partido. Deja los campos espaciales como faltantes si no constan y no calcula minutos jugados a partir de acciones.
+- Nuevo acceso `warehouse-season.html`: selector de club con mapa de calor (acciones con balón, 96 celdas), 5 carriles de progresión, red dirigida de pase y tabla de participación/goles/xG. Separa explícitamente los datos de **2021/22** de los equipos actuales de **2026/27**.
+- Proceso semanal: `MAX_EVENT_MATCHES=90` acelera la primera carga. En las siguientes ejecuciones los partidos ya almacenados se omiten, conservando el resultado previo.
+- Necesaria verificación de la primera ejecución del nuevo pipeline y de la apertura del nuevo visualizador para considerar esta ampliación desplegada.
