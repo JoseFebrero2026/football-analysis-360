@@ -7,7 +7,7 @@ const root=path.join(__dirname,'..','csu-demo');
 const src=f=>fs.readFileSync(path.join(root,f),'utf8');
 const getWindow=()=>{
  const obj={};
- new Function('window',src('assets/posicional-isl-2021-22.js')+'\n'+src('assets/actual-laliga-lideres-2026-27.js'))(obj);
+ new Function('window',src('assets/posicional-isl-2021-22.js')+'\n'+src('assets/actual-laliga-lideres-2026-27.js')+'\n'+src('assets/advanced-laliga-2026-27.js'))(obj);
  return obj;
 };
 function boot(){
@@ -73,8 +73,24 @@ test('La temporada actual muestra líderes oficiales y se abstiene de dibujar re
 });
 test('Los archivos del modo autónomo están vinculados en la plataforma',()=>{
  const html=src('estudio-visual.html'),index=src('index.html'),centre=src('centro-mando.html');
- for(const file of ['assets/posicional-isl-2021-22.js','assets/actual-laliga-lideres-2026-27.js','assets/estudio-visual.js','assets/estudio-visual.css'])
+ for(const file of ['assets/posicional-isl-2021-22.js','assets/actual-laliga-lideres-2026-27.js','assets/advanced-laliga-2026-27.js','assets/estudio-visual.js','assets/estudio-visual.css'])
   assert.ok(html.includes(file),file);
  assert.match(index,/estudio-visual\.html/);
  assert.match(centre,/estudio-visual\.html/);
+});
+
+test('Los veinte clubes de LaLiga permiten radiografía xG y remates sin fabricar líderes',()=>{
+ const {element,events,win}=boot();
+ events.click({target:{closest:()=>({dataset:{mode:'current'}})}});
+ const html=element('stage').innerHTML;
+ assert.equal((html.match(/<option value="/g)||[]).length,20);
+ assert.match(html,/RADIOGRAFÍA ESTADÍSTICA/);
+ assert.match(html,/15,90/);
+ events.change({target:{id:'teamChoice',value:'FC Barcelona'}});
+ const other=element('stage').innerHTML;
+ assert.match(other,/FC Barcelona/);
+ assert.match(other,/48,09/);
+ assert.match(other,/No hay una tabla de líderes individuales/);
+ assert.doesNotMatch(other,/Diagrama REAL de pases/);
+ assert.equal(win.__fa360AdvancedSnapshots['ESP_1_la-liga'].advanced.length,20);
 });
