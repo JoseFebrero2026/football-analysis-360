@@ -142,7 +142,7 @@ export function spatialSummary(match,events,updatedAt){
       const completed=!e.pass?.outcome;
       if(completed){d.passes_success++;if(p)p.passes_success++}
       const destination=eventLoc(e.pass?.end_location);
-      if(loc&&destination&&destination[0]-loc[0]>=10 &&loc[0]>=40){
+      if(completed&&loc&&destination&&destination[0]-loc[0]>=10 &&loc[0]>=40){
         d.progressions++;d.progression_lanes[lane((loc[1]+destination[1])/2)]++;
       }
       const target=e.pass?.recipient;
