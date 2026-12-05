@@ -74,3 +74,12 @@ Al cruzar los 115 archivos de partido de StatsBomb se detectó una discrepancia 
 La corrección preserva el **ID del equipo** en cada partido y en su resumen, empareja los eventos por ese ID y aplica el nombre que corresponde a 2021/22. Se guardan también los nombres recibidos del proveedor para auditar el cambio. La primera ejecución reconstruye los 115 partidos con `identity_version=2`, después vuelve a calcular mapas y acumulados. **Los totales anteriores a esa reconstrucción no deben usarse para un informe técnico.**
 
 Verificación de procedencia: [evento de la final ISL 2021/22 (ID 3827767)](https://github.com/hudl/open-data/blob/master/data/events/3827767.json), donde el equipo 7289 figura como Hyderabad aunque el índice de partidos muestre SC Delhi.
+
+## Ampliación: catálogo de jugadores por club y temporada
+
+- Nueve plantillas existentes, procedentes de una copia académica fechada del **05/12/2026**: ocho clubes de LaLiga (Racing, Barcelona, Real Madrid, Atlético, Athletic, Betis, Deportivo, Málaga) y FC Goa.
+- Archivo semanal: `warehouse/live/players/index.json` más `warehouse/live/players/rosters/{club_id}.json`. Los futbolistas conservan nombre, demarcación, dorsal, club, temporada declarada, minutos/goles/asistencias únicamente si la fuente los facilita, y enlace a la ficha pública original.
+- El identificador interno `fa360_...` **no es un identificador de proveedor**. El campo `provider_player_id` permanece `null` cuando el origen no informa de ID.
+- El refresco semanal recupera una copia versionada por el proyecto y comprueba su integridad. **No equivale a actualizar las altas/bajas o estadísticas directamente desde la web de cada club**; la plataforma muestra `original_snapshot_date` y `checked_at` por separado.
+- No se copian fotografías de jugadores ni vídeos; las fuentes oficiales de las fichas permanecen vinculadas.
+- Este paso ofrece datos individuales donde realmente existen y cubre un subconjunto de las 101 competiciones. La expansión a más ligas requiere fuentes con datos individuales descargables y permisos claros.
