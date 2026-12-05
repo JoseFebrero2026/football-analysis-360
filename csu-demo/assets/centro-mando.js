@@ -109,7 +109,7 @@ function noteKey(){return [state.league,state.team,state.opponent||"-"].join("|"
 function getNotes(){return state.notes[noteKey()]||{}}
 function writeNote(phase,patch){const key=noteKey();const own=state.notes[key]||{};state.notes[key]={...own,[phase]:{...own[phase],...patch}};try{localStorage.setItem("fa360_csu4_pro_notes",JSON.stringify(state.notes))}catch(e){state.info="El navegador no ha permitido almacenar las notas; expórtalas al dosier."}}
 function phaseNote(id){return getNotes()[id]||{text:"",source:"",status:"pendiente"}}
-function noteProgress(){const x=PHASES.map(p=>phaseNote(p.id));return {withText:x.filter(n=>(n.text||"").trim()).length,withSource:x.filter(n=>(n.source||"").trim()).length,contrasted:x.filter(n=>n.status==="contrastado").length}}
+function noteProgress(){const x=PHASES.map(p=>phaseNote(p.id));return {withText:x.filter(n=>(n.text||"").trim()).length,withSource:x.filter(n=>(n.source||"").trim()).length,withDecision:x.filter(n=>(n.action||"").trim()).length,contrasted:x.filter(n=>n.status==="contrastado").length}}
 function badge(text,style="neutral"){return '<span class="tag '+style+'">'+esc(text)+'</span>'}
 function renderSelect(id,items,selected,empty){const el=$(id);if(!el)return;el.innerHTML=(empty?'<option value="">'+esc(empty)+'</option>':"")+items.map(t=>'<option value="'+esc(t)+'"'+(selected===t?' selected':'')+'>'+esc(t)+'</option>').join("");el.value=selected}
 function setupLeague(id){
@@ -206,9 +206,24 @@ function pitchBoard(){
 }
 function phaseForms(){
  return '<div class="grid grid-2">'+PHASES.map((p,i)=>{
- const n=phaseNote(p.id),status=n.status||"pendiente",statLabel=status==="contrastado"?"Contrastado":status==="observado"?"Observado":"Pendiente";
- return '<article class="phase-card"><div class="phase-head"><div><span class="eyebrow">MOMENTO '+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.title)+'</h3></div>'+badge(statLabel,status==="contrastado"?"good":status==="observado"?"neutral":"warn")+'</div><div class="phase-body"><span class="tiny strong">'+esc(p.label)+'</span><p class="prompt">'+esc(p.prompt)+'</p><label for="phase-'+p.id+'">Observación o hipótesis del analista</label><textarea data-note-text="'+p.id+'" id="phase-'+p.id+'" maxlength="3000" placeholder="Registra qué has observado. Añade rival, minuto y partido cuando dispongas de evidencia.">'+esc(n.text||"")+'</textarea><div class="field2"><div><label for="evidence-'+p.id+'">Evidencia / partido / minuto</label><input id="evidence-'+p.id+'" data-note-source="'+p.id+'" value="'+esc(n.source||"")+'" maxlength="350" placeholder="Ej.: vídeo partido A, 24:10"></div><div><label for="status-'+p.id+'">Estado</label><select id="status-'+p.id+'" data-note-status="'+p.id+'"><option value="pendiente"'+(status==="pendiente"?" selected":"")+'>Pendiente</option><option value="observado"'+(status==="observado"?" selected":"")+'>Observado</option><option value="contrastado"'+(status==="contrastado"?" selected":"")+'>Contrastado</option></select></div></div><div class="phase-help">Solo puede marcarse «Contrastado» cuando existe una observación y una referencia de evidencia.</div></div></article>'}).join("")+'</div>';
+ const n=phaseNote(p.id),status=n.status||"pendiente",statLabel=status==="contrastado"?"Contraste declarado":status==="observado"?"Observado":"Pendiente";
+ const priority=n.priority||"sin-prioridad";
+ return '<article class="phase-card"><div class="phase-head"><div><span class="eyebrow">MOMENTO '+String(i+1).padStart(2,"0")+'</span><h3>'+esc(p.title)+'</h3></div>'+badge(statLabel,status==="contrastado"?"good":status==="observado"?"neutral":"warn")+'</div><div class="phase-body">'+
+  '<span class="tiny strong">'+esc(p.label)+'</span><p class="prompt">'+esc(p.prompt)+'</p>'+
+  '<label for="phase-'+p.id+'">01 · Observación del analista</label>'+
+  '<textarea data-note-text="'+p.id+'" id="phase-'+p.id+'" maxlength="3000" placeholder="Registra qué has observado. No deduzcas un comportamiento solo a partir del marcador.">'+esc(n.text||"")+'</textarea>'+
+  '<label for="evidence-'+p.id+'" style="margin-top:13px">02 · Evidencia (partido, vídeo y minuto o fuente verificable)</label>'+
+  '<input id="evidence-'+p.id+'" data-note-source="'+p.id+'" value="'+esc(n.source||"")+'" maxlength="350" placeholder="Ej.: partido FC Goa–X, vídeo autorizado, 24:10">'+
+  '<label for="action-'+p.id+'" style="margin-top:13px">03 · Decisión / recomendación para el entrenador</label>'+
+  '<textarea id="action-'+p.id+'" data-note-action="'+p.id+'" maxlength="2000" style="min-height:78px" placeholder="Acción concreta a entrenar o considerar. No se genera automáticamente.">'+esc(n.action||"")+'</textarea>'+
+  '<div class="field2"><div><label for="priority-'+p.id+'">Prioridad de trabajo</label><select id="priority-'+p.id+'" data-note-priority="'+p.id+'">'+
+  [["sin-prioridad","Sin asignar"],["alta","Alta"],["media","Media"],["baja","Baja"]].map(([value,label])=>'<option value="'+value+'"'+(priority===value?" selected":"")+'>'+label+'</option>').join("")+'</select></div>'+
+  '<div><label for="status-'+p.id+'">Estado de revisión</label><select id="status-'+p.id+'" data-note-status="'+p.id+'">'+
+  [["pendiente","Pendiente"],["observado","Observado"],["contrastado","Contrastado"]].map(([value,label])=>'<option value="'+value+'"'+(status===value?" selected":"")+'>'+label+'</option>').join("")+'</select></div></div>'+
+  '<div class="phase-help">El contraste lo declara el analista. La plataforma exige texto y referencia, pero no puede verificar el contenido del vídeo por sí sola.</div>'+
+  '</div></article>'}).join("")+'</div>';
 }
+
 function renderRival(){
  const h2h=leagueData().results.filter(r=>(r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team)).sort((a,b)=>b.date.localeCompare(a.date));
  const pr=noteProgress();
@@ -279,11 +294,11 @@ function dossierData(){
  return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
 }
 function summaryNotes(){
- return PHASES.map(p=>{const n=phaseNote(p.id);return '<div class="note-preview"><strong>'+esc(p.title)+'</strong> '+badge(n.status==="contrastado"?"Contrastado":n.status==="observado"?"Observado":"Pendiente",n.status==="contrastado"?"good":"warn")+'<p style="white-space:pre-wrap;margin:8px 0 4px">'+esc(n.text||"Sin observaciones registradas.")+'</p><span class="muted tiny">Evidencia: '+esc(n.source||"No aportada")+'</span></div>'}).join("");
+ return PHASES.map(p=>{const n=phaseNote(p.id);return '<div class="note-preview"><strong>'+esc(p.title)+'</strong> '+badge(n.status==="contrastado"?"Contrastado":n.status==="observado"?"Observado":"Pendiente",n.status==="contrastado"?"good":"warn")+'<p style="white-space:pre-wrap;margin:8px 0 4px">'+esc(n.text||"Sin observaciones registradas.")+'</p><span class="muted tiny">Evidencia: '+esc(n.source||"No aportada")+'</span><p style="white-space:pre-wrap;margin:9px 0 3px"><strong>Decisión:</strong> '+esc(n.action||"Sin recomendación registrada")+'</p><span class="muted tiny">Prioridad: '+esc(n.priority||"Sin asignar")+'</span></div>'}).join("");
 }
 function dossierSheet(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),pr=noteProgress();
- return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME PREPARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p><p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
+ return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME PREPARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista; '+pr.withDecision+' con decisiones propuestas. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p><p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
 }
 function renderDossier(){
  const pr=noteProgress();return '<div class="section-title"><h2>Dosier profesional de partido</h2><p>Exportación y lectura para cuerpo técnico</p></div><div class="panel" style="margin-bottom:15px"><div class="btn-row" style="justify-content:space-between"><div>'+badge(pr.withText+"/5 momentos anotados",pr.withText?"good":"warn")+' '+badge(pr.contrasted+"/5 con evidencia contrastada",pr.contrasted?"good":"warn")+'</div><div class="btn-row"><button type="button" class="btn gold" data-print="1">Imprimir / Guardar PDF</button><button type="button" class="btn ghost" data-export="json">Exportar JSON</button></div></div><p class="tiny muted" style="margin:10px 0 0">El dosier es un formato profesional de trabajo; su apartado táctico depende de observaciones verificadas del analista, no de algoritmos que inventen comportamientos.</p></div>'+dossierSheet();
@@ -359,11 +374,13 @@ function bind(){
   const target=e.target;
   if(target.matches("[data-note-text]")){writeNote(target.dataset.noteText,{text:target.value});return}
   if(target.matches("[data-note-source]")){writeNote(target.dataset.noteSource,{source:target.value});return}
+  if(target.matches("[data-note-action]")){writeNote(target.dataset.noteAction,{action:target.value});return}
   if(target.id==="scoutSearch"){const caret=target.selectionStart;state.playerSearch=target.value;render();const next=$("scoutSearch");next?.focus();next?.setSelectionRange(caret,caret);return}
  });
  root.addEventListener("change",e=>{
   const target=e.target;
   if(target.matches("[data-note-status]")){saveStatus(target.dataset.noteStatus,target.value,target);return}
+  if(target.matches("[data-note-priority]")){writeNote(target.dataset.notePriority,{priority:target.value});render();return}
   if(target.id==="scoutPosition"){state.position=target.value;render();return}
   if(target.id==="cmpTeam"){state.compareTeam=target.value;state.compareB="";render();return}
   if(target.id==="cmpA"){state.compareA=target.value;render();return}
