@@ -18,6 +18,9 @@ test("Cinco carriles se agrupan en banda superior, central e inferior",()=>{
  assert.equal(r.segments[1].count,20);
  assert.equal(r.segments[2].count,55);
  assert.equal(r.segments[0].percentage,"25,0 %");
+ assert.equal(r.segments[0].label,"Carril izquierdo");
+ assert.equal(r.segments[1].label,"Carril central");
+ assert.equal(r.segments[2].label,"Carril derecho");
 });
 test("Porcentajes con redondeo exacto suman 100,0 %",()=>{
  const r=summarize(lanes([1,0,1,1,0]),3);
