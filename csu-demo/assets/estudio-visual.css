@@ -70,3 +70,13 @@ footer{padding:24px 0;margin-top:30px;border-top:1px solid #d5e1ed;color:#879caf
 .photo-card .photo-label span{display:block;color:#6b8194;font-size:10px;margin-top:8px;line-height:1.55}
 @media(max-width:720px){.photo-grid{grid-template-columns:1fr}}
 @media print{.photo-card{break-inside:avoid}.photo-card img{height:94px}}
+
+.radar-row{display:grid;grid-template-columns:145px minmax(0,1fr) 98px;gap:12px;align-items:center;margin:15px 0}
+.radar-name{color:#355672;font-size:11px;font-weight:800;line-height:1.35}
+.radar-twin{display:flex;flex-direction:column;gap:5px}
+.radar-track{height:9px;border-radius:4px;background:#e8eff5;overflow:hidden}
+.radar-track i{height:100%;display:block;background:linear-gradient(90deg,#14516d,#2796a5);border-radius:4px}
+.radar-track.compare i{background:#f1bd42}
+.radar-value{text-align:right;font-size:12px;font-weight:900;color:#193e5c;white-space:nowrap}
+.radar-value small{font-weight:600;color:#8aa0b1;font-size:9px}
+@media(max-width:620px){.radar-row{grid-template-columns:105px minmax(0,1fr) 80px;gap:7px}.radar-name{font-size:10px}}
