@@ -62,5 +62,74 @@
       review: 'Pendiente', draft: true, source: e.source, capturedAt: e.capturedAt
     };
   }
-  return { SCHEMA: SCHEMA, parse: parse, toDraft: toDraft };
+  function candidateKey(candidate, sourceId) {
+    var id = cleanText(candidate && candidate.id, 100);
+    if (!validVideoId(sourceId) || !id) throw new Error('Candidato sin identificador de origen.');
+    return sourceId + ':' + id;
+  }
+  function isExisting(candidate, sourceId, existing) {
+    var key = candidateKey(candidate, sourceId);
+    var draft = toDraft(candidate, sourceId);
+    return existing.some(function (action) {
+      // The reference is carried through JSON backups and dossier reloads.
+      if (action && action.eventingRef === key) return true;
+      // Backward compatibility: v1.36.0 generated drafts without eventingRef.
+      return action && action.videourl === draft.videourl &&
+        action.observation === draft.observation &&
+        action.sourcematch === draft.sourcematch;
+    });
+  }
+  /**
+   * Pure, bounded batch planner. It only proposes unverified drafts.
+   * opts.videoId MUST match the dossier's explicit primary YouTube source.
+   * No event is consumed or persisted until the caller confirms.
+   */
+  function planBatch(parsed, existingActions, opts) {
+    opts = opts || {};
+    if (!parsed || !validVideoId(parsed.sourceId) || !Array.isArray(parsed.events)) {
+      throw new Error('Importa primero candidatos de una fuente identificada.');
+    }
+    if (opts.videoId !== parsed.sourceId) {
+      throw new Error('El vídeo del dossier no coincide con los candidatos. Vincula primero la fuente correcta.');
+    }
+    if (!Array.isArray(existingActions)) throw new TypeError('Lista de evidencias inválida.');
+    var maxActions = Number.isSafeInteger(opts.maxActions) ? opts.maxActions : 500;
+    var limit = Number.isSafeInteger(opts.limit) ? opts.limit : 30;
+    var capacity = Math.max(0, maxActions - existingActions.length);
+    var available = Math.min(Math.max(0, Math.min(limit, 30)), capacity);
+    var unique = new Set(), selected = [], duplicate = 0, deferred = 0, withoutTime = 0;
+    parsed.events.forEach(function (event) {
+      var safe = checkCandidate(Object.assign({}, event, { status: 'pending_video_review' }));
+      if (!safe || event.evidence !== 'commentary_only') return;
+      var key = candidateKey(safe, parsed.sourceId);
+      if (unique.has(key) || isExisting(safe, parsed.sourceId, existingActions)) {
+        duplicate++; return;
+      }
+      unique.add(key);
+      if (selected.length >= available) { deferred++; return; }
+      selected.push(safe);
+      if (safe.position === null) withoutTime++;
+    });
+    return { selected: selected, duplicate: duplicate, deferred: deferred,
+      withoutTime: withoutTime, capacity: capacity, sourceId: parsed.sourceId };
+  }
+  function toAction(candidate, sourceId, actionId, format) {
+    var draft = toDraft(candidate, sourceId);
+    if (typeof actionId !== 'string' || !actionId) throw new Error('La evidencia necesita un ID.');
+    if (typeof format !== 'function') throw new TypeError('Formato de tiempo no disponible.');
+    return {
+      id: actionId, sectionId: '', phase: 'Sin clasificar', subphase: '',
+      team: '', playername: '', sourcematch: draft.sourcematch, videourl: draft.videourl,
+      start: draft.startSeconds === null ? '' : format(draft.startSeconds),
+      end: draft.endSeconds === null ? '' : format(draft.endSeconds),
+      observation: draft.observation, interpretation: '', preparation: '',
+      review: 'Pendiente', priority: 'Media', extraurl: '', draft: true,
+      eventingRef: candidateKey(candidate, sourceId),
+      eventingType: cleanText(candidate.type, 40),
+      eventingSource: cleanText(candidate.source, 80),
+      eventingCapturedAt: cleanText(candidate.capturedAt, 80)
+    };
+  }
+  return { SCHEMA: SCHEMA, parse: parse, toDraft: toDraft,
+    candidateKey: candidateKey, planBatch: planBatch, toAction: toAction };
 });
