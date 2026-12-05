@@ -65,7 +65,7 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 </main></div>
 <script>
 (()=>{"use strict";
-const OFFICIAL_ROSTERS={"ESP_1_la-liga|R. Racing Club":"racing-plantilla-oficial.csv","IND_1_super-league|FC GOA":"goa-plantilla-publicada.csv"};
+const OFFICIAL_ROSTERS={"ESP_1_la-liga|R. Racing Club":"racing-plantilla-oficial.csv","ESP_1_la-liga|FC Barcelona":"barcelona-plantilla-oficial.csv","ESP_1_la-liga|Real Madrid":"real-madrid-plantilla-oficial.csv","ESP_1_la-liga|Atlético de Madrid":"atletico-plantilla-oficial.csv","ESP_1_la-liga|Athletic Club":"athletic-plantilla-oficial.csv","ESP_1_la-liga|Real Betis":"betis-plantilla-oficial.csv","ESP_1_la-liga|RC Deportivo":"deportivo-plantilla-oficial.csv","ESP_1_la-liga|Málaga CF":"malaga-plantilla-oficial.csv","IND_1_super-league|FC GOA":"goa-plantilla-publicada.csv"};
 const LEAGUES=[
 {id:"ESP_1_la-liga",name:"España · LaLiga EA SPORTS",short:"LaLiga",level:"Primera división"},
 {id:"ESP_2_segunda-division",name:"España · LaLiga Hypermotion",short:"Segunda",level:"Segunda división"},
@@ -75,7 +75,7 @@ const LEAGUES=[
 {id:"FRA_1_ligue-1",name:"Francia · Ligue 1",short:"Ligue 1",level:"Primera división"},
 {id:"IND_1_super-league",name:"India · Indian Super League",short:"ISL India",level:"Primera división"}
 ];
-const $=id=>document.getElementById(id); const state={league:"ESP_1_la-liga",team:"",opponent:"",mode:"rival",rows:[],fixtures:[],source:"",verifiedAt:"05/12/2026",all:new Map(),calendars:new Map(),rosterCache:new Map(),officialPlayers:[],players:[],importedPlayers:[],playerTeam:"",lookupStatus:"",playerSearch:"",playerPosition:"",maxAge:"",showCount:20,notes:{},reportStatus:"",dates:{},compareA:"",compareB:""};let selectionSeq=0;
+const $=id=>document.getElementById(id); const state={league:"ESP_1_la-liga",team:"",opponent:"",mode:"rival",rows:[],fixtures:[],source:"",verifiedAt:"05/12/2026",all:new Map(),calendars:new Map(),rosterCache:new Map(),officialPlayers:[],players:[],importedPlayers:[],playerTeam:"",lookupStatus:"",playerSearch:"",playerPosition:"",maxAge:"",showCount:20,notes:{},reportStatus:"",dates:{},compareA:"",compareB:"",compareTeamA:"",compareTeamB:""};let selectionSeq=0;
 const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TEAM_ALIASES={"FRA_1_ligue-1":{"Stade Rennais":"Stade Rennais FC"}};
 function canonicalMatchRow(row){const alias=TEAM_ALIASES[state.league]||{};return {...row,home:alias[row.home]||row.home,away:alias[row.away]||row.away}}
@@ -129,12 +129,14 @@ function importProfile(row,i){
  if(!name||!team)return null;
  const n=key=>numOrNull(field(row,key));const minutes=n(["minutos","minutes","mins"]);
  const age=n(["edad","age"]);
- return {key:"csv-"+i+"-"+normName(name),name,team,position:field(row,["posicion","posición","position","demarcacion","role"])||"Sin posición",age:age!==null&&age<=65?age:null,minutes:minutes!==null&&minutes<=7000?minutes:null,goals:n(["goles","goals"]),assists:n(["asistencias","assists"]),season:field(row,["temporada","season"])||"Sin confirmar",source:field(row,["fuente","source"])||"CSV local sin procedencia declarada",kind:"csv",dorsal:field(row,["dorsal","shirtnumber"]),providerId:field(row,["id","playerid","idplayer"])}
+ return {key:"csv-"+i+"-"+normName(name),name,team,position:field(row,["posicion","posición","position","demarcacion","role"])||"Sin posición",age:age!==null&&age<=65?age:null,minutes:minutes!==null&&minutes<=7000?minutes:null,goals:n(["goles","goals"]),assists:n(["asistencias","assists"]),season:field(row,["temporada","season"])||"Sin confirmar",source:field(row,["fuente","source"])||"CSV local sin procedencia declarada",kind:"csv",dorsal:field(row,["dorsal","shirtnumber"]),matches:n(["partidos","appearances","matches","pj"]),extracted:field(row,["fecha_extraccion","data_extraccion"]),scope:field(row,["alcance_estadistico"]),providerId:field(row,["id","playerid","idplayer"])}
 }
-function playersForTeam(){
- const own=state.importedPlayers.filter(p=>normName(p.team)===normName(state.team));
- const official=state.officialPlayers.filter(p=>normName(p.team)===normName(state.team)&&!own.some(x=>normName(x.name)===normName(p.name)));
- const remote=state.players.filter(p=>!own.concat(official).some(x=>normName(x.name)===normName(p.strPlayer))).map((p,i)=>({key:"api-"+(p.idPlayer||i),name:p.strPlayer||"Sin nombre",team:p.strTeam||state.team,position:p.strPosition||"Sin posición",age:null,minutes:null,goals:null,assists:null,season:"No confirmada",source:"TheSportsDB · directorio parcial",kind:"api",providerId:p.idPlayer||""}));
+function playersForTeam(team=state.team){
+ const own=state.importedPlayers.filter(p=>normName(p.team)===normName(team));
+ const key=state.league+"|"+team;
+ const cached=state.rosterCache.get(key)||((team===state.team)?state.officialPlayers:[]);
+ const official=cached.filter(p=>normName(p.team)===normName(team)&&!own.some(x=>normName(x.name)===normName(p.name)));
+ const remote=(team===state.team?state.players:[]).filter(p=>!own.concat(official).some(x=>normName(x.name)===normName(p.strPlayer))).map((p,i)=>({key:"api-"+(p.idPlayer||i),name:p.strPlayer||"Sin nombre",team:p.strTeam||team,position:p.strPosition||"Sin posición",age:null,minutes:null,goals:null,assists:null,season:"No confirmada",source:"TheSportsDB · directorio parcial",kind:"api",providerId:p.idPlayer||""}));
  return [...own,...official,...remote];
 }
 function filteredPlayers(){
@@ -268,20 +270,32 @@ async function refreshLeague(){
 }
 $("refresh").addEventListener("click",refreshLeague);
 
+async function ensureRoster(team,leagueId=state.league){
+ const key=leagueId+"|"+team,file=OFFICIAL_ROSTERS[key];
+ if(!file)return [];
+ if(!state.rosterCache.has(key)){
+  const r=await fetch("./datos-publicos/"+file,{cache:"no-store"});
+  if(!r.ok)throw Error("Fichero de plantilla no disponible ("+r.status+")");
+  const parsed=csvRows(await r.text(),false).map(importProfile).filter(Boolean).map(p=>({...p,kind:"official",key:"official-"+key+"-"+p.key}));
+  if(!parsed.length)throw Error("Sin futbolistas legibles en el fichero");
+  state.rosterCache.set(key,parsed);
+ }
+ return state.rosterCache.get(key);
+}
 async function loadOfficialRoster(){
- const id=state.league,team=state.team,key=id+"|"+team,file=OFFICIAL_ROSTERS[key];
- if(!file){state.officialPlayers=[];if(state.mode==="scouting")render();return}
+ const id=state.league,team=state.team,key=id+"|"+team;
  try{
-  if(!state.rosterCache.has(key)){
-   const r=await fetch("./datos-publicos/"+file,{cache:"no-store"});
-   if(!r.ok)throw Error("Fichero de plantilla no disponible");
-   const players=csvRows(await r.text(),false).map(importProfile).filter(Boolean).map(p=>({...p,kind:"official",key:"official-"+p.key}));
-   state.rosterCache.set(key,players)
-  }
+  const players=await ensureRoster(team,id);
   if(key!==state.league+"|"+state.team)return;
-  state.officialPlayers=state.rosterCache.get(key);
+  state.officialPlayers=players;
   if(state.mode==="scouting")render();
  }catch(e){if(key!==state.league+"|"+state.team)return;state.officialPlayers=[];state.lookupStatus="Plantilla de referencia no disponible: "+e.message;if(state.mode==="scouting")render()}
+}
+async function loadOtherRoster(team){
+ if(!team)return;
+ const id=state.league;
+ try{await ensureRoster(team,id);if(id===state.league&&state.mode==="scouting"&&(state.compareTeamA===team||state.compareTeamB===team))render();}
+ catch(e){if(id===state.league){state.lookupStatus="No se pudo leer la plantilla de "+team+": "+e.message;if(state.mode==="scouting")render()}}
 }
 
 function setMode(mode){if(!["rival","analytics","scouting","metodo"].includes(mode))mode="rival";state.mode=mode;if(location.hash.slice(1)!==mode)history.replaceState(null,"","#"+mode);render()}
