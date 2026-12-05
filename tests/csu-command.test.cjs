@@ -137,6 +137,6 @@ test('En LaLiga no se fabrican xG ni análisis de vídeo',()=>{
  assert.equal(data.quality.hasAdvanced,false);
  assert.equal(data.advanced,null);
  assert.equal(data.quality.videoReviewed,false);
- assert.match(el('workspaceContent').innerHTML,/Solo datos de partidos/);
+ assert.match(el('workspaceContent').innerHTML,/Resultados y estadísticas básicas/);
  assert.doesNotMatch(el('workspaceContent').innerHTML,/>7,94 xG</);
 });
