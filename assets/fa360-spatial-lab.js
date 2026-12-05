@@ -229,9 +229,21 @@ function validateAndRender(match,summary,raw){
 }
 async function loadShots(){
  const id=$("histMatch").value,seq=++V.shotRequest;
- if(!id||!pathSafe(id))return;
- const match=matchesForTeam(V.team).find(m=>String(m.id)===id);
- if(!match){setStatus("Partido no localizado en índice histórico.",true);return}
+ const match=id&&pathSafe(id)?matchesForTeam(V.team).find(m=>String(m.id)===id):null;
+ if(!match){
+  // Una selección vacía o inválida no puede conservar mapas de otro partido.
+  V.match=null;V.matchSample=null;
+  emptyPitch("shotsForPitch","Selecciona un partido documentado.");
+  emptyPitch("shotsAgainstPitch","Selecciona un partido documentado.");
+  put("shotsForCount","");put("shotsAgainstCount","");put("shotMethod","");
+  clear($("shotsForZones"));clear($("shotsAgainstZones"));
+  if($("networkScope").value==="match"){
+   initPlayerFilter();emptyPitch("passNetworkPitch","Selecciona un partido documentado.");
+   put("passFoot","");clear($("passLinks"));
+  }
+  setStatus("Sin partido histórico seleccionado.",true);
+  return;
+ }
  V.match=match;V.matchSample=null;
  if($("networkScope").value==="match"){emptyPitch("passNetworkPitch","Verificando pases del partido seleccionado…");clear($("passLinks"))}
  setStatus("Contrastando eventos de "+match.home+"–"+match.away+" con StatsBomb 2021/22…");
