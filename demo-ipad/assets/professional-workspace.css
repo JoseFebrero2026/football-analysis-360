@@ -187,3 +187,15 @@
 #fu-shell .fatw-quality-grid span { display: flex; flex-direction: column; border: 1px solid #d3ddeb; border-radius: 8px; padding: 10px 12px; background: #f9fbfe; color: #52647e; font-size: 12px; }
 #fu-shell .fatw-quality-grid b { font-size: 22px; color: #061747; }
 #fu-shell .fatw-quality .fatw-btn { margin: 4px 8px 4px 0; }
+
+/* FA360 v1.36 · detección experimental con procedencia y revisión humana */
+#fu-shell .fatw-auto { border-top: 3px solid #ffbc00; }
+#fu-shell .fatw-auto summary { cursor: pointer; font-weight: 850; }
+#fu-shell .fatw-auto-body { display: grid; gap: 9px; padding: 8px 0 3px; }
+#fu-shell .fatw-auto-body p { font-size: 12px; line-height: 1.6; margin: 3px 0; color: #4a607d; }
+#fu-shell .fatw-auto-body label { color: #173052; font-size: 12px; font-weight: 750; display: grid; gap: 5px; flex: 1 1 240px; }
+#fu-shell .fatw-auto-body input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #b8c8dd; border-radius: 8px; background: #fff; color: #061747; }
+#fu-shell .fatw-auto-body .fatw-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+#fu-shell .fatw-auto-body button[disabled] { opacity: .48; cursor: not-allowed; }
+#fu-shell .fatw-auto-body a { color: #154d87; font-weight: 800; text-decoration: underline; }
+#fu-shell #fatw-auto-status { padding: 11px 13px; border-left: 3px solid #ffbc00; background: #f7faff; color: #173052; overflow-wrap: anywhere; }
