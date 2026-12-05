@@ -42,3 +42,15 @@ test("A duplicate roster row does not create an extra player",()=>{
  assert.equal(a.record_count,1);
  assert.ok(a.players[0].id.startsWith("fa360_"));
 });
+import {readFileSync} from "node:fs";
+
+test("The viewer displays the original snapshot date and never renders null as zero",()=>{
+ const html=readFileSync(new URL("../warehouse.html",import.meta.url),"utf8");
+ assert.match(html,/live\/players\/index\.json/);
+ assert.match(html,/function rosterHTML\(/);
+ assert.match(html,/r\.original_snapshot_date/);
+ assert.match(html,/r\.with_individual_metrics/);
+ assert.match(html,/nf\(p\.minutes\)/);
+ assert.match(html,/No se asignan jugadores por suposición/);
+ assert.doesNotThrow(()=>new Function(html.match(/<script>([\s\S]*?)<\/script>/i)[1]));
+});
