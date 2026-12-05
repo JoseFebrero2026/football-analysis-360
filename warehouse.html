@@ -108,7 +108,7 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const nf=n=>Number.isFinite(n)?Number(n).toLocaleString("es-ES"):"s/d";
 const fmt=(n,d=1)=>Number.isFinite(n)?Number(n).toLocaleString("es-ES",{maximumFractionDigits:d}):"s/d";
 const date=x=>x?new Date(x).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Sin fecha";
-const view={manifest:null,leagues:null,current:null,historic:null,game:null,video:null};
+const view={manifest:null,leagues:null,current:null,historic:null,game:null,video:null,rosterIndex:null,roster:null};
 async function get(path){
  const r=await fetch(ROOT+path+"?v="+Date.now(),{cache:"no-store"});
  if(!r.ok)throw Error("Fuente HTTP "+r.status+" · "+path);
@@ -141,6 +141,27 @@ async function loadLeague(){
  const prefer=id==="IND_1_super-league"?"FC GOA":id==="ESP_1_la-liga"?"R. Racing Club":"";
  clubs.value=all.some(x=>x.team===selected)?selected:all.some(x=>x.team===prefer)?prefer:all[0]?.team||"";
  renderClub();
+ await loadRoster();
+}
+async function loadRoster(){
+ const club=$("club").value,league=$("league").value;
+ const source=view.rosterIndex?.teams?.find(x=>x.league===league&&x.team===club&&x.url);
+ if(!source){view.roster=null;renderClub();return}
+ try{
+  const snapshot=await get("live/players/"+source.url);
+  if($("club").value===club&&$("league").value===league){view.roster=snapshot;renderClub()}
+ }catch(e){if($("club").value===club){view.roster=null;renderClub()}}
+}
+function rosterHTML(team){
+ const r=view.roster?.team===team?view.roster:null;
+ if(!r)return '<div class="empty">Todavía no hay una plantilla individual documentada de este equipo. Los resultados colectivos siguen disponibles. No se asignan jugadores por suposición.</div>';
+ const roster=r.players||[];
+ const sorted=[...roster].sort((a,b)=>(b.goals??-1)-(a.goals??-1)||(b.minutes??-1)-(a.minutes??-1)||a.name.localeCompare(b.name));
+ return '<div class="pill-row"><span class="tag warn">Instantánea histórica de plantilla · '+esc(r.original_snapshot_date)+'</span><span class="tag">'+roster.length+' jugadores</span><span class="tag">'+r.with_individual_metrics+' con métricas</span></div>'+
+ '<div class="table-scroll"><table><thead><tr><th>Jugador</th><th>Posición</th><th>Dorsal</th><th>Minutos</th><th>Goles</th><th>Asistencias</th></tr></thead><tbody>'+
+ sorted.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.position||"s/d")+'</td><td>'+nf(p.shirt_number)+'</td><td>'+nf(p.minutes)+'</td><td><strong>'+nf(p.goals)+'</strong></td><td>'+nf(p.assists)+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<p class="tiny">Fuente y fecha conservadas. La consulta semanal comprueba la copia publicada; no significa que el club haya actualizado los datos. '+
+ (r.source?.original_club_urls?.[0]?'<a href="'+esc(r.source.original_club_urls[0])+'" target="_blank" rel="noopener noreferrer">Abrir club de origen ↗</a>':"")+'</p>';
 }
 function renderClub(){
  const d=view.current;if(!d)return;
@@ -157,13 +178,13 @@ function renderClub(){
  '<div>'+metric("Goles a favor",t.goals_for,t.goals_against+" goles en contra")+'</div></div>'+
  '<h3 style="margin-top:16px">Cobertura de estadísticas</h3><div class="bars">'+bar+'</div><p class="tiny" style="margin-top:10px">Remates por partido con registro: '+fmt(t.shots_matches?t.shots/t.shots_matches:null)+' · en datos sin cobertura se muestra s/d.</p>'+
  '<h3 style="margin-top:16px">Próximos partidos</h3>'+(fixtures.length?'<ul class="mini-list">'+fixtures.map(f=>'<li><span>'+esc(f.date)+'</span><span>'+esc(f.home+' – '+f.away)+'</span></li>').join("")+'</ul>':'<div class="empty">Sin encuentros futuros en el archivo.</div>')+
- '<h3 style="margin-top:16px">Estadística individual</h3>'+(scorers.length?'<ul class="mini-list">'+scorers.map(p=>'<li><strong>'+esc(p.name)+'</strong><span>'+p.goals+' goles identificados</span></li>').join("")+'</ul>':'<div class="empty">Este archivo no identifica a los goleadores del club. Los partidos y estadísticas colectivas están disponibles, pero no se atribuyen goles a jugadores sin una fuente válida.</div>')+'</div>'+
+ '<h3 style="margin-top:16px">Jugadores identificados · datos verificables</h3>'+rosterHTML(t.team)+'</div>'+
  '<div class="card"><div class="section-title"><h2>Tabla derivada de resultados</h2><span class="tag warn">No oficial</span></div><div class="table-scroll"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>PTS</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
  '<h3 style="margin-top:17px">Últimos partidos</h3><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th></tr></thead><tbody>'+
  matches.map(m=>'<tr><td>'+esc(m.date)+'</td><td>'+esc(m.home+' – '+m.away)+'</td><td>'+m.home_goals+'–'+m.away_goals+'</td></tr>').join("")+'</tbody></table></div>'+
  '<p class="tiny">Fuente <a href="'+esc(d.provenance.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.provenance.provider)+'</a> · '+date(d.updated_at)+'</p></div>';
  $("clubData").innerHTML=content;
- $("clubData").querySelectorAll("[data-team]").forEach(row=>row.addEventListener("click",()=>{$("club").value=row.dataset.team;renderClub()}));
+ $("clubData").querySelectorAll("[data-team]").forEach(row=>row.addEventListener("click",()=>{$("club").value=row.dataset.team;renderClub();loadRoster().catch(()=>{})}));
 }
 function heatPitch(grid){
  const max=Math.max(1,...grid);let s='<svg viewBox="0 0 620 400" role="img" aria-label="Mapa de intervenciones con balón, coordenadas reales de StatsBomb" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="24" width="540" height="336" fill="#114c53"/>';
@@ -251,6 +272,7 @@ async function boot(){
  try{
   const [m,l]=await Promise.all([get("manifest.json"),get("live/index.json")]);
   view.manifest=m;view.leagues=l;
+  view.rosterIndex=await get("live/players/index.json").catch(()=>null);
   $("metrics").innerHTML=
    metric("Competiciones disponibles",m.competitions,"Con registros actuales o copia anterior")+
    metric("Partidos almacenados",m.matches,"Resultados de 2026/27")+
@@ -270,7 +292,7 @@ async function boot(){
 }
 $("leagueSearch").addEventListener("input",leaguesFilter);
 $("league").addEventListener("change",()=>loadLeague().catch(showError));
-$("club").addEventListener("change",renderClub);
+$("club").addEventListener("change",()=>{renderClub();loadRoster().catch(()=>{})});
 $("refresh").addEventListener("click",boot);
 $("historicMatch").addEventListener("change",loadHistory);
 $("historicTeam").addEventListener("change",renderSpatial);
