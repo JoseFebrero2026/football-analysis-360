@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {normalizeLeague,spatialSummary} from "./normalize.mjs";
 import {ingestVideoLinks} from "./videos.mjs";
+import {ingestRosters} from "./rosters.mjs";
 import {aggregateSpatialMatches} from "./aggregate-spatial.mjs";
 const args=process.argv.slice(2);
 const arg=(flag,def)=>{const i=args.indexOf(flag);return i>=0&&i<args.length-1?args[i+1]:def};
@@ -167,27 +168,31 @@ async function ingestSpatial(){
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const league=await ingestLeagues();
- const [open,spatial,video]=await Promise.allSettled([
+ const [open,spatial,video,rosters]=await Promise.allSettled([
   ingestOpenFootball(),
   ingestSpatial(),
-  ingestVideoLinks({output,now,fetchText,readJson,writeJson,youtubeKey:process.env.YOUTUBE_API_KEY||""})
+  ingestVideoLinks({output,now,fetchText,readJson,writeJson,youtubeKey:process.env.YOUTUBE_API_KEY||""}),
+  ingestRosters({output,now,fetchText,readJson,writeJson})
  ]);
- for(const [name,state] of [["openfootball",open],["StatsBomb",spatial],["YouTube",video]])
+ for(const [name,state] of [["openfootball",open],["StatsBomb",spatial],["YouTube",video],["Club rosters",rosters]])
   if(state.status==="rejected")statuses.push({source:name,status:"error",error:String(state.reason?.message||state.reason).slice(0,240)});
  if(video.status==="fulfilled")statuses.push(video.value.status);
+ if(rosters.status==="fulfilled")statuses.push(rosters.value.status);
  const index={
   schema:"fa360.warehouse-manifest-v1",generated_at:now,run_started_at:started.toISOString(),
   storage:"GitHub branch data/weekly (separate from site main)",public_only:true,academic_use:true,
   competitions:league.filter(x=>x.status!=="unavailable").length,
   matches:leagueCounts.matches,fixtures:leagueCounts.fixtures,
   club_season_records:leagueCounts.teams,players_with_named_goals:leagueCounts.scorer_records,
+  current_player_roster_records:rosters.status==="fulfilled"?rosters.value.index.player_records:null,
+  roster_clubs:rosters.status==="fulfilled"?rosters.value.index.available_clubs:null,
   historical_spatial_matches:spatial.status==="fulfilled"?spatial.value.available_matches:null,
   historical_spatial_events:spatial.status==="fulfilled"?spatial.value.events_total:null,
   historical_spatial_clubs:spatial.status==="fulfilled"?spatial.value.aggregated_clubs??null:null,
   historical_player_records:spatial.status==="fulfilled"?spatial.value.player_season_records??null:null,
   recent_official_video_links:video.status==="fulfilled"?video.value.count:null,
   sources:statuses,
-  limits:["Not all competitions have player data","Spatial events refer to Indian Super League 2021/22, not current 2026/27",
+  limits:["Current player rosters are archived snapshots, not confirmed weekly official updates","Not all competitions have player data","Spatial events refer to Indian Super League 2021/22, not current 2026/27",
     "Video links are metadata, not copies or analysed footage","Provider data can be stale; inspect source and update date"]
  };
  await writeJson(file("manifest.json"),index);
