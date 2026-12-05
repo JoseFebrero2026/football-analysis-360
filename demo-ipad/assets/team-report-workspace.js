@@ -243,18 +243,53 @@
     if (value && !children.some(function (c) { return c.label === value; })) out += option(value, value + ' · referencia conservada', value);
     return out + children.map(function (c) { return option(c.label, c.display, value); }).join('');
   }
+  function qualityAudit(d) {
+    var actions = d.actions || [];
+    var known = Object.create(null);
+    actions.forEach(function (a) { known[a.id] = true; });
+    return {
+      total: actions.length,
+      drafts: actions.filter(function (a) { return a.draft; }).length,
+      unclassified: actions.filter(function (a) { return !actionSection(a); }).length,
+      withoutClip: actions.filter(function (a) { return !clip(a); }).length,
+      pendingReview: actions.filter(function (a) { return !a.review || a.review === 'Pendiente'; }).length,
+      orphanLinks: (d.matchPlan.decisions || []).reduce(function (n, p) {
+        return n + (p.actionIds || []).filter(function (id) { return !known[id]; }).length;
+      }, 0)
+    };
+  }
+  function qualityMarkup(d) {
+    var q = qualityAudit(d);
+    if (!q.total && !q.orphanLinks) {
+      return '<strong>Control de calidad</strong><p>Aún no hay evidencias. Registra la primera acción y vincula su secuencia cuando exista vídeo.</p>';
+    }
+    var issues = q.drafts + q.unclassified + q.withoutClip + q.pendingReview + q.orphanLinks;
+    return '<strong>Control de calidad · ' + (issues ? 'requiere revisión' : 'sin alertas de integridad') + '</strong>' +
+      '<p>Son comprobaciones de integridad, no una verificación automática de los hechos ni de la calidad táctica.</p>' +
+      '<div class="fatw-quality-grid">' +
+      '<span><b>' + q.drafts + '</b> borradores</span>' +
+      '<span><b>' + q.unclassified + '</b> sin clasificar</span>' +
+      '<span><b>' + q.withoutClip + '</b> sin intervalo de vídeo</span>' +
+      '<span><b>' + q.pendingReview + '</b> pendientes de revisión</span>' +
+      '<span><b>' + q.orphanLinks + '</b> enlaces huérfanos en el plan</span></div>' +
+      '<p>Una evidencia sin vídeo puede estar documentada por otra fuente; comprueba su procedencia antes de utilizarla.</p>' +
+      (q.unclassified ? button('quality-unclassified', 'Ver sin clasificar') : '') +
+      (q.pendingReview ? button('quality-pending', 'Ver pendientes de revisión') : '');
+  }
   function setHeader() {
     var d = dossier(), pick = host.querySelector('#fatw-dossier');
     if (pick) pick.innerHTML = state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('');
     var counter = host.querySelector('#fatw-counts');
     if (counter) counter.innerHTML = '<span><b>' + d.actions.length + '</b> evidencias</span><span><b>' + d.actions.filter(clip).length + '</b> secuencias</span><span><b>' + SECTIONS.filter(function (s) { return d.reportProfile.blocks[s.id].status === 'reviewed'; }).length + ' / 7</b> bloques revisados</span><span><b>' + d.matchPlan.decisions.length + '</b> decisiones</span>';
+    var audit = host.querySelector('#fatw-quality');
+    if (audit) audit.innerHTML = qualityMarkup(d);
   }
   function buildShell() {
     destroyVideoWorkspace();
     var d = dossier();
     host.classList.add('fatw-host');
     host.innerHTML = '<div class="fatw">' +
-      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.1<small>Reloj del partido · nueva interfaz</small></div></header>' +
+      '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.2<small>Reloj · revisión de evidencias</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
@@ -268,6 +303,7 @@
       '<label>Marca de los documentos exportados<select data-brand><option value="fa360"' + (d.reportProfile.brand === 'fa360' ? ' selected' : '') + '>FOOTBALL ANALYSIS 360°</option><option value="fc_goa"' + (d.reportProfile.brand === 'fc_goa' ? ' selected' : '') + '>FC Goa</option></select></label>' +
       '<div class="fatw-meta-foot"><span>La marca se aplica al informe y al plan exportados.</span>' + button('remove-dossier', 'Eliminar dossier', 'fatw-danger') + '</div></div></details>' +
       '<div id="fatw-counts" class="fatw-counts"></div>' +
+      '<details class="fatw-card fatw-quality"><summary>Revisión de calidad de las evidencias</summary><div id="fatw-quality" aria-live="polite"></div></details>' +
       '<div class="fatw-tabs" role="tablist" aria-label="Trabajo con el rival">' +
       ['evidence', 'report', 'plan'].map(function (key, i) { return '<button type="button" id="fatw-tab-' + key + '" role="tab" aria-controls="fatw-content" aria-selected="' + (tab === key) + '" tabindex="' + (tab === key ? '0' : '-1') + '" data-do="tab" data-tab="' + key + '"><span>0' + (i + 1) + '</span> ' + ['Evidencias', 'Informe por fases', 'Plan de partido'][i] + '</button>'; }).join('') +
       '</div><div id="fatw-content" role="tabpanel"></div></div>';
@@ -683,6 +719,12 @@
     if (!control || !host.contains(control)) return;
     var cmd = control.dataset.do, d = dossier(), a;
     if (cmd === 'tab') { tab = control.dataset.tab; renderTab(); return; }
+    if (cmd === 'quality-unclassified' || cmd === 'quality-pending') {
+      filter = { section: cmd === 'quality-unclassified' ? 'unclassified' : '', text: '', review: cmd === 'quality-pending' ? 'Pendiente' : '' };
+      tab = 'evidence'; renderTab();
+      host.querySelector('#fatw-filter-count').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (cmd === 'new-dossier') {
       if (state.dossiers.length >= M.LIMITS.MAX_DOSSIERS) { note('Se ha alcanzado el límite de ' + M.LIMITS.MAX_DOSSIERS + ' dossiers.', 'error'); return; }
       var fresh = M.createDossier(); state.dossiers.push(fresh); state.selected = fresh.id;
@@ -868,7 +910,7 @@
   window.__FA360_RIVAL_DIAGNOSTICS__ = function () {
     var d = dossier();
     return {
-      version: '1.35.1', schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
+      version: '1.35.2', quality: qualityAudit(d), schema: state.schema, storageKey: KEY, storageEnabled: storageOK,
       storageBlocked: storageBlocked, dossiers: state.dossiers.length, selected: state.selected,
       actions: d.actions.length, clips: d.actions.filter(clip).length,
       drafts: d.actions.filter(function (a) { return a.draft; }).length,
