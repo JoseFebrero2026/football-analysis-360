@@ -11,10 +11,13 @@ const SVG_NS="http://www.w3.org/2000/svg";
 // Flechas esquemáticas, no trayectorias medidas. X crece hacia la portería rival.
 // Las dos exteriores avanzan y se orientan SUAVEMENTE hacia el carril central.
 // Geometría fija: no se calcula ni modifica a partir de porcentajes de progresión.
+// Geometría canónica del lado izquierdo. La flecha derecha usa EXACTAMENTE
+// la misma silueta reflejada respecto a y=233 (eje horizontal del campo).
+const OUTER_ARROW="M342 73 C393 73 440 92 481 105 L481 91 L548 121 L481 150 L481 132 C439 117 394 97 342 98 Z";
 const ADVANCE_ARROWS=[
- {lane:"Carril izquierdo",d:"M338 92 C390 90 435 100 479 117 L479 103 L547 131 L479 159 L479 145 C434 126 391 114 338 116 Z"},
- {lane:"Carril central",d:"M338 244 H478 V226 L548 259 L478 292 V273 H338 Z"},
- {lane:"Carril derecho",d:"M338 387 C391 389 433 385 479 368 L479 353 L547 375 L479 411 L479 395 C433 413 392 414 338 411 Z"}
+ {lane:"Carril izquierdo",d:OUTER_ARROW},
+ {lane:"Carril central",d:"M342 220 H474 V200 L548 233 L474 266 V247 H342 Z"},
+ {lane:"Carril derecho",d:OUTER_ARROW,transform:"translate(0 466) scale(1 -1)"}
 ];
 function summarize(lanes,expectedTotal){
  if(!Array.isArray(lanes)||lanes.length!==5||!Number.isSafeInteger(expectedTotal)||expectedTotal<=0)return null;
@@ -96,7 +99,8 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
   const arrow=ADVANCE_ARROWS[i];
   const shape=node(doc,"path",{
     d:arrow.d,fill:"#ffd46c",stroke:"#103a41","stroke-width":3,
-    "stroke-linejoin":"round","data-arrow-lane":String(i)
+    "stroke-linejoin":"round","data-arrow-lane":String(i),
+    ...(arrow.transform?{transform:arrow.transform}:{})
   });
   shape.append(node(doc,"title",{},arrow.lane+" · flecha orientativa de avance hacia el centro cuando corresponde; NO es la trayectoria de una acción"));
   svg.append(shape);
