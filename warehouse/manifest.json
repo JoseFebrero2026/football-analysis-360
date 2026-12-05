@@ -1,7 +1,7 @@
 {
   "schema": "fa360.warehouse-manifest-v1",
-  "generated_at": "2026-12-05T19:24:31.086Z",
-  "run_started_at": "2026-12-05T19:24:31.086Z",
+  "generated_at": "2026-12-05T19:27:31.651Z",
+  "run_started_at": "2026-12-05T19:27:31.651Z",
   "storage": "GitHub branch data/weekly (separate from site main)",
   "public_only": true,
   "academic_use": true,
@@ -10,6 +10,8 @@
   "fixtures": 9278,
   "club_season_records": 2772,
   "players_with_named_goals": 550,
+  "current_player_roster_records": 240,
+  "roster_clubs": 9,
   "historical_spatial_matches": 115,
   "historical_spatial_events": 344667,
   "historical_spatial_clubs": 11,
@@ -24,28 +26,36 @@
       "unavailable": 0
     },
     {
-      "source": "openfootball",
-      "status": "ok",
-      "success": 8
-    },
-    {
       "source": "StatsBomb historical ISL",
       "status": "ok",
       "available_matches": 115,
       "total_matches": 115,
-      "processed_this_run": 115,
+      "processed_this_run": 0,
       "aggregated_clubs": 11,
       "player_season_records": 293,
       "errors": 0
+    },
+    {
+      "source": "openfootball",
+      "status": "ok",
+      "success": 8
     },
     {
       "source": "Official ISL YouTube channel",
       "status": "ok",
       "method": "official-channel-feed",
       "video_links": 15
+    },
+    {
+      "source": "FA360 archived public squad snapshots",
+      "status": "ok",
+      "clubs": 9,
+      "player_records": 240,
+      "note": "Checked weekly; original snapshot remains dated."
     }
   ],
   "limits": [
+    "Current player rosters are archived snapshots, not confirmed weekly official updates",
     "Not all competitions have player data",
     "Spatial events refer to Indian Super League 2021/22, not current 2026/27",
     "Video links are metadata, not copies or analysed footage",
