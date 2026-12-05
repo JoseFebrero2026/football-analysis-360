@@ -4,7 +4,7 @@
  */
 import path from "node:path";
 const CHANNEL="UCJk-aQ7NZtqYtpcqKDt_vZg";
-const TTL_MS=30*24*60*60*1000;
+// Previously discovered official video links remain indexed; source refresh is tracked per item.
 const xmlDecode=x=>String(x||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 const xmlTag=(x,t)=>xmlDecode(x.match(new RegExp("<"+t+">([\\s\\S]*?)</"+t+">","i"))?.[1]?.trim()||"");
 export function parseOfficialFeed(xml,now) {
@@ -55,20 +55,26 @@ export async function ingestVideoLinks({output,now,fetchText,readJson,writeJson,
    result={items:parseOfficialFeed(feed,now),method:"official-channel-feed",pages:1};
    method=result.method;
   }
-  const items=[...new Map(result.items.map(v=>[v.id,v])).values()].sort((a,b)=>b.published.localeCompare(a.published));
+  const collected=new Map((prior.items||[]).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id||"")).map(v=>[v.id,{...v,verification_status:"not_rechecked_this_run"}]));
+  for(const entry of result.items){
+   const old=collected.get(entry.id)||{};
+   collected.set(entry.id,{...old,...entry,first_seen:old.first_seen||now,
+    metadata_reverified_at:now,verification_status:"metadata_rechecked"});
+  }
+  const items=[...collected.values()].sort((a,b)=>b.published.localeCompare(a.published));
   await writeJson(dest,{schema:"fa360.video-links-v1",provider:"Indian Super League YouTube",channel_id:CHANNEL,
    channel_url:"https://www.youtube.com/@IndianSuperLeague",
    updated_at:now,status:"ok",method,
    coverage_note:method==="youtube-data-api"?"Current-season upload list. No guarantee of all live match broadcasts.":"Recent uploads only. An API key is needed for comprehensive season indexing.",
    copyright:"Official links/metadata only. No video or screenshots downloaded.",
-   retention:"The metadata list is revalidated in each weekly run. If fetching fails, entries older than 30 days are removed.",
+   retention:"Known video URLs are preserved and each item records its last metadata verification. Older links are not guaranteed still public.",
    items});
   return {count:items.length,status:{source:"Official ISL YouTube channel",status:"ok",method,video_links:items.length}};
  }catch(e){
-  const valid=(prior.items||[]).filter(v=>Date.parse(v.metadata_reverified_at||"") + TTL_MS>Date.parse(now));
+  const valid=(prior.items||[]).map(v=>({...v,verification_status:"source_unavailable_not_rechecked"}));
   await writeJson(dest,{schema:"fa360.video-links-v1",channel_id:CHANNEL,updated_at:now,status:"unavailable",
    error:String(e.message||e).slice(0,200),items:valid,
-   retention:"Only verified metadata younger than 30 days retained. No video bytes stored."});
+   retention:"Previously indexed official links retained but not reverified during this failed run. No video bytes stored."});
   return {count:valid.length,status:{source:"Official ISL YouTube channel",status:"unavailable",
    error:String(e.message||e).slice(0,200),retained:valid.length}};
  }
