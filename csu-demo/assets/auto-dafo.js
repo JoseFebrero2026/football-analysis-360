@@ -96,6 +96,16 @@ function main({leagueId,own,opponent,statsOwn,statsOpp,leagueStats=[],advancedSn
     "El registro goleador es bajo, pero debe interpretarse junto a xG y tiros para valorar el peligro latente.",
     "Ajustar la protección del área según calidad y volumen de oportunidades, no solo por goles marcados.",officialBase,"dato oficial","media");
  }
+ const tacticalContext=advancedSnapshot?.competition===leagueId?advancedSnapshot.team_context?.find(x=>x.team===opponent):null;
+ if(tacticalContext){
+  const contextualSource=advancedSnapshot.sources?.find(x=>x.id===tacticalContext.source_id);
+  const contextualBase={provider:contextualSource?.name||"Crónica oficial de la competición",url:contextualSource?.url||"",asOf:tacticalContext.as_of||"",sample:1,kind:"context"};
+  add("amenazas",tacticalContext.tag+" · incertidumbre en el modelo",
+   tacticalContext.fact,
+   tacticalContext.interpretation,
+   tacticalContext.action,contextualBase,"dato oficial","media");
+  allSources.push(contextualBase);
+ }
  if(advanced){
   const per90=rate(advanced.shots,advanced.games),onTarget=rate(advanced.shots_on_target,advanced.games);
   const xg90=rate(advanced.xg,advanced.games),xgShot=rate(advanced.xg,advanced.shots);
