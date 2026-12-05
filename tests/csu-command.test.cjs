@@ -16,6 +16,8 @@ function boot(){
  const leagues=loadJsonBundle('csu4-bundle-leagues.js','__fa360BundledLeagueCSV');
  const rosters=loadJsonBundle('csu4-bundle-rosters.js','__fa360BundledRosterCSV');
  const advanced=loadJsonBundle('advanced-isl-2026-27.js','__fa360AdvancedSnapshot');
+ const laliga=JSON.parse(source('datos-publicos/advanced-laliga-2026-27.json'));
+ assert.equal(laliga.advanced.length,20);
  const dafo=require(path.join(demo,'assets','auto-dafo.js'));
  assert.equal(typeof dafo.generate,'function');
  const elements=new Map(),storage=new Map(),alerts=[];
@@ -28,7 +30,7 @@ function boot(){
  }
  const el=id=>{if(!elements.has(id))elements.set(id,new El());return elements.get(id)};
  const doc={getElementById:el,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>new El()};
- const win={__fa360BundledLeagueCSV:leagues,__fa360BundledRosterCSV:rosters,__fa360AdvancedSnapshot:advanced,FA360AutoDAFO:dafo,scrollTo(){},print(){}};
+ const win={__fa360BundledLeagueCSV:leagues,__fa360BundledRosterCSV:rosters,__fa360AdvancedSnapshots:{'IND_1_super-league':advanced,'ESP_1_la-liga':laliga},__fa360AdvancedSnapshot:advanced,FA360AutoDAFO:dafo,scrollTo(){},print(){}};
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))};
  let js=source('assets/centro-mando.js');
  const suffix='start();\n})();';
@@ -130,13 +132,14 @@ test('El sistema genera automáticamente un DAFO para Mumbai sin observaciones e
  assert.equal(exported.automatic_dafo.advanced.xg,7.94);
  assert.match(app.renderDossier(),/DAFO automático del rival/);
 });
-test('En LaLiga no se fabrican xG ni análisis de vídeo',()=>{
+test('En LaLiga se incorporan xG de tercero sin inventar secuencias de vídeo',()=>{
  const {app,el}=boot();
  app.setView('dafo');
  const data=app.getAutomaticDAFO();
- assert.equal(data.quality.hasAdvanced,false);
- assert.equal(data.advanced,null);
+ assert.equal(data.quality.hasAdvanced,true);
+ assert.equal(data.advanced.xg,15.9);
  assert.equal(data.quality.videoReviewed,false);
- assert.match(el('workspaceContent').innerHTML,/Resultados y estadísticas básicas/);
- assert.doesNotMatch(el('workspaceContent').innerHTML,/>7,94 xG</);
+ assert.match(el('workspaceContent').innerHTML,/Incluye xG y posesión/);
+ assert.match(el('workspaceContent').innerHTML,/OrcaScore/);
+ assert.doesNotMatch(el('workspaceContent').innerHTML,/7,94 xG/);
 });
