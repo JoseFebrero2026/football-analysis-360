@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var EVENTING_MODULE_URL = new URL('./auto-eventing-dossier.mjs', document.currentScript && document.currentScript.src || location.href).href;
   var M = window.FA360TeamReportModel;
   var host = document.getElementById('fu-view-rival');
   if (!host) return;
@@ -315,7 +316,7 @@
     if (file.size > 1200000) { autoEventingResult = 'Archivo superior al límite de 1,2 MB. No se ha leído.'; autoEventingLabel(); return; }
     try {
       var text = await file.text(), data = JSON.parse(text), events, kind, sourceId;
-      var bridge = await import('./assets/auto-eventing-dossier.mjs');
+      var bridge = await import(EVENTING_MODULE_URL);
       if (data.schema === 'fa360-commentary-candidates-v1' && Array.isArray(data.events)) {
         if (data.events.length > 500) throw new Error('El archivo supera 500 candidatos.');
         kind = 'comentario'; sourceId = String(data.sourceId || '');
@@ -362,7 +363,7 @@
       autoEventingLabel(); return;
     }
     try {
-      var bridge = await import('./assets/auto-eventing-dossier.mjs');
+      var bridge = await import(EVENTING_MODULE_URL);
       var existing = new Set(d.actions.map(function (a) { return a.eventingKey; }).filter(Boolean));
       var generated = [], ignored = 0, unlocated = 0, known = new Set(existing);
       for (var candidate of payload.events) {
