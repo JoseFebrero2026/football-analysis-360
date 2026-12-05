@@ -97,7 +97,7 @@ function summary(team,subset=null){
  for(const f of ["shots","target","corners","fouls"])a[f+"Avg"]=a[f+"N"]?a[f]/a[f+"N"]:null;
  return a;
 }
-function leaderboard(){return leagueData().teams.map(summary).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
+function leaderboard(){return leagueData().teams.map(team=>summary(team)).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
 function leagueRank(team){return leaderboard().findIndex(r=>r.team===team)+1}
 function recent5(team){return matchesFor(team).slice(0,5).reverse()}
 function resultDots(team){
