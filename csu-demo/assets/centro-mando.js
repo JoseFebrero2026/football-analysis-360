@@ -129,7 +129,7 @@ function setupLeague(id){
 }
 function chooseTeam(team){
  if(!leagueData().teams.includes(team))return;
- state.team=team;const f=nextFor(team);state.opponent=f?(f.home===team?f.away:f.home):leagueData().teams.find(t=>t!==team)||"";
+ state.team=team;const f=nextFor(team);state.opponent=f?(f.home===team?f.away:f.home):"";
  state.compareTeam=team;state.selectedPlayer="";state.compareA="";state.compareB="";state.position="";state.playerSearch="";
  syncSelectors();render();persistContext();
 }
@@ -160,7 +160,7 @@ function fixtureMarkup(f){
  return 'Registrado en calendario: '+esc(f.date.slice(8,10)+"/"+f.date.slice(5,7)+"/"+f.date.slice(0,4))+(f.time?" · "+esc(f.time):"")+' · '+esc(f.home)+' vs '+esc(f.away);
 }
 function sharedMeta(){
- const info=sourceInfo.get(state.league);return badge(currentLeague().name,"ink")+badge("Temporada 2026/27")+(info?badge("Almacén: "+info.date,"good"):badge("Copia local: 05/12/2026","warn"));
+ const info=sourceInfo.get(state.league);const pending=leagueData().fixtures.filter(f=>BRIDGE?.fixtureStatus(f,leagueData().results,SNAP)==="result-pending");return badge(currentLeague().name,"ink")+badge("Temporada 2026/27")+(info?badge("Almacén: "+info.date,"good"):badge("Copia local: 05/12/2026","warn"))+(pending.length?badge(pending.length+" partidos pasados sin marcador","warn"):"");
 }
 function hero(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),rankA=leagueRank(state.team),rankB=leagueRank(state.opponent);
