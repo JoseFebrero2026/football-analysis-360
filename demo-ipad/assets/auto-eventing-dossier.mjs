@@ -44,8 +44,11 @@ export function normalizeProviderExport(payload) {
     };
   });
 }
-export function mappedVideoSeconds(candidate, source, matchClock, offset, model) {
+export function mappedVideoSeconds(candidate, source, matchClock, offset, model, dossierMatchId = '') {
   if (candidate.source === 'soccer_data_export') {
+    // Match association is never inferred from a video URL: only an explicit
+    // dossier-to-provider match binding permits provider-minute conversion.
+    if (!candidate.sourceId || dossierMatchId !== candidate.sourceId) return null;
     const periods = {first_half:'first',second_half:'second',
       extra_time_first_half:'extra_first',extra_time_second_half:'extra_second'};
     const period = periods[candidate.period];
@@ -64,13 +67,14 @@ export function candidateToDraft({candidate, source, dossier, model, offset = 0}
   if (typeof candidate.type !== 'string' || !candidate.type || typeof candidate.excerpt !== 'string' ||
       !Number.isFinite(offset) || Math.abs(offset) > 86400) throw new Error('Candidato o desfase inválido');
   const key = eventIdentity(candidate, candidate.sourceId);
-  const rawTime = mappedVideoSeconds(candidate, source, dossier.videoWorkspace?.matchClock, offset, model);
+  const rawTime = mappedVideoSeconds(candidate, source, dossier.videoWorkspace?.matchClock, offset, model, dossier.eventingMatchId || '');
   const usableTime = Number.isFinite(rawTime) && rawTime >= 0 ? rawTime : null;
   const maxDuration = source?.kind === 'local' ? source.duration : Infinity;
   const from = usableTime == null ? null : Math.max(0, usableTime - 8);
   const to = usableTime == null ? null : Math.min(maxDuration, usableTime + 8);
   const hasRange = source && from != null && Number.isFinite(to) && to > from;
-  const sourceMatches = candidate.source === 'soccer_data_export' || !candidate.sourceId ||
+  const sourceMatches = candidate.source === 'soccer_data_export'
+    ? Boolean(dossier.eventingMatchId && dossier.eventingMatchId === candidate.sourceId) : !candidate.sourceId ||
     (source.kind === 'youtube' && model.youtube(source.url) === candidate.sourceId) ||
     (source.kind === 'local' && source.id === candidate.sourceId);
   const isYT = source?.kind === 'youtube' && model.youtube(source.url);
