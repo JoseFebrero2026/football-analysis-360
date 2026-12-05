@@ -56,7 +56,7 @@ body.has-club-crest header{background:linear-gradient(115deg,var(--club-primary)
 body.has-club-crest .club-watermark{opacity:.105}
 @media(max-width:720px){.club-watermark:has(img){right:-7vw;top:30vh;opacity:.08}.club-watermark img{width:min(75vw,380px)}}
 @media print{body{background:#fff!important}.club-watermark{display:none!important}.panel{box-shadow:none}}
-</style>
+.export-pitch{display:inline-flex;align-items:center;gap:7px;margin:10px 0 4px;padding:8px 11px;background:var(--navy);color:#fff;border-radius:8px;font-size:12px;box-shadow:0 2px 6px #041e2624}.export-pitch:hover{filter:brightness(1.13)}.export-pitch:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.export-pitch:disabled{opacity:.5}.export-source-note{font-size:11px;color:#597486;margin:6px 0 8px}</style>
 </head>
 <body>
 <div class="club-watermark" id="clubWatermark" aria-hidden="true">FA360</div>
@@ -133,29 +133,33 @@ body.has-club-crest .club-watermark{opacity:.105}
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">01</span><div><h3>Mapa de calor</h3><span>Acciones localizadas con balón · temporada completa disponible</span></div><span class="campogram-state">Histórico</span></div>
     <div id="pitch" class="pitch"><div class="muted" style="color:white">Selecciona un club con registros.</div></div>
+    <button class="export-pitch" type="button" data-export-target="pitch">Exportar mapa de calor (PNG)</button>
     <p id="spatial-meta" class="chart-footnote">Fuente: StatsBomb 2021/22. No es tracking ni movimiento sin balón.</p>
   </article>
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">02</span><div><h3>Red de pases</h3><span>Quién pasa a quién · conexiones dirigidas y completadas</span></div><span class="campogram-state">Histórico</span></div>
     <div id="passNetworkPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Consultando eventos</strong><span>Red de pases histórica, no actual.</span></div></div>
+    <button class="export-pitch" type="button" data-export-target="passNetworkPitch">Exportar red de pases (PNG)</button>
     <p id="passFoot" class="chart-footnote">Grosor proporcional al número de pases. Posiciones: media de acciones, no alineación.</p>
     <div id="passLinks" class="connection-list"></div>
   </article>
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">03</span><div><h3>Remates a favor</h3><span>Ubicación exacta del disparo · partido seleccionado</span></div><span class="campogram-state">Validación original</span></div>
     <div id="shotsForPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
+    <button class="export-pitch" type="button" data-export-target="shotsForPitch">Exportar remates a favor (PNG)</button>
     <p id="shotsForCount" class="chart-footnote">Solo se dibujan puntos respaldados por coordenadas originales.</p><div id="shotsForZones" class="zone-breakdown" aria-label="Distribución de remates realizados por zona"></div>
   </article>
   <article class="panel campogram-card">
     <div class="campogram-header"><span class="index-token">04</span><div><h3>Remates en contra</h3><span>Ubicaciones concedidas · espejo hacia la portería propia</span></div><span class="campogram-state">Validación original</span></div>
     <div id="shotsAgainstPitch" class="pitch chart-viewport"><div class="empty-pitch"><strong>Sin evento seleccionado</strong><span>Elige un partido histórico.</span></div></div>
+    <button class="export-pitch" type="button" data-export-target="shotsAgainstPitch">Exportar remates en contra (PNG)</button>
     <p id="shotsAgainstCount" class="chart-footnote">La representación se orienta hacia el área que defiende el equipo.</p><div id="shotsAgainstZones" class="zone-breakdown" aria-label="Distribución de remates recibidos por zona"></div>
   </article>
 </div>
 <section class="panel">
   <h2>Progresiones ofensivas por tres carriles <span class="badge">3 carriles · %</span></h2>
 <p class="muted">Distribución porcentual de las progresiones observadas sobre el terreno de juego. Flechas en el sentido del ataque.</p>
-<div class="gridtwo"><div><div id="lanes" class="three-lane-field" aria-live="polite">Selecciona un club histórico.</div></div>
+<div class="gridtwo"><div><div id="lanes" class="three-lane-field" aria-live="polite">Selecciona un club histórico.</div><button class="export-pitch" type="button" data-export-target="lanes">Exportar tres carriles (PNG)</button></div>
   <div><h3>Método y límites</h3><p class="muted" id="shotMethod">El mapa de remates de partido se calcula a partir de la ubicación real del evento StatsBomb y se contrasta con su resumen antes de mostrarse.</p><p class="muted">La red puede consultarse por temporada completa o por el partido escogido. El filtro por periodo solo se aplica a los eventos originales del encuentro; nunca divide por mitades una cifra agregada de temporada.</p></div></div>
   <p class="method-note">Datos: <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data / Hudl</a> · <a href="https://statsbomb.com/media-pack/" target="_blank" rel="noopener noreferrer">Atribución y material oficial del proveedor</a>. La interpretación de ocupaciones, superioridades y debilidades requiere contraste en vídeo, no basta con el diagrama.</p>
 </section>
@@ -494,4 +498,5 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-club-theme.js?v=20261205"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
+<script src="./assets/fa360-export-pitches.js?v=20261205-1"></script>
 </body></html>
