@@ -258,7 +258,8 @@ function updateCurrent(name,league){
  const team=String(name||"Equipo por seleccionar"),season="2026/27";
  put("currentSpatialTeam",team+" · "+season);put("currentSpatialLeague",String(league||"Competición no seleccionada"));
  put("currentCoverage","SIN EVENTOS ESPACIALES ACTUALES VERIFICADOS");
- const crest=$("clubWatermark");if(crest)crest.textContent=team.slice(0,25).toUpperCase();
+ if(global.FA360ClubTheme?.apply)global.FA360ClubTheme.apply(league,team);
+ else {const crest=$("clubWatermark");if(crest)crest.textContent=team.slice(0,25).toUpperCase()}
 }
 function init(){
  $("histMatch").addEventListener("change",loadShots);
