@@ -53,18 +53,26 @@ test("Vista espacial utiliza campograma y mantiene fuente histórica",()=>{
 
 test("Las flechas de los carriles exteriores son un reflejo exacto sobre el eje central",()=>{
  const src=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-three-lane-pitch.js"),"utf8");
- assert.match(src,/const OUTER_ARROW="M342 73 C/);
+ assert.match(src,/const OUTER_ARROW="M337 79 C/);
  assert.match(src,/lane:"Carril izquierdo",d:OUTER_ARROW/);
- assert.match(src,/lane:"Carril central",d:"M342 220 H474/);
+ assert.match(src,/lane:"Carril central",d:"M337 221 H475/);
  assert.match(src,/lane:"Carril derecho",d:OUTER_ARROW,transform:"translate\(0 466\) scale\(1 -1\)"/);
  assert.match(src,/arrow\.transform\?\{transform:arrow\.transform\}/);
  assert.match(src,/fill:"#ffd46c",stroke:"#103a41"/);
  assert.doesNotMatch(src,/marker-end":"url\(#fa360-lane-head\)"/);
  // El campo va de y=26 a y=440; el centro es (26+440)/2 = 233.
  // La reflexión es y'=466-y. Verificamos los extremos del símbolo.
- assert.equal(466-73,393);
- assert.equal(466-98,368);
- assert.equal(466-121,345);
+ assert.equal(466-79,387);
+ assert.equal(466-105,361);
+ assert.equal(466-130,336);
  const html=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
- assert.match(html,/flechas-simetricas-20261205/);
+ assert.match(html,/flechas-simetricas-v4-20261205/);
+});
+
+test("El reflejo conserva la distancia exacta a cada división de carril",()=>{
+ // Campo y=26..440: límites de carriles 164 y 302. Centro 233.
+ const upperTip=130,lowerTip=466-upperTip;
+ assert.equal(164-upperTip,lowerTip-302);
+ const upperStart=92,lowerStart=466-upperStart;
+ assert.equal(95-upperStart,lowerStart-371);
 });

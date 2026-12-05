@@ -11,14 +11,19 @@ const SVG_NS="http://www.w3.org/2000/svg";
 // Flechas esquemáticas, no trayectorias medidas. X crece hacia la portería rival.
 // Las dos exteriores avanzan y se orientan SUAVEMENTE hacia el carril central.
 // Geometría fija: no se calcula ni modifica a partir de porcentajes de progresión.
-// Geometría canónica del lado izquierdo. La flecha derecha usa EXACTAMENTE
-// la misma silueta reflejada respecto a y=233 (eje horizontal del campo).
-const OUTER_ARROW="M342 73 C393 73 440 92 481 105 L481 91 L548 121 L481 150 L481 132 C439 117 394 97 342 98 Z";
+// Una sola silueta para AMBAS bandas; nunca se trazan por separado.
+// El campo va de y=26 a y=440 (eje horizontal y=233). La flecha superior
+// queda centrada en el carril izquierdo. La inferior es su REFLEJO EXACTO.
+// Las curvas son sólo indicaciones visuales, no trayectorias medidas.
+const OUTER_ARROW="M337 79 C393 78 435 94 481 108 L481 95 L548 130 L481 158 L481 140 C437 127 392 102 337 105 Z";
 const ADVANCE_ARROWS=[
  {lane:"Carril izquierdo",d:OUTER_ARROW},
- {lane:"Carril central",d:"M342 220 H474 V200 L548 233 L474 266 V247 H342 Z"},
+ {lane:"Carril central",d:"M337 221 H475 V201 L548 233 L475 265 V245 H337 Z"},
  {lane:"Carril derecho",d:OUTER_ARROW,transform:"translate(0 466) scale(1 -1)"}
 ];
+// Invariante geométrica: para cualquier punto (x,y) de una flecha exterior,
+// su equivalente en el otro carril está en (x,466-y), sin diferencias de
+// tamaño, longitud, inclinación, distancia a la separación ni grosor.
 function summarize(lanes,expectedTotal){
  if(!Array.isArray(lanes)||lanes.length!==5||!Number.isSafeInteger(expectedTotal)||expectedTotal<=0)return null;
  const byIndex=new Map();
