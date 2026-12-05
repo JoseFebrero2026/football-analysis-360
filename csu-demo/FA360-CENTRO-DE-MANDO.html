@@ -360,6 +360,25 @@ function main({leagueId,own,opponent,statsOwn,statsOpp,leagueStats=[],advancedSn
   const xg90=rate(advanced.xg,advanced.games),xgShot=rate(advanced.xg,advanced.shots);
   const ownShots=ownAdvanced?rate(ownAdvanced.shots,ownAdvanced.games):null;
   const ownXgShot=ownAdvanced?rate(ownAdvanced.xg,ownAdvanced.shots):null;
+  const ownXg90=ownAdvanced?rate(ownAdvanced.xg,ownAdvanced.games):null;
+  const bigPerMatch=rate(advanced.big_chances,advanced.games);
+
+  if(bigPerMatch!==null&&bigPerMatch>=1.8)add("fortalezas","Crea situaciones claras de forma recurrente",
+   advanced.big_chances+" ocasiones claras en "+advanced.games+" partidos ("+fmt(bigPerMatch)+" por encuentro).",
+   "Dispone de ocasiones catalogadas como claras, aunque sin su localización o secuencia de origen no puede describirse un patrón.",
+   "Identificar rematadores y las acciones previas a estas ocasiones para reducir su frecuencia.",advancedBase,"dato de proveedor","alta");
+  if(ownXg90!==null&&xg90!==null&&ownXg90>=xg90*1.16){
+   add("oportunidades","Ventaja ofensiva potencial por expectativa de gol",
+    "El equipo de estudio promedia "+fmt(ownXg90)+" xG/partido frente a "+fmt(xg90)+" xG/partido del rival; muestras de "+ownAdvanced.games+" y "+advanced.games+" encuentros.",
+    "Los remates propios han tenido mayor expectativa acumulada; esta ventaja no garantiza un patrón táctico ni un resultado.",
+    "Mantener la generación de remates de calidad y revisar cómo se llega a situaciones de mayor probabilidad.",advancedBase,"indicio","media");
+  }
+  if(xgShot!==null&&ownXgShot!==null&&xgShot<=ownXgShot*.85){
+   add("debilidades","Menor expectativa media por tiro que el equipo de estudio",
+    fmt(xgShot,3)+" xG/tiro del rival frente a "+fmt(ownXgShot,3)+" propios.",
+    "La calidad media estimada de sus tiros es menor en estas muestras, aunque sin ubicaciones no es posible localizar un mecanismo ofensivo débil.",
+    "Comprobar de dónde se originan sus remates de baja probabilidad y cómo limitar el acceso a situaciones más valiosas.",advancedBase,"indicio","media");
+  }
   if(per90!==null && per90>=12)add("fortalezas","Genera un volumen apreciable de remates",
     advanced.shots+" tiros en "+advanced.games+" partidos ("+fmt(per90)+" por partido).",
     "Implica exposición frecuente a finalizaciones. El dato no identifica la zona de remate.",
@@ -387,7 +406,7 @@ function main({leagueId,own,opponent,statsOwn,statsOpp,leagueStats=[],advancedSn
       "Su eficacia podría fluctuar hacia la expectativa; el riesgo ofensivo no desaparece por una racha de conversión baja.",
       "Gestionar distancias defensivas y evitar regalar finalizaciones de alta probabilidad.",advancedBase,"hipótesis","alta");
   }
-  if(ownShots!==null&&per90!==null&&ownShots>per90*1.17)
+  if(ownShots!==null&&per90!==null&&ownShots>=per90*1.12)
     add("oportunidades","El equipo propio registra más tiros por encuentro",
       fmt(ownShots)+" frente a "+fmt(per90)+" remates/partido, en muestras de "+ownAdvanced.games+" y "+advanced.games+" partidos respectivamente.",
       "Existe una ventaja de volumen estadístico para el equipo de estudio, no una garantía de ocasiones de calidad.",
