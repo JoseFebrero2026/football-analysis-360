@@ -15,7 +15,7 @@ function loadJsonBundle(filename,variable){
 function boot(){
  const leagues=loadJsonBundle('csu4-bundle-leagues.js','__fa360BundledLeagueCSV');
  const rosters=loadJsonBundle('csu4-bundle-rosters.js','__fa360BundledRosterCSV');
- const advanced=loadJsonBundle('advanced-isl-2026-27.js','__fa360AdvancedSnapshot');
+ const advanced=JSON.parse(source('datos-publicos/advanced-isl-2026-27.json'));
  const laliga=JSON.parse(source('datos-publicos/advanced-laliga-2026-27.json'));
  assert.equal(laliga.advanced.length,20);
  const dafo=require(path.join(demo,'assets','auto-dafo.js'));
