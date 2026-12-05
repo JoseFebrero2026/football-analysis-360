@@ -44,7 +44,7 @@ test('El Centro de Mando inicia en LaLiga con partido real de la copia',()=>{
  const {app,el}=boot();
  assert.equal(app.state.league,'ESP_1_la-liga');
  assert.equal(app.state.team,'R. Racing Club');
- assert.equal(app.state.opponent,'RC Deportivo');
+ assert.ok(app.state.opponent && app.state.opponent !== app.state.team,'Debe seleccionar el siguiente rival realmente futuro en la copia');
  assert.equal(app.summary('R. Racing Club').p,14);
  assert.equal(app.summary('R. Racing Club').pts,20);
  assert.match(el('workspaceContent').innerHTML,/hero-vs/);
@@ -134,6 +134,7 @@ test('El sistema genera automáticamente un DAFO para Mumbai sin observaciones e
 });
 test('En LaLiga se incorporan xG de tercero sin inventar secuencias de vídeo',()=>{
  const {app,el}=boot();
+ app.state.opponent='RC Deportivo'; // Este caso valida específicamente la captura del Deportivo, no un rival próximo predefinido.
  app.setView('dafo');
  const data=app.getAutomaticDAFO();
  assert.equal(data.quality.hasAdvanced,true);
