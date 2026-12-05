@@ -1,0 +1,2173 @@
+{
+  "schema": "fa360.spatial-events-v1",
+  "competition": "IND_1_super-league",
+  "season": "2021/22",
+  "updated_at": "2026-12-05T19:13:38.244Z",
+  "match": {
+    "source_match_id": 3813285,
+    "date": "2021-12-11",
+    "home": "Goa",
+    "away": "Bengaluru",
+    "home_score": 2,
+    "away_score": 1
+  },
+  "provenance": {
+    "provider": "StatsBomb Open Data / Hudl",
+    "license": "Open Data terms - research with attribution",
+    "url": "https://github.com/hudl/open-data",
+    "raw_events_url": "https://raw.githubusercontent.com/hudl/open-data/master/data/events/3813285.json",
+    "coordinate_system": "StatsBomb 120x80, attacking orientation provider-defined",
+    "metric_definition": "Progressive on-ball events: passes +10m or carries +5m in opponent 2/3 (x>=40); not a tracking model",
+    "method": "Coordinates of selected on-ball actions; not player movement without ball. Network counts completed passes only.",
+    "attribution": "StatsBomb (Hudl), credit and logo when publishing"
+  },
+  "teams": [
+    {
+      "team": "Goa",
+      "played_match_id": 3813285,
+      "passes": 310,
+      "passes_success": 209,
+      "shots": 9,
+      "goals": 1,
+      "xg": 0.79,
+      "carries": 237,
+      "ball_actions": 871,
+      "progressions": 83,
+      "progression_lanes": [
+        {
+          "lane": 0,
+          "label": "lateral superior",
+          "count": 23,
+          "fraction": 0.2771
+        },
+        {
+          "lane": 1,
+          "label": "interior superior",
+          "count": 13,
+          "fraction": 0.1566
+        },
+        {
+          "lane": 2,
+          "label": "central",
+          "count": 11,
+          "fraction": 0.1325
+        },
+        {
+          "lane": 3,
+          "label": "interior inferior",
+          "count": 19,
+          "fraction": 0.2289
+        },
+        {
+          "lane": 4,
+          "label": "lateral inferior",
+          "count": 17,
+          "fraction": 0.2048
+        }
+      ],
+      "attacking_third_actions": 271,
+      "attacking_third_lanes": [
+        {
+          "lane": 0,
+          "label": "lateral superior",
+          "count": 80,
+          "fraction": 0.2952
+        },
+        {
+          "lane": 1,
+          "label": "interior superior",
+          "count": 29,
+          "fraction": 0.107
+        },
+        {
+          "lane": 2,
+          "label": "central",
+          "count": 34,
+          "fraction": 0.1255
+        },
+        {
+          "lane": 3,
+          "label": "interior inferior",
+          "count": 48,
+          "fraction": 0.1771
+        },
+        {
+          "lane": 4,
+          "label": "lateral inferior",
+          "count": 80,
+          "fraction": 0.2952
+        }
+      ],
+      "heat_grid": [
+        1,
+        5,
+        2,
+        14,
+        7,
+        18,
+        20,
+        6,
+        25,
+        18,
+        9,
+        5,
+        1,
+        6,
+        13,
+        12,
+        12,
+        9,
+        21,
+        10,
+        9,
+        12,
+        3,
+        0,
+        5,
+        7,
+        7,
+        4,
+        10,
+        5,
+        13,
+        9,
+        14,
+        6,
+        4,
+        2,
+        12,
+        2,
+        7,
+        10,
+        14,
+        23,
+        6,
+        9,
+        6,
+        6,
+        0,
+        6,
+        10,
+        14,
+        7,
+        6,
+        19,
+        7,
+        6,
+        13,
+        10,
+        8,
+        0,
+        4,
+        1,
+        8,
+        12,
+        12,
+        13,
+        8,
+        17,
+        16,
+        16,
+        10,
+        10,
+        4,
+        2,
+        6,
+        10,
+        7,
+        8,
+        8,
+        20,
+        11,
+        7,
+        11,
+        5,
+        7,
+        2,
+        1,
+        7,
+        8,
+        11,
+        6,
+        15,
+        9,
+        29,
+        12,
+        11,
+        2
+      ],
+      "players": [
+        {
+          "id": 159764,
+          "name": "Jorge Ortiz Mendoza",
+          "position": "Right Center Forward",
+          "passes": 22,
+          "passes_success": 16,
+          "receives": 34,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.026,
+          "carries": 36,
+          "actions": 120,
+          "mean_location": [
+            80.1,
+            40.2
+          ]
+        },
+        {
+          "id": 26754,
+          "name": "Eduardo Bedia Peláez",
+          "position": "Left Defensive Midfield",
+          "passes": 49,
+          "passes_success": 35,
+          "receives": 23,
+          "shots": 4,
+          "goals": 0,
+          "xg": 0.128,
+          "carries": 31,
+          "actions": 114,
+          "mean_location": [
+            59.4,
+            40.1
+          ]
+        },
+        {
+          "id": 159778,
+          "name": "Seriton Fernandes",
+          "position": "Right Wing Back",
+          "passes": 38,
+          "passes_success": 29,
+          "receives": 24,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 24,
+          "actions": 96,
+          "mean_location": [
+            71.4,
+            66.8
+          ]
+        },
+        {
+          "id": 26571,
+          "name": "Alberto Noguera Ripoll",
+          "position": "Center Attacking Midfield",
+          "passes": 20,
+          "passes_success": 18,
+          "receives": 22,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 23,
+          "actions": 79,
+          "mean_location": [
+            72.2,
+            37.2
+          ]
+        },
+        {
+          "id": 35039,
+          "name": "Iván Garrido González",
+          "position": "Center Back",
+          "passes": 30,
+          "passes_success": 18,
+          "receives": 15,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 20,
+          "actions": 67,
+          "mean_location": [
+            34.5,
+            40.4
+          ]
+        },
+        {
+          "id": 124906,
+          "name": "Glan Martins",
+          "position": "Right Defensive Midfield",
+          "passes": 23,
+          "passes_success": 16,
+          "receives": 16,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 22,
+          "actions": 67,
+          "mean_location": [
+            56.5,
+            40.8
+          ]
+        },
+        {
+          "id": 170219,
+          "name": "Mohamed Ali",
+          "position": "Right Center Back",
+          "passes": 27,
+          "passes_success": 16,
+          "receives": 16,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.004,
+          "carries": 18,
+          "actions": 66,
+          "mean_location": [
+            50.4,
+            68.6
+          ]
+        },
+        {
+          "id": 159779,
+          "name": "Saviour Gama",
+          "position": "Left Wing Back",
+          "passes": 24,
+          "passes_success": 19,
+          "receives": 19,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 16,
+          "actions": 66,
+          "mean_location": [
+            67.3,
+            10.7
+          ]
+        },
+        {
+          "id": 159780,
+          "name": "Aibanbha Kupar Dohling",
+          "position": "Left Center Back",
+          "passes": 27,
+          "passes_success": 19,
+          "receives": 12,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 16,
+          "actions": 56,
+          "mean_location": [
+            40.4,
+            11
+          ]
+        },
+        {
+          "id": 159783,
+          "name": "Devendra Dhaku Murgaokar",
+          "position": "Left Center Forward",
+          "passes": 7,
+          "passes_success": 6,
+          "receives": 10,
+          "shots": 2,
+          "goals": 1,
+          "xg": 0.562,
+          "carries": 10,
+          "actions": 45,
+          "mean_location": [
+            84.6,
+            29.4
+          ]
+        },
+        {
+          "id": 124911,
+          "name": "Dheeraj Singh Moirangthem",
+          "position": "Goalkeeper",
+          "passes": 24,
+          "passes_success": 9,
+          "receives": 3,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 8,
+          "actions": 35,
+          "mean_location": [
+            12.9,
+            43.1
+          ]
+        },
+        {
+          "id": 159788,
+          "name": "Nongdamba Singh Naorem",
+          "position": "Right Center Back",
+          "passes": 6,
+          "passes_success": 1,
+          "receives": 7,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 7,
+          "actions": 23,
+          "mean_location": [
+            71.2,
+            26.4
+          ]
+        },
+        {
+          "id": 165325,
+          "name": "Muhammed Nemil Valiyattil",
+          "position": "Left Center Forward",
+          "passes": 1,
+          "passes_success": 1,
+          "receives": 3,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.071,
+          "carries": 3,
+          "actions": 15,
+          "mean_location": [
+            69.9,
+            43.3
+          ]
+        },
+        {
+          "id": 159781,
+          "name": "Princeton Rebello",
+          "position": "Right Defensive Midfield",
+          "passes": 5,
+          "passes_success": 2,
+          "receives": 3,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 1,
+          "actions": 11,
+          "mean_location": [
+            52.8,
+            24.8
+          ]
+        },
+        {
+          "id": 159776,
+          "name": "Sanson Pereira",
+          "position": "Left Wing Back",
+          "passes": 6,
+          "passes_success": 3,
+          "receives": 2,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 2,
+          "actions": 10,
+          "mean_location": [
+            69.2,
+            12
+          ]
+        },
+        {
+          "id": 33487,
+          "name": "Dylan Fox",
+          "position": "Center Attacking Midfield",
+          "passes": 1,
+          "passes_success": 1,
+          "receives": 0,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 0,
+          "actions": 1,
+          "mean_location": [
+            22.2,
+            36.9
+          ]
+        }
+      ],
+      "pass_network": {
+        "nodes": [
+          {
+            "id": "159764",
+            "name": "Jorge Ortiz Mendoza",
+            "position": "Right Center Forward",
+            "location": [
+              80.1,
+              40.2
+            ],
+            "actions": 120,
+            "passes": 22
+          },
+          {
+            "id": "26754",
+            "name": "Eduardo Bedia Peláez",
+            "position": "Left Defensive Midfield",
+            "location": [
+              59.4,
+              40.1
+            ],
+            "actions": 114,
+            "passes": 49
+          },
+          {
+            "id": "159778",
+            "name": "Seriton Fernandes",
+            "position": "Right Wing Back",
+            "location": [
+              71.4,
+              66.8
+            ],
+            "actions": 96,
+            "passes": 38
+          },
+          {
+            "id": "26571",
+            "name": "Alberto Noguera Ripoll",
+            "position": "Center Attacking Midfield",
+            "location": [
+              72.2,
+              37.2
+            ],
+            "actions": 79,
+            "passes": 20
+          },
+          {
+            "id": "35039",
+            "name": "Iván Garrido González",
+            "position": "Center Back",
+            "location": [
+              34.5,
+              40.4
+            ],
+            "actions": 67,
+            "passes": 30
+          },
+          {
+            "id": "124906",
+            "name": "Glan Martins",
+            "position": "Right Defensive Midfield",
+            "location": [
+              56.5,
+              40.8
+            ],
+            "actions": 67,
+            "passes": 23
+          },
+          {
+            "id": "170219",
+            "name": "Mohamed Ali",
+            "position": "Right Center Back",
+            "location": [
+              50.4,
+              68.6
+            ],
+            "actions": 66,
+            "passes": 27
+          },
+          {
+            "id": "159779",
+            "name": "Saviour Gama",
+            "position": "Left Wing Back",
+            "location": [
+              67.3,
+              10.7
+            ],
+            "actions": 66,
+            "passes": 24
+          },
+          {
+            "id": "159780",
+            "name": "Aibanbha Kupar Dohling",
+            "position": "Left Center Back",
+            "location": [
+              40.4,
+              11
+            ],
+            "actions": 56,
+            "passes": 27
+          },
+          {
+            "id": "159783",
+            "name": "Devendra Dhaku Murgaokar",
+            "position": "Left Center Forward",
+            "location": [
+              84.6,
+              29.4
+            ],
+            "actions": 45,
+            "passes": 7
+          },
+          {
+            "id": "124911",
+            "name": "Dheeraj Singh Moirangthem",
+            "position": "Goalkeeper",
+            "location": [
+              12.9,
+              43.1
+            ],
+            "actions": 35,
+            "passes": 24
+          },
+          {
+            "id": "159788",
+            "name": "Nongdamba Singh Naorem",
+            "position": "Right Center Back",
+            "location": [
+              71.2,
+              26.4
+            ],
+            "actions": 23,
+            "passes": 6
+          },
+          {
+            "id": "165325",
+            "name": "Muhammed Nemil Valiyattil",
+            "position": "Left Center Forward",
+            "location": [
+              69.9,
+              43.3
+            ],
+            "actions": 15,
+            "passes": 1
+          },
+          {
+            "id": "159781",
+            "name": "Princeton Rebello",
+            "position": "Right Defensive Midfield",
+            "location": [
+              52.8,
+              24.8
+            ],
+            "actions": 11,
+            "passes": 5
+          },
+          {
+            "id": "159776",
+            "name": "Sanson Pereira",
+            "position": "Left Wing Back",
+            "location": [
+              69.2,
+              12
+            ],
+            "actions": 10,
+            "passes": 6
+          },
+          {
+            "id": "33487",
+            "name": "Dylan Fox",
+            "position": "Center Attacking Midfield",
+            "location": [
+              22.2,
+              36.9
+            ],
+            "actions": 1,
+            "passes": 1
+          }
+        ],
+        "links": [
+          {
+            "from": "159778",
+            "to": "159764",
+            "passes": 9
+          },
+          {
+            "from": "159778",
+            "to": "170219",
+            "passes": 7
+          },
+          {
+            "from": "26754",
+            "to": "159779",
+            "passes": 6
+          },
+          {
+            "from": "26754",
+            "to": "159778",
+            "passes": 6
+          },
+          {
+            "from": "170219",
+            "to": "159778",
+            "passes": 6
+          },
+          {
+            "from": "159780",
+            "to": "159764",
+            "passes": 6
+          },
+          {
+            "from": "159779",
+            "to": "159780",
+            "passes": 5
+          },
+          {
+            "from": "26754",
+            "to": "124906",
+            "passes": 5
+          },
+          {
+            "from": "35039",
+            "to": "26571",
+            "passes": 5
+          },
+          {
+            "from": "170219",
+            "to": "159764",
+            "passes": 5
+          },
+          {
+            "from": "159780",
+            "to": "35039",
+            "passes": 5
+          },
+          {
+            "from": "26754",
+            "to": "35039",
+            "passes": 5
+          },
+          {
+            "from": "159764",
+            "to": "26754",
+            "passes": 4
+          },
+          {
+            "from": "26754",
+            "to": "159764",
+            "passes": 4
+          },
+          {
+            "from": "26754",
+            "to": "26571",
+            "passes": 4
+          },
+          {
+            "from": "159779",
+            "to": "159764",
+            "passes": 4
+          },
+          {
+            "from": "124906",
+            "to": "159778",
+            "passes": 3
+          },
+          {
+            "from": "159778",
+            "to": "26571",
+            "passes": 3
+          },
+          {
+            "from": "26571",
+            "to": "159778",
+            "passes": 3
+          },
+          {
+            "from": "26571",
+            "to": "159764",
+            "passes": 3
+          },
+          {
+            "from": "159780",
+            "to": "159779",
+            "passes": 3
+          },
+          {
+            "from": "159764",
+            "to": "159778",
+            "passes": 3
+          },
+          {
+            "from": "159778",
+            "to": "124906",
+            "passes": 3
+          },
+          {
+            "from": "26571",
+            "to": "26754",
+            "passes": 3
+          },
+          {
+            "from": "159764",
+            "to": "159779",
+            "passes": 3
+          },
+          {
+            "from": "124906",
+            "to": "26754",
+            "passes": 3
+          },
+          {
+            "from": "26571",
+            "to": "124906",
+            "passes": 3
+          },
+          {
+            "from": "159779",
+            "to": "26754",
+            "passes": 3
+          },
+          {
+            "from": "35039",
+            "to": "26754",
+            "passes": 3
+          },
+          {
+            "from": "159764",
+            "to": "170219",
+            "passes": 3
+          },
+          {
+            "from": "124911",
+            "to": "159781",
+            "passes": 3
+          },
+          {
+            "from": "159778",
+            "to": "159783",
+            "passes": 2
+          },
+          {
+            "from": "159778",
+            "to": "26754",
+            "passes": 2
+          },
+          {
+            "from": "159764",
+            "to": "26571",
+            "passes": 2
+          },
+          {
+            "from": "159779",
+            "to": "159783",
+            "passes": 2
+          },
+          {
+            "from": "124906",
+            "to": "35039",
+            "passes": 2
+          },
+          {
+            "from": "170219",
+            "to": "26754",
+            "passes": 2
+          },
+          {
+            "from": "124906",
+            "to": "159779",
+            "passes": 2
+          },
+          {
+            "from": "159780",
+            "to": "26754",
+            "passes": 2
+          },
+          {
+            "from": "159780",
+            "to": "26571",
+            "passes": 2
+          },
+          {
+            "from": "124906",
+            "to": "159780",
+            "passes": 2
+          },
+          {
+            "from": "124906",
+            "to": "159764",
+            "passes": 2
+          },
+          {
+            "from": "35039",
+            "to": "159780",
+            "passes": 2
+          },
+          {
+            "from": "35039",
+            "to": "170219",
+            "passes": 2
+          },
+          {
+            "from": "159779",
+            "to": "159778",
+            "passes": 2
+          },
+          {
+            "from": "35039",
+            "to": "124906",
+            "passes": 2
+          },
+          {
+            "from": "159783",
+            "to": "26571",
+            "passes": 2
+          },
+          {
+            "from": "26571",
+            "to": "170219",
+            "passes": 2
+          },
+          {
+            "from": "26571",
+            "to": "159779",
+            "passes": 2
+          },
+          {
+            "from": "159776",
+            "to": "159783",
+            "passes": 2
+          },
+          {
+            "from": "26754",
+            "to": "159788",
+            "passes": 2
+          },
+          {
+            "from": "124911",
+            "to": "159788",
+            "passes": 2
+          },
+          {
+            "from": "159780",
+            "to": "124911",
+            "passes": 1
+          },
+          {
+            "from": "159783",
+            "to": "159778",
+            "passes": 1
+          },
+          {
+            "from": "159783",
+            "to": "159780",
+            "passes": 1
+          },
+          {
+            "from": "159783",
+            "to": "124906",
+            "passes": 1
+          },
+          {
+            "from": "170219",
+            "to": "124906",
+            "passes": 1
+          },
+          {
+            "from": "159778",
+            "to": "159779",
+            "passes": 1
+          },
+          {
+            "from": "124906",
+            "to": "26571",
+            "passes": 1
+          },
+          {
+            "from": "35039",
+            "to": "159779",
+            "passes": 1
+          },
+          {
+            "from": "124911",
+            "to": "159779",
+            "passes": 1
+          },
+          {
+            "from": "159779",
+            "to": "124906",
+            "passes": 1
+          },
+          {
+            "from": "124906",
+            "to": "159783",
+            "passes": 1
+          },
+          {
+            "from": "124911",
+            "to": "170219",
+            "passes": 1
+          },
+          {
+            "from": "26754",
+            "to": "170219",
+            "passes": 1
+          },
+          {
+            "from": "35039",
+            "to": "159764",
+            "passes": 1
+          },
+          {
+            "from": "26571",
+            "to": "159780",
+            "passes": 1
+          },
+          {
+            "from": "35039",
+            "to": "124911",
+            "passes": 1
+          },
+          {
+            "from": "26754",
+            "to": "159780",
+            "passes": 1
+          },
+          {
+            "from": "159764",
+            "to": "159783",
+            "passes": 1
+          },
+          {
+            "from": "170219",
+            "to": "124911",
+            "passes": 1
+          },
+          {
+            "from": "159778",
+            "to": "35039",
+            "passes": 1
+          },
+          {
+            "from": "124911",
+            "to": "26571",
+            "passes": 1
+          },
+          {
+            "from": "159779",
+            "to": "26571",
+            "passes": 1
+          },
+          {
+            "from": "26571",
+            "to": "35039",
+            "passes": 1
+          },
+          {
+            "from": "170219",
+            "to": "159783",
+            "passes": 1
+          },
+          {
+            "from": "124911",
+            "to": "26754",
+            "passes": 1
+          },
+          {
+            "from": "159779",
+            "to": "35039",
+            "passes": 1
+          },
+          {
+            "from": "35039",
+            "to": "159783",
+            "passes": 1
+          },
+          {
+            "from": "159783",
+            "to": "159776",
+            "passes": 1
+          },
+          {
+            "from": "159776",
+            "to": "26571",
+            "passes": 1
+          },
+          {
+            "from": "159778",
+            "to": "159788",
+            "passes": 1
+          },
+          {
+            "from": "159788",
+            "to": "165325",
+            "passes": 1
+          },
+          {
+            "from": "33487",
+            "to": "159788",
+            "passes": 1
+          },
+          {
+            "from": "159781",
+            "to": "165325",
+            "passes": 1
+          },
+          {
+            "from": "165325",
+            "to": "159788",
+            "passes": 1
+          },
+          {
+            "from": "159781",
+            "to": "159776",
+            "passes": 1
+          },
+          {
+            "from": "26754",
+            "to": "165325",
+            "passes": 1
+          }
+        ]
+      }
+    },
+    {
+      "team": "Bengaluru",
+      "played_match_id": 3813285,
+      "passes": 338,
+      "passes_success": 225,
+      "shots": 15,
+      "goals": 1,
+      "xg": 1.142,
+      "carries": 208,
+      "ball_actions": 839,
+      "progressions": 91,
+      "progression_lanes": [
+        {
+          "lane": 0,
+          "label": "lateral superior",
+          "count": 14,
+          "fraction": 0.1538
+        },
+        {
+          "lane": 1,
+          "label": "interior superior",
+          "count": 18,
+          "fraction": 0.1978
+        },
+        {
+          "lane": 2,
+          "label": "central",
+          "count": 16,
+          "fraction": 0.1758
+        },
+        {
+          "lane": 3,
+          "label": "interior inferior",
+          "count": 21,
+          "fraction": 0.2308
+        },
+        {
+          "lane": 4,
+          "label": "lateral inferior",
+          "count": 22,
+          "fraction": 0.2418
+        }
+      ],
+      "attacking_third_actions": 285,
+      "attacking_third_lanes": [
+        {
+          "lane": 0,
+          "label": "lateral superior",
+          "count": 56,
+          "fraction": 0.1965
+        },
+        {
+          "lane": 1,
+          "label": "interior superior",
+          "count": 61,
+          "fraction": 0.214
+        },
+        {
+          "lane": 2,
+          "label": "central",
+          "count": 41,
+          "fraction": 0.1439
+        },
+        {
+          "lane": 3,
+          "label": "interior inferior",
+          "count": 54,
+          "fraction": 0.1895
+        },
+        {
+          "lane": 4,
+          "label": "lateral inferior",
+          "count": 73,
+          "fraction": 0.2561
+        }
+      ],
+      "heat_grid": [
+        6,
+        13,
+        10,
+        8,
+        5,
+        13,
+        12,
+        9,
+        19,
+        9,
+        3,
+        5,
+        2,
+        2,
+        13,
+        12,
+        9,
+        17,
+        12,
+        7,
+        18,
+        19,
+        4,
+        0,
+        15,
+        10,
+        6,
+        7,
+        10,
+        10,
+        9,
+        13,
+        4,
+        15,
+        8,
+        2,
+        14,
+        4,
+        10,
+        5,
+        5,
+        7,
+        15,
+        6,
+        7,
+        16,
+        9,
+        3,
+        20,
+        5,
+        3,
+        5,
+        1,
+        7,
+        12,
+        10,
+        11,
+        8,
+        5,
+        3,
+        6,
+        6,
+        10,
+        5,
+        7,
+        8,
+        11,
+        5,
+        8,
+        5,
+        10,
+        11,
+        0,
+        3,
+        10,
+        8,
+        11,
+        8,
+        23,
+        9,
+        9,
+        15,
+        10,
+        11,
+        0,
+        6,
+        5,
+        7,
+        8,
+        10,
+        11,
+        18,
+        10,
+        9,
+        11,
+        8
+      ],
+      "players": [
+        {
+          "id": 124745,
+          "name": "Muhammad Ashique Kuruniyan",
+          "position": "Left Back",
+          "passes": 52,
+          "passes_success": 32,
+          "receives": 25,
+          "shots": 2,
+          "goals": 0,
+          "xg": 0.021,
+          "carries": 27,
+          "actions": 107,
+          "mean_location": [
+            53.7,
+            13
+          ]
+        },
+        {
+          "id": 27116,
+          "name": "Alan Henrique Costa",
+          "position": "Left Center Back",
+          "passes": 36,
+          "passes_success": 23,
+          "receives": 27,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 23,
+          "actions": 88,
+          "mean_location": [
+            32.5,
+            31
+          ]
+        },
+        {
+          "id": 162206,
+          "name": "Danish Farooq Bhat",
+          "position": "Left Center Midfield",
+          "passes": 30,
+          "passes_success": 20,
+          "receives": 24,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.052,
+          "carries": 21,
+          "actions": 85,
+          "mean_location": [
+            68.5,
+            27.4
+          ]
+        },
+        {
+          "id": 162209,
+          "name": "Cleiton Augusto Oliveira Silva",
+          "position": "Center Forward",
+          "passes": 25,
+          "passes_success": 18,
+          "receives": 19,
+          "shots": 2,
+          "goals": 1,
+          "xg": 0.037,
+          "carries": 22,
+          "actions": 81,
+          "mean_location": [
+            85.8,
+            36.6
+          ]
+        },
+        {
+          "id": 26565,
+          "name": "Bruno Edgar Silva Almeida",
+          "position": "Center Defensive Midfield",
+          "passes": 28,
+          "passes_success": 20,
+          "receives": 20,
+          "shots": 2,
+          "goals": 0,
+          "xg": 0.114,
+          "carries": 13,
+          "actions": 66,
+          "mean_location": [
+            53.7,
+            41.3
+          ]
+        },
+        {
+          "id": 83332,
+          "name": "Prince Vinny Ibara Doniama",
+          "position": "Right Wing",
+          "passes": 15,
+          "passes_success": 9,
+          "receives": 22,
+          "shots": 2,
+          "goals": 0,
+          "xg": 0.098,
+          "carries": 15,
+          "actions": 64,
+          "mean_location": [
+            92.1,
+            51.6
+          ]
+        },
+        {
+          "id": 124748,
+          "name": "Sunil Chhetri",
+          "position": "Left Wing",
+          "passes": 22,
+          "passes_success": 19,
+          "receives": 18,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.53,
+          "carries": 11,
+          "actions": 58,
+          "mean_location": [
+            71.9,
+            18
+          ]
+        },
+        {
+          "id": 124904,
+          "name": "Suresh Singh Wangjam",
+          "position": "Right Center Midfield",
+          "passes": 21,
+          "passes_success": 15,
+          "receives": 17,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.076,
+          "carries": 14,
+          "actions": 54,
+          "mean_location": [
+            72.4,
+            56.9
+          ]
+        },
+        {
+          "id": 124758,
+          "name": "Gurpreet Singh Sandhu",
+          "position": "Goalkeeper",
+          "passes": 28,
+          "passes_success": 19,
+          "receives": 7,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 13,
+          "actions": 48,
+          "mean_location": [
+            11.1,
+            41.2
+          ]
+        },
+        {
+          "id": 162208,
+          "name": "Naorem Roshan Singh",
+          "position": "Right Back",
+          "passes": 23,
+          "passes_success": 12,
+          "receives": 11,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 11,
+          "actions": 48,
+          "mean_location": [
+            69.3,
+            73.2
+          ]
+        },
+        {
+          "id": 170069,
+          "name": "Parag Satish Shrivas",
+          "position": "Right Back",
+          "passes": 23,
+          "passes_success": 14,
+          "receives": 10,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 11,
+          "actions": 46,
+          "mean_location": [
+            59.1,
+            62.4
+          ]
+        },
+        {
+          "id": 162203,
+          "name": "Pratik Prabhakar Chaudhari",
+          "position": "Right Center Back",
+          "passes": 18,
+          "passes_success": 17,
+          "receives": 10,
+          "shots": 1,
+          "goals": 0,
+          "xg": 0.073,
+          "carries": 10,
+          "actions": 39,
+          "mean_location": [
+            38.7,
+            55.2
+          ]
+        },
+        {
+          "id": 162207,
+          "name": "Jayesh Dilip Rane",
+          "position": "Right Wing",
+          "passes": 11,
+          "passes_success": 4,
+          "receives": 9,
+          "shots": 0,
+          "goals": 0,
+          "xg": 0,
+          "carries": 9,
+          "actions": 31,
+          "mean_location": [
+            88.8,
+            71.3
+          ]
+        },
+        {
+          "id": 162210,
+          "name": "Sivasakthi Narayanan",
+          "position": "Right Center Back",
+          "passes": 6,
+          "passes_success": 3,
+          "receives": 6,
+          "shots": 3,
+          "goals": 0,
+          "xg": 0.14,
+          "carries": 8,
+          "actions": 24,
+          "mean_location": [
+            89.7,
+            36.2
+          ]
+        }
+      ],
+      "pass_network": {
+        "nodes": [
+          {
+            "id": "124745",
+            "name": "Muhammad Ashique Kuruniyan",
+            "position": "Left Back",
+            "location": [
+              53.7,
+              13
+            ],
+            "actions": 107,
+            "passes": 52
+          },
+          {
+            "id": "27116",
+            "name": "Alan Henrique Costa",
+            "position": "Left Center Back",
+            "location": [
+              32.5,
+              31
+            ],
+            "actions": 88,
+            "passes": 36
+          },
+          {
+            "id": "162206",
+            "name": "Danish Farooq Bhat",
+            "position": "Left Center Midfield",
+            "location": [
+              68.5,
+              27.4
+            ],
+            "actions": 85,
+            "passes": 30
+          },
+          {
+            "id": "162209",
+            "name": "Cleiton Augusto Oliveira Silva",
+            "position": "Center Forward",
+            "location": [
+              85.8,
+              36.6
+            ],
+            "actions": 81,
+            "passes": 25
+          },
+          {
+            "id": "26565",
+            "name": "Bruno Edgar Silva Almeida",
+            "position": "Center Defensive Midfield",
+            "location": [
+              53.7,
+              41.3
+            ],
+            "actions": 66,
+            "passes": 28
+          },
+          {
+            "id": "83332",
+            "name": "Prince Vinny Ibara Doniama",
+            "position": "Right Wing",
+            "location": [
+              92.1,
+              51.6
+            ],
+            "actions": 64,
+            "passes": 15
+          },
+          {
+            "id": "124748",
+            "name": "Sunil Chhetri",
+            "position": "Left Wing",
+            "location": [
+              71.9,
+              18
+            ],
+            "actions": 58,
+            "passes": 22
+          },
+          {
+            "id": "124904",
+            "name": "Suresh Singh Wangjam",
+            "position": "Right Center Midfield",
+            "location": [
+              72.4,
+              56.9
+            ],
+            "actions": 54,
+            "passes": 21
+          },
+          {
+            "id": "124758",
+            "name": "Gurpreet Singh Sandhu",
+            "position": "Goalkeeper",
+            "location": [
+              11.1,
+              41.2
+            ],
+            "actions": 48,
+            "passes": 28
+          },
+          {
+            "id": "162208",
+            "name": "Naorem Roshan Singh",
+            "position": "Right Back",
+            "location": [
+              69.3,
+              73.2
+            ],
+            "actions": 48,
+            "passes": 23
+          },
+          {
+            "id": "170069",
+            "name": "Parag Satish Shrivas",
+            "position": "Right Back",
+            "location": [
+              59.1,
+              62.4
+            ],
+            "actions": 46,
+            "passes": 23
+          },
+          {
+            "id": "162203",
+            "name": "Pratik Prabhakar Chaudhari",
+            "position": "Right Center Back",
+            "location": [
+              38.7,
+              55.2
+            ],
+            "actions": 39,
+            "passes": 18
+          },
+          {
+            "id": "162207",
+            "name": "Jayesh Dilip Rane",
+            "position": "Right Wing",
+            "location": [
+              88.8,
+              71.3
+            ],
+            "actions": 31,
+            "passes": 11
+          },
+          {
+            "id": "162210",
+            "name": "Sivasakthi Narayanan",
+            "position": "Right Center Back",
+            "location": [
+              89.7,
+              36.2
+            ],
+            "actions": 24,
+            "passes": 6
+          }
+        ],
+        "links": [
+          {
+            "from": "124748",
+            "to": "162206",
+            "passes": 7
+          },
+          {
+            "from": "124745",
+            "to": "162206",
+            "passes": 7
+          },
+          {
+            "from": "124748",
+            "to": "124745",
+            "passes": 7
+          },
+          {
+            "from": "124758",
+            "to": "27116",
+            "passes": 6
+          },
+          {
+            "from": "26565",
+            "to": "124745",
+            "passes": 6
+          },
+          {
+            "from": "124745",
+            "to": "124748",
+            "passes": 6
+          },
+          {
+            "from": "27116",
+            "to": "124745",
+            "passes": 5
+          },
+          {
+            "from": "124745",
+            "to": "26565",
+            "passes": 5
+          },
+          {
+            "from": "162206",
+            "to": "124748",
+            "passes": 5
+          },
+          {
+            "from": "124745",
+            "to": "27116",
+            "passes": 5
+          },
+          {
+            "from": "124904",
+            "to": "162208",
+            "passes": 5
+          },
+          {
+            "from": "170069",
+            "to": "27116",
+            "passes": 5
+          },
+          {
+            "from": "162206",
+            "to": "27116",
+            "passes": 4
+          },
+          {
+            "from": "162208",
+            "to": "124904",
+            "passes": 4
+          },
+          {
+            "from": "27116",
+            "to": "124758",
+            "passes": 4
+          },
+          {
+            "from": "162209",
+            "to": "26565",
+            "passes": 4
+          },
+          {
+            "from": "124904",
+            "to": "83332",
+            "passes": 4
+          },
+          {
+            "from": "162209",
+            "to": "83332",
+            "passes": 4
+          },
+          {
+            "from": "26565",
+            "to": "27116",
+            "passes": 4
+          },
+          {
+            "from": "162209",
+            "to": "162207",
+            "passes": 3
+          },
+          {
+            "from": "162203",
+            "to": "124758",
+            "passes": 3
+          },
+          {
+            "from": "124745",
+            "to": "162209",
+            "passes": 3
+          },
+          {
+            "from": "162203",
+            "to": "26565",
+            "passes": 3
+          },
+          {
+            "from": "124748",
+            "to": "162209",
+            "passes": 3
+          },
+          {
+            "from": "162206",
+            "to": "124745",
+            "passes": 3
+          },
+          {
+            "from": "124758",
+            "to": "162203",
+            "passes": 3
+          },
+          {
+            "from": "124758",
+            "to": "83332",
+            "passes": 3
+          },
+          {
+            "from": "170069",
+            "to": "83332",
+            "passes": 3
+          },
+          {
+            "from": "162206",
+            "to": "162209",
+            "passes": 3
+          },
+          {
+            "from": "124758",
+            "to": "170069",
+            "passes": 3
+          },
+          {
+            "from": "124745",
+            "to": "83332",
+            "passes": 3
+          },
+          {
+            "from": "27116",
+            "to": "170069",
+            "passes": 3
+          },
+          {
+            "from": "162203",
+            "to": "124748",
+            "passes": 2
+          },
+          {
+            "from": "162207",
+            "to": "162208",
+            "passes": 2
+          },
+          {
+            "from": "162206",
+            "to": "162203",
+            "passes": 2
+          },
+          {
+            "from": "162208",
+            "to": "162203",
+            "passes": 2
+          },
+          {
+            "from": "27116",
+            "to": "162209",
+            "passes": 2
+          },
+          {
+            "from": "124904",
+            "to": "162206",
+            "passes": 2
+          },
+          {
+            "from": "162207",
+            "to": "124904",
+            "passes": 2
+          },
+          {
+            "from": "27116",
+            "to": "124904",
+            "passes": 2
+          },
+          {
+            "from": "26565",
+            "to": "162209",
+            "passes": 2
+          },
+          {
+            "from": "162203",
+            "to": "124904",
+            "passes": 2
+          },
+          {
+            "from": "162203",
+            "to": "27116",
+            "passes": 2
+          },
+          {
+            "from": "27116",
+            "to": "26565",
+            "passes": 2
+          },
+          {
+            "from": "162209",
+            "to": "162206",
+            "passes": 2
+          },
+          {
+            "from": "26565",
+            "to": "162208",
+            "passes": 2
+          },
+          {
+            "from": "162203",
+            "to": "83332",
+            "passes": 2
+          },
+          {
+            "from": "83332",
+            "to": "162209",
+            "passes": 2
+          },
+          {
+            "from": "170069",
+            "to": "26565",
+            "passes": 2
+          },
+          {
+            "from": "83332",
+            "to": "124904",
+            "passes": 2
+          },
+          {
+            "from": "124758",
+            "to": "162206",
+            "passes": 2
+          },
+          {
+            "from": "83332",
+            "to": "162210",
+            "passes": 2
+          },
+          {
+            "from": "26565",
+            "to": "170069",
+            "passes": 2
+          },
+          {
+            "from": "162209",
+            "to": "162203",
+            "passes": 1
+          },
+          {
+            "from": "124758",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "162203",
+            "to": "162208",
+            "passes": 1
+          },
+          {
+            "from": "26565",
+            "to": "162206",
+            "passes": 1
+          },
+          {
+            "from": "162209",
+            "to": "124904",
+            "passes": 1
+          },
+          {
+            "from": "162206",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "124748",
+            "passes": 1
+          },
+          {
+            "from": "124904",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "162206",
+            "passes": 1
+          },
+          {
+            "from": "26565",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "27116",
+            "passes": 1
+          },
+          {
+            "from": "162203",
+            "to": "162209",
+            "passes": 1
+          },
+          {
+            "from": "26565",
+            "to": "124748",
+            "passes": 1
+          },
+          {
+            "from": "124745",
+            "to": "162208",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "162209",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "124758",
+            "to": "124745",
+            "passes": 1
+          },
+          {
+            "from": "27116",
+            "to": "162203",
+            "passes": 1
+          },
+          {
+            "from": "27116",
+            "to": "162207",
+            "passes": 1
+          },
+          {
+            "from": "162208",
+            "to": "26565",
+            "passes": 1
+          },
+          {
+            "from": "124745",
+            "to": "124904",
+            "passes": 1
+          },
+          {
+            "from": "162206",
+            "to": "124904",
+            "passes": 1
+          },
+          {
+            "from": "83332",
+            "to": "162206",
+            "passes": 1
+          },
+          {
+            "from": "26565",
+            "to": "124904",
+            "passes": 1
+          },
+          {
+            "from": "124748",
+            "to": "26565",
+            "passes": 1
+          },
+          {
+            "from": "27116",
+            "to": "83332",
+            "passes": 1
+          },
+          {
+            "from": "124904",
+            "to": "26565",
+            "passes": 1
+          },
+          {
+            "from": "162209",
+            "to": "170069",
+            "passes": 1
+          },
+          {
+            "from": "170069",
+            "to": "162203",
+            "passes": 1
+          },
+          {
+            "from": "162203",
+            "to": "124745",
+            "passes": 1
+          },
+          {
+            "from": "27116",
+            "to": "162206",
+            "passes": 1
+          },
+          {
+            "from": "124904",
+            "to": "124748",
+            "passes": 1
+          },
+          {
+            "from": "124745",
+            "to": "162210",
+            "passes": 1
+          },
+          {
+            "from": "162210",
+            "to": "124904",
+            "passes": 1
+          },
+          {
+            "from": "124904",
+            "to": "162210",
+            "passes": 1
+          },
+          {
+            "from": "170069",
+            "to": "162210",
+            "passes": 1
+          },
+          {
+            "from": "83332",
+            "to": "170069",
+            "passes": 1
+          },
+          {
+            "from": "170069",
+            "to": "162209",
+            "passes": 1
+          },
+          {
+            "from": "27116",
+            "to": "124748",
+            "passes": 1
+          },
+          {
+            "from": "124748",
+            "to": "83332",
+            "passes": 1
+          },
+          {
+            "from": "83332",
+            "to": "124748",
+            "passes": 1
+          },
+          {
+            "from": "162210",
+            "to": "83332",
+            "passes": 1
+          },
+          {
+            "from": "162209",
+            "to": "124745",
+            "passes": 1
+          },
+          {
+            "from": "170069",
+            "to": "124745",
+            "passes": 1
+          },
+          {
+            "from": "162209",
+            "to": "162210",
+            "passes": 1
+          },
+          {
+            "from": "162210",
+            "to": "162209",
+            "passes": 1
+          },
+          {
+            "from": "162206",
+            "to": "26565",
+            "passes": 1
+          }
+        ]
+      }
+    }
+  ],
+  "events_read": 2378
+}
