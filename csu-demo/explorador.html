@@ -156,19 +156,21 @@ function filteredPlayers(){
  if(state.maxAge)ps=ps.filter(p=>p.age!==null&&p.age<=Number(state.maxAge));
  return ps;
 }
+
 function scoutProfiles(){
  const all=playersForTeam(),filtered=filteredPlayers();
- if(!all.length)return '<div class="empty">Ningún jugador en el catálogo local para este equipo. Importa un CSV autorizado o consulta el directorio externo parcial; no se fabrican plantillas.</div>';
+ if(!all.length)return '<div class="empty">Ningún jugador en el catálogo local para este equipo. Importa un CSV autorizado o consulta el directorio externo parcial. Los clubes sin fichero pueden seguir utilizándose en análisis de equipos.</div>';
  if(!filtered.length)return '<div class="empty">Ningún jugador cumple los filtros. Los registros sin edad no aparecen cuando filtras por edad.</div>';
+ const officialRegex=/^https:\/\/(www\.)?(realracingclub\.es|indiansuperleague\.com|realmadrid\.com|fcbarcelona\.es|atleticodemadrid\.com|athletic-club\.eus|realbetisbalompie\.es|rcdeportivo\.es|malagacf\.com)\//;
  const cards=filtered.slice(0,state.showCount).map(p=>{
   const label=p.kind==="official"?"Plantilla oficial · identificación":p.kind==="csv"?"CSV local":"Directorio externo parcial";
   const style=p.kind==="api"?"warn":"ok";
-  const officialLink=p.kind==="official"&&/^https:\/\/(www\.)?(realracingclub\.es|indiansuperleague\.com)\//.test(p.source);
-  return '<article class="card"><span class="pill '+style+'">'+escape(label)+'</span><h3>'+(p.dorsal?"#"+escape(p.dorsal)+" · ":"")+escape(p.name)+'</h3><p><strong>'+escape(p.position)+'</strong>'+(p.age!==null?" · "+p.age+" años":"")+'</p><p class="muted">Club: '+escape(p.team)+'<br>Temporada: '+escape(p.season)+'<br>Fuente: '+escape(p.source)+'</p>'+(officialLink?'<p><a href="'+escape(p.source)+'" target="_blank" rel="noopener noreferrer">Abrir fuente oficial ↗</a></p>':"")+'<div class="flex"><span class="pill">'+(p.minutes!==null?fmt(p.minutes)+" minutos":"Sin minutos")+'</span><span class="pill">'+(p.goals!==null?fmt(p.goals)+" goles":"Goles s/d")+'</span></div><p class="muted">ID proveedor: '+escape(p.providerId||"no disponible")+'</p></article>';
+  const sourceUrl=p.kind==="official"&&officialRegex.test(p.source)?p.source:"";
+  const per90=p.minutes>0&&p.goals!==null?90*p.goals/p.minutes:null;
+  return '<article class="card"><span class="pill '+style+'">'+escape(label)+'</span><h3>'+(p.dorsal?"#"+escape(p.dorsal)+" · ":"")+escape(p.name)+'</h3><p><strong>'+escape(p.position)+'</strong>'+(p.age!==null?" · "+p.age+" años":"")+'</p><p class="muted">Club: '+escape(p.team)+'<br>Temporada: '+escape(p.season)+'</p><div class="flex"><span class="pill">'+(p.minutes!==null?fmt(p.minutes)+" minutos":"Sin minutos")+'</span><span class="pill">'+(p.goals!==null?fmt(p.goals)+" goles":"Goles s/d")+'</span>'+(p.matches!==null&&p.matches!==undefined?'<span class="pill">'+fmt(p.matches)+' PJ</span>':"")+'</div>'+(per90!==null?'<div style="border-top:1px solid #e6ecf4;margin-top:10px;padding-top:10px"><span class="metriclabel">GOLES / 90 MIN</span><strong style="font-size:20px;display:block">'+fmt(per90)+'</strong><span class="muted">Cálculo sobre minutos declarados por la fuente</span></div>':"")+'<p class="muted" style="margin-top:11px">Fuente: '+escape(p.source)+(p.extracted?'<br>Captura: '+escape(p.extracted):"")+'</p>'+(sourceUrl?'<p><a href="'+escape(sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir fuente oficial ↗</a></p>':"")+(p.scope?'<p class="muted">'+escape(p.scope)+'</p>':"")+'</article>';
  });
  return '<div class="cards">'+cards.join("")+'</div>'+(filtered.length>state.showCount?'<button type="button" class="button light" id="morePlayers" style="margin-top:15px">Mostrar más ('+(filtered.length-state.showCount)+')</button>':"");
 }
-
 function playerSelect(id,value,team){
  const ps=playersForTeam(team);const options=ps.map(p=>'<option value="'+escape(p.key)+'"'+(p.key===value?" selected":"")+'>'+escape(p.name)+" · "+escape(p.position)+'</option>').join("");
  return '<select id="'+id+'" '+(!ps.length?"disabled":"")+'><option value="">'+(ps.length?"Selecciona jugador…":"Sin fichas de jugadores")+'</option>'+options+'</select>';
