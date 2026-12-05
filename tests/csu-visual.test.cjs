@@ -90,7 +90,7 @@ test('Los veinte clubes de LaLiga permiten radiografía xG y remates sin fabrica
  const other=element('stage').innerHTML;
  assert.match(other,/FC Barcelona/);
  assert.match(other,/48,09/);
- assert.match(other,/No hay una tabla de líderes individuales/);
+ assert.match(other,/no hay una tabla de líderes individuales/i);
  assert.doesNotMatch(other,/Diagrama REAL de pases/);
  assert.equal(win.__fa360AdvancedSnapshots['ESP_1_la-liga'].advanced.length,20);
 });
