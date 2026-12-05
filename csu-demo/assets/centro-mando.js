@@ -194,9 +194,47 @@ function progressSteps(){
  ];
  return '<div class="step-row">'+steps.map(s=>'<button type="button" class="step" data-nav="'+s[3]+'"><span class="step-index">FA360 / '+s[0]+'</span><strong>'+s[1]+'</strong><span class="status">'+esc(s[2])+'</span></button>').join("")+'</div>';
 }
+
+function getAutomaticDAFO(){
+ if(!window.FA360AutoDAFO?.generate)return null;
+ try{return window.FA360AutoDAFO.generate({
+  leagueId:state.league,own:state.team,opponent:state.opponent,
+  statsOwn:summary(state.team),statsOpp:summary(state.opponent),leagueStats:leaderboard(),
+  advancedSnapshot:window.__fa360AdvancedSnapshot||null,
+  events:caseMatchesContext()?state.eventLog:null
+ })}catch(e){state.info=e.message;return null}
+}
+function autoDafoQuadrant(rows,kind,brief){
+ const names={fortalezas:"FORTALEZAS",debilidades:"DEBILIDADES",oportunidades:"OPORTUNIDADES",amenazas:"AMENAZAS"};
+ return '<article class="dafo-quadrant '+kind+'"><div class="dafo-head"><h3>'+names[kind]+'</h3>'+badge(rows.length+' señales')+'</div><div class="dafo-items">'+rows.slice(0,brief?2:12).map(x=>{
+  const link=safeExternal(x.source?.url);
+  return '<div class="dafo-item">'+badge(x.certainty||"indicio",x.certainty==="dato oficial"?"good":"warn")+' '+badge(x.priority==="alta"?"Prioridad alta":x.priority==="media"?"Prioridad media":"Datos insuficientes")+
+   '<h4>'+esc(x.title)+'</h4><p class="fact">'+esc(x.evidence)+'</p><p><strong>Interpretación:</strong> '+esc(x.interpretation)+'</p><p class="decision"><strong>Qué preparar:</strong> '+esc(x.action)+'</p>'+
+   '<p class="source">Fuente: '+(link?'<a target="_blank" rel="noopener noreferrer" href="'+esc(link)+'">'+esc(x.source.provider)+' ↗</a>':esc(x.source?.provider||"No identificada"))+' · '+esc(x.source?.asOf||"Fecha de origen pendiente")+' · vídeo no contrastado</p></div>'
+ }).join("")+'</div></article>'
+}
+function autoDafoMarkup(brief=false,forPrint=false){
+ const r=getAutomaticDAFO();if(!r)return '<div class="panel"><h3>Informe DAFO no disponible</h3><p>'+esc(state.info||"No hay datos verificables.")+'</p></div>';
+ const cats=["fortalezas","debilidades","oportunidades","amenazas"];
+ const head='<div class="dafo-lead"><div class="eyebrow" style="color:#ffdc81">EVALUACIÓN DEL RIVAL · DAFO GENERADO SIN INTRODUCIR DATOS MANUALES</div>'+
+  '<h2>'+esc(r.rival)+'</h2><p>El sistema genera señales, lectura táctica condicionada y recomendaciones a partir de estadísticas con fuente. No afirma haber visto los partidos: las estructuras, presión, desmarques y ABP requieren análisis audiovisual.</p>'+
+  '<div class="dafo-quality">'+badge(r.quality.hasAdvanced?"Incluye xG y posesión":"Resultados y estadísticas básicas")+badge(r.quality.officialContext?"Balance oficial":"Muestra incompleta")+badge("Vídeo pendiente")+badge("Corte de datos: "+r.dataDate)+'</div></div>';
+ const quadrants='<div class="dafo-grid">'+cats.map(key=>autoDafoQuadrant(r.sections[key],key,brief)).join("")+'</div>';
+ if(brief)return '<section class="section"><div class="section-title"><h2>DAFO automático del rival</h2><p>Elaborado desde fuentes de datos</p></div>'+head+quadrants+(forPrint?"":'<div class="btn-row" style="margin-top:12px"><button class="btn gold" data-nav="dafo">Ver análisis táctico completo ↗</button></div>')+'</section>';
+ const recommendations='<section class="section"><div class="section-title"><h2>Recomendaciones para el plan de partido</h2><p>Acciones propuestas por la herramienta, pendientes de contraste táctico</p></div>'+r.topRecommendations.map((x,i)=>'<div class="recommendation-row"><div class="priority-num">'+(i+1)+'</div><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.category.toUpperCase())+' · '+esc(x.source)+' · vídeo no revisado</p></div></div>').join("")+'</section>';
+ const phases='<section class="section"><div class="section-title"><h2>Comportamientos por momentos del juego</h2><p>Indicios frente a aspectos que requieren vídeo</p></div><div class="dafo-phases">'+r.phases.map(p=>'<article class="dafo-phase"><span class="eyebrow">'+esc(p.status)+'</span><h4>'+esc(p.name)+'</h4><p>'+esc(p.summary)+'</p><p class="verify">Verificación: '+esc(p.tacticalCheck)+'</p></article>').join("")+'</div></section>';
+ const media=window.__fa360AdvancedSnapshot?.competition===state.league?window.__fa360AdvancedSnapshot.media||[]:[];
+ const video=forPrint?"":'<section class="section"><div class="panel"><h3>Material de vídeo localizado</h3><p class="no-footage">Las fuentes de vídeo enlazadas no han sido procesadas por el sistema. No se asignan secuencias tácticas ni se producen clips sin análisis y permiso de uso.</p><div class="btn-row">'+media.filter(x=>safeExternal(x.url)).map(x=>'<a class="btn ghost small" href="'+esc(safeExternal(x.url))+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a>').join("")+'</div></div></section>';
+ const links=forPrint?"":'<div class="btn-row" style="margin-top:12px"><button class="btn gold" data-nav="dossier">Generar dosier con este DAFO ↗</button><button class="btn ghost" data-export="json">Exportar resultados y DAFO</button></div>';
+ return head+quadrants+recommendations+phases+video+links;
+}
+function renderDafo(){
+ return '<div class="section-title"><h2>Diagnóstico táctico-estadístico automático</h2><p>'+esc(currentLeague().name)+' · '+esc(state.team)+' vs '+esc(state.opponent)+'</p></div>'+autoDafoMarkup();
+}
+
 function renderInicio(){
  const a=summary(state.team),b=summary(state.opponent);
- return hero()+'<section class="section">'+scorecards()+'</section>'+
+ return hero()+autoDafoMarkup(true)+'<section class="section">'+scorecards()+'</section>'+
  '<section class="section"><div class="section-title"><h2>De la información a la decisión</h2><p>Itinerario de trabajo profesional</p></div>'+progressSteps()+'</section>'+
  '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Radiografía comparativa</h2><p>Métricas / partido</p></div>'+comparison()+'<div class="story">Los resultados permiten priorizar qué observar, pero no demuestran un sistema de juego ni una debilidad táctica.</div></div>'+
  '<div class="panel"><div class="section-title"><h2>Forma reciente</h2><p>Últimos cinco partidos disponibles</p></div><div class="form-club"><strong>'+esc(state.team)+'</strong>'+badge(a.pts+" puntos muestra")+'</div>'+resultDots(state.team)+'<div class="separator"></div><div class="form-club"><strong>'+esc(state.opponent)+'</strong>'+badge(b.pts+" puntos muestra")+'</div>'+resultDots(state.opponent)+'<div class="btn-row" style="margin-top:22px"><button class="btn ghost small" data-nav="analytics">Ver resultados y tabla ↗</button></div></div></section>'+
@@ -228,7 +266,7 @@ function phaseForms(){
 function renderRival(){
  const h2h=leagueData().results.filter(r=>(r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team)).sort((a,b)=>b.date.localeCompare(a.date));
  const pr=noteProgress();
- return hero()+'<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Hipótesis para validar</h2><p>Fuentes de resultados · sin inferir táctica</p></div>'+questionsHTML()+'</div><div>'+pitchBoard()+'</div></section>'+
+ return hero()+autoDafoMarkup(true)+'<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Hipótesis para validar</h2><p>Fuentes de resultados · sin inferir táctica</p></div>'+questionsHTML()+'</div><div>'+pitchBoard()+'</div></section>'+
  '<section class="section"><div class="section-title"><h2>Cuaderno de observación</h2><p>'+pr.withText+'/5 momentos anotados · '+pr.contrasted+'/5 contrastados</p></div>'+phaseForms()+'</section>'+
  '<section class="section grid grid-2"><div class="panel"><div class="section-title"><h2>Enfrentamientos directos</h2><p>Copia de resultados 2026/27</p></div>'+(h2h.length?'<div class="table-box"><table class="data-table"><thead><tr><th>Fecha</th><th>Local</th><th>Resultado</th><th>Visitante</th></tr></thead><tbody>'+h2h.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.home)+'</td><td>'+esc(r.ft_home+' – '+r.ft_away)+'</td><td>'+esc(r.away)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="outline">No consta un enfrentamiento directo en la copia de resultados. No significa que nunca se hayan enfrentado.</div>')+'</div><div class="panel"><div class="section-title"><h2>Cerrar el análisis</h2></div><p class="muted small">Las observaciones se guardan en este navegador cuando es posible. Debes revisar su fuente antes de enviarlas a un cuerpo técnico.</p><div class="btn-row" style="margin-top:16px"><button class="btn gold" data-nav="dossier">Preparar dosier ↗</button><button class="btn ghost" data-export="json">Exportar observaciones (JSON)</button></div>'+badge("Datos externos distintos de observaciones propias","warn")+'</div></section>';
 }
@@ -365,7 +403,7 @@ function renderScouting(){
 }
 function dossierData(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),notes=getNotes(),progress=noteProgress();
- return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),match_eventing:caseMatchesContext()?state.eventLog:null,sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
+ return {competition:currentLeague().name,season:"2026/27",snapshot:SNAP,team:state.team,rival:state.opponent,fixture:f?{date:f.date,time:f.time,home:f.home,away:f.away}:null,partialStats:{team:a,rival:b},observations:notes,progress,questions:questions(),automatic_dafo:getAutomaticDAFO(),match_eventing:caseMatchesContext()?state.eventLog:null,sources:{results:"https://github.com/oladeeayo/open-matchday",rosters:"Páginas oficiales de club con ficha publicada"},warning:"Instantánea académica, no datos oficiales actualizados ni reporte táctico validado. Revisar evidencia."};
 }
 function summaryNotes(){
  return PHASES.map(p=>{const n=phaseNote(p.id);return '<div class="note-preview"><strong>'+esc(p.title)+'</strong> '+badge(n.status==="contrastado"?"Contrastado":n.status==="observado"?"Observado":"Pendiente",n.status==="contrastado"?"good":"warn")+'<p style="white-space:pre-wrap;margin:8px 0 4px">'+esc(n.text||"Sin observaciones registradas.")+'</p><span class="muted tiny">Evidencia: '+esc(n.source||"No aportada")+'</span><p style="white-space:pre-wrap;margin:9px 0 3px"><strong>Decisión:</strong> '+esc(n.action||"Sin recomendación registrada")+'</p><span class="muted tiny">Prioridad: '+esc(n.priority||"Sin asignar")+'</span></div>'}).join("");
@@ -382,7 +420,7 @@ function eventingAppendix(){
 
 function dossierSheet(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),pr=noteProgress();
- return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME DE PARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · Preguntas que orientan el análisis</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>03 · Observación del rival por momentos de juego</h3>'+summaryNotes()+'<h3>04 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista; '+pr.withDecision+' con decisiones propuestas. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p>'+eventingAppendix()+'<p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
+ return '<article class="dossier"><div class="dossier-cover"><div class="eyebrow">FOOTBALL ANALYSIS 360° / INFORME DE PARTIDO</div><h2>'+esc(state.team)+' <span style="color:#f4c252">VS</span> '+esc(state.opponent)+'</h2><p>'+esc(currentLeague().country+' · '+currentLeague().name)+' · Temporada 2026/27 · '+(f?f.date+' '+(f.time||""):"Sin partido futuro registrado")+'</p></div><div class="dossier-body"><div class="btn-row">'+badge("Copia de datos: 05/12/2026","warn")+badge("Uso académico")+badge("Observaciones sin validar automáticamente")+'</div><h3>01 · Contexto competitivo (muestra parcial)</h3><div class="grid grid-3">'+metric("Partidos",a.p,"Rival: "+b.p)+metric("Puntos / PJ",a.ppg,"Rival: "+fmt(b.ppg))+metric("Goles a favor / PJ",a.gf90,"Rival: "+fmt(b.gf90))+'</div><h3>02 · DAFO automático del rival</h3>'+autoDafoMarkup(true,true)+'<h3>03 · Preguntas para revisión de vídeo</h3>'+questions().map(q=>'<p><strong>'+esc(q.label)+':</strong> '+esc(q.q)+'</p>').join("")+'<h3>04 · Observaciones complementarias del analista</h3>'+summaryNotes()+'<h3>05 · Criterio de entrega</h3><p>'+pr.contrasted+' de 5 momentos marcados como contrastados por el analista; '+pr.withDecision+' con decisiones propuestas. Una observación solo podrá considerarse sustentada cuando aporte referencia de vídeo u otra evidencia concreta.</p>'+eventingAppendix()+'<p class="muted tiny">Fuente de resultados: open-matchday (https://github.com/oladeeayo/open-matchday). Copia 05/12/2026. La información de clubes no garantiza cobertura completa y no autoriza extrapolaciones tácticas.</p></div></article>';
 }
 function renderDossier(){
  const pr=noteProgress();return '<div class="section-title"><h2>Dosier profesional de partido</h2><p>Exportación y lectura para cuerpo técnico</p></div><div class="panel" style="margin-bottom:15px"><div class="btn-row" style="justify-content:space-between"><div>'+badge(pr.withText+"/5 momentos anotados",pr.withText?"good":"warn")+' '+badge(pr.contrasted+"/5 con contraste declarado",pr.contrasted?"good":"warn")+'</div><div class="btn-row"><button type="button" class="btn gold" data-print="1">Imprimir / Guardar PDF</button><button type="button" class="btn ghost" data-export="json">Exportar JSON</button></div></div><p class="tiny muted" style="margin:10px 0 0">El dosier es un formato profesional de trabajo; su apartado táctico depende de observaciones verificadas del analista, no de algoritmos que inventen comportamientos.</p></div>'+dossierSheet();
@@ -405,8 +443,9 @@ function renderMetodo(){
  '<div class="outline"><strong>Vídeo / Sportian / Supabase</strong><p class="tiny">Integraciones y permisos por verificar para producción. No se exponen claves ni datos privados.</p>'+badge("En desarrollo","warn")+'</div></div></div></section>';
 }
 const views={
-inicio:{title:"Centro de mando",desc:"El partido y sus preguntas de análisis, conectados con resultados, scouting y dosier.",render:renderInicio},
-rival:{title:"Análisis del rival",desc:"Observación por momentos del juego: hipótesis, evidencia, verificación y decisiones.",render:renderRival},
+inicio:{title:"Centro de mando",desc:"De la selección del rival al DAFO automático, scouting y dosier.",render:renderInicio},
+dafo:{title:"DAFO automático",desc:"Fortalezas, debilidades, oportunidades, amenazas y recomendaciones calculadas sin redacción manual.",render:renderDafo},
+rival:{title:"Análisis del rival",desc:"Análisis DAFO automático y cuaderno de observación audiovisual complementaria.",render:renderRival},
 analytics:{title:"Data Analytics",desc:"Comparativas y evolución por equipo sin mezclar muestras ni fabricar indicadores.",render:renderAnalytics},
 eventing:{title:"Banco de eventos",desc:"Acciones registradas por proveedores, cronología y enlace a evidencias, sin fingir sincronización con el vídeo.",render:renderEventing},
 scouting:{title:"Scouting",desc:"Consulta de jugadores y comparación individual con controles de procedencia.",render:renderScouting},
