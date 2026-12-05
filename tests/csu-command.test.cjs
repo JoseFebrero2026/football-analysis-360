@@ -31,7 +31,7 @@ function boot(){
  const suffix='start();\n})();';
  assert.ok(js.endsWith(suffix),'main script should end in start call');
  js=js.slice(0,-suffix.length)+'start();\nreturn {state,setupLeague,chooseTeam,setView,summary,roster,dossierData,render,writeNote,phaseNote,saveStatus,questions,leaderboard,renderAnalytics,renderRival,renderScouting,renderDossier,leagueData,notes:getNotes};\n})();';
- const fn=new Function('window','document','localStorage','alert','return '+js);
+ const fn=new Function('window','document','localStorage','alert','return '+js.replace(/^\/\*[\s\S]*?\*\/\s*/,''));
  const app=fn(win,doc,localStorage,(value)=>alerts.push(value));
  return {app,el,alerts,storage,win};
 }
