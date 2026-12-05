@@ -81,6 +81,50 @@ function main({leagueId,own,opponent,statsOwn,statsOpp,leagueStats=[],advancedSn
     "El dato justifica buscar en vídeo desajustes de organización o transición, pero no localiza una zona débil.",
     "Seleccionar goles y ocasiones recibidas de los últimos encuentros para localizar patrones repetidos.",basicBase,"indicio","alta");
  }
+
+ // Señales colectivas de remate y ABP derivadas de la muestra de partidos.
+ // Solo se calculan si al menos el 60 % de encuentros contienen el indicador.
+ const enough=(num)=>p>=5 && finite(num)!==null && num>=Math.ceil(p*.6);
+ const leagueShots=avg("shotsAvg"),leagueShotsAgainst=avg("shotsAgainstAvg"),leagueTarget=avg("targetAvg"),leagueCorners=avg("cornersAvg");
+ if(enough(r.shotsN)&&finite(r.shotsAvg)!==null&&leagueShots!==null&&leagueShots>0){
+  if(r.shotsAvg>=leagueShots*1.16)add("fortalezas","Generación de remates superior a los rivales de liga",
+    fmt(r.shotsAvg)+" tiros/partido, frente a "+fmt(leagueShots)+" de referencia, en "+r.shotsN+" partidos con cobertura.",
+    "El dato indica mayor volumen de finalizaciones, no su ubicación ni calidad.",
+    "Priorizar el control del remate, las segundas acciones y los rechaces; revisar su procedencia en vídeo.",basicBase,"indicio","alta");
+  if(r.shotsAvg<=leagueShots*.78)add("debilidades","Volumen ofensivo de remates limitado",
+    fmt(r.shotsAvg)+" tiros/partido, frente a "+fmt(leagueShots)+" de referencia ("+r.shotsN+" partidos).",
+    "El equipo genera menos remates, pero sin xG no se puede afirmar que sus ocasiones sean peores.",
+    "Contrastar si limita sus posesiones o selecciona remates de mayor valor antes de modificar el bloque.",basicBase,"indicio","media");
+ }
+ if(enough(r.shotsAgainstN)&&finite(r.shotsAgainstAvg)!==null&&leagueShotsAgainst!==null&&leagueShotsAgainst>0){
+  if(r.shotsAgainstAvg>=leagueShotsAgainst*1.15){
+   add("debilidades","El rival concede un número elevado de remates",
+    fmt(r.shotsAgainstAvg)+" tiros recibidos/partido frente a "+fmt(leagueShotsAgainst)+" de referencia, en "+r.shotsAgainstN+" partidos.",
+    "Existe una señal de posible vulnerabilidad en la protección de la finalización; sin coordenadas no puede determinarse dónde.",
+    "Preparar ocupación del área, llegada de segunda línea y vigilancia de rechaces; verificar los espacios que realmente concede.",basicBase,"indicio","alta");
+   add("oportunidades","Posibilidad de aumentar el volumen de finalizaciones propias",
+    fmt(r.shotsAgainstAvg)+" remates recibidos/partido en la muestra disponible.",
+    "El volumen de tiros que permite abre una oportunidad potencial, pero no garantiza calidad ni goles.",
+    "Seleccionar partidos completos para localizar cómo llegan esos tiros y ensayar patrones repetibles.",basicBase,"indicio","media");
+  }
+  if(r.shotsAgainstAvg<=leagueShotsAgainst*.77)add("fortalezas","Baja exposición a remates contrarios",
+   fmt(r.shotsAgainstAvg)+" tiros recibidos/partido, frente a "+fmt(leagueShotsAgainst)+" de referencia.",
+   "El rival está limitando el volumen de finalizaciones; no permite deducir si defiende alto, medio o bajo.",
+   "Valorar circulación y cambio de orientación para construir ocasiones, contrastando comportamientos con vídeo.",basicBase,"indicio","alta");
+ }
+ if(enough(r.targetN)&&finite(r.targetAvg)!==null&&leagueTarget!==null&&leagueTarget>0&&r.targetAvg>=leagueTarget*1.18){
+  add("amenazas","Frecuencia alta de tiros entre palos",
+   fmt(r.targetAvg)+" tiros a puerta/partido en "+r.targetN+" encuentros; referencia "+fmt(leagueTarget)+".",
+   "La tasa de remate al arco sugiere que las intervenciones defensivas y del portero pueden ser frecuentes.",
+   "Evitar remates sin oposición y preparar gestión de rechaces.",basicBase,"indicio","alta");
+ }
+ if(enough(r.cornersN)&&finite(r.cornersAvg)!==null&&leagueCorners!==null&&leagueCorners>0&&r.cornersAvg>=leagueCorners*1.22){
+  add("amenazas","Genera acciones de córner por encima de la referencia",
+   fmt(r.cornersAvg)+" córners/partido frente a "+fmt(leagueCorners)+" de media en partidos con dato.",
+   "Aumenta la exposición a ABP en contra. No prueba eficacia de remate, bloqueos ni rutinas específicas.",
+   "Revisar rutinas de córner del rival y preparar coberturas para los cinco perfiles de envío más recientes.",basicBase,"indicio","media");
+ }
+
  if(official?.games>=5){
   const ogf=rate(official.goals_for,official.games),oga=rate(official.goals_against,official.games);
   if(official.wins===0)add("debilidades","Sin victorias en la clasificación oficial",
