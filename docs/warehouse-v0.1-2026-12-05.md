@@ -66,3 +66,11 @@ Se puede ampliar la ingesta con fuentes autorizadas en el futuro sin alterar las
 - Nuevo acceso `warehouse-season.html`: selector de club con mapa de calor (acciones con balón, 96 celdas), 5 carriles de progresión, red dirigida de pase y tabla de participación/goles/xG. Separa explícitamente los datos de **2021/22** de los equipos actuales de **2026/27**.
 - Proceso semanal: `MAX_EVENT_MATCHES=90` acelera la primera carga. En las siguientes ejecuciones los partidos ya almacenados se omiten, conservando el resultado previo.
 - Necesaria verificación de la primera ejecución del nuevo pipeline y de la apertura del nuevo visualizador para considerar esta ampliación desplegada.
+
+## Control de calidad: identidad histórica del club (corrección v0.2.1)
+
+Al cruzar los 115 archivos de partido de StatsBomb se detectó una discrepancia real del proveedor: algunos metadatos renombraron retrospectivamente **Hyderabad FC** como **SC Delhi** (identificador StatsBomb 7289). También aparece **ATK Mohun Bagan** bajo su nombre actual **Mohun Bagan Super Giant** (ID 7282). Esto puede dejar sin contabilizar eventos si se cruzan partidos y acciones por nombres de texto.
+
+La corrección preserva el **ID del equipo** en cada partido y en su resumen, empareja los eventos por ese ID y aplica el nombre que corresponde a 2021/22. Se guardan también los nombres recibidos del proveedor para auditar el cambio. La primera ejecución reconstruye los 115 partidos con `identity_version=2`, después vuelve a calcular mapas y acumulados. **Los totales anteriores a esa reconstrucción no deben usarse para un informe técnico.**
+
+Verificación de procedencia: [evento de la final ISL 2021/22 (ID 3827767)](https://github.com/hudl/open-data/blob/master/data/events/3827767.json), donde el equipo 7289 figura como Hyderabad aunque el índice de partidos muestre SC Delhi.

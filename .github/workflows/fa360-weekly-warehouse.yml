@@ -44,9 +44,9 @@ jobs:
         run: node --test code/tests/weekly-warehouse.test.mjs
       - name: Actualizar todas las ligas y completar partidos históricos ISL con coordenadas
         env:
-          MAX_EVENT_MATCHES: "90"
+          MAX_EVENT_MATCHES: "150"
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: node code/pipeline/refresh.mjs --output storage/warehouse --max-event-matches 90
+        run: node code/pipeline/refresh.mjs --output storage/warehouse --max-event-matches 150
       - name: Comprobar manifiesto de actualización
         run: |
           node -e "const f=require('./storage/warehouse/manifest.json');if(!f.competitions||f.competitions<20||!f.matches){console.error('Cobertura insuficiente: conservar versión anterior');process.exit(1)}console.log('Competitions:',f.competitions,'Matches:',f.matches,'Historic events:',f.historical_spatial_events,'Videos:',f.recent_official_video_links)"

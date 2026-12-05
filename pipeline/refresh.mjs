@@ -9,7 +9,7 @@ import {aggregateSpatialMatches} from "./aggregate-spatial.mjs";
 const args=process.argv.slice(2);
 const arg=(flag,def)=>{const i=args.indexOf(flag);return i>=0&&i<args.length-1?args[i+1]:def};
 const output=path.resolve(arg("--output","warehouse"));
-const maxEvents=Math.max(0,Math.min(120,Number(arg("--max-event-matches",process.env.MAX_EVENT_MATCHES||"12"))||0));
+const maxEvents=Math.max(0,Math.min(150,Number(arg("--max-event-matches",process.env.MAX_EVENT_MATCHES||"12"))||0));
 const leaguesLimit=Math.max(0,Number(arg("--leagues-limit","0"))||0);
 const started=new Date(), now=started.toISOString();
 const ROOT_OM="https://raw.githubusercontent.com/oladeeayo/open-matchday/master/";
@@ -121,7 +121,7 @@ async function ingestSpatial(){
  const dir=file("historic","isl-2021-22");
  const existing=await readJson(path.join(dir,"index.json"),{matches:[]});
  const known=new Map((existing.matches||[]).map(m=>[m.id,m]));
- const toProcess=matches.filter(m=>!known.has(String(m.match_id))).slice(0,maxEvents);
+ const toProcess=matches.filter(m=>{const prev=known.get(String(m.match_id));return !prev||prev.identity_version!==2}).slice(0,maxEvents);
  let completed=0,errors=0;
  for(const match of toProcess){
   try{
@@ -130,8 +130,9 @@ async function ingestSpatial(){
    const events=JSON.parse(src);
    const analysis=spatialSummary(match,events,now),id=String(match.match_id);
    await writeJson(path.join(dir,id+".json"),analysis);
-   known.set(id,{id,date:match.match_date,home:match.home_team.home_team_name,
-    away:match.away_team.away_team_name,home_goals:match.home_score,away_goals:match.away_score,
+   known.set(id,{id,date:match.match_date,home:analysis.match.home,
+    away:analysis.match.away,home_team_id:analysis.match.home_team_id,away_team_id:analysis.match.away_team_id,
+    identity_version:2,home_goals:match.home_score,away_goals:match.away_score,
     events:events.length,players:analysis.teams.reduce((s,t)=>s+t.players.length,0),
     source:"StatsBomb Open Data / Hudl",season:"2021/22",updated_at:now});
    completed++;
@@ -139,7 +140,7 @@ async function ingestSpatial(){
  }
  const index={schema:"fa360.spatial-catalog-v1",season:"2021/22",updated_at:now,provider:"StatsBomb / Hudl",
   source:"https://github.com/hudl/open-data",attribution:"StatsBomb",
-  coverage_note:"Historical season 2021/22; does not describe current 2026/27 teams.",
+  coverage_note:"Historical season 2021/22; team identity is normalized by StatsBomb numeric ID, preserving historical names. Not current 2026/27.",
   available_matches:known.size,source_matches:matches.length,processed_this_run:completed,
   events_total:[...known.values()].reduce((s,m)=>s+(m.events||0),0),
   matches:[...known.values()].sort((a,b)=>b.date.localeCompare(a.date))};

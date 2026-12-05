@@ -99,3 +99,40 @@ test("ISL 2021/22: season aggregates combine real match maps, players and direct
  assert.equal(goa.progression_lanes.reduce((n,x)=>n+x.count,0),4);
  assert.match(season.provenance.season_scope,/Only matches imported/);
 });
+
+test("Team ID 7289 prevents the SC Delhi/Hyderabad renaming error in actual 2021/22 events",()=>{
+ const match={match_id:3827767,match_date:"2022-03-20",home_score:1,away_score:1,
+  home_team:{home_team_id:7289,home_team_name:"SC Delhi"},
+  away_team:{away_team_id:7283,away_team_name:"Kerala Blasters"}};
+ const events=Array.from({length:45},(_,i)=>({
+   team:{id:7289,name:"Hyderabad"},type:{name:"Pass"},player:{id:1001,name:"Historic Midfielder"},
+   location:[40,i%5*14+4],pass:{recipient:{id:1002,name:"Historic Forward"},end_location:[70,i%5*14+7]}
+ }));
+ const report=spatialSummary(match,events,"2026-12-05");
+ assert.equal(report.match.identity_version,2);
+ assert.equal(report.match.home,"Hyderabad FC");
+ assert.equal(report.match.source_home_team_name,"SC Delhi");
+ assert.equal(report.match.home_team_id,7289);
+ const hyderabad=report.teams.find(t=>t.team==="Hyderabad FC");
+ assert.ok(hyderabad,"historical identity must be stable");
+ assert.equal(hyderabad.team_id,7289);
+ assert.equal(hyderabad.passes,45);
+ assert.equal(hyderabad.passes_success,45);
+ assert.equal(hyderabad.progressions,45);
+ assert.equal(hyderabad.pass_network.links[0].passes,45);
+ assert.equal(report.teams.some(t=>t.team==="SC Delhi"),false);
+});
+test("Team ID 7282 keeps historical ATK Mohun Bagan instead of post-season label",()=>{
+ const match={match_id:3827336,match_date:"2022-03-16",home_score:1,away_score:0,
+  home_team:{home_team_id:7282,home_team_name:"Mohun Bagan Super Giant"},
+  away_team:{away_team_id:7289,away_team_name:"SC Delhi"}};
+ const events=Array.from({length:35},()=>({
+  team:{id:7282,name:"Mohun Bagan Super Giant"},type:{name:"Pass"},
+  player:{id:1,name:"ATK Member"},location:[80,30],
+  pass:{recipient:{id:2,name:"Teammate"},end_location:[101,33]}
+ }));
+ const report=spatialSummary(match,events,"2026-12-05");
+ assert.equal(report.match.home,"ATK Mohun Bagan");
+ assert.equal(report.match.away,"Hyderabad FC");
+ assert.equal(report.teams.find(t=>t.team==="ATK Mohun Bagan").passes,35);
+});
