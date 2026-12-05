@@ -39,7 +39,24 @@ body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),r
 @media(max-width:900px){.campogram-grid{grid-template-columns:1fr}.lab-controls{grid-template-columns:1fr 1fr}.availability-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:550px){.lab-controls{grid-template-columns:1fr}.availability-grid{grid-template-columns:1fr 1fr}.campogram-header{flex-wrap:wrap}.campogram-card .pitch{min-height:180px}.club-watermark{font-size:70px}}
 @media print{.availability-grid,.campogram-state{print-color-adjust:exact;-webkit-print-color-adjust:exact}.lab-controls{display:none}.campogram-grid{grid-template-columns:1fr 1fr}.campogram-card{break-inside:avoid}.club-watermark{display:none}}
-.zone-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}.zone-breakdown>div{border:1px solid #dfe9ef;background:#f8fbfc;border-radius:8px;padding:8px 7px;text-align:center}.zone-breakdown strong{display:block;color:#123e52;font-size:18px}.zone-breakdown span{display:block;color:#667f90;font-size:10px}.lab-controls{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){.lab-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:720px){.lab-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){.lab-controls{grid-template-columns:1fr}}.three-lane-field{border:1px solid #d5e5e9;border-radius:12px;padding:10px;background:#edf4f7}.three-lane-field svg{width:100%;height:auto;max-height:490px;display:block}.three-lane-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.three-lane-key-item{border-radius:8px;background:#fff;padding:9px 5px;text-align:center;border:1px solid #dbe8ed}.three-lane-key-item small{display:block;color:#56758a;font-size:10px}.three-lane-key-item strong{display:block;color:#124b59;font-size:17px;font-weight:900}.three-lane-source{font-size:11px;color:#516c7b;line-height:1.55;margin:9px 2px 3px}.three-lane-empty{min-height:220px;display:grid;align-content:center;justify-items:center;gap:8px;color:#5e7787}.three-lane-empty strong{font-size:20px}@media(max-width:550px){.three-lane-key{grid-template-columns:1fr 1fr 1fr}.three-lane-key-item strong{font-size:15px}.three-lane-key-item small{font-size:9px}}</style>
+.zone-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}.zone-breakdown>div{border:1px solid #dfe9ef;background:#f8fbfc;border-radius:8px;padding:8px 7px;text-align:center}.zone-breakdown strong{display:block;color:#123e52;font-size:18px}.zone-breakdown span{display:block;color:#667f90;font-size:10px}.lab-controls{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:1100px){.lab-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:720px){.lab-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:450px){.lab-controls{grid-template-columns:1fr}}.three-lane-field{border:1px solid #d5e5e9;border-radius:12px;padding:10px;background:#edf4f7}.three-lane-field svg{width:100%;height:auto;max-height:490px;display:block}.three-lane-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.three-lane-key-item{border-radius:8px;background:#fff;padding:9px 5px;text-align:center;border:1px solid #dbe8ed}.three-lane-key-item small{display:block;color:#56758a;font-size:10px}.three-lane-key-item strong{display:block;color:#124b59;font-size:17px;font-weight:900}.three-lane-source{font-size:11px;color:#516c7b;line-height:1.55;margin:9px 2px 3px}.three-lane-empty{min-height:220px;display:grid;align-content:center;justify-items:center;gap:8px;color:#5e7787}.three-lane-empty strong{font-size:20px}@media(max-width:550px){.three-lane-key{grid-template-columns:1fr 1fr 1fr}.three-lane-key-item strong{font-size:15px}.three-lane-key-item small{font-size:9px}}
+/* Tematización contextual del club seleccionado. Nunca alterar valores deportivos. */
+:root{--club-primary:#061747;--club-accent:#FFBC00;--club-glow:#dcebf066;--club-tint:#f8fbfc}
+body{background:radial-gradient(circle at 88% 25%,var(--club-glow) 0%,transparent 34%),radial-gradient(circle at 8% 77%,#d0e7e833 0%,transparent 30%),linear-gradient(180deg,var(--club-tint),#f6f9fc);transition:background .3s ease}
+header{background:linear-gradient(115deg,var(--club-primary),#125267)}
+body.has-club-crest header{background:linear-gradient(115deg,var(--club-primary),#2c5270)}
+.panel,.stat{box-shadow:0 12px 33px rgba(6,31,53,.075),0 3px 8px rgba(6,31,53,.025)}
+.panel{border-top:2px solid color-mix(in srgb,var(--club-accent) 32%,#dce7ef)}
+.tabstrip button[aria-selected="true"]{box-shadow:inset 0 -3px var(--club-accent)}
+.index-token{color:var(--club-accent)}.context-showcase{border-left-color:var(--club-accent)}
+#status{border-left-color:var(--club-accent)}.club-theme-source{font-size:11px;color:#657c8c;margin-top:8px}
+.club-watermark{position:fixed;right:3vw;top:31vh;transform:rotate(-8deg);z-index:0;pointer-events:none;opacity:.045;max-width:60vw}
+.club-watermark:has(img){opacity:.085;transform:rotate(-9deg);right:2vw;top:22vh}
+.club-watermark img{width:min(44vw,560px);height:auto;max-height:58vh;object-fit:contain;display:block;filter:grayscale(.15)}
+body.has-club-crest .club-watermark{opacity:.105}
+@media(max-width:720px){.club-watermark:has(img){right:-7vw;top:30vh;opacity:.08}.club-watermark img{width:min(75vw,380px)}}
+@media print{body{background:#fff!important}.club-watermark{display:none!important}.panel{box-shadow:none}}
+</style>
 </head>
 <body>
 <div class="club-watermark" id="clubWatermark" aria-hidden="true">FA360</div>
@@ -65,7 +82,7 @@ body{background:radial-gradient(circle at 88% 22%,#dcebf066 0,transparent 28%),r
 <div><label for="team">EQUIPO</label><select id="team" disabled><option>Selecciona competición</option></select></div>
 <div><button id="refresh" type="button">Volver a consultar datos</button></div>
 </div>
-<div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div>
+<div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div><div id="clubThemeSource" class="club-theme-source">Tema visual predeterminado de FA360.</div>
 </section>
 <div class="grid" aria-label="Indicadores del equipo">
 <div class="stat"><label>PARTIDOS CON RESULTADO</label><strong id="games">—</strong><small>Temporada del fichero</small></div>
@@ -303,7 +320,7 @@ function clear(el){el.replaceChildren()}
 function metricBar(root,label,value,max){const block=document.createElement("div");const head=document.createElement("div");head.className="barhead";const t=document.createElement("span");t.textContent=label;const n=document.createElement("strong");n.textContent=value===null?"Sin dato":String(value);head.append(t,n);block.appendChild(head);const track=document.createElement("div");track.className="track";const fill=document.createElement("span");fill.style.width=value===null?"0%":Math.min(100,Math.max(0,100*value/max))+"%";track.appendChild(fill);block.appendChild(track);root.appendChild(block)}
 function score(m,team){return m.home===team?[m.home_goals,m.away_goals]:[m.away_goals,m.home_goals]}
 function renderTeam(){
-const team=$("team").value;const matches=(state.league?.matches||[]).filter(m=>m.home===team||m.away===team).filter(m=>Number.isFinite(m.home_goals)&&Number.isFinite(m.away_goals)).sort((a,b)=>a.date.localeCompare(b.date));
+const team=$("team").value;window.FA360ClubTheme?.apply?.($("competition").value,team);const matches=(state.league?.matches||[]).filter(m=>m.home===team||m.away===team).filter(m=>Number.isFinite(m.home_goals)&&Number.isFinite(m.away_goals)).sort((a,b)=>a.date.localeCompare(b.date));
 const n=matches.length;let pts=0,gf=0,ga=0;const detailed=matches.map(m=>{const [forGoals,againstGoals]=score(m,team);gf+=forGoals;ga+=againstGoals;const flag=forGoals>againstGoals?"V":forGoals<againstGoals?"D":"E";pts+=flag==="V"?3:flag==="E"?1:0;return {m,flag}});const recent=detailed.slice(-10).reverse();
 put("games",n);put("ppg",n?fmt(pts/n,2):"Sin dato");put("goals",n?gf+" / "+ga:"Sin dato");put("form",n?detailed.slice(-5).reverse().map(x=>x.flag).join(" · "):"Sin dato");
 clear($("results"));if(!recent.length){const r=document.createElement("tr");td(r,"No hay resultados con marcador para este equipo");$("results").appendChild(r)}
@@ -474,6 +491,7 @@ $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
-<script src="./assets/fa360-three-lane-pitch.js?v=3carriles-20261205-2"></script>
+<script src="./assets/fa360-club-theme.js?v=20261205"></script>
+<script src="./assets/fa360-three-lane-pitch.js?v=3carriles-izq-der-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
 </body></html>
