@@ -60,6 +60,23 @@ h2{font-size:clamp(21px,2.1vw,28px);margin:0 0 7px;letter-spacing:-.025em}h3{fon
 .scout-compare .grid2{margin-top:12px}
 .scout-compare .grid2 label{min-height:17px}
 @media print{.clubgrid,.clubpick{display:none!important}}
+
+/* FA360 CSU · visualización de forma y disponibilidad */
+.form-analytics{margin-top:17px}
+.chart-legend{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:12px;color:#516684}
+.chart-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.chart-legend .for{background:#124b59}.chart-legend .against{background:#ffbc00}
+.form-chart{background:#f8fbff;border:1px solid #e1e9f3;border-radius:12px;padding:12px;margin:12px 0}
+.form-chart svg{width:100%;height:auto;max-height:225px;display:block}
+.form-chart .axis{fill:#667891;font-size:10px;font-weight:600}
+.coverage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:12px}
+.coverage-cell{background:#f8fafc;border:1px solid #e3eaf3;border-radius:10px;padding:14px}
+.coverage-cell b{color:#102f5e;display:block;margin-bottom:4px}
+.coverage-cell .track{height:8px;margin:9px 0;background:#e8eefa}
+.coverage-cell .track i{display:block;height:100%;background:#16775d;border-radius:8px}
+.coverage-cell .n{color:#5d718d;font-size:12px}
+@media(max-width:850px){.coverage-grid{grid-template-columns:1fr}}
+
 </style></head>
 <body><div class="layout"><aside>
 <div class="logo"><small>FOOTBALL</small><strong>ANALYSIS <b>360°</b></strong><p>Del análisis a la toma de decisiones</p></div>
@@ -128,7 +145,37 @@ if(!t)return intro+'<div class="empty">Sin equipos en el conjunto seleccionado.<
 if(!opp){const next=nextFor(t);intro+='<div class="bigpanel"><h3>'+escape(t)+'</h3><p>Elige un equipo en <b>Rival / comparar con</b> para crear su ficha de enfrentamiento. Los datos del equipo seleccionado se muestran mientras tanto.</p>'+(next?'<p>Próximo partido listado en el calendario: <b>'+escape(next.date)+' · '+escape(next.home)+' vs '+escape(next.away)+'</b>.</p><button class="button yellow" id="nextRival" type="button">Preparar siguiente rival</button>':'<div class="empty">No hay partido futuro cargado para este equipo.</div>')+'</div>'+metrics()+'<h2 class="section">Últimos resultados de '+escape(t)+'</h2>'+recent(t)}
 else {intro+=matchCompare(t,opp)+tacticalTemplate();}
 return intro+'</section>'}
-function analytics(){const all=sorted(),a=stat(state.team),b=state.opponent?stat(state.opponent):null;const headers=["Equipo","PJ","G","E","P","GF","GC","PTS"];const rows=all.map((s,i)=>'<tr><td>'+(i+1)+'. <b>'+escape(s.team)+'</b></td><td>'+s.pj+'</td><td>'+s.w+'</td><td>'+s.d+'</td><td>'+s.l+'</td><td>'+s.gf+'</td><td>'+s.ga+'</td><td><b>'+s.points+'</b></td></tr>');const mx=Math.max(1,...all.map(x=>x.points));let charts='<div class="grid2 section"><div class="card"><h3>Puntos por equipo · muestra parcial</h3>'+all.slice(0,10).map(s=>bar(s.team,s.points,0,mx)).join("")+'</div><div class="card"><h3>Comparación por partido</h3>';const compares=[["Goles a favor / partido",a.pj?a.gf/a.pj:null,b?.pj?b.gf/b.pj:null],["Tiros / partido",a.shots,b?.shots],["Córners / partido",a.corners,b?.corners],["Faltas / partido",a.fouls,b?.fouls]];charts+=compares.map(([label,x,y])=>'<div style="border-bottom:1px solid #e5eaf2;padding:10px 0"><div class="metriclabel">'+escape(label)+'</div><div class="flex"><strong>'+escape(state.team)+': '+fmt(x)+'</strong>'+(b?'<span class="pill">'+escape(b.team)+': '+fmt(y)+'</span>':"")+'</div></div>').join("")+'</div></div>';return '<section class="section"><div class="sectionhead"><div><span class="metriclabel">DATA ANALYTICS · '+escape(league().short)+'</span><h2>Rendimiento por equipos</h2><p class="muted">Clasificación <b>calculada únicamente</b> sobre partidos cargados, no clasificación oficial de la competición.</p></div></div>'+commonInfo()+metrics()+charts+'<div class="section"><h2>Tabla de rendimiento · muestra</h2>'+table(rows,headers)+'</div><p class="muted">Los promedios excluyen filas sin dato, no las tratan como cero. Goles, puntos y tiros se basan en CSV de resultados. El calendario puede ser incompleto y los partidos por equipo pueden diferir.</p></section>'}
+
+function recentGraph(team){
+ const rows=matchesFor(team).slice(0,8).reverse().filter(r=>val(r.ft_home)!==null&&val(r.ft_away)!==null);
+ if(!rows.length)return '<div class="empty">No existen resultados válidos para crear el gráfico.</div>';
+ const max=Math.max(2,...rows.flatMap(r=>[val(r.ft_home)||0,val(r.ft_away)||0]));
+ const W=680,H=222,top=18,bottom=38,base=H-bottom,chartHeight=base-top;
+ const axis=[0,Math.ceil(max/2),max].filter((x,i,a)=>a.indexOf(x)===i);
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Goles a favor y en contra del equipo '+escape(team)+' en los últimos '+rows.length+' partidos de la muestra">';
+ for(const tick of axis){const y=base-(tick/max)*chartHeight;svg+='<line x1="25" x2="'+(W-12)+'" y1="'+y+'" y2="'+y+'" stroke="#dae2ef" stroke-dasharray="3,5"/><text class="axis" x="7" y="'+(y+3)+'">'+tick+'</text>'}
+ const step=(W-50)/rows.length,bar=Math.min(19,step*.23);
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i],home=r.home===team,gf=val(home?r.ft_home:r.ft_away)||0,ga=val(home?r.ft_away:r.ft_home)||0;
+  const cx=25+step*(i+.5),hg=gf/max*chartHeight,ha=ga/max*chartHeight;
+  const gfX=cx-bar-2,gaX=cx+2;
+  svg+='<rect x="'+gfX+'" y="'+(base-hg)+'" width="'+bar+'" height="'+Math.max(hg,1)+'" rx="3" fill="#124b59"><title>'+escape(r.date+' '+r.home+' '+r.ft_home+'-'+r.ft_away+' '+r.away+'; '+team+': '+gf+' GF')+'</title></rect>';
+  svg+='<rect x="'+gaX+'" y="'+(base-ha)+'" width="'+bar+'" height="'+Math.max(ha,1)+'" rx="3" fill="#ffbc00"><title>'+escape(r.date+' '+r.home+' '+r.ft_home+'-'+r.ft_away+' '+r.away+'; '+team+': '+ga+' GC')+'</title></rect>';
+  svg+='<text x="'+cx+'" y="'+(base+17)+'" text-anchor="middle" class="axis">'+escape(r.date.slice(8,10)+'/'+r.date.slice(5,7))+'</text>';
+ }
+ svg+='</svg>';const goals=rows.reduce((a,r)=>a+(val(r.home===team?r.ft_home:r.ft_away)||0),0),conceded=rows.reduce((a,r)=>a+(val(r.home===team?r.ft_away:r.ft_home)||0),0);
+ return '<div class="form-chart">'+svg+'</div><div class="chart-legend"><span><i class="for"></i>Goles a favor</span><span><i class="against"></i>Goles en contra</span><span>'+rows.length+' partidos · '+goals+' GF · '+conceded+' GC</span></div>';
+}
+function coverageHTML(teams){
+ const subjects=teams.filter(Boolean),columns=[["Tiros","shotsN"],["Tiros a puerta","targetN"],["Córners","cornersN"]];
+ return '<div class="bigpanel"><div class="sectionhead"><div><span class="metriclabel">FIABILIDAD DE LA MUESTRA</span><h2>Cobertura estadística</h2><p class="muted">Un campo sin datos no se interpreta como cero. Calculamos la proporción de partidos con cada indicador disponible.</p></div></div><div class="coverage-grid">'+columns.map(([label,field])=>{
+  const parts=subjects.map(t=>{const s=stat(t);const num=s[field]||0,den=s.pj||0;const ratio=den?Math.round(num/den*100):0;
+   return '<div style="margin-top:8px"><span class="metriclabel">'+escape(t)+'</span><div class="track"><i style="width:'+ratio+'%"></i></div><span class="n">'+num+' / '+den+' partidos ('+ratio+'%)</span></div>';}).join("");
+  return '<div class="coverage-cell"><b>'+escape(label)+'</b>'+parts+'</div>';
+ }).join("")+'</div></div>';
+}
+
+function analytics(){const all=sorted(),a=stat(state.team),b=state.opponent?stat(state.opponent):null;const headers=["Equipo","PJ","G","E","P","GF","GC","PTS"];const rows=all.map((s,i)=>'<tr><td>'+(i+1)+'. <b>'+escape(s.team)+'</b></td><td>'+s.pj+'</td><td>'+s.w+'</td><td>'+s.d+'</td><td>'+s.l+'</td><td>'+s.gf+'</td><td>'+s.ga+'</td><td><b>'+s.points+'</b></td></tr>');const mx=Math.max(1,...all.map(x=>x.points));let charts='<div class="grid2 section"><div class="card"><h3>Puntos por equipo · muestra parcial</h3>'+all.slice(0,10).map(s=>bar(s.team,s.points,0,mx)).join("")+'</div><div class="card"><h3>Comparación por partido</h3>';const compares=[["Goles a favor / partido",a.pj?a.gf/a.pj:null,b?.pj?b.gf/b.pj:null],["Tiros / partido",a.shots,b?.shots],["Córners / partido",a.corners,b?.corners],["Faltas / partido",a.fouls,b?.fouls]];charts+=compares.map(([label,x,y])=>'<div style="border-bottom:1px solid #e5eaf2;padding:10px 0"><div class="metriclabel">'+escape(label)+'</div><div class="flex"><strong>'+escape(state.team)+': '+fmt(x)+'</strong>'+(b?'<span class="pill">'+escape(b.team)+': '+fmt(y)+'</span>':"")+'</div></div>').join("")+'</div></div>';return '<section class="section"><div class="sectionhead"><div><span class="metriclabel">DATA ANALYTICS · '+escape(league().short)+'</span><h2>Rendimiento por equipos</h2><p class="muted">Clasificación <b>calculada únicamente</b> sobre partidos cargados, no clasificación oficial de la competición.</p></div></div>'+commonInfo()+metrics()+charts+'<div class="bigpanel form-analytics"><div class="sectionhead"><div><span class="metriclabel">EVOLUCIÓN RECIENTE</span><h2>Balance goleador de '+escape(state.team)+'</h2><p class="muted">Últimos ocho resultados de la instantánea, ordenados cronológicamente. Gráfico descriptivo, no predicción de rendimiento.</p></div></div>'+recentGraph(state.team)+(state.opponent?'<h3 style="margin-top:20px">Rival: '+escape(state.opponent)+'</h3>'+recentGraph(state.opponent):'')+'</div>'+coverageHTML([state.team,state.opponent])+'<div class="section"><h2>Tabla de rendimiento · muestra</h2>'+table(rows,headers)+'</div><p class="muted">Los promedios excluyen filas sin dato, no las tratan como cero. Goles, puntos y tiros se basan en CSV de resultados. El calendario puede ser incompleto y los partidos por equipo pueden diferir.</p></section>'}
 
 function normName(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function field(r,names){for(const key of Object.keys(r)){if(names.some(x=>normName(x)===normName(key)))return String(r[key]||"").trim()}return ""}
