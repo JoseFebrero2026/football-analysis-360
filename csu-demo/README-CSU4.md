@@ -1,54 +1,88 @@
-# CSU 4 · Explorador multicompetición (candidata de demostración)
+# FOOTBALL ANALYSIS 360° — CSU 4 (demostración 14/12/2026)
 
-**Proyecto:** FOOTBALL ANALYSIS 360° — «Del análisis a la toma de decisiones»  
-**Fecha de trabajo:** 5 de diciembre de 2026  
-**Exposición:** 14 de diciembre de 2026  
-**Estado:** desarrollado y comprobado de forma programática en la rama `codex/csu-demo-14-diciembre-2026`; **no desplegado en GitHub Pages ni fusionado a `main`**.
+**Actualizado:** 5 de diciembre de 2026  
+**Versión de trabajo:** explorador multicompetición y scouting ampliado  
+**Rama:** `codex/csu-demo-14-diciembre-2026`  
+**Estado de publicación:** **NO desplegado**, **NO fusionado con main**; se conservan intactos el acceso privado y GitHub Pages público.
 
-## Acceso a los archivos
-- [Portada de la demostración](./index.html)
-- [Explorador por liga, equipo y rival](./explorador.html)
-- [CSV de ejemplo vacío para importar scouting](./datos-publicos/plantilla-scouting.csv)
+## 1. Qué se ha implementado
 
-## Recorrido propuesto para la exposición
-1. Abrir la portada CSU y pulsar «Explorar ligas y equipos».
-2. Seleccionar «España · LaLiga EA SPORTS» → «R. Racing Club» → «RC Deportivo». El formulario propone ese emparejamiento a partir del calendario almacenado (fecha registrada: 2026-12-05).
-3. Mostrar la comparativa: partidos de muestra, puntos, promedio goleador, forma reciente, contexto de localía y enfrentamientos directos existentes.
-4. Redactar una observación en la fase «Momentos con balón» del cuaderno táctico, guardarla **solo en el navegador** y exportar el informe JSON. Mostrar el botón «Imprimir vista» para generar PDF desde el navegador.
-5. Cambiar a «Data Analytics». Comparar equipos y verificar que las tablas se calculan sobre los CSV de la competición y no se presentan como clasificación oficial.
-6. Cambiar a «Scouting». En Racing se carga un directorio descriptivo de **24 jugadores** obtenido de la web oficial del club. Los perfiles no contienen métricas individuales inventadas.
-7. Cambiar la liga a India · ISL. Se propone FC GOA y su rival de calendario disponible. En Scouting se cargan **28 fichas descriptivas** publicadas en el portal de ISL; la temporada de esa plantilla se indica como pendiente de confirmar.
-8. Opcional: «Actualizar liga» solicita CSV actuales de open-matchday. Si falla la red o CORS, la copia local permanece disponible. La fecha de consulta en línea sustituye la etiqueta de instantánea únicamente cuando la operación se completa.
-9. Mostrar «Fuentes» y explicar que xG, pases, duelos y mapas de calor se añadirán cuando exista dataset de jugador/eventos verificable y permiso de uso.
+### Explorador multicompetición
+- Selección de liga, temporada (2026/27), club y rival dentro de un mismo contexto.
+- Siete competiciones: LaLiga Primera/Segunda, Premier League, Bundesliga, Serie A, Ligue 1 e Indian Super League.
+- Instantánea académica incorporada el 05/12/2026: **826 resultados** y **1533 citas del calendario** de open-matchday. No representan datos oficiales completos ni directos.
+- Comparativas de clubes, forma de cinco partidos, puntos por partido, goles, tiros y córners con indicación de cobertura de estadísticas.
+- Ficha prepartido editable, guardado de notas en navegador, exportación JSON y opción de impresión.
+- Botón de consulta a la fuente pública; fallo de conexión no elimina la copia local.
 
-## Contenido integrado
-- 7 competiciones: LaLiga Primera/Segunda, Premier League, Bundesliga, Serie A, Ligue 1 e Indian Super League.
-- Instantánea de 05/12/2026: **826 resultados** y **1.533 encuentros de calendario**. Esta cantidad refleja registros archivados, no cobertura total ni garantía de veracidad.
-- Clubes únicos encontrados al cargar competición: LaLiga 20, Segunda 22, Premier 20, Bundesliga 18, Serie A 20, Ligue 1 18 (alias `Stade Rennais` estandarizado a `Stade Rennais FC`), ISL 13.
-- Ficha dinámica y comparaciones de dos equipos con seguimiento de origen.
-- Roster de referencia del Racing y FC Goa, ambos sin fotografías, estadísticas individuales ni edades no verificadas.
-- Filtros de jugadores por texto, demarcación y edad **cuando existe la edad en la fuente**.
-- Importación CSV en navegador (máximo 2 MB; máximo 2.000 filas) y comparación por 90 minutos solo cuando dos fichas disponen de minutos y métricas bajo fuente y temporada coincidentes.
-- Cuaderno del analista para observaciones manuales por momentos con balón/sin balón, transiciones y ABP. Guardado local opcional y exportación JSON; sin sincronización con Supabase.
+### Scouting (novedad de CSU 4)
+- Selección de equipo desde tarjetas clicables, disponible para los 20 clubes de LaLiga en el catálogo de resultados.
+- **8 clubes de LaLiga con plantillas de referencia**: Racing 24, Barcelona 27, Real Madrid 26, Atlético 24, Athletic 30, Betis 27, Deportivo 26 y Málaga 28; **212 jugadores**.
+- **FC Goa: 28 jugadores adicionales**, de fuente publicada por Indian Super League, con temporada por confirmar. **240 perfiles en total**.
+- Búsqueda por nombre, posición y edad, siempre que esta última conste en el dato de origen.
+- Selector de dos clubes diferentes y dos futbolistas, con comparación descriptiva y por 90 minutos solo si hay minutos y métricas con fuente/temporada/alcance comparables.
+- Importación manual de CSV (máx. 2 MB, 2000 filas, sin subirlo a Supabase). Plantilla vacía con dorsal, partidos, fecha de extracción y alcance.
+- Catálogo externo TheSportsDB experimental: el plan gratuito limita la lista de equipos y futbolistas a 10 por petición, puede no encontrar un club y requiere conexión/CORS. No se utilizará para justificar una plantilla completa.
+- Todas las fichas de jugadores presentan nombre, club, demarcación, dorsal y fuente cuando se conocen. Los datos no confirmados quedan en blanco. No se han incorporado retratos sin derecho de uso.
 
-## Fuentes y permisos
-- Resultados y calendario: [open-matchday](https://github.com/oladeeayo/open-matchday), compilación pública académica/no comercial. La colección **no es oficial de cada liga**. Atribución y términos: [DISCLAIMER](https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md). No reutilizar como servicio comercial ni dar por vigente sin contrastar.
-- Racing: [ficha de jugadores del Real Racing Club](https://www.realracingclub.es/jugadores).
-- FC Goa: [plantilla publicada por Indian Super League](https://www.indiansuperleague.com/clubs/496-fc-goa-profile/squad). Temporada no validada de manera independiente.
-- Consulta externa experimental de jugadores: [TheSportsDB](https://www.thesportsdb.com/documentation), con límites del plan gratuito. No promete plantillas completas.
-- Los datos contractuales y claves de Sportian/Supabase nunca se incorporan a esta demostración.
+### Caso de estadísticas verificadas: Málaga CF
+- La web oficial del Málaga CF publica minutos, partidos y goles de sus futbolistas.
+- Ejemplo de demostración: **Niño, 7 goles / 640 minutos (0,98 goles por 90)** y **Dotor, 2 goles / 898 minutos (0,20 goles por 90)**.
+- Estos indicadores se normalizan mediante `goles * 90 / minutos`. Se presentan como descripción de dos jugadores de **posiciones distintas**, NO como ranking de calidad, pronóstico, radar avanzado ni comparación táctica de igual rol.
+- La fuente oficial no acredita aquí que las métricas sean equivalentes a una base de eventos de LaLiga. **No se mezclan** con métricas de open-matchday ni se infieren xG, duelos, PPDA o pases progresivos.
 
-## Validaciones en el 5 de diciembre
-**Validaciones ejecutadas programáticamente con datos archivados reales:**
-- Sintaxis JavaScript del explorador compilada sin error.
-- Las siete competiciones cargan sus ficheros de resultados y calendario con conteos esperados.
-- La ficha de Racing / Deportivo aparece al abrir LaLiga. Racing: 14 PJ, 20 puntos; RC Deportivo: 14 PJ, 15 puntos. Cotejado con la ficha oficial de la jornada 15 en LaLiga.
-- FC GOA carga y selecciona Mumbai City FC desde el calendario ISL archivado.
-- El catálogo Scouting contiene 24 Racing y 28 FC Goa; los perfiles sin edad no pasan el filtro de edad.
-- Se ha resuelto la discrepancia `Stade Rennais` / `Stade Rennais FC` entre ficheros de Ligue 1.
+## 2. Fuentes verificadas y atribución
 
-**No equivale a validación integral:** falta revisión manual del HTML en Chrome, Safari y iPad (incluida la impresión), prueba real de CORS y de la API externa de jugadores. Antes de presentar, realizar el recorrido completo en el dispositivo y con internet deshabilitado. Los datos pueden quedar obsoletos entre el día de la copia y el día 14.
+| Plantilla | Fuente pública | Copia |
+|---|---|---|
+| R. Racing Club | https://www.realracingclub.es/jugadores | 05/12/2026 |
+| FC Barcelona | https://www.fcbarcelona.es/es/futbol/primer-equipo/jugadores | 05/12/2026 |
+| Real Madrid | https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/dorsales-del-real-madrid-para-la-temporada-2026-27-10-08-2026 | 05/12/2026 |
+| Atlético de Madrid | https://www.atleticodemadrid.com/jugadores-primer-equipo/ | 05/12/2026 |
+| Athletic Club | https://www.athletic-club.eus/equipos/athletic-club/2026-27/plantilla/ | 05/12/2026 |
+| Real Betis | https://www.realbetisbalompie.es/first_team/squad | 05/12/2026 |
+| RC Deportivo | https://www.rcdeportivo.es/es/depor | 05/12/2026 |
+| Málaga CF | https://www.malagacf.com/malaga-club-de-futbol | 05/12/2026 |
+| FC Goa | https://www.indiansuperleague.com/clubs/496-fc-goa-profile/squad | Copia previa; temporada por comprobar |
+| Partidos y calendario | https://github.com/oladeeayo/open-matchday | 05/12/2026 |
+| Directorio externo opcional | https://www.thesportsdb.com/documentation | Consulta manual |
 
-## Decisión de versión
-Mantener `main` y la web pública inalterados. Continuar el trabajo de contenido y validación en la rama CSU. No publicar CSV de proveedores privados. Actualizar la copia externa manualmente y mostrar siempre la fecha.
+Los conjuntos de open-matchday se destinan a **uso académico no comercial**, de acuerdo con su repositorio. Sus condiciones no prevalecen sobre las de los proveedores originales. No incluir contenido profesional privado, claves API ni capturas de vídeos ajenos en una página pública.
 
+## 3. Guion de presentación (unos minutos de recorrido, sin entrar en cuenta privada)
+
+1. **Portada CSU:** abrir `csu-demo/index.html`, leer objetivo y acceder al explorador.
+2. **Análisis del rival:** LaLiga → R. Racing Club vs RC Deportivo, ficha de encuentro, forma, promedios, pregunta táctica y cuaderno editable.
+3. **Data Analytics:** cambiar a «Data Analytics», consultar tabla derivada de la muestra y comparar los dos equipos.
+4. **Scouting:** mostrar el mapa de clubes, ocho con fichas oficiales y doce pendientes, elegir Barcelona o Real Madrid y buscar un futbolista por nombre.
+5. **Ejemplo de rendimiento:** pulsar «Abrir comparativa Málaga», comprobar Niño vs Dotor con minutos, goles y goles por 90. Abrir la fuente original desde una ficha.
+6. **Comparativa entre clubes:** cambiar equipos A/B (p. ej. Racing / Deportivo) y seleccionar jugadores. Explicar por qué no aparece un radar si no hay métricas normalizables y homogéneas.
+7. **India:** volver a la selección de liga, elegir Indian Super League y acceder a las 28 fichas documentadas de FC GOA; explicar que la temporada de esa plantilla se mantiene por confirmar.
+8. **Conclusión:** fuente → dato → observación → decisión, trabajo futuro en eventos y evidencias de vídeo.
+
+## 4. Comprobaciones automáticas realizadas en la rama
+
+- Sintaxis JavaScript de `csu-demo/explorador.html`: válida.
+- Los **ocho clubes de LaLiga cargan sus CSV** y los conteos de fichas coinciden: 24 + 27 + 26 + 24 + 30 + 27 + 26 + 28 = **212**.
+- Los formularios de Scouting permiten seleccionar un club, sus jugadores y otro club para la comparación.
+- FC GOA conserva **28 fichas** tras cambiar de LaLiga a India.
+- Las métricas del ejemplo Málaga se calculan correctamente: **0,98** y **0,20** goles/90, sin división por cero ni valores NaN.
+- Los jugadores de Racing y Deportivo pueden compararse descriptivamente, pero sin generar ratios por 90 cuando faltan minutos.
+- Filtros de edad sin valores disponibles devuelven un resultado vacío explícito, no una edad inventada.
+
+**Limitaciones pendientes:** no se ha probado aún la interfaz en navegadores físicos Safari/Chrome/iPad ni el PDF impreso, la consulta CORS a TheSportsDB ni la compatibilidad con proveedores privados. La instantánea del 05/12 será histórica para la presentación del día 14 si no se actualiza.
+
+## 5. Próximo bloque técnico
+
+1. Normalizar perfiles de jugadores e incorporar métricas individuales verificadas para más clubes de LaLiga, sin mezclar competiciones o temporadas.
+2. Dotar a las fichas de enlaces a evidencias de vídeo autorizadas y a informes.
+3. Revisar visualmente todas las rutas y exportación en Safari, Chrome y iPad.
+4. Preparar una versión congelada para presentar el 14/12, publicándola **solo tras autorización**.
+
+## 6. Archivos
+- Portada `csu-demo/index.html`
+- Aplicación `csu-demo/explorador.html`
+- Fuentes `csu-demo/datos-publicos/*.csv`
+- Plantilla de carga `csu-demo/datos-publicos/plantilla-scouting.csv`
+
+**No actualizar `main` ni GitHub Pages público sin autorización expresa.**
