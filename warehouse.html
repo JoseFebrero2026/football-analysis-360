@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FA360 · Base de datos viva y análisis espacial</title>
+<meta name="description" content="Almacén de estadísticas de fútbol de 101 competiciones, eventos posicionales y videoteca, renovado semanalmente.">
+<style>
+:root{--ink:#071b34;--blue:#124b59;--gold:#ffcc4b;--muted:#7589a2;--line:#dce5ed;--bg:#f3f6fa;--card:#fff;--green:#13846b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#152f4c;font:14px/1.5 system-ui,-apple-system,Arial,sans-serif}
+button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e3b230;outline-offset:3px}
+a{color:#1b6580}.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(170deg,#07172e,#12395b);color:white;padding:22px 15px;position:sticky;top:0;height:100vh}
+.brand{font-size:18px;font-weight:900;line-height:1.04;letter-spacing:-.03em;padding:8px 9px 23px;border-bottom:1px solid #ffffff2a}
+.brand em{font-style:normal;color:var(--gold)}.brand small{display:block;color:#9eb9d1;font-size:10px;font-weight:650;letter-spacing:.08em;margin-top:8px}
+.aside-link{color:#c6daea;padding:12px 10px;border-radius:8px;margin-top:9px;display:block;text-decoration:none;font-size:12px;font-weight:750}
+.aside-link:hover,.aside-link.active{background:#ffffff18;color:#fff}.aside-link.active{border-left:3px solid var(--gold)}
+.aside-foot{color:#bbcedd;font-size:11px;line-height:1.7;margin-top:45px;padding:15px 9px;border-top:1px solid #ffffff24}
+main{min-width:0}.topbar{background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px clamp(15px,3vw,34px)}
+.topbar strong{font-size:12px;letter-spacing:.09em;color:#3d5a77}.topbar .tag{background:#fff5da}
+.inner{max-width:1550px;margin:auto;padding:28px clamp(15px,3vw,36px) 55px}
+h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.045em;line-height:1.13;margin:6px 0 8px}h2{font-size:19px;margin:0 0 5px;letter-spacing:-.025em}h3{font-size:14px;margin:0 0 6px}
+.lead{color:#6b819a;max-width:900px;margin:0 0 20px;font-size:13px}.eyebrow{font-size:10px;color:#367181;letter-spacing:.13em;font-weight:900;text-transform:uppercase}
+.hero{background:radial-gradient(circle at 90% 0,#294b71,transparent 58%),linear-gradient(110deg,#08182f,#103652);color:white;padding:24px 28px;border-radius:16px;box-shadow:0 10px 24px #10264819;margin-bottom:17px}
+.hero .eyebrow{color:#ffe28d}.hero h1{margin:8px 0;font-size:clamp(23px,3.2vw,34px)}.hero p{color:#d5e0ec;margin:0;max-width:800px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 6px 18px #132a4810;min-width:0}
+.card .k{color:#6d849e;letter-spacing:.11em;font-size:10px;text-transform:uppercase;font-weight:850}
+.card .v{font-size:29px;font-weight:900;letter-spacing:-.055em;color:#153657;line-height:1.4;margin:3px 0}
+.card .n{font-size:11px;color:#788ba3}.tag{display:inline-block;background:#e7f0f7;color:#235572;border-radius:30px;font-weight:750;font-size:10px;padding:5px 9px}
+.tag.ok{background:#e5f6ef;color:#18745a}.tag.warn{background:#fff2db;color:#936c19}.tag.dark{background:#143553;color:#fff}
+.section{margin-top:22px}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.section-title p{color:#768aa2;font-size:11px;margin:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.filters{display:grid;grid-template-columns:1.2fr 1.2fr 1fr auto;gap:13px;align-items:end}.filters label{display:block;color:#58738d;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;margin-bottom:6px}
+select,input{background:#fff;border:1px solid #cdd9e7;border-radius:9px;padding:9px 11px;color:#183a5a;min-height:42px;width:100%;outline:none}
+.btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;min-height:42px;background:#124b59;color:#fff;border:1px solid transparent;border-radius:9px;font-weight:800;font-size:12px}
+.btn.gold{background:var(--gold);color:#17334b}.btn.ghost{color:#23516e;background:white;border-color:#dbe5ed}.btn:hover{filter:brightness(.96)}
+.table-scroll{overflow:auto;max-height:460px;border:1px solid #e1e9f1;border-radius:10px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+th{position:sticky;top:0;background:#f2f6fa;color:#71859a;font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:10px 12px}
+td{padding:10px 12px;border-top:1px solid #edf1f6}tbody tr:nth-child(even){background:#fbfdff}tbody tr:hover{background:#eef6fa}
+tr.current{background:#fff6e2}tr.selectable{cursor:pointer}.tiny{font-size:11px;color:#7a8da4}.divider{border:0;border-top:1px solid #e3eaf2;margin:16px 0}
+.mini-list{margin:0;padding:0;list-style:none}.mini-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #e9eef4;padding:9px 0;font-size:11px}
+.mini-list li:last-child{border:0}.muted{color:#6e829a}.warnbox{background:#fff8e9;border:1px solid #f1dfb5;border-radius:10px;padding:12px 14px;font-size:11px;color:#87671e;margin-top:14px}
+.empty{border:1px dashed #cbd9e5;background:#f9fbfe;color:#667f96;padding:20px;border-radius:10px;font-size:12px}
+.bars{display:grid;gap:9px}.barline{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:10px;font-size:11px}.track{height:12px;background:#e8eef5;border-radius:30px;overflow:hidden}.track i{display:block;background:linear-gradient(90deg,#12566b,#2c9f9b);height:100%;border-radius:30px}
+.pitch{background:linear-gradient(125deg,#0b3040,#174552);border-radius:12px;overflow:hidden;color:#e3f2f1;padding:13px}
+.pitch svg{width:100%;height:auto}.pitch-label{color:#c5dadb;font-size:10px;margin:5px 0 0}.pitch-title{font-size:11px;font-weight:800;color:#fff;margin-bottom:8px}
+.pill-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.video-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.video{display:block;min-width:0;border:1px solid var(--line);background:#fff;border-radius:11px;overflow:hidden;color:inherit;text-decoration:none}
+.video:hover{border-color:#65a3b4}.video img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#dfe6ee}
+.video .vid-body{padding:10px}.video strong{display:block;font-size:11px;line-height:1.4}.video span{font-size:10px;color:#7489a1}
+.network-subtitle{font-size:11px;color:#bfd6dc}
+.source-list{display:flex;gap:8px;flex-wrap:wrap}.source-list a{background:#edf4f9;font-size:11px;border-radius:8px;padding:8px 10px;text-decoration:none;font-weight:750}
+.footer{margin-top:35px;border-top:1px solid var(--line);padding-top:16px;font-size:11px;color:#8195aa}
+@media(max-width:1170px){.shell{grid-template-columns:195px 1fr}.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.filters .submit{grid-column:span 2}}
+@media(max-width:850px){.shell{display:block}aside{height:auto;position:static;padding:11px 15px}.brand{border:0;padding:5px}.aside-link{display:inline-block;margin:4px;padding:7px 8px}.aside-foot{display:none}.grid2,.grid3{grid-template-columns:1fr}.inner{padding:19px 13px}.video-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.cards,.filters,.video-list{grid-template-columns:1fr}.filters .submit{grid-column:auto}.hero{padding:19px}.topbar{padding:10px 14px}.barline{grid-template-columns:105px 1fr 40px}}
+</style></head>
+<body><div class="shell">
+<aside><div class="brand">FOOTBALL<br>ANALYSIS <em>360°</em><small>Del análisis a la toma de decisiones</small></div>
+<a class="aside-link active" href="#competiciones">◈ Competiciones</a>
+<a class="aside-link" href="#clubes">▥ Equipos y partidos</a>
+<a class="aside-link" href="#espacial">⌗ Mapas y pases reales</a>
+<a class="aside-link" href="#videos">▣ Videoteca ISL</a>
+<a class="aside-link" href="#fuentes">◆ Fuentes y cobertura</a>
+<div class="aside-foot">Proyecto CSU · diciembre 2026<br>Almacén renovable por GitHub Actions.<br>No se fabrican métricas ni imágenes.</div>
+</aside>
+<main><div class="topbar"><strong>FA360 / DATA INTELLIGENCE</strong><span class="tag warn" id="status">Conectando almacén…</span></div>
+<div class="inner">
+<div class="hero"><div class="eyebrow">BASE DE DATOS · FUENTES TRAZABLES · ACTUALIZACIÓN SEMANAL</div><h1>Inteligencia futbolística centralizada</h1>
+<p>Partidos, clasificaciones, equipos, jugadores, registros posicionales y enlaces al vídeo oficial. Una única plataforma, con la temporada y la procedencia claramente diferenciadas.</p></div>
+<div class="cards" id="metrics"><div class="card"><div class="k">Estado</div><div class="v">···</div><div class="n">Conectando con el almacén</div></div></div>
+<section class="section" id="competiciones"><div class="section-title"><h2>Explorador multicompetición</h2><p id="lastUpdate">La fecha exacta de actualización aparecerá aquí</p></div>
+<div class="card"><div class="filters">
+<div><label for="leagueSearch">Buscar competición</label><input id="leagueSearch" placeholder="LaLiga, India, Premier…" autocomplete="off"></div>
+<div><label for="league">Liga / temporada</label><select id="league" disabled><option>Sin datos cargados</option></select></div>
+<div><label for="club">Equipo</label><select id="club" disabled><option>Elige primero una liga</option></select></div>
+<div class="submit"><button id="refresh" class="btn" type="button">↻ Consultar última actualización</button></div>
+</div></div></section>
+<section class="section" id="clubes"><div class="section-title"><h2>Rendimiento de equipo</h2><p>Temporada 2026/27 · datos exactos que facilita cada fuente</p></div>
+<div id="clubData" class="grid2"><div class="card empty">Selecciona una competición para consultar sus equipos.</div></div></section>
+<section class="section" id="espacial"><div class="section-title"><h2>Análisis espacial y redes de pases</h2><p>Solo eventos con coordenadas contrastables</p></div>
+<div class="card">
+<div class="pill-row"><span class="tag dark">StatsBomb Open Data</span><span class="tag warn">ISL histórica 2021/22</span><span class="tag">Coordenadas 120 × 80</span></div>
+<p class="tiny">Los cinco carriles y los mapas se calculan con pases, conducciones y acciones con balón registradas. <strong>No son desplazamientos físicos ni se pueden atribuir al equipo de 2026/27.</strong></p>
+<div class="filters" style="grid-template-columns:1.3fr 1fr auto"><div><label for="historicMatch">Partido histórico</label><select id="historicMatch" disabled><option>Consultando eventos…</option></select></div>
+<div><label for="historicTeam">Equipo</label><select id="historicTeam" disabled><option>Elige un partido</option></select></div>
+<div><button id="loadHistory" class="btn gold" type="button" disabled>Mostrar mapas reales</button></div></div>
+<div id="spatialView" style="margin-top:18px"><div class="empty">Se mostrarán aquí los carriles de ataque, mapas de intervención, jugadores y conexiones de pase cuando se descarguen los eventos.</div></div></div></section>
+<section class="section" id="videos"><div class="section-title"><h2>Catálogo audiovisual oficial ISL</h2><p>Enlaces al material oficial, sin copias de vídeo</p></div>
+<div class="video-list" id="videoList"><div class="empty">Buscando publicaciones oficiales…</div></div></section>
+<section class="section" id="fuentes"><div class="section-title"><h2>Calidad, procedencia y actualización</h2><p>Datos objetivos ≠ interpretación táctica</p></div>
+<div class="grid2"><div class="card"><h3>Fuentes de los registros</h3><div class="source-list">
+<a href="https://github.com/oladeeayo/open-matchday" target="_blank" rel="noopener noreferrer">open-matchday</a>
+<a href="https://github.com/openfootball/football.json" target="_blank" rel="noopener noreferrer">openfootball (CC0)</a>
+<a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb / Hudl</a>
+<a href="https://www.youtube.com/@IndianSuperLeague" target="_blank" rel="noopener noreferrer">YouTube oficial ISL</a>
+</div><p class="tiny">No almacenamos vídeos ni fotogramas sujetos a derechos de terceros. Los datos se guardan por proveedor, competencia, temporada e instante de consulta.</p></div>
+<div class="card"><h3>Salud de las actualizaciones</h3><div id="health" class="tiny">Sin manifiesto recibido.</div></div></div>
+<div class="warnbox">Las clasificaciones aquí son cálculos a partir de resultados disponibles, no tablas oficiales. Algunos proveedores no informan nombres de goleadores, pases, xG o coordenadas; su ausencia no se convierte en cero. Los datos históricos 2021/22 NO se mezclan con la actualidad 2026/27.</div>
+</section>
+<div class="footer">FOOTBALL ANALYSIS 360° · Proyecto CSU · Uso académico. Trazabilidad de fuentes y derechos del proveedor original. <span id="cacheTime"></span></div>
+</div></main></div>
+<script>
+"use strict";
+const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=n=>Number.isFinite(n)?Number(n).toLocaleString("es-ES"):"s/d";
+const fmt=(n,d=1)=>Number.isFinite(n)?Number(n).toLocaleString("es-ES",{maximumFractionDigits:d}):"s/d";
+const date=x=>x?new Date(x).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Sin fecha";
+const view={manifest:null,leagues:null,current:null,historic:null,game:null,video:null};
+async function get(path){
+ const r=await fetch(ROOT+path+"?v="+Date.now(),{cache:"no-store"});
+ if(!r.ok)throw Error("Fuente HTTP "+r.status+" · "+path);
+ return r.json();
+}
+function metric(label,n,sub){return '<div class="card"><div class="k">'+esc(label)+'</div><div class="v">'+nf(n)+'</div><div class="n">'+esc(sub)+'</div></div>'}
+function staleBadge(m){return m.status==="ok"?' <span class="tag ok">Actualizado</span>':m.status==="stale"?' <span class="tag warn">Copia anterior</span>':' <span class="tag warn">Sin datos</span>'}
+function leaguesFilter(){
+ const search=$("leagueSearch").value.toLocaleLowerCase("es").trim();
+ const items=(view.leagues?.competitions||[]).filter(l=>l.status!=="unavailable"&&l.id.toLocaleLowerCase("es").includes(search));
+ const old=$("league").value;
+ $("league").innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id.replaceAll("_"," · ").replaceAll("-"," "))+(x.status==="stale"?" (copia anterior)":"")+'</option>').join("");
+ $("league").disabled=!items.length;
+ if(items.some(x=>x.id===old))$("league").value=old;
+ else{
+  const favorite=items.find(x=>x.id==="ESP_1_la-liga")||items.find(x=>x.id==="IND_1_super-league")||items[0];
+  if(favorite)$("league").value=favorite.id;
+ }
+ loadLeague().catch(showError);
+}
+function showError(e){$("status").textContent="Error de consulta";$("status").className="tag warn";$("clubData").innerHTML='<div class="card empty">No se han podido cargar los datos: '+esc(e.message)+'. <button class="btn ghost" onclick="location.reload()">Reintentar</button></div>'}
+async function loadLeague(){
+ const id=$("league").value;
+ if(!id)return;
+ $("clubData").innerHTML='<div class="card">Consultando resultados de '+esc(id)+'…</div>';
+ const r=await get("live/leagues/"+encodeURIComponent(id)+".json");view.current=r;
+ const all=r.teams||[],clubs=$("club"),selected=clubs.value;
+ clubs.innerHTML=all.map(t=>'<option value="'+esc(t.team)+'">'+esc(t.team)+'</option>').join("");
+ clubs.disabled=!all.length;
+ const prefer=id==="IND_1_super-league"?"FC GOA":id==="ESP_1_la-liga"?"R. Racing Club":"";
+ clubs.value=all.some(x=>x.team===selected)?selected:all.some(x=>x.team===prefer)?prefer:all[0]?.team||"";
+ renderClub();
+}
+function renderClub(){
+ const d=view.current;if(!d)return;
+ const t=d.teams.find(x=>x.team===$("club").value)||d.teams[0];if(!t)return;
+ const matches=(d.matches||[]).filter(m=>m.home===t.team||m.away===t.team).slice().reverse().slice(0,10);
+ const fixtures=(d.fixtures||[]).filter(m=>m.home===t.team||m.away===t.team).slice(0,6);
+ const scorers=(d.scorers||[]).filter(x=>x.team===t.team);
+ const coverage=[["Tiros",t.shots_matches],["Tiros a puerta",t.target_matches],["Córners",t.corners_matches]];
+ const bar=coverage.map(([name,n])=>'<div class="barline"><span>'+name+'</span><div class="track"><i style="width:'+Math.min(100,t.played?100*n/t.played:0)+'%"></i></div><strong>'+n+'/'+t.played+'</strong></div>').join("");
+ const table=(d.teams||[]).map((x,i)=>'<tr class="selectable '+(x.team===t.team?"current":"")+'" data-team="'+esc(x.team)+'"><td>'+(i+1)+'</td><td>'+esc(x.team)+'</td><td>'+x.played+'</td><td>'+x.goals_for+'</td><td>'+x.goals_against+'</td><td><strong>'+x.points+'</strong></td></tr>').join("");
+ const content=
+ '<div class="card"><div class="eyebrow">'+esc(d.competition)+' · 2026/27</div><h2 style="margin:5px 0 13px">'+esc(t.team)+'</h2><div class="grid2">'+
+ '<div>'+metric("Puntos",t.points,t.played+" PJ · "+t.wins+" V · "+t.draws+" E · "+t.losses+" D")+'</div>'+
+ '<div>'+metric("Goles a favor",t.goals_for,t.goals_against+" goles en contra")+'</div></div>'+
+ '<h3 style="margin-top:16px">Cobertura de estadísticas</h3><div class="bars">'+bar+'</div><p class="tiny" style="margin-top:10px">Remates por partido con registro: '+fmt(t.shots_matches?t.shots/t.shots_matches:null)+' · en datos sin cobertura se muestra s/d.</p>'+
+ '<h3 style="margin-top:16px">Próximos partidos</h3>'+(fixtures.length?'<ul class="mini-list">'+fixtures.map(f=>'<li><span>'+esc(f.date)+'</span><span>'+esc(f.home+' – '+f.away)+'</span></li>').join("")+'</ul>':'<div class="empty">Sin encuentros futuros en el archivo.</div>')+
+ '<h3 style="margin-top:16px">Estadística individual</h3>'+(scorers.length?'<ul class="mini-list">'+scorers.map(p=>'<li><strong>'+esc(p.name)+'</strong><span>'+p.goals+' goles identificados</span></li>').join("")+'</ul>':'<div class="empty">Este archivo no identifica a los goleadores del club. Los partidos y estadísticas colectivas están disponibles, pero no se atribuyen goles a jugadores sin una fuente válida.</div>')+'</div>'+
+ '<div class="card"><div class="section-title"><h2>Tabla derivada de resultados</h2><span class="tag warn">No oficial</span></div><div class="table-scroll"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>PTS</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
+ '<h3 style="margin-top:17px">Últimos partidos</h3><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th></tr></thead><tbody>'+
+ matches.map(m=>'<tr><td>'+esc(m.date)+'</td><td>'+esc(m.home+' – '+m.away)+'</td><td>'+m.home_goals+'–'+m.away_goals+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<p class="tiny">Fuente <a href="'+esc(d.provenance.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.provenance.provider)+'</a> · '+date(d.updated_at)+'</p></div>';
+ $("clubData").innerHTML=content;
+ $("clubData").querySelectorAll("[data-team]").forEach(row=>row.addEventListener("click",()=>{$("club").value=row.dataset.team;renderClub()}));
+}
+function heatPitch(grid){
+ const max=Math.max(1,...grid);let s='<svg viewBox="0 0 620 400" role="img" aria-label="Mapa de intervenciones con balón, coordenadas reales de StatsBomb" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="24" width="540" height="336" fill="#114c53"/>';
+ for(let y=0;y<8;y++)for(let x=0;x<12;x++){
+  const n=grid[y*12+x]||0,o=n?Math.min(.94,.16+.78*Math.sqrt(n/max)):0;
+  s+='<rect x="'+(30+x*45)+'" y="'+(24+y*42)+'" width="45" height="42" fill="#ffca4e" opacity="'+o.toFixed(3)+'"><title>'+n+' acciones con balón</title></rect>';
+ }
+ return s+'<g stroke="#c8e1de" stroke-width="1.5" opacity=".8" fill="none"><rect x="30" y="24" width="540" height="336"/><path d="M300 24V360"/><circle cx="300" cy="192" r="52"/><rect x="30" y="108" width="82" height="168"/><rect x="488" y="108" width="82" height="168"/><rect x="30" y="151" width="32" height="83"/><rect x="538" y="151" width="32" height="83"/></g><text x="310" y="386" fill="#b9d1cf" font-size="12" text-anchor="middle">Ataque → · acciones de balón, NO tracking</text></svg>';
+}
+function lanesPitch(data){
+ const rows=data||[];const max=Math.max(1,...rows.map(x=>x.count||0));
+ let s='<svg viewBox="0 0 620 400" role="img" aria-label="Cinco carriles ofensivos calculados a partir de eventos reales" xmlns="http://www.w3.org/2000/svg">';
+ for(let i=0;i<5;i++){
+  const r=rows[i]||{count:0,fraction:null},y=28+i*66,alpha=Math.round(10+80*r.count/max);
+  s+='<rect x="30" y="'+y+'" width="540" height="65" fill="#ffcb4e" opacity="'+(alpha/100)+'"/>'+
+   '<text x="300" y="'+(y+28)+'" fill="'+(alpha>40?'#162f3c':'#d7e5df')+'" text-anchor="middle" font-size="15" font-weight="800">'+(r.fraction===null?'s/d':Math.round(r.fraction*100)+" %")+'</text>'+
+   '<text x="300" y="'+(y+46)+'" fill="'+(alpha>40?'#162f3c':'#d7e5df')+'" text-anchor="middle" font-size="10">'+esc(r.label||"Carril")+' · '+(r.count||0)+' acciones</text>';
+ }
+ return s+'<path d="M300 28V358" stroke="#f4f6e8" stroke-dasharray="6 6" opacity=".65"/><text x="300" y="388" text-anchor="middle" font-size="12" fill="#cbdbdc">Dirección del ataque →</text></svg>';
+}
+function netPitch(d){
+ const nodes=d.pass_network?.nodes||[],edges=d.pass_network?.links||[],byId=new Map(nodes.map(n=>[n.id,n]));
+ let s='<svg viewBox="0 0 620 400" role="img" aria-label="Red de pases completados observados y posición media de evento" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="24" width="540" height="336" fill="#0b3948"/><g stroke="#bce0dd" stroke-width="1.4" fill="none" opacity=".4"><rect x="30" y="24" width="540" height="336"/><path d="M300 24V360"/><circle cx="300" cy="192" r="52"/><rect x="30" y="110" width="80" height="164"/><rect x="490" y="110" width="80" height="164"/></g>';
+ const pos=n=>[30+540*n.location[0]/120,24+336*n.location[1]/80];
+ const max=Math.max(1,...edges.map(x=>x.passes));
+ for(const e of edges.slice(0,35)){const a=byId.get(String(e.from)),b=byId.get(String(e.to));if(!a||!b)continue;const [x1,y1]=pos(a),[x2,y2]=pos(b);
+  s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#f7cf72" stroke-opacity=".55" stroke-width="'+(1+5*e.passes/max)+'"><title>'+esc(a.name+' → '+b.name+': '+e.passes+' pases')+'</title></line>';
+ }
+ for(const n of nodes){if(!n.location)continue;const [x,y]=pos(n),initials=n.name.split(" ").slice(-1)[0].slice(0,8);
+  s+='<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(7,Math.min(15,6+n.passes/6))+'" fill="#d9f4f2" stroke="#ffce58" stroke-width="2"/><text x="'+x+'" y="'+(y-14)+'" font-size="9" fill="#fff" text-anchor="middle">'+esc(initials)+'</text>';
+ }
+ return s+'<text x="300" y="387" text-anchor="middle" fill="#c8dfda" font-size="11">Líneas = pases completados · nodos = posición media de acciones</text></svg>';
+}
+async function fetchHistoric(){
+ try{
+  view.historic=await get("historic/isl-2021-22/index.json");
+  const matches=view.historic.matches||[];
+  $("historicMatch").innerHTML=matches.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.date+' · '+m.home+' – '+m.away+' ('+m.home_goals+'–'+m.away_goals+')')+'</option>').join("");
+  $("historicMatch").disabled=!matches.length;$("loadHistory").disabled=!matches.length;
+  if(matches.length)await loadHistory();
+  else $("spatialView").innerHTML='<div class="empty">Todavía no se han importado encuentros históricos con coordenadas.</div>';
+ }catch(e){$("spatialView").innerHTML='<div class="empty">No se ha podido abrir el catálogo de eventos: '+esc(e.message)+'</div>'}
+}
+async function loadHistory(){
+ const id=$("historicMatch").value;if(!id)return;
+ try{
+  view.game=await get("historic/isl-2021-22/"+encodeURIComponent(id)+".json");
+  const d=view.game;
+  const prev=$("historicTeam").value;
+  $("historicTeam").innerHTML=d.teams.map(x=>'<option value="'+esc(x.team)+'">'+esc(x.team)+'</option>').join("");
+  $("historicTeam").disabled=false;
+  if(d.teams.some(x=>x.team===prev))$("historicTeam").value=prev;
+  renderSpatial();
+ }catch(e){$("spatialView").innerHTML='<div class="empty">No se pudo cargar el encuentro: '+esc(e.message)+'</div>'}
+}
+function renderSpatial(){
+ const d=view.game;
+ if(!d)return;
+ const t=d.teams.find(x=>x.team===$("historicTeam").value)||d.teams[0];if(!t)return;
+ const p=t.players.slice(0,15);
+ const grid='<div class="grid3"><div class="pitch"><div class="pitch-title">Zonas de intervención con balón</div>'+heatPitch(t.heat_grid)+'<div class="pitch-label">'+t.ball_actions+' acciones con localización · 12 × 8 zonas</div></div>'+
+ '<div class="pitch"><div class="pitch-title">Cinco carriles de progresión</div>'+lanesPitch(t.progression_lanes)+'<div class="pitch-label">'+t.progressions+' progresiones observadas, pases completos y conducciones</div></div>'+
+ '<div class="pitch"><div class="pitch-title">Red real de pases</div>'+netPitch(t)+'<div class="pitch-label">'+t.passes_success+'/'+t.passes+' pases completos · red por destinatarios</div></div></div>';
+ const list=p.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+x.actions+'</td><td>'+x.passes_success+'</td><td>'+x.receives+'</td><td>'+x.shots+'</td><td>'+x.goals+'</td><td>'+fmt(x.xg,2)+'</td></tr>').join("");
+ $("spatialView").innerHTML='<div class="section-title"><h2>'+esc(t.team)+' · '+esc(d.match.date)+'</h2><p>Temporada histórica 2021/22 · '+nf(d.events_read)+' eventos</p></div>'+
+ grid+'<div class="card" style="margin-top:13px"><div class="section-title"><h2>Jugadores y participación real</h2><p>Eventos con balón, pases y remates</p></div><div class="table-scroll"><table><thead><tr><th>#</th><th>Jugador</th><th>Acciones</th><th>Pases buenos</th><th>Recepciones</th><th>Remates</th><th>Goles</th><th>xG</th></tr></thead><tbody>'+list+'</tbody></table></div>'+
+ '<p class="tiny">Datos de <a href="'+esc(d.provenance.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.provenance.provider)+'</a>. '+esc(d.provenance.metric_definition)+'. Coordenadas solo de acciones observadas; no están normalizadas contra tiempos de juego individuales.</p></div>';
+}
+async function fetchVideos(){
+ try{
+  view.video=await get("videos/isl-catalog.json");const videos=(view.video.items||[]).filter(x=>x.id&&x.url).slice(0,36);
+  $("videoList").innerHTML=videos.length?videos.map(x=>'<a class="video" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+
+   '<img loading="lazy" alt="Miniatura oficial del vídeo '+esc(x.title)+'" src="https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/hqdefault.jpg">'+
+   '<div class="vid-body"><strong>'+esc(x.title)+'</strong><span>'+esc(x.published.slice(0,10))+' · Ver en YouTube</span></div></a>').join(""):'<div class="empty">No constan enlaces recientes del canal oficial. Revisa el estado del origen. No se descargan partidos.</div>';
+ }catch(e){$("videoList").innerHTML='<div class="empty">Catálogo audiovisual no disponible: '+esc(e.message)+'</div>'}
+}
+function health(){
+ const all=view.manifest.sources||[];
+ const html=all.map(x=>'<li><span>'+esc(x.source)+'</span><span>'+staleBadge(x)+' '+(x.success??x.available_matches??x.video_links??"")+'</span></li>').join("");
+ $("health").innerHTML='<ul class="mini-list">'+html+'</ul>'+
+ '<p class="tiny">Última actualización: '+date(view.manifest.generated_at)+'. GitHub Actions renueva los registros semanalmente y conserva la procedencia.</p>';
+}
+async function boot(){
+ $("status").textContent="Consultando base de datos";$("status").className="tag warn";
+ try{
+  const [m,l]=await Promise.all([get("manifest.json"),get("live/index.json")]);
+  view.manifest=m;view.leagues=l;
+  $("metrics").innerHTML=
+   metric("Competiciones disponibles",m.competitions,"Con registros actuales o copia anterior")+
+   metric("Partidos almacenados",m.matches,"Resultados de 2026/27")+
+   metric("Registros equipo-temporada",m.club_season_records,"Equipos por competición")+
+   metric("Eventos históricos",m.historical_spatial_events,"Acciones StatsBomb ISL 2021/22");
+  $("status").textContent="Actualizado · "+date(m.generated_at);
+  $("status").className="tag ok";
+  $("lastUpdate").textContent="Última ejecución: "+date(m.generated_at);
+  $("cacheTime").textContent="Corte de datos: "+date(m.generated_at);
+  leaguesFilter();health();
+  await Promise.allSettled([fetchHistoric(),fetchVideos()]);
+ }catch(e){
+  $("status").textContent="Almacén todavía sin cargar";$("status").className="tag warn";
+  $("metrics").innerHTML='<div class="card" style="grid-column:1/-1"><h3>El almacén aún no ha publicado una primera ejecución válida.</h3><p class="muted">La interfaz está operativa. La carga automática de datos requiere su primera ejecución en GitHub Actions. Último detalle: '+esc(e.message)+'</p><button class="btn gold" type="button" onclick="boot()">Reintentar consulta</button></div>';
+  $("health").textContent=String(e.message);
+ }
+}
+$("leagueSearch").addEventListener("input",leaguesFilter);
+$("league").addEventListener("change",()=>loadLeague().catch(showError));
+$("club").addEventListener("change",renderClub);
+$("refresh").addEventListener("click",boot);
+$("historicMatch").addEventListener("change",loadHistory);
+$("historicTeam").addEventListener("change",renderSpatial);
+$("loadHistory").addEventListener("click",loadHistory);
+boot();
+</script></body></html>

@@ -1,0 +1,72 @@
+name: FA360 — Recopilación semanal de competiciones y eventos
+
+on:
+  schedule:
+    # Lunes 07:17 UTC; 08:17 Madrid en invierno y 09:17 en verano.
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "pipeline/**"
+      - ".github/workflows/fa360-weekly-warehouse.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fa360-data-weekly
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Código de ingestion desde main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: code
+          persist-credentials: true
+      - name: Almacén separado de la web pública
+        uses: actions/checkout@v4
+        with:
+          ref: data/weekly
+          path: storage
+          persist-credentials: true
+      - name: Entorno de procesamiento
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pruebas sobre cálculos y reglas de procedencia
+        run: node --test code/tests/weekly-warehouse.test.mjs
+      - name: Actualizar todas las ligas y procesar eventos nuevos de la ISL
+        env:
+          MAX_EVENT_MATCHES: "12"
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node code/pipeline/refresh.mjs --output storage/warehouse --max-event-matches 12
+      - name: Comprobar manifiesto de actualización
+        run: |
+          node -e "const f=require('./storage/warehouse/manifest.json');if(!f.competitions||f.competitions<20||!f.matches){console.error('Cobertura insuficiente: conservar versión anterior');process.exit(1)}console.log('Competitions:',f.competitions,'Matches:',f.matches,'Historic events:',f.historical_spatial_events,'Videos:',f.recent_official_video_links)"
+      - name: Registrar versión semanal en rama de datos
+        working-directory: storage
+        run: |
+          git config user.name "FA360 Data Robot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add warehouse
+          if git diff --cached --quiet; then
+            echo "Sin modificaciones de datos"
+          else
+            git commit -m "data(FA360): actualización semanal $(date -u +%Y-%m-%d)"
+            git push origin HEAD:data/weekly
+          fi
+      - name: Guardar diagnóstico de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa360-weekly-manifest
+          path: storage/warehouse/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
