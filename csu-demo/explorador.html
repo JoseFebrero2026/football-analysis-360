@@ -211,6 +211,7 @@ function scouting(){
  const coverage=available.length?available.length+" clubes con plantillas documentadas de "+teams.length:"Esta competición aún no tiene plantillas cargadas";
  const aTeam=state.compareTeamA||state.team,bTeam=state.compareTeamB||state.opponent||state.team;
  const clubButtons=teams.map(t=>'<button type="button" class="clubpick '+(OFFICIAL_ROSTERS[state.league+"|"+t]?"ready ":"")+(t===state.team?"current":"")+'" data-club="'+escape(t)+'" title="Seleccionar '+escape(t)+'"><span>'+escape(t)+'</span><small>'+(OFFICIAL_ROSTERS[state.league+"|"+t]?"FICHA":"PEND.")+'</small></button>').join("");
+ const quickDemo=state.league==="ESP_1_la-liga"?'<div class="bigpanel"><div class="sectionhead"><div><span class="metriclabel">EJEMPLO LISTO PARA EXPONER</span><h3>Málaga CF · Comparar dos futbolistas con minutos y goles oficiales</h3><p class="muted">Caso preparado: Niño y Dotor. Comparación de goles por 90 minutos con información publicada por el club, sin inventar métricas avanzadas.</p></div><button type="button" class="button yellow" id="demoMalaga">Abrir comparativa Málaga</button></div></div>':"";
  const officialIntro=link?'<span class="pill ok">Plantilla con origen documentado</span>':'<span class="pill warn">Sin plantilla propia validada</span>';
  const clubSource=state.officialPlayers[0]?.source||"";
  const clubLink=link&&/^https:\/\//i.test(clubSource)?'<a class="button light" href="'+escape(clubSource)+'" target="_blank" rel="noopener noreferrer">Abrir fuente de la plantilla ↗</a>':"";
@@ -220,6 +221,7 @@ function scouting(){
  '<div class="bigpanel"><h3>Elige un club de '+escape(league().short)+'</h3><p class="muted">Puedes abrir cualquier equipo. Las marcas verdes identifican los que ya tienen una plantilla documentada y disponible sin conexión.</p><div class="coverage-kpi">'+escape(coverage)+'. Una ficha pendiente no significa que el club carezca de jugadores.</div><div class="clubgrid">'+clubButtons+'</div></div>'+
  '<div class="bigpanel"><div class="sectionhead"><div><h3>'+escape(state.team)+' · jugadores</h3>'+officialIntro+'<p class="muted">Ficha informativa con fecha de copia 05/12/2026. La temporada actual debe verificarse antes de uso profesional.</p></div><div class="flex">'+clubLink+sourceFallback+'<a class="button light" href="./datos-publicos/plantilla-scouting.csv" download>Descargar plantilla CSV</a></div></div><div class="grid2" style="margin-top:14px"><div><label for="playerFile">Importar jugadores desde CSV</label><input id="playerFile" type="file" accept=".csv,text/csv" aria-describedby="playerHint"></div><div><label>Fuente adicional</label><button class="button light" id="players" type="button">Directorio gratuito externo (parcial)</button></div></div><p class="muted" id="playerHint">Archivo procesado únicamente en el navegador (máximo 2 MB, 2000 jugadores). Campos: jugador, equipo, posicion, edad, minutos, goles, asistencias, temporada y fuente. El modo gratuito externo limita resultados.</p><div id="playerInfo" class="status" role="status">'+escape(state.lookupStatus||"Solo se muestra rendimiento cuando hay estadísticas comprobables. Las fichas de jugadores pueden estar incompletas.")+'</div></div>'+
  '<div class="bigpanel"><div class="sectionhead"><div><h3>Buscador y filtros de '+escape(state.team)+'</h3><p class="muted" id="scoutCount">'+ps.length+' futbolistas visibles · '+state.importedPlayers.length+' importados en esta sesión</p></div></div><div class="grid2"><div><label for="playerSearch">Buscar jugador</label><input id="playerSearch" placeholder="Nombre o apellido" value="'+escape(state.playerSearch)+'" autocomplete="off"></div><div><label for="playerPosition">Posición / demarcación</label><select id="playerPosition"><option value="">Todas las posiciones</option>'+positions.map(v=>'<option value="'+escape(v)+'"'+(v===state.playerPosition?" selected":"")+'>'+escape(v)+'</option>').join("")+'</select></div><div><label for="ageMax">Edad máxima (si consta)</label><select id="ageMax"><option value="">Todas las edades</option>'+[21,23,25,28,30].map(v=>'<option value="'+v+'"'+(String(v)===String(state.maxAge)?" selected":"")+'>Hasta '+v+' años</option>').join("")+'</select></div></div><div id="playerList">'+scoutProfiles()+'</div></div>'+
+ quickDemo+
  '<div class="bigpanel scout-compare"><span class="metriclabel">COMPARADOR PROFESIONAL</span><h2>Dos equipos · dos jugadores</h2><p class="muted">Elige un club y un futbolista a cada lado. Las métricas por 90 minutos solo se calculan cuando temporada, fuente y alcance son comparables.</p><div class="grid2"><div><label for="compareTeamA">Equipo A</label>'+teamSelectForComparison("compareTeamA",aTeam)+'</div><div><label for="compareTeamB">Equipo B</label>'+teamSelectForComparison("compareTeamB",bTeam)+'</div><div><label for="compareA">Jugador A</label>'+playerSelect("compareA",state.compareA,aTeam)+'</div><div><label for="compareB">Jugador B</label>'+playerSelect("compareB",state.compareB,bTeam)+'</div></div><div id="comparison">'+scoutComparison()+'</div></div>'+
  '<div class="bigpanel"><h3>Ficha profesional: dato, interpretación y evidencia</h3><div class="grid2"><div class="empty"><b>Identificación</b><p>Futbolista, dorsal, posición, temporada y fuente.</p></div><div class="empty"><b>Rendimiento</b><p>Solo métricas comparables y normalizadas con minutos reales.</p></div><div class="empty"><b>Vídeo</b><p>Evidencias etiquetadas con minuto y enlace comprobado.</p></div><div class="empty"><b>Decisión</b><p>Encaje táctico fundamentado, no deducido automáticamente de goles.</p></div></div></div></section>';
 }
@@ -242,6 +244,20 @@ function bindScouting(){
  if(maxAge)maxAge.addEventListener("change",()=>{state.maxAge=maxAge.value;state.showCount=20;updateScoutingList()});
  if(more)more.addEventListener("click",()=>{state.showCount+=20;updateScoutingList()});
  document.querySelectorAll("[data-club]").forEach(el=>el.addEventListener("click",()=>selectClub(el.dataset.club)));
+ const demo=$("demoMalaga");
+ if(demo)demo.addEventListener("click",async()=>{
+  demo.disabled=true;
+  const leagueId=state.league;try{
+   const roster=await ensureRoster("Málaga CF",leagueId);
+   if(state.league!==leagueId)return;
+   selectClub("Málaga CF");
+   state.compareTeamA="Málaga CF";state.compareTeamB="Málaga CF";
+   state.compareA=roster.find(x=>x.name==="Niño")?.key||"";
+   state.compareB=roster.find(x=>x.name==="Dotor")?.key||"";
+   render();
+  }catch(e){state.lookupStatus="No se ha podido abrir el ejemplo: "+e.message;render()}
+ });
+
  const teamA=$("compareTeamA"),teamB=$("compareTeamB");
  if(teamA)teamA.addEventListener("change",()=>{
   state.compareTeamA=teamA.value;state.compareA="";render();
@@ -274,7 +290,32 @@ function updateScoutingList(){
 }
 function metodo(){return '<section class="section"><span class="metriclabel">GOBERNANZA DEL DATO</span><h2>Cobertura, procedencia y licencias</h2><div class="cards"><div class="card"><h3>Resultados de equipos</h3><span class="pill ok">Operativo en esta demo</span><p>Siete competiciones con CSV local de resultados y calendario 2026/27. El selector genera los equipos disponibles en cada fichero; si un club no figura en el archivo, no se inventa.</p></div><div class="card"><h3>Jugadores / plantillas</h3><span class="pill warn">Consulta adicional experimental</span><p>Plantillas descriptivas con fuente para Racing y FC Goa, CSV autorizados y TheSportsDB como directorio externo parcial. Las plantillas deben revisarse por fecha; no se asigna rendimiento sin datos.</p></div><div class="card"><h3>Datos avanzados</h3><span class="pill warn">Pendiente de integrar</span><p>xG, duelos, pases progresivos, PPDA, mapas de calor y clips requieren otros proveedores y permisos.</p></div></div><div class="bigpanel"><h3>Fuentes de esta sesión</h3><p><a href="https://github.com/oladeeayo/open-matchday">open-matchday</a> · Compilación CSV con actualización diaria en origen; instantánea integrada 05/12/2026. Usar solo para información, investigación y demostración no comercial con atribución. No equivale a datos oficiales de las ligas.</p><p><a href="https://www.thesportsdb.com/api.php">TheSportsDB API</a> · Catálogo externo opcional para buscar futbolistas. La disponibilidad real y licencia de uso deben confirmarse.</p><p><a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a> · Eventos históricos independientes disponibles para desarrollar estadísticas individuales verificadas, no equivalentes a la temporada 2026/27.</p><p class="muted">No incluir datos contractuales de Sportian, claves privadas ni métricas ficticias.</p></div></section>'}
 function render(){const sel=state.mode;document.querySelectorAll("[data-mode]").forEach(el=>{el.classList.toggle("active",el.dataset.mode===sel)});$("content").innerHTML=sel==="rival"?rival():sel==="analytics"?analytics():sel==="scouting"?scouting():metodo();$("status").textContent=league().name+" · "+state.rows.length+" partidos · "+state.fixtures.length+" partidos programados · "+teamNames().length+" equipos identificados · datos "+dataDate();const btn=$("players");if(btn)btn.addEventListener("click",loadPlayers);const next=$("nextRival");if(next)next.addEventListener("click",()=>{const f=nextFor(state.team);if(!f)return;state.opponent=f.home===state.team?f.away:f.home;renderSelect($("opponent"),teamNames().filter(x=>x!==state.team),state.opponent,"Todos los rivales");render()});bindReport();if(sel==="scouting")bindScouting();}
-async function loadPlayers(){const btn=$("players");btn.disabled=true;state.lookupStatus="Consultando directorio externo para "+state.team+"…";$("playerInfo").textContent=state.lookupStatus;state.players=[];const team=state.team,leagueId=state.league;try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),9000);let r;try{r=await fetch("https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?t="+encodeURIComponent(team),{signal:controller.signal,cache:"no-store"})}finally{clearTimeout(timeout)}if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(team!==state.team||leagueId!==state.league)return;state.players=(j.player||[]).filter(p=>p&&p.strSport==="Soccer").slice(0,40);state.playerTeam=team;state.lookupStatus=state.players.length?"Directorio externo: "+state.players.length+" jugadores identificados. Verificar club/temporada antes de utilizar.":"La API no devolvió jugadores para este nombre de club. No implica que el equipo carezca de plantilla."}catch(e){if(team!==state.team)return;state.lookupStatus="No se ha podido obtener el directorio externo ("+e.message+"). Los resultados y comparativas por equipos siguen disponibles."}render()}
+
+async function loadPlayers(){
+ const btn=$("players");if(btn)btn.disabled=true;
+ const id=state.league,team=state.team,queryCountry={"ESP_1_la-liga":"Spain","ESP_2_segunda-division":"Spain","ENG_1_premier-league":"England","GER_1_bundesliga":"Germany","ITA_1_serie-a":"Italy","FRA_1_ligue-1":"France","IND_1_super-league":"India"}[id];
+ state.lookupStatus="Consultando catálogo externo limitado para "+team+"…";
+ const status=$("playerInfo");if(status)status.textContent=state.lookupStatus;
+ try {
+  if(!queryCountry)throw Error("No se conoce el país de consulta");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  let clubs,profiles;try{
+   const first=await fetch("https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php?s=Soccer&c="+encodeURIComponent(queryCountry),{signal:controller.signal,cache:"no-store"});
+   if(!first.ok)throw Error("API equipos HTTP "+first.status);
+   const payload=await first.json();
+   clubs=Array.isArray(payload.teams)?payload.teams:[];
+   const matched=clubs.find(t=>t&&t.idTeam&&t.strSport==="Soccer"&&(normName(t.strTeam)===normName(team)||(normName(t.strTeam).includes(normName(team))&&normName(team).length>=6)));
+   if(!matched)throw Error("El plan gratuito no incluye este club entre los diez resultados de búsqueda. Usa la plantilla oficial o importa un CSV.");
+   const second=await fetch("https://www.thesportsdb.com/api/v1/json/123/lookup_all_players.php?id="+encodeURIComponent(matched.idTeam),{signal:controller.signal,cache:"no-store"});
+   if(!second.ok)throw Error("API jugadores HTTP "+second.status);
+   const p=await second.json();profiles=(Array.isArray(p.player)?p.player:[]).filter(x=>x&&x.strSport==="Soccer"&&!/coach|manager|staff/i.test(x.strPosition||"")).slice(0,10);
+  }finally{clearTimeout(timeout)}
+  if(id!==state.league||team!==state.team)return;
+  state.players=profiles;state.lookupStatus=profiles.length?"Directorio externo parcial: "+profiles.length+" jugadores identificados (máximo 10 en modo gratuito). Temporada y pertenencia al club por verificar.":"El catálogo gratuito no devolvió jugadores de campo para este club.";
+ }catch(e){if(id!==state.league||team!==state.team)return;state.lookupStatus="Consulta externa no disponible: "+e.message+" Los datos locales siguen accesibles."}
+ finally{if(btn)btn.disabled=false}
+ if(id===state.league&&team===state.team&&state.mode==="scouting")render();
+}
 async function selectLeague(id){
  if(!LEAGUES.some(x=>x.id===id))return;
  const seq=++selectionSeq;state.league=id;state.players=[];state.lookupStatus="";state.opponent="";
