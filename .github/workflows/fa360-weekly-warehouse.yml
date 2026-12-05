@@ -8,7 +8,6 @@ on:
   push:
     branches:
       - main
-      - feature/weekly-data-warehouse-2026-12
     paths:
       - "pipeline/**"
       - ".github/workflows/fa360-weekly-warehouse.yml"
