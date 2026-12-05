@@ -108,7 +108,7 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const nf=n=>Number.isFinite(n)?Number(n).toLocaleString("es-ES"):"s/d";
 const fmt=(n,d=1)=>Number.isFinite(n)?Number(n).toLocaleString("es-ES",{maximumFractionDigits:d}):"s/d";
 const date=x=>x?new Date(x).toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Sin fecha";
-const view={manifest:null,leagues:null,current:null,historic:null,game:null,video:null,rosterIndex:null,roster:null};
+const view={manifest:null,leagues:null,current:null,historic:null,game:null,video:null,rosterIndex:null,roster:null,advancedIndex:null,advanced:null,advancedCache:new Map()};
 async function get(path){
  const r=await fetch(ROOT+path+"?v="+Date.now(),{cache:"no-store"});
  if(!r.ok)throw Error("Fuente HTTP "+r.status+" · "+path);
@@ -141,7 +141,7 @@ async function loadLeague(){
  const prefer=id==="IND_1_super-league"?"FC GOA":id==="ESP_1_la-liga"?"R. Racing Club":"";
  clubs.value=all.some(x=>x.team===selected)?selected:all.some(x=>x.team===prefer)?prefer:all[0]?.team||"";
  renderClub();
- await loadRoster();
+ await Promise.allSettled([loadRoster(),loadAdvanced()]);
 }
 async function loadRoster(){
  const club=$("club").value,league=$("league").value;
@@ -152,6 +152,33 @@ async function loadRoster(){
   if($("club").value===club&&$("league").value===league){view.roster=snapshot;renderClub()}
  }catch(e){if($("club").value===club){view.roster=null;renderClub()}}
 }
+
+async function loadAdvanced(){
+ const league=$("league").value,meta=view.advancedIndex?.competitions?.find(x=>x.competition===league&&x.url);
+ if(!meta){view.advanced=null;renderClub();return}
+ try{
+  let data=view.advancedCache.get(league);
+  if(!data){data=await get("advanced/"+meta.url);view.advancedCache.set(league,data)}
+  if($("league").value===league){view.advanced=data;renderClub()}
+ }catch(e){if($("league").value===league){view.advanced=null;renderClub()}}
+}
+function advancedHTML(team){
+ const r=view.advanced?.competition===$("league").value?view.advanced:null;
+ const a=r?.teams?.find(x=>x.team===team);
+ if(!a)return '<div class="empty">No hay una muestra de xG y posesión documentada para este equipo. La plataforma no calculará valores ficticios.</div>';
+ const source=r.sources?.find(x=>x.id===a.source_id);
+ const display=(n,d=2)=>Number.isFinite(n)?Number(n).toLocaleString("es-ES",{maximumFractionDigits:d}):"s/d";
+ const goals=a.goals??0,xg=a.expected_goals??0,base=Math.max(1,goals,xg),bar=(v,color)=>'<div class="track"><i style="background:'+color+';width:'+Math.min(100,100*v/base).toFixed(1)+'%"></i></div>';
+ return '<div class="pill-row"><span class="tag warn">Captura original '+esc(r.original_capture_date)+' · no actualizada desde el proveedor</span><span class="tag">'+a.sample_matches+' partidos en la muestra</span></div>'+
+  '<div class="grid2" style="margin-top:12px"><div><div class="barline"><span>Goles</span><strong>'+display(a.goals,0)+'</strong></div>'+bar(goals,"#245d78")+
+  '<div class="barline" style="margin-top:13px"><span>Goles esperados (xG)</span><strong>'+display(a.expected_goals)+'</strong></div>'+bar(xg,"#ffbe3d")+
+  '<p class="tiny">Goles por encuentro: '+display(a.goals_per_match)+' · xG por encuentro: '+display(a.xg_per_match)+'.</p></div>'+
+  '<div><div class="grid2">'+metric("Remates",a.shots,"Total de la muestra")+metric("Posesión",a.possession_pct,"Porcentaje medio declarado")+'</div>'+
+  '<p class="tiny">Remates a puerta: '+display(a.shots_on_target,0)+' · Ocasiones claras: '+display(a.big_chances,0)+'.</p></div></div>'+
+  '<p class="tiny">Origen: '+(source?.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(source.url)+'">'+esc(source.name)+' ↗</a>':"Fuente no disponible")+
+  ' · '+esc(a.sample_scope||"Muestra con periodo no detallado")+'. <strong>Las métricas pueden diferir de otras fuentes.</strong></p>';
+}
+
 function rosterHTML(team){
  const r=view.roster?.team===team?view.roster:null;
  if(!r)return '<div class="empty">Todavía no hay una plantilla individual documentada de este equipo. Los resultados colectivos siguen disponibles. No se asignan jugadores por suposición.</div>';
@@ -178,13 +205,14 @@ function renderClub(){
  '<div>'+metric("Goles a favor",t.goals_for,t.goals_against+" goles en contra")+'</div></div>'+
  '<h3 style="margin-top:16px">Cobertura de estadísticas</h3><div class="bars">'+bar+'</div><p class="tiny" style="margin-top:10px">Remates por partido con registro: '+fmt(t.shots_matches?t.shots/t.shots_matches:null)+' · en datos sin cobertura se muestra s/d.</p>'+
  '<h3 style="margin-top:16px">Próximos partidos</h3>'+(fixtures.length?'<ul class="mini-list">'+fixtures.map(f=>'<li><span>'+esc(f.date)+'</span><span>'+esc(f.home+' – '+f.away)+'</span></li>').join("")+'</ul>':'<div class="empty">Sin encuentros futuros en el archivo.</div>')+
+ '<h3 style="margin-top:16px">Analítica avanzada · fuente y fecha</h3>'+advancedHTML(t.team)+
  '<h3 style="margin-top:16px">Jugadores identificados · datos verificables</h3>'+rosterHTML(t.team)+'</div>'+
  '<div class="card"><div class="section-title"><h2>Tabla derivada de resultados</h2><span class="tag warn">No oficial</span></div><div class="table-scroll"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>PTS</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
  '<h3 style="margin-top:17px">Últimos partidos</h3><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th></tr></thead><tbody>'+
  matches.map(m=>'<tr><td>'+esc(m.date)+'</td><td>'+esc(m.home+' – '+m.away)+'</td><td>'+m.home_goals+'–'+m.away_goals+'</td></tr>').join("")+'</tbody></table></div>'+
  '<p class="tiny">Fuente <a href="'+esc(d.provenance.url)+'" target="_blank" rel="noopener noreferrer">'+esc(d.provenance.provider)+'</a> · '+date(d.updated_at)+'</p></div>';
  $("clubData").innerHTML=content;
- $("clubData").querySelectorAll("[data-team]").forEach(row=>row.addEventListener("click",()=>{$("club").value=row.dataset.team;renderClub();loadRoster().catch(()=>{})}));
+ $("clubData").querySelectorAll("[data-team]").forEach(row=>row.addEventListener("click",()=>{$("club").value=row.dataset.team;renderClub();loadRoster().catch(()=>{});loadAdvanced().catch(()=>{})}));
 }
 function heatPitch(grid){
  const max=Math.max(1,...grid);let s='<svg viewBox="0 0 620 400" role="img" aria-label="Mapa de intervenciones con balón, coordenadas reales de StatsBomb" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="24" width="540" height="336" fill="#114c53"/>';
@@ -273,6 +301,7 @@ async function boot(){
   const [m,l]=await Promise.all([get("manifest.json"),get("live/index.json")]);
   view.manifest=m;view.leagues=l;
   view.rosterIndex=await get("live/players/index.json").catch(()=>null);
+  view.advancedIndex=await get("advanced/index.json").catch(()=>null);
   $("metrics").innerHTML=
    metric("Competiciones disponibles",m.competitions,"Con registros actuales o copia anterior")+
    metric("Partidos almacenados",m.matches,"Resultados de 2026/27")+
@@ -294,7 +323,7 @@ async function boot(){
 }
 $("leagueSearch").addEventListener("input",leaguesFilter);
 $("league").addEventListener("change",()=>loadLeague().catch(showError));
-$("club").addEventListener("change",()=>{renderClub();loadRoster().catch(()=>{})});
+$("club").addEventListener("change",()=>{renderClub();loadRoster().catch(()=>{});loadAdvanced().catch(()=>{})});
 $("refresh").addEventListener("click",boot);
 $("historicMatch").addEventListener("change",loadHistory);
 $("historicTeam").addEventListener("change",renderSpatial);

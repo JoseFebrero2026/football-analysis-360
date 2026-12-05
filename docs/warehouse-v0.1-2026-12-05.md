@@ -83,3 +83,12 @@ Verificación de procedencia: [evento de la final ISL 2021/22 (ID 3827767)](http
 - El refresco semanal recupera una copia versionada por el proyecto y comprueba su integridad. **No equivale a actualizar las altas/bajas o estadísticas directamente desde la web de cada club**; la plataforma muestra `original_snapshot_date` y `checked_at` por separado.
 - No se copian fotografías de jugadores ni vídeos; las fuentes oficiales de las fichas permanecen vinculadas.
 - Este paso ofrece datos individuales donde realmente existen y cubre un subconjunto de las 101 competiciones. La expansión a más ligas requiere fuentes con datos individuales descargables y permisos claros.
+
+## Ampliación: analítica avanzada LaLiga + ISL con fecha de origen (v0.4)
+
+- `warehouse/advanced/index.json` y `warehouse/advanced/{competition_id}.json`: dos instantáneas de la **temporada 2026/27** guardadas por fuente, fecha, periodo de muestra y equipos.
+- **LaLiga:** 20 equipos, xG, goles, remates, remates a puerta, grandes ocasiones y posesión a partir de [OrcaScore](https://orcascore.com/en/league/laliga?tab=stats), instantánea del **05/12/2026**.
+- **ISL:** FC Goa y Mumbai City, **6 partidos previos** al partido Goa–Mumbai del 5 de diciembre. No se combinan con la clasificación posterior de 7 partidos.
+- La pantalla Base de datos viva muestra un **gráfico comparativo goles/xG**, tiros, posesión y muestra del jugador/club cuando está documentada, evitando asignar mapas posicionales ficticios.
+- `pipeline/advanced.mjs`: comprueba semanalmente la integridad de las copias originales que conserva el proyecto y normaliza sus registros; **NO vuelve a conectarse al proveedor OrcaScore ni garantiza cifras frescas semanalmente**. La fecha pública `original_capture_date` se conserva de forma independiente de `checked_at`.
+- Futuro paso de producción: **API/exportación oficial licenciada**, con IDs estables, renovaciones automáticas y verificación cruzada con la temporada de origen antes de publicar decisiones tácticas.
