@@ -107,17 +107,27 @@ function lane(y){return Math.min(4,Math.max(0,Math.floor(y/16)))}
 const keyPlayer=(p)=>String(p?.id||p?.name||"");
 export function spatialSummary(match,events,updatedAt){
   if(!match||!Array.isArray(events)||events.length<30)throw Error("Datos de eventos insuficientes");
-  const teams=Array.from(new Set([match.home_team?.home_team_name,match.away_team?.away_team_name])).filter(Boolean);
-  const per=new Map();
-  const make=team=>{
-    const d={team,played_match_id:match.match_id,passes:0,passes_success:0,shots:0,goals:0,xg:0,
+  // StatsBomb can retain a stable team ID while retrospectively relabelling a club:
+  // 7289 is historical Hyderabad FC (recent metadata says "SC Delhi").
+  // Match events are joined by provider team ID, never by a mutable display name.
+  const historicalNameById={"7289":"Hyderabad FC","7282":"ATK Mohun Bagan"};
+  const participants=[
+    {id:match.home_team?.home_team_id??null,source_name:match.home_team?.home_team_name},
+    {id:match.away_team?.away_team_id??null,source_name:match.away_team?.away_team_name}
+  ].filter(t=>t.source_name);
+  const teams=participants.map(t=>historicalNameById[String(t.id)]||t.source_name);
+  const per=new Map(),aliasToKey=new Map();
+  participants.forEach((spec,i)=>{
+    const team=teams[i],key=spec.id!=null?"id:"+String(spec.id):"name:"+spec.source_name;
+    const d={team,team_id:spec.id,played_match_id:match.match_id,passes:0,passes_success:0,shots:0,goals:0,xg:0,
       carries:0,ball_actions:0,progressions:0,progression_lanes:[0,0,0,0,0],attacking_third_actions:0,
       attacking_third_lanes:[0,0,0,0,0],heat_grid:Array(96).fill(0),players:[],pass_network:{nodes:[],links:[]}};
-    per.set(team,{summary:d,playerMap:new Map(),edgeMap:new Map()});return per.get(team)
-  };
-  teams.forEach(make);
+    per.set(key,{summary:d,playerMap:new Map(),edgeMap:new Map()});
+    aliasToKey.set(spec.source_name,key);aliasToKey.set(team,key);
+  });
   for(const e of events){
-    const t=e.team?.name,info=per.get(t),kind=e.type?.name;
+    const id=e.team?.id,info=per.get(id!=null?"id:"+String(id):"")||per.get(aliasToKey.get(e.team?.name));
+    const kind=e.type?.name;
     if(!info||!kind)continue;
     const d=info.summary,loc=eventLoc(e.location);
     const player=e.player;
@@ -191,12 +201,15 @@ export function spatialSummary(match,events,updatedAt){
   }
   return {schema:"fa360.spatial-events-v1",competition:"IND_1_super-league",season:"2021/22",updated_at:updatedAt,
     match:{source_match_id:match.match_id,date:match.match_date,home:teams[0],away:teams[1],
-      home_score:match.home_score,away_score:match.away_score},
+      home_team_id:participants[0]?.id??null,away_team_id:participants[1]?.id??null,
+      source_home_team_name:participants[0]?.source_name||null,source_away_team_name:participants[1]?.source_name||null,
+      identity_version:2,home_score:match.home_score,away_score:match.away_score},
     provenance:{provider:"StatsBomb Open Data / Hudl",license:"Open Data terms - research with attribution",
       url:"https://github.com/hudl/open-data",raw_events_url:"https://raw.githubusercontent.com/hudl/open-data/master/data/events/"+match.match_id+".json",
       coordinate_system:"StatsBomb 120x80, attacking orientation provider-defined",
       metric_definition:"Progressive on-ball events: passes +10m or carries +5m in opponent 2/3 (x>=40); not a tracking model",
-      method:"Coordinates of selected on-ball actions; not player movement without ball. Network counts completed passes only.",
+      method:"Team events linked by stable StatsBomb team ID, not mutable team name; selected on-ball actions, not tracking. Network counts completed passes only.",
+      historical_name_rule:"Source team ID 7289 => Hyderabad FC in 2021/22; 7282 => ATK Mohun Bagan; preserves source names in match metadata.",
       attribution:"StatsBomb (Hudl), credit and logo when publishing"},
     teams:out,events_read:events.length};
 }
