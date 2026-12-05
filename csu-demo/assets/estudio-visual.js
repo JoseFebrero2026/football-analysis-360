@@ -96,11 +96,44 @@ function portraitPanel(){
  if(!rows.length)return "";
  return '<section class="section"><div class="sectionhead"><h2>FUTBOLISTAS CLAVE · RETRATOS REALES</h2><p>Fotografías originales enlazadas a su fuente; la imagen puede ser de una temporada anterior</p></div><div class="photo-grid">'+rows.map(p=>'<a class="photo-card" href="'+esc(p.page)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(p.url)+'" loading="lazy" alt="Retrato original de '+esc(p.name)+'" onerror="this.style.display=\'none\'"><span class="photo-label"><strong>'+esc(p.name)+'</strong><span>'+esc(p.source)+'</span></span></a>').join("")+'</div></section>';
 }
+
+function advancedCard(){
+ const src=window.__fa360AdvancedSnapshots?.["ESP_1_la-liga"];
+ const player=src?.advanced?.find(x=>x.team===state.currentTeam);
+ if(!player)return '<section class="section"><div class="panel">No hay una ficha avanzada fechada para este equipo.</div></section>';
+ const league=src.advanced.filter(x=>x.games>0);
+ const leagueAvg=field=>league.reduce((sum,x)=>sum+x[field]/x.games,0)/league.length;
+ const goals90=player.goals/player.games,xg90=player.xg/player.games,shots90=player.shots/player.games,shotsOn90=player.shots_on_target/player.games;
+ const big90=player.big_chances/player.games;
+ const max=Math.max(goals90,xg90,shots90,shotsOn90,big90,1);
+ const rows=[
+  ["Goles / encuentro",goals90,leagueAvg("goals")],
+  ["xG / encuentro",xg90,leagueAvg("xg")],
+  ["Remates / encuentro",shots90,leagueAvg("shots")],
+  ["Remates a puerta / encuentro",shotsOn90,leagueAvg("shots_on_target")],
+  ["Ocasiones claras / encuentro",big90,leagueAvg("big_chances")]
+ ];
+ const scale=Math.max(...rows.flatMap(r=>r.slice(1)),1);
+ const bars=rows.map(([name,own,avg])=>
+  '<div class="radar-row"><span class="radar-name">'+esc(name)+'</span><div class="radar-twin">'+
+  '<div class="radar-track"><i style="width:'+(100*own/scale).toFixed(1)+'%"></i></div>'+
+  '<div class="radar-track compare"><i style="width:'+(100*avg/scale).toFixed(1)+'%"></i></div>'+
+  '</div><span class="radar-value">'+fmt(own,2)+' <small>/ '+fmt(avg,2)+'</small></span></div>'
+ ).join("");
+ return '<section class="section"><div class="sectionhead"><h2>RADIOGRAFÍA ESTADÍSTICA 2026/27 · '+esc(state.currentTeam)+'</h2><p>OrcaScore + 20 equipos de LaLiga · 05/12/2026</p></div><div class="grid-2">'+
+ '<article class="panel"><div class="sectionhead"><h2>Ataque: producción, calidad y eficacia</h2><p>Normalizado por encuentro</p></div>'+bars+
+ '<div class="keybar"><span><i class="legend-dot" style="background:#1b7189"></i>'+esc(state.currentTeam)+'</span><span><i class="legend-dot" style="background:#f1b839"></i>Media de 20 clubes</span></div><div class="callout">Los xG representan un modelo de probabilidad del proveedor. No permiten identificar carriles de ataque, destinatarios de pase ni comportamiento sin balón.</div></article>'+
+ '<article class="panel"><div class="sectionhead"><h2>Indicadores destacados</h2><p>Muestra de '+player.games+' partidos</p></div><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+ kpi("xG acumulados",fmt(player.xg,2),"Goles: "+fmt(player.goals))+kpi("Tiros totales",fmt(player.shots),"A puerta: "+fmt(player.shots_on_target))+
+ kpi("Ocasiones claras",fmt(player.big_chances),"Criterio de proveedor")+kpi("Posesión",fmt(player.possession,0)+"%","Promedio declarado")+'</div>'+
+ '<p class="caption">Fuentes de la ficha avanzada: <a href="'+esc(src.sources[0].url)+'" target="_blank" rel="noopener noreferrer">OrcaScore LaLiga ↗</a>. Dato de terceros con fecha y muestra. Los totales por jugador, cuando existen, provienen de LaLiga oficial y pueden diferir de este proveedor.</p></article></div></section>';
+}
 function current(){
- const T=C.teams[state.currentTeam],V=C.video.filter(v=>v.team===state.currentTeam||v.team==="todos");if(!T)return '<div class="panel">No hay líderes actuales incorporados para este equipo.</div>';
+
+ const T=C.teams[state.currentTeam],V=C.video.filter(v=>v.team===state.currentTeam||v.team==="todos");if(!T)return '<div class="hero"><div><span class="eyebrow">LALIGA 2026/27 · PERFIL DE EQUIPO · FUENTE EXTERNA</span><h1>'+esc(state.currentTeam)+' · Rendimiento actual</h1><p>Radiografía comparativa frente a la liga: xG, remates, remates a puerta, grandes ocasiones y posesión. Los mapas de coordenadas no están disponibles en esta muestra.</p></div><div class="hero-side"><div class="number">2026/27</div><div class="sub">Corte de datos del 5 de diciembre de 2026 · no en directo</div></div></div>'+advancedCard()+'<section class="section"><div class="panel"><h2>Jugadores y redes de pase</h2><p class="caption">Todavía no hay una tabla de líderes individuales de LaLiga verificada e incorporada para este club. Se puede consultar la fuente oficial y el catálogo de vídeos; no se generan pases jugador a jugador a partir de totales.</p><div class="topactions"><a class="btn soft" href="https://www.laliga.com/estadisticas/laliga-easports/equipo" target="_blank" rel="noopener noreferrer">Estadísticas oficiales de equipos ↗</a><a class="btn soft" href="https://www.laliga.com/videos" target="_blank" rel="noopener noreferrer">Vídeos de LaLiga ↗</a></div></div></section>';
  const names={goals:"Goles",shots:"Tiros",passes:"Pases",assists:"Asistencias",interceptions:"Intercepciones"};
  return '<div class="hero"><div><span class="eyebrow">LALIGA EA SPORTS 2026/27 · CORTE PREVIO JORNADA 15 · FUENTE OFICIAL</span><h1>'+esc(state.currentTeam)+' · Protagonistas reales</h1><p>Ficha visual elaborada a partir de la clasificación de líderes publicada por LaLiga y de material de vídeo oficial. No se asignan falsamente carriles ni destinos de pases cuando la fuente solo ofrece totales.</p><div class="topactions">'+badge("Jugadores y rendimiento verificados","green")+badge("Sin coordenadas de eventos 2026/27","warn")+'</div></div><div class="hero-side"><div class="number">'+fmt(T.totals.goals)+'</div><div class="sub">Goles del equipo en 14 jornadas de la muestra oficial (5 diciembre 2026, antes del partido Racing–Deportivo)</div></div></div>'+
- portraitPanel()+'<div class="kpi-grid">'+kpi("Goles en liga",T.totals.goals,"14 partidos registrados")+kpi("Pases del equipo",fmt(T.totals.passes),"conteo agregado oficial")+kpi("Tiros del equipo",T.totals.shots,"conteo agregado oficial")+kpi("Goles recibidos",T.totals.conceded,"recuento de la misma muestra")+'</div>'+
+ portraitPanel()+advancedCard()+'<div class="kpi-grid">'+kpi("Goles en liga",T.totals.goals,"14 partidos registrados")+kpi("Pases del equipo",fmt(T.totals.passes),"conteo agregado oficial")+kpi("Tiros del equipo",T.totals.shots,"conteo agregado oficial")+kpi("Goles recibidos",T.totals.conceded,"recuento de la misma muestra")+'</div>'+
  '<section class="section"><div class="sectionhead"><h2>QUIÉN JUEGA · QUIÉN FINALIZA · QUIÉN CONECTA</h2><p>Datos por jugador de fuente oficial</p></div><div class="grid-2">'+rankBars(T.goals,"Goleadores")+rankBars(T.passes,"Mayor volumen de pases")+rankBars(T.shots,"Rematadores")+rankBars(T.assists,"Asistentes")+'</div></section>'+
  '<section class="section grid-2"><article class="panel"><div class="sectionhead"><h2>Intercepciones</h2><p>Participación defensiva</p></div>'+T.interceptions.map(([name,n])=>'<div class="ribbon"><span class="name">'+esc(name)+'</span><div class="bar"><span style="width:'+Math.round(n/T.interceptions[0][1]*100)+'%"></span></div><b class="count">'+n+'</b></div>').join("")+
  '<div class="callout"><strong>Lectura de analista:</strong> los pases completados no indican a quién se entregó el balón ni la coordenada del pase. Es incorrecto convertir estos totales en un diagrama de conexiones.</div><a class="btn soft" href="'+esc(C.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir ficha oficial y datos del partido ↗</a></article>'+
@@ -109,7 +142,7 @@ function current(){
 }
 function badge(t,kind){return '<span class="badge '+(kind||"")+'">'+esc(t)+'</span>'}
 function render(){
- $("stage").innerHTML=mainNav()+'<main class="visual-shell"><div class="controlbar"><div class="controlgroup"><button class="btn '+(state.mode==="spatial"?"active":"soft")+'" data-mode="spatial">ESPACIAL REAL · ISL 2021/22</button><button class="btn '+(state.mode==="current"?"active":"soft")+'" data-mode="current">JUGADORES ACTUALES · LALIGA 2026/27</button></div><div class="controlgroup"><div><label for="teamChoice">'+(state.mode==="spatial"?"Equipo de la muestra histórica":"Equipo actual")+'</label><select id="teamChoice">'+(state.mode==="spatial"?Object.keys(D.teams):Object.keys(C.teams)).map(v=>'<option value="'+esc(v)+'"'+((state.mode==="spatial"?state.team:state.currentTeam)===v?" selected":"")+'>'+esc(ALIAS[v]||v)+'</option>').join("")+'</select></div></div></div>'+(state.mode==="spatial"?historical():current())+
+ $("stage").innerHTML=mainNav()+'<main class="visual-shell"><div class="controlbar"><div class="controlgroup"><button class="btn '+(state.mode==="spatial"?"active":"soft")+'" data-mode="spatial">ESPACIAL REAL · ISL 2021/22</button><button class="btn '+(state.mode==="current"?"active":"soft")+'" data-mode="current">JUGADORES ACTUALES · LALIGA 2026/27</button></div><div class="controlgroup"><div><label for="teamChoice">'+(state.mode==="spatial"?"Equipo de la muestra histórica":"Equipo actual")+'</label><select id="teamChoice">'+(state.mode==="spatial"?Object.keys(D.teams):(window.__fa360AdvancedSnapshots?.["ESP_1_la-liga"]?.advanced||[]).map(x=>x.team)).map(v=>'<option value="'+esc(v)+'"'+((state.mode==="spatial"?state.team:state.currentTeam)===v?" selected":"")+'>'+esc(ALIAS[v]||v)+'</option>').join("")+'</select></div></div></div>'+(state.mode==="spatial"?historical():current())+
  '<footer><span>FOOTBALL ANALYSIS 360° · Proyecto CSU · Del análisis a la toma de decisiones</span><span>Fuentes: <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data</a> · <a href="'+esc(C.sourceUrl)+'" target="_blank" rel="noopener noreferrer">LaLiga oficial</a></span></footer></main>';
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mode],[data-player],[data-print]");if(!b)return;
