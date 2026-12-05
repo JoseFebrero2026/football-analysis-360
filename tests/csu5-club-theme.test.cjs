@@ -52,5 +52,5 @@ test("La demo carga el tema en todos los módulos y el campograma usa 3 carriles
  assert.match(html,/FA360ClubTheme\?\.apply/);
  assert.match(html,/clubThemeSource/);
  assert.match(spatial,/FA360ClubTheme\.apply/);
- assert.match(html,/carriles-izq-der-20261205/);
+ assert.match(html,/fa360-three-lane-pitch\.js\?v=[a-z0-9-]+/);
 });
