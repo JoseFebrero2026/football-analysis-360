@@ -16,7 +16,7 @@ const paths=[
 const chrome=paths.find(p=>fs.existsSync(p));
 test('Chrome headless renderiza realmente el Centro de Mando con Racing y Deportivo',{
  skip:!chrome?'No está instalado Chrome/Chromium en este runner':false,
- timeout:35000
+ timeout:60000
 },()=>{
  assert.ok(fs.existsSync(html),'Centro de Mando must exist');
  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'fa360-chrome-'));
@@ -38,6 +38,15 @@ test('Chrome headless renderiza realmente el Centro de Mando con Racing y Deport
   assert.match(stdout,/class="hero-vs"/, 'El componente dinamico de partido debe renderizarse');
   assert.match(stdout,/De la información a la decisión/, 'La navegación y el contenido profesional deben ejecutarse');
   assert.doesNotMatch(stdout,/No se ha podido iniciar la demo/, 'No debe fallar la app');
+  const qaDir=path.join(__dirname,'..','csu-demo','qa');
+  fs.mkdirSync(qaDir,{recursive:true});
+  const screenshot=path.join(qaDir,'centro-mando-desktop.png');
+  const screenshotArgs=args.filter(x=>x!=='--dump-dom').concat(['--window-size=1440,1000','--screenshot='+screenshot]);
+  const imageResult=spawnSync(chrome,screenshotArgs,{encoding:'utf8',timeout:30000,maxBuffer:2*1024*1024});
+  assert.equal(imageResult.status,0,(imageResult.stderr||'').slice(-650));
+  assert.ok(fs.existsSync(screenshot),'El navegador debe producir la captura para QA');
+  assert.ok(fs.statSync(screenshot).size>15000,'La captura no debe estar vacía');
+
  }finally{
   try{fs.rmSync(folder,{recursive:true,force:true})}catch(e){}
  }
