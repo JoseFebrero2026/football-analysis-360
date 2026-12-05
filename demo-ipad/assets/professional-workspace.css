@@ -187,3 +187,24 @@
 #fu-shell .fatw-quality-grid span { display: flex; flex-direction: column; border: 1px solid #d3ddeb; border-radius: 8px; padding: 10px 12px; background: #f9fbfe; color: #52647e; font-size: 12px; }
 #fu-shell .fatw-quality-grid b { font-size: 22px; color: #061747; }
 #fu-shell .fatw-quality .fatw-btn { margin: 4px 8px 4px 0; }
+
+
+/* v1.36.1 — candidate review, synced clock and batch import */
+#fu-shell .fatw-eventing { border-top: 3px solid #ffbc00; }
+#fu-shell .fatw-eventing-list { display: grid; gap: 10px; margin-top: 15px; }
+#fu-shell .fatw-eventing-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  gap: 16px; padding: 13px 15px; border: 1px solid #d5deed;
+  border-radius: 10px; background: linear-gradient(145deg, #fff, #f8faff);
+}
+#fu-shell .fatw-eventing-item strong { color: #061747; }
+#fu-shell .fatw-eventing-item span,
+#fu-shell .fatw-eventing-item small { color: #536981; font-size: 12px; }
+#fu-shell .fatw-eventing-item p { margin: 5px 0 7px; color: #324c6a; font-size: 13px; overflow-wrap: anywhere; }
+#fu-shell .fatw-eventing-item .fatw-match-clock { font-weight: 750; color: #134a69; }
+#fu-shell .fatw-eventing-item .fatw-row { align-items: flex-start; justify-content: flex-end; max-width: 270px; }
+#fu-shell .fatw-eventing .fatw-notice { margin: 12px 0; }
+@media (max-width: 780px) {
+  #fu-shell .fatw-eventing-item { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  #fu-shell .fatw-eventing-item .fatw-row { max-width: none; justify-content: flex-start; }
+}
