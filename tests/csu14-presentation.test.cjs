@@ -1,0 +1,54 @@
+/* CSU14 — regresiones de portada. Datos sintéticos solo para las pruebas. */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const html=fs.readFileSync(path.resolve(__dirname,"../presentacion-csu14.html"),"utf8");
+const css=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-presentation.css"),"utf8");
+const source=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-presentation.js"),"utf8");
+const app={};
+vm.runInNewContext(source,{window:app,document:{readyState:"loading",addEventListener(){}},console},{filename:"fa360-presentation.js"});
+const compute=app.FA360Presentation.teamStats;
+test("La portada carga el escudo local y la auditoria de liga",()=>{
+ assert.match(html,/id="homeWatermark"/);
+ assert.match(html,/id="navCrest"/);
+ assert.match(html,/id="clubCrest"/);
+ assert.match(html,/fa360-club-theme\.js/);
+ assert.match(html,/fa360-three-lane-pitch\.js/);
+ assert.match(html,/fa360-league-audit\.js/);
+ assert.match(html,/fa360-presentation\.js/);
+ assert.match(css,/\.club-watermark img/);
+ assert.match(css,/\.page-shell\{position:relative;z-index:1/);
+ for(const target of ["#rival","#scouting","#espacial","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
+ assert.match(html,/href="\.\/warehouse\.html"/);
+});
+test("La portada no crea marcadores: el calculo auxiliar usa resultados disponibles",()=>{
+ const data={schema:"fa360.league-v1",season:"2026/27",
+  matches:[
+   {date:"2026-10-10",home:"FC GOA",away:"Rival A",home_goals:2,away_goals:0},
+   {date:"2026-10-20",home:"Rival B",away:"FC GOA",home_goals:1,away_goals:1},
+   {date:"2026-11-10",home:"FC GOA",away:"Rival C",home_goals:0,away_goals:1},
+   {date:"2026-12-05",home:"FC GOA",away:"Rival D",home_goals:null,away_goals:null}
+  ]};
+ const r=compute(data,"FC GOA");
+ assert.equal(r.played,3);assert.equal(r.wins,1);assert.equal(r.draws,1);assert.equal(r.losses,1);
+});
+test("No se presentan los seis partidos incompletos como temporada oficial",()=>{
+ assert.match(source,/FA360LeagueAudit\?\.audit/);
+ assert.match(source,/No se puede confirmar la clasificación oficial/);
+ assert.match(source,/Contraste|Verificación cruzada/);
+ assert.match(html,/Ver clasificación oficial ISL/);
+ assert.match(html,/No se mostrarán contadores de liga hasta verificar/);
+ assert.match(html,/Histórico 2021\/22 ≠ ISL 2026\/27/);
+ assert.match(html,/Las estadísticas individuales ausentes no se sustituyen por estimaciones/);
+ assert.match(source,/fa360\.spatial-season-summary-v1/);
+ assert.match(source,/metadata_reverified_at/);
+});
+test("La portada es responsive y tiene enlaces seguros",()=>{
+ assert.match(css,/@media\(max-width:650px\)/);
+ assert.match(css,/@media\(max-width:920px\)/);
+ assert.match(css,/backdrop-filter:blur/);
+ assert.match(css,/\.club-watermark\{position:fixed/);
+ assert.match(html,/rel="noopener noreferrer"/);
+});
