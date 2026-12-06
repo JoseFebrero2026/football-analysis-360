@@ -22,7 +22,8 @@ function build(input,opts){
  function addSource(u){const v=url(u);if(v&&!sources.has(v))sources.set(v,sources.size+1);return v?sources.get(v):null}
  const official=addSource("https://www.indiansuperleague.com/");
  const warehouse=addSource("https://github.com/oladeeayo/open-matchday");
- const archive=addSource("https://github.com/JoseFebrero2026/football-analysis-360/blob/data/weekly/warehouse/live/leagues/IND_1_super-league.json");
+ const archive=addSource("https://github.com/JoseFebrero2026/football-analysis-360/blob/0dfb36b6ba3d5b79d23cd4f87ace4f766b0af8c5/data/snapshots/isl-archive-2026-12-05.json");
+ addSource("https://github.com/JoseFebrero2026/football-analysis-360/blob/0dfb36b6ba3d5b79d23cd4f87ace4f766b0af8c5/data/verified/isl-results-cut-2026-12-05.json");
  const audited=isDoc(sourceAudit,"fa360.public-results-source-audit-v1")&&sourceAudit.cutoff===CUT&&Array.isArray(sourceAudit.matches)&&Array.isArray(sourceAudit.sources)&&sourceAudit.sources.some(x=>x.url==="https://www.indiansuperleague.com/schedule-fixtures");
  const recentSource=audited?addSource("https://www.indiansuperleague.com/schedule-fixtures"):null;
  const secondary=audited?addSource(sourceAudit.sources.find(x=>x.type==="secondary")?.url):null;
