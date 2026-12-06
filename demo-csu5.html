@@ -531,9 +531,9 @@ async function loadAdvanced(slug){
 }
 function showAdvanced(){
  const root=$("advanced");clear(root);const doc=state.advanced,team=$("team").value;
- const record=doc?.teams?.find(x=>x.team===team);
+ const record=doc?.competition===$("competition").value&&doc?.season==="2026/27"?doc.teams?.find(x=>x.team===team&&x.competition===doc.competition&&x.season===doc.season):null;
  if(!record){root.textContent="Sin captura avanzada documentada para "+team+" en esta competición.";put("advancedSource","No se extrapolan datos de otros equipos o fuentes.");return}
- [["xG acumulado",record.expected_goals],["Tiros / partido",record.shots_per_match],["Posesión (%)",record.possession_pct]].forEach(([label,value])=>{
+ [["xG acumulado",record.expected_goals],["xG / partido",record.xg_per_match],["Tiros / partido",record.shots_per_match],["Posesión (%)",record.possession_pct],["Grandes ocasiones",record.big_chances],["Remates a portería",record.shots_on_target]].forEach(([label,value])=>{
   const tile=document.createElement("div");tile.className="tile";const sm=document.createElement("small");sm.textContent=label;const n=document.createElement("strong");n.className="data-value";n.textContent=hasNumber(value)?fmt(value,2):"Sin dato";tile.append(sm,n);root.append(tile);
  });
  const origin=(doc.sources||[]).find(x=>x.id===record.source_id);
