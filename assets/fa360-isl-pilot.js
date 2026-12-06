@@ -138,7 +138,7 @@ function drawHeat(t){
  const holder=$("heatPitch");clear(holder);
  const svg=svgField(),max=Math.max(...t.heat_grid,1),w=600/12,h=350/8;
  t.heat_grid.forEach((v,i)=>{const x=20+(i%12)*w,y=20+Math.floor(i/12)*h;
-  svg.append(svgnode("rect",{x,y,width:w,height:h,fill:"#ffc657",opacity:(.045+.76*v/max).toFixed(3)}))
+  svg.append(svgnode("rect",{x,y,width:w,height:h,fill:"var(--club-accent)",opacity:(.045+.76*v/max).toFixed(3)}))
  });
  holder.append(svg);
 }
@@ -155,12 +155,12 @@ function drawPasses(t){
   involved.add(String(l.from));involved.add(String(l.to));
   const ax=20+a.location[0]*5,ay=20+a.location[1]*(350/80);
   const bx=20+b.location[0]*5,by=20+b.location[1]*(350/80);
-  const line=svgnode("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"#ffd56e","stroke-width":(1+5*l.passes/max).toFixed(2),opacity:.7});
+  const line=svgnode("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"var(--club-accent)","stroke-width":(1+5*l.passes/max).toFixed(2),opacity:.7});
   line.append(svgnode("title",{},a.name+" → "+b.name+": "+l.passes+" pases completados"));svg.append(line);
  });
  for(const n of net.nodes.filter(x=>involved.has(String(x.id)))){
   const [x,y]=[20+n.location[0]*5,20+n.location[1]*(350/80)];
-  const node=svgnode("circle",{cx:x,cy:y,r:5,fill:"#e8f6ee",stroke:"#ffd56e","stroke-width":1.5});
+  const node=svgnode("circle",{cx:x,cy:y,r:5,fill:"#e8f6ee",stroke:"var(--club-accent)","stroke-width":1.5});
   node.append(svgnode("title",{},n.name));svg.append(node);
  }
  holder.append(svg);
@@ -168,19 +168,39 @@ function drawPasses(t){
  put("networkScope","ISL 2021/22 · "+t.team+" · "+links.length+" conexiones más frecuentes de la temporada · "+
  a.name+" → "+b.name+": "+top.passes+" pases. No representa posiciones ni asociación de la plantilla actual.");
 }
+function historicalPlayerRanks(players){
+ if(!Array.isArray(players))return [];
+ return players.filter(p=>p&&p.id!=null&&typeof p.name==="string"&&
+  safeInt(p.passes_success)&&safeInt(p.passes)&&p.passes_success<=p.passes&&
+  safeInt(p.matches_with_events)&&safeInt(p.shots)&&safeInt(p.goals)&&
+  typeof p.xg==="number"&&Number.isFinite(p.xg)&&p.xg>=0)
+  .sort((a,b)=>b.passes_success-a.passes_success||b.matches_with_events-a.matches_with_events).slice(0,8);
+}
+function renderHistoricPlayers(t){
+ const list=$("historicalPlayers");clear(list);
+ const players=historicalPlayerRanks(t.players);
+ if(!players.length){const tr=el("tr");const td=el("td","","Sin jugadores con eventos individuales contrastables.");td.colSpan=5;tr.append(td);list.append(tr);return}
+ for(const p of players){
+  const tr=el("tr");
+  [p.name,p.matches_with_events,fmt(p.passes_success),p.goals,fmt(p.xg,2)]
+   .forEach(x=>tr.append(el("td","",x)));list.append(tr);
+ }
+ put("playersScope",t.team+" · eventos históricos "+PAST+" · "+players.length+
+  " futbolistas con más pases completados en el conjunto disponible (no ranking actual).");
+}
 function renderHistoric(){
  const name=$("historicClub").value;state.historic=name;
  const t=historicTeam(state.history,name);
  if(!t){
   ["historicMatches","historicPasses","historicShots","historicXg"].forEach(id=>put(id,"—"));
   put("historicStatus","No disponible: faltan registros históricos completos para este equipo.");
-  clear("heatPitch");clear("networkPitch");clear("lanePitch");return;
+  clear("heatPitch");clear("networkPitch");clear("lanePitch");clear("historicalPlayers");put("playersScope","Sin datos individuales históricos verificables.");return;
  }
  put("historicMatches",fmt(t.matches));put("historicPasses",fmt(t.passes_success));
  put("historicShots",fmt(t.shots));put("historicXg",fmt(t.xg,2));
  put("historicStatus",t.team+" · Indian Super League 2021/22 · "+t.matches+
  " partidos con eventos StatsBomb. NO corresponde a la temporada 2026/27.");
- drawHeat(t);drawPasses(t);
+ drawHeat(t);drawPasses(t);renderHistoricPlayers(t);
  const ok=global.FA360ThreeLanePitch?.render?.($("lanePitch"),t.progression_lanes,t.progressions,t.matches);
  if(!ok)put("laneStatus","No disponible: la suma de progresiones del archivo no cuadra.");
  else put("laneStatus","ISL 2021/22 · tres carriles sumados del registro histórico · 100 % de progresiones del conjunto de partidos disponible.");
@@ -208,8 +228,9 @@ function renderRoster(){
   ". No confirma altas, bajas o minutos actuales ni permite generar radares fiables.");
 }
 function showSummary(){
- put("coverageCurrent",state.live?.coverage?.matches+" marcadores registrados en el archivo ISL 2026/27 · "+
-  "13 clubes en este corte; la tabla oficial puede contener partidos posteriores.");
+ put("coverageCurrent",(safeInt(state.live?.coverage?.matches)?
+ fmt(state.live.coverage.matches):"Sin dato")+" marcadores archivados ISL 2026/27 · "+
+ (safeInt(state.live?.coverage?.teams)?state.live.coverage.teams:"sin dato")+" clubes · corte parcial.");
  const match=state.manifest?.historical_spatial_matches;
  put("coverageEvents",(safeInt(match)?fmt(match):"Sin dato")+" partidos ISL 2021/22 con eventos espaciales archivados");
  put("coverageTeams",state.history?.teams?.length??"Sin dato");
@@ -235,6 +256,6 @@ async function boot(){
  renderVideos();renderRoster();showSummary();
  r.addEventListener("change",renderCurrent);h.addEventListener("change",renderHistoric);
 }
-global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally});
+global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally,historicalPlayerRanks});
 if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",boot);else boot();
 })(window);
