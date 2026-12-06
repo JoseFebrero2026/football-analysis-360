@@ -376,7 +376,7 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <script src="./assets/fa360-professional-report.js?v=20261206-league1"></script>
 <script src="./assets/fa360-isl-club-profile.js?v=20261206-league1"></script>
 <script src="./assets/fa360-isl-club-panel.js?v=20261206-league1"></script>
-<script src="./assets/fa360-isl-squads.js?v=20261206-squad1"></script>
+<script src="./assets/fa360-isl-squads.js?v=20261206-squad2"></script>
 <script>
 "use strict";
 const BRIDGE=window.FA360WarehouseBridge;
@@ -716,7 +716,7 @@ function setScoutRoster(roster){
  const official=roster.scope==="published_squad_not_registration";
  put("scoutSource",roster.team+" · "+roster.record_count+" fichas · captura "+roster.original_snapshot_date+
   " · "+(roster.source?.provider||"Proveedor de plantilla")+(official?". Plantilla web, no registro federativo. Estadísticas destacadas al corte "+roster.stat_cut+"; nombres cruzados dentro del club.":" . Copia archivada; altas y bajas pendientes de comprobación."));
- put("scoutCoverage",roster.with_individual_metrics+" / "+roster.record_count+" con métricas");
+ put("scoutCoverage",roster.with_individual_metrics+" / "+roster.record_count+" con métricas"+(official?" · "+(roster.with_minutes??0)+" con minutos · "+(roster.provider_identity_pending??0)+" identidades en revisión":""));
  renderPlayers();
 }
 async function loadISLSquad(team){
@@ -725,11 +725,12 @@ async function loadISLSquad(team){
  if(!team||!audit?.ok||!Object.hasOwn(audit.teams,team)){clearScout("Esperando selección y conciliación de la ISL.");return}
  try{
  const read=async p=>{const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()};
- if(!islSquadCache)islSquadCache=Promise.all([read("./data/review/isl-2026-27/official-squad-snapshot-2026-12-06.json"),read("./data/review/isl-2026-27/league-club-stat-review-2026-12-06.json").catch(()=>null)]).catch(e=>{islSquadCache=null;throw e});
- const [squads,clubStats]=await islSquadCache;
+ if(!islSquadCache)islSquadCache=Promise.all([read("./data/review/isl-2026-27/official-squad-snapshot-2026-12-06.json"),read("./data/review/isl-2026-27/league-club-stat-review-2026-12-06.json").catch(()=>null),read("./data/review/isl-2026-27/player-metric-review-2026-12-06.json").catch(()=>null),read("./data/review/isl-2026-27/player-evidence-recheck-2026-12-06.json").catch(()=>null)]).catch(e=>{islSquadCache=null;throw e});
+ const [squads,clubStats,playerReview,identityReview]=await islSquadCache;
  if(seq!==rosterRequest||$("competition").value!=="IND_1_super-league"||$("team").value!==team||state.leagueAudit!==audit)return;
- const roster=window.FA360ISLSquads.build({audit,squads,clubStats},team,{profile:window.FA360ClubProfile,reports:window.FA360Reports,metrics:window.FA360RivalMetrics});
+ const roster=window.FA360ISLSquads.build({audit,squads,clubStats,playerReview,identityReview},team,{profile:window.FA360ClubProfile,reports:window.FA360Reports,metrics:window.FA360RivalMetrics});
  setScoutRoster(roster);
+ if(!playerReview||!identityReview)$("scoutSource").textContent+=" · Fuente complementaria no disponible; se omiten los datos afectados.";
  }catch(e){if(seq===rosterRequest)clearScout("Plantilla publicada no disponible: "+e.message)}
 }
 async function loadRoster(){
@@ -753,7 +754,7 @@ function renderPlayers(){
  const b=document.createElement("button");b.type="button";b.className="player-card";b.setAttribute("aria-pressed",p.id===state.selectedPlayer?"true":"false");
  const no=document.createElement("span");no.className="player-number";no.textContent=p.shirt_number===null?"·":String(p.shirt_number);
  const box=document.createElement("span");box.className="player-info";const name=document.createElement("strong");name.textContent=p.name;
- const small=document.createElement("small");small.textContent=p.position+" · "+(hasNumber(p.goals)?p.goals+" goles":hasNumber(p.chances_created)?p.chances_created+" ocasiones":hasNumber(p.minutes)?p.minutes+" minutos":"sin métricas en la tabla");
+ const small=document.createElement("small");small.textContent=p.position+" · "+(hasNumber(p.saves)?p.saves+" paradas":hasNumber(p.goals)&&p.goals>0?p.goals+" goles":hasNumber(p.chances_created)?p.chances_created+" ocasiones":hasNumber(p.minutes)?p.minutes+" minutos":hasNumber(p.assists)?p.assists+" asistencias":hasNumber(p.goals)?p.goals+" goles":"sin métricas en la tabla");
  box.append(name,small);b.append(no,box);b.addEventListener("click",()=>{state.selectedPlayer=p.id;renderPlayers();renderPlayerDetail()});root.append(b);
  });
  renderPlayerDetail();
@@ -761,19 +762,40 @@ function renderPlayers(){
 function renderPlayerDetail(){
  const root=$("playerDetail");clear(root);const p=state.roster?.players?.find(x=>x.id===state.selectedPlayer);
  if(!p){root.textContent="Selecciona un jugador";return}
+ const official=state.roster.scope==="published_squad_not_registration",fb=p.fbref_stats;
  const summary=document.createElement("div");summary.className="panel";
  const h=document.createElement("h3");h.textContent=p.name+(p.shirt_number!==null?" · #"+p.shirt_number:"");
- const sub=document.createElement("p");sub.className="muted";sub.textContent=p.position+" · "+state.roster.team+" · "+p.season;
- summary.append(h,sub);const metrics=document.createElement("div");metrics.className="mosaic";
- [["Partidos",p.appearances],["Minutos",p.minutes],["Goles",p.goals],["Ocasiones creadas",p.chances_created],["Goles / 90",hasNumber(p.minutes)&&p.minutes>0&&hasNumber(p.goals)?p.goals*90/p.minutes:null]].forEach(([label,value])=>{
-  const card=document.createElement("div");card.className="tile";const sm=document.createElement("small");sm.textContent=label;const n=document.createElement("strong");n.className="data-value";n.textContent=hasNumber(value)?fmt(value,label==="Goles / 90"?2:0):"Sin dato";card.append(sm,n);metrics.append(card);
- });
- summary.append(metrics);const note=document.createElement("div");note.className="note";note.textContent=state.roster.scope==="published_squad_not_registration"?"Tablas oficiales de jugadores destacados. Ausencia de una fila no significa cero. Minutos y datos espaciales no disponibles."+(p.appearance_conflict?" Discrepancia de partidos entre tablas; se omite el total de apariciones.":""):hasNumber(p.minutes)?"Datos archivados con su ámbito declarado: "+p.statistical_scope:"Sin estadísticas individuales verificadas: no se generan radar, mapas de calor o comparativas numéricas ficticias.";
- summary.append(note);const extra=document.createElement("div");extra.className="panel";const h2=document.createElement("h3");h2.textContent="Trazabilidad y evidencia";extra.append(h2);
- const details=document.createElement("p");details.className="muted";details.textContent="ID FA360: "+p.id+" · ID original proveedor: "+(p.provider_player_id||"no disponible")+
-  " · Fecha de captura: "+p.original_snapshot_date+" · Vídeo asociado: no verificado";extra.append(details);
- if(/^https:\/\//.test(p.source_url||"")){const link=document.createElement("a");link.className="source-link";link.href=p.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Consultar fuente de plantilla";extra.append(link)}
- for(const [url,label] of [[p.goals_source,"Tabla oficial de goleadores"],[p.chances_source,"Tabla oficial de ocasiones"]]){if(typeof url==="string"&&url.startsWith("https://www.indiansuperleague.com/stats/")){const link=document.createElement("a");link.className="source-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=label;extra.append(link)}}
+ const sub=document.createElement("p");sub.className="muted";sub.textContent=p.position+" · "+state.roster.team+" · "+(p.season||state.roster.season_context||"");
+ summary.append(h,sub);
+ function section(label,rows){
+  const title=document.createElement("h4");title.textContent=label;summary.append(title);
+  const metrics=document.createElement("div");metrics.className="mosaic";
+  rows.forEach(([label,value,d=0])=>{
+   const card=document.createElement("div");card.className="tile";const sm=document.createElement("small");sm.textContent=label;const n=document.createElement("strong");n.className="data-value";n.textContent=hasNumber(value)?fmt(value,d):"Sin dato";card.append(sm,n);metrics.append(card);
+  });summary.append(metrics);
+ }
+ section("Participación", [["Partidos",p.appearances],["Titularidades",p.starts],["Minutos",p.minutes]]);
+ section("Producción ofensiva", [["Goles",p.goals],["Asistencias",p.assists],["Ocasiones creadas",p.chances_created],["Goles / 90",official?p.goals_per90:hasNumber(p.minutes)&&p.minutes>0&&hasNumber(p.goals)?p.goals*90/p.minutes:null,2],["Asistencias / 90",p.assists_per90,2]]);
+ if(p.position==="POR")section("Portería", [["Paradas",p.saves],["Porterías a cero",p.clean_sheets]]);
+ if(official) section("Acciones registradas · FBref", [["Remates",fb?.shots],["A portería",fb?.shots_on_target],["Centros",fb?.crosses],["Intercepciones",fb?.interceptions],["Entradas ganadas",fb?.tackles_won],["Faltas",fb?.fouls]]);
+ const note=document.createElement("div");note.className="note";
+ note.textContent=official?"Corte "+state.roster.stat_cut+". Tablas oficiales de jugadores destacados y filas seleccionadas de FBref compatibles con el corte del club. No son un registro completo ni una auditoría por partido. Sin dato no significa cero. Los ratios por 90 usan numerador y minutos del mismo proveedor.":hasNumber(p.minutes)?"Datos archivados con su ámbito declarado: "+p.statistical_scope:"Sin estadísticas individuales verificadas; no se estiman valores.";
+ if(p.provider_identity_pending)note.textContent+=" Correspondencia de identidad FBref pendiente: sus métricas se excluyen.";
+ if(p.metric_conflicts?.length)note.textContent+=" Discrepancias entre fuentes: "+p.metric_conflicts.map(k=>({goals:"goles",assists:"asistencias",appearances:"partidos"})[k]||k).join(", ")+". Los indicadores afectados se omiten.";
+ else if(p.appearance_conflict)note.textContent+=" Discrepancia de partidos entre tablas; se omite el total de apariciones.";
+ summary.append(note);
+ const extra=document.createElement("div");extra.className="panel";const h2=document.createElement("h3");h2.textContent="Trazabilidad y evidencia";extra.append(h2);
+ const details=document.createElement("p");details.className="muted";details.textContent="ID FA360: "+p.id+" · ID original plantilla: "+(p.provider_player_id||"no disponible")+
+  (fb?" · ID FBref: "+(fb.fbref_player_id||"no disponible"):"")+" · Fecha de captura: "+p.original_snapshot_date+" · Vídeo asociado: no verificado";extra.append(details);
+ const seen=new Set();
+ function source(url,label){
+  if(typeof url!=="string"||!/^https:\/\/(?:www\.indiansuperleague\.com|fbref\.com)\//.test(url)||seen.has(url))return;
+  seen.add(url);const link=document.createElement("a");link.className="source-link";link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=label;extra.append(link);
+ }
+ if(!official&&/^https:\/\//.test(p.source_url||"")){const link=document.createElement("a");link.className="source-link";link.href=p.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Consultar fuente de plantilla";extra.append(link)}else source(p.source_url,"Consultar fuente de plantilla");
+ source(p.goals_source,"Fuente de goles");source(p.chances_source,"Tabla oficial de ocasiones");
+ for(const [k,v] of Object.entries(p.official_metric_rows||{}))source(v.source,({assists:"Tabla oficial de asistencias",saves:"Tabla oficial de paradas",clean_sheets:"Tabla oficial de porterías a cero"})[k]||"Fuente oficial ISL");
+ if(fb){source(fb.source,"FBref · tabla estadística del club");source(fb.identity_source,"FBref · identidad del jugador")}
  root.append(summary,extra);
 }
 async function loadVideos(){
