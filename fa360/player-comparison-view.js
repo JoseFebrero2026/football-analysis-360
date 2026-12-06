@@ -10,6 +10,7 @@ import {drawSeasonCoverage} from "./player-coverage-view.js";
 import {renderRecentStudy} from "./player-recent-study-view.js";
 import {renderComparisonReportActions} from "./player-comparison-report-actions.js";
 import {renderTacticalFit} from "./player-tactical-fit-view.js";
+import {resolvePlanningPair} from "./player-squad-planning-engine.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -71,7 +72,7 @@ function drawCommonMetrics(players,target,roleId){
  }
  const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
-export function renderPlayerComparison(container,{request,watchlist,recoverRequest,fitLibrary}={}){
+export function renderPlayerComparison(container,{request,watchlist,recoverRequest,fitLibrary,planning=null}={}){
  const client=createHistoricalClient(request);
  let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="",disposeReport=()=>{};
  const root=make("section");root.className="cmp";
@@ -81,12 +82,14 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
  const spatialLink=make("a","Abrir estudio visual individual · ISL 2021/22");
  spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
  const directory=make("a","Directorio de fichas deportivas · fuentes públicas");directory.href="./directorio-jugadores.html";directory.style.cssText="display:block;color:#ffbc00;margin-top:8px";hero.append(directory);
+ if(planning)hero.append(make("p","Desde planificación: "+planning.target+" · "+planning.slot+" · selecciona la temporada indicada y carga el almacén. "+(planning.profileRef?"Perfil guardado v"+planning.profileRef.version+": puedes cargarlo en Encaje táctico.":"")));
  root.append(hero);
  const disposeRecent=renderRecentStudy(root,{client,recoverRequest});
  const panel=make("div");panel.className="panel";
  panel.append(make("h3","1. Seleccionar temporada"));
  const seasonSelect=select([["2025/2026","2025/26"],["2026/2027","2026/27"]]);
  seasonSelect.style.maxWidth="220px";
+ if(planning)seasonSelect.value=planning.season;
  const load=make("button","Cargar datos almacenados");
  const status=make("div","Seleccione la temporada y pulse Cargar datos almacenados.");status.className="status";
  const progress=make("progress");progress.max=100;progress.value=0;progress.style.cssText="display:none;width:100%;height:13px";
@@ -94,7 +97,7 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
  panel.append(seasonSelect,load,cancelLoad,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La cobertura se calcula sobre el calendario almacenado."));root.append(panel);
  const auditHost=make("section");auditHost.className="panel";auditHost.hidden=true;root.append(auditHost);let controller=null;cancelLoad.onclick=()=>controller?.abort();
  const choices=make("div");choices.className="panel";choices.hidden=true;choices.append(make("h3","2. Seleccionar perfil y jugadores"));
- const roleSelect=select(ROLE_PROFILES.map(p=>[p.id,p.position+" · "+p.label]));roleSelect.id="fa360-role-select";
+ const roleSelect=select(ROLE_PROFILES.map(p=>[p.id,p.position+" · "+p.label]));roleSelect.id="fa360-role-select";if(planning)roleSelect.value=planning.roleId;
  const roleLabel=make("label","Función de scouting buscada");roleLabel.htmlFor=roleSelect.id;
  const countSelect=select([["2","2 jugadores"],["3","3 jugadores"],["4","4 jugadores"],["5","5 jugadores"]]);countSelect.id="fa360-compare-count";
  const countLabel=make("label","Número de jugadores");countLabel.htmlFor=countSelect.id;
@@ -187,7 +190,9 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
    });
    candidates.setData(players.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut})),roleSelect.value);
    choices.hidden=false;updateSelection();
-   progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D.");
+   let handoffNote="";
+   if(planning&&planning.season===season){const pair=resolvePlanningPair(planning,players);countSelect.value="2";updateSelection();[pair.incumbent,pair.candidate].forEach((p,i)=>{if(p){refs[i].team.value=p.clubId;refresh(i);refs[i].player.value=p.id}});updateSelection();handoffNote=pair.incumbent&&pair.candidate?" · Integrante y candidato seleccionados por ID.":!pair.incumbent?" · Integrante sin muestra en el club/temporada seleccionados.":pair.candidateFound?" · El candidato tiene varios clubes observados; selecciona el club explícitamente.":" · Candidato no observado en esta temporada.";planning=null}
+   progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D."+handoffNote);
   }catch(e){if(!cancelled)progressText(signal.aborted?"Lectura cancelada; sin agregados de jugadores.":"Carga incompleta: "+String(e.message||e),!signal.aborted)}
   finally{controller=null;cancelLoad.hidden=true;busy=false;load.disabled=false;seasonSelect.disabled=false;progress.style.display="none"}
  };
