@@ -90,8 +90,33 @@ function setTheme(team){
  put("themeEvidence",theme?"Escudo y colores de FC Goa guardados en la biblioteca FA360.":
   "Escudo y paleta del club aún no verificados: se utiliza el tema neutro de FA360, no colores inventados.");
 }
+function historyForCurrentClub(club,catalog){
+ return global.FA360HistoryClubLink?.resolve?.(LEAGUE,CURRENT,club,catalog)||null;
+}
+function clearHistoricWhenMissing(club){
+ for(const id of ["historicMatches","historicPasses","historicShots","historicXg"])put(id,"—");
+ for(const id of ["heatPitch","networkPitch","lanePitch","historicalPlayers"])clear(id);
+ put("networkScope","Sin red de pases para la selección actual.");
+ put("playersScope","No hay registros históricos equivalentes verificados para "+club+".");
+ put("historicStatus","No disponible: sin correspondencia verificada entre "+club+
+  " (ISL 2026/27) y un club del archivo StatsBomb 2021/22.");
+ put("laneStatus","No disponible: no se imputan porcentajes históricos a equipos actuales sin correspondencia.");
+}
+function syncHistoricClub(club){
+ const historic=historyForCurrentClub(club,state.history);
+ if(historic){
+  $("historicClub").value=historic;renderHistoric();
+  put("historyBinding",club+" · ISL 2026/27 ⇒ "+historic+" · StatsBomb ISL 2021/22. "+
+   "Identidad histórica vinculada; NO son estadísticas actuales.");
+ }else{
+  clearHistoricWhenMissing(club);
+  put("historyBinding",club+" · ISL 2026/27 · Sin equivalencia histórica contrastada. "+
+   "Selecciona un club histórico manualmente solo para estudiar otra temporada.");
+ }
+}
 function renderCurrent(){
  const club=$("currentClub").value;state.selected=club;setTheme(club);
+ syncHistoricClub(club);
  const data=sampleForTeam(state.live,state.official,club),box=$("currentStatus");
  const ids=["metricMatches","metricPoints","metricRecord","metricGoals"];
  if(!data.ok){
@@ -201,9 +226,9 @@ function renderHistoric(){
  put("historicStatus",t.team+" · Indian Super League 2021/22 · "+t.matches+
  " partidos con eventos StatsBomb. NO corresponde a la temporada 2026/27.");
  drawHeat(t);drawPasses(t);renderHistoricPlayers(t);
- const ok=global.FA360ThreeLanePitch?.render?.($("lanePitch"),t.progression_lanes,t.progressions,t.matches);
+ const ok=global.FA360ThreeLanePitch?.render?.($("lanePitch"),t.progression_lanes,t.progressions,t.matches,global.document,t.team);
  if(!ok)put("laneStatus","No disponible: la suma de progresiones del archivo no cuadra.");
- else put("laneStatus","ISL 2021/22 · tres carriles sumados del registro histórico · 100 % de progresiones del conjunto de partidos disponible.");
+ else put("laneStatus",t.team+" · ISL 2021/22 · "+t.progressions.toLocaleString("es-ES")+" acciones de progresión registradas en "+t.matches+" partidos · 3 carriles con 100 % de las acciones. Criterio FA360: pases completados ≥10 X / conducciones ≥5 X, origen X≥40.");
 }
 function renderVideos(){
  const list=officialVideos(state.videos),root=$("officialVideos");clear(root);
@@ -252,10 +277,15 @@ async function boot(){
  if(state.history?.schema==="fa360.spatial-season-summary-v1"&&state.history.competition===LEAGUE&&state.history.season===PAST)
   fillSelect("historicClub",state.history.teams.map(x=>x.team).sort((a,b)=>a.localeCompare(b,"es")),"Goa");
  const r=$("currentClub");if(!r.disabled)renderCurrent();
- const h=$("historicClub");if(!h.disabled)renderHistoric();
+ const h=$("historicClub");if(!h.disabled&&r.disabled)renderHistoric();
  renderVideos();renderRoster();showSummary();
- r.addEventListener("change",renderCurrent);h.addEventListener("change",renderHistoric);
+ r.addEventListener("change",renderCurrent);
+ h.addEventListener("change",()=>{
+  renderHistoric();
+  put("historyBinding","Selección histórica manual: "+h.value+" · ISL 2021/22. "+
+   "No equivale a "+($("currentClub").value||"equipo sin identificar")+" · temporada 2026/27.");
+ });
 }
-global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally,historicalPlayerRanks});
+global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally,historicalPlayerRanks,historyForCurrentClub});
 if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",boot);else boot();
 })(window);
