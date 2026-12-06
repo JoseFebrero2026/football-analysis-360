@@ -74,6 +74,7 @@ export function renderPlayerComparison(container,{request}={}){
  hero.append(make("h2","Comparador ISL · perfiles tácticos"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · 2 a 5 jugadores · Comparación según función de búsqueda"));
  const spatialLink=make("a","Abrir estudio visual individual · ISL 2021/22");
  spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
+ const directory=make("a","Directorio de fichas deportivas · fuentes públicas");directory.href="./directorio-jugadores.html";directory.style.cssText="display:block;color:#ffbc00;margin-top:8px";hero.append(directory);
  root.append(hero);
  const panel=make("div");panel.className="panel";
  panel.append(make("h3","1. Seleccionar temporada"));
