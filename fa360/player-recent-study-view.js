@@ -22,7 +22,7 @@ function markings(s){
  g.append(svg("rect",{x:.5,y:.5,width:104,height:67}),svg("path",{d:"M52.5 .5V67.5 M.5 13.84H16.5V54.16H.5 M104.5 13.84H88.5V54.16H104.5 M.5 24.84H5.5V43.16H.5 M104.5 24.84H99.5V43.16H104.5"}),svg("circle",{cx:52.5,cy:34,r:9.15}),svg("circle",{cx:11,cy:34,r:.35,fill:"#fff"}),svg("circle",{cx:94,cy:34,r:.35,fill:"#fff"}));
  s.append(g,svg("text",{x:52.5,y:72,"font-size":2.5,"text-anchor":"middle",fill:"#fff"},"Dirección de ataque →"));return s;
 }
-function chart(title){const c=make("article");c.style.cssText="border:1px solid #d6e0ea;border-top:3px solid #ffbc00;border-radius:9px;padding:13px;min-width:0;background:#fff";c.append(make("h3",title));return c}
+function chart(title){const c=make("article");c.className="card";c.style.cssText="border:1px solid #d6e0ea;border-top:3px solid #ffbc00;border-radius:9px;padding:13px;min-width:0;background:#fff";c.append(make("h3",title));return c}
 function heatChart(p){
  const c=chart("Mapa de calor · 16 × 12");
  if(!p.heat){c.append(make("p","N/D · No hay cuadrícula individual validada."));return c}
@@ -33,7 +33,7 @@ function heatChart(p){
 function shotChart(p){
  const c=chart("Mapa de finalización");
  if(p.shots===null){c.append(make("p","N/D · No hay listado de remates validado."));return c}
- if(!p.shots.length){c.append(make("p","Sin remates atribuidos al ID en el bloque leído. No acredita por sí solo un cero oficial."));return c}
+ if(!p.shots.length){c.append(make("p","Sin remates atribuidos al ID en los bloques observados. No acredita por sí solo un cero oficial."));return c}
  const s=pitch("Localización de remates"),usable=p.shots.filter(x=>x.loc);
  for(const x of usable){
   const r=svg("circle",{cx:x.loc[0],cy:x.loc[1],r:x.xg===null?1.2:1.1+2.7*Math.sqrt(x.xg),fill:x.result==="Goal"?"#ffbc00":x.onTarget===true?"#6de0bf":"#ecf0f3",stroke:"#092e37","stroke-width":.35});

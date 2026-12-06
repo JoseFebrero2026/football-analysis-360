@@ -1,4 +1,6 @@
 import {summarizeClubSpatial} from "./player-season-spatial-engine.js";
+import {buildClubSpatialReport} from "./player-season-spatial-report.js";
+import {openPlayerReport} from "./player-report-view.js";
 const make=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=String(s);return e};
 const fmt=v=>v==null?"N/D":typeof v==="number"?v.toLocaleString("es-ES",{maximumFractionDigits:2}):String(v);
 const side=v=>v==="home"?"Local":v==="away"?"Visitante":"Todos";
@@ -30,6 +32,8 @@ export function drawClubSpatialSeason(host,sample,{heatChart,shotChart}){
   heat.append(make("p","Cobertura: "+p.heatMatches+" / "+p.observedMatches+" encuentros con evidencia individual · "+fmt(p.heatMinutes||null)+" min conocidos · "+p.heatMinutesUnknown+" sin minutos · acciones /90 de la muestra: "+fmt(p.heatPer90)));
   shots.append(make("p","Cobertura: "+p.shotMatches+" / "+p.observedMatches+" encuentros con evidencia individual · "+fmt(p.shotMinutes||null)+" min conocidos · "+p.shotMinutesUnknown+" sin minutos · remates observados /90: "+fmt(p.shotsPer90)));
   grid.append(heat,shots);result.append(grid);
+  const print=make("button","Preparar informe visual de temporada (PDF)"),feedback=make("p");feedback.setAttribute("role","status");
+  print.onclick=()=>{try{const {model}=buildClubSpatialReport(sample,{playerId:p.id,venue:venue.value});openPlayerReport(model,{charts:[heat,shots]});feedback.textContent=""}catch(e){feedback.textContent="Informe no disponible: "+String(e.message||e)}};result.append(print,feedback);
   const detail=make("details");detail.append(make("summary","Registro por encuentro · "+p.matchRows.length+" filas"),table(["Fecha","Rival","Condición","ID partido","Minutos","Acciones de calor","Remates observados","Incidencia"],p.matchRows.map(r=>[r.date,r.opponent,side(r.venue),r.matchId,r.minutes,r.heatActions,r.shots,r.conflict])));result.append(detail);
  }
  function refresh(){
