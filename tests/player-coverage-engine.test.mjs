@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {inspectMatch,failedMatch,summarizeCoverage} from "../fa360/player-coverage-engine.js";
+const m={match_id:"m_1",home_team_id:"A",away_team_id:"B"},m2={...m,match_id:"m_2"};
+const row=(teamId,minutes=90,metrics={goals:0})=>({matchId:"m_1",teamId,minutes,metrics,metricDefinitions:{goals:"g"},heatmapAvailable:true});
+test("bloques existentes no acreditan filas útiles",()=>{const r=inspectMatch(m,[{match_id:"m_1",data_type:"players",payload:[]}],[]);const s=summarizeCoverage([m],[r]);assert.equal(s.read,1);assert.equal(s.withMetrics,0);assert.equal(s.withMinutes,0);assert.equal(s.metrics,null)});
+test("distingue minutos positivos, ambos clubes, métricas y mapas",()=>{const r=inspectMatch(m,[{match_id:"m_1",data_type:"heatmaps",payload:{}}],[row("A"),row("B",0)]);assert.equal(r.rows,2);assert.equal(r.positive,1);assert.equal(r.usable,1);assert.equal(r.bothTeams,false);assert.equal(r.heatRows,1)});
+test("separación de errores y partidos sin leer",()=>{const c=summarizeCoverage([m,m2],[failedMatch(m)]);assert.equal(c.failed,1);assert.equal(c.unprocessed,1);assert.equal(c.read,0);assert.equal(c.players,null)});
+test("rechaza datos de otros encuentros y duplicados",()=>{assert.throws(()=>inspectMatch(m,[{match_id:"m_2",data_type:"players"}],[]));assert.throws(()=>inspectMatch(m,[],[row("C")]));assert.throws(()=>summarizeCoverage([m,m],[failedMatch(m)]));assert.throws(()=>summarizeCoverage([m],[failedMatch(m),failedMatch(m)]))});
+test("disponibilidad de indicador exige definición y cobertura completa",()=>{const p={source:"PitchAPI",minutes:90,appearances:1,metrics:{goals:0,passes:20},coverage:{goals:1,passes:0},metricDefinitions:{goals:["g"],passes:["p"]}};const c=summarizeCoverage([m],[inspectMatch(m,[],[row("A")])],[p]);assert.equal(c.metrics.find(x=>x.key==="goals").available,1);assert.equal(c.metrics.find(x=>x.key==="passes").available,0)});
