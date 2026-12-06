@@ -1,0 +1,82 @@
+/* FOOTBALL ANALYSIS 360° — piloto Indian Super League 2026/27 + archivo StatsBomb 2021/22 */
+:root{--navy:#144654;--gold:#458a93;--club-primary:#144654;--club-accent:#458a93;--ink:#1a2e42;--soft:#edf3f6;--line:#dce7ea}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:95px}
+body{margin:0;color:var(--ink);font:14px/1.5 system-ui,-apple-system,Arial,sans-serif;background:linear-gradient(140deg,#f9fcff,#f5f8fa 38%,#ffffff)}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 2% 2%,#fff 0%,transparent 42%),radial-gradient(ellipse at 98% 90%,#fff 0%,transparent 42%);pointer-events:none;z-index:0}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,select:focus-visible{outline:3px solid var(--club-accent);outline-offset:3px}
+#clubWatermark{position:fixed;inset:-9vh -18vw -10vh -18vw;overflow:hidden;pointer-events:none;display:grid;place-items:center;z-index:0;opacity:.115;color:var(--club-primary);font-size:clamp(74px,18vw,220px);font-weight:1000}
+#clubWatermark img{width:min(1350px,125vw);max-height:140vh;object-fit:contain;transform:translate(8vw,5vh) scale(1.13)}
+main,.top{position:relative;z-index:1}
+.wrap{max-width:1390px;margin:auto;padding:0 20px}
+.top{position:sticky;top:0;backdrop-filter:blur(16px);background:#fffffff0;border-bottom:1px solid #dfe6ea;box-shadow:0 5px 25px #0e324013}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px}
+.top strong{display:block;color:#182d45;font-size:17px}
+.top strong em{font-style:normal;color:var(--club-accent)}
+.top small{display:block;color:#6b7987;font-size:10px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav a{text-decoration:none;border:1px solid #e0e9ed;border-radius:10px;padding:8px 11px;background:#fff;font-size:12px;font-weight:800}
+nav a:hover,nav a.active{background:var(--club-primary);color:white;border-color:var(--club-primary)}
+.hero{padding:42px 0 23px}
+.kicker{text-transform:uppercase;letter-spacing:.13em;color:var(--club-primary);font-size:11px;font-weight:900}
+h1{font-size:clamp(36px,5.1vw,70px);letter-spacing:-.05em;line-height:1.04;margin:12px 0 15px}
+h1 em{font-style:normal;color:var(--club-accent)}
+.hero p{font-size:16px;max-width:940px;color:#4f6270}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}
+.actions a,.source-link{display:inline-flex;align-items:center;text-decoration:none;justify-content:center;padding:11px 15px;border-radius:10px;border:1px solid #cddfe5;background:#fff;font-size:12px;font-weight:800;box-shadow:0 5px 17px #23384911}
+.actions a.primary{background:var(--club-primary);color:#fff;border-color:var(--club-primary)}
+.panel{background:#fffffff0;border:1px solid #dfe8ec;border-radius:18px;padding:21px;box-shadow:0 11px 29px #182f4310,0 2px 6px #19344a05;min-width:0}
+.section{margin:20px 0 31px}
+.section h2{margin:0 0 6px;font-size:clamp(21px,2.4vw,27px);letter-spacing:-.035em}
+.section p.lead{margin:0 0 15px;color:#5a7182;max-width:900px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:15px 0}
+label{display:block;font-size:10px;color:#617486;font-weight:900;letter-spacing:.08em;margin-bottom:6px}
+select{width:100%;font:inherit;padding:12px;border:1px solid #c7d7de;border-radius:10px;background:#fff;color:#1a3348}
+select:disabled{opacity:.55}
+.audit{margin:11px 0 14px;padding:10px 12px;border-left:4px solid #21826b;border-radius:7px;background:#eff8f3;color:#19614f;font-size:12px}
+.audit[data-warning="true"]{border-left-color:#d9942d;background:#fff8e9;color:#7f5a20}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.stat{border:1px solid #e1eaef;border-radius:12px;padding:15px;background:#f9fbfc}
+.stat small{display:block;color:#5f7587;font-size:11px}
+.stat strong{font-size:clamp(20px,3vw,34px);display:block;margin:5px 0 0;color:var(--club-primary);line-height:1.2}
+.split{display:grid;grid-template-columns:1.13fr .87fr;gap:15px}
+.table-scroll{max-height:395px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:460px}
+th{text-align:left;font-size:10px;color:#687b8d;background:#f2f6f7;position:sticky;top:0}
+th,td{padding:10px;border-bottom:1px solid #e8eff2}
+td{font-size:12px}
+.compact-note{color:#5d7180;font-size:11px;margin:10px 0 0}
+.coverage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.coverage-item{border-left:3px solid var(--club-accent);background:#f8fbfc;border-radius:7px;padding:11px}
+.coverage-item strong{display:block;font-size:20px;color:#153e50}
+.coverage-item span{font-size:11px;color:#62788a}
+.visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.visual-card{padding:15px;min-width:0}
+.visual-card h3{margin:0 0 4px;font-size:17px}
+.visual-card p{color:#5e7588;font-size:11px;margin:0 0 12px}
+.visual-canvas{background:#113f48;border-radius:11px;overflow:hidden;min-height:160px;padding:8px;color:#d9f0e9}
+.visual-canvas>svg{width:100%;height:auto;max-height:390px;display:block}
+.visual-canvas .three-lane-key{display:flex;gap:6px;margin:8px 0}
+.visual-canvas .three-lane-key-item{flex:1;background:#e6f4f3;color:#174652;padding:5px;text-align:center;border-radius:7px}
+.visual-canvas .three-lane-key-item small{display:block;font-size:9px}
+.visual-canvas .three-lane-key-item strong{font-size:15px}
+.visual-canvas .three-lane-source{font-size:10px;padding:3px 7px;color:#c4e6e2}
+.visual-canvas .three-lane-empty{padding:40px 10px}
+.video-list{display:grid;gap:9px}
+.video-item{display:flex;flex-direction:column;gap:5px;border:1px solid #e2ebef;border-radius:10px;background:#f8fafc;padding:12px;text-decoration:none}
+.video-item strong{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.video-item small{color:#627c89;font-size:11px}
+.video-item:hover{border-color:var(--club-accent)}
+.tag{display:inline-block;font-size:10px;color:#7f5714;background:#fff0d3;padding:6px 9px;border-radius:999px;font-weight:800}
+.tag.green{background:#e5f4ed;color:#13664f}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.sources ul{margin:6px 0;padding-left:17px;font-size:12px;color:#556e80}
+.sources li{margin:8px 0}
+.quiet{font-size:12px;color:#657b89}
+footer{padding:24px 0 45px;color:#607588;font-size:11px;border-top:1px solid #dfe8ed}
+footer a{color:var(--club-primary)}
+@media(max-width:1000px){.coverage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){.topline{align-items:flex-start;flex-direction:column;padding:11px 0}.split,.sources{grid-template-columns:1fr}}
+@media(max-width:590px){.wrap{padding:0 12px}.hero{padding:27px 0 13px}.hero p{font-size:14px}.filters{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.visual-grid{grid-template-columns:1fr}#clubWatermark img{width:205vw;transform:translate(10vw,8vh)}}
+@media print{body{background:#fff}.top nav,.actions{display:none}.top{position:static}.panel{box-shadow:none}.visual-card{break-inside:avoid}#clubWatermark{opacity:.035}}
