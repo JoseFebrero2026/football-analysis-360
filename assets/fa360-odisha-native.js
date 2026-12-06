@@ -20,6 +20,11 @@ function videoValidate(v){
  if(v?.schema!=="fa360.odisha.video-evidence-v1"||v.season!==SEASON||!Array.isArray(v.goals)||!Array.isArray(v.shot_actions)||!Array.isArray(v.match_video_sources))throw Error("Paquete audiovisual incompatible");
  return v;
 }
+function validateLineups(d){
+ if(d?.schema!=="fa360.isl.nominal-lineups-v1"||d.competition!==LEAGUE||d.season!==SEASON||d.team!=="Odisha FC"||!Array.isArray(d.matches)||d.matches.length!==IDS.length||new Set(d.matches.map(x=>x.match_id)).size!==IDS.length)throw Error("Onces nominales incompatibles");
+ for(const m of d.matches){if(!IDS.includes(m.match_id)||!safeUrl(m.source)||!Array.isArray(m.lines)||!m.lines.every(Array.isArray)||m.lines[0]?.length!==1||m.lines.flat().length!==11||new Set(m.lines.flat()).size!==11||!m.lines.flat().every(number)||m.lines.slice(1).map(l=>l.length).join("-")!==m.formation)throw Error("Once nominal incompatible: "+m.match_id)}
+ return d;
+}
 function aggregates(rows){
  if(!rows.length)return null;
  const sum=k=>rows.every(r=>number(r[k]))?rows.reduce((n,r)=>n+r[k],0):null;
@@ -34,12 +39,36 @@ const isOdisha=(l,t)=>l===LEAGUE&&String(t||"").trim().toUpperCase()==="ODISHA F
 const el=(tag,cls,txt)=>{const n=root.document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
 const link=(url,txt)=>{if(!safeUrl(url))return el("span","muted","Sin enlace");const a=el("a","",txt);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
 const option=(select,val,label)=>{const o=el("option","",label);o.value=val;select.append(o)};
-let data=null,video=null,host=null,status=null,view=null,match=null,player=null;
+let data=null,video=null,lineups=null,host=null,status=null,view=null,match=null,player=null;
 function stat(parent,label,value){const n=el("div","odn-stat");n.append(el("small","",label),el("strong","",value));parent.append(n)}
 function section(parent,title,sub){const x=el("section","odn-card");x.append(el("h3","",title));if(sub)x.append(el("p","muted",sub));parent.append(x);return x}
 function table(parent,headers,rows){const wrap=el("div","odn-scroll"),t=el("table"),thead=el("thead"),tr=el("tr");headers.forEach(h=>tr.append(el("th","",h)));thead.append(tr);t.append(thead);const body=el("tbody");for(const row of rows){const r=el("tr");for(const v of row){const c=el("td");if(v&&typeof v==="object")c.append(v);else c.textContent=v==null?"—":String(v);r.append(c)}body.append(r)}t.append(body);wrap.append(t);parent.append(wrap)}
 function source(id){const s=data?.sources?.[id];return s?link(s.url,s.label):el("span","muted","Fuente sin identificar")}
 function bar(parent,label,a,b){const row=el("div","odn-bar");row.append(el("strong","",label));const max=Math.max(a||0,b||0,1);for(const [v,cls,name] of [[a,"odn-own","Odisha"],[b,"odn-opp","Rivales"]]){const line=el("div","odn-barline"),n=el("span","",name+" "+fmt(v)),track=el("div","odn-track"),fill=el("i",cls);fill.style.width=(v==null?0:100*v/max)+"%";track.append(fill);line.append(n,track);row.append(line)}parent.append(row)}
+const svg=(tag,attrs,txt)=>{const n=root.document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=String(txt);return n};
+function lineupPitch(m,roster,selected){
+ const names=new Map(roster.map(p=>[p.number,p]));const field=svg("svg",{viewBox:"0 0 360 470",role:"img","aria-label":m.opponent+" · "+m.formation+" · once nominal"});
+ field.append(svg("rect",{x:1,y:1,width:358,height:468,rx:12,fill:"#0b3440"}));
+ const g=svg("g",{stroke:"#c9e0df","stroke-width":1,fill:"none"});
+ for(const a of [["rect",{x:18,y:19,width:324,height:431}],["path",{d:"M18 234.5H342 M91 19V100H269V19 M135 19V48H225V19 M91 450V369H269V450 M135 450V421H225V450"}],["circle",{cx:180,cy:234.5,r:40}]])g.append(svg(a[0],a[1]));
+ field.append(g);field.append(svg("text",{x:180,y:12,"font-size":8,"text-anchor":"middle",fill:"#e5efee"},"ATAQUE ↑ · ESQUEMA NOMINAL"));
+ m.lines.forEach((row,i)=>row.forEach((n,j)=>{
+  const p=names.get(n),x=18+324*(j+1)/(row.length+1),y=410-i*335/Math.max(1,m.lines.length-1),active=selected===String(n)+"|"+p?.name;
+  const marker=svg("g",{});marker.append(svg("circle",{cx:x,cy:y,r:13,fill:active?"#ffc548":"#7950ae",stroke:"#fff","stroke-width":1.3}),svg("text",{x,y:y+4,"text-anchor":"middle","font-size":11,"font-weight":800,fill:active?"#211529":"#fff"},n),svg("text",{x,y:y+27,"text-anchor":"middle","font-size":9,fill:"#fff"},p?.name?.split(" (")[0].split(" ").slice(-1)[0]||"Sin identificar"),svg("title",{},p?.name||"Dorsal "+n));field.append(marker);
+ }));return field;
+}
+function renderLineups(rows){
+ if(!lineups)return;const ids=new Set(rows.map(m=>m.match_id)),available=lineups.matches.filter(m=>ids.has(m.match_id));
+ const panel=section(view,"Sistemas de juego · onces nominales","Registros archivados de proveedor. Ataque hacia arriba; las posiciones son esquemáticas, no medias ni tracking. El orden lateral no está verificado en vídeo.");
+ const grid=el("div","odn-lineup-grid");
+ for(const m of available){const card=el("div","odn-lineup");card.append(el("strong","",m.formation+" · "+m.opponent),el("p","muted",m.date),lineupPitch(m,data.players,player.value));const sourceRow=el("p","muted");sourceRow.append(link(m.source,"Ficha original"));if(m.alternate_formation)sourceRow.append(el("span",""," · Discrepancia: "+m.alternate_formation));card.append(sourceRow);grid.append(card)}panel.append(grid);
+}
+function profileCard(parent,p){
+ const card=el("div","odn-profile");card.append(el("strong","",p.number+" · "+p.name),el("p","muted",p.position_official+" · "+(p.age==null?"Edad no documentada":p.age+" años")+" · ISL "+SEASON));const stats=el("div","odn-kpis");
+ for(const [label,k] of [["Minutos","minutes"],["Partidos","appearances"],["Titularidades","starts"],["Goles","goals"],["Asistencias","assists"],["Remates","shots"],["A portería","shots_on_target"],["Centros","crosses"],["Entradas ganadas","tackles_won"],["Intercepciones","interceptions"],["Paradas","saves"],["Tiros a puerta recibidos","shots_on_target_faced"]])if(p[k]!=null)stat(stats,label,fmt(p[k]));
+ if(!stats.children.length)card.append(el("p","muted","Identidad de plantilla: estadísticas individuales todavía no documentadas."));else card.append(stats);
+ const row=el("p","muted","Fuente: ");row.append(source(p.stats_source||p.source));card.append(row);parent.append(card);
+}
 function render(){
  view.replaceChildren();
  if(!data){status.textContent="Carga el paquete privado de Odisha. Los datos no salen del navegador.";return}
@@ -51,8 +80,10 @@ function render(){
  const bars=el("div","odn-grid");for(const m of agg.metrics)bar(bars,m.label, m.f,m.a);c.append(bars);c.append(el("p","muted","*Denominación de la tabla de trabajo; comprobar definición de proveedor. Pases: "+fmt(100*agg.metrics.find(x=>x.k==="complete").f/agg.metrics.find(x=>x.k==="passes").f)+" % completados."));
  const matchCard=section(view,"Partidos · sistemas nominales","Los sistemas publicados no equivalen a posiciones medias ni estructuras tácticas verificadas.");
  table(matchCard,["Fecha","Rival","Resultado","Sistema","Posesión","Tiros F/C","Pases C/I","Fuente"],rows.map(m=>[m.date,m.opponent,m.gf+"–"+m.ga,m.formation,m.possession+" %",m.shots_f+"/"+m.shots_a,m.complete_f+"/"+m.passes_f,source(m.source)]));
+ renderLineups(rows);
  const roster=section(view,"Plantilla y rendimiento individual","Plantilla de temporada: 30 identidades en el paquete original. Las estadísticas son de temporada y no cambian con el filtro de partido; — significa sin dato.");
  const filtered=data.players.filter(p=>player.value==="all"||String(p.number)+"|"+p.name===player.value);
+ if(player.value!=="all"&&filtered.length===1)profileCard(roster,filtered[0]);
  table(roster,["#","Jugador","Pos.","Min","PJ","Tit.","G","A","Tiros","A puerta","Centros","Interc.","Fuente"],filtered.map(p=>[p.number,p.name,p.position_official,p.minutes,p.appearances,p.starts,p.goals,p.assists,p.shots,p.shots_on_target,p.crosses,p.interceptions,source(p.stats_source||p.source)]));
  const timeline=section(view,"Cuándo marca y encaja","Reloj oficial del partido. No es tiempo del reproductor.");
  const games=new Set(rows.map(m=>m.match_id)),goals=data.goals.filter(g=>games.has(g.match_id)),base=video?.goals||[];
@@ -73,7 +104,7 @@ function populate(){
  match.replaceChildren();option(match,"all","Temporada · 5 partidos");for(const m of data.matches)option(match,m.match_id,m.date+" · "+m.opponent);
  player.replaceChildren();option(player,"all","Plantilla completa");for(const p of data.players)option(player,p.number+"|"+p.name,p.number+" · "+p.name);render();
 }
-function load(d,v){data=validate(d);if(v)video=videoValidate(v);if(host)populate();return {matches:data.matches.length,players:data.players.length,goals:data.goals.length,shots:data.documented_shot_actions.length}}
+function load(d,v){const next=validate(d),nextVideo=v?videoValidate(v):video;data=next;video=nextVideo;if(host)populate();return {matches:data.matches.length,players:data.players.length,goals:data.goals.length,shots:data.documented_shot_actions.length}}
 function select(league,team){if(host)host.hidden=!isOdisha(league,team)}
 function mount(){
  host=root.document.getElementById("odishaNativePanel");if(!host)return;
@@ -83,9 +114,10 @@ function mount(){
  for(const [label,isVideo] of [["Datos de rival (JSON)",false],["Evidencias de vídeo (JSON)",true]]){const box=el("label","",label),file=el("input");file.type="file";file.accept=".json,application/json";file.addEventListener("change",async()=>{try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error("Archivo demasiado grande");const d=JSON.parse(await f.text());if(isVideo){video=videoValidate(d);render()}else load(d)}catch(e){status.textContent="Archivo rechazado: "+e.message}});box.append(file);controls.append(box)}
  match=el("select");player=el("select");for(const [label,control] of [["Partido",match],["Jugador",player]]){const box=el("label","",label);option(control,"all","Sin datos");box.append(control);controls.append(box);control.addEventListener("change",render)}
  host.append(controls);view=el("div","odn-view");host.append(view);render();
+ const lineupScript=root.document.getElementById("odishaNominalLineups");if(lineupScript)try{lineups=validateLineups(JSON.parse(lineupScript.textContent))}catch(e){status.textContent="Onces rechazados: "+e.message}
  const embedded=root.document.getElementById("odishaNativeData"),embeddedVideo=root.document.getElementById("odishaNativeVideo");if(embedded)try{load(JSON.parse(embedded.textContent),embeddedVideo?JSON.parse(embeddedVideo.textContent):null)}catch(e){status.textContent="Paquete integrado rechazado: "+e.message}
  select(root.document.getElementById("competition")?.value||LEAGUE,root.document.getElementById("team")?.value||"Odisha FC");
 }
-const api=Object.freeze({validate,videoValidate,aggregates,actionUrl,isOdisha,load,select,mount});
+const api=Object.freeze({validate,videoValidate,validateLineups,aggregates,actionUrl,isOdisha,load,select,mount});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else{root.FA360OdishaNative=api;if(root.document?.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount()}
 })(typeof globalThis!=="undefined"?globalThis:this);
