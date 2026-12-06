@@ -1,0 +1,111 @@
+{
+  "schema": "fa360.rival-media-evidence-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "checkedOn": "2026-12-06",
+  "team": "Odisha FC",
+  "videos": [
+    {
+      "matchId": "194639",
+      "date": "2026-10-14",
+      "url": "https://www.youtube.com/watch?v=8VoKMQAmAbo",
+      "kind": "full-replay",
+      "language": "en",
+      "channel": "MG Indian Super League",
+      "verifiedOn": "2026-12-06",
+      "verification": "metadata-only"
+    },
+    {
+      "matchId": "194641",
+      "date": "2026-10-17",
+      "url": "https://www.youtube.com/watch?v=DdsyDa5Tils",
+      "kind": "full-replay",
+      "language": "en",
+      "channel": "MG Indian Super League",
+      "verifiedOn": "2026-12-06",
+      "verification": "metadata-only"
+    },
+    {
+      "matchId": "194647",
+      "date": "2026-10-24",
+      "url": "https://www.youtube.com/watch?v=UN8rjv2Azyw",
+      "kind": "full-replay",
+      "language": "hi",
+      "channel": "MG Indian Super League",
+      "verifiedOn": "2026-12-06",
+      "verification": "metadata-only"
+    },
+    {
+      "matchId": "194658",
+      "date": "2026-11-05",
+      "url": "https://www.youtube.com/watch?v=b8JRpEc1BUc",
+      "kind": "full-replay",
+      "language": "en",
+      "channel": "MG Indian Super League",
+      "verifiedOn": "2026-12-06",
+      "verification": "metadata-only"
+    },
+    {
+      "matchId": "194673",
+      "date": "2026-12-04",
+      "url": "https://www.youtube.com/watch?v=zaCl5zbZmfc",
+      "kind": "broadcast-link",
+      "language": "en",
+      "channel": "MG Indian Super League",
+      "verifiedOn": "2026-12-06",
+      "verification": "metadata-only"
+    }
+  ],
+  "describedEvents": [
+    {
+      "matchId": "194639",
+      "minute": 15,
+      "added": 0,
+      "kind": "attacking-corner-goal",
+      "source": "https://www.youtube.com/watch?v=8VoKMQAmAbo",
+      "description": "La descripción oficial atribuye el empate de Thoiba a un remate de cabeza tras córner. No se ha revisado la ejecución en vídeo."
+    },
+    {
+      "matchId": "194647",
+      "minute": 90,
+      "added": 7,
+      "kind": "opponent-missed-penalty",
+      "source": "https://www.youtube.com/watch?v=UN8rjv2Azyw",
+      "description": "La descripción oficial en hindi registra un penalti de NorthEast en el descuento, que golpeó el marco. No es un gol ni acredita la causa del penalti."
+    }
+  ],
+  "discrepancies": [
+    {
+      "matchId": "194658",
+      "metric": "Segundo gol de Dejan Drazic",
+      "primary": "74′ · Matchcentre",
+      "alternative": "68′ · descripción del vídeo oficial",
+      "primarySource": "https://www.indiansuperleague.com/matchcentre/194658",
+      "alternativeSource": "https://www.youtube.com/watch?v=b8JRpEc1BUc",
+      "note": "Se usa el minuto del Matchcentre para la cronología. Ambas versiones caen en 61–75; no cambia el recuento por franja. Verificar el vídeo."
+    },
+    {
+      "matchId": "194658",
+      "metric": "Tiros del rival",
+      "primary": "26 · Scoretable",
+      "alternative": "28 · descripción del vídeo oficial",
+      "primarySource": "https://www.scoretable.live/football/match/1642191-atk-mohun-bagan-vs-odisha",
+      "alternativeSource": "https://www.youtube.com/watch?v=b8JRpEc1BUc",
+      "note": "No sustituir ni promediar; los recuentos se mantienen asociados a su fuente."
+    },
+    {
+      "matchId": "194647",
+      "metric": "Tiros y posesión",
+      "primary": "5–9 tiros · 45–55 % posesión · Scoretable",
+      "alternative": "5–12 tiros · posesión rival 57 % · descripción del vídeo oficial",
+      "primarySource": "https://www.scoretable.live/football/match/1642180-odisha-vs-northeast-united",
+      "alternativeSource": "https://www.youtube.com/watch?v=UN8rjv2Azyw",
+      "note": "El informe conserva la discrepancia. No se agregan métricas entre fuentes."
+    }
+  ],
+  "notes": [
+    "Se han verificado metadatos de publicaciones, no reproducción ni integridad de la grabación. La última URL se identifica como retransmisión, no replay confirmado mediante esa URL.",
+    "Los minutos son del partido, no segundos de reproducción de YouTube. No se generan clips, capturas ni enlaces temporales no sincronizados.",
+    "Las referencias a acciones a balón parado proceden de descripciones oficiales, no de visionado ni de una clasificación exhaustiva de acciones."
+  ]
+}
