@@ -1,12 +1,11 @@
 import {normalizeMatch,aggregatePlayers,METRICS} from "./player-season-engine.js";
-import {CORE,ADVANCED,compareProfiles,pitchSampleProfile,MIN_MINUTES} from "./player-comparison-policy.js";
+import {pitchSampleProfile,MIN_MINUTES} from "./player-comparison-policy.js";
+import {ROLE_PROFILES,getRoleProfile,compareRole,selectedIds} from "./player-role-profiles.js";
 import {createHistoricalClient} from "./historical-engine.js";
 import {renderPlayerHistory} from "./player-history-view.js";
-const NS="http://www.w3.org/2000/svg";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
-const svg=(tag,attrs={})=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);return x};
 const select=(options)=>{const x=make("select");for(const [value,name] of options)x.add(new Option(name,value));return x};
 const STYLES=[
  ".cmp{padding-bottom:30px;color:#061747}.cmp *{box-sizing:border-box}.cmp h2,.cmp h3{margin:0 0 12px}",
@@ -24,13 +23,15 @@ const STYLES=[
  ".cmp .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:13px}.cmp .dot{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px}",
  ".cmp [hidden]{display:none!important}"
 ].join("\n");
-function drawCommonMetrics(players,target){
+function drawCommonMetrics(players,target,roleId){
  target.replaceChildren();
- const base=compareProfiles(players,{keys:CORE}),advanced=compareProfiles(players,{keys:ADVANCED});
- const title=make("h3","Base común de comparación");target.append(title);
- const status=make("div",base.common+" / "+base.requested+" indicadores comparables · cobertura informativa, no valoración deportiva");status.className="status";target.append(status);
- const note=make("p","Muestra observada, no totales oficiales. "+(!base.sampleAdequate?"Algún jugador tiene menos de "+MIN_MINUTES+" minutos. ":"")+"La posición y la integridad del calendario individual aún no están certificadas; no se genera ranking ni puntuación global.");note.className="small";target.append(note);
+ const {profile,base,advanced}=compareRole(players,roleId);
+ const title=make("h3",profile.position+" · "+profile.label);target.append(title);
+ const status=make("div","Base común: "+base.common+" / "+base.requested+" · avanzada: "+advanced.common+" / "+advanced.requested+" · cobertura informativa, no valoración deportiva");status.className="status";target.append(status);
+ const note=make("p","Perfil de búsqueda seleccionado, no rol verificado de los jugadores. Muestra observada, no totales oficiales. "+(!base.sampleAdequate?"Algún jugador tiene menos de "+MIN_MINUTES+" minutos. ":"")+"No se genera ranking ni puntuación global.");note.className="small";target.append(note);
+ const reading=make("p",profile.reading);reading.className="small";target.append(reading);
  for(const [section,model] of [["Métricas comunes /90",base],["Métricas avanzadas /90 · solo equivalentes",advanced]]){
+  if(!model.requested)continue;
   target.append(make("h3",section));
   const table=make("table"),thead=make("thead"),head=make("tr");["Indicador",...players.map(p=>p.name),"Comparabilidad"].forEach(x=>head.append(make("th",x)));thead.append(head);table.append(thead);
   const body=make("tbody");
@@ -42,7 +43,12 @@ function drawCommonMetrics(players,target){
   }
   table.append(body);const wrap=make("div");wrap.className="table-wrap";wrap.append(table);target.append(wrap);
  }
- const bars=base.rows.filter(r=>r.comparable);
+ if(profile.missing.length){
+  target.append(make("h3","Evidencia complementaria pendiente de integración"));
+  const missing=make("ul");for(const item of profile.missing)missing.append(make("li",item+" · N/D en este comparador"));target.append(missing);
+ }
+ const visualNote=make("p","Visualizaciones prioritarias del perfil (según cobertura): "+profile.visuals.join(" · ")+". No se deducen coordenadas de recuentos.");visualNote.className="small";target.append(visualNote);
+ const bars=[...base.rows,...advanced.rows].filter(r=>r.comparable);
  if(!bars.length){target.append(make("p","No hay indicadores comunes para representar en un gráfico comparado."));return}
  const legend=make("div");legend.className="legend";
  players.forEach((p,i)=>{const s=make("span"),dot=make("i");dot.className="dot";dot.style.background=COLORS[i];s.append(dot,document.createTextNode(p.name));legend.append(s)});target.append(legend);
@@ -64,7 +70,7 @@ export function renderPlayerComparison(container,{request}={}){
  const root=make("section");root.className="cmp";
  const style=make("style");style.textContent=STYLES;root.append(style);
  const hero=make("div");hero.className="hero";
- hero.append(make("h2","Comparador ISL · cinco jugadores"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · Comparación común y avanzada · N/D cuando falta cobertura"));
+ hero.append(make("h2","Comparador ISL · perfiles tácticos"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · 2 a 5 jugadores · Comparación según función de búsqueda"));
  const spatialLink=make("a","Abrir estudio visual individual · ISL 2021/22");
  spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
  root.append(hero);
@@ -76,15 +82,21 @@ export function renderPlayerComparison(container,{request}={}){
  const status=make("div","Seleccione la temporada y pulse Cargar datos almacenados.");status.className="status";
  const progress=make("progress");progress.max=100;progress.value=0;progress.style.cssText="display:none;width:100%;height:13px";
  panel.append(seasonSelect,load,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La primera carga puede ser extensa: no abandones la página durante la lectura."));root.append(panel);
- const choices=make("div");choices.className="panel";choices.hidden=true;choices.append(make("h3","2. Seleccionar cinco jugadores"));
+ const choices=make("div");choices.className="panel";choices.hidden=true;choices.append(make("h3","2. Seleccionar perfil y jugadores"));
+ const roleSelect=select(ROLE_PROFILES.map(p=>[p.id,p.position+" · "+p.label]));roleSelect.id="fa360-role-select";
+ const roleLabel=make("label","Función de scouting buscada");roleLabel.htmlFor=roleSelect.id;
+ const countSelect=select([["2","2 jugadores"],["3","3 jugadores"],["4","4 jugadores"],["5","5 jugadores"]]);countSelect.id="fa360-compare-count";
+ const countLabel=make("label","Número de jugadores");countLabel.htmlFor=countSelect.id;
+ const roleInfo=make("p");roleInfo.className="small";
+ const controls=make("div");controls.className="choices";const roleControl=make("div"),countControl=make("div");roleControl.append(roleLabel,roleSelect,roleInfo);countControl.append(countLabel,countSelect);controls.append(roleControl,countControl);choices.append(controls);
  const picker=make("div");picker.className="choices";choices.append(picker);
- const compare=make("button","Comparar cinco jugadores");compare.disabled=true;choices.append(compare);
+ const compare=make("button","Comparar jugadores");compare.disabled=true;choices.append(compare);
  const refs=[];
  for(let i=0;i<5;i++){
   const block=make("div");block.className="pick";block.style.borderTopColor=COLORS[i];
   const title=make("strong","Jugador "+(i+1)),teamLabel=make("label","Equipo"),playerLabel=make("label","Jugador");
   const team=select([["","Seleccionar equipo"]]),player=select([["","Seleccionar jugador"]]);
-  block.append(title,teamLabel,team,playerLabel,player);picker.append(block);refs.push({team,player});
+  block.append(title,teamLabel,team,playerLabel,player);picker.append(block);refs.push({team,player,block});
  }
  root.append(choices);
  const result=make("div");result.className="panel";result.hidden=true;
@@ -98,9 +110,15 @@ export function renderPlayerComparison(container,{request}={}){
   pair.player.replaceChildren(new Option("Seleccionar jugador",""));
   players.filter(p=>p.teams.some(t=>t.id===pair.team.value)).forEach(p=>pair.player.add(new Option(p.name+" · "+p.minutes+" min",p.id)));
   if([...pair.player.options].some(o=>o.value===old))pair.player.value=old;
-  const ids=refs.map(x=>x.player.value).filter(Boolean);
-  compare.disabled=ids.length!==5||new Set(ids).size!==5;result.hidden=true;
+  updateSelection();
  }
+ function updateSelection(){
+  const count=Number(countSelect.value);
+  refs.forEach((ref,i)=>{ref.block.hidden=i>=count;if(i>=count){ref.team.value="";ref.player.replaceChildren(new Option("Seleccionar jugador",""))}});
+  compare.disabled=!selectedIds(refs.map(x=>x.player.value),count);result.hidden=true;
+ }
+ function updateRole(){const p=getRoleProfile(roleSelect.value);roleInfo.textContent=p.reading+" Seleccionar el perfil no verifica la posición de los jugadores.";result.hidden=true}
+ countSelect.onchange=updateSelection;roleSelect.onchange=updateRole;updateRole();updateSelection();
  refs.forEach((x,i)=>{x.team.onchange=()=>refresh(i);x.player.onchange=()=>refresh(i)});
  function progressText(text,isError=false){status.textContent=text;status.className="status"+(isError?" error":"")}
  load.onclick=async()=>{
@@ -138,17 +156,18 @@ export function renderPlayerComparison(container,{request}={}){
     teams.forEach(([id,label])=>x.team.add(new Option(label,id)));
     x.player.replaceChildren(new Option("Seleccionar jugador",""));
    });
-   choices.hidden=false;compare.disabled=true;
+   choices.hidden=false;updateSelection();
    progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D.");
   }catch(e){if(!cancelled)progressText("Carga incompleta: "+String(e.message||e),true)}
   finally{busy=false;load.disabled=false;seasonSelect.disabled=false;progress.style.display="none"}
  };
  compare.onclick=()=>{
   if(compare.disabled||cancelled)return;
-  const five=refs.map(x=>players.find(p=>p.id===x.player.value)).filter(Boolean);
-  if(five.length!==5)return;
+  const ids=selectedIds(refs.map(x=>x.player.value),Number(countSelect.value));if(!ids)return;
+  const five=ids.map(id=>players.find(p=>p.id===id)).filter(Boolean);
+  if(five.length!==ids.length)return;
   const profiles=five.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut}));
-  drawCommonMetrics(profiles,radarHost);
+  drawCommonMetrics(profiles,radarHost,roleSelect.value);
   tableHost.replaceChildren();
   const t=make("table"),thead=make("thead"),h=make("tr");
   ["Indicador",...five.map(p=>p.name)].forEach(x=>h.append(make("th",x)));
