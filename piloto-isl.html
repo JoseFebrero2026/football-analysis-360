@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Liga piloto Indian Super League — análisis de resultados oficiales 2026/27 y eventos abiertos StatsBomb 2021/22, separados y con atribución.">
+<meta name="theme-color" content="#144654">
+<title>Indian Super League · Liga piloto | FOOTBALL ANALYSIS 360°</title>
+<link rel="stylesheet" href="./assets/fa360-isl-pilot.css?v=20261206">
+</head>
+<body>
+<div id="clubWatermark" aria-hidden="true">FC GOA</div>
+<header class="top">
+ <div class="wrap topline">
+  <div><strong>FOOTBALL ANALYSIS <em>360°</em></strong><small>Del análisis a la toma de decisiones · Proyecto CSU 2026</small></div>
+  <nav aria-label="Navegación">
+   <a href="./presentacion-csu14.html">Portada</a>
+   <a class="active" href="#inicio">Liga piloto ISL</a>
+   <a href="./demo-csu5.html#rival">Rival</a>
+   <a href="./demo-csu5.html#scouting">Scouting</a>
+   <a href="./demo-csu5.html#espacial">Visor táctico</a>
+   <a href="./warehouse.html">Otras ligas</a>
+  </nav>
+ </div>
+</header>
+<main class="wrap" id="inicio">
+<section class="hero" aria-labelledby="pilotTitle">
+ <span class="kicker">Proyecto CSU · Competición piloto · India</span>
+ <h1 id="pilotTitle">INDIAN SUPER <em>LEAGUE</em></h1>
+ <p>Un mismo centro de mando para resultados contrastados, análisis colectivo, exploración de jugadores y vídeo oficial. Dos épocas documentales independientes: <strong>actual 2026/27</strong> e <strong>histórica StatsBomb 2021/22</strong>. La cobertura no disponible aparece como tal: no fabricamos tiros, pases actuales, xG ni imágenes.</p>
+ <div class="actions">
+  <a class="primary" href="#actual">Consultar ISL 2026/27</a>
+  <a href="#historico">Explorar eventos 2021/22</a>
+  <a href="#videos">Consultar vídeos oficiales</a>
+  <a href="./demo-csu5.html#rival">Abrir análisis del rival</a>
+ </div>
+ <span class="tag green">Fuentes y temporadas separadas</span>
+ <span class="tag">Versión de demostración · corte 06/12/2026</span>
+</section>
+<section class="section panel" id="cobertura">
+ <h2>Cobertura disponible, sin mezclar temporadas</h2>
+ <p class="lead">El objetivo de esta liga piloto es mostrar tanto lo que sabemos como lo que todavía no está respaldado por registros de evento.</p>
+ <div class="coverage">
+  <div class="coverage-item"><strong id="coverageCurrent">Consultando resultados…</strong><span>ISL 2026/27 · archivo parcial, no toda la clasificación</span></div>
+  <div class="coverage-item"><strong id="coverageEvents">Consultando eventos…</strong><span>ISL 2021/22 · conjunto histórico StatsBomb</span></div>
+  <div class="coverage-item"><strong id="coverageTeams">—</strong><span>Clubes con eventos históricos 2021/22</span></div>
+  <div class="coverage-item"><strong id="coverageVideo">—</strong><span>Vídeos oficiales con metadatos revalidados, sin equiparar enlaces con partidos completos</span></div>
+ </div>
+ <p class="compact-note" id="coverageUpdated"></p>
+ <p class="compact-note" id="sourceErrors" role="status" aria-live="polite"></p>
+</section>
+<section class="section" id="actual">
+ <h2>Competición actual · Indian Super League 2026/27</h2>
+ <p class="lead">Selecciona un equipo para consultar únicamente los resultados disponibles de esta liga. FC Goa dispone de conciliación adicional con la clasificación oficial a 6 de diciembre; los demás clubes conservan el estado «muestra parcial».</p>
+ <div class="panel">
+  <div class="filters">
+   <div><label for="currentClub">EQUIPO · ISL 2026/27</label><select id="currentClub" disabled><option>Consultando clubes de la liga…</option></select></div>
+   <div><label>IDENTIDAD GRÁFICA</label><div class="compact-note" id="themeEvidence">Escudo y paleta corporativa solo donde exista una fuente ya incorporada; alternativa neutra sin fabricar colores.</div></div>
+  </div>
+  <div class="audit" id="currentStatus" data-warning="true" role="status" aria-live="polite">Comprobando identidad de competición, fuente y fecha de corte…</div>
+  <div class="stats">
+   <div class="stat"><small>Partidos documentados</small><strong id="metricMatches">—</strong></div>
+   <div class="stat"><small>Puntos en la muestra</small><strong id="metricPoints">—</strong></div>
+   <div class="stat"><small>Balance V/E/D</small><strong id="metricRecord">—</strong></div>
+   <div class="stat"><small>Goles a favor / en contra</small><strong id="metricGoals">—</strong></div>
+  </div>
+  <p class="compact-note" id="currentDetails">Los indicadores no se publicarán hasta cargar sus fuentes.</p>
+ </div>
+ <div class="split section">
+  <article class="panel">
+   <h3>Resultados de la muestra verificada</h3>
+   <p class="quiet" id="officialScope">Verificando alcance…</p>
+   <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th><th>Origen</th></tr></thead><tbody id="resultRows"><tr><td colspan="4">Consultando resultados…</td></tr></tbody></table></div>
+   <p class="compact-note"><a id="currentSource" class="source-link" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer">Abrir fuente de resultados</a></p>
+  </article>
+  <article class="panel">
+   <h3>Plantilla FC Goa: cobertura real</h3>
+   <p class="quiet">Snapshot público archivado; no implica que todos estos futbolistas estén inscritos o disponibles hoy.</p>
+   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="stat"><strong id="rosterCount">—</strong><small>Fichas conservadas</small></div>
+    <div class="stat"><strong id="rosterMetrics">—</strong><small>Cobertura individual</small></div>
+   </div>
+   <p class="compact-note" id="rosterScope">Consultando datos de plantilla y límites.</p>
+   <div class="actions"><a href="./demo-csu5.html#scouting">Abrir scouting de jugadores</a><a href="./demo-csu5.html#rival">Abrir rival y resultados</a></div>
+  </article>
+ </div>
+</section>
+<section class="section" id="historico">
+ <h2>Laboratorio táctico · StatsBomb Open Data 2021/22</h2>
+ <p class="lead"><strong>Este material es histórico, no actual.</strong> Cambia de club para inspeccionar sus acciones con balón, principales asociaciones de pases y progresiones reales con coordenadas de la temporada 2021/22.</p>
+ <div class="panel">
+  <div class="filters">
+   <div><label for="historicClub">CLUB CON EVENTOS HISTÓRICOS 2021/22</label><select id="historicClub" disabled><option>Cargando clubes históricos…</option></select></div>
+   <div><label>ALCANCE DE LA FUENTE</label><div class="compact-note" id="historicStatus">Consultando eventos históricos…</div></div>
+  </div>
+  <div class="stats">
+   <div class="stat"><small>Partidos con eventos</small><strong id="historicMatches">—</strong></div>
+   <div class="stat"><small>Pases completados</small><strong id="historicPasses">—</strong></div>
+   <div class="stat"><small>Remates registrados</small><strong id="historicShots">—</strong></div>
+   <div class="stat"><small>xG del conjunto histórico</small><strong id="historicXg">—</strong></div>
+  </div>
+ </div>
+ <div class="visual-grid section">
+  <article class="visual-card panel"><h3>Mapa de calor</h3><p>Acciones con balón documentadas. Intensidad relativa dentro de la muestra de este equipo.</p><div id="heatPitch" class="visual-canvas">Cargando eventos…</div></article>
+  <article class="visual-card panel"><h3>Red de pases</h3><p>Las conexiones principales del registro de temporada. Los nodos son posiciones medias de acciones, no alineación.</p><div id="networkPitch" class="visual-canvas">Cargando relaciones dirigidas…</div><p id="networkScope" class="compact-note"></p></article>
+  <article class="visual-card panel"><h3>Progresiones por tres carriles</h3><p>Distribución porcentual con flechas en dirección del ataque. Total calculado solo con los cinco carriles originales contrastados.</p><div id="lanePitch" class="visual-canvas">Cargando progresiones…</div><p id="laneStatus" class="compact-note"></p></article>
+  <article class="visual-card panel"><h3>Remates a favor y en contra · coordenadas</h3><p>Para el archivo histórico, disponibles en el visor por encuentro: ubica cada tiro en el campograma y marca su procedencia.</p>
+  <div class="audit" data-warning="true">Las coordenadas detalladas se consultan por partido en el visor. No atribuimos remates de la temporada 2021/22 a la competición 2026/27.</div>
+  <div class="actions"><a class="primary" href="./demo-csu5.html#espacial">Abrir visor de tiros y pases</a></div>
+  <div class="quiet">Fuente: <a href="https://github.com/hudl/open-data" target="_blank" rel="noopener noreferrer">StatsBomb Open Data</a>. Las coordenadas, xG y redes agregadas corresponden exclusivamente a partidos históricos.</div>
+  </article>
+ </div>
+</section>
+<section class="section" id="videos">
+ <h2>Videoteca ISL · enlaces al canal oficial</h2>
+ <p class="lead">Selección de vídeos con metadatos verificables. No se afirma que sean partidos completos y no hay sincronización automática del enlace con eventos espaciales.</p>
+ <div class="split">
+  <article class="panel">
+   <h3>Publicaciones oficiales disponibles</h3>
+   <p class="quiet" id="videoCount">Consultando enlaces…</p>
+   <div id="officialVideos" class="video-list">Cargando enlaces…</div>
+   <p class="compact-note" id="videoScope"></p>
+  </article>
+  <article class="panel">
+   <h3>Qué falta para automatizar el vídeo</h3>
+   <p class="quiet">Un enlace público no acredita permiso para copiar o cortar un vídeo. Para vincular acciones tácticas necesitamos la autorización o un mecanismo admitido por el proveedor, además de identificadores de evento y marcas temporales fiables.</p>
+   <div class="audit" data-warning="true">Estado: reproducción/enlace oficial disponible; cortes automáticos sincronizados pendientes de permisos y de eventos actuales.</div>
+   <p class="quiet"><a class="source-link" href="https://www.youtube.com/@indiansuperleague" target="_blank" rel="noopener noreferrer">Abrir canal oficial ISL</a></p>
+  </article>
+ </div>
+</section>
+<section class="section" id="modelo">
+ <h2>Cómo llevaremos este estándar a otras ligas</h2>
+ <div class="sources">
+  <article class="panel">
+   <h3>Arquitectura reutilizable</h3>
+   <ul>
+    <li><strong>Resultados y calendario:</strong> competición, temporada, fecha del corte, IDs y fuente por encuentro.</li>
+    <li><strong>Scouting:</strong> ficha del futbolista y cobertura individual real; nulos cuando no exista métrica.</li>
+    <li><strong>Eventos tácticos:</strong> pases y receptores, remates con coordenadas, mapa de calor y progresiones, siempre según cobertura real.</li>
+    <li><strong>Vídeo:</strong> URL original, tipo de publicación, derechos y sincronización solo si es válida.</li>
+   </ul>
+  </article>
+  <article class="panel">
+   <h3>Reglas de publicación</h3>
+   <ul>
+    <li><strong>Confirmado:</strong> resultado de competición y temporada correctas, fuente y fecha explícitas.</li>
+    <li><strong>Histórico:</strong> visible solo como muestra de aprendizaje y etiquetado con temporada original.</li>
+    <li><strong>Parcial:</strong> se declara el número de partidos cubiertos; no se equipara a una temporada completa.</li>
+    <li><strong>No disponible:</strong> no se simula la información ni se genera una conclusión táctica no respaldada.</li>
+   </ul>
+  </article>
+ </div>
+ <p class="compact-note">El piloto define la estructura que aplicaremos a Primera y Segunda Federación. No garantiza que exista para ellas la misma profundidad de datos o autorizaciones.</p>
+</section>
+<footer>FOOTBALL ANALYSIS 360° · Proyecto Final CSU · 14 de diciembre de 2026 · <a href="./presentacion-csu14.html">Volver a la presentación</a> · <a href="https://github.com/JoseFebrero2026/football-analysis-360" target="_blank" rel="noopener noreferrer">Repositorio y fuentes</a></footer>
+</main>
+<script src="./assets/fa360-club-theme.js"></script>
+<script src="./assets/fa360-league-audit.js"></script>
+<script src="./assets/fa360-three-lane-pitch.js"></script>
+<script src="./assets/fa360-isl-pilot.js"></script>
+</body>
+</html>
