@@ -4,6 +4,7 @@ import {ROLE_PROFILES,getRoleProfile,compareRole,selectedIds} from "./player-rol
 import {createHistoricalClient} from "./historical-engine.js";
 import {renderPlayerHistory} from "./player-history-view.js";
 import {renderCandidateSearch} from "./candidate-search-view.js";
+import {renderPrivateDossier} from "./player-dossier-private.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -91,7 +92,7 @@ export function renderPlayerComparison(container,{request}={}){
  const countLabel=make("label","Número de jugadores");countLabel.htmlFor=countSelect.id;
  const roleInfo=make("p");roleInfo.className="small";
  const controls=make("div");controls.className="choices";const roleControl=make("div"),countControl=make("div");roleControl.append(roleLabel,roleSelect,roleInfo);countControl.append(countLabel,countSelect);controls.append(roleControl,countControl);choices.append(controls);
- const candidates=renderCandidateSearch(choices,{onUse:useCandidates});
+ const candidates=renderCandidateSearch(choices,{onUse:useCandidates,onOpen:openDossier});
  const picker=make("div");picker.className="choices";choices.append(picker);
  const compare=make("button","Comparar jugadores");compare.disabled=true;choices.append(compare);
  const refs=[];
@@ -107,7 +108,9 @@ export function renderPlayerComparison(container,{request}={}){
  const radarHost=make("div"),tableHost=make("div");tableHost.className="table-wrap";
  const note=make("p","La comparación utiliza exclusivamente métricas de igual definición y por 90 minutos observados. La profundidad del dato no se confunde con el rendimiento.");note.className="small";
  result.append(note,radarHost,tableHost);root.append(result);container.append(root);
+ const dossier=renderPrivateDossier(root,{client});
  const disposeHistory=renderPlayerHistory(root,{client});
+ function openDossier(id){const p=players.find(x=>x.id===id);if(p)dossier.show(p)}
  function refresh(i){
   const pair=refs[i],old=pair.player.value;
   pair.player.replaceChildren(new Option("Seleccionar jugador",""));
@@ -134,7 +137,7 @@ export function renderPlayerComparison(container,{request}={}){
  load.onclick=async()=>{
   if(busy||cancelled)return;
   busy=true;load.disabled=true;seasonSelect.disabled=true;choices.hidden=true;result.hidden=true;
-  season=seasonSelect.value;progress.style.display="block";progress.value=0;
+  dossier.reset();season=seasonSelect.value;progress.style.display="block";progress.value=0;
   try{
    progressText("Consultando calendario de "+season+"...");
    matches=(await client.matches("l_1qpFVw",season)).filter(m=>m.status==="finished");
@@ -191,7 +194,8 @@ export function renderPlayerComparison(container,{request}={}){
   row("Fuente",five.map(p=>p.source));
   row("Alcance",five.map(()=> "Muestra de partidos almacenados"));
   row("Partidos con mapa de calor",five.map(p=>String(p.hasHeatmap)));
-  t.append(tb);tableHost.append(t);result.hidden=false;
+  t.append(tb);tableHost.append(t);const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
+  five.forEach(p=>{const b=make("button","Ficha · "+p.name);b.onclick=()=>openDossier(p.id);actions.append(b)});tableHost.append(actions);result.hidden=false;
  };
- return ()=>{cancelled=true;disposeHistory();root.remove()};
+ return ()=>{cancelled=true;disposeHistory();dossier.dispose();root.remove()};
 }

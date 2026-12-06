@@ -24,7 +24,8 @@ export function buildPlayerHistory(rows,seasons=HISTORY_SEASONS){
 }
 export function observedMetric(p,k){
  const v=p?.metrics?.[k];
- return Number.isFinite(v)&&p.coverage?.[k]===p.appearances?v:null;
+ const defs=p.metricDefinitions?.[k];
+ return Number.isFinite(v)&&p.coverage?.[k]===p.appearances&&(!defs||defs.length===1)?v:null;
 }
 export {metricPer90};
 export async function loadPlayerHistory(client,{seasons=HISTORY_SEASONS,leagueId="l_1qpFVw",signal,onProgress=()=>{}}={}){

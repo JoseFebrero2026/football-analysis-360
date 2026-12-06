@@ -1,4 +1,5 @@
 import {buildDirectory,filterDirectory,ageAt} from "./player-directory-engine.js";
+import {rosterDossierUrl} from "./player-dossier-engine.js";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/live/players/";
 const $=id=>document.getElementById(id),make=(t,s)=>{const el=document.createElement(t);if(s!==undefined)el.textContent=String(s);return el};
 const state={records:[],results:[],page:0,asOf:new Date().toISOString().slice(0,10),failed:[]},SIZE=12;
@@ -29,7 +30,7 @@ function card(row){
  if(p.identity){const li=make("li","Identidad revisada "+p.identity.reviewedAt+" · ");li.append(source(p.identity.url,"ficha oficial ISL"));list.append(li)}
  for(const [k,e] of Object.entries(p.fields)){const li=make("li",(labels[k]||k)+": "+e.value+" · "+(e.publishedAt?"Publicado "+e.publishedAt+" · ":"Fecha de publicación no indicada · ")+"Consultado "+e.checkedAt+" · ");li.append(source(e.url,"evidencia"));list.append(li)}
  for(const e of p.contractEvents){const li=make("li",e.announcedAt+" · "+e.kind+" · "+e.club+" · "+e.term+" · ");li.append(source(e.url,"anuncio oficial"));list.append(li)}
- det.append(list);c.append(det);return c;
+ det.append(list);c.append(det);const link=make("a","Abrir ficha integral");link.href=rosterDossierUrl(p);link.style.cssText="display:block;margin-top:12px;font-weight:700";c.append(link);return c;
 }
 function render(){
  $("cards").replaceChildren();

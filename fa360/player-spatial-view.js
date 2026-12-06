@@ -1,4 +1,5 @@
 import {SEASON,collectPlayer,summarize,drawable} from "./player-spatial-engine.js";
+import {resolveHistoricalStudy,spatialDossierUrl} from "./player-dossier-engine.js";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/historic/isl-2021-22/";
 const RAW="https://raw.githubusercontent.com/hudl/open-data/master/data/events/";
 const $=id=>document.getElementById(id),make=(t,s)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;return x};
@@ -94,7 +95,7 @@ async function load(){
   }
   if(seq!==state.sequence||ctl.signal.aborted)return;
   state.actions=actions;state.loaded={position:p.position};
-  $("name").textContent=p.name;$("identity").textContent=t.team+" · ISL "+SEASON+" · ID StatsBomb "+p.id+(p.position?" · "+p.position:"");
+  $("name").textContent=p.name;const dossier=$("playerDossierLink");if(dossier)dossier.href=spatialDossierUrl(t.team,p.id);$("identity").textContent=t.team+" · ISL "+SEASON+" · ID StatsBomb "+p.id+(p.position?" · "+p.position:"");
   $("scope").textContent=read+" / "+matches.length+" encuentros cotejados con el archivo · "+withActions+" con acciones seleccionables del jugador"+(scope==="season"?" · muestra de club archivada, no equivale a todas las apariciones": " · "+matches[0].date+" · "+matches[0].home+" "+matches[0].home_goals+"–"+matches[0].away_goals+" "+matches[0].away);
   $("rawLink").href=scope==="season"?"https://github.com/hudl/open-data":RAW+scope+".json";
   options($("pattern"),[["all","Todos"],...[...new Set(actions.map(x=>x.pattern).filter(Boolean))].sort().map(x=>[x,x])],"all");
@@ -111,7 +112,9 @@ async function init(){
   state.catalog.sort((a,b)=>b.date.localeCompare(a.date));state.teams=summary.teams.filter(t=>t.season===SEASON&&Array.isArray(t.players)&&matchesFor(t.team).length);
   options($("club"),state.teams.map(t=>[t.team,t.team]).sort((a,b)=>a[1].localeCompare(b[1],"es")),"Goa");
   if(!state.teams.length)throw Error("No hay clubes con eventos");
-  fillClub();await load();
+  const target=resolveHistoricalStudy(state.teams,window.location.search);
+  if(target){$("club").value=target.club;fillClub();$("player").value=target.id;$("match").value="season";invalidate();setStatus("Jugador solicitado seleccionado. Pulsa Actualizar estudio para cargar sus encuentros.");}
+  else{fillClub();await load();}
  }catch(e){setStatus("No disponible: "+String(e.message||e))}
 }
 $("club").onchange=fillClub;$("player").onchange=invalidate;$("match").onchange=invalidate;

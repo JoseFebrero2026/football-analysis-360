@@ -43,7 +43,7 @@ export function buildDirectory(snapshots,evidence){
    // Exact reviewed snapshot binding: no fallback to names, shirt, position or other provider IDs.
    const matched=r&&r.name===p.name&&r.clubId===s.club_id&&r.league===p.league&&r.snapshotDate===p.original_snapshot_date?r:null;
    out.push({rosterId:p.id,identity:matched?.identity??null,name:p.name,clubId:s.club_id,club:p.team,competition:p.league,season:p.season,snapshotDate:p.original_snapshot_date,rosterSource:typeof p.source_url==="string"&&p.source_url.startsWith("https://")?p.source_url:null,position:p.position||null,shirt:Number.isInteger(p.shirt_number)&&p.shirt_number>=0?p.shirt_number:null,reportedAge:Number.isInteger(p.age)&&p.age>=0&&p.age<=100?p.age:null,
-    fields:matched?.fields??{},contractEvents:matched?.contractEvents??[],currentContract:null,metricAvailability:["minutes","goals","assists","appearances"].some(k=>typeof p[k]==="number"&&Number.isFinite(p[k])),linkedProviders:[]});
+    fields:matched?.fields??{},contractEvents:matched?.contractEvents??[],currentContract:null,snapshotMetrics:Object.fromEntries(["appearances","minutes","goals","assists"].map(k=>[k,typeof p[k]==="number"&&Number.isFinite(p[k])&&p[k]>=0?p[k]:null])),statisticalScope:p.statistical_scope||null,metricAvailability:["minutes","goals","assists","appearances"].some(k=>typeof p[k]==="number"&&Number.isFinite(p[k])),linkedProviders:[]});
   }
  }
  return out.sort((a,b)=>a.name.localeCompare(b.name,"es")||a.rosterId.localeCompare(b.rosterId));
