@@ -703,6 +703,15 @@
       if (localVideo) play();
       return true;
     }
+    // Open the original without inferred time marks. The caller owns the selected documentary reference.
+    function prepareReference(action) {
+      if(destroyed||busy||exportJob||!action||M.hasClip(action))return false;
+      var next=M.clipSource(action);
+      if(!next||next.kind!=='youtube'){status('La referencia no tiene un vídeo de YouTube válido.','warn',true);return false;}
+      if(equalSource(source,next)&&ready){pause();stopRange();clearExport();inPoint=null;outPoint=null;markerDrafts={};loadingAction=null;showMarks();renderActions();}
+      else openSource(next,false);
+      save();return true;
+    }
     function playAction(action) {
       if (destroyed) return false;
       if (exportJob) { status('Cancela la preparación del clip antes de abrir otra acción.', 'info', true); return false; }
@@ -862,6 +871,7 @@
 
     return {
       playAction: playAction,
+      prepareReference: prepareReference,
       isExporting: function () { return Boolean(exportJob); },
       refreshActions: function (next) {
         if (destroyed) return;

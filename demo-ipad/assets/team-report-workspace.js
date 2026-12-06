@@ -42,6 +42,7 @@
   var imageBusy = false;
   var videoWorkspaceHandle = null;
   var videoGeneration = 0;
+  var pendingAgendaReference = '', agendaLoading = false, agendaModule = null;
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -256,8 +257,9 @@
     host.innerHTML = '<div class="fatw">' +
       '<header class="fatw-hero"><div><span class="fatw-eyebrow">FOOTBALL ANALYSIS 360° · INFORME DE EQUIPO</span><h2>De la evidencia al plan de partido</h2><p>Observa al rival, ordena las fases y prepara la respuesta de tu equipo.</p></div><div class="fatw-version">V1.35.1<small>Reloj del partido · nueva interfaz</small></div></header>' +
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
-      button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') +
+      button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') + button('load-odisha-agenda', 'Cargar agenda Odisha · 06/12') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
+      '<p class="fatw-small">Agenda Odisha: incorpora las referencias documentales del informe público, sin reemplazar tus dossiers ni crear marcas de vídeo ficticias. Guardado en este navegador.</p>' +
       '<p id="fatw-storage" class="fatw-storage" role="status"></p><p id="fatw-notice" class="fatw-notice" role="status" hidden></p>' +
       '<details class="fatw-card fatw-meta"' + (!d.name ? ' open' : '') + '><summary>Ficha del dossier <span>Equipos, partido y referencias</span></summary><div class="fatw-grid fatw-meta-fields">' +
       input('Equipo propio', d.own, 'data-meta="own" maxlength="90"') + input('Rival', d.name, 'data-meta="name" maxlength="100"') +
@@ -298,7 +300,7 @@
       '<p class="fatw-observation">' + esc(a.observation || 'Hecho observado pendiente de completar.') + '</p>' +
       (a.interpretation || a.preparation ? '<details class="fatw-detail"><summary>Interpretación y aplicación</summary>' + (a.interpretation ? '<p><b>Interpretación:</b> ' + esc(a.interpretation) + '</p>' : '') + (a.preparation ? '<p><b>Para preparar el partido:</b> ' + esc(a.preparation) + '</p>' : '') + '</details>' : '') +
       '<div class="fatw-links">' + links(a) + '</div><div class="fatw-row">' +
-      (clip(a) ? button('watch', '▶ Ver secuencia', 'fatw-primary', ' data-id="' + esc(a.id) + '"') : '') +
+      (clip(a) ? button('watch', '▶ Ver secuencia', 'fatw-primary', ' data-id="' + esc(a.id) + '"') : a.agendaRef && videoId(a.videourl) ? button('mark-agenda', 'Abrir vídeo y marcar referencia', 'fatw-primary', ' data-id="' + esc(a.id) + '"') : '') +
       button('edit-action', 'Editar', '', ' data-id="' + esc(a.id) + '"') +
       button('action-to-plan', '+ Al plan', '', ' data-id="' + esc(a.id) + '"') +
       button('delete-action', 'Eliminar', 'fatw-danger fatw-push', ' data-id="' + esc(a.id) + '"') + '</div></article>';
@@ -420,6 +422,7 @@
   }
 
   function destroyVideoWorkspace() {
+    pendingAgendaReference = '';
     videoGeneration++;
     if (videoWorkspaceHandle) {
       try { videoWorkspaceHandle.destroy(); } catch (_) { /* A failed media teardown must not discard the dossier. */ }
@@ -459,6 +462,7 @@
       },
       onClipCreate: function (segment) {
         if (generation !== videoGeneration || state.selected !== ownerId) return false;
+        if (pendingAgendaReference) return attachAgendaReference(segment, ownerId);
         return newAction(segment);
       },
       onPlaylistChange: function (playlist) {
@@ -478,7 +482,49 @@
       }
     });
   }
+  async function loadAgenda() {
+    if (agendaLoading || imageBusy || (videoWorkspaceHandle && videoWorkspaceHandle.isExporting())) return;
+    agendaLoading = true;
+    var control = host.querySelector('[data-do="load-odisha-agenda"]'); if (control) control.disabled = true;
+    note('Comprobando evidencias de la agenda Odisha…');
+    try {
+      var module = agendaModule || await import('../../fa360/isl-rival-video-agenda.js');
+      var incoming = await module.loadOdishaVideoAgenda(M);
+      if (imageBusy || (videoWorkspaceHandle && videoWorkspaceHandle.isExporting())) throw new Error('Finaliza primero la operación del dossier.');
+      var result = module.mergeVideoAgenda(state, incoming, M);
+      agendaModule = module; state = result.workspace; tab = 'evidence'; editId = ''; pendingPlanAction = ''; filter = {section:'',text:'',review:''};
+      var saved = persist(); buildShell();
+      note((result.created?'Agenda documental incorporada: ':'Dossier existente seleccionado, sin sobrescribir: ')+result.count+' referencias. '+(saved?'Guardado local.':'Guardado local no disponible; descarga Respaldo JSON.')+' Ninguna marca se ha calculado desde el minuto de partido.',saved?'ok':'warn');
+    } catch (error) { note('No se pudo cargar la agenda: '+error.message+'. No se han reemplazado los dossiers.', 'error'); }
+    finally { agendaLoading = false; var b = host.querySelector('[data-do="load-odisha-agenda"]'); if(b)b.disabled=false; }
+  }
+  function markAgendaReference(a) {
+    if (!a || clip(a) || !a.agendaRef || !videoId(a.videourl)) return;
+    if (tab !== 'evidence') {tab='evidence';renderTab();} mountVideoWorkspace();
+    if (!videoWorkspaceHandle || typeof videoWorkspaceHandle.prepareReference !== 'function') {note('Visor no disponible. Abre el enlace original o recarga la página.','warn');return;}
+    pendingAgendaReference='';
+    if(!videoWorkspaceHandle.prepareReference(a))return;
+    pendingAgendaReference=a.id;
+    note('Referencia seleccionada: '+a.sourcematch+'. Localiza la acción por el reloj de partido; marca inicio y final reales en el visor. Al pulsar Crear acción se vinculará el intervalo a esta referencia.','info');
+    host.querySelector('#fatw-video-workspace').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function attachAgendaReference(segment, ownerId) {
+    if(!pendingAgendaReference || !agendaModule) {note('Vuelve a seleccionar la referencia antes de guardar el tramo.','warn');return false;}
+    var target=actionById(pendingAgendaReference);
+    if(!target||ownerId!==state.selected){pendingAgendaReference='';return false;}
+    if(!window.confirm('¿Vincular las marcas actuales a esta referencia? '+target.sourcematch+' · '+segment.start+'–'+segment.end+' de vídeo. Confirma únicamente si has comprobado que es la acción correcta.'))return false;
+    try{
+      var next=agendaModule.attachAgendaInterval(dossier(),target.id,segment,M);
+      var owner=state.dossiers.find(x=>x.id===ownerId);owner.actions=next.actions;
+      pendingAgendaReference='';editId=target.id;
+      var saved=persist();setHeader();renderActionEditor();renderEvidenceList();
+      note('Intervalo vinculado a la referencia original. La fase y revisión siguen pendientes de tu contraste.'+(saved?'':' Descarga el respaldo para conservarlo.'),saved?'ok':'warn');
+      host.querySelector('#fatw-editor').scrollIntoView({behavior:'smooth',block:'nearest'});
+      return true;
+    }catch(error){note(error.message+' Selecciona de nuevo la referencia si es necesario.','error');return false;}
+  }
   function showVideo(a) {
+    pendingAgendaReference='';
     if (!clip(a)) { note('La evidencia todavía no tiene un intervalo válido de vídeo.', 'warn'); return; }
     if (tab !== 'evidence') { tab = 'evidence'; renderTab(); }
     mountVideoWorkspace();
@@ -707,7 +753,9 @@
     }
     if (cmd === 'recovery') { download(recoveryRaw, 'FA360_Almacenamiento_Original_Recuperacion.json'); return; }
     if (cmd === 'import') { host.querySelector('#fatw-import-file').click(); return; }
-    if (cmd === 'new-action') { newAction(); return; }
+    if (cmd === 'load-odisha-agenda') { loadAgenda(); return; }
+    if (cmd === 'mark-agenda') { if (!agendaModule) { import('../../fa360/isl-rival-video-agenda.js').then(function(m){agendaModule=m;var row=actionById(control.dataset.id);if(row)markAgendaReference(row);}).catch(function(e){note('No se pudo cargar el adaptador: '+e.message,'error');}); } else markAgendaReference(actionById(control.dataset.id)); return; }
+    if (cmd === 'new-action') { pendingAgendaReference='';newAction(); return; }
     if (cmd === 'edit-action') {
       editId = control.dataset.id;
       if (tab !== 'evidence') { tab = 'evidence'; renderTab(); } else renderActionEditor();
@@ -717,6 +765,7 @@
     if (cmd === 'watch') { a = actionById(control.dataset.id); if (a) showVideo(a); return; }
     if (cmd === 'delete-action') {
       if (!window.confirm('¿Eliminar esta evidencia? Las decisiones conservarán su referencia como no disponible.')) return;
+      if(pendingAgendaReference===control.dataset.id)pendingAgendaReference='';
       d.actions = d.actions.filter(function (row) { return row.id !== control.dataset.id; });
       if (editId === control.dataset.id) editId = '';
       persist(); setHeader(); renderTab(); note('Evidencia eliminada. Las referencias del plan no se han borrado.'); return;
