@@ -81,3 +81,18 @@ test("La llamada HTTP aplica el mismo contrato compartido",async()=>{
  await assert.rejects(b.fetchLeague("../private"),/ID de competición/);
  await assert.rejects(b.fetchLeague("IND_1_super-league"),/404/);
 });
+
+test("Marcadores imposibles no cierran partidos ni contaminan resultados",()=>{
+ const {bridge:b}=harness();
+ for(const score of [-1,1.5,"-1","1.5","0x2","1e2",NaN,Infinity]){
+   assert.equal(b.completedMatch(fixture,[{...result,ft_home:score}]),false);
+ }
+ assert.equal(b.completedMatch(fixture,[{...result,ft_home:"0",ft_away:"0"}]),true);
+ const raw={schema:"fa360.league-v1",competition:"IND_1_super-league",season:"2026/27",fixtures:[],matches:[
+  {id:"valid",home:"A",away:"B",home_goals:0,away_goals:0},
+  {id:"negative",home:"A",away:"C",home_goals:-1,away_goals:2},
+  {id:"fraction",home:"B",away:"C",home_goals:1.5,away_goals:0}
+ ]};
+ assert.equal(b.normalizeLeague(raw).results.length,1);
+ assert.equal(b.normalizeLeague(raw).results[0].id,"valid");
+});
