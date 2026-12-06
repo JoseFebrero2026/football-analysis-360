@@ -8,8 +8,8 @@ const CSS=`
 `;
 export function renderReportDocument(doc,m,{charts=[],assets={brand:BRAND,statsbomb:SBLOGO}}={}){
  if(m?.schema!=="fa360.individual-report-v1"||!m.identity?.name||!Array.isArray(m.kpis)||!Array.isArray(m.tables)||!Array.isArray(charts)||m.visual&&(m.kind==="pitch-comparison"?charts.length!==4:m.kind==="pitch-season-spatial"?charts.length!==2:charts.length<6)||!m.visual&&charts.length)throw Error("Informe o campogramas no válidos.");
- const comparison=m.kind==="pitch-comparison";
- doc.documentElement.lang="es";doc.title=m.identity.name+(comparison?" · Informe comparativo FA360":" · Informe individual FA360");
+ const comparison=m.kind==="pitch-comparison",fit=m.kind==="pitch-tactical-fit";
+ doc.documentElement.lang="es";doc.title=m.identity.name+(fit?" · Encaje táctico FA360":comparison?" · Informe comparativo FA360":" · Informe individual FA360");
  const style=make(doc,"style",CSS),viewport=make(doc,"meta");viewport.name="viewport";viewport.content="width=device-width, initial-scale=1";doc.head.replaceChildren(viewport,style);
  const toolbar=make(doc,"div");toolbar.className="toolbar";const message=make(doc,"p","Vista previa · Comprueba el alcance y las fuentes antes de compartir. Las notas nuevas son opcionales y no se guardan automáticamente.");
  const print=make(doc,"button","Imprimir / Guardar PDF"),close=make(doc,"button","Cerrar");close.className="secondary";toolbar.append(message,print,close);
@@ -18,12 +18,12 @@ export function renderReportDocument(doc,m,{charts=[],assets={brand:BRAND,statsb
  function img(url,alt){const x=make(doc,"img");x.alt=alt;if(url){x.src=url;images.push(x)}return x}
  function sheet(title){
   const s=make(doc,"section");s.className="sheet";
-  const head=make(doc,"div");head.className="head";const left=make(doc,"div");left.className="left";const a=make(doc,"span","FOOTBALL ANALYSIS 360° · "+(comparison?"INFORME COMPARATIVO":"INFORME INDIVIDUAL"));a.className="eyebrow";left.append(a,make(doc,"strong",i.name+" · "+i.club+" · "+i.season),make(doc,"span",i.source+" · ID "+i.id));head.append(left,img(assets.brand,"FOOTBALL ANALYSIS 360°"));
+  const head=make(doc,"div");head.className="head";const left=make(doc,"div");left.className="left";const a=make(doc,"span","FOOTBALL ANALYSIS 360° · "+(fit?"ENCAJE TÁCTICO":comparison?"INFORME COMPARATIVO":"INFORME INDIVIDUAL"));a.className="eyebrow";left.append(a,make(doc,"strong",i.name+" · "+i.club+" · "+i.season),make(doc,"span",i.source+" · ID "+i.id));head.append(left,img(assets.brand,"FOOTBALL ANALYSIS 360°"));
   s.append(head,make(doc,"h2",title));root.append(s);return s;
  }
  function footer(s){const x=make(doc,"p","FA360 · Del análisis a la toma de decisiones · José Ángel Febrero · CSU Análisis aplicado al Fútbol");x.className="footer";s.append(x)}
  function table(s,t){const wrap=make(doc,"div");wrap.className="tablewrap";wrap.append(make(doc,"h3",t.title));if(!t.rows.length){wrap.append(make(doc,"p","N/D · Sin registros disponibles."));s.append(wrap);return}const el=make(doc,"table"),thead=make(doc,"thead"),tr=make(doc,"tr");for(const h of t.headers)tr.append(make(doc,"th",h));thead.append(tr);el.append(thead);const body=make(doc,"tbody");for(const values of t.rows){const row=make(doc,"tr");for(const v of values)row.append(make(doc,"td",fmt(v)));body.append(row)}el.append(body);wrap.append(el);s.append(wrap)}
- const s=sheet(comparison?"01 · Candidatos y perfil buscado":"01 · Perfil y rendimiento");
+ const s=sheet(fit?"01 · Modelo de juego y función requerida":comparison?"01 · Candidatos y perfil buscado":"01 · Perfil y rendimiento");
  const banner=make(doc,"div");banner.className="banner";banner.append(make(doc,"h1",i.name),make(doc,"p",i.club+" · "+i.season+" · "+fmt(i.position)),make(doc,"p",i.source+" · ID "+i.id));s.append(banner);
  const scope=make(doc,"p",m.scope);scope.className="scope";s.append(scope);
  const when=make(doc,"p","Generado "+m.generatedAt.slice(0,10)+(m.consultedAt?" · consulta de la muestra "+m.consultedAt.replace("T"," ").slice(0,19)+" UTC":""));when.className="notice";s.append(when);
@@ -32,7 +32,7 @@ export function renderReportDocument(doc,m,{charts=[],assets={brand:BRAND,statsb
  const k=make(doc,"div");k.className="kpis";for(const [label,value] of m.kpis){const c=make(doc,"div");c.className="kpi";c.append(make(doc,"strong",fmt(value)),make(doc,"span",label));k.append(c)}s.append(k);
  if(m.temporal.length){s.append(make(doc,"h3","Intervenciones por franja"));const time=make(doc,"div");time.className="time";const max=Math.max(1,...m.temporal.map(x=>x.value));for(const x of m.temporal){const c=make(doc,"div");c.className="time-cell";const track=make(doc,"div");track.className="track";const bar=make(doc,"div");bar.className="bar";bar.style.height=100*x.value/max+"%";track.append(bar);c.append(make(doc,"strong",x.value),track,make(doc,"span",x.label));time.append(c)}s.append(time,make(doc,"p","Acciones del filtro; no equivalen a minutos jugados. El añadido corresponde a la última franja de cada parte."))}
  const remaining=[...m.tables];if((comparison||!m.visual)&&remaining.length)table(s,remaining.shift());
- if(!m.visual)s.append(make(doc,"p","Estudio espacial: N/D en esta muestra. No se dibujan ubicaciones inferidas."));
+ if(!m.visual&&!fit)s.append(make(doc,"p","Estudio espacial: N/D en esta muestra. No se dibujan ubicaciones inferidas."));
  footer(s);
  if(comparison&&m.comparisonBars){
   const bars=m.comparisonBars.rows||[],names=m.comparisonBars.names||["A","B"];
@@ -49,10 +49,11 @@ export function renderReportDocument(doc,m,{charts=[],assets={brand:BRAND,statsb
   }
  }
  if(m.visual){const step=comparison?2:4;for(let start=0;start<charts.length;start+=step){const page=sheet(comparison?(start?"Comparación espacial · remates":"Comparación espacial · actividad"):"02 · Campogramas individuales"+(start?" · continuación":""));if(comparison&&m.spatialScope)page.append(make(doc,"p",m.spatialScope));const grid=make(doc,"div");grid.className="charts";for(const card of charts.slice(start,start+step))grid.append(doc.importNode(card,true));page.append(grid);footer(page)}}
- if(comparison){
-  for(const t of remaining){for(let start=0;start<Math.max(1,t.rows.length);start+=8){const page=sheet(t.title+(start?" · continuación":""));table(page,{...t,rows:t.rows.slice(start,start+8)});footer(page)}}
+ if(comparison||fit){
+  const step=fit?5:8;
+  for(const t of remaining){for(let start=0;start<Math.max(1,t.rows.length);start+=step){const page=sheet(t.title+(start?" · continuación":""));table(page,{...t,rows:t.rows.slice(start,start+step)});footer(page)}}
  }else if(remaining.length){const page=sheet(m.kind==="pitch-season-spatial"?"03 · Cobertura y trazabilidad por partido":"03 · Trayectoria y alcance de datos");for(const t of remaining)table(page,t);footer(page)}
- const review=sheet(comparison?"Valoración de captación y evidencias":"04 · Valoración del analista y evidencias");
+ const review=sheet(fit?"Valoración de encaje y evidencias":comparison?"Valoración de captación y evidencias":"04 · Valoración del analista y evidencias");
  const instruction=make(doc,"p","Valoración opcional, redactada por el analista. No es una conclusión generada automáticamente ni un dato certificado.");instruction.className="notice";review.append(instruction);
  const notes=make(doc,"div");notes.className="notes";
  const noteValues=[];
