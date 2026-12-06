@@ -20,7 +20,8 @@ test("La portada carga el escudo local y la auditoria de liga",()=>{
  assert.match(html,/fa360-presentation\.js/);
  assert.match(css,/\.club-watermark img/);
  assert.match(css,/\.page-shell\{position:relative;z-index:1/);
- for(const target of ["#rival","#scouting","#espacial","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
+ for(const target of ["#rival","#espacial","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
+ assert.match(html,/href="\.\/scouting\.html"/);
  assert.match(html,/href="\.\/warehouse\.html"/);
 });
 test("La portada no crea marcadores: el calculo auxiliar usa resultados disponibles",()=>{
@@ -51,4 +52,18 @@ test("La portada es responsive y tiene enlaces seguros",()=>{
  assert.match(css,/backdrop-filter:blur/);
  assert.match(css,/\.club-watermark\{position:fixed/);
  assert.match(html,/rel="noopener noreferrer"/);
+});
+
+test("El centro de scouting enlaza a los módulos reales, separados por acceso",()=>{
+ const hub=fs.readFileSync(path.resolve(__dirname,"../scouting.html"),"utf8");
+ const pilot=fs.readFileSync(path.resolve(__dirname,"../piloto-isl.html"),"utf8");
+ assert.match(pilot,/href="\.\/scouting\.html"/);
+ for(const target of ["directorio-jugadores.html","estudio-individual.html","index.html#5/5","index.html#4/2"]){
+  assert.ok(hub.includes('href="./'+target+'"'),target);
+  assert.ok(fs.existsSync(path.resolve(__dirname,"../"+target.split("#")[0])),target);
+ }
+ assert.match(hub,/Trabajo privado del analista/);
+ assert.match(hub,/ISL 2021\/22/);
+ assert.match(hub,/ISL 2025\/26 y 2026\/27/);
+ assert.match(hub,/fa360\/scouting-hub\.js/);
 });
