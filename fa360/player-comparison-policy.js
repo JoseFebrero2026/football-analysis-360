@@ -18,7 +18,7 @@ function token(p,key,registry){
  if(matches.length>1)return null;
  return matches.length===1?"canonical:"+matches[0].canonical:JSON.stringify([p.source,definition]);
 }
-function observe(p,key,registry){
+export function observeMetric(p,key,registry=APPROVED_EQUIVALENCES){
  const raw=p.metrics?.[key],reported=p.coverage?.[key],total=p.appearances;
  const definition=token(p,key,registry);
  const exposure=finite(p.minutes)&&p.minutes>0;
@@ -38,7 +38,7 @@ export function compareProfiles(players,{keys=CORE,registry=APPROVED_EQUIVALENCE
  const sampleAdequate=players.every(p=>finite(p.minutes)&&p.minutes>=MIN_MINUTES);
  const fullCoverage=players.every(p=>p.coverageVerified===true);
  const rows=keys.map(key=>{
-  const cells=players.map(p=>observe(p,key,registry));
+  const cells=players.map(p=>observeMetric(p,key,registry));
   const equivalent=cells.every(c=>c.definition!==null)&&new Set(cells.map(c=>c.definition)).size===1;
   const comparable=context&&exposureCompatible&&equivalent&&cells.every(c=>c.value!==null);
   const reason=comparable?null:!context?"Competición, temporada, corte o alcance distintos":!exposureCompatible?"Convención de minutos no equivalente":!equivalent?"Definición no equivalente o no acreditada":"Faltan datos o minutos";
