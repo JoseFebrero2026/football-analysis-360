@@ -11,7 +11,7 @@ function option(s,value,label){const e=node("option",label);e.value=value;s.appe
 function button(text){const e=node("button",text,"hr-secondary");e.type="button";return e}
 function table(host,headers,rows){const wrap=node("div",null,"ph-scroll"),t=node("table"),th=node("thead"),tr=node("tr");headers.forEach(h=>tr.append(node("th",h)));th.append(tr);t.append(th);const b=node("tbody");for(const row of rows){const r=node("tr");for(const c of row)r.append(node("td",c??"—"));b.append(r)}t.append(b);wrap.append(t);host.append(wrap)}
 function makeDocument(c,m,blocks){
- return {format:"fa360-historical-export",version:"1.0",retrieved_at:new Date().toISOString(),competition:{league_id:c.league_id,season:c.season,name:c.name},match:m,blocks:blocks.filter(b=>["players","advancedPlayers"].includes(b.data_type))};
+ return {format:"fa360-historical-export",version:"1.0",retrieved_at:new Date().toISOString(),competition:{league_id:c.league_id,season:c.season,name:c.name},match:m,blocks:blocks.filter(b=>["players","advancedPlayers","lineups"].includes(b.data_type))};
 }
 export function archiveKey(d){return api.season(d.competition.season)+"|"+d.match.match_id}
 export function compactDocument(d){
@@ -36,6 +36,16 @@ export function mountPlayerHistory(host,{client}={}){
  const coverage=node("div"),filters=node("div",null,"ph-tools"),search=node("input"),player=node("select"),minimum=node("select"),body=node("div");
  search.type="search";search.placeholder="Nombre o ID PitchAPI";option(player,"","Seleccionar futbolista");for(const m of [450,900,180,0])option(minimum,String(m),m?m+" min":"Sin mínimo (exploratorio)");
  filters.append(label("Buscar futbolista",search),label("Perfil individual",player),label("Muestra mínima por métrica",minimum));panel.append(coverage,filters,body);host.append(panel);
+ const comparison=node("section",null,"ph-comparison");
+ comparison.append(node("h3","Comparador individual"),node("p","Compara dos futbolistas de la misma línea nominal o el rendimiento de un mismo jugador en dos temporadas. Usa las muestras recuperadas, no una valoración global del futbolista.","ph-muted"));
+ const cmpTools=node("div",null,"ph-tools"),cmpA=node("select"),cmpB=node("select"),cmpSA=node("select"),cmpSB=node("select"),cmpMetric=node("select"),cmpBody=node("div");
+ for(const s of api.SEASONS){option(cmpSA,s,s);option(cmpSB,s,s)}
+ cmpSA.value="2026/27";cmpSB.value="2026/27";
+ for(const m of api.METRICS)option(cmpMetric,m.key,m.label);
+ cmpMetric.value="progressive_passes";
+ cmpTools.append(label("Jugador A",cmpA),label("Temporada A",cmpSA),label("Jugador B",cmpB),label("Temporada B",cmpSB),label("Indicador",cmpMetric));
+ comparison.append(cmpTools,cmpBody);panel.append(comparison);
+ style.textContent+=".ph-panel .ph-comparison{margin-top:22px;border-top:2px solid #dce5ed;padding-top:16px}.ph-panel .ph-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.ph-panel .ph-compare-card{border:1px solid #dce5ed;border-radius:12px;background:#f7fafc;padding:14px;min-width:0}.ph-panel .ph-compare-card strong{display:block;color:#061747;font-size:26px;margin:6px 0}.ph-panel .ph-compare-track{position:relative;height:12px;background:#e6edf2;border-radius:5px;margin:12px 0;overflow:hidden}.ph-panel .ph-compare-fill{position:absolute;height:100%;border-radius:4px}.ph-panel .ph-compare-zero{position:absolute;top:0;bottom:0;width:1px;background:#8292a5}.ph-panel .ph-compare-note{background:#f1f5fa;border-left:3px solid #124b59;padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0}@media(max-width:600px){.ph-panel .ph-compare-grid{grid-template-columns:1fr}}";
  const docs=new Map(),calendar=new Map();let competitions=[],closed=false,job=null,data=api.build([]);
  const setStatus=s=>{if(!closed)status.textContent=s};
  const sync=()=>{const busy=Boolean(job);lookup.disabled=busy;load.disabled=busy||!seasonSelect.value;cancel.disabled=!busy;clear.disabled=busy;file.disabled=busy;seasonSelect.disabled=busy;};
@@ -55,10 +65,35 @@ export function mountPlayerHistory(host,{client}={}){
   body.append(node("p","Las métricas avanzadas dependen del modelo y de la versión del proveedor. No se calcula una mejora porcentual automática entre versiones o fuentes distintas.","ph-muted"));
   const detail=node("details");detail.append(node("summary","Partidos documentados"));table(detail,["Fecha","Temporada","Club","Min. ficha","Min. avanzado","ID partido"],p.rows.map(r=>[r.matchDate,r.season,r.clubName,fmt(r.minutes),fmt(r.advancedMinutes),r.matchId]));body.append(detail);
  }
+ function syncComparison(){
+  for(const s of [cmpA,cmpB]){
+   const prior=s.value;s.replaceChildren();option(s,"","Seleccionar futbolista");
+   for(const p of data.profiles)option(s,p.id,p.name+" · "+p.lastObservedClub);
+   if(data.profiles.some(p=>p.id===prior))s.value=prior;
+  }
+  renderComparison();
+ }
+ function renderComparison(){
+  cmpBody.replaceChildren();
+  const a=data.profiles.find(p=>p.id===cmpA.value),b=data.profiles.find(p=>p.id===cmpB.value);
+  if(!a||!b){cmpBody.append(node("p","Selecciona los dos perfiles que quieres comparar.","ph-muted"));return}
+  const min=Number(minimum.value||450),c=api.compareProfiles(a,cmpSA.value,b,cmpSB.value,cmpMetric.value,min);
+  if(!c.ok){cmpBody.append(node("p",c.reason,"ph-compare-note"));return}
+  const grid=node("div",null,"ph-compare-grid"),lo=Math.min(0,c.left,c.right),hi=Math.max(0,c.left,c.right),span=hi-lo||1,zero=100*(0-lo)/span;
+  for(const [i,p,v] of [[0,a,c.left],[1,b,c.right]]){
+   const el=node("div",null,"ph-compare-card"),s=p.seasons.find(x=>x.season===c.seasons[i]);
+   el.append(node("h3",p.name),node("p",s.season+" · "+s.clubs.map(x=>x.clubName).join(" / "),"ph-muted"),node("strong",fmt(v)+" /90"),node("span",c.label));
+   const track=node("div",null,"ph-compare-track"),fill=node("span",null,"ph-compare-fill"),axis=node("span",null,"ph-compare-zero");
+   const end=100*(v-lo)/span;fill.style.left=Math.min(zero,end)+"%";fill.style.width=Math.abs(end-zero)+"%";fill.style.background=i===0?"#124b59":"#aa7b0b";axis.style.left=zero+"%";track.append(fill,axis);el.append(track);
+   el.append(node("p",fmt(c.totals[i])+" acumulados · "+fmt(c.minutes[i])+" min · "+c.matches[i]+" partidos","ph-muted"),node("p",(api.ROLE_LABELS[c.roles[i]]||c.roles[i])+" · alineaciones "+c.roleCoverage[i],"ph-muted"));grid.append(el);
+  }
+  cmpBody.append(grid,node("p","PitchAPI · versión "+c.version+" · "+c.warning+" Comparación descriptiva de la muestra; no indica por sí sola superioridad deportiva.","ph-compare-note"));
+  if(min<450)cmpBody.append(node("p","Muestra exploratoria: mínimo inferior a 450 minutos.","ph-muted"));
+ }
  function render(){
   data=api.build([...docs.values()],Number(minimum.value||450));coverage.replaceChildren();
   const k=node("div",null,"ph-kpis");for(const [v,t] of [[data.profiles.length,"Identidades de proveedor"],[data.profiles.filter(p=>p.seasons.some(s=>s.appearances>0)).length,"Con minutos documentados"],[docs.size,"Partidos con datos individuales"]]){const e=node("div");e.append(node("strong",v),node("span",t,"ph-metric"));k.append(e)}coverage.append(k);
-  table(coverage,["Temporada","Partidos recuperados","Con ficha individual","Con avanzado","Calendario finalizado consultado"],data.coverage.map(c=>[c.season,c.matches,c.players,c.advancedPlayers,calendar.get(c.season)??"No consultado"]));refreshPlayers();
+  table(coverage,["Temporada","Partidos recuperados","Con ficha individual","Con avanzado","Calendario finalizado consultado"],data.coverage.map(c=>[c.season,c.matches,c.players,c.advancedPlayers,calendar.get(c.season)??"No consultado"]));refreshPlayers();syncComparison();
  }
  const add=d=>{const x=compactDocument(d),key=archiveKey(x);if(!docs.has(key))docs.set(key,x);return key};
  function begin(){if(closed||job)return null;job=new AbortController();sync();return job}
@@ -83,6 +118,9 @@ export function mountPlayerHistory(host,{client}={}){
  file.addEventListener("change",async()=>{const j=begin();if(!j)return;let added=0,rejected=0;try{for(const f of file.files||[]){if(closed||j.signal.aborted)break;try{if(f.size>15000000)throw Error("Archivo demasiado grande");const d=JSON.parse(await f.text());if(closed||j.signal.aborted)break;const size=docs.size;add(d);if(docs.size>size)added++}catch{rejected++}}setStatus(added+" partidos importados; "+rejected+" archivos incompatibles. Los duplicados no se suman.")}finally{file.value="";finish(j)}});
  cancel.addEventListener("click",()=>job?.abort());
  clear.addEventListener("click",()=>{if(job)return;docs.clear();calendar.clear();setStatus("Historial en memoria eliminado.");render()});
- search.addEventListener("input",refreshPlayers);player.addEventListener("change",renderProfile);minimum.addEventListener("change",render);render();sync();
+ search.addEventListener("input",refreshPlayers);
+ player.addEventListener("change",()=>{renderProfile();if(!cmpA.value&&player.value){cmpA.value=player.value;renderComparison()}});
+ for(const s of [cmpA,cmpB,cmpSA,cmpSB,cmpMetric])s.addEventListener("change",renderComparison);
+ minimum.addEventListener("change",render);render();sync();
  return ()=>{closed=true;job?.abort();job=null;docs.clear();calendar.clear();data=api.build([]);panel.remove()};
 }
