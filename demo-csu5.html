@@ -396,7 +396,7 @@ async function renderCurrentShooting(){
  try{const response=await fetch("./data/verified/isl-shooting-review-2026-12-06.json");if(!response.ok)throw Error("HTTP "+response.status);const d=await response.json();if(seq!==shootingRequest||$("competition").value!=="IND_1_super-league"||$("team").value!==team)return;
  if(d.schema!=="fa360.current-shooting-review-v1"||d.season!=="2026/27"||d.competition!=="IND_1_super-league")return;
  const t=d.teams.find(x=>x.team===team);if(!t||t.status!=="table_agreement_pending_match_audit"||![t.matches,t.shots,t.shots_on_target].every(x=>Number.isSafeInteger(x)&&x>=0)||!t.matches||t.shots_on_target>t.shots)return;
- if(state.leagueAudit?.ok&&state.leagueAudit.teams?.[team]?.played!==t.matches){scope.textContent="Muestra de remates incompatible con el corte de resultados.";return;}
+ if(!state.leagueAudit?.ok||state.leagueAudit.teams?.[team]?.played!==t.matches){scope.textContent="Muestra de remates sin corte de resultados compatible.";return;}
  scope.textContent="PROVISIONAL · "+t.matches+" partidos según tablas de proveedores · corte "+d.retrieved_at+" · pendiente conciliación partido a partido.";
  for(const [label,value] of [["Remates",t.shots],["A portería",t.shots_on_target],["Remates / partido",fmt(t.shots/t.matches,2)],["% a portería",t.shots?fmt(100*t.shots_on_target/t.shots,1)+" %":"Sin dato"]]){const tile=document.createElement("div");tile.className="stat";const l=document.createElement("label");l.textContent=label;const v=document.createElement("strong");v.textContent=value;tile.append(l,v);root.append(tile)}
  }catch(e){if(seq===shootingRequest)scope.textContent="Fuente provisional no disponible."}
@@ -406,12 +406,19 @@ const currentReviewFiles={"Odisha FC":"odisha-matchlogs-2026-12-06.json"};
 async function renderCurrentTeamReview(){
  const seq=++reviewSeq,root=document.getElementById("odishaReview");if(!root)return;root.replaceChildren();root.hidden=true;
  const team=$("team").value,file=currentReviewFiles[team];
- if($("competition").value!=="IND_1_super-league"||state.league?.season!=="2026/27")return;
+ if($("competition").value!=="IND_1_super-league"||state.league?.season!=="2026/27"||!state.leagueAudit?.ok)return;
  if(!file){const evidence=teamEvidence(team);if(!evidence.available||!evidence.rows.length)return;const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);const p=document.createElement("p");p.textContent=evidence.reason+" Posesión y sistemas: no disponibles en esta ficha.";root.append(p);const table=document.createElement("table");const head=document.createElement("tr");for(const label of ["Fecha","Rival","Resultado","Local/visitante"]){const th=document.createElement("th");th.textContent=label;head.append(th)}table.append(head);for(const m of evidence.rows.slice(-5).reverse()){const home=m.home===team;const tr=document.createElement("tr");for(const v of [m.date,home?m.away:m.home,home?m.home_goals+"–"+m.away_goals:m.away_goals+"–"+m.home_goals,home?"Local":"Visitante"]){const td=document.createElement("td");td.textContent=v;tr.append(td)}table.append(tr)}root.append(table);root.hidden=false;return;}
  try{const response=await fetch("./data/review/isl-2026-27/"+encodeURIComponent(file));if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||$("competition").value!=="IND_1_super-league"||$("team").value!==team||d.season!=="2026/27"||d.team!==team||d.competition!=="IND_1_super-league")return;
  const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);
- const p=document.createElement("p");p.textContent="Muestra provisional: sistemas declarados por proveedor, no verificados por vídeo.";root.append(p);
- const table=document.createElement("table");for(const m of d.matches){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,m.possession+" %",m.formation,m.date_status==="reported"?m.date:"Fecha pendiente de contraste"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
+ const evidence=teamEvidence(team);
+ if(d.schema!=="fa360.team-match-review-v1"||!Array.isArray(d.matches)||!evidence.available||d.matches.length!==evidence.rows.length){root.replaceChildren();return;}
+ const used=new Set();
+ for(const m of d.matches){
+  const found=evidence.rows.findIndex(r=>r.date===m.date&&((m.venue==="home"&&r.home===team&&r.away===m.opponent&&r.home_goals===m.gf&&r.away_goals===m.ga)||(m.venue==="away"&&r.away===team&&r.home===m.opponent&&r.away_goals===m.gf&&r.home_goals===m.ga)));
+  if(found<0||used.has(found)){root.replaceChildren();return;}used.add(found);
+ }
+ const p=document.createElement("p");p.textContent="Marcadores compatibles con el corte de resultados. Posesión y sistemas provisionales declarados por proveedor, no verificados por vídeo.";root.append(p);
+ const table=document.createElement("table"),head=document.createElement("tr");for(const value of ["Rival","Resultado","Posesión","Sistema declarado","Fecha"]){const th=document.createElement("th");th.textContent=value;head.append(th)}table.append(head);for(const m of [...d.matches].sort((a,b)=>b.date.localeCompare(a.date))){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,Number.isFinite(m.possession)&&m.possession>=0&&m.possession<=100?m.possession+" %":"Sin dato",m.formation||"Sin dato",m.date_status==="reported"?m.date:m.date+" · discrepancia de fuentes"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
  }catch(e){if(seq===reviewSeq)root.hidden=true}
 }
 function renderTeam(){
@@ -459,6 +466,16 @@ renderRivalExtras();
 async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
+ state.league=null;state.leagueAudit=null;state.cutMode=null;state.advanced=null;
+ clear($("team"));clear($("rivalTeam"));
+ for(const id of ["games","ppg","goals","form"])put(id,"Sin dato");
+ for(const id of ["gamesScope","interpretation","provenance","advancedSource"])put(id,"Consultando competición…");
+ for(const id of ["results","comparison","advanced"])clear($(id));
+ $("leagueAuditStatus").textContent="Consultando y validando la competición…";
+ $("leagueAuditStatus").dataset.warning="true";$("leagueAuditOfficial").hidden=true;
+ window.FA360ClubTheme?.apply?.(slug,"");
+ window.FA360OdishaNative?.select?.(slug,"");window.FA360OdishaProvider?.select?.(slug,"");
+ window.FA360SpatialLab?.updateCurrent?.("",slug);
  $("team").disabled=true;$("rivalTeam").disabled=true;$("rivalScope").disabled=true;put("rivalSample","");put("rivalBars","Consultando competición…");put("rivalNote","");put("trendChart","Consultando competición…");
  ++shootingRequest;++reviewSeq;clear($("currentShooting"));put("currentShootingScope","Consultando competición…");$("odishaReview").hidden=true;clear($("odishaReview"));
  show("Consultando "+slug+" y comprobando la procedencia…");
@@ -497,7 +514,9 @@ async function loadLeague(){
    "13 clubes conciliados con la clasificación oficial.":"ISL bloqueada por discrepancia."):"Muestra parcial del proveedor."));
  }catch(e){
   if(seq!==leagueRequest)return;
-  state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;$("rivalTeam").disabled=true;$("rivalScope").disabled=true;put("rivalBars","Datos no disponibles.");put("trendChart","Datos no disponibles.");put("rivalSample","");
+  state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
+  for(const id of ["gamesScope","interpretation","provenance","advancedSource","currentShootingScope"])put(id,"Datos no disponibles.");
+  $("advanced").textContent="Datos no disponibles.";$("rivalTeam").disabled=true;$("rivalScope").disabled=true;put("rivalBars","Datos no disponibles.");put("trendChart","Datos no disponibles.");put("rivalSample","");
   $("leagueAuditStatus").textContent="ERROR: "+e.message;
   $("leagueAuditStatus").dataset.warning="true";
   show("No se pudieron cargar o validar los datos de esta competición: "+e.message,"error");
@@ -652,7 +671,8 @@ async function loadRoster(){
 function renderPlayers(){
  const root=$("players");clear(root);const position=$("scoutPosition").value;
  const list=(state.roster?.players||[]).filter(p=>!position||p.position===position);
- if(!list.length){root.textContent="No hay jugadores en esta demarcación dentro de la copia.";return}
+ if(!list.length){state.selectedPlayer="";root.textContent="No hay jugadores en esta demarcación dentro de la copia.";renderPlayerDetail();return}
+ if(!list.some(p=>p.id===state.selectedPlayer))state.selectedPlayer=list[0].id;
  list.forEach(p=>{
  const b=document.createElement("button");b.type="button";b.className="player-card";b.setAttribute("aria-pressed",p.id===state.selectedPlayer?"true":"false");
  const no=document.createElement("span");no.className="player-number";no.textContent=p.shirt_number===null?"·":String(p.shirt_number);
@@ -660,7 +680,6 @@ function renderPlayers(){
  const small=document.createElement("small");small.textContent=p.position+" · "+(hasNumber(p.minutes)?p.minutes+" minutos documentados":"minutos sin dato");
  box.append(name,small);b.append(no,box);b.addEventListener("click",()=>{state.selectedPlayer=p.id;renderPlayers();renderPlayerDetail()});root.append(b);
  });
- if(!list.some(p=>p.id===state.selectedPlayer))state.selectedPlayer=list[0].id;
  renderPlayerDetail();
 }
 function renderPlayerDetail(){
