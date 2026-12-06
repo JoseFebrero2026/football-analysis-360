@@ -8,7 +8,8 @@ const URLS=Object.freeze({
  leagues:ROOT+"live/leagues/IND_1_super-league.json",
  history:ROOT+"historic/isl-2021-22/teams.json",
  videos:ROOT+"videos/isl-catalog.json",
- players:ROOT+"live/players/rosters/goa.json"
+ players:ROOT+"live/players/rosters/goa.json",
+ official:"./data/verified/fc-goa-isl-2026-12-06.json"
 });
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -51,16 +52,35 @@ function renderMatches(data){
   }table.append(tr);
  }
 }
-function renderLeague(data){
- const stats=teamStats(data,"FC GOA");
- if(!stats)throw Error("Temporada o esquema de resultados no verificado");
+function renderLeague(audit){
+ if(!audit?.ok||!audit.verified)throw Error(audit?.reason||"Conciliación no verificada");
+ const stats=audit.verified;
  put("liveGames",stats.played);put("liveWins",stats.wins);
  put("liveDraws",stats.draws);put("liveLosses",stats.losses);
- put("liveCoverage","Corte del almacén: "+(stats.updated?new Date(stats.updated).toLocaleString("es-ES"):"fecha no disponible")+
-  " · "+stats.played+" resultados con marcador; posibles partidos posteriores sin consolidar.");
- put("leagueSource","Resultados 2026/27 · "+(data.provenance?.provider||"Proveedor de archivo")+
-  " · No se presentan tiros, xG ni posesión sin eventos contrastables.");
- renderMatches(stats);
+ put("liveCoverage","Clasificación ISL oficial a "+dateSpanish(audit.cut)+
+  " · Archivo automático: "+audit.archive.played+" partidos · "+audit.added+
+  " resultado"+(audit.added===1?"":"s")+" incorporado"+(audit.added===1?"":"s")+
+  " tras contraste. No representa encuentros posteriores a esa fecha.");
+ put("leagueSource","ISL 2026/27 · clasificación oficial contrastada ("+
+  stats.played+" partidos, "+stats.points+" puntos, goles "+stats.goals_for+"–"+
+  stats.goals_against+") · "+
+  "Archivo automático de "+dateSpanish(audit.archived_at)+". Sólo resultados de liga.");
+ const games=[...audit.records].sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+  .map(g=>({date:g.date,home:g.home,away:g.away,homeGoals:g.home_goals,awayGoals:g.away_goals,result:g.result}));
+ renderMatches({games});
+ const link=$("officialSourceLink");if(link)link.href=audit.source;
+ const label=$("clubVerifiedTag");if(label)label.textContent="ISL oficial · "+dateSpanish(audit.cut);
+ const status=$("leagueAuditNote");
+ if(status)status.textContent="Verificación cruzada: "+stats.played+" partidos oficiales; "+
+  audit.archive.played+" en el almacén; "+audit.added+" resultado"+
+  (audit.added===1?"":"s")+" añadido"+(audit.added===1?"":"s")+
+  ". Fuente y fecha siempre visibles. No incluye copas ni amistosos.";
+}
+async function loadReconciledLeague(){
+ const [league,official]=await Promise.all([json(URLS.leagues),json(URLS.official)]);
+ const audit=window.FA360LeagueAudit?.audit?.(league,official,"FC GOA");
+ if(!audit?.ok)throw Error(audit?.reason||"Auditoría de liga no disponible");
+ renderLeague(audit);
 }
 function setWatermark(){
  const theme=window.FA360ClubTheme?.identify?.("IND_1_super-league","FC GOA");
@@ -106,13 +126,13 @@ function renderRoster(data){
 function boot(){
  setWatermark();
  const actions=[
-  [URLS.leagues,renderLeague,"liveCoverage","No se pudo consultar la competición actual."],
+  [null,loadReconciledLeague,"liveCoverage","No se puede confirmar la clasificación oficial de FC Goa. El contador permanece vacío."],
   [URLS.history,renderPitch,"previewPitch","Eventos espaciales históricos no disponibles."],
   [URLS.videos,renderVideos,"videoItems","Catálogo de vídeos oficiales inaccesible."],
   [URLS.players,renderRoster,"rosterCoverage","Plantilla no accesible."]
  ];
  Promise.allSettled(actions.map(async ([url,render,id,fail])=>{
-   try{render(await json(url))}catch(e){showErr(id,fail+" "+e.message)}
+   try{if(url===null)await render();else render(await json(url))}catch(e){showErr(id,fail+" "+e.message)}
  }));
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
