@@ -101,7 +101,7 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <div style="font-size:12px;font-weight:900;letter-spacing:.15em">FOOTBALL ANALYSIS <span class="gold">360°</span> · CSU 5</div>
 <h1>Del análisis a la <span class="gold">toma de decisiones</span></h1>
 <p>Demostración operativa: estudia un rival, consulta jugadores y explora acciones reales sobre un campo. Cada dato identifica su temporada y procedencia.</p>
-<nav><a href="./index.html">Plataforma principal</a><a href="./warehouse.html">Almacén estadístico</a><a href="./warehouse-season.html">Estudio histórico ISL</a><a href="https://github.com/JoseFebrero2026/football-analysis-360/issues/8" target="_blank" rel="noopener noreferrer">Trazabilidad</a></nav>
+<nav><a href="./index.html">Plataforma principal</a><a href="./reports.html">Centro de informes ISL</a><a href="./warehouse.html">Almacén estadístico</a><a href="./warehouse-season.html">Estudio histórico ISL</a><a href="https://github.com/JoseFebrero2026/football-analysis-360/issues/8" target="_blank" rel="noopener noreferrer">Trazabilidad</a></nav>
 </header>
 <main>
 <div class="tabstrip no-print" role="tablist" aria-label="Módulos de análisis">
@@ -132,7 +132,7 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 </div>
 <section class="panel"><h2>Comparativa visual del rival</h2>
 <div class="controls"><div><label for="rivalTeam">RIVAL A COMPARAR</label><select id="rivalTeam" disabled><option value="">Sin rival</option></select></div>
-<div><label for="rivalScope">MUESTRA COMPARABLE</label><select id="rivalScope" disabled><option value="all">Temporada · corte actual</option><option value="recent">Últimos 5 partidos</option><option value="home">Como local</option><option value="away">Como visitante</option></select></div><div><button id="printRival" class="no-print" type="button">Imprimir informe visible</button></div></div>
+<div><label for="rivalScope">MUESTRA COMPARABLE</label><select id="rivalScope" disabled><option value="all">Temporada · corte actual</option><option value="recent">Últimos 5 partidos</option><option value="home">Como local</option><option value="away">Como visitante</option></select></div><div><button id="professionalRival" class="no-print" type="button" disabled title="Informe ISL del rival seleccionado; ajusta el alcance en el centro de informes">Generar informe profesional</button> <button id="printRival" class="no-print" type="button">Imprimir informe visible</button></div></div>
 <div class="gridtwo" style="margin-top:13px"><div><h3 id="rivalTrendTitle">Últimos partidos · goles</h3><div id="trendChart" class="mini-chart">Selecciona un equipo.</div></div>
 <div><h3>Comparativa de rendimiento</h3><p id="rivalSample" class="muted" aria-live="polite"></p><div id="rivalBars" class="bars">Selecciona un rival.</div><p id="rivalNote" class="muted"></p></div></div></section>
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
@@ -422,6 +422,7 @@ async function renderCurrentTeamReview(){
  }catch(e){if(seq===reviewSeq)root.hidden=true}
 }
 function renderTeam(){
+$("professionalRival").disabled=!reportReady();
 renderCurrentTeamReview();
 renderCurrentShooting();
 const team=$("team").value;
@@ -466,6 +467,7 @@ renderRivalExtras();
 async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
+ $("professionalRival").disabled=true;
  state.league=null;state.leagueAudit=null;state.cutMode=null;state.advanced=null;
  clear($("team"));clear($("rivalTeam"));
  for(const id of ["games","ppg","goals","form"])put(id,"Sin dato");
@@ -539,8 +541,15 @@ $("team").addEventListener("change",()=>{
  clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");names.forEach(x=>option($("rivalTeam"),x,x));
  renderTeam();showAdvanced();syncScoutClub();persistContext();
 });
-$("rivalTeam").addEventListener("change",()=>{renderRivalExtras();persistContext()});
+$("rivalTeam").addEventListener("change",()=>{$("professionalRival").disabled=!reportReady();renderRivalExtras();persistContext()});
 $("rivalScope").addEventListener("change",renderRivalExtras);
+function reportReady(){return $("competition").value==="IND_1_super-league"&&state.league?.season==="2026/27"&&state.leagueAudit?.ok===true&&!!state.leagueAudit.teams?.[$("rivalTeam").value||$("team").value]}
+function reportLink(){
+ if(!reportReady())return null;
+ const rival=$("rivalTeam").value,team=rival||$("team").value,scope=$("rivalScope").value==="recent"?"five":"all";
+ return "./reports.html?type="+(rival?"rival":"own")+"&team="+encodeURIComponent(team)+"&scope="+scope;
+}
+$("professionalRival").addEventListener("click",()=>{const link=reportLink();if(link)location.href=link});
 $("printRival").addEventListener("click",()=>window.print());
 function hasNumber(v){return typeof v==="number"&&Number.isFinite(v)}
 function teamStats(team){
