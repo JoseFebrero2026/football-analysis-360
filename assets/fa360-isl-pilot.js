@@ -109,13 +109,13 @@ function renderCurrent(){
  }
  box.dataset.warning=data.scope==="official-verified"?"false":"true";
  box.textContent=data.scope==="official-verified"?
- "CLASIFICACIÓN OFICIAL CONCILIADA · ISL 2026/27 · corte "+data.date:
+ "CLASIFICACIÓN OFICIAL CONCILIADA · ISL 2026/27 · corte "+data.date+(state.cutMode==="snapshot"?" · RESPALDO FECHADO":" · archivo remoto"):
  "MUESTRA PARCIAL · ISL 2026/27 · archivo "+data.date+" · no equivale al total de partidos disputados.";
  put("metricMatches",data.totals.played);
  put("metricPoints",data.totals.points);
  put("metricRecord",data.totals.wins+"V · "+data.totals.draws+"E · "+data.totals.losses+"D");
  put("metricGoals",data.totals.goals_for+" / "+data.totals.goals_against);
- put("currentDetails",club+" · "+data.provenance);
+ put("currentDetails",club+" · "+data.provenance+(state.cutMode==="snapshot"?" · "+state.cutWarning+"; se usa copia fechada, no datos en directo.":""));
  const rows=$( "resultRows");clear(rows);
  data.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7).forEach(m=>{
   const tr=el("tr");
@@ -244,12 +244,14 @@ function showSummary(){
  put("coverageUpdated","Almacén generado "+String(state.manifest?.generated_at||"fecha no indicada").slice(0,16).replace("T"," ")+" UTC.");
 }
 async function boot(){
- const req=[["live","live"],["official","official"],["history","historical"],["videos","videos"],["roster","roster"],["manifest","manifest"]];
- const results=await Promise.allSettled(req.map(([,key])=>get(URLS[key])));
+ const req=[["history","historical"],["videos","videos"],["roster","roster"],["manifest","manifest"]];
+ const [cutResult,...results]=await Promise.allSettled([global.FA360ISLCut.load(get,URLS.live),...req.map(([,key])=>get(URLS[key]))]);
+ if(cutResult.status==="fulfilled"){const cut=cutResult.value;state.live=cut.doc;state.official=cut.official;state.cutMode=cut.mode;state.cutWarning=cut.warning;}
+ else {put("sourceErrors","Resultados ISL no conciliados: "+cutResult.reason?.message);put("currentStatus","No disponible: no se pudo validar el corte ISL.");}
  for(let i=0;i<results.length;i++){
   const name=req[i][0],r=results[i];
   state[name]=r.status==="fulfilled"?r.value:null;
-  if(r.status!=="fulfilled")put("sourceErrors","Hay fuentes inaccesibles. Se omiten los campos afectados sin sustituirlos por datos simulados.");
+  if(r.status!=="fulfilled"){const prev=$("sourceErrors")?.textContent||"";put("sourceErrors",prev+" Fuente "+name+" inaccesible; se omiten los campos afectados.");}
  }
  if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT){
   const names=[...new Set(state.live.matches.flatMap(x=>[x.home,x.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
