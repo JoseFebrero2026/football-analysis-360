@@ -88,6 +88,11 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 @media(max-width:720px){#odishaNativePanel .odn-controls,#odishaNativePanel .odn-grid{grid-template-columns:1fr}#odishaNativePanel .odn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{#odishaNativePanel .odn-controls{display:none}#odishaNativePanel .odn-card{break-inside:avoid}#odishaNativePanel .odn-scroll{overflow:visible}}
 
+#odishaNativePanel .odn-lineup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+#odishaNativePanel .odn-lineup{background:#f8f3fc;border:1px solid #e6deef;border-radius:12px;padding:12px;min-width:0}
+#odishaNativePanel .odn-lineup svg{display:block;width:100%;height:auto;max-height:430px;margin:9px auto}
+#odishaNativePanel .odn-profile{background:#f8f3fc;border:1px solid #e6deef;border-radius:12px;padding:14px;margin:12px 0}
+#odishaNativePanel .odn-profile>strong{font-size:20px;color:#211529}
 </style>
 </head>
 <body>
@@ -699,6 +704,7 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-club-theme.js?v=20261206"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
-<script src="./assets/fa360-odisha-native.js?v=20261206"></script>
+<script type="application/json" id="odishaNominalLineups">{"schema":"fa360.isl.nominal-lineups-v1","competition":"IND_1_super-league","season":"2026/27","team":"Odisha FC","checked_on":"2026-12-06","note":"Onces iniciales y sistemas nominales según ficha de proveedor. Orden en las filas de la ficha; no coordenadas, posiciones medias ni comportamiento observado. Bengaluru: Scoretab 4-4-2, ficha oficial alternativa 4-3-3 citada en el dosier.","matches":[{"match_id":194639,"date":"2026-10-14","opponent":"Punjab FC","formation":"4-2-3-1","source":"https://www.fotmob.com/matches/odisha-fc-vs-punjab-fc/8pko644g","lines":[[55],[34,24,66,13],[12,7],[22,29,11],[93]]},{"match_id":194641,"date":"2026-10-17","opponent":"Inter Kashi","formation":"4-2-3-1","source":"https://www.fotmob.com/matches/odisha-fc-vs-inter-kashi/t8ophhwv","lines":[[55],[34,24,66,13],[12,7],[22,29,11],[93]]},{"match_id":194647,"date":"2026-10-24","opponent":"NorthEast United FC","formation":"5-3-2","source":"https://www.fotmob.com/matches/odisha-fc-vs-northeast-united-fc/8jnc3i4j","lines":[[55],[24,66,6,34,23],[29,7,25],[93,8]]},{"match_id":194658,"date":"2026-11-05","opponent":"Mohun Bagan Super Giant","formation":"3-4-3","source":"https://www.fotmob.com/matches/mohun-bagan-sg-vs-odisha-fc/8jn8nh7d","lines":[[55],[24,66,6],[77,29,7,23],[25,8,93]]},{"match_id":194673,"date":"2026-12-04","opponent":"Bengaluru FC","formation":"4-4-2","source":"https://scoretab.in/football/match/17212463","alternate_formation":"4-3-3 (ficha ISL citada en el dosier, no confirmada visualmente)","lines":[[55],[77,24,66,23],[93,29,7,10],[8,25]]}]}</script>
+<script src="./assets/fa360-odisha-native.js?v=20261206b"></script>
 <script src="./assets/fa360-odisha-provider.js?v=20261206"></script>
 </body></html>
