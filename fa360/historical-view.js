@@ -1,4 +1,5 @@
 import { BLOCK_TYPES, createHistoricalClient } from './historical-engine.js';
+import '../assets/fa360-pitch-current.js';
 
 const PREFERRED_LEAGUE = 'l_1qpFVw';
 const PREFERRED_SEASON = '2026/2027';
@@ -155,6 +156,7 @@ export function renderHistorical(container, { request } = {}) {
   let loadedCompetition = null;
   let loadedAt = null;
   let contentMode = 'readable';
+  let spatialView = null;
   const jobs = new Map();
   const listeners = [];
   const objectURLs = new Set();
@@ -261,9 +263,20 @@ export function renderHistorical(container, { request } = {}) {
   const exportButton = button('Descargar JSON del partido');
   const exportActions = node('div', 'hr-actions');
   const exportHelp = node('span', 'hr-muted', 'Incluye el partido, los bloques recibidos y la fecha de exportación.');
-  exportActions.append(exportButton, exportHelp);
+  const spatialButton = button('Abrir estudio visual', 'hr-primary');
+  const spatialSeasonButton = button('Cargar los partidos de Odisha');
+  spatialButton.hidden = true;
+  spatialSeasonButton.hidden = true;
+  exportActions.append(exportButton, spatialButton, spatialSeasonButton, exportHelp);
+  const spatialPanel = node('section', 'hr-panel');
+  spatialPanel.hidden = true;
+  const spatialStatus = node('p', 'hr-status');
+  spatialStatus.setAttribute('role','status');
+  spatialStatus.setAttribute('aria-live','polite');
+  const spatialHost = node('div');
+  spatialPanel.append(spatialStatus, spatialHost);
   explorer.append(explorerTools, selectedMetadata, readableContent, rawContent, exportActions);
-  detailPanel.append(matchTitle, detailStatus, blocksGrid, explorer);
+  detailPanel.append(matchTitle, detailStatus, blocksGrid, explorer, spatialPanel);
   const note = node('p', 'hr-note', 'Consulta de solo lectura. «Con contenido» indica que existe información guardada; no acredita su calidad estadística. El estado de validación se muestra tal como está registrado. Los campos ausentes permanecen ausentes.');
   root.append(hero, mainStatus, selectionPanel, detailPanel, note);
   container.append(root);
@@ -294,6 +307,13 @@ export function renderHistorical(container, { request } = {}) {
     readButton.disabled = loadingCompetitions || loadingMatches || loadingBlocks || !selectedMatch();
     retryButton.disabled = loadingCompetitions || loadingMatches || !selectedCompetition();
     exportButton.disabled = loadingBlocks || !loadedMatch;
+    const loadingSpatial = jobs.has('spatial');
+    const supported = Boolean(loadedMatch && globalThis.FA360PitchCurrent?.supportsFixture(loadedCompetition,loadedMatch));
+    spatialButton.hidden = !supported;
+    spatialSeasonButton.hidden = !supported;
+    spatialButton.disabled = loadingBlocks || loadingSpatial || !supported;
+    spatialSeasonButton.disabled = loadingBlocks || loadingSpatial || !supported;
+    spatialSeasonButton.textContent = loadingSpatial ? 'Recuperando partidos…' : 'Cargar los partidos de Odisha';
     selectionPanel.setAttribute('aria-busy', String(loadingCompetitions || loadingMatches));
     detailPanel.setAttribute('aria-busy', String(loadingBlocks));
     loadButton.textContent = loadingCompetitions ? 'Cargando histórico…' : (competitions.length ? 'Actualizar histórico' : 'Cargar histórico');
@@ -339,7 +359,16 @@ export function renderHistorical(container, { request } = {}) {
     status(target, message, true);
   }
 
+  function clearSpatial() {
+    cancelJob('spatial');
+    spatialView?.clear();
+    spatialView = null;
+    spatialHost.replaceChildren();
+    spatialPanel.hidden = true;
+    spatialStatus.textContent = '';
+  }
   function clearDetail() {
+    clearSpatial();
     cancelJob('blocks');
     blocks = [];
     loadedMatch = null;
@@ -667,6 +696,81 @@ export function renderHistorical(container, { request } = {}) {
     }
   }
 
+  // Reuse the exact historical records already retrieved through the signed-in session.
+  function spatialDocument(competition, match, rows, retrievedAt) {
+    return {
+      format: 'fa360-historical-export', version: '1.0',
+      exported_at: new Date().toISOString(), retrieved_at: retrievedAt,
+      competition: { league_id: competition.league_id, season: competition.season,
+        ...(competition.name !== undefined ? { name: competition.name } : {}) },
+      match, blocks: rows,
+      interpretation: 'Registros guardados. Se conservan los estados originales de validación.'
+    };
+  }
+  function displaySpatial(viewer, docs, preferredMatch) {
+    spatialView?.clear();
+    spatialView = viewer.mount(spatialHost,{docs,allowImports:false,preferredMatch});
+    if(!spatialView) throw Error('No se pudo abrir el estudio visual.');
+  }
+  function openSpatial() {
+    if(disposed || jobs.has('blocks') || jobs.has('spatial') || !loadedMatch) return;
+    const viewer = globalThis.FA360PitchCurrent;
+    if(!viewer?.supportsFixture(loadedCompetition,loadedMatch)) return;
+    clearSpatial();
+    spatialPanel.hidden = false;
+    try {
+      const doc = spatialDocument(loadedCompetition,loadedMatch,blocks,loadedAt);
+      viewer.validate(doc);
+      displaySpatial(viewer,[doc],loadedMatch.match_id);
+      status(spatialStatus,'Estudio visual del partido seleccionado · datos originales almacenados.');
+    } catch (error) {
+      status(spatialStatus,'No se pudo representar este partido: '+error.message,true);
+    }
+  }
+  async function openSpatialSeason() {
+    if(disposed || jobs.has('blocks') || jobs.has('spatial') || !loadedMatch) return;
+    const viewer = globalThis.FA360PitchCurrent;
+    if(!viewer?.supportsFixture(loadedCompetition,loadedMatch)) return;
+    const competition = loadedCompetition, seed = spatialDocument(competition,loadedMatch,blocks,loadedAt);
+    const fixtures = matches.filter(m=>viewer.supportsFixture(competition,m)).sort((a,b)=>a.match_date.localeCompare(b.match_date));
+    const unique = [...new Map(fixtures.map(m=>[m.match_id,m])).values()];
+    clearSpatial();
+    spatialPanel.hidden = false;
+    const docs = [], coverage = [];
+    const job = startJob('spatial',()=>status(spatialStatus,'La recuperación ha superado el tiempo máximo. Puedes reintentar la consulta.',true));
+    try {
+      for(const fixture of unique) {
+        if(!isCurrent(job)) return;
+        status(spatialStatus,'Recuperando '+(coverage.length+1)+' de '+unique.length+' partidos guardados…');
+        try {
+          const doc = fixture.match_id===seed.match.match_id ? seed : spatialDocument(
+            competition,fixture,await client.matchData(fixture.match_id,{signal:job.controller.signal}),new Date().toISOString());
+          if(!isCurrent(job)) return;
+          if(!doc.blocks.length) {
+            coverage.push({match:fixture,count:0,compatible:0,state:'Sin bloques guardados'});
+          } else {
+            const model = viewer.validate(doc);
+            const compatible = model.blocks.size - Object.keys(model.errors).filter(k=>model.blocks.has(k)).length;
+            docs.push(doc);
+            coverage.push({match:fixture,count:model.blocks.size,compatible,state:compatible===9&&model.blocks.size===9?'Estructura compatible':'Cobertura parcial'});
+          }
+        } catch(error) {
+          if(!isCurrent(job)) return;
+          coverage.push({match:fixture,count:0,compatible:0,state:'No disponible o incompatible'});
+        }
+      }
+      if(!isCurrent(job)) return;
+      status(spatialStatus,docs.length+'/5 partidos con registros recuperados. '+unique.length+'/5 identificados en el calendario. No se ha consultado PitchAPI.');
+      const detail = node('div','hr-original');
+      detail.append(node('h3','','Cobertura de los encuentros'));
+      for(const c of coverage) detail.append(node('p','',matchLabel(c.match)+' · '+c.count+'/9 bloques · '+c.compatible+' compatibles · '+c.state));
+      if(docs.length) displaySpatial(viewer,docs,seed.match.match_id);
+      spatialHost.prepend(detail);
+    } catch(error) {
+      reportFailure(job,error,spatialStatus,'No se pudo abrir el estudio visual de temporada.');
+    } finally { finishJob(job); }
+  }
+
   function downloadJSON() {
     if (disposed || !loadedMatch || jobs.has('blocks')) return;
     const timestamp = new Date().toISOString();
@@ -732,12 +836,16 @@ export function renderHistorical(container, { request } = {}) {
   listen(readableButton, 'click', () => { contentMode = 'readable'; showSelectedBlock(); });
   listen(jsonButton, 'click', () => { contentMode = 'json'; showSelectedBlock(); });
   listen(exportButton, 'click', downloadJSON);
+  listen(spatialButton, 'click', openSpatial);
+  listen(spatialSeasonButton, 'click', openSpatialSeason);
   syncControls();
 
   return function cleanupHistorical() {
     if (disposed) return;
     disposed = true;
     for (const kind of [...jobs.keys()]) cancelJob(kind);
+    spatialView?.clear();
+    spatialView = null;
     for (const remove of listeners) remove();
     listeners.length = 0;
     for (const timer of revokeTimers) clearTimeout(timer);
