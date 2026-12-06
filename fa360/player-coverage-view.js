@@ -1,8 +1,9 @@
 import {summarizeCoverage} from "./player-coverage-engine.js";
+import {drawOfficialCalendar} from "./isl-official-calendar-view.js";
 const make=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=String(s);return e};
 export function drawSeasonCoverage(host,{season,matches,reports,players=null}){
  const c=summarizeCoverage(matches,reports,players);
- host.replaceChildren(make("h3","Cobertura real del almacén · "+season));
+ host.replaceChildren();const official=make("section");drawOfficialCalendar(official,matches,season);host.append(official,make("h3","Cobertura real del almacén · "+season));
  const note=make("p","Denominador: partidos finalizados almacenados, no calendario oficial. Leer un bloque no demuestra que incluya todos los jugadores ni todas las métricas. Dos clubes con registros tampoco significa alineaciones completas.");note.className="small";host.append(note);
  const cards=make("div");cards.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0";
  for(const [label,value] of [["Partidos almacenados",c.stored],["Lecturas correctas",c.read],["Con minutos > 0",c.withMinutes],["Con filas de ambos clubes",c.bothTeams],["Con alguna métrica utilizable",c.withMetrics],["Con bloque de calor",c.withHeatBlocks],["Con filas de calor detectadas",c.withHeatRows],["Errores / sin leer",c.failed+" / "+c.unprocessed]]){
