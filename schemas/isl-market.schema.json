@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FA360 ISL market intelligence — public sporting records",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "competition",
+    "season",
+    "as_of",
+    "players"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fa360.isl-market-v1"
+    },
+    "competition": {
+      "const": "IND_1_super-league"
+    },
+    "season": {
+      "const": "2026/27"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "club",
+          "position",
+          "identity_status",
+          "source",
+          "metrics"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "club": {
+            "type": "string",
+            "minLength": 1
+          },
+          "position": {
+            "enum": [
+              "GK",
+              "CB",
+              "FB",
+              "WB",
+              "DM",
+              "CM",
+              "AM",
+              "W",
+              "ST",
+              "UNKNOWN"
+            ]
+          },
+          "identity_status": {
+            "enum": [
+              "verified",
+              "pending"
+            ]
+          },
+          "nationality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "provider_player_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "contract_source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "url",
+              "checked_on",
+              "scope",
+              "reuse"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date"
+              },
+              "scope": {
+                "enum": [
+                  "current_squad",
+                  "season_statistics",
+                  "published_contract"
+                ]
+              },
+              "reuse": {
+                "enum": [
+                  "academic_only",
+                  "permission_confirmed",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "metrics": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "provider",
+              "url",
+              "checked_on",
+              "season",
+              "competition",
+              "minutes",
+              "appearances"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date"
+              },
+              "season": {
+                "const": "2026/27"
+              },
+              "competition": {
+                "const": "IND_1_super-league"
+              },
+              "minutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "appearances": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "goals": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "assists": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "shots": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "shots_on_target": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "passes_attempted": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "passes_completed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "duels": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "duels_won": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "recoveries": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "interceptions": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "tackles": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
