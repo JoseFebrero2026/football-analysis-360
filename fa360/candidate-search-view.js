@@ -9,7 +9,7 @@ const select=(items=[])=>{const el=make("select");setOptions(el,items);return el
 const field=(label,control)=>{const box=make("label",label);box.append(control);return box};
 const styles=".candidate{border:1px solid #d6e0ea;border-radius:12px;padding:16px;margin:16px 0;background:#f7f9fc}.candidate input:not([type=checkbox]){width:100%;min-height:44px;font:inherit;border:1px solid #9aacc2;border-radius:7px;padding:8px;color:#061747;background:white}.candidate .criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0;padding:10px;border:1px solid #dce5ef;border-radius:8px;background:white}.candidate .definition{overflow-wrap:anywhere}.candidate .resultsbar,.candidate .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.candidate .resultsbar button{background:#e5edf5;padding:8px 12px}.candidate .resultsbar button[aria-pressed=true]{background:#061747;color:white}.candidate .state{font-weight:700;font-size:12px}.candidate .included{color:#17643e}.candidate .pending{color:#845b18}.candidate .excluded{color:#a34740}.candidate th,.candidate td{white-space:normal;min-width:80px;text-align:left!important;vertical-align:top}.candidate td:first-child{min-width:160px}.candidate .shortlist{padding:9px;background:#eaf0f6;border-radius:8px;overflow-wrap:anywhere}.candidate .sub{font-size:11px;color:#526179}.candidate .navbtn{background:#e5edf5}.candidate .check{width:18px;height:18px;vertical-align:middle}";
 const stateLabels={included:"Incluidos por filtros",pending:"Datos insuficientes",excluded:"No cumplen algún filtro"};
-export function renderCandidateSearch(container,{onUse}={}){
+export function renderCandidateSearch(container,{onUse,onOpen}={}){
  let players=[],roleId="general",chosen=new Set(),search=null,tab="included",page=0;
  const PAGE_SIZE=25;
  const root=make("section");root.className="candidate";
@@ -77,7 +77,7 @@ export function renderCandidateSearch(container,{onUse}={}){
   for(const x of ["Jugador / club","Minutos","Fuente",...keys.map(k=>metricName(k)+" /90"),"Estado de los filtros","Preselección"])tr.append(make("th",x));
   head.append(tr);table.append(head);const body=make("tbody");
   for(const row of rows.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
-   const p=row.player,r=make("tr"),identity=make("td"),name=make("strong",p.name||p.id),team=make("div",(p.teams||[]).map(t=>t.name).join(" / ")||"Club N/D");team.className="sub";identity.append(name,team);r.append(identity,make("td",fmt(p.minutes)),make("td",p.source));
+   const p=row.player,r=make("tr"),identity=make("td"),name=make("strong",p.name||p.id),team=make("div",(p.teams||[]).map(t=>t.name).join(" / ")||"Club N/D");team.className="sub";identity.append(name,team);if(onOpen){const b=make("button","Ficha integral");b.style.cssText="display:block;font-size:12px;margin-top:6px;min-height:34px";b.onclick=()=>onOpen(p.id);identity.append(b)}r.append(identity,make("td",fmt(p.minutes)),make("td",p.source));
    for(const k of keys){
     const value=row.indicators[k],td=make("td",fmt(value.value));td.title=value.reason||String(p.metricDefinitions?.[k]?.[0]||"Definición original");r.append(td);
    }
