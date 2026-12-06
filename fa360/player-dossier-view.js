@@ -1,5 +1,7 @@
 import {buildDirectory} from "./player-directory-engine.js";
 import {parseDossierRoute,rosterDossier,historicalDossier} from "./player-dossier-engine.js";
+import {buildDossierReport} from "./player-report-model.js";
+import {openPlayerReport} from "./player-report-view.js";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
 const $=id=>document.getElementById(id),make=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=String(s);return e};
 const fmt=v=>v==null?"N/D":typeof v==="number"?v.toLocaleString("es-ES",{maximumFractionDigits:3}):String(v);
@@ -50,7 +52,7 @@ async function init(){
   const root=$("report");root.replaceChildren();
   const status=panel("Cobertura de la ficha");for(const x of d.limits)status.append(make("p",x));root.append(status);
   if(d.kind==="roster")renderRoster(d,root);else renderHistorical(d,root);
-  const print=make("button","Imprimir / guardar informe PDF");print.onclick=()=>window.print();root.append(print);root.hidden=false;$("status").textContent="Identidad exacta localizada · fuentes separadas, sin fusiones por nombre.";
+  const print=make("button","Preparar informe PDF");print.onclick=()=>{try{openPlayerReport(buildDossierReport(d));}catch(e){$("status").textContent="Informe no disponible: "+String(e.message||e)}};root.append(print);root.hidden=false;$("status").textContent="Identidad exacta localizada · fuentes separadas, sin fusiones por nombre.";
  }catch(e){$("status").textContent="Ficha no disponible: "+String(e.message||e);$("report").hidden=true;}
 }
 init();

@@ -2,6 +2,8 @@ import {privateDossier} from "./player-dossier-engine.js";
 import {loadPlayerHistory,HISTORY_SEASONS} from "./player-history-engine.js";
 import {observeMetric} from "./player-comparison-policy.js";
 import {trackPlayer,saveSnapshot} from "./player-watchlist-engine.js";
+import {buildDossierReport} from "./player-report-model.js";
+import {openPlayerReport} from "./player-report-view.js";
 const make=(t,s)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=String(s);return x};
 const fmt=v=>v==null?"N/D":typeof v==="number"?v.toLocaleString("es-ES",{maximumFractionDigits:2}):String(v);
 export function renderPrivateDossier(container,{client,watchlist}){
@@ -13,7 +15,8 @@ export function renderPrivateDossier(container,{client,watchlist}){
  const meta=make("p");meta.className="small";const visual=make("div");
  const follow=make("button","Añadir a seguimiento"),capture=make("button","Guardar lectura en seguimiento"),followStatus=make("p"),go=make("a","Abrir seguimiento privado");go.href="#4/2";
  const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0";actions.append(follow,capture,go);followStatus.className="small";followStatus.setAttribute("role","status");actions.hidden=!watchlist;followStatus.hidden=!watchlist;
- root.append(title,identity,close,status,actions,followStatus,stat,make("h3","Trayectoria por temporada y club"),load,cancel,timeline,make("h3","Identidad, campogramas y vídeo"),visual,meta);container.append(root);
+ const print=make("button","Preparar informe PDF");print.onclick=()=>{if(!player||disposed)return;try{openPlayerReport(buildDossierReport(privateDossier(player,history),{consultedAt:player.asOf||null}));}catch(e){status.textContent="Informe no disponible: "+String(e.message||e)}};
+ root.append(title,identity,close,print,status,actions,followStatus,stat,make("h3","Trayectoria por temporada y club"),load,cancel,timeline,make("h3","Identidad, campogramas y vídeo"),visual,meta);container.append(root);
  function table(host,headers,rows){host.replaceChildren();const t=make("table"),h=make("thead"),tr=make("tr");headers.forEach(x=>tr.append(make("th",x)));h.append(tr);t.append(h);const b=make("tbody");for(const row of rows){const r=make("tr");row.forEach(x=>r.append(make("td",fmt(x))));b.append(r)}t.append(b);host.append(t)}
  function draw(){
   if(!player)return;const d=privateDossier(player,history);

@@ -1,5 +1,7 @@
 import {SEASON,collectPlayer,summarize,drawable} from "./player-spatial-engine.js";
-import {resolveHistoricalStudy,spatialDossierUrl} from "./player-dossier-engine.js";
+import {resolveHistoricalStudy,spatialDossierUrl,historicalDossier} from "./player-dossier-engine.js";
+import {buildSpatialReport} from "./player-report-model.js";
+import {openPlayerReport} from "./player-report-view.js";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/historic/isl-2021-22/";
 const RAW="https://raw.githubusercontent.com/hudl/open-data/master/data/events/";
 const $=id=>document.getElementById(id),make=(t,s)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;return x};
@@ -17,7 +19,7 @@ async function json(url,signal){const r=await fetch(url,{signal,cache:"force-cac
 function options(el,items,preferred){el.replaceChildren();for(const [v,t] of items)el.add(new Option(t,v));if(items.some(x=>x[0]===preferred))el.value=preferred;el.disabled=!items.length}
 function matchesFor(name){return state.catalog.filter(m=>m.home===name||m.away===name)}
 function clubData(){return state.teams.find(t=>t.team===$("club").value)}
-function invalidate(){state.controller?.abort();state.sequence++;state.controller=null;$("cancel").hidden=true;$("report").hidden=true;$("print").disabled=true;$("load").disabled=!$("player").value||!$("match").value;setStatus("Selección modificada · pulsa Actualizar estudio.")}
+function invalidate(){state.controller?.abort();state.sequence++;state.controller=null;state.loaded=null;state.actions=[];$("cancel").hidden=true;$("report").hidden=true;$("print").disabled=true;$("load").disabled=!$("player").value||!$("match").value;setStatus("Selección modificada · pulsa Actualizar estudio.")}
 function fillClub(){
  const t=clubData(),matches=matchesFor(t?.team);const previous=$("player").value;
  options($("player"),(t?.players||[]).filter(p=>p.id!=null&&typeof p.name==="string").sort((a,b)=>a.name.localeCompare(b.name,"es")).map(p=>[sid(p.id),p.name]),t?.team==="Goa"?"26754":previous);
@@ -94,7 +96,7 @@ async function load(){
    const a=collectPlayer(events,m,teamId,p.id);if(a.length)withActions++;actions.push(...a);read++;
   }
   if(seq!==state.sequence||ctl.signal.aborted)return;
-  state.actions=actions;state.loaded={position:p.position};
+  state.actions=actions;state.loaded={position:p.position,club:t.team,playerId:sid(p.id),matches:[...matches],consultedAt:new Date().toISOString()};
   $("name").textContent=p.name;const dossier=$("playerDossierLink");if(dossier)dossier.href=spatialDossierUrl(t.team,p.id);$("identity").textContent=t.team+" · ISL "+SEASON+" · ID StatsBomb "+p.id+(p.position?" · "+p.position:"");
   $("scope").textContent=read+" / "+matches.length+" encuentros cotejados con el archivo · "+withActions+" con acciones seleccionables del jugador"+(scope==="season"?" · muestra de club archivada, no equivale a todas las apariciones": " · "+matches[0].date+" · "+matches[0].home+" "+matches[0].home_goals+"–"+matches[0].away_goals+" "+matches[0].away);
   $("rawLink").href=scope==="season"?"https://github.com/hudl/open-data":RAW+scope+".json";
@@ -119,4 +121,13 @@ async function init(){
 }
 $("club").onchange=fillClub;$("player").onchange=invalidate;$("match").onchange=invalidate;
 for(const id of ["window","outcome","pattern"])$(id).onchange=render;
-$("load").onclick=load;$("cancel").onclick=()=>state.controller?.abort();$("print").onclick=()=>window.print();init();
+$("load").onclick=load;$("cancel").onclick=()=>state.controller?.abort();$("print").textContent="Preparar informe PDF";
+$("print").onclick=()=>{
+ if(!state.loaded||state.controller||$("report").hidden)return;
+ try{
+  const d=historicalDossier({schema:"fa360.spatial-season-summary-v1",season:SEASON,teams:state.teams},{source:"statsbomb",club:state.loaded.club,id:state.loaded.playerId});
+  const {model,summary}=buildSpatialReport(d,{matches:state.loaded.matches,actions:state.actions,filters:{window:$("window").value,outcome:$("outcome").value,pattern:$("pattern").value},consultedAt:state.loaded.consultedAt});
+  const cards=cfg.filter(([k])=>k!=="keeper"||summary.groups.keeper.length||state.loaded.position?.includes("Goalkeeper")).map(([k,t,desc])=>renderChart(k,t,desc,summary));
+  openPlayerReport(model,{charts:cards});
+ }catch(e){setStatus("Informe no disponible: "+String(e.message||e))}
+};init();
