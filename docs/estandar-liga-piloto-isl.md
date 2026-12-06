@@ -1,0 +1,45 @@
+# FOOTBALL ANALYSIS 360° — Estándar de competición piloto ISL
+**Versión:** 1.0 · **Corte verificable:** 06/12/2026 · **Demo CSU:** 14/12/2026.
+
+## Principio técnico
+La ISL es el **piloto funcional**. La profundidad del análisis depende de eventos y permisos realmente disponibles; **no** se equiparan ligas por inventar campos. Cada módulo declara *competición, temporada, fecha del corte, fuente, ID de partido y cobertura*.
+
+## Cobertura comprobada y publicable
+| Capa | ISL 2026/27 | ISL histórico 2021/22 | Estado operativo |
+| --- | --- | --- | --- |
+| Resultados, fechas y marcadores | 41 marcadores del archivo de la ISL, corte 05/12; FC Goa **7 partidos oficiales** (6 archivo + 1 conciliado al 06/12) | 115 partidos con eventos históricos | ISL actual con corte y cobertura parcial visible |
+| Identidad y equipos | 13 clubes detectados en el archivo; solo **FC Goa** con escudo y paleta local confirmados | 11 clubes con eventos | Los demás con paleta neutra si no hay recursos licenciados/verificados |
+| Plantillas | FC Goa: 28 nombres en copia pública fechada; **0/28** con métricas individuales verificadas | 293 registros individuales con eventos | No construir radares actuales |
+| Red de pases | **Sin datos espaciales 2026/27** | Red agregada en los 11 clubes; 8.572 pases completados en Goa | Solo histórico |
+| Mapa de calor y progresiones | **Sin coordenadas actuales** | 96 celdas espaciales por club y 5 carriles agrupables a 3. Goa: 2.909 progresiones (suma reconciliada) | Solo histórico |
+| Remates y xG | **Sin evento individual 2026/27** | Goa: 312 remates y xG 29,559 en 20 partidos con eventos | Solo histórico |
+| Vídeo | 15 enlaces del canal oficial ISL con metadatos revalidados, diversos tipos | Enlaces originales de archivo cuando estén disponibles | No se afirma que sean partidos completos ni se guardan cortes sin permiso |
+| Sincronización vídeo-eventos | No confirmada | No confirmada con esos enlaces | Pendiente; no simular |
+
+### Fuentes
+- **Clasificación y crónica oficiales:** https://www.indiansuperleague.com/standings; https://www.indiansuperleague.com/news/fc-goa-punish-wasteful-mumbai-city-fc-with-two-late-goals
+- **Archivo ISL actual:** `data/weekly:warehouse/live/leagues/IND_1_super-league.json`, proveedor open-matchday con upstream ESPN y licencia `informational-non-commercial`.
+- **Histórico espacial:** StatsBomb Open Data (`hudl/open-data`), temporada **2021/22**, almacén `data/weekly:warehouse/historic/isl-2021-22/teams.json`.
+- **Plantilla FC Goa:** `data/weekly:warehouse/live/players/rosters/goa.json`, fotografía de archivo; revisar vigencia.
+- **Vídeos:** `data/weekly:warehouse/videos/isl-catalog.json`, metadatos del canal oficial YouTube ISL.
+
+## Contrato de extensión para otras ligas
+Se reutilizará este mismo contrato de datos por cada campeonato:
+
+1. **Identidad:** `competition_id`, `season`, `club_id`, `match_id`, `source_provider`, `source_url`, `snapshot_at`.
+2. **Resultados:** marcadores con identidad de competición, ronda y fecha, con estado final y conciliación con la clasificación cuando exista.
+3. **Jugadores:** roster, identificadores originales y fecha de captura; minutos y métricas **nulos** si no existen.
+4. **Eventos:** localización de pases y receptores, remates y xG solo de eventos originales del periodo. Si no existen, mostrar estado **No disponible**.
+5. **Vídeo:** enlaces, tipo de publicación, derechos y sincronización; no asumir permiso de descarga, copia o recorte.
+6. **Cobertura:** estados `official-verified`, `partial-snapshot`, `historic-only`, `unavailable`. **No comparar como equivalentes dos equipos con distinto alcance temporal ni distintas métricas.**
+7. **Escudo y paleta:** recursos verificados/licenciados por equipo; fallback neutro cuando falte identidad corporativa.
+
+### Orden sugerido de extensión
+- **Primera Federación (G1 y G2):** primero resultados fiables y exportaciones a las que se tenga acceso legítimo; ampliar eventos si existe licencia.
+- **Segunda Federación (5 grupos, prioridad G1):** cobertura de resultados por grupo y temporada; eventos solo según disponibilidad.
+- **Otras ligas:** aplicar exactamente el contrato, sin ocultar brechas de cobertura.
+
+## Prueba de la demostración
+Abrir `piloto-isl.html`, comprobar FC Goa actual con su **corte oficial al 06/12**, seleccionar otro club y observar **muestra parcial**; abrir Goa en el laboratorio de 2021/22 y cambiar a otro equipo, comprobar que el escudo utiliza fallback cuando no está verificado; abrir enlaces del canal ISL. En la charla, **nunca** se debe decir que esas redes y mapas históricos reflejan FC Goa 2026/27.
+
+**Limitación operativa:** sin datos de evento actuales ni permiso de vídeo, el módulo de análisis espacial actual no puede afirmar patrones tácticos reales de la temporada 2026/27.
