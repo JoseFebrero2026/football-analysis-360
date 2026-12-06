@@ -9,7 +9,7 @@ const URLS=Object.freeze({
  history:ROOT+"historic/isl-2021-22/teams.json",
  videos:ROOT+"videos/isl-catalog.json",
  players:ROOT+"live/players/rosters/goa.json",
- official:"./data/verified/fc-goa-isl-2026-12-06.json"
+ official:"./data/verified/isl-results-cut-2026-12-05.json"
 });
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -52,40 +52,29 @@ function renderMatches(data){
   }table.append(tr);
  }
 }
-function renderLeague(audit){
- if(!audit?.ok||!audit.verified)throw Error(audit?.reason||"Conciliación no verificada");
- const stats=audit.verified;
+function renderLeague(selection){
+ const {audit,official,mode,doc}=selection;
+ const stats=audit?.teams?.["FC GOA"];
+ if(!audit?.ok||!stats)throw Error(audit?.reason||"Conciliación no verificada");
  put("liveGames",stats.played);put("liveWins",stats.wins);
  put("liveDraws",stats.draws);put("liveLosses",stats.losses);
- put("liveCoverage","Clasificación ISL oficial a "+dateSpanish(audit.cut)+
-  " · Archivo automático: "+audit.archive.played+" partidos · "+audit.added+
-  " resultado"+(audit.added===1?"":"s")+" incorporado"+(audit.added===1?"":"s")+
-  " tras contraste. No representa encuentros posteriores a esa fecha.");
- put("leagueSource","ISL 2026/27 · clasificación oficial contrastada ("+
-  stats.played+" partidos, "+stats.points+" puntos, goles "+stats.goals_for+"–"+
-  stats.goals_against+") · "+
-  "Archivo automático de "+dateSpanish(audit.archived_at)+". Sólo resultados de liga.");
- const games=[...audit.records].sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-  .map(g=>({date:g.date,home:g.home,away:g.away,homeGoals:g.home_goals,awayGoals:g.away_goals,result:g.result}));
+ put("liveCoverage","Corte ISL "+dateSpanish(audit.cut)+" · "+audit.records.length+" encuentros de "+Object.keys(audit.teams).length+" clubes · "+(mode==="snapshot"?"COPIA DE RESPALDO FECHADA":"Archivo remoto conciliado")+". No incluye partidos posteriores.");
+ put("leagueSource","FC Goa · "+stats.played+" PJ, "+stats.points+" puntos, goles "+stats.gf+"–"+stats.ga+" · archivo "+dateSpanish(doc.updated_at)+". PJ, diferencia de goles y puntos coinciden con la tabla oficial.");
+ const games=[...stats.rows].sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+  .map(g=>{const h=g.home==="FC GOA",f=h?g.home_goals:g.away_goals,a=h?g.away_goals:g.home_goals;return {date:g.date,home:g.home,away:g.away,homeGoals:g.home_goals,awayGoals:g.away_goals,result:f>a?"V":f===a?"E":"D"}});
  renderMatches({games});
- const link=$("officialSourceLink");if(link)link.href=audit.source;
- const label=$("clubVerifiedTag");if(label)label.textContent="ISL oficial · "+dateSpanish(audit.cut);
- const status=$("leagueAuditNote");
- if(status)status.textContent="Verificación cruzada: "+stats.played+" partidos oficiales; "+
-  audit.archive.played+" en el almacén; "+audit.added+" resultado"+
-  (audit.added===1?"":"s")+" añadido"+(audit.added===1?"":"s")+
-  ". Fuente y fecha siempre visibles. No incluye copas ni amistosos.";
+ const link=$("officialSourceLink");if(link)link.href=official.standing_source;
+ put("clubVerifiedTag","ISL · "+dateSpanish(audit.cut));
+ put("leagueAuditNote",mode==="snapshot"?"Se utiliza un respaldo local validado, no una actualización en directo. "+selection.warning:"Conciliación común de los 13 clubes. No certifica cada marcador individual.");
 }
 async function loadReconciledLeague(){
- const [league,official]=await Promise.all([json(URLS.leagues),json(URLS.official)]);
- const audit=window.FA360LeagueAudit?.audit?.(league,official,"FC GOA");
- if(!audit?.ok)throw Error(audit?.reason||"Auditoría de liga no disponible");
- renderLeague(audit);
+ const selection=await window.FA360ISLCut.load(json,URLS.leagues);
+ renderLeague(selection);
 }
 function setWatermark(){
  const theme=window.FA360ClubTheme?.identify?.("IND_1_super-league","FC GOA");
- if(!theme?.crest){const mark=$("homeWatermark");if(mark)mark.textContent="FC GOA";
-  put("crestSource","Escudo no disponible. Identidad tipográfica alternativa.");return}
+ if(!theme?.crest){const mark=$("homeWatermark");if(mark)mark.replaceChildren();
+  put("crestSource","Escudo no disponible. Fondo neutro.");return}
  const img=new Image();img.src=theme.crest;img.alt="";img.setAttribute("aria-hidden","true");img.decoding="async";
  const mark=$("homeWatermark");mark.replaceChildren(img);
  const crest=$("clubCrest");crest.src=theme.crest;crest.hidden=false;
