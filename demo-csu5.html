@@ -93,6 +93,14 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 #odishaNativePanel .odn-lineup svg{display:block;width:100%;height:auto;max-height:430px;margin:9px auto}
 #odishaNativePanel .odn-profile{background:#f8f3fc;border:1px solid #e6deef;border-radius:12px;padding:14px;margin:12px 0}
 #odishaNativePanel .odn-profile>strong{font-size:20px;color:#211529}
+
+/* Perfil transversal: fondo claro, relieve y escudo grande del club seleccionado. */
+#islClubProfilePanel{background:rgba(255,255,255,.92)}
+.cp-hero{position:relative;isolation:isolate;overflow:hidden;min-height:180px;display:flex;align-items:center;padding:24px;border:1px solid #dfe7ef;border-left:7px solid var(--club-accent);border-radius:16px;background:linear-gradient(120deg,#fff 10%,var(--club-tint) 100%);box-shadow:0 6px 20px #1328440d;margin-bottom:16px;color:var(--club-primary)}
+.cp-hero-text{position:relative;z-index:1;max-width:85%}.cp-hero h2{color:var(--club-primary);font-size:clamp(25px,4vw,39px);line-height:1.15;margin:8px 0}.cp-hero p{margin:0}.cp-eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em}.cp-crest{position:absolute;z-index:0;right:12px;top:50%;transform:translateY(-50%) rotate(-7deg);width:min(46%,260px);height:250px;object-fit:contain;opacity:.19;pointer-events:none}
+.cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.cp-card{background:rgba(255,255,255,.96);border:1px solid #dfe7ef;box-shadow:0 5px 16px #1328440c;border-radius:13px;padding:17px;min-width:0}.cp-card h3,.cp-card h4{color:var(--club-primary);margin:0 0 8px}.cp-card h4{font-size:12px}.cp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.cp-card .cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-kpi{padding:10px;border:1px solid #dfe7ef;border-top:3px solid var(--club-accent);background:#f8fafc;border-radius:8px;min-width:0}.cp-kpi small{display:block;color:#546679;font-size:11px}.cp-kpi strong{display:block;color:var(--club-primary);font-size:25px;line-height:1.25;overflow-wrap:anywhere}.cp-note{color:#516779;font-size:12px;margin:8px 0 12px}.cp-metric{margin:13px 0}.cp-bar{margin:5px 0}.cp-barhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:12px;overflow-wrap:anywhere}.cp-track{height:8px;border-radius:4px;background:#e8eef4;overflow:hidden;margin-top:3px}.cp-track span{height:100%;display:block;border-radius:4px}.cp-own{background:var(--club-primary)}.cp-other{background:#8999a8}.cp-timing{display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid #eef2f6;padding:5px 0}.cp-timing>b{font-size:12px;color:var(--club-primary)}.cp-card a{display:inline-block;font-size:12px;margin:8px 12px 0 0}.cp-scroll{overflow:auto;max-width:100%}.cp-scroll table{width:100%;font-size:12px;white-space:nowrap}.cp-club{background:#fff;color:var(--club-primary);border:1px solid #dae3ec;border-radius:6px;padding:6px 9px;font-size:12px;text-align:left}.cp-club[aria-current="true"]{background:var(--club-primary);color:white;border-color:var(--club-accent)}.cp-club:focus-visible{outline:2px solid var(--club-primary);outline-offset:2px}
+@media(max-width:720px){.cp-grid{grid-template-columns:1fr}.cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-hero{min-height:145px;padding:17px}.cp-crest{height:180px;width:47%}.cp-card{padding:13px}.cp-kpi strong{font-size:21px}}
+@media print{.cp-grid{grid-template-columns:1fr 1fr}.cp-card{break-inside:avoid;box-shadow:none}.cp-scroll{overflow:visible}.cp-hero,.cp-track,.cp-kpi{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -105,18 +113,19 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 </header>
 <main>
 <div class="tabstrip no-print" role="tablist" aria-label="Módulos de análisis">
-<button type="button" role="tab" data-tab="rival" aria-controls="pane-rival" aria-selected="true">◈ Análisis del rival</button>
+<button type="button" role="tab" data-tab="club" aria-controls="pane-club" aria-selected="true">▥ Perfil del club</button>
+<button type="button" role="tab" data-tab="rival" aria-controls="pane-rival" aria-selected="false">◈ Análisis del rival</button>
 <button type="button" role="tab" data-tab="scouting" aria-controls="pane-scouting" aria-selected="false">◎ Scouting</button>
 <button type="button" role="tab" data-tab="espacial" aria-controls="pane-espacial" aria-selected="false">▦ Estudio visual</button>
 <button type="button" role="tab" data-tab="videos" aria-controls="pane-videos" aria-selected="false">▶ Videoteca ISL</button>
 </div>
 <p id="status" role="status" aria-live="polite">Conectando al almacén semanal público…</p>
-<section id="pane-rival" class="pane" data-pane="rival" role="tabpanel">
-<section class="panel">
+<section class="panel" aria-label="Contexto compartido de análisis">
 <h2>Contexto de análisis · 2026/27</h2>
 <div class="controls">
 <div><label for="competition">COMPETICIÓN · TEMPORADA 2026/27</label><select id="competition" disabled><option>Cargando…</option></select></div>
 <div><label for="team">EQUIPO</label><select id="team" disabled><option>Selecciona competición</option></select></div>
+<div><label for="rivalScope">MUESTRA DE ANÁLISIS</label><select id="rivalScope" disabled><option value="all">Temporada · corte actual</option><option value="recent">Últimos 5 partidos</option><option value="home">Como local</option><option value="away">Como visitante</option></select></div>
 <div><button id="refresh" type="button">Volver a consultar datos</button></div>
 </div>
 <div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div>
@@ -124,6 +133,11 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <a id="leagueAuditOfficial" class="data-audit-link" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer" hidden>Contrastar con clasificación oficial ISL ↗</a>
 <div id="clubThemeSource" class="club-theme-source">Tema visual predeterminado de FA360.</div>
 </section>
+<section id="pane-club" class="pane" data-pane="club" role="tabpanel">
+<section class="panel" id="islClubProfilePanel" aria-label="Perfil estadístico del club ISL" hidden><div id="islClubProfile" aria-live="polite"></div></section>
+<section class="panel" id="clubOtherLeague" hidden><h2>Perfil de club</h2><p>El perfil transversal está disponible para ISL 2026/27. Consulta Análisis del rival para las muestras disponibles de otras competiciones.</p></section>
+</section>
+<section id="pane-rival" class="pane" data-pane="rival" role="tabpanel" hidden>
 <div class="grid" aria-label="Indicadores del equipo">
 <div class="stat"><label>PARTIDOS CON RESULTADO</label><strong id="games">—</strong><small id="gamesScope">Por verificar · alcance desconocido</small></div>
 <div class="stat"><label>PUNTOS POR PARTIDO</label><strong id="ppg">—</strong><small>Calculados desde resultados</small></div>
@@ -132,7 +146,7 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 </div>
 <section class="panel"><h2>Comparativa visual del rival</h2>
 <div class="controls"><div><label for="rivalTeam">RIVAL A COMPARAR</label><select id="rivalTeam" disabled><option value="">Sin rival</option></select></div>
-<div><label for="rivalScope">MUESTRA COMPARABLE</label><select id="rivalScope" disabled><option value="all">Temporada · corte actual</option><option value="recent">Últimos 5 partidos</option><option value="home">Como local</option><option value="away">Como visitante</option></select></div><div><button id="professionalRival" class="no-print" type="button" disabled title="Informe ISL del rival seleccionado; ajusta el alcance en el centro de informes">Generar informe profesional</button> <button id="printRival" class="no-print" type="button">Imprimir informe visible</button></div></div>
+<div><button id="professionalRival" class="no-print" type="button" disabled title="Informe ISL del rival seleccionado; ajusta el alcance en el centro de informes">Generar informe profesional</button> <button id="printRival" class="no-print" type="button">Imprimir informe visible</button></div></div>
 <div class="gridtwo" style="margin-top:13px"><div><h3 id="rivalTrendTitle">Últimos partidos · goles</h3><div id="trendChart" class="mini-chart">Selecciona un equipo.</div></div>
 <div><h3>Comparativa de rendimiento</h3><p id="rivalSample" class="muted" aria-live="polite"></p><div id="rivalBars" class="bars">Selecciona un rival.</div><p id="rivalNote" class="muted"></p></div></div></section>
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
@@ -213,7 +227,7 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <section id="pane-scouting" class="pane" data-pane="scouting" role="tabpanel" hidden>
 <section class="panel"><h2>Scouting individual · jugadores identificados</h2>
 <p>Información de plantillas archivadas. Los datos no disponibles no se sustituyen por estimaciones.</p>
-<div class="controls"><div><label for="scoutClub">CLUB DOCUMENTADO</label><select id="scoutClub" disabled><option>Cargando plantillas…</option></select></div>
+<div class="controls"><div><label for="scoutClub">CLUB DEL CONTEXTO COMPARTIDO</label><select id="scoutClub" disabled><option>Cargando plantillas…</option></select></div>
 <div><label for="scoutPosition">DEMARCACIÓN</label><select id="scoutPosition" disabled><option value="">Todas las demarcaciones</option></select></div>
 <div><label>COBERTURA</label><span class="badge warn" id="scoutCoverage">Por comprobar</span></div></div>
 <p id="scoutSource" class="muted"></p><div id="players" class="player-list">Consultando fichas.</div></section>
@@ -355,6 +369,11 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <script src="./assets/fa360-isl-results-reconciliation.js?v=20261206"></script>
 <script src="./assets/fa360-isl-cut-loader.js?v=20261206"></script>
 <script src="./assets/fa360-rival-metrics.js?v=20261206"></script>
+<script src="./assets/fa360-isl-official-crests.js?v=20261206"></script>
+<script src="./assets/fa360-club-theme.js?v=20261206-league1"></script>
+<script src="./assets/fa360-professional-report.js?v=20261206-league1"></script>
+<script src="./assets/fa360-isl-club-profile.js?v=20261206-league1"></script>
+<script src="./assets/fa360-isl-club-panel.js?v=20261206-league1"></script>
 <script>
 "use strict";
 const BRIDGE=window.FA360WarehouseBridge;
@@ -421,7 +440,7 @@ async function renderCurrentTeamReview(){
  const table=document.createElement("table"),head=document.createElement("tr");for(const value of ["Rival","Resultado","Posesión","Sistema declarado","Fecha"]){const th=document.createElement("th");th.textContent=value;head.append(th)}table.append(head);for(const m of [...d.matches].sort((a,b)=>b.date.localeCompare(a.date))){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,Number.isFinite(m.possession)&&m.possession>=0&&m.possession<=100?m.possession+" %":"Sin dato",m.formation||"Sin dato",m.date_status==="reported"?m.date:m.date+" · discrepancia de fuentes"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
  }catch(e){if(seq===reviewSeq)root.hidden=true}
 }
-function renderTeam(){
+function renderTeam(refreshProfile=false){
 $("professionalRival").disabled=!reportReady();
 renderCurrentTeamReview();
 renderCurrentShooting();
@@ -463,10 +482,22 @@ put("interpretation",evidence.available?
  "No disponible: "+evidence.reason+" No se muestra un balance incompleto como si representara toda la liga.");
 window.FA360SpatialLab?.updateCurrent?.(team,$("competition").value);
 renderRivalExtras();
+renderClubProfile(refreshProfile);
+}
+function renderClubProfile(refresh=false){
+ const competition=$("competition").value;
+ $("clubOtherLeague").hidden=competition==="IND_1_super-league";
+ window.FA360ClubPanel?.select?.({competition,team:$("team").value,scope:$("rivalScope").value,audit:state.leagueAudit,refresh,onTeam:team=>{
+  if([...$("team").options].some(o=>o.value===team)){$("team").value=team;$("team").dispatchEvent(new Event("change"))}
+ }});
 }
 async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
+ window.FA360ClubPanel?.clear?.();
+ $("clubOtherLeague").hidden=true;
+ clearScout("Consultando competición…");
+ clear($("scoutClub"));option($("scoutClub"),"","Consultando competición…");$("scoutClub").disabled=true;
  $("professionalRival").disabled=true;
  state.league=null;state.leagueAudit=null;state.cutMode=null;state.advanced=null;
  clear($("team"));clear($("rivalTeam"));
@@ -511,13 +542,14 @@ async function loadLeague(){
    " · archivo "+(doc.updated_at||"sin fecha")+
    " · proveedor "+(doc.provenance?.provider||"sin identificar")+
    " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
-  renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
+  renderTeam(true);persistContext();loadAdvanced(slug);syncScoutClub();
   show((selection?.mode==="snapshot"?"Respaldo fechado cargado. ":"Datos cargados con alcance declarado. ")+(isGoaLeague?(check?.ok?
    "13 clubes conciliados con la clasificación oficial.":"ISL bloqueada por discrepancia."):"Muestra parcial del proveedor."));
  }catch(e){
   if(seq!==leagueRequest)return;
   state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
   for(const id of ["gamesScope","interpretation","provenance","advancedSource","currentShootingScope"])put(id,"Datos no disponibles.");
+  renderClubProfile();syncScoutClub();
   $("advanced").textContent="Datos no disponibles.";$("rivalTeam").disabled=true;$("rivalScope").disabled=true;put("rivalBars","Datos no disponibles.");put("trendChart","Datos no disponibles.");put("rivalSample","");
   $("leagueAuditStatus").textContent="ERROR: "+e.message;
   $("leagueAuditStatus").dataset.warning="true";
@@ -542,7 +574,7 @@ $("team").addEventListener("change",()=>{
  renderTeam();showAdvanced();syncScoutClub();persistContext();
 });
 $("rivalTeam").addEventListener("change",()=>{$("professionalRival").disabled=!reportReady();renderRivalExtras();persistContext()});
-$("rivalScope").addEventListener("change",renderRivalExtras);
+$("rivalScope").addEventListener("change",()=>{renderRivalExtras();renderClubProfile()});
 function reportReady(){return $("competition").value==="IND_1_super-league"&&state.league?.season==="2026/27"&&state.leagueAudit?.ok===true&&!!state.leagueAudit.teams?.[$("rivalTeam").value||$("team").value]}
 function reportLink(){
  if(!reportReady())return null;
@@ -648,26 +680,35 @@ function showAdvanced(){
  put("advancedSource","Captura "+(record.original_capture_date||doc.original_capture_date||"sin fecha")+
   " · "+record.sample_matches+" partidos de muestra · "+(origin?.name||"Origen identificado")+" · no se ha descargado una nueva captura del proveedor. "+(record.sample_scope||""));
 }
+function clearScout(message){
+ ++rosterRequest;state.roster=null;state.selectedPlayer="";
+ const position=$("scoutPosition");clear(position);option(position,"","Todas las demarcaciones");position.disabled=true;
+ put("scoutCoverage","Sin plantilla validada");put("scoutSource",message);
+ put("players",message);put("playerDetail","Sin fichas consultables.");
+}
 async function loadScoutingIndex(){
- try{const index=await get("live/players/index.json");state.rosterIndex=index;
-  const sel=$("scoutClub");clear(sel);index.teams.forEach(t=>option(sel,t.id,t.team+" · "+t.records+" fichas"));
-  sel.disabled=false;syncScoutClub();
- }catch(e){put("scoutSource","No se pudo consultar el índice de plantillas: "+e.message)}
+ try{const index=await get("live/players/index.json");if(!Array.isArray(index.teams))throw Error("Índice incompatible");state.rosterIndex=index;syncScoutClub();}
+ catch(e){state.rosterIndex=null;clearScout("No se pudo consultar el índice de plantillas: "+e.message);clear($("scoutClub"));option($("scoutClub"),"","Sin plantilla");$("scoutClub").disabled=true}
 }
 function syncScoutClub(){
- const sel=$("scoutClub");if(!state.rosterIndex||!sel.options.length)return;
- const match=state.rosterIndex.teams.find(t=>t.league===$("competition").value&&t.team===$("team").value);
- if(match)sel.value=match.id;
- else if(!sel.value)sel.value=state.rosterIndex.teams[0]?.id||"";
+ const sel=$("scoutClub"),league=$("competition").value,team=$("team").value;
+ clear(sel);sel.disabled=true;
+ const matches=(state.rosterIndex?.teams||[]).filter(t=>t.league===league&&t.team===team);
+ if(!team||matches.length!==1){
+  option(sel,"",team||"Sin club seleccionado");
+  clearScout(team?"Plantilla completa de "+team+" no disponible. Las filas destacadas de rendimiento se consultan en Perfil del club.":"Selecciona un equipo en el contexto de análisis.");
+  return;
+ }
+ const match=matches[0];option(sel,match.id,match.team+" · "+match.records+" fichas");sel.value=match.id;
  loadRoster();
 }
 async function loadRoster(){
- const id=$("scoutClub").value,info=state.rosterIndex?.teams.find(t=>t.id===id);if(!info)return;
- const seq=++rosterRequest;
- if(!/^rosters\/[a-z0-9-]+\.json$/.test(info.url)){put("scoutSource","Ruta de archivo no permitida");return}
+ const id=$("scoutClub").value,league=$("competition").value,team=$("team").value,info=state.rosterIndex?.teams.find(t=>t.id===id&&t.team===team&&t.league===league);
+ clearScout("Consultando plantilla de "+(team||"equipo seleccionado")+"…");const seq=rosterRequest;
+ if(!info||!/^rosters\/[a-z0-9-]+\.json$/.test(info.url)){clearScout("No hay plantilla válida para el club seleccionado.");return}
  try{
- const roster=await get("live/players/"+info.url);if(seq!==rosterRequest)return;
- if(roster.schema!=="fa360.club-roster-snapshot-v1"||!Array.isArray(roster.players))throw Error("Formato de jugadores incorrecto");
+ const roster=await get("live/players/"+info.url);if(seq!==rosterRequest||$("competition").value!==league||$("team").value!==team||$("scoutClub").value!==id)return;
+ if(roster.schema!=="fa360.club-roster-snapshot-v1"||roster.team!==team||roster.league!==league||!Array.isArray(roster.players)||roster.record_count!==roster.players.length)throw Error("Identidad o formato de plantilla incompatible");
  state.roster=roster;state.selectedPlayer=roster.players[0]?.id||"";
  const positions=[...new Set(roster.players.map(p=>p.position).filter(Boolean))].sort();
  const sel=$("scoutPosition");clear(sel);option(sel,"","Todas las demarcaciones");positions.forEach(p=>option(sel,p,p));sel.disabled=false;
@@ -675,7 +716,7 @@ async function loadRoster(){
   " · "+(roster.source?.provider||"Proveedor de plantilla")+". Comprobación semanal de la copia; las altas y bajas aún deben verificarse.");
  put("scoutCoverage",roster.with_individual_metrics+" / "+roster.record_count+" con métricas");
  renderPlayers();
- }catch(e){if(seq===rosterRequest){state.roster=null;put("players","Plantilla no disponible: "+e.message);put("playerDetail","Sin fichas consultables.")}}
+ }catch(e){if(seq===rosterRequest)clearScout("Plantilla no disponible: "+e.message)}
 }
 function renderPlayers(){
  const root=$("players");clear(root);const position=$("scoutPosition").value;
@@ -717,7 +758,7 @@ async function loadVideos(){
  }catch(e){put("videoLinks","Vídeos no disponibles: "+e.message)}
 }
 function switchTab(name){
- if(!["rival","scouting","espacial","videos"].includes(name))name="rival";
+ if(!["club","rival","scouting","espacial","videos"].includes(name))name="club";
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
  document.querySelectorAll("[data-pane]").forEach(p=>{p.hidden=p.dataset.pane!==name});
 }
@@ -728,8 +769,6 @@ $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
-<script src="./assets/fa360-isl-official-crests.js?v=20261206"></script>
-<script src="./assets/fa360-club-theme.js?v=20261206"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script type="application/json" id="odishaNominalLineups">{"schema":"fa360.isl.nominal-lineups-v1","competition":"IND_1_super-league","season":"2026/27","team":"Odisha FC","checked_on":"2026-12-06","note":"Onces iniciales y sistemas nominales según ficha de proveedor. Orden en las filas de la ficha; no coordenadas, posiciones medias ni comportamiento observado. Bengaluru: Scoretab 4-4-2, ficha oficial alternativa 4-3-3 citada en el dosier.","matches":[{"match_id":194639,"date":"2026-10-14","opponent":"Punjab FC","formation":"4-2-3-1","source":"https://www.fotmob.com/matches/odisha-fc-vs-punjab-fc/8pko644g","lines":[[55],[34,24,66,13],[12,7],[22,29,11],[93]]},{"match_id":194641,"date":"2026-10-17","opponent":"Inter Kashi","formation":"4-2-3-1","source":"https://www.fotmob.com/matches/odisha-fc-vs-inter-kashi/t8ophhwv","lines":[[55],[34,24,66,13],[12,7],[22,29,11],[93]]},{"match_id":194647,"date":"2026-10-24","opponent":"NorthEast United FC","formation":"5-3-2","source":"https://www.fotmob.com/matches/odisha-fc-vs-northeast-united-fc/8jnc3i4j","lines":[[55],[24,66,6,34,23],[29,7,25],[93,8]]},{"match_id":194658,"date":"2026-11-05","opponent":"Mohun Bagan Super Giant","formation":"3-4-3","source":"https://www.fotmob.com/matches/mohun-bagan-sg-vs-odisha-fc/8jn8nh7d","lines":[[55],[24,66,6],[77,29,7,23],[25,8,93]]},{"match_id":194673,"date":"2026-12-04","opponent":"Bengaluru FC","formation":"4-4-2","source":"https://scoretab.in/football/match/17212463","alternate_formation":"4-3-3 (ficha ISL citada en el dosier, no confirmada visualmente)","lines":[[55],[77,24,66,23],[93,29,7,10],[8,25]]}]}</script>
