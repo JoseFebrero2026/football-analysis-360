@@ -8,8 +8,37 @@ const url=v=>typeof v==="string"&&/^https:\/\/[a-z0-9.-]+(?:[/?#][^\s]*)?$/i.tes
 const same=(a,b)=>a.date===b.date&&a.home===b.home&&a.away===b.away&&a.home_goals===b.home_goals&&a.away_goals===b.away_goals;
 const isDoc=(d,s)=>d?.schema===s&&d.competition===LEAGUE&&d.season===SEASON;
 const identity=m=>JSON.stringify([m.date,m.home,m.away]);
+const GOAL_BANDS=Object.freeze(["1–15′","16–30′","31–45+′","46–60′","61–75′","76–90+′"]);
+function goalBand(minute,added=0){
+ if(!integer(minute)||minute<1||minute>90||!integer(added)||(added!==0&&minute!==45&&minute!==90))return null;
+ return Math.min(5,Math.floor((minute-1)/15));
+}
+function goalCoverage(doc,rows,team,addSource){
+ if(!isDoc(doc,"fa360.isl-goal-events-v1")||doc.cutoff!==CUT||!Array.isArray(doc.matches))return null;
+ const matches=[],events=[],bins=GOAL_BANDS.map(label=>({label,gf:0,ga:0})),replays=[];
+ for(const m of rows){
+  const found=doc.matches.filter(x=>x&&identity(x)===identity(m));
+  if(found.length!==1)continue;
+  const r=found[0];
+  if(!same(r,m)||r.status!=="FT"||!integer(r.match_id)||r.match_id===0||doc.matches.filter(x=>x?.match_id===r.match_id).length!==1||r.source!=="https://www.indiansuperleague.com/matchcentre/"+r.match_id||!Array.isArray(r.goals))continue;
+  const keys=new Set();
+  if(!r.goals.every(g=>{
+   if(!g||!["home","away"].includes(g.side)||goalBand(g.minute,g.added)===null||typeof g.scorer!=="string"||!g.scorer.trim()||typeof g.own_goal!=="boolean")return false;
+   const key=JSON.stringify([g.side,g.minute,g.added,g.scorer.trim(),g.own_goal]);
+   if(keys.has(key))return false;keys.add(key);return true;
+  })||r.goals.filter(g=>g.side==="home").length!==m.home_goals||r.goals.filter(g=>g.side==="away").length!==m.away_goals)continue;
+  const refs=[addSource(r.source),...(Array.isArray(r.additional_sources)?r.additional_sources.map(addSource).filter(Boolean):[])];
+  const home=m.home===team,opponent=home?m.away:m.home;
+  matches.push({date:m.date,opponent,refs,gf:home?m.home_goals:m.away_goals,ga:home?m.away_goals:m.home_goals});
+  for(const g of r.goals){const side=(g.side==="home")===home?"for":"against";bins[goalBand(g.minute,g.added)][side==="for"?"gf":"ga"]++;events.push({date:m.date,opponent,side,minute:g.minute,added:g.added,scorer:g.scorer,ownGoal:g.own_goal,refs:[refs[0]]})}
+  if(r.video_status==="official_replay_listed_not_viewed"&&/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(r.video_url||""))replays.push({date:m.date,opponent,url:r.video_url,status:r.video_status});
+ }
+ if(!matches.length)return null;
+ const complete=matches.length===rows.length;
+ return {covered:matches.length,total:rows.length,complete,bins:complete?bins:null,sampleBins:bins,events,matches,replays,refs:[...new Set(matches.flatMap(m=>m.refs))],captured:doc.checked_on};
+}
 function build(input,opts){
- const {audit,sourceAudit,shooting,lineups,logs}=input||{};
+ const {audit,sourceAudit,shooting,lineups,logs,goalEvents}=input||{};
  if(!audit?.ok||audit.cut!==CUT||!Array.isArray(audit.records)||Object.keys(audit.teams||{}).length!==13)throw Error("UNVALIDATED_CUT");
  const team=opts?.team,type=opts?.type,scope=opts?.scope,lang=opts?.lang;
  if(!Object.hasOwn(audit.teams,team)||!["rival","post","own"].includes(type)||!["all","five","last","match"].includes(scope)||!["es","en"].includes(lang))throw Error("INVALID_SELECTION");
@@ -46,8 +75,9 @@ function build(input,opts){
   const found=shooting.teams.filter(x=>x.team===team&&x.status==="table_agreement_pending_match_audit"&&x.matches===n&&integer(x.shots)&&integer(x.shots_on_target)&&x.shots_on_target<=x.shots);
   if(found.length===1){const t=found[0];shot={total:t.shots,onTarget:t.shots_on_target,perGame:t.shots/n,accuracy:t.shots?100*t.shots_on_target/t.shots:null,captured:shooting.retrieved_at,refs:shooting.sources.map(addSource).filter(Boolean)}}
  }
- return {team,type,scope,lang,recipient:String(opts.recipient||"").trim().slice(0,100),season:SEASON,cut:CUT,matches,n,full,totals,points:3*totals.w+totals.d,ppg,position:full&&type!=="post"?audit.teams[team].position:null,verified:matches.filter(m=>m.individual).length,shot,latestLineup:[...matches].reverse().find(m=>m.lineup)||null,sources:[...sources].map(([url,id])=>({id,url})),sections:{tactical:opts.tactical!==false},spatial:null,goalTimes:null,video:null};
+ const goalTimes=goalCoverage(goalEvents,rows,team,addSource);
+ return {team,type,scope,lang,recipient:String(opts.recipient||"").trim().slice(0,100),season:SEASON,cut:CUT,matches,n,full,totals,points:3*totals.w+totals.d,ppg,position:full&&type!=="post"?audit.teams[team].position:null,verified:matches.filter(m=>m.individual).length,shot,latestLineup:[...matches].reverse().find(m=>m.lineup)||null,sources:[...sources].map(([url,id])=>({id,url})),sections:{tactical:opts.tactical!==false},spatial:null,goalTimes,video:null};
 }
-const api=Object.freeze({build,identity,LEAGUE,SEASON,CUT});
+const api=Object.freeze({build,identity,goalBand,GOAL_BANDS,LEAGUE,SEASON,CUT});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FA360Reports=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
