@@ -307,6 +307,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 
 </script>
 <script src="./assets/fa360-league-audit.js?v=20261206"></script>
+<script src="./assets/fa360-isl-results-reconciliation.js?v=20261206"></script>
 <script>
 "use strict";
 const BRIDGE=window.FA360WarehouseBridge;
@@ -329,13 +330,10 @@ function teamEvidence(team){
  const doc=state.league,slug=$("competition").value;
  if(!doc||doc.schema!=="fa360.league-v1"||doc.competition!==slug||!Array.isArray(doc.matches))
   return {available:false,rows:[],source:"none",reason:"Fuente de resultados sin esquema verificable."};
- if(slug==="IND_1_super-league"&&doc.season==="2026/27"&&team==="FC GOA"){
-  const check=state.leagueAudit;
-  if(!check?.ok)return {available:false,rows:[],source:"official-pending",
-   reason:"El archivo contiene solo seis partidos de FC Goa. La conciliación oficial no está disponible o ha fallado: "+(check?.reason||"sin fuente oficial")};
-  return {available:true,rows:check.records.slice().sort((a,b)=>a.date.localeCompare(b.date)),
-   source:"official-cut",reason:"ISL oficial · corte "+check.cut+" · "+check.archive.played+
-    " resultados de archivo + "+check.added+" encuentro(s) oficiales conciliados."};
+ if(slug==="IND_1_super-league"&&doc.season==="2026/27"){
+  const check=state.leagueAudit,t=check?.teams?.[team];
+  if(check?.ok&&t)return {available:true,rows:t.rows,source:"official-cut",reason:"ISL 2026/27 · corte "+check.cut+" · PJ, diferencia de goles y puntos conciliados con la tabla oficial. No implica verificación individual de cada marcador."};
+  return {available:false,rows:[],source:"official-pending",reason:"Conciliación de liga no disponible: "+(check?.reason||"equipo sin cobertura")};
  }
  const rows=doc.matches.filter(m=>(m.home===team||m.away===team)&&m.league===slug&&
   m.season===doc.season&&Number.isSafeInteger(m.home_goals)&&m.home_goals>=0&&
@@ -347,10 +345,11 @@ let shootingRequest=0;
 async function renderCurrentShooting(){
  const seq=++shootingRequest,root=$("currentShooting"),scope=$("currentShootingScope"),team=$("team").value;
  clear(root);scope.textContent="Sin datos actuales contrastados para esta selección.";
- if($("competition").value!=="IND_1_super-league")return;
- try{const response=await fetch("./data/verified/isl-shooting-review-2026-12-06.json");if(!response.ok)throw Error("HTTP "+response.status);const d=await response.json();if(seq!==shootingRequest)return;
+ if($("competition").value!=="IND_1_super-league"||state.league?.season!=="2026/27")return;
+ try{const response=await fetch("./data/verified/isl-shooting-review-2026-12-06.json");if(!response.ok)throw Error("HTTP "+response.status);const d=await response.json();if(seq!==shootingRequest||$("competition").value!=="IND_1_super-league"||$("team").value!==team)return;
  if(d.schema!=="fa360.current-shooting-review-v1"||d.season!=="2026/27"||d.competition!=="IND_1_super-league")return;
  const t=d.teams.find(x=>x.team===team);if(!t||t.status!=="table_agreement_pending_match_audit"||![t.matches,t.shots,t.shots_on_target].every(x=>Number.isSafeInteger(x)&&x>=0)||!t.matches||t.shots_on_target>t.shots)return;
+ if(state.leagueAudit?.ok&&state.leagueAudit.teams?.[team]?.played!==t.matches){scope.textContent="Muestra de remates incompatible con el corte de resultados.";return;}
  scope.textContent="PROVISIONAL · "+t.matches+" partidos según tablas de proveedores · corte "+d.retrieved_at+" · pendiente conciliación partido a partido.";
  for(const [label,value] of [["Remates",t.shots],["A portería",t.shots_on_target],["Remates / partido",fmt(t.shots/t.matches,2)],["% a portería",t.shots?fmt(100*t.shots_on_target/t.shots,1)+" %":"Sin dato"]]){const tile=document.createElement("div");tile.className="stat";const l=document.createElement("label");l.textContent=label;const v=document.createElement("strong");v.textContent=value;tile.append(l,v);root.append(tile)}
  }catch(e){if(seq===shootingRequest)scope.textContent="Fuente provisional no disponible."}
@@ -362,7 +361,7 @@ async function renderCurrentTeamReview(){
  const team=$("team").value,file=currentReviewFiles[team];
  if($("competition").value!=="IND_1_super-league"||state.league?.season!=="2026/27")return;
  if(!file){const evidence=teamEvidence(team);if(!evidence.available||!evidence.rows.length)return;const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);const p=document.createElement("p");p.textContent=evidence.reason+" Posesión y sistemas: no disponibles en esta ficha.";root.append(p);const table=document.createElement("table");const head=document.createElement("tr");for(const label of ["Fecha","Rival","Resultado","Local/visitante"]){const th=document.createElement("th");th.textContent=label;head.append(th)}table.append(head);for(const m of evidence.rows.slice(-5).reverse()){const home=m.home===team;const tr=document.createElement("tr");for(const v of [m.date,home?m.away:m.home,home?m.home_goals+"–"+m.away_goals:m.away_goals+"–"+m.home_goals,home?"Local":"Visitante"]){const td=document.createElement("td");td.textContent=v;tr.append(td)}table.append(tr)}root.append(table);root.hidden=false;return;}
- try{const response=await fetch("./data/review/isl-2026-27/"+encodeURIComponent(file));if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||d.season!=="2026/27"||d.team!==team||d.competition!=="IND_1_super-league")return;
+ try{const response=await fetch("./data/review/isl-2026-27/"+encodeURIComponent(file));if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||$("competition").value!=="IND_1_super-league"||$("team").value!==team||d.season!=="2026/27"||d.team!==team||d.competition!=="IND_1_super-league")return;
  const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);
  const p=document.createElement("p");p.textContent="Muestra provisional: sistemas declarados por proveedor, no verificados por vídeo.";root.append(p);
  const table=document.createElement("table");for(const m of d.matches){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,m.possession+" %",m.formation,m.date_status==="reported"?m.date:"Fecha pendiente de contraste"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
@@ -383,7 +382,7 @@ put("games",evidence.available?n:"No disponible");
 put("ppg",evidence.available&&n?fmt(pts/n,2):"Sin dato");
 put("goals",evidence.available&&n?gf+" / "+ga:"Sin dato");
 put("form",evidence.available&&n?detailed.slice(-5).reverse().map(x=>x.flag).join(" · "):"Sin dato");
-put("gamesScope",evidence.source==="official-cut"?"ISL 2026/27 · corte oficial 06/12/2026":
+put("gamesScope",evidence.source==="official-cut"?"ISL 2026/27 · corte "+state.leagueAudit.cut:
  evidence.available?"Solo partidos de la muestra archivada":"Sin cobertura validada");
 clear($("results"));
 if(!recent.length){const tr=document.createElement("tr");const c=document.createElement("td");
@@ -412,6 +411,7 @@ async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
  $("team").disabled=true;
+ ++shootingRequest;++reviewSeq;clear($("currentShooting"));put("currentShootingScope","Consultando competición…");$("odishaReview").hidden=true;clear($("odishaReview"));
  show("Consultando "+slug+" y comprobando la procedencia…");
  try{
   const doc=await get("live/leagues/"+encodeURIComponent(slug)+".json");
@@ -421,10 +421,10 @@ async function loadLeague(){
   let check=null;
   if(slug==="IND_1_super-league"&&doc.season==="2026/27"){
    try{
-    const response=await fetch("./data/verified/fc-goa-isl-2026-12-06.json?v=20261206",{cache:"no-store"});
+    const response=await fetch("./data/verified/isl-results-cut-2026-12-05.json?v=20261206",{cache:"no-store"});
     if(!response.ok)throw Error("HTTP "+response.status+" al consultar verificación");
     const official=await response.json();
-    check=window.FA360LeagueAudit?.audit?.(doc,official,"FC GOA")||
+    check=window.FA360ISLResults?.reconcile?.(doc,official)||
       {ok:false,reason:"No se ha cargado el motor de conciliación de competición"};
    }catch(e){check={ok:false,reason:e.message}}
   }
@@ -442,22 +442,18 @@ async function loadLeague(){
   const isGoaLeague=slug==="IND_1_super-league"&&doc.season==="2026/27";
   const evidenceText=isGoaLeague?
    check?.ok?
-    "FC Goa: "+check.verified.played+" PJ, "+check.verified.points+" puntos; "+
-    check.archive.played+" partidos en almacén y "+check.added+" incorporado(s) tras contraste. "+
-    "Corte ISL 06/12/2026. Competición: Indian Super League 2026/27 exclusivamente.":
-    "ALERTA DE DATOS · FC Goa: el archivo solo contiene una muestra parcial. "+
-    "No se presentarán sus métricas de temporada hasta validar la conciliación. "+
-    (check?.reason||"Sin comprobación"):
+    "ISL 2026/27 · "+check.records.length+" encuentros · "+Object.keys(check.teams).length+" clubes · "+check.added+" resultados adicionales · corte "+check.cut+". PJ, diferencia de goles y puntos coinciden con la portada oficial."+(check.later?" Se excluyen "+check.later+" partidos posteriores al corte.":""):
+    "ALERTA DE DATOS · No se presentan cifras de temporada hasta validar la conciliación. "+(check?.reason||"Sin comprobación"):
    "Sólo muestra parcial de "+doc.season+". No equivale a clasificación oficial.";
   const box=$("leagueAuditStatus");box.textContent=evidenceText;box.dataset.warning=isGoaLeague&&!check?.ok?"true":"false";
-  const link=$("leagueAuditOfficial");link.hidden=!isGoaLeague;
+  const link=$("leagueAuditOfficial");link.hidden=!isGoaLeague;if(isGoaLeague)link.href="https://www.indiansuperleague.com/";
   $("provenance").textContent="Competición "+slug+" · temporada "+doc.season+
    " · archivo "+(doc.updated_at||"sin fecha")+
    " · proveedor "+(doc.provenance?.provider||"sin identificar")+
    " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
   renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
   show("Datos cargados con alcance declarado. "+(isGoaLeague?(check?.ok?
-   "FC Goa conciliado con clasificación oficial de 7 partidos.":"FC Goa bloqueado por discrepancia."):"Muestra parcial del proveedor."));
+   "13 clubes conciliados con la clasificación oficial.":"ISL bloqueada por discrepancia."):"Muestra parcial del proveedor."));
  }catch(e){
   if(seq!==leagueRequest)return;
   state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
@@ -530,9 +526,7 @@ function renderRivalExtras(){
   makeComparison("Goles a favor / partido",a.gf,b.gf,[a.team,b.team]);
   makeComparison("Goles en contra / partido",a.ga,b.ga,[a.team,b.team]);
  }else if(b){
-  $("rivalBars").textContent="Comparación bloqueada: las muestras no son homogéneas. "+
-   "FC Goa incorpora un resultado oficial contrastado al 06/12/2026; "+
-   "el rival puede conservar únicamente la copia parcial. No se comparan como temporadas completas.";
+  $("rivalBars").textContent="Comparación bloqueada: las muestras no son homogéneas o no están disponibles para el mismo corte.";
  }else $("rivalBars").textContent="Selecciona un rival de la misma competición.";
  put("rivalNote",a.team+": "+(a.available?a.n+" encuentros":"datos no disponibles")+
   " · "+a.scope+(b?"; "+b.team+": "+b.n+" encuentros · "+b.scope:"")+
