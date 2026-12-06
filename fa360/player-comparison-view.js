@@ -1,5 +1,6 @@
 import {normalizeMatch,aggregatePlayers,METRICS,metricPer90,compareScale} from "./player-season-engine.js";
 import {createHistoricalClient} from "./historical-engine.js";
+import {renderPlayerHistory} from "./player-history-view.js";
 const NS="http://www.w3.org/2000/svg";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
@@ -81,10 +82,11 @@ export function renderPlayerComparison(container,{request}={}){
  const radarHost=make("div"),tableHost=make("div");tableHost.className="table-wrap";
  const note=make("p","Los valores son acumulaciones de las filas de cada partido. El radar utiliza una escala relativa, no percentiles ni rankings por posición.");note.className="small";
  result.append(note,radarHost,tableHost);root.append(result);container.append(root);
+ const disposeHistory=renderPlayerHistory(root,{client});
  function refresh(i){
   const pair=refs[i],old=pair.player.value;
   pair.player.replaceChildren(new Option("Seleccionar jugador",""));
-  players.filter(p=>p.teamId===pair.team.value).forEach(p=>pair.player.add(new Option(p.name+" · "+p.minutes+" min",p.id)));
+  players.filter(p=>p.teams.some(t=>t.id===pair.team.value)).forEach(p=>pair.player.add(new Option(p.name+" · "+p.minutes+" min",p.id)));
   if([...pair.player.options].some(o=>o.value===old))pair.player.value=old;
   const ids=refs.map(x=>x.player.value).filter(Boolean);
   compare.disabled=ids.length!==5||new Set(ids).size!==5;result.hidden=true;
@@ -119,7 +121,7 @@ export function renderPlayerComparison(container,{request}={}){
    if(cancelled)return;
    if(errors.length)throw Error("No se mostrará una temporada parcialmente cargada. Partidos sin lectura: "+errors.slice(0,8).join("; "));
    players=aggregatePlayers(rows);
-   const teams=[...new Map(players.map(p=>[p.teamId,p.team])).entries()].sort((a,b)=>a[1].localeCompare(b[1],"es"));
+   const teams=[...new Map(players.flatMap(p=>p.teams.map(t=>[t.id,t.name]))).entries()].sort((a,b)=>a[1].localeCompare(b[1],"es"));
    refs.forEach(x=>{
     x.team.replaceChildren(new Option("Seleccionar equipo",""));
     teams.forEach(([id,label])=>x.team.add(new Option(label,id)));
@@ -147,5 +149,5 @@ export function renderPlayerComparison(container,{request}={}){
   METRICS.forEach(m=>row(m.label+" /90",five.map(p=>fmt(metricPer90(p,m.key)))));
   t.append(tb);tableHost.append(t);result.hidden=false;
  };
- return ()=>{cancelled=true;root.remove()};
+ return ()=>{cancelled=true;disposeHistory();root.remove()};
 }

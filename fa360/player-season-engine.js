@@ -118,11 +118,12 @@ export function aggregatePlayers(matchRows){
   let p=byId.get(globalKey);
   if(!p){
    p={id:r.id,name:r.name,team:r.team,teamId:r.teamId,season:r.season,source:r.source,
-    appearances:0,minutes:0,metrics:{},coverage:{},matches:0,hasHeatmap:0};
+    appearances:0,minutes:0,metrics:{},coverage:{},matches:0,hasHeatmap:0,teams:[]};
    byId.set(globalKey,p);
   }
   p.appearances++;p.minutes+=r.minutes;p.matches++;if(r.heatmapAvailable)p.hasHeatmap++;
-  if(r.team!==p.team)p.team=p.team+" / "+r.team;
+  if(!p.teams.some(t=>t.id===r.teamId))p.teams.push({id:r.teamId,name:r.team});
+  p.team=p.teams.map(t=>t.name).join(" / ");
   if(r.name&&p.name.startsWith("Jugador "))p.name=r.name;
   for(const metric of METRICS){
    const value=number(r.metrics?.[metric.key]);
