@@ -1,0 +1,13 @@
+# CSU 8 · Seguimiento continuo de futbolistas (v1.0)
+
+## Flujo
+Data Analytics → Comparador ISL → ficha integral de un candidato → Añadir a seguimiento o Guardar lectura en seguimiento. Scouting → Seguimiento muestra las entradas privadas por ID original PitchAPI, no por nombre ni por club. Los cambios de club/temporada actualizan la última muestra consultada sin eliminar las observaciones anteriores. Estados manuales: seguimiento, prioritario, preselección, archivado. Próxima revisión y filtro de revisiones pendientes/vencidas (sin notificaciones automáticas). Observaciones fechadas con hechos, interpretación táctica, recomendación y evidencia textual opcional. Las notas libres preexistentes del apartado 4/2 siguen accesibles en #4/2/notes.
+
+## Almacenamiento y privacidad
+Reutiliza la tabla fa360_notes del usuario autenticado, sección scouting-watchlist-v1. No requiere una migración SQL adicional, no guarda notas en GitHub ni en almacenamiento local ni expone notas al visor público. Las políticas RLS existentes están en supabase/001_private_notes.sql. El guardado exige sesión, filtro de propietario y revisión updated_at previa, comprueba respuesta de Supabase y no pisa un conflicto; no se ha probado RLS real con dos cuentas. La interfaz protege el borrador de observaciones ante cambios de sección o cierre de sesión. Sincronización manual mediante Actualizar desde la nube. Límite inicial: 100 jugadores, 40 observaciones y 12 lecturas por jugador, 500000 caracteres por documento. No se eliminan historiales para sortear los límites.
+
+## Evolución
+Se guardan lecturas bajo acción expresa del usuario: fecha de consulta, competición, temporada, club(s) observados, minutos, número de registros y valores /90 solo con cobertura y definición acreditadas en la muestra. No se importan nuevos datos de proveedor. Las barras por indicador se agrupan por temporada, IDs de clubes, alcance, exposición y definición; no muestran deltas ni calificaciones. Las lecturas son acumuladas de distintas consultas, no periodos equivalentes; una variación puede ser un cambio de cobertura. Datos sujetos a las condiciones de uso del proveedor.
+
+## Estado y validación
+Solo PitchAPI ISL de las temporadas 2025/26 y 2026/27. No se vinculan fichas públicas ni StatsBomb por nombre. No es un módulo colaborativo compartido, ni un servicio de alertas. Pruebas de motor y transporte simulado: node --test tests/player-watchlist-engine.test.mjs. Pendiente validación con sesión privada, revisión de RLS efectiva y prueba visual navegador/móvil. No hay observaciones ni registros de usuarios en este repositorio.
