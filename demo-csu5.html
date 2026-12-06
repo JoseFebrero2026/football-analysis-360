@@ -124,6 +124,7 @@ body.has-club-crest .club-watermark{opacity:.105}
   <div class="section-eyebrow">02 · LABORATORIO CON EVENTOS REALES · REFERENCIA HISTÓRICA</div>
   <div class="section-head"><div><h2>Cuatro campogramas para estudiar un equipo</h2><p>Ejemplo verificable de la ISL <strong>2021/22</strong>, independiente del equipo seleccionado en 2026/27. No extrapolamos resultados ni comportamientos tácticos a la actualidad.</p></div>
   <span class="badge warn">Histórico StatsBomb 2021/22</span></div>
+  <p id="historicContext" class="data-audit-box" data-warning="true">Datos espaciales procedentes exclusivamente de la ISL 2021/22. La selección actual solo se vincula si existe correspondencia histórica verificada.</p>
   <div class="lab-controls">
     <div><label for="historic">CLUB HISTÓRICO</label><select id="historic" disabled><option>Cargando clubes con eventos…</option></select></div>
     <div><label for="histMatch">PARTIDO PARA REMATES</label><select id="histMatch" disabled><option>Cargando partidos…</option></select></div>
@@ -428,7 +429,7 @@ async function loadLeague(){
    " · archivo "+(doc.updated_at||"sin fecha")+
    " · proveedor "+(doc.provenance?.provider||"sin identificar")+
    " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
-  renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
+  renderTeam();syncHistoricFromCurrent();persistContext();loadAdvanced(slug);syncScoutClub();
   show("Datos cargados con alcance declarado. "+(isGoaLeague?(check?.ok?
    "FC Goa conciliado con clasificación oficial de 7 partidos.":"FC Goa bloqueado por discrepancia."):"Muestra parcial del proveedor."));
  }catch(e){
@@ -448,13 +449,51 @@ const svg=element("svg",{viewBox:"0 0 720 495",role:"img","aria-label":"Mapa de 
 const max=Math.max(1,...grid.map(Number));const cellW=680/12,cellH=450/8;
 grid.forEach((value,i)=>{const x=20+(i%12)*cellW,y=20+Math.floor(i/12)*cellH;svg.appendChild(element("rect",{x,y,width:cellW,height:cellH,fill:"#ffd46c",opacity:Math.max(.05,Math.min(.9,Number(value)/max*.9))}))});
 const lines=[element("rect",{x:20,y:20,width:680,height:450,fill:"none",stroke:"#fff","stroke-width":3}),element("line",{x1:360,y1:20,x2:360,y2:470,stroke:"#fff","stroke-width":2}),element("circle",{cx:360,cy:245,r:65,stroke:"#fff","stroke-width":2,fill:"none"}),element("rect",{x:20,y:135,width:115,height:220,stroke:"#fff","stroke-width":2,fill:"none"}),element("rect",{x:585,y:135,width:115,height:220,stroke:"#fff","stroke-width":2,fill:"none"})];lines.forEach(e=>svg.appendChild(e));root.appendChild(svg)}
-function renderHistoric(){const name=$("historic").value;const team=state.history?.teams?.find(x=>x.team===name);if(!team)return;drawPitch(team.heat_grid);if(window.FA360ThreeLanePitch?.render){window.FA360ThreeLanePitch.render($("lanes"),team.progression_lanes,team.progressions,team.matches)}else{clear($("lanes"));$("lanes").textContent="No se pudo cargar el campograma de tres carriles. Vuelve a abrir la versión actualizada.";}put("spatial-meta",name+" · ISL 2021/22 · "+(team.matches??"Sin dato")+" partidos · "+(team.ball_actions??"Sin dato")+" acciones con balón · "+(team.passes??"Sin dato")+" pases. Progresiones contabilizadas mediante eventos; no son trayectorias sin balón.");window.FA360SpatialLab?.onTeamChange?.(team);}
-async function loadHistoric(){try{const data=await get("historic/isl-2021-22/teams.json");state.history=data;clear($("historic"));(data.teams||[]).map(t=>t.team).sort((a,b)=>a.localeCompare(b)).forEach(t=>option($("historic"),t,t));$("historic").disabled=false;renderHistoric()}catch(e){put("spatial-meta","No disponible el conjunto histórico: "+e.message);$("historic").disabled=true}}
+function renderHistoric(){
+ const name=$("historic").value,team=state.history?.teams?.find(x=>x.team===name&&x.season==="2021/22");
+ if(!team||state.history?.season!=="2021/22"){
+  clear($("lanes"));$("lanes").textContent="No disponible: sin eventos de este equipo y temporada.";
+  put("spatial-meta","Sin cobertura espacial contrastada de la temporada seleccionada.");return;
+ }
+ drawPitch(team.heat_grid);
+ if(window.FA360ThreeLanePitch?.render){
+  window.FA360ThreeLanePitch.render($("lanes"),team.progression_lanes,team.progressions,team.matches,document,team.team);
+ }else{clear($("lanes"));$("lanes").textContent="No disponible: motor de carriles no cargado."}
+ put("spatial-meta",name+" · ISL 2021/22 · "+(team.matches??"Sin dato")+
+  " partidos con eventos · "+(team.ball_actions??"Sin dato")+" acciones con balón · "+
+  (team.passes??"Sin dato")+" pases. Progresiones definidas por criterio FA360: pases completados ≥10 unidades X o conducciones ≥5 unidades X con origen X ≥40. Nunca interpretar como temporada 2026/27.");
+ window.FA360SpatialLab?.onTeamChange?.(team);
+}
+function syncHistoricFromCurrent(){
+ const current=$("team").value,slug=$("competition").value,season=state.league?.season;
+ const selected=window.FA360HistoryClubLink?.resolve?.(slug,season,current,state.history);
+ if(selected){
+  $("historic").value=selected;renderHistoric();
+  put("historicContext","Contexto actual: "+current+" · ISL "+season+
+   ". Equivalencia histórica contrastada: "+selected+" · temporada 2021/22. Nunca son datos actuales.");
+ }else{
+  clear($("lanes"));
+  $("lanes").textContent="No disponible: el equipo actual seleccionado no tiene equivalencia histórica contrastada en StatsBomb ISL 2021/22. Selecciona manualmente un club histórico para estudiar su archivo.";
+  put("historicContext","Equipo actual: "+(current||"sin seleccionar")+" · "+(season||"temporada sin seleccionar")+
+   ". No se ha establecido una equivalencia histórica verificada.");
+ }
+}
+async function loadHistoric(){
+ try{
+  const data=await get("historic/isl-2021-22/teams.json");
+  if(data.schema!=="fa360.spatial-season-summary-v1"||data.season!=="2021/22"||
+    data.competition!=="IND_1_super-league")throw Error("Esquema o competición histórica incorrectos");
+  state.history=data;clear($("historic"));
+  (data.teams||[]).map(t=>t.team).sort((a,b)=>a.localeCompare(b)).forEach(t=>option($("historic"),t,t));
+  $("historic").disabled=false;
+  syncHistoricFromCurrent();
+ }catch(e){put("spatial-meta","No disponible el conjunto histórico: "+e.message);$("historic").disabled=true}
+}
 $("competition").addEventListener("change",()=>{loadLeague()});
 $("team").addEventListener("change",()=>{
  const names=[...$("team").options].map(x=>x.value).filter(x=>x&&x!==$("team").value);
  clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");names.forEach(x=>option($("rivalTeam"),x,x));
- renderTeam();showAdvanced();syncScoutClub();persistContext();
+ renderTeam();syncHistoricFromCurrent();showAdvanced();syncScoutClub();persistContext();
 });
 $("rivalTeam").addEventListener("change",()=>{renderRivalExtras();persistContext()});
 $("printRival").addEventListener("click",()=>window.print());
@@ -605,9 +644,14 @@ window.addEventListener("hashchange",()=>switchTab(location.hash.slice(1)));
 $("scoutClub").addEventListener("change",loadRoster);
 $("scoutPosition").addEventListener("change",renderPlayers);
 
-$("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
+$("historic").addEventListener("change",()=>{
+ renderHistoric();
+ put("historicContext","Selección histórica manual: "+$("historic").value+
+  " · ISL 2021/22. Diferente de la temporada actual del club seleccionado.");
+});$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
 <script src="./assets/fa360-club-theme.js?v=20261205"></script>
-<script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
+<script src="./assets/fa360-history-club-link.js?v=20261206"></script>
+<script src="./assets/fa360-three-lane-pitch.js?v=metodo-auditado-20261206"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
 </body></html>
