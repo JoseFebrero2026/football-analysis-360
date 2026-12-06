@@ -87,3 +87,23 @@ test("HTML del piloto muestra ambas temporadas separadas y módulos funcionales"
 test("El JavaScript del piloto es sintácticamente válido",()=>{
  assert.doesNotThrow(()=>new vm.Script(code,{filename:"fa360-isl-pilot.js"}));
 });
+
+test("Los jugadores históricos se ordenan con eventos verificados y descartan nulos",()=>{
+ const players=[
+  {id:"1",name:"Jugador A",passes:120,passes_success:100,shots:7,goals:2,xg:1.2,matches_with_events:11},
+  {id:"2",name:"Jugador B",passes:200,passes_success:150,shots:4,goals:0,xg:0.3,matches_with_events:9},
+  {id:"3",name:"Sin eventos contrastables",passes:120,passes_success:null,shots:4,goals:0,xg:null,matches_with_events:9}
+ ];
+ const ranked=app.FA360ISLPilot.historicalPlayerRanks(players);
+ assert.equal(ranked.length,2);
+ assert.equal(ranked[0].name,"Jugador B");
+ assert.equal(ranked[1].name,"Jugador A");
+});
+test("Existe tabla histórica de jugadores y el tema por club de la ISL",()=>{
+ const html=fs.readFileSync(path.resolve(__dirname,"../piloto-isl.html"),"utf8");
+ assert.match(html,/id="historicalPlayers"/);
+ assert.match(html,/id="playersScope"/);
+ assert.match(code,/var\(--club-accent\)/);
+ assert.match(code,/FA360ClubTheme\?\.identify/);
+ assert.match(code,/paleta del club aún no verificados/);
+});
