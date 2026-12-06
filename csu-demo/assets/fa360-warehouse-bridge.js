@@ -47,8 +47,8 @@
       .toLocaleLowerCase("es").replace(/\s+/g," ").trim();
   }
   function validScore(value) {
-    return typeof value === "number" && Number.isFinite(value) ||
-      typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value));
+    if (typeof value === "number") return Number.isSafeInteger(value) && value >= 0;
+    return typeof value === "string" && /^\d+$/.test(value.trim()) && Number.isSafeInteger(Number(value));
   }
   function completedMatch(fixture, results = []) {
     if (!fixture || !Array.isArray(results)) return false;
@@ -68,7 +68,7 @@
   function isUpcoming(fixture, results = [], day = madridDate()) {
     return fixtureStatus(fixture, results, day) === "upcoming";
   }
-  function isFiniteScore(value) { return typeof value === "number" && Number.isFinite(value); }
+  function isFiniteScore(value) { return typeof value === "number" && validScore(value); }
   function field(value) { return value === null || value === undefined ? "" : value; }
   function toLegacyMatch(r) {
     const stats = r.stats || {};
