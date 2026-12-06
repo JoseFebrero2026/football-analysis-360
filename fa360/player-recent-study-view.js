@@ -1,6 +1,8 @@
 import {RECENT_SEASONS,LEAGUE_ID,RECOVERABLE,validateRecentMatch,readRecentBlocks,recoverMissing,buildRecentStudy,exportValidatedStudy} from "./player-recent-study-engine.js";
 import {loadClubSpatialSeason} from "./player-season-spatial-engine.js";
 import {drawClubSpatialSeason} from "./player-season-spatial-view.js";
+import {loadSpatialPair} from "./player-spatial-comparison-engine.js";
+import {drawSpatialComparison} from "./player-spatial-comparison-view.js";
 const make=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=String(s);return e};
 const fmt=v=>v==null?"N/D":typeof v==="number"?v.toLocaleString("es-ES",{maximumFractionDigits:2}):String(v);
 const select=items=>{const el=make("select");for(const [v,t] of items)el.add(new Option(t,v));return el};
@@ -49,26 +51,26 @@ export function renderRecentStudy(container,{client,recoverRequest}={}){
  const root=make("section");root.className="panel";
  const intro=make("p","Consulta un encuentro finalizado de la temporada reciente, sin cargar toda la liga. Se leen primero los bloques existentes en Supabase. Si faltan los tres bloques individuales conocidos, se pueden recuperar a petición expresa, solo para esta sesión.");intro.className="small";
  const season=select(RECENT_SEASONS.map(s=>[s,s.slice(0,4)+"/"+s.slice(-2)]));season.value="2026/2027";
- const club=select([["","Todos los clubes"]]),match=select([["","Seleccionar encuentro"]]);club.disabled=match.disabled=true;
- const filters=make("div");filters.className="choices";filters.append(field("Temporada",season),field("Club observado",club),field("Encuentro finalizado",match));
- const loadCalendar=make("button","Cargar calendario almacenado"),loadMatch=make("button","Leer estadísticas del partido"),loadSeason=make("button","Acumular mapas de temporada por club"),recover=make("button","Recuperar bloques ausentes"),cancel=make("button","Cancelar"),download=make("button","Exportar bloques validados JSON");
- loadMatch.disabled=loadSeason.disabled=recover.disabled=download.disabled=true;cancel.hidden=true;
- const buttons=make("div");buttons.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0";buttons.append(loadCalendar,loadMatch,loadSeason,recover,cancel,download);
+ const club=select([["","Todos los clubes"]]),match=select([["","Seleccionar encuentro"]]),clubB=select([["same","Mismo club que A"]]);club.disabled=match.disabled=clubB.disabled=true;
+ const filters=make("div");filters.className="choices";filters.append(field("Temporada",season),field("Club A / estudio individual",club),field("Encuentro finalizado",match),field("Club B / comparación",clubB));
+ const loadCalendar=make("button","Cargar calendario almacenado"),loadMatch=make("button","Leer estadísticas del partido"),loadSeason=make("button","Acumular mapas de temporada por club"),compare=make("button","Comparar mapas de dos jugadores"),recover=make("button","Recuperar bloques ausentes"),cancel=make("button","Cancelar"),download=make("button","Exportar bloques validados JSON");
+ loadMatch.disabled=loadSeason.disabled=compare.disabled=recover.disabled=download.disabled=true;cancel.hidden=true;
+ const buttons=make("div");buttons.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0";buttons.append(loadCalendar,loadMatch,loadSeason,compare,recover,cancel,download);
  const status=make("div","Selecciona una temporada y carga el calendario.");status.className="status";status.setAttribute("role","status");
  const audit=make("div");audit.className="table-wrap";
  const picker=select([["","Seleccionar jugador"]]);picker.disabled=true;const pfield=field("Futbolista identificado por ID original",picker);pfield.hidden=true;
- const result=make("div"),seasonHost=make("section");seasonHost.hidden=true;seasonHost.className="panel";const note=make("p","Esta validación comprueba estructuras, identificadores y coordenadas, no certifica la exhaustividad ni exactitud del proveedor. Los datos recuperados no se escriben en la base ni se agregan al comparador de temporada. Los pases, acciones defensivas y recepciones requieren eventos con coordenadas; no se deducen a partir de recuentos.");note.className="small";
- root.append(make("h3","Estudio individual reciente · ISL"),intro,filters,buttons,status,audit,pfield,result,seasonHost,note);container.append(root);
+ const result=make("div"),seasonHost=make("section");seasonHost.hidden=true;seasonHost.className="panel";const comparisonHost=make("section");comparisonHost.hidden=true;comparisonHost.className="panel";const note=make("p","Esta validación comprueba estructuras, identificadores y coordenadas, no certifica la exhaustividad ni exactitud del proveedor. Los datos recuperados no se escriben en la base ni se agregan al comparador de temporada. Los pases, acciones defensivas y recepciones requieren eventos con coordenadas; no se deducen a partir de recuentos.");note.className="small";
+ root.append(make("h3","Estudio individual reciente · ISL"),intro,filters,buttons,status,audit,pfield,result,seasonHost,comparisonHost,note);container.append(root);
  function setStatus(s){status.textContent=s}
- function clearStudy(){seasonHost.hidden=true;seasonHost.replaceChildren();selected=null;results=null;study=null;recover.disabled=download.disabled=true;audit.replaceChildren();result.replaceChildren();picker.replaceChildren();picker.disabled=true;pfield.hidden=true}
- function invalidate(){sequence++;controller?.abort();controller=null;cancel.hidden=true;loadCalendar.disabled=false;season.disabled=false;club.disabled=!matches.length;match.disabled=!matches.length;clearStudy();loadMatch.disabled=!match.value}
+ function clearStudy(){comparisonHost.hidden=true;comparisonHost.replaceChildren();seasonHost.hidden=true;seasonHost.replaceChildren();selected=null;results=null;study=null;recover.disabled=download.disabled=true;audit.replaceChildren();result.replaceChildren();picker.replaceChildren();picker.disabled=true;pfield.hidden=true}
+ function invalidate(){sequence++;controller?.abort();controller=null;cancel.hidden=true;loadCalendar.disabled=false;season.disabled=false;club.disabled=clubB.disabled=!matches.length;match.disabled=!matches.length;clearStudy();loadMatch.disabled=!match.value;compare.disabled=!club.value||!matches.length}
  function fillMatches(){
   const list=matches.filter(m=>!club.value||m.home_team_id===club.value||m.away_team_id===club.value);
-  setOptions(match,[["","Seleccionar encuentro"],...list.map(m=>[m.match_id,(m.date||m.match_date||m.kickoff_utc||"")+" · "+m.home_team_name+" – "+m.away_team_name+" · "+m.match_id])]);match.disabled=!list.length;loadMatch.disabled=true;loadSeason.disabled=!club.value||!list.length;
+  setOptions(match,[["","Seleccionar encuentro"],...list.map(m=>[m.match_id,(m.date||m.match_date||m.kickoff_utc||"")+" · "+m.home_team_name+" – "+m.away_team_name+" · "+m.match_id])]);match.disabled=!list.length;loadMatch.disabled=true;loadSeason.disabled=compare.disabled=!club.value||!list.length;
  }
  function fillCalendar(){
   const teams=new Map(matches.flatMap(m=>[[m.home_team_id,m.home_team_name],[m.away_team_id,m.away_team_name]]));
-  setOptions(club,[["","Todos los clubes"],...[...teams].sort((a,b)=>a[1].localeCompare(b[1],"es"))]);club.disabled=!teams.size;fillMatches();
+  setOptions(club,[["","Todos los clubes"],...[...teams].sort((a,b)=>a[1].localeCompare(b[1],"es"))]);setOptions(clubB,[["same","Mismo club que A"],...[...teams].sort((a,b)=>a[1].localeCompare(b[1],"es"))]);club.disabled=clubB.disabled=!teams.size;fillMatches();
  }
  function drawPlayer(){
   result.replaceChildren();const p=study?.people.find(x=>x.id===picker.value);if(!p)return;
@@ -96,14 +98,15 @@ export function renderRecentStudy(container,{client,recoverRequest}={}){
  }
  async function run(task){
   if(controller||disposed)return;const seq=++sequence,ctl=new AbortController();controller=ctl;
-  for(const x of [loadCalendar,loadMatch,loadSeason,recover,download,season,club,match])x.disabled=true;cancel.hidden=false;
+  for(const x of [loadCalendar,loadMatch,loadSeason,compare,recover,download,season,club,clubB,match])x.disabled=true;cancel.hidden=false;
   try{await task(ctl.signal,()=>!disposed&&sequence===seq&&!ctl.signal.aborted)}
   catch(e){if(!disposed&&sequence===seq)setStatus(ctl.signal.aborted?"Consulta cancelada. No se guardan ni agregan lecturas interrumpidas.":"No disponible: "+String(e.message||e))}
-  finally{if(!disposed&&sequence===seq){controller=null;cancel.hidden=true;loadCalendar.disabled=season.disabled=false;club.disabled=!matches.length;match.disabled=!matches.length;loadMatch.disabled=!match.value;loadSeason.disabled=!club.value||!matches.some(m=>[m.home_team_id,m.away_team_id].includes(club.value));if(results)draw()}}
+  finally{if(!disposed&&sequence===seq){controller=null;cancel.hidden=true;loadCalendar.disabled=season.disabled=false;club.disabled=clubB.disabled=!matches.length;match.disabled=!matches.length;loadMatch.disabled=!match.value;loadSeason.disabled=compare.disabled=!club.value||!matches.some(m=>[m.home_team_id,m.away_team_id].includes(club.value));if(results)draw()}}
  }
  season.onchange=()=>{invalidate();matches=[];fillCalendar();setStatus("Temporada modificada. Carga el calendario.")};
  club.onchange=()=>{invalidate();fillMatches();setStatus("Selecciona el encuentro.")};
  match.onchange=()=>{invalidate();setStatus("Pulsa Leer estadísticas del partido.")};
+ clubB.onchange=()=>{comparisonHost.hidden=true;comparisonHost.replaceChildren()};
  picker.onchange=drawPlayer;cancel.onclick=()=>controller?.abort();
  loadCalendar.onclick=()=>{clearStudy();matches=[];fillCalendar();run(async(signal,active)=>{
   setStatus("Consultando calendario almacenado…");
@@ -119,6 +122,10 @@ export function renderRecentStudy(container,{client,recoverRequest}={}){
  loadSeason.onclick=()=>{if(!club.value||loadSeason.disabled)return;const clubId=club.value,selectedSeason=season.value;clearStudy();match.value="";run(async(signal,active)=>{
   const sample=await loadClubSpatialSeason(client,{season:selectedSeason,clubId,matches,signal,onProgress:p=>setStatus("Lectura espacial del club · "+p.done+" / "+p.total+" partidos almacenados")});if(!active())return;
   drawClubSpatialSeason(seasonHost,sample,{heatChart,shotChart});setStatus("Acumulado del club preparado · "+sample.fixtures.filter(f=>f.state==="read").length+" / "+sample.fixtures.length+" partidos leídos. Selecciona un jugador. No se han solicitado nuevas descargas al proveedor.");
+ })};
+ compare.onclick=()=>{if(compare.disabled||!club.value)return;const a=club.value,b=clubB.value==="same"?a:clubB.value,s=season.value;clearStudy();match.value="";run(async(signal,active)=>{
+  const pair=await loadSpatialPair(client,{season:s,clubA:a,clubB:b,matches,signal,onProgress:p=>setStatus("Comparación · club "+p.side+" · "+p.done+" / "+p.total+" partidos")});if(!active())return;
+  drawSpatialComparison(comparisonHost,pair);setStatus("Muestras preparadas. Selecciona dos jugadores. Solo lectura del almacén; sin descargas directas al proveedor.");
  })};
  recover.onclick=()=>{if(!selected||!results||recover.disabled)return;run(async(signal,active)=>{
   const recovered=await recoverMissing(selected,season.value,results,recoverRequest,{signal,onProgress:t=>setStatus("Recuperando "+names[t]+" · máximo tres consultas directas.")});if(!active())return;
