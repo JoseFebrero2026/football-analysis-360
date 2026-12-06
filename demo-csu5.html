@@ -472,8 +472,18 @@ function syncHistoricFromCurrent(){
   put("historicContext","Contexto actual: "+current+" · ISL "+season+
    ". Equivalencia histórica contrastada: "+selected+" · temporada 2021/22. Nunca son datos actuales.");
  }else{
-  clear($("lanes"));
+  // Evitar la retención de gráficos del equipo anterior bajo otra cabecera.
+  $("historic").value="";
+  for(const id of ["lanes","pitch","passNetworkPitch","shotsForPitch","shotsAgainstPitch","passLinks","shotsForZones","shotsAgainstZones"]){
+   const element=$(id);if(element)clear(element);
+  }
   $("lanes").textContent="No disponible: el equipo actual seleccionado no tiene equivalencia histórica contrastada en StatsBomb ISL 2021/22. Selecciona manualmente un club histórico para estudiar su archivo.";
+  put("spatial-meta","Sin cobertura espacial histórica para "+(current||"el equipo actual")+".");
+  for(const id of ["passFoot","shotsForCount","shotsAgainstCount","shotMethod","historyCoverage"]){
+   const element=$(id);if(element)put(id,"Sin dato para el equipo seleccionado");
+  }
+  put("historicalTeam","Sin club histórico vinculado");
+  put("spatialDataStatus","Sin correspondencia histórica verificada. No se muestran gráficos del club anterior.");
   put("historicContext","Equipo actual: "+(current||"sin seleccionar")+" · "+(season||"temporada sin seleccionar")+
    ". No se ha establecido una equivalencia histórica verificada.");
  }
@@ -484,6 +494,7 @@ async function loadHistoric(){
   if(data.schema!=="fa360.spatial-season-summary-v1"||data.season!=="2021/22"||
     data.competition!=="IND_1_super-league")throw Error("Esquema o competición histórica incorrectos");
   state.history=data;clear($("historic"));
+  option($("historic"),"","Elige un equipo histórico");
   (data.teams||[]).map(t=>t.team).sort((a,b)=>a.localeCompare(b)).forEach(t=>option($("historic"),t,t));
   $("historic").disabled=false;
   syncHistoricFromCurrent();
