@@ -360,7 +360,8 @@ const currentReviewFiles={"Odisha FC":"odisha-matchlogs-2026-12-06.json"};
 async function renderCurrentTeamReview(){
  const seq=++reviewSeq,root=document.getElementById("odishaReview");if(!root)return;root.replaceChildren();root.hidden=true;
  const team=$("team").value,file=currentReviewFiles[team];
- if($("competition").value!=="IND_1_super-league"||!file)return;
+ if($("competition").value!=="IND_1_super-league"||state.league?.season!=="2026/27")return;
+ if(!file){const evidence=teamEvidence(team);if(!evidence.available||!evidence.rows.length)return;const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);const p=document.createElement("p");p.textContent=evidence.reason+" Posesión y sistemas: no disponibles en esta ficha.";root.append(p);const table=document.createElement("table");const head=document.createElement("tr");for(const label of ["Fecha","Rival","Resultado","Local/visitante"]){const th=document.createElement("th");th.textContent=label;head.append(th)}table.append(head);for(const m of evidence.rows.slice(-5).reverse()){const home=m.home===team;const tr=document.createElement("tr");for(const v of [m.date,home?m.away:m.home,home?m.home_goals+"–"+m.away_goals:m.away_goals+"–"+m.home_goals,home?"Local":"Visitante"]){const td=document.createElement("td");td.textContent=v;tr.append(td)}table.append(tr)}root.append(table);root.hidden=false;return;}
  try{const response=await fetch("./data/review/isl-2026-27/"+encodeURIComponent(file));if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||d.season!=="2026/27"||d.team!==team||d.competition!=="IND_1_super-league")return;
  const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);
  const p=document.createElement("p");p.textContent="Muestra provisional: sistemas declarados por proveedor, no verificados por vídeo.";root.append(p);
