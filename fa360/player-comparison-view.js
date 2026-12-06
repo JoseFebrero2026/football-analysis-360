@@ -66,7 +66,7 @@ function drawCommonMetrics(players,target,roleId){
  }
  const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
-export function renderPlayerComparison(container,{request}={}){
+export function renderPlayerComparison(container,{request,watchlist}={}){
  const client=createHistoricalClient(request);
  let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="";
  const root=make("section");root.className="cmp";
@@ -108,9 +108,9 @@ export function renderPlayerComparison(container,{request}={}){
  const radarHost=make("div"),tableHost=make("div");tableHost.className="table-wrap";
  const note=make("p","La comparación utiliza exclusivamente métricas de igual definición y por 90 minutos observados. La profundidad del dato no se confunde con el rendimiento.");note.className="small";
  result.append(note,radarHost,tableHost);root.append(result);container.append(root);
- const dossier=renderPrivateDossier(root,{client});
+ const dossier=renderPrivateDossier(root,{client,watchlist});
  const disposeHistory=renderPlayerHistory(root,{client});
- function openDossier(id){const p=players.find(x=>x.id===id);if(p)dossier.show(p)}
+ function openDossier(id){const p=players.find(x=>x.id===id);if(p)dossier.show(pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut}))}
  function refresh(i){
   const pair=refs[i],old=pair.player.value;
   pair.player.replaceChildren(new Option("Seleccionar jugador",""));
