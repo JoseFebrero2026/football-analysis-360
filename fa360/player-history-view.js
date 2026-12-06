@@ -15,7 +15,8 @@ export function renderPlayerHistory(container,{client}){
  const select=make("select");select.setAttribute("aria-label","Jugador de la trayectoria");picker.append(search,select);
  const result=make("div");result.className="table-wrap";
  const note=make("p","Los valores pertenecen a los partidos leídos del almacén, no son totales oficiales de temporada. Los registros sin minutos conocidos se excluyen. N/D indica dato ausente o cobertura incompleta de las filas observadas.");note.className="small";
- panel.append(make("h3","Trayectoria individual · dos temporadas"),intro,load,cancel,status,coverage,picker,result,note);container.append(panel);
+ const visual=make("a","Estudio visual de eventos históricos · 2021/22 (no corresponde a esta trayectoria)");visual.href="./estudio-individual.html";visual.style.display="block";visual.style.marginTop="12px";
+ panel.append(make("h3","Trayectoria individual · dos temporadas"),intro,load,cancel,status,coverage,picker,result,note,visual);container.append(panel);
  function draw(){
   result.replaceChildren();
   const p=data?.players.find(x=>x.key===select.value);if(!p)return;

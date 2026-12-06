@@ -57,6 +57,8 @@ export function renderPlayerComparison(container,{request}={}){
  const style=make("style");style.textContent=STYLES;root.append(style);
  const hero=make("div");hero.className="hero";
  hero.append(make("h2","Comparador ISL · cinco jugadores"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · Radar relativo · N/D cuando falta cobertura"));
+ const spatialLink=make("a","Abrir estudio visual individual · ISL 2021/22");
+ spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
  root.append(hero);
  const panel=make("div");panel.className="panel";
  panel.append(make("h3","1. Seleccionar temporada"));
