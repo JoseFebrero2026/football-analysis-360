@@ -58,6 +58,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 @media print{body{background:#fff!important}.club-watermark{display:none!important}.panel{box-shadow:none}}
 
 .data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
+body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#17131e,#59318a)}body[data-club-theme="odisha-fc"] #odishaProviderPanel{border-top:4px solid #6b3fa0}body[data-club-theme="odisha-fc"] .section-eyebrow{color:#59318a}#odishaProviderPanel[hidden]{display:none}#odishaProviderFrameHost iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:12px;background:white}#odishaProviderCrest[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -103,7 +104,16 @@ body.has-club-crest .club-watermark{opacity:.105}
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Lectura del rendimiento</h2><div class="bars" id="comparison">Selecciona un equipo.</div><p class="muted">Los indicadores ausentes se muestran como «Sin dato». No se estiman tiros, xG ni distribución espacial a partir de marcadores.</p></section>
 </div>
-<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><div id="odishaReview" hidden></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
+<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><div id="odishaReview" hidden></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section id="odishaProviderPanel" class="panel" hidden aria-labelledby="odishaProviderTitle">
+ <div class="section-eyebrow">ODISHA FC · FUENTE INTEGRADA</div>
+ <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img id="odishaProviderCrest" alt="Escudo de Odisha FC" width="64" height="64" style="object-fit:contain" hidden><div><h2 id="odishaProviderTitle">Odisha FC · Estadística de partidos y jugadores</h2><p class="muted">Consulta integrada en FA360, temporada 2026/27. El contenido de los widgets procede de GioScore.</p></div></div>
+ <div class="controls"><div><label for="odishaProviderView">CONTENIDO</label><select id="odishaProviderView"><option value="team">Equipo · forma y calendario</option><option value="match">Partido · estadísticas y alineaciones</option><option value="player">Jugador · rendimiento y ficha</option></select></div><div><label for="odishaProviderItem">REGISTRO</label><select id="odishaProviderItem"></select></div><div><button id="odishaProviderLoad" type="button">Cargar datos aquí</button></div></div>
+ <p class="muted" id="odishaProviderScope" role="status">Selecciona un registro para consultar el widget autorizado.</p>
+ <div id="odishaProviderFrameHost"></div>
+ <p class="muted">La interfaz del proveedor puede incluir históricos, otras competiciones o capturas parciales. No se incorporan automáticamente al almacén de temporada. Los widgets no sustituyen los campogramas métricos ni las fichas nativas de FA360.</p>
+ <p class="muted">Fuente: <a href="https://gioscore.com/widgets" target="_blank" rel="noopener noreferrer">GioScore · integración autorizada</a> · <a href="https://gioscore.com/terms" target="_blank" rel="noopener noreferrer">Condiciones de reutilización</a></p>
+</section>
+<section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
 </section>
 <section id="pane-espacial" class="pane" data-pane="espacial" role="tabpanel" hidden>
 <section class="panel context-showcase">
@@ -374,6 +384,7 @@ renderCurrentTeamReview();
 renderCurrentShooting();
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
+window.FA360OdishaProvider?.select?.($("competition").value,team);
 const evidence=teamEvidence(team),matches=evidence.rows;
 const n=matches.length;let pts=0,gf=0,ga=0;
 const detailed=matches.map(m=>{const [forGoals,againstGoals]=score(m,team);
@@ -657,4 +668,5 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-club-theme.js?v=20261206"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
+<script src="./assets/fa360-odisha-provider.js?v=20261206"></script>
 </body></html>
