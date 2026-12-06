@@ -163,6 +163,17 @@ async function loadIndex(){
  try{V.index=await requestJson(ROOT+"index.json");renderMatchSelect()}
  catch(err){setStatus("No disponible el índice de partidos: "+err.message,true)}
 }
+function invalidateHistorical(){
+ V.shotRequest++;
+ V.team=null;V.match=null;V.matchSample=null;
+ const select=$("histMatch");if(select){clear(select);select.disabled=true}
+ const player=$("passPlayer");if(player){clear(player);player.disabled=true}
+ for(const id of ["passNetworkPitch","shotsForPitch","shotsAgainstPitch","passLinks","shotsForZones","shotsAgainstZones"]){
+  const n=$(id);if(n)clear(n);
+ }
+ for(const id of ["passFoot","shotsForCount","shotsAgainstCount","shotMethod"])put(id,"Sin datos del equipo seleccionado");
+ setStatus("Sin correspondencia histórica verificada. No se muestran eventos del club anterior.",true);
+}
 function onTeamChange(team){
  if(!team||team.season!=="2021/22"){setStatus("Selecciona un club con eventos históricos.",true);return}
  V.team=team;V.match=null;V.shotRequest++;put("historyCoverage","Consultando catálogo histórico…");
@@ -284,6 +295,6 @@ function init(){
  updateCurrent($("team")?.value,$("competition")?.value);
  loadIndex();
 }
-global.FA360SpatialLab=Object.freeze({init,onTeamChange,updateCurrent});
+global.FA360SpatialLab=Object.freeze({init,onTeamChange,updateCurrent,invalidateHistorical});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })(window);
