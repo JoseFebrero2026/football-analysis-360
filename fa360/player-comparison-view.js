@@ -71,7 +71,7 @@ function drawCommonMetrics(players,target,roleId){
  }
  const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
-export function renderPlayerComparison(container,{request,watchlist,recoverRequest}={}){
+export function renderPlayerComparison(container,{request,watchlist,recoverRequest,fitLibrary}={}){
  const client=createHistoricalClient(request);
  let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="",disposeReport=()=>{};
  const root=make("section");root.className="cmp";
@@ -213,7 +213,7 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
   row("Partidos con mapa de calor",five.map(p=>String(p.hasHeatmap)));
   t.append(tb);tableHost.append(t);const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
   five.forEach(p=>{const b=make("button","Ficha · "+p.name);b.onclick=()=>openDossier(p.id);actions.append(b)});tableHost.append(actions);result.hidden=false;
-  const disposeFit=renderTacticalFit(result,{profiles,roleId:roleSelect.value});
+  const disposeFit=renderTacticalFit(result,{profiles,roleId:roleSelect.value,fitLibrary});
   const disposePdf=profiles.length===2?renderComparisonReportActions(result,{client,profiles,clubIds:refs.slice(0,2).map(x=>x.team.value),matches:[...matches],roleId:roleSelect.value}):()=>{};
   disposeReport=()=>{disposeFit();disposePdf()};
  };
