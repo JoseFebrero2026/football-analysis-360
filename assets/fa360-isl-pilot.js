@@ -1,0 +1,240 @@
+/* FOOTBALL ANALYSIS 360° — Liga piloto: ISL. 
+ * Corte factual 06/12/2026, datos actuales vs. histórico 2021/22.
+ * No usa datos sintéticos ni infiere información de eventos ausentes.
+ */
+(function(global){
+"use strict";
+const LEAGUE="IND_1_super-league",CURRENT="2026/27",PAST="2021/22";
+const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
+const URLS=Object.freeze({
+ live:ROOT+"live/leagues/"+LEAGUE+".json",
+ official:"./data/verified/fc-goa-isl-2026-12-06.json",
+ historical:ROOT+"historic/isl-2021-22/teams.json",
+ videos:ROOT+"videos/isl-catalog.json",
+ roster:ROOT+"live/players/rosters/goa.json",
+ manifest:ROOT+"manifest.json"
+});
+const $=id=>global.document.getElementById(id);
+const state={live:null,official:null,history:null,videos:null,roster:null,manifest:null,selected:"FC GOA",historic:"Goa",audit:null};
+function safeInt(n){return Number.isSafeInteger(n)&&n>=0}
+function fmt(n,d=0){return typeof n==="number"&&Number.isFinite(n)?n.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}):"Sin dato"}
+function el(tag,cls,text){const x=global.document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x}
+function put(id,v){const x=$(id);if(x)x.textContent=String(v)}
+function clear(id){const x=typeof id==="string"?$(id):id;if(x)x.replaceChildren()}
+async function get(url){const response=await global.fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Fuente HTTP "+response.status);return response.json()}
+function isRecord(m,club,cut){
+ return m&&m.league===LEAGUE&&m.season===CURRENT&&typeof m.date==="string"&&m.date<=cut&&
+ (m.home===club||m.away===club)&&safeInt(m.home_goals)&&safeInt(m.away_goals);
+}
+function tally(rows,club){
+ let wins=0,draws=0,losses=0,gf=0,ga=0;
+ for(const m of rows){
+  const home=m.home===club,a=home?m.home_goals:m.away_goals,b=home?m.away_goals:m.home_goals;
+  gf+=a;ga+=b;
+  if(a>b)wins++;else if(a<b)losses++;else draws++;
+ }
+ return {played:rows.length,wins,draws,losses,goals_for:gf,goals_against:ga,points:wins*3+draws};
+}
+function sampleForTeam(league,official,club){
+ if(!league||league.schema!=="fa360.league-v1"||league.competition!==LEAGUE||
+  league.season!==CURRENT||!Array.isArray(league.matches))return {ok:false,reason:"El almacén no corresponde a la ISL 2026/27"};
+ const isGoa=club==="FC GOA",rows=league.matches.filter(m=>isRecord(m,club,"2026-12-06"));
+ if(isGoa){
+  const audit=global.FA360LeagueAudit?.audit?.(league,official,club);
+  if(!audit?.ok)return {ok:false,reason:audit?.reason||"No se pudo contrastar el balance del FC Goa"};
+  return {ok:true,rows:audit.records,totals:audit.verified,scope:"official-verified",date:audit.cut,
+   source:audit.source,provenance:"Clasificación oficial ISL + "+audit.archive.played+
+    " resultados de almacén y "+audit.added+" resultado oficial adicional; mismo torneo y temporada."};
+ }
+ const unique=new Set();
+ for(const m of rows){const key=[m.date,m.home,m.away].join("|");if(unique.has(key))return {ok:false,reason:"Partidos duplicados en el archivo: "+key};unique.add(key)}
+ return {ok:true,rows,totals:tally(rows,club),scope:"partial-snapshot",
+  date:String(league.updated_at||"").slice(0,10),source:league.provenance?.url||"",
+  provenance:"Muestra parcial archivada; sin conciliación con la clasificación oficial de este club."};
+}
+function historicTeam(catalog,team){
+ if(catalog?.schema!=="fa360.spatial-season-summary-v1"||catalog.season!==PAST||
+   catalog.competition!==LEAGUE||!Array.isArray(catalog.teams))return null;
+ const t=catalog.teams.find(x=>x.team===team&&x.season===PAST);
+ if(!t||!safeInt(t.matches)||!safeInt(t.passes)||!safeInt(t.shots)||
+    !safeInt(t.passes_success)||t.passes_success>t.passes||
+    !Number.isFinite(t.xg)||t.xg<0||!safeInt(t.progressions)||
+    !Array.isArray(t.heat_grid)||t.heat_grid.length!==96||!t.heat_grid.every(safeInt)||
+    !Array.isArray(t.pass_network?.links)||!Array.isArray(t.pass_network?.nodes))return null;
+ return t;
+}
+function officialVideos(catalog){
+ if(catalog?.schema!=="fa360.video-links-v1"||catalog.status!=="ok"||!Array.isArray(catalog.items))return [];
+ return catalog.items.filter(v=>v.channel==="Indian Super League official"&&
+  /^https:\/\/www\.youtube\.com\/watch\?v=[a-zA-Z0-9_-]+$/.test(v.url||"")&&
+  typeof v.metadata_reverified_at==="string").sort((a,b)=>String(b.published).localeCompare(String(a.published)));
+}
+function sourceLink(root,href,title){
+ if(typeof href!=="string"||!/^https:\/\//.test(href))return;
+ const a=el("a","source-link",title);a.href=href;a.target="_blank";a.rel="noopener noreferrer";root.append(a);
+}
+function fillSelect(id,names,current){
+ const s=$(id);clear(s);
+ names.forEach(name=>{const x=el("option","",name);x.value=name;s.append(x)});
+ s.value=names.includes(current)?current:names[0]||"";
+ s.disabled=!names.length;
+}
+function setTheme(team){
+ const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
+ global.FA360ClubTheme?.apply?.(LEAGUE,team);
+ if(!theme){
+  const root=global.document.documentElement;
+  root.style.setProperty("--club-primary","#144654");root.style.setProperty("--club-accent","#458a93");
+  root.style.setProperty("--navy","#144654");root.style.setProperty("--gold","#458a93");
+ }
+ put("themeEvidence",theme?"Escudo y colores de FC Goa guardados en la biblioteca FA360.":
+  "Escudo y paleta del club aún no verificados: se utiliza el tema neutro de FA360, no colores inventados.");
+}
+function renderCurrent(){
+ const club=$("currentClub").value;state.selected=club;setTheme(club);
+ const data=sampleForTeam(state.live,state.official,club),box=$("currentStatus");
+ const ids=["metricMatches","metricPoints","metricRecord","metricGoals"];
+ if(!data.ok){
+  ids.forEach(id=>put(id,"—"));
+  box.dataset.warning="true";box.textContent="No disponible · "+data.reason;
+  put("currentDetails","No se representan comparativas, porcentajes ni rachas sin una muestra contrastada.");
+  clear("resultRows");return;
+ }
+ box.dataset.warning=data.scope==="official-verified"?"false":"true";
+ box.textContent=data.scope==="official-verified"?
+ "CLASIFICACIÓN OFICIAL CONCILIADA · ISL 2026/27 · corte "+data.date:
+ "MUESTRA PARCIAL · ISL 2026/27 · archivo "+data.date+" · no equivale al total de partidos disputados.";
+ put("metricMatches",data.totals.played);
+ put("metricPoints",data.totals.points);
+ put("metricRecord",data.totals.wins+"V · "+data.totals.draws+"E · "+data.totals.losses+"D");
+ put("metricGoals",data.totals.goals_for+" / "+data.totals.goals_against);
+ put("currentDetails",club+" · "+data.provenance);
+ const rows=$( "resultRows");clear(rows);
+ data.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7).forEach(m=>{
+  const tr=el("tr");
+  const values=[m.date,m.home+" – "+m.away,m.home_goals+"–"+m.away_goals,m.source==="official-verified"?"ISL oficial":"Archivo de resultados"];
+  values.forEach(v=>tr.append(el("td","",v)));rows.append(tr);
+ });
+ if(!data.rows.length){const tr=el("tr");const td=el("td","","Sin encuentros documentados para este equipo.");td.colSpan=4;tr.append(td);rows.append(tr)}
+ const link=$("currentSource");link.href=data.source&&data.source.startsWith("https://")?data.source:"https://www.indiansuperleague.com/standings";
+ link.textContent=data.scope==="official-verified"?"Consultar clasificación oficial ISL":"Consultar procedencia del archivo (muestra parcial)";
+ const officialBadge=$("officialScope");officialBadge.textContent=data.scope==="official-verified"?
+  "7 partidos contrastados a 06/12/2026":"Resultados registrados; no clasificados como temporada completa";
+}
+const SVG="http://www.w3.org/2000/svg";
+function svgnode(tag,attributes={},text){
+ const n=global.document.createElementNS(SVG,tag);
+ Object.entries(attributes).forEach(([key,value])=>n.setAttribute(key,String(value)));
+ if(text!==undefined)n.textContent=String(text);
+ return n;
+}
+function svgField(){const svg=svgnode("svg",{viewBox:"0 0 640 390",role:"img","aria-label":"Campograma de eventos históricos 2021/22"}),g=svgnode("g",{"stroke":"#dcebe8",fill:"none","stroke-width":1.5});
+ svg.append(svgnode("rect",{x:5,y:5,width:630,height:380,rx:11,fill:"#103d46"}));
+ g.append(svgnode("rect",{x:20,y:20,width:600,height:350}),svgnode("line",{x1:320,y1:20,x2:320,y2:370}),
+  svgnode("circle",{cx:320,cy:195,r:52}),svgnode("rect",{x:20,y:92,width:102,height:205}),
+  svgnode("rect",{x:518,y:92,width:102,height:205}));
+ svg.append(g);return svg}
+function drawHeat(t){
+ const holder=$("heatPitch");clear(holder);
+ const svg=svgField(),max=Math.max(...t.heat_grid,1),w=600/12,h=350/8;
+ t.heat_grid.forEach((v,i)=>{const x=20+(i%12)*w,y=20+Math.floor(i/12)*h;
+  svg.append(svgnode("rect",{x,y,width:w,height:h,fill:"#ffc657",opacity:(.045+.76*v/max).toFixed(3)}))
+ });
+ holder.append(svg);
+}
+function drawPasses(t){
+ const holder=$("networkPitch");clear(holder);
+ const net=t.pass_network,nodes=new Map(net.nodes.filter(x=>Array.isArray(x.location)&&
+ x.location.length>=2&&x.location.every(Number.isFinite)).map(x=>[String(x.id),x]));
+ const links=net.links.filter(l=>nodes.has(String(l.from))&&nodes.has(String(l.to))&&safeInt(l.passes)&&l.passes>0).sort((a,b)=>b.passes-a.passes).slice(0,18);
+ if(!links.length){holder.textContent="Sin enlaces de pase completos disponibles.";return}
+ const svg=svgField(),max=links[0].passes;
+ const involved=new Set();
+ links.forEach(l=>{
+  const a=nodes.get(String(l.from)),b=nodes.get(String(l.to));
+  involved.add(String(l.from));involved.add(String(l.to));
+  const ax=20+a.location[0]*5,ay=20+a.location[1]*(350/80);
+  const bx=20+b.location[0]*5,by=20+b.location[1]*(350/80);
+  const line=svgnode("line",{x1:ax,y1:ay,x2:bx,y2:by,stroke:"#ffd56e","stroke-width":(1+5*l.passes/max).toFixed(2),opacity:.7});
+  line.append(svgnode("title",{},a.name+" → "+b.name+": "+l.passes+" pases completados"));svg.append(line);
+ });
+ for(const n of net.nodes.filter(x=>involved.has(String(x.id)))){
+  const [x,y]=[20+n.location[0]*5,20+n.location[1]*(350/80)];
+  const node=svgnode("circle",{cx:x,cy:y,r:5,fill:"#e8f6ee",stroke:"#ffd56e","stroke-width":1.5});
+  node.append(svgnode("title",{},n.name));svg.append(node);
+ }
+ holder.append(svg);
+ const top=links[0],a=nodes.get(String(top.from)),b=nodes.get(String(top.to));
+ put("networkScope","ISL 2021/22 · "+t.team+" · "+links.length+" conexiones más frecuentes de la temporada · "+
+ a.name+" → "+b.name+": "+top.passes+" pases. No representa posiciones ni asociación de la plantilla actual.");
+}
+function renderHistoric(){
+ const name=$("historicClub").value;state.historic=name;
+ const t=historicTeam(state.history,name);
+ if(!t){
+  ["historicMatches","historicPasses","historicShots","historicXg"].forEach(id=>put(id,"—"));
+  put("historicStatus","No disponible: faltan registros históricos completos para este equipo.");
+  clear("heatPitch");clear("networkPitch");clear("lanePitch");return;
+ }
+ put("historicMatches",fmt(t.matches));put("historicPasses",fmt(t.passes_success));
+ put("historicShots",fmt(t.shots));put("historicXg",fmt(t.xg,2));
+ put("historicStatus",t.team+" · Indian Super League 2021/22 · "+t.matches+
+ " partidos con eventos StatsBomb. NO corresponde a la temporada 2026/27.");
+ drawHeat(t);drawPasses(t);
+ const ok=global.FA360ThreeLanePitch?.render?.($("lanePitch"),t.progression_lanes,t.progressions,t.matches);
+ if(!ok)put("laneStatus","No disponible: la suma de progresiones del archivo no cuadra.");
+ else put("laneStatus","ISL 2021/22 · tres carriles sumados del registro histórico · 100 % de progresiones del conjunto de partidos disponible.");
+}
+function renderVideos(){
+ const list=officialVideos(state.videos),root=$("officialVideos");clear(root);
+ put("videoCount",list.length+" enlaces oficiales con metadatos revalidados · no equivalen a partidos completos");
+ if(!list.length){root.append(el("p","quiet","No hay enlaces oficiales verificables."));return}
+ for(const v of list.slice(0,6)){
+  const item=el("a","video-item");
+  item.href=v.url;item.target="_blank";item.rel="noopener noreferrer";
+  item.append(el("strong","",v.title),el("small","",String(v.published||"").slice(0,10)+
+   " · canal ISL oficial · tipo de vídeo no clasificado"));
+  root.append(item);
+ }
+ put("videoScope","Metadatos del canal oficial capturados "+String(state.videos.updated_at||"").slice(0,10)+
+  ". No hay sincronización verificada con acciones y no se conserva una copia del vídeo.");
+}
+function renderRoster(){
+ const d=state.roster;
+ if(d?.schema!=="fa360.club-roster-snapshot-v1"||d.team!=="FC GOA"||d.league!==LEAGUE)return;
+ put("rosterCount",d.record_count+" fichas archivadas de FC Goa");
+ put("rosterMetrics",d.with_individual_metrics+" / "+d.record_count+" con métricas individuales verificadas");
+ put("rosterScope","Copia fechada "+d.original_snapshot_date+
+  ". No confirma altas, bajas o minutos actuales ni permite generar radares fiables.");
+}
+function showSummary(){
+ put("coverageCurrent",state.live?.coverage?.matches+" marcadores registrados en el archivo ISL 2026/27 · "+
+  "13 clubes en este corte; la tabla oficial puede contener partidos posteriores.");
+ const match=state.manifest?.historical_spatial_matches;
+ put("coverageEvents",(safeInt(match)?fmt(match):"Sin dato")+" partidos ISL 2021/22 con eventos espaciales archivados");
+ put("coverageTeams",state.history?.teams?.length??"Sin dato");
+ put("coverageVideo",officialVideos(state.videos).length+" enlaces oficiales YouTube");
+ put("coverageUpdated","Almacén generado "+String(state.manifest?.generated_at||"fecha no indicada").slice(0,16).replace("T"," ")+" UTC.");
+}
+async function boot(){
+ const req=[["live","live"],["official","official"],["history","historical"],["videos","videos"],["roster","roster"],["manifest","manifest"]];
+ const results=await Promise.allSettled(req.map(([,key])=>get(URLS[key])));
+ for(let i=0;i<results.length;i++){
+  const name=req[i][0],r=results[i];
+  state[name]=r.status==="fulfilled"?r.value:null;
+  if(r.status!=="fulfilled")put("sourceErrors","Hay fuentes inaccesibles. Se omiten los campos afectados sin sustituirlos por datos simulados.");
+ }
+ if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT){
+  const names=[...new Set(state.live.matches.flatMap(x=>[x.home,x.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  fillSelect("currentClub",names,"FC GOA");
+ }
+ if(state.history?.schema==="fa360.spatial-season-summary-v1"&&state.history.competition===LEAGUE&&state.history.season===PAST)
+  fillSelect("historicClub",state.history.teams.map(x=>x.team).sort((a,b)=>a.localeCompare(b,"es")),"Goa");
+ const r=$("currentClub");if(!r.disabled)renderCurrent();
+ const h=$("historicClub");if(!h.disabled)renderHistoric();
+ renderVideos();renderRoster();showSummary();
+ r.addEventListener("change",renderCurrent);h.addEventListener("change",renderHistoric);
+}
+global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally});
+if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",boot);else boot();
+})(window);
