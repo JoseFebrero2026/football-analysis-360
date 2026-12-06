@@ -103,7 +103,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Lectura del rendimiento</h2><div class="bars" id="comparison">Selecciona un equipo.</div><p class="muted">Los indicadores ausentes se muestran como «Sin dato». No se estiman tiros, xG ni distribución espacial a partir de marcadores.</p></section>
 </div>
-<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
+<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><div id="odishaReview" hidden></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
 </section>
 <section id="pane-espacial" class="pane" data-pane="espacial" role="tabpanel" hidden>
 <section class="panel context-showcase">
@@ -355,7 +355,18 @@ async function renderCurrentShooting(){
  for(const [label,value] of [["Remates",t.shots],["A portería",t.shots_on_target],["Remates / partido",fmt(t.shots/t.matches,2)],["% a portería",t.shots?fmt(100*t.shots_on_target/t.shots,1)+" %":"Sin dato"]]){const tile=document.createElement("div");tile.className="stat";const l=document.createElement("label");l.textContent=label;const v=document.createElement("strong");v.textContent=value;tile.append(l,v);root.append(tile)}
  }catch(e){if(seq===shootingRequest)scope.textContent="Fuente provisional no disponible."}
 }
+let reviewSeq=0;
+async function renderOdishaReview(){
+ const seq=++reviewSeq,root=document.getElementById("odishaReview");if(!root)return;root.replaceChildren();root.hidden=true;
+ if($("competition").value!=="IND_1_super-league"||$("team").value!=="Odisha FC")return;
+ try{const response=await fetch("./data/review/isl-2026-27/odisha-matchlogs-2026-12-06.json");if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||d.season!=="2026/27"||d.team!=="Odisha FC")return;
+ const h=document.createElement("h2");h.textContent="Odisha · últimos partidos registrados";root.append(h);
+ const p=document.createElement("p");p.textContent="Muestra provisional: sistemas declarados por proveedor, no verificados por vídeo.";root.append(p);
+ const table=document.createElement("table");for(const m of d.matches){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,m.possession+" %",m.formation,m.date_status==="reported"?m.date:"Fecha pendiente de contraste"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
+ }catch(e){if(seq===reviewSeq)root.hidden=true}
+}
 function renderTeam(){
+renderOdishaReview();
 renderCurrentShooting();
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
