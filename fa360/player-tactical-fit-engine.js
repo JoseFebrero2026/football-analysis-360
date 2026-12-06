@@ -2,7 +2,7 @@
 // La cobertura no se convierte en rendimiento ni se presume la función real.
 import {METRICS} from "./player-season-engine.js";
 import {getRoleProfile} from "./player-role-profiles.js";
-import {metricGroup,metricDefinitions} from "./candidate-search-engine.js";
+import {metricGroup} from "./candidate-search-engine.js";
 import {MIN_MINUTES,POLICY_VERSION} from "./player-comparison-policy.js";
 export const PHASES=Object.freeze([
  ["build","Fase ofensiva · inicio","Ej.: ofrecer una línea de pase libre en salida"],
@@ -36,8 +36,18 @@ export function fitContext(players){
  if(players.some(x=>x.season!==p.season||x.asOf!==p.asOf||x.minutesDefinition!==p.minutesDefinition))throw Error("Los candidatos deben pertenecer a la misma sesión, temporada y convención de minutos.");
  return {source:p.source,competition:p.competition,season:p.season,asOf:p.asOf,scope:p.scope};
 }
-export function normalizeFitModel(raw,players,roleId){
- const ctx=fitContext(players),profile=getRoleProfile(roleId),allowed=new Set([...profile.base,...profile.advanced]);
+// A saved group can be absent in a new sample. Preserve it exactly; never infer equivalence.
+export function validFitGroup(group){
+ try{
+  if(typeof group!=="string"||group.length>1600)return false;
+  const outer=JSON.parse(group);
+  if(!Array.isArray(outer)||outer.length!==2||outer[1]!=="PitchAPI:observed-match-minutes:v1"||JSON.stringify(outer)!==group)return false;
+  const inner=JSON.parse(outer[0]);
+  return Array.isArray(inner)&&inner.length===2&&inner[0]==="PitchAPI"&&bounded(inner[1],500)&&JSON.stringify(inner)===outer[0];
+ }catch{return false}
+}
+export function normalizeFitTemplate(raw,roleId){
+ const profile=getRoleProfile(roleId),allowed=new Set([...profile.base,...profile.advanced]);
  if(!raw||!bounded(raw.target,100)||!bounded(raw.system,60)||!bounded(raw.function,180)||!Array.isArray(raw.demands)||!Array.isArray(raw.criteria)||raw.demands.length>PHASES.length||raw.criteria.length>6||!raw.demands.length&&!raw.criteria.length)throw Error("Define equipo destino, sistema, función y al menos un requisito.");
  const seen=new Set(),demands=[];
  for(const d of raw.demands){
@@ -47,10 +57,14 @@ export function normalizeFitModel(raw,players,roleId){
  const keys=new Set(),criteria=[];
  for(const c of raw.criteria){
   const key=JSON.stringify([c?.phase,c?.metric]);
-  if(!c||!phase(c.phase)||keys.has(key)||!priority(c.priority)||!allowed.has(c.metric)||!["min","max"].includes(c.direction)||!finite(c.threshold)||!text(c.group)||!metricDefinitions(players,c.metric).some(g=>g.key===c.group))throw Error("Umbral no válido, repetido en la fase o con definición no disponible.");
+  if(!c||!phase(c.phase)||keys.has(key)||!priority(c.priority)||!allowed.has(c.metric)||!["min","max"].includes(c.direction)||!finite(c.threshold)||!validFitGroup(c.group))throw Error("Umbral no válido, repetido en la fase o con definición no reconocida.");
   keys.add(key);criteria.push({phase:c.phase,metric:c.metric,priority:c.priority,direction:c.direction,threshold:c.threshold,group:c.group});
  }
- return {target:raw.target.trim(),system:raw.system.trim(),function:raw.function.trim(),roleId:profile.id,demands,criteria,context:ctx};
+ return {target:raw.target.trim(),system:raw.system.trim(),function:raw.function.trim(),roleId:profile.id,demands,criteria};
+}
+export function normalizeFitModel(raw,players,roleId){
+ const context=fitContext(players);
+ return {...normalizeFitTemplate(raw,roleId),context};
 }
 function normalizedReviews(reviews,model,players){
  if(!Array.isArray(reviews)||reviews.length>PHASES.length*players.length)throw Error("Observaciones no válidas.");
