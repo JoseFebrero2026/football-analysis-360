@@ -1,4 +1,6 @@
 import { BLOCK_TYPES, createHistoricalClient } from './historical-engine.js';
+import '../assets/fa360-isl-official-crests.js';
+import '../assets/fa360-club-theme.js';
 import '../assets/fa360-pitch-current.js';
 
 const PREFERRED_LEAGUE = 'l_1qpFVw';
@@ -264,7 +266,7 @@ export function renderHistorical(container, { request } = {}) {
   const exportActions = node('div', 'hr-actions');
   const exportHelp = node('span', 'hr-muted', 'Incluye el partido, los bloques recibidos y la fecha de exportación.');
   const spatialButton = button('Abrir estudio visual', 'hr-primary');
-  const spatialSeasonButton = button('Cargar los partidos de Odisha');
+  const spatialSeasonButton = button('Cargar los partidos del equipo');
   spatialButton.hidden = true;
   spatialSeasonButton.hidden = true;
   exportActions.append(exportButton, spatialButton, spatialSeasonButton, exportHelp);
@@ -294,6 +296,17 @@ export function renderHistorical(container, { request } = {}) {
     return matches.find(row => row.match_id === matchSelect.value && row.status === 'finished') || null;
   }
 
+  function spatialFocus(viewer, match=loadedMatch) {
+    if(!viewer || !match)return null;
+    return viewer.focusId(match,teamSelect.value||null);
+  }
+  function spatialName(match, id) {
+    return id===match?.home_team_id ? recordedText(match.home_team_name) : id===match?.away_team_id ? recordedText(match.away_team_name) : 'equipo';
+  }
+  function spatialFixtures(viewer,competition,teamId) {
+    if(!teamId)return [];
+    return [...new Map(matches.filter(m=>viewer.supportsFixture(competition,m,teamId)).sort((a,b)=>a.match_date.localeCompare(b.match_date)).map(m=>[m.match_id,m])).values()];
+  }
   function syncControls() {
     if (disposed) return;
     const loadingCompetitions = jobs.has('competitions');
@@ -308,12 +321,14 @@ export function renderHistorical(container, { request } = {}) {
     retryButton.disabled = loadingCompetitions || loadingMatches || !selectedCompetition();
     exportButton.disabled = loadingBlocks || !loadedMatch;
     const loadingSpatial = jobs.has('spatial');
-    const supported = Boolean(loadedMatch && globalThis.FA360PitchCurrent?.supportsFixture(loadedCompetition,loadedMatch));
+    const viewer = globalThis.FA360PitchCurrent;
+    const focus = spatialFocus(viewer);
+    const supported = Boolean(loadedMatch && focus && viewer?.supportsFixture(loadedCompetition,loadedMatch,focus));
     spatialButton.hidden = !supported;
     spatialSeasonButton.hidden = !supported;
     spatialButton.disabled = loadingBlocks || loadingSpatial || !supported;
     spatialSeasonButton.disabled = loadingBlocks || loadingSpatial || !supported;
-    spatialSeasonButton.textContent = loadingSpatial ? 'Recuperando partidos…' : 'Cargar los partidos de Odisha';
+    spatialSeasonButton.textContent = loadingSpatial ? 'Recuperando partidos…' : 'Cargar partidos de '+spatialName(loadedMatch,focus);
     selectionPanel.setAttribute('aria-busy', String(loadingCompetitions || loadingMatches));
     detailPanel.setAttribute('aria-busy', String(loadingBlocks));
     loadButton.textContent = loadingCompetitions ? 'Cargando histórico…' : (competitions.length ? 'Actualizar histórico' : 'Cargar histórico');
@@ -707,22 +722,23 @@ export function renderHistorical(container, { request } = {}) {
       interpretation: 'Registros guardados. Se conservan los estados originales de validación.'
     };
   }
-  function displaySpatial(viewer, docs, preferredMatch) {
+  function displaySpatial(viewer, docs, preferredMatch, teamId, expectedMatches) {
     spatialView?.clear();
-    spatialView = viewer.mount(spatialHost,{docs,allowImports:false,preferredMatch});
+    spatialView = viewer.mount(spatialHost,{docs,allowImports:false,preferredMatch,teamId,expectedMatches});
     if(!spatialView) throw Error('No se pudo abrir el estudio visual.');
   }
   function openSpatial() {
     if(disposed || jobs.has('blocks') || jobs.has('spatial') || !loadedMatch) return;
     const viewer = globalThis.FA360PitchCurrent;
-    if(!viewer?.supportsFixture(loadedCompetition,loadedMatch)) return;
+    const focus = spatialFocus(viewer);
+    if(!focus || !viewer?.supportsFixture(loadedCompetition,loadedMatch,focus)) return;
     clearSpatial();
     spatialPanel.hidden = false;
     try {
       const doc = spatialDocument(loadedCompetition,loadedMatch,blocks,loadedAt);
-      viewer.validate(doc);
-      displaySpatial(viewer,[doc],loadedMatch.match_id);
-      status(spatialStatus,'Estudio visual del partido seleccionado · datos originales almacenados.');
+      viewer.validate(doc,{teamId:focus});
+      displaySpatial(viewer,[doc],loadedMatch.match_id,focus,spatialFixtures(viewer,loadedCompetition,focus).length);
+      status(spatialStatus,'Estudio visual de '+spatialName(loadedMatch,focus)+' · datos originales almacenados.');
     } catch (error) {
       status(spatialStatus,'No se pudo representar este partido: '+error.message,true);
     }
@@ -730,10 +746,12 @@ export function renderHistorical(container, { request } = {}) {
   async function openSpatialSeason() {
     if(disposed || jobs.has('blocks') || jobs.has('spatial') || !loadedMatch) return;
     const viewer = globalThis.FA360PitchCurrent;
-    if(!viewer?.supportsFixture(loadedCompetition,loadedMatch)) return;
+    const focus = spatialFocus(viewer);
+    if(!focus || !viewer?.supportsFixture(loadedCompetition,loadedMatch,focus)) return;
     const competition = loadedCompetition, seed = spatialDocument(competition,loadedMatch,blocks,loadedAt);
-    const fixtures = matches.filter(m=>viewer.supportsFixture(competition,m)).sort((a,b)=>a.match_date.localeCompare(b.match_date));
-    const unique = [...new Map(fixtures.map(m=>[m.match_id,m])).values()];
+    const name=spatialName(loadedMatch,focus);
+    const unique=spatialFixtures(viewer,competition,focus);
+    const finished=matches.filter(m=>m.status==='finished'&&(m.home_team_id===focus||m.away_team_id===focus)).length;
     clearSpatial();
     spatialPanel.hidden = false;
     const docs = [], coverage = [];
@@ -749,7 +767,7 @@ export function renderHistorical(container, { request } = {}) {
           if(!doc.blocks.length) {
             coverage.push({match:fixture,count:0,compatible:0,state:'Sin bloques guardados'});
           } else {
-            const model = viewer.validate(doc);
+            const model = viewer.validate(doc,{teamId:focus});
             const compatible = model.blocks.size - Object.keys(model.errors).filter(k=>model.blocks.has(k)).length;
             docs.push(doc);
             coverage.push({match:fixture,count:model.blocks.size,compatible,state:compatible===9&&model.blocks.size===9?'Estructura compatible':'Cobertura parcial'});
@@ -760,11 +778,11 @@ export function renderHistorical(container, { request } = {}) {
         }
       }
       if(!isCurrent(job)) return;
-      status(spatialStatus,docs.length+'/5 partidos con registros recuperados. '+unique.length+'/5 identificados en el calendario. No se ha consultado PitchAPI.');
+      status(spatialStatus,name+' · '+docs.length+'/'+finished+' partidos finalizados con registros recuperados. '+unique.length+' compatibles con el calendario de trabajo. No se ha consultado PitchAPI.');
       const detail = node('div','hr-original');
       detail.append(node('h3','','Cobertura de los encuentros'));
       for(const c of coverage) detail.append(node('p','',matchLabel(c.match)+' · '+c.count+'/9 bloques · '+c.compatible+' compatibles · '+c.state));
-      if(docs.length) displaySpatial(viewer,docs,seed.match.match_id);
+      if(docs.length) displaySpatial(viewer,docs,seed.match.match_id,focus,finished);
       spatialHost.prepend(detail);
     } catch(error) {
       reportFailure(job,error,spatialStatus,'No se pudo abrir el estudio visual de temporada.');
