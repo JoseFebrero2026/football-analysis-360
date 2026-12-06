@@ -59,6 +59,35 @@ body.has-club-crest .club-watermark{opacity:.105}
 
 .data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
 body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#17131e,#59318a)}body[data-club-theme="odisha-fc"] #odishaProviderPanel{border-top:4px solid #6b3fa0}body[data-club-theme="odisha-fc"] .section-eyebrow{color:#59318a}#odishaProviderPanel[hidden]{display:none}#odishaProviderFrameHost iframe{width:100%;height:620px;border:1px solid var(--line);border-radius:12px;background:white}#odishaProviderCrest[hidden]{display:none}
+#odishaNativePanel[hidden]{display:none}
+#odishaNativePanel{border-top:4px solid #6b3fa0;--odn-accent:#6b3fa0;--odn-muted:#f8f3fc}
+#odishaNativePanel .odn-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#odishaNativePanel .odn-head img{width:64px;height:64px;object-fit:contain}
+#odishaNativePanel .odn-head small{color:#59318a;font-weight:800;letter-spacing:.04em}
+#odishaNativePanel .odn-head h2{margin:4px 0}
+#odishaNativePanel .odn-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border:1px solid #e6deef;border-radius:12px;background:var(--odn-muted);margin:14px 0}
+#odishaNativePanel .odn-controls label{min-width:0}
+#odishaNativePanel input[type=file]{display:block;max-width:100%;margin-top:5px;font:inherit;color:#211529}
+#odishaNativePanel .odn-view{display:grid;gap:14px}
+#odishaNativePanel .odn-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#odishaNativePanel .odn-stat{border:1px solid #e6deef;background:#f8f3fc;border-radius:10px;padding:12px;min-width:0}
+#odishaNativePanel .odn-stat small{display:block;color:#59318a}
+#odishaNativePanel .odn-stat strong{font-size:clamp(17px,2.4vw,27px);color:#211529;font-variant-numeric:tabular-nums}
+#odishaNativePanel .odn-card{border:1px solid #e6deef;border-radius:12px;padding:16px;min-width:0;background:#fff}
+#odishaNativePanel .odn-card h3{margin:0 0 7px;color:#211529}
+#odishaNativePanel .odn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+#odishaNativePanel .odn-bar{padding:9px 0}
+#odishaNativePanel .odn-barline{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0;font-size:12px;font-variant-numeric:tabular-nums}
+#odishaNativePanel .odn-track{height:11px;background:#edf0f3;border-radius:4px;overflow:hidden}
+#odishaNativePanel .odn-track i{height:100%;display:block;border-radius:4px}
+#odishaNativePanel .odn-own{background:#7950ae}
+#odishaNativePanel .odn-opp{background:#8c9aa6}
+#odishaNativePanel .odn-scroll{overflow:auto;max-width:100%}
+#odishaNativePanel th,#odishaNativePanel td{padding:9px 8px;vertical-align:top}
+#odishaNativePanel a{color:#59318a}
+@media(max-width:720px){#odishaNativePanel .odn-controls,#odishaNativePanel .odn-grid{grid-template-columns:1fr}#odishaNativePanel .odn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#odishaNativePanel .odn-controls{display:none}#odishaNativePanel .odn-card{break-inside:avoid}#odishaNativePanel .odn-scroll{overflow:visible}}
+
 </style>
 </head>
 <body>
@@ -104,7 +133,8 @@ body[data-club-theme="odisha-fc"] header{background:linear-gradient(115deg,#1713
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Lectura del rendimiento</h2><div class="bars" id="comparison">Selecciona un equipo.</div><p class="muted">Los indicadores ausentes se muestran como «Sin dato». No se estiman tiros, xG ni distribución espacial a partir de marcadores.</p></section>
 </div>
-<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><div id="odishaReview" hidden></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section id="odishaProviderPanel" class="panel" hidden aria-labelledby="odishaProviderTitle">
+<section class="panel"><h2>Finalización · ISL 2026/27</h2><p class="muted" id="currentShootingScope" role="status">Consultando contraste provisional de fuentes.</p><div id="currentShooting" class="grid"></div><div id="odishaReview" hidden></div><p class="muted">No representa coordenadas ni comportamiento táctico. <a href="https://orcascore.com/en/league/indian-super-league?tab=stats">OrcaScore</a> · <a href="https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats">FBref</a></p></section><section id="odishaNativePanel" class="panel" hidden aria-label="Odisha FC · análisis nativo" ></section>
+<section id="odishaProviderPanel" class="panel" hidden aria-labelledby="odishaProviderTitle">
  <div class="section-eyebrow">ODISHA FC · FUENTE INTEGRADA</div>
  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img id="odishaProviderCrest" alt="Escudo de Odisha FC" width="64" height="64" style="object-fit:contain" hidden><div><h2 id="odishaProviderTitle">Odisha FC · Estadística de partidos y jugadores</h2><p class="muted">Consulta integrada en FA360, temporada 2026/27. El contenido de los widgets procede de GioScore.</p></div></div>
  <div class="controls"><div><label for="odishaProviderView">CONTENIDO</label><select id="odishaProviderView"><option value="team">Equipo · forma y calendario</option><option value="match">Partido · estadísticas y alineaciones</option><option value="player">Jugador · rendimiento y ficha</option></select></div><div><label for="odishaProviderItem">REGISTRO</label><select id="odishaProviderItem"></select></div><div><button id="odishaProviderLoad" type="button">Cargar datos aquí</button></div></div>
@@ -384,6 +414,7 @@ renderCurrentTeamReview();
 renderCurrentShooting();
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
+window.FA360OdishaNative?.select?.($("competition").value,team);
 window.FA360OdishaProvider?.select?.($("competition").value,team);
 const evidence=teamEvidence(team),matches=evidence.rows;
 const n=matches.length;let pts=0,gf=0,ga=0;
@@ -668,5 +699,6 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-club-theme.js?v=20261206"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
+<script src="./assets/fa360-odisha-native.js?v=20261206"></script>
 <script src="./assets/fa360-odisha-provider.js?v=20261206"></script>
 </body></html>
