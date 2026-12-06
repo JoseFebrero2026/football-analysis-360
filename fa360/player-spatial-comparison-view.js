@@ -58,3 +58,24 @@ export function drawSpatialComparison(host,pair){
  function refresh(){fill(a,summarizeClubSpatial(pair.a,venue.value).players);fill(b,summarizeClubSpatial(pair.b,venue.value).players);draw()}
  venue.onchange=refresh;mode.onchange=scope.onchange=a.onchange=b.onchange=draw;refresh();
 }
+
+ // Cards from exactly the comparison model returned by compareSpatialPair.
+ export function comparisonReportCharts(c){
+  if(!c||!Array.isArray(c.metrics)||c.metrics.length!==2)throw Error("Comparación espacial no válida.");
+  const unit=c.mode==="share"?"%":"acciones /90",cards=[];
+  for(const m of c.metrics){
+   const title=m.key==="heat"?"Actividad registrada":"Localización de remates";
+   for(let i=0;i<2;i++){
+    const p=m.players[i],card=m.comparable?map(p,m.maximum,unit):make("article");
+    card.className="card";
+    if(!m.comparable){
+     card.append(make("h3",p.name),make("p",p.club+" · "+p.id),make("p","N/D · "+(p.reason||"El otro candidato no permite una comparación gráfica.")));
+    }
+    const heading=make("strong",title+" · candidato "+(i===0?"A":"B"));card.prepend(heading);
+    if(m.comparable)card.append(legend(m.maximum,unit));
+    card.append(make("p","Partidos con dato: "+p.records+" · minutos conocidos: "+fmt(p.minutes)+" · sin minutos: "+p.unknown+(m.commonMatches!==null?" · comunes: "+m.commonMatches:"")));
+    cards.push(card);
+   }
+  }
+  return cards;
+ }
