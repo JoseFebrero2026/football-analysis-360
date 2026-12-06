@@ -5,6 +5,8 @@ import {createHistoricalClient} from "./historical-engine.js";
 import {renderPlayerHistory} from "./player-history-view.js";
 import {renderCandidateSearch} from "./candidate-search-view.js";
 import {renderPrivateDossier} from "./player-dossier-private.js";
+import {inspectMatch,failedMatch} from "./player-coverage-engine.js";
+import {drawSeasonCoverage} from "./player-coverage-view.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -84,7 +86,9 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
  const load=make("button","Cargar datos almacenados");
  const status=make("div","Seleccione la temporada y pulse Cargar datos almacenados.");status.className="status";
  const progress=make("progress");progress.max=100;progress.value=0;progress.style.cssText="display:none;width:100%;height:13px";
- panel.append(seasonSelect,load,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La primera carga puede ser extensa: no abandones la página durante la lectura."));root.append(panel);
+ const cancelLoad=make("button","Cancelar lectura");cancelLoad.hidden=true;
+ panel.append(seasonSelect,load,cancelLoad,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La cobertura se calcula sobre el calendario almacenado."));root.append(panel);
+ const auditHost=make("section");auditHost.className="panel";auditHost.hidden=true;root.append(auditHost);let controller=null;cancelLoad.onclick=()=>controller?.abort();
  const choices=make("div");choices.className="panel";choices.hidden=true;choices.append(make("h3","2. Seleccionar perfil y jugadores"));
  const roleSelect=select(ROLE_PROFILES.map(p=>[p.id,p.position+" · "+p.label]));roleSelect.id="fa360-role-select";
  const roleLabel=make("label","Función de scouting buscada");roleLabel.htmlFor=roleSelect.id;
@@ -136,32 +140,39 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
  function progressText(text,isError=false){status.textContent=text;status.className="status"+(isError?" error":"")}
  load.onclick=async()=>{
   if(busy||cancelled)return;
-  busy=true;load.disabled=true;seasonSelect.disabled=true;choices.hidden=true;result.hidden=true;
+  busy=true;load.disabled=true;seasonSelect.disabled=true;choices.hidden=true;result.hidden=true;auditHost.hidden=true;auditHost.replaceChildren();players=[];matches=[];sampleCut="";controller=new AbortController();const signal=controller.signal;cancelLoad.hidden=false;const reports=[];
   dossier.reset();season=seasonSelect.value;progress.style.display="block";progress.value=0;
   try{
    progressText("Consultando calendario de "+season+"...");
-   matches=(await client.matches("l_1qpFVw",season)).filter(m=>m.status==="finished");
+   matches=(await client.matches("l_1qpFVw",season,{signal})).filter(m=>m.status==="finished");
+   if(signal.aborted||cancelled)return;
+   drawSeasonCoverage(auditHost,{season,matches,reports});auditHost.hidden=false;
    if(!matches.length)throw Error("La temporada no tiene partidos finalizados almacenados.");
    const rows=[],errors=[];let cursor=0,done=0;
    async function worker(){
-    while(cursor<matches.length&&!cancelled){
+    while(cursor<matches.length&&!cancelled&&!signal.aborted){
      const m=matches[cursor++];
      try{
       let blocks;
       for(let a=1;a<=3;a++){
-       try{blocks=await client.matchData(m.match_id);break}
-       catch(e){if(a===3)throw e;await new Promise(r=>setTimeout(r,a*900))}
+       try{blocks=await client.matchData(m.match_id,{signal});break}
+       catch(e){if(a===3||signal.aborted)throw e;await new Promise(r=>setTimeout(r,a*900));if(signal.aborted)throw new DOMException("Cancelada","AbortError")}
       }
-      rows.push(...normalizeMatch(m,blocks,season));
-     }catch(e){errors.push(m.match_id+" · "+String(e.message||e))}
+      const normalized=normalizeMatch(m,blocks,season);
+      reports.push(inspectMatch(m,blocks,normalized));rows.push(...normalized);
+     }catch(e){if(signal.aborted)return;errors.push(m.match_id+" · "+String(e.message||e));reports.push(failedMatch(m))}
      done++;progress.value=100*done/matches.length;
      if(done%4===0||done===matches.length)progressText("Consultados "+done+"/"+matches.length+" partidos"+(errors.length?" · errores "+errors.length:""));
     }
    }
    await Promise.all([worker(),worker()]);
    if(cancelled)return;
+   drawSeasonCoverage(auditHost,{season,matches,reports});
+   if(signal.aborted){progressText("Lectura cancelada. Se muestra solo la auditoría parcial, no estadísticas de jugadores.");return}
    if(errors.length)throw Error("No se mostrará una temporada parcialmente cargada. Partidos sin lectura: "+errors.slice(0,8).join("; "));
-   players=aggregatePlayers(rows);
+   players=aggregatePlayers(rows.filter(r=>r.minutes>0));
+   drawSeasonCoverage(auditHost,{season,matches,reports,players});
+   if(!players.length)throw Error("No hay registros individuales con minutos positivos; consulta la auditoría de cobertura.");
    sampleCut=new Date().toISOString(); // Misma sesión de lectura; no certifica una fecha de corte del proveedor.
    const teams=[...new Map(players.flatMap(p=>p.teams.map(t=>[t.id,t.name]))).entries()].sort((a,b)=>a[1].localeCompare(b[1],"es"));
    refs.forEach(x=>{
@@ -172,8 +183,8 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
    candidates.setData(players.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut})),roleSelect.value);
    choices.hidden=false;updateSelection();
    progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D.");
-  }catch(e){if(!cancelled)progressText("Carga incompleta: "+String(e.message||e),true)}
-  finally{busy=false;load.disabled=false;seasonSelect.disabled=false;progress.style.display="none"}
+  }catch(e){if(!cancelled)progressText(signal.aborted?"Lectura cancelada; sin agregados de jugadores.":"Carga incompleta: "+String(e.message||e),!signal.aborted)}
+  finally{controller=null;cancelLoad.hidden=true;busy=false;load.disabled=false;seasonSelect.disabled=false;progress.style.display="none"}
  };
  compare.onclick=()=>{
   if(compare.disabled||cancelled)return;
@@ -197,5 +208,5 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
   t.append(tb);tableHost.append(t);const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
   five.forEach(p=>{const b=make("button","Ficha · "+p.name);b.onclick=()=>openDossier(p.id);actions.append(b)});tableHost.append(actions);result.hidden=false;
  };
- return ()=>{cancelled=true;disposeHistory();dossier.dispose();root.remove()};
+ return ()=>{cancelled=true;controller?.abort();disposeHistory();dossier.dispose();root.remove()};
 }
