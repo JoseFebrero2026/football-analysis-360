@@ -53,10 +53,11 @@ function node(doc,name,attrs,text){
  if(text!==undefined)e.textContent=String(text);
  return e;
 }
-function render(host,lanes,expectedTotal,matchCount,documentRef){
+function render(host,lanes,expectedTotal,matchCount,documentRef,clubName){
  const doc=documentRef||global.document;
  if(!host||!doc)return false;
  host.replaceChildren();
+ const club=typeof clubName==="string"&&clubName.trim()?clubName.trim():"Club histórico no identificado";
  const data=summarize(lanes,expectedTotal);
  if(!data){
   const empty=doc.createElement("div");empty.className="three-lane-empty";
@@ -66,9 +67,9 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
   return false;
  }
  const svg=node(doc,"svg",{viewBox:"0 0 840 475",role:"img",
-   "aria-label":"Campograma de tres carriles. Sentido de ataque hacia la derecha. "+
+   "aria-label":"Campograma histórico ISL 2021/22 de "+club+". "+expectedTotal+" progresiones definidas por FA360. Sentido de ataque hacia la derecha. "+
    data.segments.map(x=>x.label+" "+x.percentage).join("; ")});
- svg.append(node(doc,"title",{},"Distribución de progresiones ofensivas · ISL 2021/22"));
+ svg.append(node(doc,"title",{},"Distribución de acciones progresivas · "+club+" · ISL 2021/22"));
  svg.append(node(doc,"desc",{},"El carril izquierdo agrupa lateral e interior superiores del esquema con ataque a la derecha; el central corresponde al carril central y el derecho agrupa interior y lateral inferiores. Es una convención de orientación visual del proveedor. Datos históricos StatsBomb."));
  // No hay marcadores de línea: las flechas se pintan como figuras rellenas.
  const x=38,y=26,w=764,h=414,lh=h/3,max=Math.max(...data.segments.map(v=>v.count),1);
@@ -118,14 +119,22 @@ function render(host,lanes,expectedTotal,matchCount,documentRef){
   const item=doc.createElement("span");item.className="three-lane-key-item";
   const name=doc.createElement("small");name.textContent=lane.label;
   const percent=doc.createElement("strong");percent.textContent=lane.percentage;
-  item.append(name,percent);note.append(item);
+  const count=doc.createElement("small");count.textContent=lane.count.toLocaleString("es-ES")+" acciones verificadas";
+ item.append(name,percent,count);note.append(item);
  }
  host.append(note);
  const sub=doc.createElement("p");sub.className="three-lane-source";
- sub.textContent="StatsBomb Open Data · ISL 2021/22 · "+
+ sub.textContent=club+" · StatsBomb Open Data · ISL 2021/22 · "+
   (Number.isSafeInteger(matchCount)?matchCount+" partidos con eventos · ":"")+
-  "100 % de las progresiones observadas. No representa posesión, ataques totales ni datos actuales.";
+  data.total.toLocaleString("es-ES")+" acciones que cumplen el criterio FA360. "+
+  "Definición operativa: pase COMPLETADO que avanza al menos 10 unidades X o conducción que avanza al menos 5 unidades X, "+
+  "ambos desde X ≥ 40; ubicación del carril = promedio de Y inicial/final sobre el campo StatsBomb de 120×80 unidades. "+
+  "Agrupación: Y 0–32, 32–48 y 48–80. No equivale al número total de ataques ni a posesión; flechas esquemáticas, "+
+  "NO son trayectorias medidas. No describe la temporada actual.";
  host.append(sub);
+ const link=doc.createElement("a");link.href="https://github.com/hudl/open-data/tree/master/data/events";
+ link.target="_blank";link.rel="noopener noreferrer";link.textContent="Consultar eventos originales de StatsBomb";
+ link.className="three-lane-source-link";host.append(link);
  return true;
 }
 global.FA360ThreeLanePitch=Object.freeze({summarize,render});
