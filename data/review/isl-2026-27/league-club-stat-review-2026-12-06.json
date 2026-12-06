@@ -1,0 +1,933 @@
+{
+  "schema": "fa360.isl-club-stat-review-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "cutoff": "2026-12-05",
+  "checked_on": "2026-12-06",
+  "sources": {
+    "chances": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+    "goals": "https://www.indiansuperleague.com/stats/944-128-goals-club-statistics",
+    "fbref_standard": "https://fbref.com/en/comps/82/Indian-Super-League-Stats",
+    "fbref_misc": "https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats"
+  },
+  "notes": [
+    "Manual review of publicly visible numeric facts; no bulk extraction or commercial licence asserted.",
+    "Team results cut is reconciled; provider tables agree on played counts, not necessarily every individual match.",
+    "FBref metrics are provider-reported, not individually reconciled. Hyderabad FC is not automatically mapped to Sporting Club Delhi.",
+    "Missing rows remain null. Player leader rows are not complete squads; IDs and minutes are unavailable in these tables.",
+    "No spatial coordinates, passing networks or tactical patterns inferred."
+  ],
+  "teams": [
+    {
+      "team": "Mohun Bagan Super Giant",
+      "club_id": 1874,
+      "played": 8,
+      "chances": {
+        "total": 108,
+        "players": [
+          {
+            "name": "Dejan Drazic",
+            "appearances": 8,
+            "value": 18
+          },
+          {
+            "name": "Lallianzuala Chhangte",
+            "appearances": 8,
+            "value": 14
+          },
+          {
+            "name": "Anirudh Thapa",
+            "appearances": 8,
+            "value": 10
+          },
+          {
+            "name": "Samir Zeljkovic",
+            "appearances": 8,
+            "value": 10
+          },
+          {
+            "name": "Tekcham Abhishek Singh",
+            "appearances": 6,
+            "value": 7
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 13,
+        "players": [
+          {
+            "name": "Dejan Drazic",
+            "appearances": 8,
+            "value": 3
+          },
+          {
+            "name": "Lee Harry Erwin",
+            "appearances": 8,
+            "value": 3
+          },
+          {
+            "name": "Jamie MacLaren",
+            "appearances": 4,
+            "value": 2
+          },
+          {
+            "name": "Miguel Figueira Damasceno",
+            "appearances": 2,
+            "value": 1
+          },
+          {
+            "name": "Lallianzuala Chhangte",
+            "appearances": 8,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Mohun Bagan",
+        "players_used": 23,
+        "possession_pct": 53,
+        "crosses": 168,
+        "interceptions": 69,
+        "tackles_won": 84,
+        "fouls": 91,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Bengaluru FC",
+      "club_id": 656,
+      "played": 6,
+      "chances": {
+        "total": 55,
+        "players": [
+          {
+            "name": "Borja Martinez Giner",
+            "appearances": 6,
+            "value": 13
+          },
+          {
+            "name": "Ryan Dale Williams",
+            "appearances": 6,
+            "value": 10
+          },
+          {
+            "name": "Mihailo Perovic",
+            "appearances": 4,
+            "value": 6
+          },
+          {
+            "name": "Soham Varshneya",
+            "appearances": 6,
+            "value": 6
+          },
+          {
+            "name": "Muhammed Ashique Kuruniyan",
+            "appearances": 5,
+            "value": 4
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 12,
+        "players": [
+          {
+            "name": "Borja Martinez Giner",
+            "appearances": 6,
+            "value": 6
+          },
+          {
+            "name": "Ryan Dale Williams",
+            "appearances": 6,
+            "value": 2
+          },
+          {
+            "name": "Vinith Venkatesh",
+            "appearances": 3,
+            "value": 1
+          },
+          {
+            "name": "Mihailo Perovic",
+            "appearances": 4,
+            "value": 1
+          },
+          {
+            "name": "Menno Robert Maria Koch",
+            "appearances": 6,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Bengaluru",
+        "players_used": 21,
+        "possession_pct": 55,
+        "crosses": 140,
+        "interceptions": 69,
+        "tackles_won": 56,
+        "fouls": 81,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "NorthEast United FC",
+      "club_id": 504,
+      "played": 8,
+      "chances": {
+        "total": 84,
+        "players": [
+          {
+            "name": "Jithin Madathil Subran",
+            "appearances": 8,
+            "value": 14
+          },
+          {
+            "name": "Antonio Moyano",
+            "appearances": 8,
+            "value": 10
+          },
+          {
+            "name": "Macarton Louis Nickson",
+            "appearances": 8,
+            "value": 8
+          },
+          {
+            "name": "Alaeddine Ajaraie",
+            "appearances": 8,
+            "value": 8
+          },
+          {
+            "name": "Nikola Ninkovic",
+            "appearances": 4,
+            "value": 6
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 12,
+        "players": [
+          {
+            "name": "Alaeddine Ajaraie",
+            "appearances": 8,
+            "value": 4
+          },
+          {
+            "name": "Antonio Moyano",
+            "appearances": 8,
+            "value": 3
+          },
+          {
+            "name": "Ethyan Jesus Gonzalez Morales",
+            "appearances": 8,
+            "value": 2
+          },
+          {
+            "name": "Jithin Madathil Subran",
+            "appearances": 8,
+            "value": 2
+          },
+          {
+            "name": "Aman CK",
+            "appearances": 2,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "NorthEast United",
+        "players_used": 21,
+        "possession_pct": 48.1,
+        "crosses": 136,
+        "interceptions": 79,
+        "tackles_won": 88,
+        "fouls": 84,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "FC GOA",
+      "club_id": 496,
+      "played": 7,
+      "chances": {
+        "total": 66,
+        "players": [
+          {
+            "name": "Isak Vanlalruatfela",
+            "appearances": 7,
+            "value": 11
+          },
+          {
+            "name": "Francisco Feuillassier Abalo",
+            "appearances": 5,
+            "value": 10
+          },
+          {
+            "name": "Muhammed Nemil Valiyattil",
+            "appearances": 7,
+            "value": 8
+          },
+          {
+            "name": "Haobam Tomba Singh",
+            "appearances": 7,
+            "value": 6
+          },
+          {
+            "name": "Alexander Vallejo Minguez",
+            "appearances": 7,
+            "value": 6
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 10,
+        "players": [
+          {
+            "name": "Christian Borrego Isabel",
+            "appearances": 7,
+            "value": 4
+          },
+          {
+            "name": "Muhammed Nemil Valiyattil",
+            "appearances": 7,
+            "value": 3
+          },
+          {
+            "name": "Francisco Feuillassier Abalo",
+            "appearances": 5,
+            "value": 2
+          },
+          {
+            "name": "Alexander Vallejo Minguez",
+            "appearances": 7,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Goa",
+        "players_used": 21,
+        "possession_pct": 54.7,
+        "crosses": 111,
+        "interceptions": 69,
+        "tackles_won": 77,
+        "fouls": 70,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Punjab FC",
+      "club_id": 1252,
+      "played": 7,
+      "chances": {
+        "total": 67,
+        "players": [
+          {
+            "name": "Raphael Eric Messi Bouli",
+            "appearances": 6,
+            "value": 11
+          },
+          {
+            "name": "Manglenthang Kipgen",
+            "appearances": 5,
+            "value": 7
+          },
+          {
+            "name": "Ricky John Shabong",
+            "appearances": 7,
+            "value": 6
+          },
+          {
+            "name": "Muhammed Uvais Moyikkal",
+            "appearances": 7,
+            "value": 6
+          },
+          {
+            "name": "Diego Henrique Oliveira Raposo",
+            "appearances": 5,
+            "value": 5
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 9,
+        "players": [
+          {
+            "name": "Raphael Eric Messi Bouli",
+            "appearances": 6,
+            "value": 5
+          },
+          {
+            "name": "Alfred Planas Moya",
+            "appearances": 6,
+            "value": 2
+          },
+          {
+            "name": "Konsam Sanathoi Singh",
+            "appearances": 6,
+            "value": 1
+          },
+          {
+            "name": "Gurkirat Singh",
+            "appearances": 7,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Punjab",
+        "players_used": 24,
+        "possession_pct": 54.4,
+        "crosses": 106,
+        "interceptions": 66,
+        "tackles_won": 80,
+        "fouls": 88,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Sporting Club Delhi",
+      "club_id": 3234,
+      "played": 7,
+      "chances": {
+        "total": 62,
+        "players": [
+          {
+            "name": "Rodrigo Araujo da Silva Filho",
+            "appearances": 7,
+            "value": 9
+          },
+          {
+            "name": "Mohammed Aimen",
+            "appearances": 7,
+            "value": 9
+          },
+          {
+            "name": "Lalrinliana Hnamte",
+            "appearances": 7,
+            "value": 6
+          },
+          {
+            "name": "David Richard Ndayishimiye",
+            "appearances": 5,
+            "value": 5
+          },
+          {
+            "name": "Juan Sebastian Pena Bermudez",
+            "appearances": 7,
+            "value": 5
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 13,
+        "players": [
+          {
+            "name": "Carlos Manuel dos Santos Fortes",
+            "appearances": 5,
+            "value": 3
+          },
+          {
+            "name": "Juan Sebastian Pena Bermudez",
+            "appearances": 7,
+            "value": 3
+          },
+          {
+            "name": "Rodrigo Araujo da Silva Filho",
+            "appearances": 7,
+            "value": 2
+          },
+          {
+            "name": "Akshat Mehra",
+            "appearances": 3,
+            "value": 1
+          },
+          {
+            "name": "Ashutosh Mehta",
+            "appearances": 6,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": null
+    },
+    {
+      "team": "Chennaiyin FC",
+      "club_id": 505,
+      "played": 7,
+      "chances": {
+        "total": 85,
+        "players": [
+          {
+            "name": "Madih Talal",
+            "appearances": 7,
+            "value": 17
+          },
+          {
+            "name": "Nikola Stojanovic",
+            "appearances": 6,
+            "value": 15
+          },
+          {
+            "name": "Ramon de Andrade Souza",
+            "appearances": 5,
+            "value": 9
+          },
+          {
+            "name": "S Prakadeswaran",
+            "appearances": 6,
+            "value": 6
+          },
+          {
+            "name": "Lalriathpuia Chawngthu",
+            "appearances": 7,
+            "value": 6
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 9,
+        "players": [
+          {
+            "name": "Brison Deuben Fernandes",
+            "appearances": 7,
+            "value": 3
+          },
+          {
+            "name": "Irfan Yadwad",
+            "appearances": 7,
+            "value": 3
+          },
+          {
+            "name": "Ramon de Andrade Souza",
+            "appearances": 5,
+            "value": 1
+          },
+          {
+            "name": "Emmanuel Imanishimwe",
+            "appearances": 6,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Chennaiyin",
+        "players_used": 22,
+        "possession_pct": 50,
+        "crosses": 121,
+        "interceptions": 59,
+        "tackles_won": 58,
+        "fouls": 60,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Kerala Blasters FC",
+      "club_id": 498,
+      "played": 5,
+      "chances": {
+        "total": 48,
+        "players": [
+          {
+            "name": "Adrian Nicolas Luna Retamar",
+            "appearances": 4,
+            "value": 14
+          },
+          {
+            "name": "Nebojsa Kosovic",
+            "appearances": 5,
+            "value": 7
+          },
+          {
+            "name": "Sanan Mohammed K",
+            "appearances": 5,
+            "value": 6
+          },
+          {
+            "name": "Sreekuttan MS",
+            "appearances": 4,
+            "value": 5
+          },
+          {
+            "name": "Vibin Mohanan",
+            "appearances": 5,
+            "value": 4
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 6,
+        "players": [
+          {
+            "name": "Amey Ganesh Ranawade",
+            "appearances": 2,
+            "value": 1
+          },
+          {
+            "name": "Andre Jay Green",
+            "appearances": 4,
+            "value": 1
+          },
+          {
+            "name": "Nebojsa Kosovic",
+            "appearances": 5,
+            "value": 1
+          },
+          {
+            "name": "Momo Yansane",
+            "appearances": 5,
+            "value": 1
+          },
+          {
+            "name": "Vibin Mohanan",
+            "appearances": 5,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Kerala Blasters",
+        "players_used": 22,
+        "possession_pct": 48.2,
+        "crosses": 82,
+        "interceptions": 37,
+        "tackles_won": 54,
+        "fouls": 52,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "East Bengal FC",
+      "club_id": 1102,
+      "played": 6,
+      "chances": {
+        "total": 79,
+        "players": [
+          {
+            "name": "Daniel Ramirez Fernandez",
+            "appearances": 6,
+            "value": 18
+          },
+          {
+            "name": "Mohammed Bassim Ahmed Rashid",
+            "appearances": 5,
+            "value": 12
+          },
+          {
+            "name": "Bipin Singh Thounaojam",
+            "appearances": 6,
+            "value": 11
+          },
+          {
+            "name": "Edmund Lalrindika",
+            "appearances": 3,
+            "value": 6
+          },
+          {
+            "name": "Vishnu Puthiya Valappill",
+            "appearances": 6,
+            "value": 5
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 14,
+        "players": [
+          {
+            "name": "Ake Arnaud Loba",
+            "appearances": 6,
+            "value": 4
+          },
+          {
+            "name": "Daniel Ramirez Fernandez",
+            "appearances": 6,
+            "value": 3
+          },
+          {
+            "name": "Edmund Lalrindika",
+            "appearances": 3,
+            "value": 2
+          },
+          {
+            "name": "Bipin Singh Thounaojam",
+            "appearances": 6,
+            "value": 2
+          },
+          {
+            "name": "Lukasz Zwolinski",
+            "appearances": 4,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "East Bengal",
+        "players_used": 22,
+        "possession_pct": 52,
+        "crosses": 155,
+        "interceptions": 49,
+        "tackles_won": 64,
+        "fouls": 73,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Churchill Brothers",
+      "club_id": 1101,
+      "played": 6,
+      "chances": {
+        "total": 49,
+        "players": [
+          {
+            "name": "Sebastian Gutierrez Atehortua",
+            "appearances": 6,
+            "value": 15
+          },
+          {
+            "name": "Vincy Barretto",
+            "appearances": 6,
+            "value": 7
+          },
+          {
+            "name": "Stendly Teotonio Fernandes",
+            "appearances": 6,
+            "value": 7
+          },
+          {
+            "name": "Kingslee Fernandes",
+            "appearances": 5,
+            "value": 5
+          },
+          {
+            "name": "Wayde Lekay",
+            "appearances": 5,
+            "value": 4
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 6,
+        "players": [
+          {
+            "name": "Sebastian Gutierrez Atehortua",
+            "appearances": 6,
+            "value": 4
+          },
+          {
+            "name": "Trijoy Savio Dias",
+            "appearances": 4,
+            "value": 1
+          },
+          {
+            "name": "Gaurav Bora",
+            "appearances": 5,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Churchill Bros",
+        "players_used": 21,
+        "possession_pct": 48.5,
+        "crosses": 69,
+        "interceptions": 43,
+        "tackles_won": 56,
+        "fouls": 66,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Odisha FC",
+      "club_id": 1499,
+      "played": 5,
+      "chances": {
+        "total": 36,
+        "players": [
+          {
+            "name": "K Lalrinfela",
+            "appearances": 5,
+            "value": 7
+          },
+          {
+            "name": "Everton Nascimento de Mendonça",
+            "appearances": 5,
+            "value": 6
+          },
+          {
+            "name": "Giorgi Aburjania",
+            "appearances": 5,
+            "value": 5
+          },
+          {
+            "name": "Lalthathanga Khawlhring",
+            "appearances": 5,
+            "value": 5
+          },
+          {
+            "name": "Jeremy Zohminghlua",
+            "appearances": 3,
+            "value": 2
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": {
+        "total": 5,
+        "players": [
+          {
+            "name": "Everton Nascimento de Mendonça",
+            "appearances": 5,
+            "value": 2
+          },
+          {
+            "name": "Mahmoud Eid",
+            "appearances": 5,
+            "value": 1
+          },
+          {
+            "name": "Moirangthem Thoiba Singh",
+            "appearances": 5,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Odisha",
+        "players_used": 22,
+        "possession_pct": 43.6,
+        "crosses": 67,
+        "interceptions": 40,
+        "tackles_won": 49,
+        "fouls": 45,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Mumbai City FC",
+      "club_id": 506,
+      "played": 7,
+      "chances": {
+        "total": 54,
+        "players": [
+          {
+            "name": "Noufal P.N",
+            "appearances": 7,
+            "value": 10
+          },
+          {
+            "name": "Zothanpuia",
+            "appearances": 7,
+            "value": 10
+          },
+          {
+            "name": "Brandon Fernandes",
+            "appearances": 6,
+            "value": 8
+          },
+          {
+            "name": "Luka Majcen",
+            "appearances": 3,
+            "value": 4
+          },
+          {
+            "name": "Sergio Llamas Pardo",
+            "appearances": 7,
+            "value": 4
+          }
+        ],
+        "status": "official_table_match_count_compatible",
+        "coverage": "visible_leading_rows_only"
+      },
+      "goals": null,
+      "fbref": {
+        "provider_name": "Mumbai City",
+        "players_used": 24,
+        "possession_pct": 50.6,
+        "crosses": 121,
+        "interceptions": 68,
+        "tackles_won": 75,
+        "fouls": 64,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    },
+    {
+      "team": "Inter Kashi",
+      "club_id": 2354,
+      "played": 7,
+      "chances": null,
+      "goals": {
+        "total": 5,
+        "players": [
+          {
+            "name": "Sumeet Passi",
+            "appearances": 6,
+            "value": 1
+          },
+          {
+            "name": "Jitendra Singh",
+            "appearances": 7,
+            "value": 1
+          },
+          {
+            "name": "Huidrom Thoi Singh",
+            "appearances": 7,
+            "value": 1
+          }
+        ],
+        "status": "team_total_matches_reconciled_cut",
+        "coverage": "visible_leading_rows_only"
+      },
+      "fbref": {
+        "provider_name": "Inter Kashi",
+        "players_used": 21,
+        "possession_pct": 47.3,
+        "crosses": 102,
+        "interceptions": 75,
+        "tackles_won": 63,
+        "fouls": 95,
+        "status": "single_provider_table_match_count_compatible"
+      }
+    }
+  ]
+}
