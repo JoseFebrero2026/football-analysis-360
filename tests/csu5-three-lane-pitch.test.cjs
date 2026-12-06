@@ -66,7 +66,7 @@ test("Las flechas de los carriles exteriores son un reflejo exacto sobre el eje 
  assert.equal(466-105,361);
  assert.equal(466-130,336);
  const html=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
- assert.match(html,/flechas-simetricas-v4-20261205/);
+ assert.match(html,/metodo-auditado-20261206/);
 });
 
 test("El reflejo conserva la distancia exacta a cada división de carril",()=>{
@@ -75,4 +75,23 @@ test("El reflejo conserva la distancia exacta a cada división de carril",()=>{
  assert.equal(164-upperTip,lowerTip-302);
  const upperStart=92,lowerStart=466-upperStart;
  assert.equal(95-upperStart,lowerStart-371);
+});
+
+test("El gráfico identifica equipo, temporada, acciones y método, no flechas medidas",()=>{
+ const src=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-three-lane-pitch.js"),"utf8");
+ assert.match(src,/clubName/);
+ assert.match(src,/acciones verificadas/);
+ assert.match(src,/pase COMPLETADO/);
+ assert.match(src,/StatsBomb Open Data/);
+ assert.match(src,/NO son trayectorias medidas/);
+ assert.match(src,/data\.total\.toLocaleString/);
+ assert.match(src,/link\.href="https:\/\/github\.com\/hudl\/open-data\/tree\/master\/data\/events"/);
+});
+test("El cambio del equipo actual invalida gráficos históricos sin equivalencia",()=>{
+ const html=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
+ assert.match(html,/function syncHistoricFromCurrent/);
+ assert.match(html,/FA360HistoryClubLink\?\.resolve/);
+ assert.match(html,/for\(const id of \["lanes","pitch","passNetworkPitch","shotsForPitch","shotsAgainstPitch"/);
+ assert.match(html,/value="";\s+for\(const id of \["lanes"/);
+ assert.match(html,/FA360ThreeLanePitch\.render\(\$\("lanes"\),team\.progression_lanes,team\.progressions,team\.matches,document,team\.team\)/);
 });
