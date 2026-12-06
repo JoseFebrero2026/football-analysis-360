@@ -67,3 +67,29 @@ test("El centro de scouting enlaza a los módulos reales, separados por acceso",
  assert.match(hub,/ISL 2025\/26 y 2026\/27/);
  assert.match(hub,/fa360\/scouting-hub\.js/);
 });
+
+test("Los informes tienen acceso propio y distinguen público, privado y alcance histórico",()=>{
+ assert.match(html,/href="#informes-fa360" class="nav-side"/);
+ assert.match(html,/id="informes-fa360"/);
+ for(const target of ["./demo-csu5.html#rival","./directorio-jugadores.html","./estudio-individual.html","./index.html#5/5","./index.html#4/4"])assert.ok(html.includes('href="'+target+'"'),target);
+ assert.match(html,/Los cuatro iconos de campo son esquemas de navegación/);
+ assert.match(html,/Corte automático de vídeo pendiente/);
+ assert.match(html,/quedan por contrastar su cobertura efectiva/);
+});
+test("El centro de scouting muestra planificación y encaje y conserva los enlaces existentes",()=>{
+ const hub=fs.readFileSync(path.resolve(__dirname,"../scouting.html"),"utf8");
+ assert.match(hub,/href="\.\/index\.html#4\/4"/);
+ assert.match(hub,/Encaje y perfiles de contratación/);
+ assert.match(hub,/href="\.\/presentacion-csu14\.html#informes-fa360"/);
+});
+test("Cuadernos privados mantienen claves y no se presentan como motores",()=>{
+ const workspace=fs.readFileSync(path.resolve(__dirname,"../index.html"),"utf8");
+ assert.match(workspace,/function showWorkNotebookLinks\(i,sub\)/);
+ assert.match(workspace,/showWorkNotebookLinks\(i,sub\);editor\(i\+"\/"\+Number\(sub\)\)/);
+ assert.match(workspace,/if\(i===4&&sub==="4"\)/);
+ assert.match(workspace,/if\(i===5&&sub==="5"\)/);
+ assert.match(workspace,/Volver a la portada pública/);
+ const demo=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
+ assert.match(demo,/href="\.\/presentacion-csu14\.html"/);
+ assert.match(demo,/href="\.\/scouting\.html"/);
+});

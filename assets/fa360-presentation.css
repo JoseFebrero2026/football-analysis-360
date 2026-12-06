@@ -129,3 +129,20 @@ h2{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;line-height:1.15;margi
 @media(max-width:395px){.cards{grid-template-columns:1fr 1fr}.module{min-height:132px}.visual-actions{grid-template-columns:1fr 1fr}.visual-action{min-height:175px}.visual-action strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.module:hover,.btn:hover{transform:none}}
 @media print{body{background:#fff}body::before,body::after,.topbar nav,.hero-actions,.module,.footer{display:none!important}.topbar{position:static;box-shadow:none}.club-watermark{position:absolute;opacity:.035}.section,.hero{break-inside:avoid}.page-shell{width:100%}.hero{min-height:0;padding:20px 0}.paper-card{box-shadow:none;border:1px solid #ddd}a{text-decoration:none}#previewPitch{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Accesos profesionales: identidad FA360 sin sustituir el tema FC Goa. */
+.btn-workspace{border-color:#061747;background:#061747;color:#fff}
+.professional{scroll-margin-top:125px}
+.pro-kicker{font-size:10px;font-weight:850;letter-spacing:.11em;color:#124b59}
+.pro-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}
+.pro-card{padding:18px;border-top:4px solid #ffbc00;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.pro-card.private{border-top-color:#061747}
+.pro-access{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#526179}
+.pro-card h3{margin:8px 0 6px;font-size:17px;color:#061747;line-height:1.25}
+.pro-card p{font-size:12px;color:#536579;flex:1}
+.pro-card a{font-size:12px;font-weight:800;color:#124b59;display:inline-flex;align-items:center;min-height:44px}
+.pro-links{display:flex;flex-direction:column}
+.pro-note{background:#fff;border:1px solid #e1e6ee;border-left:4px solid #061747;border-radius:8px;padding:13px;font-size:12px;line-height:1.55;color:#42546b}
+@media(max-width:920px){.pro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.pro-grid{grid-template-columns:1fr}.professional{scroll-margin-top:165px}.pro-card{padding:15px}}
+@media print{.pro-card{break-inside:avoid}.pro-card a{min-height:0}}
