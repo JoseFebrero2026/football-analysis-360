@@ -1,0 +1,27 @@
+/* node --test tests/csu5-professional-report.test.cjs */
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const read=p=>JSON.parse(fs.readFileSync(path.join(root,p),"utf8"));
+const {reconcile}=require("../assets/fa360-isl-results-reconciliation.js");
+const {build,identity}=require("../assets/fa360-professional-report.js");
+const archive=read("data/snapshots/isl-archive-2026-12-05.json"),official=read("data/verified/isl-results-cut-2026-12-05.json");
+const input={audit:reconcile(archive,official),sourceAudit:read("data/review/isl-2026-27/results-source-audit-2026-12-06.json"),shooting:read("data/verified/isl-shooting-review-2026-12-06.json"),lineups:read("data/review/isl-2026-27/odisha-nominal-lineups-2026-12-06.json"),logs:read("data/review/isl-2026-27/odisha-matchlogs-2026-12-06.json")};
+const opts={team:"Odisha FC",type:"rival",scope:"all",lang:"es",recipient:"Ángel Viadero"};
+const clone=x=>JSON.parse(JSON.stringify(x));
+test("all 13 clubs match actual reconciled archive",()=>{for(const t of Object.keys(input.audit.teams)){const r=build(input,{...opts,team:t});const a=input.audit.teams[t];assert.deepEqual([r.n,r.totals.gf,r.totals.ga,r.points],[a.played,a.gf,a.ga,a.points]);assert.equal(r.spatial,null);assert.equal(r.goalTimes,null);assert.equal(r.video,null)}});
+test("Odisha totals and nominal formation conflict",()=>{const r=build(input,opts);assert.deepEqual([r.n,r.totals.gf,r.totals.ga,r.points,r.verified],[5,5,8,2,1]);assert.equal(r.shot.total,52);assert.equal(r.latestLineup.lineup.conflict,true);assert.equal(r.latestLineup.lineup.alternate,"4-3-3");assert.equal(r.latestLineup.possession,43)});
+test("FC Goa latest result and no season shooting extrapolation",()=>{const r=build(input,{...opts,team:"FC GOA",scope:"last"});assert.deepEqual([r.n,r.totals.gf,r.totals.ga,r.matches[0].opponent],[1,2,0,"Mumbai City FC"]);assert.equal(r.shot,null);assert.equal(r.position,null)});
+test("last five uses latest chronological records",()=>{const r=build(input,{...opts,team:"FC GOA",scope:"five"});assert.equal(r.n,5);assert.equal(r.matches.at(-1).date,"2026-12-05");assert.equal(r.shot,null)});
+test("post-match selection exact identity and English",()=>{const match=input.audit.teams["FC GOA"].rows[0];const r=build(input,{...opts,team:"FC GOA",type:"post",scope:"match",match:identity(match),lang:"en"});assert.equal(r.n,1);assert.equal(r.matches[0].opponent,"Chennaiyin FC");assert.equal(r.lang,"en");assert.equal(r.shot,null)});
+test("post-match invalid scope refused",()=>assert.throws(()=>build(input,{...opts,type:"post"}),/INVALID_SCOPE/));
+test("unknown team, language or foreign match rejected",()=>{assert.throws(()=>build(input,{...opts,team:"__proto__"}));assert.throws(()=>build(input,{...opts,lang:"xx"}));assert.throws(()=>build(input,{...opts,type:"post",scope:"match",match:"other"}))});
+test("unvalidated or historic cut rejected",()=>{assert.throws(()=>build({...input,audit:{...input.audit,ok:false}},opts));assert.throws(()=>build({...input,audit:{...input.audit,cut:"2022-01-01"}},opts))});
+test("identity-pending club never displays shooting",()=>assert.equal(build(input,{...opts,team:"Sporting Club Delhi"}).shot,null));
+test("invalid shooting and sample sizes rejected",()=>{const shooting=clone(input.shooting),t=shooting.teams.find(x=>x.team===opts.team);t.shots_on_target=t.shots+1;assert.equal(build({...input,shooting},opts).shot,null);t.shots_on_target=15;t.matches=4;assert.equal(build({...input,shooting},opts).shot,null)});
+test("mismatched result blocks provisional possession and formation",()=>{const logs=clone(input.logs);logs.matches[4].gf=9;const r=build({...input,logs},opts);assert.equal(r.matches.at(-1).possession,null);assert.equal(r.matches.at(-1).formation,null)});
+test("malformed nominal XI blocked",()=>{const lineups=clone(input.lineups);lineups.matches[4].lines[1][0]=55;const r=build({...input,lineups},opts);assert.equal(r.matches.at(-1).lineup,null)});
+test("missing enrichment data remains null",()=>{const r=build({audit:input.audit},opts);assert.equal(r.verified,0);assert.equal(r.shot,null);assert.equal(r.latestLineup,null);assert.equal(r.matches[0].possession,null)});
+test("duplicate match identity rejected",()=>{const audit=clone(input.audit);audit.teams[opts.team].rows.push(audit.teams[opts.team].rows[0]);assert.throws(()=>build({...input,audit},opts),/INVALID_MATCHES/)});
+test("recipient limited to text length; mandatory sources retained",()=>{const r=build(input,{...opts,recipient:"x".repeat(150),tactical:false});assert.equal(r.recipient.length,100);assert.equal(r.sections.tactical,false);assert.ok(r.sources.length>=3)});
