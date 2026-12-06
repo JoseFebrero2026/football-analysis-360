@@ -7,6 +7,7 @@ import {renderCandidateSearch} from "./candidate-search-view.js";
 import {renderPrivateDossier} from "./player-dossier-private.js";
 import {inspectMatch,failedMatch} from "./player-coverage-engine.js";
 import {drawSeasonCoverage} from "./player-coverage-view.js";
+import {renderRecentStudy} from "./player-recent-study-view.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -68,7 +69,7 @@ function drawCommonMetrics(players,target,roleId){
  }
  const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
-export function renderPlayerComparison(container,{request,watchlist}={}){
+export function renderPlayerComparison(container,{request,watchlist,recoverRequest}={}){
  const client=createHistoricalClient(request);
  let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="";
  const root=make("section");root.className="cmp";
@@ -79,6 +80,7 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
  spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
  const directory=make("a","Directorio de fichas deportivas · fuentes públicas");directory.href="./directorio-jugadores.html";directory.style.cssText="display:block;color:#ffbc00;margin-top:8px";hero.append(directory);
  root.append(hero);
+ const disposeRecent=renderRecentStudy(root,{client,recoverRequest});
  const panel=make("div");panel.className="panel";
  panel.append(make("h3","1. Seleccionar temporada"));
  const seasonSelect=select([["2025/2026","2025/26"],["2026/2027","2026/27"]]);
@@ -208,5 +210,5 @@ export function renderPlayerComparison(container,{request,watchlist}={}){
   t.append(tb);tableHost.append(t);const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
   five.forEach(p=>{const b=make("button","Ficha · "+p.name);b.onclick=()=>openDossier(p.id);actions.append(b)});tableHost.append(actions);result.hidden=false;
  };
- return ()=>{cancelled=true;controller?.abort();disposeHistory();dossier.dispose();root.remove()};
+ return ()=>{cancelled=true;controller?.abort();disposeRecent();disposeHistory();dossier.dispose();root.remove()};
 }
