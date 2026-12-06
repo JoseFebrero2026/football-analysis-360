@@ -88,7 +88,7 @@ async function init(){
   if(!audit.ok)throw Error(audit.reason);
   const optional=await Promise.allSettled(["./data/review/isl-2026-27/results-source-audit-2026-12-06.json","./data/verified/isl-shooting-review-2026-12-06.json","./data/review/isl-2026-27/odisha-nominal-lineups-2026-12-06.json","./data/review/isl-2026-27/odisha-matchlogs-2026-12-06.json"].map(read));const [sourceAudit,shooting,lineups,logs]=optional.map(x=>x.status==="fulfilled"?x.value:null);dataset={audit,sourceAudit,shooting,lineups,logs};
   const teams=Object.keys(audit.teams).sort((a,b)=>a.localeCompare(b,"es"));for(const t of teams)opt($("team"),t,t);
-  const params=new URLSearchParams(location.search),requested=params.get("team"),type=params.get("type");$("team").value=teams.includes(requested)?requested:teams.includes("Odisha FC")?"Odisha FC":teams[0];if(["rival","own","post"].includes(type))$("type").value=type;updateMatches();
+  const params=new URLSearchParams(location.search),requested=params.get("team"),type=params.get("type"),scope=params.get("scope");if(["all","five","last"].includes(scope))$("scope").value=scope;$("team").value=teams.includes(requested)?requested:teams.includes("Odisha FC")?"Odisha FC":teams[0];if(["rival","own","post"].includes(type))$("type").value=type;updateMatches();
   $("team").disabled=false;$("generate").disabled=false;status(audit.records.length+" partidos · "+teams.length+" clubes · corte conciliado "+audit.cut+(optional.some(x=>x.status==="rejected")?". Alguna fuente complementaria no está disponible.":".")); 
  }catch(e){invalidate();$("generate").disabled=true;status("No se puede generar un informe sin resultados conciliados: "+e.message,true)}
 }
