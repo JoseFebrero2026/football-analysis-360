@@ -97,7 +97,7 @@ function renderPitch(data){
  const team=data?.teams?.find(x=>x.team==="Goa"&&x.season==="2021/22");
  if(!team||data.season!=="2021/22"||data.schema!=="fa360.spatial-season-summary-v1")
   throw Error("Eventos históricos no contrastables");
- const valid=window.FA360ThreeLanePitch?.render?.(target,team.progression_lanes,team.progressions,team.matches);
+ const valid=window.FA360ThreeLanePitch?.render?.(target,team.progression_lanes,team.progressions,team.matches,document,team.team);
  if(!valid)throw Error("Totales de carriles incoherentes");
  put("pitchScope","Goa · ISL 2021/22 · "+team.matches+" partidos · "+team.progressions+
  " progresiones de eventos StatsBomb. Ejemplo histórico; no representa el equipo actual.");
