@@ -17,7 +17,7 @@ function validate(d){
  return d;
 }
 function videoValidate(v){
- if(v?.schema!=="fa360.odisha.video-evidence-v1"||v.season!==SEASON||!Array.isArray(v.goals)||!Array.isArray(v.shot_actions)||!Array.isArray(v.match_video_sources))throw Error("Paquete audiovisual incompatible");
+ if(v?.schema!=="fa360.odisha.video-evidence-v1"||v.season!==SEASON||(v.competition!=null&&v.competition!==LEAGUE)||!Array.isArray(v.goals)||!Array.isArray(v.shot_actions)||!Array.isArray(v.match_video_sources)||!v.goals.every(g=>IDS.includes(g.match_id)&&["F","A"].includes(g.side)&&str(g.clock)&&str(g.scorer))||new Set(v.goals.map(g=>g.match_id+"|"+g.clock+"|"+g.side+"|"+g.scorer)).size!==v.goals.length||(v.documented_actions!=null&&(!Array.isArray(v.documented_actions)||!v.documented_actions.every(e=>IDS.includes(e.match_id)&&["for","against"].includes(e.side)&&str(e.clock)&&str(e.event_id))||new Set(v.documented_actions.map(e=>e.event_id)).size!==v.documented_actions.length)))throw Error("Paquete audiovisual incompatible");
  return v;
 }
 function validateLineups(d){
@@ -34,6 +34,27 @@ function actionUrl(event){
  if(event?.frame_verified!==true||!number(event.video_offset_seconds)||!safeUrl(event.video_url))return null;
  const m=event.video_url.match(/^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w-]{11})(?:&[^#]*)?$/);
  return m?"https://www.youtube.com/watch?v="+m[1]+"&t="+event.video_offset_seconds+"s":null;
+}
+function navigationAnchor(event){
+ const a=event?.navigation_anchor;
+ if(!a||!["youtube_auto_transcript_cue_observed","youtube_chapter_observed","youtube_auto_transcript_candidate"].includes(a.type)||a.not_exact_action_start_or_end!==true||!number(a.second)||!number(a.video_duration_seconds)||a.second>=a.video_duration_seconds||!str(a.source_url))return null;
+ const m=a.source_url.match(/^https:\/\/(?:www\.)?youtube\.com\/watch\?v=([\w-]{11})$/);
+ if(!m)return null;
+ const url="https://www.youtube.com/watch?v="+m[1]+"&t="+a.second+"s";
+ if(a.link!==url)return null;
+ return {url,second:a.second,type:a.type,label:str(a.label)?a.label:"",candidate:a.type==="youtube_auto_transcript_candidate"};
+}
+function playbackEvidence(e){
+ const exact=actionUrl(e);
+ if(exact)return {url:exact,label:"Acción verificada",detail:"Fotograma verificado"};
+ const a=navigationAnchor(e);
+ if(a)return {url:a.url,label:(a.candidate?"Ancla candidata ":"Ir al entorno ")+Math.floor(a.second/60)+":"+String(a.second%60).padStart(2,"0"),detail:(a.type==="youtube_chapter_observed"?"Capítulo":a.candidate?"Transcripción candidata":"Transcripción automática")+" · sin verificación visual"+(a.label?" · "+a.label:"")};
+ return {url:null,label:"Instante pendiente",detail:""};
+}
+function evidenceCell(e){
+ const p=playbackEvidence(e),n=el("div","odn-video-evidence");
+ n.append(p.url?link(p.url,p.label):el("span","muted",p.label));
+ if(p.detail)n.append(el("small","muted",p.detail));return n;
 }
 const isOdisha=(l,t)=>l===LEAGUE&&String(t||"").trim().toUpperCase()==="ODISHA FC";
 const el=(tag,cls,txt)=>{const n=root.document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n};
@@ -89,13 +110,20 @@ function render(){
  const games=new Set(rows.map(m=>m.match_id)),goals=data.goals.filter(g=>games.has(g.match_id)),base=video?.goals||[];
  const period=clock=>{const n=parseInt(clock,10);return n<=10?0:n>=85?2:1};
  for(let i=0;i<3;i++){const f=goals.filter(g=>g.side==="F"&&period(g.clock)===i).length,a=goals.filter(g=>g.side==="A"&&period(g.clock)===i).length;bar(timeline,["1–10'","11–84'","85'–final"][i],f,a)}
- table(timeline,["Rival","Min","F/C","Autor","Zona documentada","Acta","Vídeo"],goals.map(g=>{const v=base.find(v=>v.match_id===g.match_id&&v.clock===g.clock&&v.side===g.side&&v.scorer===g.scorer),u=actionUrl(v);const a=u?link(u,"Abrir acción verificada"):el("span","muted","Instante pendiente");return [g.opponent,g.clock,g.side==="F"?"Favor":"Contra",g.scorer,g.zone,source(g.official_source||g.stats_source),a]}));
+ table(timeline,["Rival","Min","F/C","Autor","Zona documentada","Acta","Vídeo"],goals.map(g=>{const v=base.find(v=>v.match_id===g.match_id&&v.clock===g.clock&&v.side===g.side&&v.scorer===g.scorer),a=evidenceCell(v);return [g.opponent,g.clock,g.side==="F"?"Favor":"Contra",g.scorer,g.zone,source(g.official_source||g.stats_source),a]}));
  const passes=section(view,"Conexiones que originan remates","Solo conexiones descritas en las crónicas. No es la red total de circulación ni representa posiciones reales.");
  const actions=data.documented_shot_actions.filter(e=>games.has(e.match_id));
  const pair=new Map();for(const e of actions){if(e.side==="F"&&str(e.passer)&&str(e.finisher)){const k=e.passer+" → "+e.finisher;pair.set(k,(pair.get(k)||0)+1)}}
  table(passes,["Pasador → rematador","Acciones descritas"],[...pair.entries()].sort((a,b)=>b[1]-a[1]));
  const shotsCard=section(view,"Remates · evidencia por acción","Las ubicaciones son categorías textuales, no coordenadas. Se conserva el modelo espacial existente; no se rellenan mapas de calor o redes con posiciones inventadas.");
  table(shotsCard,["Partido","Min","F/C","Rematador","Pasador","Zona","Resultado","Fuente","Vídeo"],actions.map(e=>{const v=video?.shot_actions?.find(v=>v.match_id===e.match_id&&v.clock===e.clock&&v.side===e.side&&v.finisher===e.finisher&&v.passer===e.passer),u=actionUrl(v);return [rows.find(m=>m.match_id===e.match_id)?.opponent,e.clock,e.side,e.finisher,e.passer,e.zone,e.outcome,source(e.source),u?link(u,"Abrir acción"):el("span","muted","Instante pendiente")]}));
+ if(video?.documented_actions?.length){
+ const doc=section(view,"Evidencias por concepto · revisión R2","Reloj del partido y ancla del reproductor por separado. Los enlaces aproximados proceden de capítulos o transcripciones; no equivalen a cortes verificados. No se suman estas acciones a los 44 remates previos.");
+ const concepts={open_play_cross:"Centro en juego",attacking_corner:"Córner ofensivo",open_play:"Juego abierto",defending_corner_followup:"Segunda acción de córner defensivo",immediate_response_after_save:"Respuesta tras parada",forced_deflection:"Desvío a propia puerta",defending_set_play_followup:"Segunda acción ABP defensiva",defending_corner_to_penalty:"Córner defensivo y penalti",open_play_through_ball:"Pase filtrado",open_play_low_cross:"Centro raso",second_ball_after_deflected_clearance:"Segunda jugada",unknown_build_up:"Origen no determinado",open_play_unverified_origin:"Juego abierto, origen pendiente"};
+ const records=video.documented_actions.filter(e=>games.has(e.match_id));
+ const stats=el("div","odn-kpis");stat(stats,"Acciones documentadas",records.length);stat(stats,"Anclas de navegación",records.filter(e=>navigationAnchor(e)).length);stat(stats,"Instantes verificados",records.filter(e=>actionUrl(e)).length);doc.append(stats);
+ table(doc,["Rival","Min","F/C","Concepto","Protagonistas","Descripción","Vídeo","Fuente"],records.map(e=>[rows.find(m=>m.match_id===e.match_id)?.opponent,e.clock,e.side==="for"?"Favor":"Contra",concepts[e.motif]||e.motif,e.actors,e.description,evidenceCell(e),link(e.source_url,"Evidencia documental")]));
+ }
  const videos=section(view,"Videoteca de la muestra","Enlaces base identificados, no verificación de clips; no se confunden con enlaces exactos de acciones.");
  table(videos,["Partido","Vídeo base","Estado"],(video?.match_video_sources||[]).filter(v=>games.has(v.match_id)).map(v=>[v.match,link(v.video_url,"Repetición / resumen"),v.playback_from_spain_verified?"Reproducción verificada":"Reproducción pendiente"]));
  const notes=section(view,"Fuentes y alcance","Diferencias de proveedor, cobertura y permisos");for(const n of data.scope_notes||[])notes.append(el("p","muted",n));for(const [id,s] of Object.entries(data.sources)){const p=el("p","muted",id+" · ");p.append(link(s.url,s.label));notes.append(p)}
@@ -118,6 +146,6 @@ function mount(){
  const embedded=root.document.getElementById("odishaNativeData"),embeddedVideo=root.document.getElementById("odishaNativeVideo");if(embedded)try{load(JSON.parse(embedded.textContent),embeddedVideo?JSON.parse(embeddedVideo.textContent):null)}catch(e){status.textContent="Paquete integrado rechazado: "+e.message}
  select(root.document.getElementById("competition")?.value||LEAGUE,root.document.getElementById("team")?.value||"Odisha FC");
 }
-const api=Object.freeze({validate,videoValidate,validateLineups,aggregates,actionUrl,isOdisha,load,select,mount});
+const api=Object.freeze({validate,videoValidate,validateLineups,aggregates,actionUrl,navigationAnchor,playbackEvidence,isOdisha,load,select,mount});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else{root.FA360OdishaNative=api;if(root.document?.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount()}
 })(typeof globalThis!=="undefined"?globalThis:this);
