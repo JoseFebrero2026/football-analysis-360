@@ -8,9 +8,9 @@
   "last_verified_match_date": "2026-12-05",
   "ranking_source": {
     "provider": "Indian Super League — web oficial",
-    "url": "https://www.indiansuperleague.com/standings",
+    "url": "https://www.indiansuperleague.com/news/fc-goa-punish-wasteful-mumbai-city-fc-with-two-late-goals",
     "checked_on": "2026-12-06",
-    "scope": "Clasificación oficial ISL 2026/27, no otras competiciones"
+    "scope": "La crónica oficial ISL confirma 7 partidos, 11 puntos y cuarto puesto tras FC Goa 2–0 Mumbai City (05/12). Los W/D/L y goles se calculan sumando seis marcadores del archivo de liga más ese resultado, no se atribuyen al texto de la crónica."
   },
   "supporting_sources": [
     {
@@ -95,8 +95,21 @@
     }
   ],
   "coverage": {
-    "verified_scope": "Tabla oficial global 7 partidos; detalle de los 5 encuentros más recientes",
-    "limitations": "Corte fechado; no implica cobertura de partidos disputados con posterioridad al 5 de diciembre. Sin métricas de eventos espaciales de esta temporada.",
+    "verified_scope": "7 partidos y 11 puntos confirmados explícitamente por la crónica oficial ISL; 3 victorias/2 empates/2 derrotas y 10/8 goles reconstruidos de seis marcadores archivados + FC Goa 2–0 Mumbai City, todos de la ISL 2026/27.",
+    "limitations": "La crónica oficial no publica el desglose de goles en contra en el fragmento consultado: éste se deduce de los seis marcadores del almacén más el partido verificado, con posibles errores de origen en esos seis partidos. Fecha del corte 06/12/2026; no incluye eventos posteriores ni datos espaciales actuales.",
     "excluded_competitions": "Copas, amistosos, competiciones continentales y cualquier liga o temporada diferente"
-  }
+  },
+  "derived_metrics": [
+    "wins",
+    "draws",
+    "losses",
+    "goals_for",
+    "goals_against"
+  ],
+  "official_explicit_metrics": [
+    "played",
+    "points",
+    "position",
+    "last_verified_match_score"
+  ]
 }
