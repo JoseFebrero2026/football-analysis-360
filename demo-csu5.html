@@ -56,6 +56,8 @@ body.has-club-crest header{background:linear-gradient(115deg,var(--club-primary)
 body.has-club-crest .club-watermark{opacity:.105}
 @media(max-width:720px){.club-watermark:has(img){right:-7vw;top:30vh;opacity:.08}.club-watermark img{width:min(75vw,380px)}}
 @media print{body{background:#fff!important}.club-watermark{display:none!important}.panel{box-shadow:none}}
+
+.data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -82,10 +84,13 @@ body.has-club-crest .club-watermark{opacity:.105}
 <div><label for="team">EQUIPO</label><select id="team" disabled><option>Selecciona competición</option></select></div>
 <div><button id="refresh" type="button">Volver a consultar datos</button></div>
 </div>
-<div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div><div id="clubThemeSource" class="club-theme-source">Tema visual predeterminado de FA360.</div>
+<div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div>
+<div class="data-audit-box" id="leagueAuditStatus" role="status" aria-live="polite">Comprobando competición, temporada y alcance de los registros…</div>
+<a id="leagueAuditOfficial" class="data-audit-link" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer" hidden>Contrastar con clasificación oficial ISL ↗</a>
+<div id="clubThemeSource" class="club-theme-source">Tema visual predeterminado de FA360.</div>
 </section>
 <div class="grid" aria-label="Indicadores del equipo">
-<div class="stat"><label>PARTIDOS CON RESULTADO</label><strong id="games">—</strong><small>Temporada del fichero</small></div>
+<div class="stat"><label>PARTIDOS CON RESULTADO</label><strong id="games">—</strong><small id="gamesScope">Por verificar · alcance desconocido</small></div>
 <div class="stat"><label>PUNTOS POR PARTIDO</label><strong id="ppg">—</strong><small>Calculados desde resultados</small></div>
 <div class="stat"><label>GOLES A FAVOR / CONTRA</label><strong id="goals">—</strong><small>Sin extrapolar partidos ausentes</small></div>
 <div class="stat"><label>ÚLTIMOS RESULTADOS</label><strong id="form">—</strong><small>Hasta 5 partidos documentados</small></div>
@@ -301,6 +306,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
+<script src="./assets/fa360-league-audit.js?v=20261206"></script>
 <script>
 "use strict";
 const BRIDGE=window.FA360WarehouseBridge;
@@ -310,7 +316,7 @@ const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-
 const $=id=>document.getElementById(id);
 const fmt=(x,n=1)=>Number.isFinite(x)?x.toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n}):"Sin dato";
 const show=(message,kind="ok")=>{$("status").textContent=message;$("status").style.borderLeftColor=kind==="error"?"#b63c39":"#ffbc00"};
-const state={index:null,league:null,history:null,rosterIndex:null,roster:null,advanced:null,video:null,selectedPlayer:""};
+const state={index:null,league:null,leagueAudit:null,history:null,rosterIndex:null,roster:null,advanced:null,video:null,selectedPlayer:""};
 let rosterRequest=0,leagueRequest=0;
 async function get(path){const res=await fetch(ROOT+path+"?v="+Date.now(),{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status+" en "+path);return await res.json()}
 function option(sel,value,text){const o=document.createElement("option");o.value=value;o.textContent=text;sel.appendChild(o)}
@@ -319,24 +325,120 @@ function td(tr,value){const c=document.createElement("td");c.textContent=String(
 function clear(el){el.replaceChildren()}
 function metricBar(root,label,value,max){const block=document.createElement("div");const head=document.createElement("div");head.className="barhead";const t=document.createElement("span");t.textContent=label;const n=document.createElement("strong");n.textContent=value===null?"Sin dato":String(value);head.append(t,n);block.appendChild(head);const track=document.createElement("div");track.className="track";const fill=document.createElement("span");fill.style.width=value===null?"0%":Math.min(100,Math.max(0,100*value/max))+"%";track.appendChild(fill);block.appendChild(track);root.appendChild(block)}
 function score(m,team){return m.home===team?[m.home_goals,m.away_goals]:[m.away_goals,m.home_goals]}
+function teamEvidence(team){
+ const doc=state.league,slug=$("competition").value;
+ if(!doc||doc.schema!=="fa360.league-v1"||doc.competition!==slug||!Array.isArray(doc.matches))
+  return {available:false,rows:[],source:"none",reason:"Fuente de resultados sin esquema verificable."};
+ if(slug==="IND_1_super-league"&&doc.season==="2026/27"&&team==="FC GOA"){
+  const check=state.leagueAudit;
+  if(!check?.ok)return {available:false,rows:[],source:"official-pending",
+   reason:"El archivo contiene solo seis partidos de FC Goa. La conciliación oficial no está disponible o ha fallado: "+(check?.reason||"sin fuente oficial")};
+  return {available:true,rows:check.records.slice().sort((a,b)=>a.date.localeCompare(b.date)),
+   source:"official-cut",reason:"ISL oficial · corte "+check.cut+" · "+check.archive.played+
+    " resultados de archivo + "+check.added+" encuentro(s) oficiales conciliados."};
+ }
+ const rows=doc.matches.filter(m=>(m.home===team||m.away===team)&&m.league===slug&&
+  m.season===doc.season&&Number.isSafeInteger(m.home_goals)&&m.home_goals>=0&&
+  Number.isSafeInteger(m.away_goals)&&m.away_goals>=0).sort((a,b)=>a.date.localeCompare(b.date));
+ return {available:true,rows,source:"archive-partial",
+  reason:"Muestra parcial archivada; no equivale a la clasificación oficial del campeonato."};
+}
 function renderTeam(){
-const team=$("team").value;window.FA360ClubTheme?.apply?.($("competition").value,team);const matches=(state.league?.matches||[]).filter(m=>m.home===team||m.away===team).filter(m=>Number.isFinite(m.home_goals)&&Number.isFinite(m.away_goals)).sort((a,b)=>a.date.localeCompare(b.date));
-const n=matches.length;let pts=0,gf=0,ga=0;const detailed=matches.map(m=>{const [forGoals,againstGoals]=score(m,team);gf+=forGoals;ga+=againstGoals;const flag=forGoals>againstGoals?"V":forGoals<againstGoals?"D":"E";pts+=flag==="V"?3:flag==="E"?1:0;return {m,flag}});const recent=detailed.slice(-10).reverse();
-put("games",n);put("ppg",n?fmt(pts/n,2):"Sin dato");put("goals",n?gf+" / "+ga:"Sin dato");put("form",n?detailed.slice(-5).reverse().map(x=>x.flag).join(" · "):"Sin dato");
-clear($("results"));if(!recent.length){const r=document.createElement("tr");td(r,"No hay resultados con marcador para este equipo");$("results").appendChild(r)}
-recent.forEach(({m,flag})=>{const tr=document.createElement("tr");td(tr,m.date||"Sin fecha");td(tr,m.home+" — "+m.away);td(tr,m.home_goals+" - "+m.away_goals);td(tr,flag);$("results").appendChild(tr)});
-clear($("comparison"));metricBar($("comparison"),"Goles a favor",n?gf:null,Math.max(gf,ga,1));metricBar($("comparison"),"Goles encajados",n?ga:null,Math.max(gf,ga,1));metricBar($("comparison"),"Puntos obtenidos",n?pts:null,Math.max(n*3,1));
-const shots=matches.map(m=>m.home===team?m.stats?.home_shots:m.stats?.away_shots).filter(Number.isFinite);const shotsSum=shots.reduce((a,b)=>a+b,0);metricBar($("comparison"),"Tiros (partidos con cobertura: "+shots.length+"/"+n+")",shots.length?shotsSum:null,Math.max(shotsSum,1));
-put("interpretation","Lectura inicial de "+team+": "+n+" partidos con resultado en la muestra 2026/27. "+(n?"Balance "+gf+" goles a favor y "+ga+" en contra, "+fmt(pts/n,2)+" puntos por partido.":"No hay muestra suficiente.")+" No inferir patrones posicionales, presión o comportamiento colectivo sin eventos y vídeo de la misma temporada.");
+const team=$("team").value;
+window.FA360ClubTheme?.apply?.($("competition").value,team);
+const evidence=teamEvidence(team),matches=evidence.rows;
+const n=matches.length;let pts=0,gf=0,ga=0;
+const detailed=matches.map(m=>{const [forGoals,againstGoals]=score(m,team);
+ gf+=forGoals;ga+=againstGoals;const flag=forGoals>againstGoals?"V":forGoals<againstGoals?"D":"E";
+ pts+=flag==="V"?3:flag==="E"?1:0;return {m,flag}});
+const recent=detailed.slice(-10).reverse();
+put("games",evidence.available?n:"No disponible");
+put("ppg",evidence.available&&n?fmt(pts/n,2):"Sin dato");
+put("goals",evidence.available&&n?gf+" / "+ga:"Sin dato");
+put("form",evidence.available&&n?detailed.slice(-5).reverse().map(x=>x.flag).join(" · "):"Sin dato");
+put("gamesScope",evidence.source==="official-cut"?"ISL 2026/27 · corte oficial 06/12/2026":
+ evidence.available?"Solo partidos de la muestra archivada":"Sin cobertura validada");
+clear($("results"));
+if(!recent.length){const tr=document.createElement("tr");const c=document.createElement("td");
+ c.colSpan=4;c.textContent=evidence.available?"Sin marcadores documentados en esta muestra.":evidence.reason;
+ tr.append(c);$("results").append(tr)}
+recent.forEach(({m,flag})=>{const tr=document.createElement("tr");
+ td(tr,m.date||"Sin fecha");td(tr,m.home+" — "+m.away);td(tr,m.home_goals+" - "+m.away_goals);
+ td(tr,flag);$("results").append(tr)});
+clear($("comparison"));
+metricBar($("comparison"),"Goles a favor",evidence.available&&n?gf:null,Math.max(gf,ga,1));
+metricBar($("comparison"),"Goles encajados",evidence.available&&n?ga:null,Math.max(gf,ga,1));
+metricBar($("comparison"),"Puntos obtenidos",evidence.available&&n?pts:null,Math.max(n*3,1));
+const shots=matches.map(m=>m.home===team?m.stats?.home_shots:m.stats?.away_shots).filter(Number.isFinite);
+const shotsSum=shots.reduce((a,b)=>a+b,0);
+metricBar($("comparison"),"Tiros (partidos con cobertura: "+shots.length+"/"+n+")",
+ shots.length?shotsSum:null,Math.max(shotsSum,1));
+put("interpretation",evidence.available?
+ "Lectura de "+team+": "+n+" resultados documentados de "+state.league.season+". "+
+ (n?"Balance "+gf+" goles a favor y "+ga+" en contra, "+fmt(pts/n,2)+" puntos por partido.":"Sin muestra suficiente.")+
+ " "+evidence.reason+" No se infieren patrones de presión o juego sin eventos de esta misma competición y temporada.":
+ "No disponible: "+evidence.reason+" No se muestra un balance incompleto como si representara toda la liga.");
 window.FA360SpatialLab?.updateCurrent?.(team,$("competition").value);
 renderRivalExtras();
 }
-async function loadLeague(){const slug=$("competition").value;if(!slug)return;$("team").disabled=true;show("Consultando "+slug+"…");try{const doc=await get("live/leagues/"+encodeURIComponent(slug)+".json");state.league=doc;const names=[...new Set((doc.matches||[]).flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));clear($("team"));names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;const desired=savedContext?.league===slug?names.find(x=>x===savedContext.team):null;const prefer=desired||names.find(x=>/FC GOA/i.test(x));if(prefer)$("team").value=prefer;
-const opponents=names.filter(x=>x!==$("team").value);
-clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");opponents.forEach(x=>option($("rivalTeam"),x,x));
-const savedOpponent=savedContext?.league===slug?opponents.find(x=>x===savedContext.opponent):null;
-if(savedOpponent)$("rivalTeam").value=savedOpponent;
-$("rivalTeam").disabled=!opponents.length;$("provenance").textContent="Temporada "+doc.season+" · Fuente "+(doc.provenance?.provider||"no indicada")+" · Fecha de archivo "+(doc.updated_at||"sin fecha")+" · Muestra "+(doc.coverage?.matches??"sin dato")+" partidos";renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();show("Datos cargados. Fuente identificada: "+(doc.provenance?.provider||"sin proveedor")+"; cobertura parcial según competición.");}catch(e){state.league=null;clear($("team"));$("team").disabled=true;show("No se pudieron cargar los datos de esta competición: "+e.message,"error")}}
+async function loadLeague(){
+ const slug=$("competition").value;if(!slug)return;
+ const seq=++leagueRequest;
+ $("team").disabled=true;
+ show("Consultando "+slug+" y comprobando la procedencia…");
+ try{
+  const doc=await get("live/leagues/"+encodeURIComponent(slug)+".json");
+  if(seq!==leagueRequest||$("competition").value!==slug)return;
+  if(doc.schema!=="fa360.league-v1"||doc.competition!==slug||
+     !Array.isArray(doc.matches)||!doc.season)throw Error("Archivo de competición con identidad o esquema incompatible");
+  let check=null;
+  if(slug==="IND_1_super-league"&&doc.season==="2026/27"){
+   try{
+    const response=await fetch("./data/verified/fc-goa-isl-2026-12-06.json?v=20261206",{cache:"no-store"});
+    if(!response.ok)throw Error("HTTP "+response.status+" al consultar verificación");
+    const official=await response.json();
+    check=window.FA360LeagueAudit?.audit?.(doc,official,"FC GOA")||
+      {ok:false,reason:"No se ha cargado el motor de conciliación de competición"};
+   }catch(e){check={ok:false,reason:e.message}}
+  }
+  if(seq!==leagueRequest||$("competition").value!==slug)return;
+  state.league=doc;state.leagueAudit=check;
+  const names=[...new Set(doc.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  clear($("team"));names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
+  const desired=savedContext?.league===slug?names.find(x=>x===savedContext.team):null;
+  const prefer=desired||names.find(x=>/FC GOA/i.test(x));if(prefer)$("team").value=prefer;
+  const opponents=names.filter(x=>x!==$("team").value);
+  clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");opponents.forEach(x=>option($("rivalTeam"),x,x));
+  const savedOpponent=savedContext?.league===slug?opponents.find(x=>x===savedContext.opponent):null;
+  if(savedOpponent)$("rivalTeam").value=savedOpponent;
+  $("rivalTeam").disabled=!opponents.length;
+  const isGoaLeague=slug==="IND_1_super-league"&&doc.season==="2026/27";
+  const evidenceText=isGoaLeague?
+   check?.ok?
+    "FC Goa: "+check.verified.played+" PJ, "+check.verified.points+" puntos; "+
+    check.archive.played+" partidos en almacén y "+check.added+" incorporado(s) tras contraste. "+
+    "Corte ISL 06/12/2026. Competición: Indian Super League 2026/27 exclusivamente.":
+    "ALERTA DE DATOS · FC Goa: el archivo solo contiene una muestra parcial. "+
+    "No se presentarán sus métricas de temporada hasta validar la conciliación. "+
+    (check?.reason||"Sin comprobación"):
+   "Sólo muestra parcial de "+doc.season+". No equivale a clasificación oficial.";
+  const box=$("leagueAuditStatus");box.textContent=evidenceText;box.dataset.warning=isGoaLeague&&!check?.ok?"true":"false";
+  const link=$("leagueAuditOfficial");link.hidden=!isGoaLeague;
+  $("provenance").textContent="Competición "+slug+" · temporada "+doc.season+
+   " · archivo "+(doc.updated_at||"sin fecha")+
+   " · proveedor "+(doc.provenance?.provider||"sin identificar")+
+   " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
+  renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
+  show("Datos cargados con alcance declarado. "+(isGoaLeague?(check?.ok?
+   "FC Goa conciliado con clasificación oficial de 7 partidos.":"FC Goa bloqueado por discrepancia."):"Muestra parcial del proveedor."));
+ }catch(e){
+  if(seq!==leagueRequest)return;
+  state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
+  $("leagueAuditStatus").textContent="ERROR: "+e.message;
+  $("leagueAuditStatus").dataset.warning="true";
+  show("No se pudieron cargar o validar los datos de esta competición: "+e.message,"error");
+ }
+}
 async function loadLive(){show("Consultando manifiesto del almacén semanal…");try{const [manifest,index]=await Promise.all([get("manifest.json"),get("live/index.json")]);state.index=index;clear($("competition"));(index.competitions||[]).filter(x=>x.status!=="unavailable").forEach(x=>option($("competition"),x.id,x.id.replaceAll("_"," · ")+(x.status==="stale"?" (copia anterior)":"")));$("competition").disabled=false;if([...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;$("provenance").textContent="Almacén creado "+manifest.generated_at+" · "+manifest.competitions+" competiciones · Datos según su origen, no todos los indicadores disponibles.";await loadLeague()}catch(e){show("Almacén no disponible: "+e.message+"; no se muestran datos de demostración inventados.","error")}}
 const NS="http://www.w3.org/2000/svg";
 function element(name,attributes){const e=document.createElementNS(NS,name);Object.entries(attributes||{}).forEach(([k,v])=>e.setAttribute(k,String(v)));return e}
@@ -358,10 +460,13 @@ $("rivalTeam").addEventListener("change",()=>{renderRivalExtras();persistContext
 $("printRival").addEventListener("click",()=>window.print());
 function hasNumber(v){return typeof v==="number"&&Number.isFinite(v)}
 function teamStats(team){
- const rows=(state.league?.matches||[]).filter(m=>(m.home===team||m.away===team)&&hasNumber(m.home_goals)&&hasNumber(m.away_goals));
+ const evidence=teamEvidence(team),rows=evidence.rows;
  let points=0,gf=0,ga=0;
- rows.forEach(m=>{const f=m.home===team?m.home_goals:m.away_goals,a=m.home===team?m.away_goals:m.home_goals;gf+=f;ga+=a;points+=f>a?3:f===a?1:0});
- return {team,n:rows.length,ppg:rows.length?points/rows.length:null,gf:rows.length?gf/rows.length:null,ga:rows.length?ga/rows.length:null,rows:rows.sort((a,b)=>a.date.localeCompare(b.date))};
+ rows.forEach(m=>{const f=m.home===team?m.home_goals:m.away_goals,a=m.home===team?m.away_goals:m.home_goals;
+ gf+=f;ga+=a;points+=f>a?3:f===a?1:0});
+ return {team,n:rows.length,available:evidence.available,origin:evidence.source,scope:evidence.reason,
+  ppg:rows.length?points/rows.length:null,gf:rows.length?gf/rows.length:null,
+  ga:rows.length?ga/rows.length:null,rows:rows.slice().sort((a,b)=>a.date.localeCompare(b.date))};
 }
 function drawTrend(rows,team){
  const root=$("trendChart");clear(root);
@@ -391,9 +496,20 @@ function renderRivalExtras(){
  if(!state.league)return;
  const a=teamStats($("team").value),rival=$("rivalTeam").value,b=rival?teamStats(rival):null;
  drawTrend(a.rows,a.team);clear($("rivalBars"));
- if(b){makeComparison("Puntos / partido",a.ppg,b.ppg,[a.team,b.team]);makeComparison("Goles a favor / partido",a.gf,b.gf,[a.team,b.team]);makeComparison("Goles en contra / partido",a.ga,b.ga,[a.team,b.team])}
- else $("rivalBars").textContent="Selecciona un rival de la misma competición.";
- put("rivalNote",a.team+": "+a.n+" encuentros registrados"+(b?"; "+b.team+": "+b.n+". Comparación de muestras parciales.":"")+". No se pueden inferir presión, redes de pase ni xG con resultados solamente.");
+ if(!a.available){
+  $("rivalBars").textContent="Comparación bloqueada: los datos del equipo elegido no superan la auditoría.";
+ }else if(b&&b.available&&a.origin===b.origin){
+  makeComparison("Puntos / partido",a.ppg,b.ppg,[a.team,b.team]);
+  makeComparison("Goles a favor / partido",a.gf,b.gf,[a.team,b.team]);
+  makeComparison("Goles en contra / partido",a.ga,b.ga,[a.team,b.team]);
+ }else if(b){
+  $("rivalBars").textContent="Comparación bloqueada: las muestras no son homogéneas. "+
+   "FC Goa incorpora un resultado oficial contrastado al 06/12/2026; "+
+   "el rival puede conservar únicamente la copia parcial. No se comparan como temporadas completas.";
+ }else $("rivalBars").textContent="Selecciona un rival de la misma competición.";
+ put("rivalNote",a.team+": "+(a.available?a.n+" encuentros":"datos no disponibles")+
+  " · "+a.scope+(b?"; "+b.team+": "+b.n+" encuentros · "+b.scope:"")+
+  " No se infieren presión, redes de pase ni xG con resultados solamente.");
 }
 async function loadAdvanced(slug){
  try{const data=await get("advanced/"+encodeURIComponent(slug)+".json");if(slug!==$("competition").value)return;state.advanced=data}
