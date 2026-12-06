@@ -3,6 +3,7 @@ import {pitchSampleProfile,MIN_MINUTES} from "./player-comparison-policy.js";
 import {ROLE_PROFILES,getRoleProfile,compareRole,selectedIds} from "./player-role-profiles.js";
 import {createHistoricalClient} from "./historical-engine.js";
 import {renderPlayerHistory} from "./player-history-view.js";
+import {renderCandidateSearch} from "./candidate-search-view.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -89,6 +90,7 @@ export function renderPlayerComparison(container,{request}={}){
  const countLabel=make("label","Número de jugadores");countLabel.htmlFor=countSelect.id;
  const roleInfo=make("p");roleInfo.className="small";
  const controls=make("div");controls.className="choices";const roleControl=make("div"),countControl=make("div");roleControl.append(roleLabel,roleSelect,roleInfo);countControl.append(countLabel,countSelect);controls.append(roleControl,countControl);choices.append(controls);
+ const candidates=renderCandidateSearch(choices,{onUse:useCandidates});
  const picker=make("div");picker.className="choices";choices.append(picker);
  const compare=make("button","Comparar jugadores");compare.disabled=true;choices.append(compare);
  const refs=[];
@@ -117,7 +119,14 @@ export function renderPlayerComparison(container,{request}={}){
   refs.forEach((ref,i)=>{ref.block.hidden=i>=count;if(i>=count){ref.team.value="";ref.player.replaceChildren(new Option("Seleccionar jugador",""))}});
   compare.disabled=!selectedIds(refs.map(x=>x.player.value),count);result.hidden=true;
  }
- function updateRole(){const p=getRoleProfile(roleSelect.value);roleInfo.textContent=p.reading+" Seleccionar el perfil no verifica la posición de los jugadores.";result.hidden=true}
+ function useCandidates(ids){
+  if(!selectedIds(ids,ids.length))return;
+  const chosen=ids.map(id=>players.find(p=>p.id===id));if(chosen.some(p=>!p?.teams?.length))return;
+  countSelect.value=String(ids.length);updateSelection();
+  chosen.forEach((p,i)=>{const ref=refs[i];ref.team.value=p.teams[0].id;refresh(i);ref.player.value=p.id});
+  updateSelection();picker.scrollIntoView({block:"start",behavior:"smooth"});
+ }
+ function updateRole(){const p=getRoleProfile(roleSelect.value);roleInfo.textContent=p.reading+" Seleccionar el perfil no verifica la posición de los jugadores.";result.hidden=true;candidates.setRole(p.id)}
  countSelect.onchange=updateSelection;roleSelect.onchange=updateRole;updateRole();updateSelection();
  refs.forEach((x,i)=>{x.team.onchange=()=>refresh(i);x.player.onchange=()=>refresh(i)});
  function progressText(text,isError=false){status.textContent=text;status.className="status"+(isError?" error":"")}
@@ -156,6 +165,7 @@ export function renderPlayerComparison(container,{request}={}){
     teams.forEach(([id,label])=>x.team.add(new Option(label,id)));
     x.player.replaceChildren(new Option("Seleccionar jugador",""));
    });
+   candidates.setData(players.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut})),roleSelect.value);
    choices.hidden=false;updateSelection();
    progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D.");
   }catch(e){if(!cancelled)progressText("Carga incompleta: "+String(e.message||e),true)}
