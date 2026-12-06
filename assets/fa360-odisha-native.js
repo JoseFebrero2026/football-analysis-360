@@ -7,6 +7,12 @@ const number=v=>Number.isSafeInteger(v)&&v>=0;
 const str=v=>typeof v==="string"&&v.trim().length>0;
 const fmt=v=>typeof v==="number"&&Number.isFinite(v)?v.toLocaleString("es-ES",{maximumFractionDigits:2}):"—";
 const safeUrl=v=>str(v)&&/^https:\/\/[^\s]+$/.test(v);
+function goalPeriod(clock){
+ const m=String(clock).trim().match(/^(\d{1,2})(?:\s*\+\s*(\d{1,2}))?\s*['′’]?$/);
+ if(!m)return null;const n=Number(m[1]),added=m[2]==null?0:Number(m[2]);
+ if(n<1||n>90||added&&(n!==45&&n!==90))return null;
+ return Math.min(5,Math.floor((n-1)/15));
+}
 function validate(d){
  if(d?.schema!=="fa360.odisha.opponent-evidence-v2"||d.competition!==LEAGUE||d.season!==SEASON||d.match?.home!=="Odisha FC"||!Array.isArray(d.matches)||!Array.isArray(d.players)||!Array.isArray(d.goals)||!Array.isArray(d.documented_shot_actions)||!Array.isArray(d.chance_creation_edges)||!d.sources)throw Error("Paquete de rival incompatible");
  if(d.matches.length!==IDS.length||new Set(d.matches.map(x=>x.match_id)).size!==IDS.length||!d.matches.every(x=>IDS.includes(x.match_id)&&number(x.gf)&&number(x.ga)&&metrics.every(([,k])=>["f","a"].every(s=>number(x[k+"_"+s])))&&typeof x.possession==="number"&&x.possession>=0&&x.possession<=100))throw Error("Muestra de partidos incompleta o inconsistente");
@@ -134,8 +140,9 @@ function render(){
  table(roster,["#","Jugador","Pos.","Min","PJ","Tit.","G","A","Tiros","A puerta","Centros","Interc.","Fuente"],filtered.map(p=>[p.number,p.name,p.position_official,p.minutes,p.appearances,p.starts,p.goals,p.assists,p.shots,p.shots_on_target,p.crosses,p.interceptions,source(p.stats_source||p.source)]));
  const timeline=section(view,"Cuándo marca y encaja","Reloj oficial del partido. No es tiempo del reproductor.");
  const games=new Set(rows.map(m=>m.match_id)),goals=data.goals.filter(g=>games.has(g.match_id)),base=video?.goals||[];
- const period=clock=>{const n=parseInt(clock,10);return n<=10?0:n>=85?2:1};
- for(let i=0;i<3;i++){const f=goals.filter(g=>g.side==="F"&&period(g.clock)===i).length,a=goals.filter(g=>g.side==="A"&&period(g.clock)===i).length;bar(timeline,["1–10'","11–84'","85'–final"][i],f,a)}
+ const bands=["1–15′","16–30′","31–45+′","46–60′","61–75′","76–90+′"];
+ if(goals.some(g=>goalPeriod(g.clock)===null))timeline.append(el("p","muted","Distribución no disponible: hay relojes de partido sin formato válido."));
+ else for(let i=0;i<bands.length;i++){const f=goals.filter(g=>g.side==="F"&&goalPeriod(g.clock)===i).length,a=goals.filter(g=>g.side==="A"&&goalPeriod(g.clock)===i).length;bar(timeline,bands[i],f,a)}
  table(timeline,["Rival","Min","F/C","Autor","Asistencia acreditada","Zona documentada","Acta","Vídeo"],goals.map(g=>{const v=base.find(v=>v.match_id===g.match_id&&v.clock===g.clock&&v.side===g.side&&v.scorer===g.scorer),a=evidenceCell(v);return [g.opponent,g.clock,g.side==="F"?"Favor":"Contra",g.scorer,assistCell(v),g.zone,source(g.official_source||g.stats_source),a]}));
  const passes=section(view,"Conexiones que originan remates","Solo conexiones descritas en las crónicas. No es la red total de circulación ni representa posiciones reales.");
  const actions=data.documented_shot_actions.filter(e=>games.has(e.match_id)).map(e=>{const v=shotEvidence(e,video),a=officialAssist(v);return a?{...e,passer:a.name,assist:a}:e});
@@ -172,6 +179,6 @@ function mount(){
  const embedded=root.document.getElementById("odishaNativeData"),embeddedVideo=root.document.getElementById("odishaNativeVideo");if(embedded)try{load(JSON.parse(embedded.textContent),embeddedVideo?JSON.parse(embeddedVideo.textContent):null)}catch(e){status.textContent="Paquete integrado rechazado: "+e.message}
  select(root.document.getElementById("competition")?.value||LEAGUE,root.document.getElementById("team")?.value||"Odisha FC");
 }
-const api=Object.freeze({validate,videoValidate,validateLineups,aggregates,actionUrl,navigationAnchor,playbackEvidence,officialAssist,shotEvidence,reconciledDescription,chooseVideo,isOdisha,load,select,mount});
+const api=Object.freeze({goalPeriod,validate,videoValidate,validateLineups,aggregates,actionUrl,navigationAnchor,playbackEvidence,officialAssist,shotEvidence,reconciledDescription,chooseVideo,isOdisha,load,select,mount});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else{root.FA360OdishaNative=api;if(root.document?.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount()}
 })(typeof globalThis!=="undefined"?globalThis:this);
