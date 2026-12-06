@@ -1,4 +1,5 @@
-import {normalizeMatch,aggregatePlayers,METRICS,metricPer90,compareScale} from "./player-season-engine.js";
+import {normalizeMatch,aggregatePlayers,METRICS} from "./player-season-engine.js";
+import {CORE,ADVANCED,compareProfiles,pitchSampleProfile,MIN_MINUTES} from "./player-comparison-policy.js";
 import {createHistoricalClient} from "./historical-engine.js";
 import {renderPlayerHistory} from "./player-history-view.js";
 const NS="http://www.w3.org/2000/svg";
@@ -23,40 +24,47 @@ const STYLES=[
  ".cmp .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:13px}.cmp .dot{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px}",
  ".cmp [hidden]{display:none!important}"
 ].join("\n");
-function drawRadar(players,target){
+function drawCommonMetrics(players,target){
  target.replaceChildren();
- const preferred=["progressivePasses","keyPasses","chances","progressiveCarries","tackles","interceptions","shots","recoveries"];
- const axes=compareScale(players,preferred).filter(x=>x.comparable);
- if(axes.length<3){target.append(make("p","Radar no disponible: no hay tres métricas con cobertura completa y un máximo positivo para los cinco jugadores."));return}
- const S=svg("svg",{viewBox:"0 0 720 560",role:"img","aria-label":"Radar relativo por 90 minutos de cinco jugadores; no son percentiles"});
- S.style.cssText="max-width:720px;width:100%;display:block;margin:auto";
- const cx=360,cy=280,R=190,n=axes.length;
- const pt=(i,r)=>{const a=i*2*Math.PI/n-Math.PI/2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
- for(const ring of [.25,.5,.75,1])S.append(svg("polygon",{points:axes.map((_,i)=>pt(i,R*ring).join(",")).join(" "),fill:"none",stroke:"#d7deea"}));
- axes.forEach((a,i)=>{
-  const [x,y]=pt(i,R),[lx,ly]=pt(i,R+48);
-  S.append(svg("line",{x1:cx,y1:cy,x2:x,y2:y,stroke:"#c9d4e5"}));
-  const t=svg("text",{x:lx,y:ly,"font-size":12,fill:"#061747","text-anchor":lx<cx-15?"end":lx>cx+15?"start":"middle"});
-  t.textContent=METRICS.find(m=>m.key===a.key)?.label||a.key;S.append(t);
- });
- players.forEach((p,j)=>{
-  const points=axes.map((a,i)=>pt(i,R*metricPer90(p,a.key)/a.max));
-  S.append(svg("polygon",{points:points.map(x=>x.join(",")).join(" "),fill:COLORS[j]+"25",stroke:COLORS[j],"stroke-width":2.5}));
-  points.forEach(([x,y])=>S.append(svg("circle",{cx:x,cy:y,r:3,fill:COLORS[j]})));
- });
- target.append(S);
+ const base=compareProfiles(players,{keys:CORE}),advanced=compareProfiles(players,{keys:ADVANCED});
+ const title=make("h3","Base común de comparación");target.append(title);
+ const status=make("div",base.common+" / "+base.requested+" indicadores comparables · cobertura informativa, no valoración deportiva");status.className="status";target.append(status);
+ const note=make("p","Muestra observada, no totales oficiales. "+(!base.sampleAdequate?"Algún jugador tiene menos de "+MIN_MINUTES+" minutos. ":"")+"La posición y la integridad del calendario individual aún no están certificadas; no se genera ranking ni puntuación global.");note.className="small";target.append(note);
+ for(const [section,model] of [["Métricas comunes /90",base],["Métricas avanzadas /90 · solo equivalentes",advanced]]){
+  target.append(make("h3",section));
+  const table=make("table"),thead=make("thead"),head=make("tr");["Indicador",...players.map(p=>p.name),"Comparabilidad"].forEach(x=>head.append(make("th",x)));thead.append(head);table.append(thead);
+  const body=make("tbody");
+  for(const r of model.rows){
+   const tr=make("tr"),label=METRICS.find(m=>m.key===r.key)?.label||r.key;
+   tr.append(make("td",label));
+   for(const c of r.cells){const td=make("td",fmt(c.value));td.title=c.reason||"Por 90 minutos de registros observados";tr.append(td)}
+   tr.append(make("td",r.comparable?"Misma base · descriptivo":r.reason));body.append(tr);
+  }
+  table.append(body);const wrap=make("div");wrap.className="table-wrap";wrap.append(table);target.append(wrap);
+ }
+ const bars=base.rows.filter(r=>r.comparable);
+ if(!bars.length){target.append(make("p","No hay indicadores comunes para representar en un gráfico comparado."));return}
  const legend=make("div");legend.className="legend";
- players.forEach((p,i)=>{const span=make("span"),dot=make("i");dot.className="dot";dot.style.background=COLORS[i];span.append(dot,document.createTextNode(p.name+" · "+p.team));legend.append(span)});
- target.append(legend);
- const note=make("p","Escala relativa por indicador: 100 = el mayor valor por 90 de estos cinco jugadores. No equivale a un percentil; no se asigna cero a los valores ausentes.");note.className="small";target.append(note);
+ players.forEach((p,i)=>{const s=make("span"),dot=make("i");dot.className="dot";dot.style.background=COLORS[i];s.append(dot,document.createTextNode(p.name));legend.append(s)});target.append(legend);
+ for(const r of bars){
+  const max=Math.max(...r.cells.map(c=>c.value),1e-9);
+  const group=make("div");group.style.cssText="margin:15px 0";group.append(make("strong",(METRICS.find(m=>m.key===r.key)?.label||r.key)+" /90"));
+  r.cells.forEach((c,i)=>{const row=make("div");row.style.cssText="display:flex;align-items:center;gap:8px;margin:5px 0";
+   const n=make("span",players[i].name);n.style.cssText="width:28%;font-size:12px;overflow-wrap:anywhere";
+   const track=make("div");track.style.cssText="flex:1;background:#edf2f8;height:12px;border-radius:4px;overflow:hidden";
+   const bar=make("div");bar.style.cssText="height:100%;background:"+COLORS[i]+";width:"+(100*c.value/max)+"%";track.append(bar);
+   const v=make("span",fmt(c.value));v.style.cssText="width:55px;text-align:right;font-size:12px";row.append(n,track,v);group.append(row)});
+  target.append(group);
+ }
+ const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
 export function renderPlayerComparison(container,{request}={}){
  const client=createHistoricalClient(request);
- let cancelled=false,busy=false,players=[],matches=[],season="2025/2026";
+ let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="";
  const root=make("section");root.className="cmp";
  const style=make("style");style.textContent=STYLES;root.append(style);
  const hero=make("div");hero.className="hero";
- hero.append(make("h2","Comparador ISL · cinco jugadores"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · Radar relativo · N/D cuando falta cobertura"));
+ hero.append(make("h2","Comparador ISL · cinco jugadores"),make("p","Datos 2025/26 y 2026/27 almacenados en Supabase · Comparación común y avanzada · N/D cuando falta cobertura"));
  const spatialLink=make("a","Abrir estudio visual individual · ISL 2021/22");
  spatialLink.href="./estudio-individual.html";spatialLink.style.color="#ffbc00";hero.append(spatialLink);
  root.append(hero);
@@ -82,7 +90,7 @@ export function renderPlayerComparison(container,{request}={}){
  const result=make("div");result.className="panel";result.hidden=true;
  result.append(make("h3","3. Rendimiento comparado"));
  const radarHost=make("div"),tableHost=make("div");tableHost.className="table-wrap";
- const note=make("p","Los valores son acumulaciones de las filas de cada partido. El radar utiliza una escala relativa, no percentiles ni rankings por posición.");note.className="small";
+ const note=make("p","La comparación utiliza exclusivamente métricas de igual definición y por 90 minutos observados. La profundidad del dato no se confunde con el rendimiento.");note.className="small";
  result.append(note,radarHost,tableHost);root.append(result);container.append(root);
  const disposeHistory=renderPlayerHistory(root,{client});
  function refresh(i){
@@ -123,6 +131,7 @@ export function renderPlayerComparison(container,{request}={}){
    if(cancelled)return;
    if(errors.length)throw Error("No se mostrará una temporada parcialmente cargada. Partidos sin lectura: "+errors.slice(0,8).join("; "));
    players=aggregatePlayers(rows);
+   sampleCut=new Date().toISOString(); // Misma sesión de lectura; no certifica una fecha de corte del proveedor.
    const teams=[...new Map(players.flatMap(p=>p.teams.map(t=>[t.id,t.name]))).entries()].sort((a,b)=>a[1].localeCompare(b[1],"es"));
    refs.forEach(x=>{
     x.team.replaceChildren(new Option("Seleccionar equipo",""));
@@ -138,7 +147,8 @@ export function renderPlayerComparison(container,{request}={}){
   if(compare.disabled||cancelled)return;
   const five=refs.map(x=>players.find(p=>p.id===x.player.value)).filter(Boolean);
   if(five.length!==5)return;
-  drawRadar(five,radarHost);
+  const profiles=five.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut}));
+  drawCommonMetrics(profiles,radarHost);
   tableHost.replaceChildren();
   const t=make("table"),thead=make("thead"),h=make("tr");
   ["Indicador",...five.map(p=>p.name)].forEach(x=>h.append(make("th",x)));
@@ -148,7 +158,9 @@ export function renderPlayerComparison(container,{request}={}){
   row("Equipo",five.map(p=>p.team));
   row("Partidos",five.map(p=>String(p.appearances)));
   row("Minutos",five.map(p=>String(p.minutes)));
-  METRICS.forEach(m=>row(m.label+" /90",five.map(p=>fmt(metricPer90(p,m.key)))));
+  row("Fuente",five.map(p=>p.source));
+  row("Alcance",five.map(()=> "Muestra de partidos almacenados"));
+  row("Partidos con mapa de calor",five.map(p=>String(p.hasHeatmap)));
   t.append(tb);tableHost.append(t);result.hidden=false;
  };
  return ()=>{cancelled=true;disposeHistory();root.remove()};
