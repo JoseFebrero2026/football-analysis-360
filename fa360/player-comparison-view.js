@@ -9,6 +9,7 @@ import {inspectMatch,failedMatch} from "./player-coverage-engine.js";
 import {drawSeasonCoverage} from "./player-coverage-view.js";
 import {renderRecentStudy} from "./player-recent-study-view.js";
 import {renderComparisonReportActions} from "./player-comparison-report-actions.js";
+import {renderTacticalFit} from "./player-tactical-fit-view.js";
 const COLORS=["#ffbc00","#08a8b7","#dd5777","#8b72dc","#23a877"];
 const make=(tag,txt)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;return x};
 const fmt=v=>v==null||!Number.isFinite(v)?"N/D":v.toLocaleString("es-ES",{maximumFractionDigits:2});
@@ -212,7 +213,9 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
   row("Partidos con mapa de calor",five.map(p=>String(p.hasHeatmap)));
   t.append(tb);tableHost.append(t);const actions=make("div");actions.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
   five.forEach(p=>{const b=make("button","Ficha · "+p.name);b.onclick=()=>openDossier(p.id);actions.append(b)});tableHost.append(actions);result.hidden=false;
-  if(profiles.length===2)disposeReport=renderComparisonReportActions(result,{client,profiles,clubIds:refs.slice(0,2).map(x=>x.team.value),matches:[...matches],roleId:roleSelect.value});
+  const disposeFit=renderTacticalFit(result,{profiles,roleId:roleSelect.value});
+  const disposePdf=profiles.length===2?renderComparisonReportActions(result,{client,profiles,clubIds:refs.slice(0,2).map(x=>x.team.value),matches:[...matches],roleId:roleSelect.value}):()=>{};
+  disposeReport=()=>{disposeFit();disposePdf()};
  };
  return ()=>{cancelled=true;controller?.abort();disposeReport();disposeRecent();disposeHistory();dossier.dispose();root.remove()};
 }
