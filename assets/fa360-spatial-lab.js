@@ -89,7 +89,7 @@ function renderPassNetwork(){
  const target=$("passNetworkPitch");if(!target)return;
  const data=networkData();
  if(!data||!Array.isArray(data.nodes)||!Array.isArray(data.links)||!data.links.length){
-  emptyPitch("passNetworkPitch","No existen conexiones verificadas de pases para el club histórico.");put("passFoot","");return;
+  emptyPitch("passNetworkPitch","No existen conexiones verificadas de pases para el club histórico.");put("passFoot","");clear($("passLinks"));return;
  }
  const nodes=getPlayers(),nodesById=new Map(nodes.map(n=>[String(n.id),n]));
  const only=$("passPlayer").value;
@@ -229,7 +229,15 @@ function validateAndRender(match,summary,raw){
 }
 async function loadShots(){
  const id=$("histMatch").value,seq=++V.shotRequest;
- if(!id||!pathSafe(id))return;
+ if(!id||!pathSafe(id)){
+  V.match=null;V.matchSample=null;
+  emptyPitch("shotsForPitch","Selecciona un partido histórico documentado.");
+  emptyPitch("shotsAgainstPitch","Selecciona un partido histórico documentado.");
+  for(const field of ["shotsForCount","shotsAgainstCount","shotMethod"])put(field,"");
+  clear($("shotsForZones"));clear($("shotsAgainstZones"));
+  if($("networkScope").value==="match"){initPlayerFilter();renderPassNetwork()}
+  setStatus("Sin partido histórico seleccionado.",true);return;
+ }
  const match=matchesForTeam(V.team).find(m=>String(m.id)===id);
  if(!match){setStatus("Partido no localizado en índice histórico.",true);return}
  V.match=match;V.matchSample=null;

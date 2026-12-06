@@ -1,0 +1,111 @@
+{
+  "schema": "fa360.public-results-source-audit-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "checked_on": "2026-12-06",
+  "cutoff": "2026-12-05",
+  "scope": "Manual verification of eight recent completed fixtures and published table, not a bulk extraction or commercial license.",
+  "sources": [
+    {
+      "url": "https://www.indiansuperleague.com/schedule-fixtures",
+      "scope": "All eight fixture dates and final scores",
+      "type": "official_league"
+    },
+    {
+      "url": "https://fbref.com/en/comps/82/schedule/Indian-Super-League-Scores-and-Fixtures",
+      "scope": "All eight fixture dates and final scores; team aliases mapped to existing warehouse labels",
+      "type": "secondary"
+    },
+    {
+      "url": "https://www.the-aiff.com/competitions/isl",
+      "scope": "Independent official federation confirmation for six fixtures dated 29 November–5 December; not all eight",
+      "type": "official_federation"
+    },
+    {
+      "url": "https://www.indiansuperleague.com/",
+      "scope": "Published standings: played, goal difference, points for the 13 teams",
+      "type": "official_league"
+    }
+  ],
+  "archive_blob_sha": "2e72df63a5a85d519ecc068a2593e866a8617684",
+  "reconciliation_blob_sha": "295979369696b8667e8b90c75908d656a42e0a44",
+  "checks": {
+    "match_rows_verified": 8,
+    "all_match_archive": true,
+    "standings_teams_verified": 13,
+    "reconciled_matches": 43,
+    "remaining_matches_not_individually_verified": 35
+  },
+  "matches": [
+    {
+      "date": "2026-11-28",
+      "home": "Chennaiyin FC",
+      "away": "Mumbai City FC",
+      "home_goals": 2,
+      "away_goals": 0,
+      "status": "FT"
+    },
+    {
+      "date": "2026-11-29",
+      "home": "FC GOA",
+      "away": "Kerala Blasters FC",
+      "home_goals": 2,
+      "away_goals": 3,
+      "status": "FT"
+    },
+    {
+      "date": "2026-11-29",
+      "home": "East Bengal FC",
+      "away": "Mohun Bagan Super Giant",
+      "home_goals": 0,
+      "away_goals": 1,
+      "status": "FT"
+    },
+    {
+      "date": "2026-11-30",
+      "home": "NorthEast United FC",
+      "away": "Punjab FC",
+      "home_goals": 3,
+      "away_goals": 0,
+      "status": "FT"
+    },
+    {
+      "date": "2026-12-04",
+      "home": "Odisha FC",
+      "away": "Bengaluru FC",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "FT"
+    },
+    {
+      "date": "2026-12-04",
+      "home": "East Bengal FC",
+      "away": "Punjab FC",
+      "home_goals": 0,
+      "away_goals": 1,
+      "status": "FT"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "FC GOA",
+      "away": "Mumbai City FC",
+      "home_goals": 2,
+      "away_goals": 0,
+      "status": "FT"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "Inter Kashi",
+      "away": "Mohun Bagan Super Giant",
+      "home_goals": 2,
+      "away_goals": 2,
+      "status": "FT"
+    }
+  ],
+  "limitations": [
+    "No metrics or spatial coordinates inferred from scores.",
+    "No video observation; highlights listings are not evidence of reviewed footage.",
+    "Keep cutoff fixed; 6 December fixtures not added without confirmed final scores.",
+    "Public factual manual cross-check; no automatic ingestion rights asserted."
+  ]
+}

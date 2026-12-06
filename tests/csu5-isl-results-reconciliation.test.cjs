@@ -1,0 +1,12 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {reconcile}=require("../assets/fa360-isl-results-reconciliation.js");
+const archive=require("./fixtures/isl-archive-2026-12-05.json");
+const patch=require("../data/verified/isl-results-cut-2026-12-05.json");
+test("reconciles all 13 clubs and 43 matches at the declared cutoff",()=>{const r=reconcile(archive,patch);assert.equal(r.ok,true,r.reason);assert.equal(r.records.length,43);assert.equal(r.added,2);assert.equal(Object.keys(r.teams).length,13);assert.equal(r.teams["FC GOA"].points,11);assert.equal(r.teams["Mumbai City FC"].played,7)});
+test("supplement is idempotent",()=>{const r=reconcile({...archive,matches:[...archive.matches,...patch.additions]},patch);assert.equal(r.ok,true);assert.equal(r.added,0)});
+test("rejects duplicated archive entries",()=>assert.equal(reconcile({...archive,matches:[...archive.matches,archive.matches[0]]},patch).ok,false));
+test("rejects another season",()=>assert.equal(reconcile(archive,{...patch,season:"2021/22"}).ok,false));
+test("rejects conflicting scores",()=>assert.equal(reconcile({...archive,matches:[...archive.matches,{...patch.additions[0],home_goals:7}]},patch).ok,false));
+test("does not include matches later than the cutoff",()=>{const r=reconcile({...archive,matches:[...archive.matches,{...archive.matches[0],date:"2026-12-07"}]},patch);assert.equal(r.ok,true);assert.equal(r.later,1);assert.equal(r.records.length,43)});
+test("rejects mismatched table",()=>assert.equal(reconcile(archive,{...patch,teams:patch.teams.map((x,i)=>i===0?{...x,points:x.points+1}:x)}).ok,false));

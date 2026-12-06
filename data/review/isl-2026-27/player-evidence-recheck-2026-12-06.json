@@ -1,0 +1,327 @@
+{
+  "schema": "fa360.isl-player-evidence-recheck-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "checked_on": "2026-12-06",
+  "cutoff": "2026-12-05",
+  "review_blob_sha": "d150e97b789c422418b65ee65d393f63f8bd4f32",
+  "squad_blob_sha": "1d5d13a1b55afce1bcaf2741b1cc2657a302ea67",
+  "scope": "Independent evidence note, not runtime input. Confirmed aliases are identity evidence only, not full match-level numerical validation or permission to publish.",
+  "summary": {
+    "official_rows_matched": 52,
+    "identity_confirmed": 12,
+    "identity_candidates": 4,
+    "identity_pending": 20,
+    "playing_time_rows_matched": 7
+  },
+  "official_tables": [
+    {
+      "metric": "assists",
+      "source": "https://www.indiansuperleague.com/stats/944-153-assists-player-statistics",
+      "archived_rows": 20,
+      "matched_rows": 20,
+      "scope": "visible_leading_rows_only",
+      "status": "matches_current_public_table"
+    },
+    {
+      "metric": "saves",
+      "source": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+      "archived_rows": 19,
+      "matched_rows": 19,
+      "scope": "visible_leading_rows_only",
+      "status": "matches_current_public_table"
+    },
+    {
+      "metric": "clean_sheets",
+      "source": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+      "archived_rows": 13,
+      "matched_rows": 13,
+      "scope": "visible_leading_rows_only",
+      "status": "matches_current_public_table"
+    }
+  ],
+  "identity_confirmed": [
+    {
+      "team": "FC GOA",
+      "name": "Bob Jackson Raj",
+      "club_id": 496,
+      "shirt_number": 45,
+      "provider_name": "Bob Jackson",
+      "fbref_player_id": "34f69d41",
+      "identity_source": "https://fbref.com/en/players/34f69d41/matchlogs/2026-2027/summary/Bob-Jackson-Match-Logs",
+      "metric_source": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+      "provider_full_name": "Bob Jackson Raj",
+      "proof": "full_name",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "FC GOA",
+      "name": "Alexander Vallejo Minguez",
+      "club_id": 496,
+      "shirt_number": 5,
+      "provider_name": "Álex Vallejo",
+      "fbref_player_id": "017b4247",
+      "identity_source": "https://fbref.com/en/players/017b4247/",
+      "metric_source": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+      "provider_full_name": "Alexander Vallejo Mínguez",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Bengaluru FC",
+      "name": "Menno Robert Maria Koch",
+      "club_id": 656,
+      "shirt_number": 3,
+      "provider_name": "Menno Koch",
+      "fbref_player_id": "55fabbd1",
+      "identity_source": "https://fbref.com/en/players/55fabbd1/matchlogs/2026-2027/summary/Menno-Koch-Match-Logs",
+      "metric_source": "https://fbref.com/en/squads/d6997457/Bengaluru-Stats",
+      "provider_full_name": "Menno Robert Maria Koch",
+      "proof": "full_name",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Bengaluru FC",
+      "name": "Borja Martinez Giner",
+      "club_id": 656,
+      "shirt_number": 7,
+      "provider_name": "Borja Martínez",
+      "fbref_player_id": "22b05c05",
+      "identity_source": "https://fbref.com/en/players/22b05c05/matchlogs/2026-2027/summary/Borja-Martinez-Match-Logs",
+      "metric_source": "https://fbref.com/en/squads/d6997457/Bengaluru-Stats",
+      "provider_full_name": "Borja Martínez Giner",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Bengaluru FC",
+      "name": "Ryan Dale Williams",
+      "club_id": 656,
+      "shirt_number": 10,
+      "provider_name": "Ryan Williams",
+      "fbref_player_id": "ae1d3932",
+      "identity_source": "https://fbref.com/en/players/ae1d3932/Ryan-Williams",
+      "metric_source": "https://fbref.com/en/squads/d6997457/Bengaluru-Stats",
+      "provider_full_name": "Ryan Dale Williams",
+      "proof": "full_name",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Kerala Blasters FC",
+      "name": "James William Bolton",
+      "club_id": 498,
+      "shirt_number": 13,
+      "provider_name": "James Bolton",
+      "fbref_player_id": "bf6fbdca",
+      "identity_source": "https://fbref.com/en/players/bf6fbdca/James-Bolton",
+      "metric_source": "https://fbref.com/en/squads/38c56c1f/Kerala-Blasters-Stats",
+      "provider_full_name": "James William Bolton",
+      "proof": "full_name",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Kerala Blasters FC",
+      "name": "Adrian Nicolas Luna Retamar",
+      "club_id": 498,
+      "shirt_number": 10,
+      "provider_name": "Adrián Luna",
+      "fbref_player_id": "0c2a2a73",
+      "identity_source": "https://fbref.com/en/players/0c2a2a73/Adrian-Luna",
+      "metric_source": "https://fbref.com/en/squads/38c56c1f/Kerala-Blasters-Stats",
+      "provider_full_name": "Adrián Nicolás Luna Retamar",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Mohun Bagan Super Giant",
+      "name": "Dejan Drazic",
+      "club_id": 1874,
+      "shirt_number": 71,
+      "provider_name": "Dejan Dražić",
+      "fbref_player_id": "e9457fb9",
+      "identity_source": "https://fbref.com/en/players/e9457fb9/Dejan-Drazic",
+      "metric_source": "https://fbref.com/en/squads/5c7eb1c7/2026-2027/c82/Mohun-Bagan-Stats-Indian-Super-League",
+      "provider_full_name": "Dejan Dražić",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "NorthEast United FC",
+      "name": "Eneko Satrustegui Plano",
+      "club_id": 504,
+      "shirt_number": 19,
+      "provider_name": "Eneko Satrústegui",
+      "fbref_player_id": "b7ce700f",
+      "identity_source": "https://fbref.com/en/players/b7ce700f/Eneko-Satrustegui",
+      "metric_source": "https://fbref.com/en/squads/142886c3/NorthEast-United-Stats",
+      "provider_full_name": "Eneko Satrústegui Plano",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Punjab FC",
+      "name": "Raphael Eric Messi Bouli",
+      "club_id": 1252,
+      "shirt_number": 28,
+      "provider_name": "Raphaël Messi Bouli",
+      "fbref_player_id": "81ef4611",
+      "identity_source": "https://fbref.com/en/players/81ef4611/Raphael-Messi-Bouli",
+      "metric_source": "https://fbref.com/en/squads/8f8b1984/Punjab-Stats",
+      "provider_full_name": "Raphaël Eric Messi Bouli",
+      "proof": "full_name_accent_normalized",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Mumbai City FC",
+      "name": "Sergio Llamas Pardo",
+      "club_id": 506,
+      "shirt_number": 8,
+      "provider_name": "Sergio Llamas",
+      "fbref_player_id": "ca64ddf5",
+      "identity_source": "https://fbref.com/en/players/ca64ddf5/Sergio-Llamas",
+      "metric_source": "https://fbref.com/en/squads/1ae5d154/2026-2027/c82/Mumbai-City-Stats-Indian-Super-League",
+      "provider_full_name": "Sergio Llamas Pardo",
+      "proof": "full_name_old_profile_club",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    },
+    {
+      "team": "Mumbai City FC",
+      "name": "Rehenesh Thumbirumbu Paramba",
+      "club_id": 506,
+      "shirt_number": 23,
+      "provider_name": "Rehenesh TP",
+      "fbref_player_id": "8c8fc1e6",
+      "identity_source": "https://fbref.com/en/players/8c8fc1e6/Rehenesh-TP",
+      "metric_source": "https://fbref.com/en/squads/1ae5d154/2026-2027/c82/Mumbai-City-Stats-Indian-Super-League",
+      "provider_full_name": "Rehenesh Thumbirumbu Paramba",
+      "proof": "full_name",
+      "status": "identity_confirmed_only",
+      "numeric_values_revalidated": false
+    }
+  ],
+  "identity_candidates": [
+    {
+      "team": "FC GOA",
+      "name": "Pedro Alejandro Zalaya Galardon",
+      "club_id": 496,
+      "shirt_number": 15,
+      "provider_name": "Pedro Alejandro Zalaya",
+      "fbref_player_id": "f7ddfb93",
+      "identity_source": "https://fbref.com/en/players/f7ddfb93/Pedro-Alejandro-Zalaya",
+      "metric_source": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+      "status": "candidate_not_for_import",
+      "reason": "Provider profile lacks full surname; same club and displayed name prefix."
+    },
+    {
+      "team": "FC GOA",
+      "name": "Muhammed Nemil Valiyattil",
+      "club_id": 496,
+      "shirt_number": 44,
+      "provider_name": "Muhammed Nemil",
+      "fbref_player_id": "d60d5fdf",
+      "identity_source": "https://fbref.com/en/players/d60d5fdf/Muhammed-Nemil",
+      "metric_source": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+      "status": "candidate_not_for_import",
+      "reason": "Full name spelling differs: Vailiyattil vs Valiyattil; keep pending."
+    },
+    {
+      "team": "Bengaluru FC",
+      "name": "Manuel Ignacio Iriondo",
+      "club_id": 656,
+      "shirt_number": 5,
+      "provider_name": "Manuel de Iriondo",
+      "fbref_player_id": "85bcbc6c",
+      "identity_source": "https://fbref.com/en/players/85bcbc6c/Manuel-de-Iriondo",
+      "metric_source": "https://fbref.com/en/squads/d6997457/Bengaluru-Stats",
+      "status": "candidate_not_for_import",
+      "reason": "Same club and abbreviated name; full name not displayed."
+    },
+    {
+      "team": "Inter Kashi",
+      "name": "Wayne Bosco Vaz",
+      "club_id": 2354,
+      "shirt_number": 5,
+      "provider_name": "Wayne Vaz",
+      "fbref_player_id": "d867959a",
+      "identity_source": "https://fbref.com/en/players/d867959a/Wayne-Vaz",
+      "metric_source": "https://fbref.com/en/squads/9b490f51/Inter-Kashi-Stats",
+      "status": "candidate_not_for_import",
+      "reason": "Same club and abbreviated name; full name not displayed."
+    }
+  ],
+  "goa_playing_time_recheck": {
+    "source": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+    "team_played": 7,
+    "rows": [
+      {
+        "provider_name": "Pedro Alejandro Zalaya",
+        "appearances": 7,
+        "starts": 7,
+        "minutes": 630,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Bob Jackson",
+        "appearances": 7,
+        "starts": 7,
+        "minutes": 630,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Sandesh Jhingan",
+        "appearances": 7,
+        "starts": 7,
+        "minutes": 630,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Álex Vallejo",
+        "appearances": 7,
+        "starts": 7,
+        "minutes": 610,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Chiki",
+        "appearances": 7,
+        "starts": 6,
+        "minutes": 597,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Muhammed Nemil",
+        "appearances": 7,
+        "starts": 6,
+        "minutes": 502,
+        "status": "matches_current_club_table"
+      },
+      {
+        "provider_name": "Haobam Tomba Singh",
+        "appearances": 7,
+        "starts": 5,
+        "minutes": 498,
+        "status": "matches_current_club_table"
+      }
+    ],
+    "stale_source": "https://fbref.com/en/squads/3249478a/2026-2027/c82/Goa-Stats-Indian-Super-League",
+    "stale_team_played": 6,
+    "decision": "Do not import stale figures into 2026-12-05 cut."
+  },
+  "notes": [
+    "Public player profile links are used for identification only, including older pages. No old numeric data copied into current stats.",
+    "The official current assists, saves and clean-sheet leader rows match the existing archive; they are not exhaustive.",
+    "Current successful passes, touches and interceptions pages were not retrievable by the web tool. Do not copy previous-season figures.",
+    "No runtime motor update, no deployment, no claim of real browser testing."
+  ]
+}

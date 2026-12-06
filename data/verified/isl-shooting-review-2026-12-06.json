@@ -1,0 +1,110 @@
+{
+  "schema": "fa360.current-shooting-review-v1",
+  "season": "2026/27",
+  "competition": "IND_1_super-league",
+  "retrieved_at": "2026-12-06",
+  "status": "provisional_cross_source",
+  "sources": [
+    "https://orcascore.com/en/league/indian-super-league?tab=stats",
+    "https://fbref.com/en/comps/82/2026-2027/2027-Indian-Super-League-Stats"
+  ],
+  "notes": [
+    "Only matching shooting table fields retained; official match-level reconciliation pending.",
+    "Sporting Club Delhi identity unresolved against FBref Hyderabad FC; exclude from verified comparisons until resolved.",
+    "OrcaScore page summary and table disagree on coverage; do not infer completeness.",
+    "No spatial events or tactical phase data."
+  ],
+  "teams": [
+    {
+      "team": "Mohun Bagan Super Giant",
+      "matches": 8,
+      "shots": 158,
+      "shots_on_target": 61,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "East Bengal FC",
+      "matches": 6,
+      "shots": 119,
+      "shots_on_target": 29,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Chennaiyin FC",
+      "matches": 7,
+      "shots": 122,
+      "shots_on_target": 41,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "NorthEast United FC",
+      "matches": 8,
+      "shots": 120,
+      "shots_on_target": 45,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Bengaluru FC",
+      "matches": 6,
+      "shots": 92,
+      "shots_on_target": 33,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Sporting Club Delhi",
+      "matches": 7,
+      "shots": 90,
+      "shots_on_target": 35,
+      "status": "identity_pending"
+    },
+    {
+      "team": "Punjab FC",
+      "matches": 7,
+      "shots": 99,
+      "shots_on_target": 37,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "FC GOA",
+      "matches": 7,
+      "shots": 100,
+      "shots_on_target": 30,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Mumbai City FC",
+      "matches": 7,
+      "shots": 87,
+      "shots_on_target": 33,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Churchill Brothers",
+      "matches": 6,
+      "shots": 75,
+      "shots_on_target": 23,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Kerala Blasters FC",
+      "matches": 5,
+      "shots": 68,
+      "shots_on_target": 22,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Odisha FC",
+      "matches": 5,
+      "shots": 52,
+      "shots_on_target": 15,
+      "status": "table_agreement_pending_match_audit"
+    },
+    {
+      "team": "Inter Kashi",
+      "matches": 7,
+      "shots": 48,
+      "shots_on_target": 11,
+      "status": "table_agreement_pending_match_audit"
+    }
+  ]
+}
