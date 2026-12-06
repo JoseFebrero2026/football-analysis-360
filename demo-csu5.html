@@ -356,17 +356,19 @@ async function renderCurrentShooting(){
  }catch(e){if(seq===shootingRequest)scope.textContent="Fuente provisional no disponible."}
 }
 let reviewSeq=0;
-async function renderOdishaReview(){
+const currentReviewFiles={"Odisha FC":"odisha-matchlogs-2026-12-06.json"};
+async function renderCurrentTeamReview(){
  const seq=++reviewSeq,root=document.getElementById("odishaReview");if(!root)return;root.replaceChildren();root.hidden=true;
- if($("competition").value!=="IND_1_super-league"||$("team").value!=="Odisha FC")return;
- try{const response=await fetch("./data/review/isl-2026-27/odisha-matchlogs-2026-12-06.json");if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||d.season!=="2026/27"||d.team!=="Odisha FC")return;
- const h=document.createElement("h2");h.textContent="Odisha · últimos partidos registrados";root.append(h);
+ const team=$("team").value,file=currentReviewFiles[team];
+ if($("competition").value!=="IND_1_super-league"||!file)return;
+ try{const response=await fetch("./data/review/isl-2026-27/"+encodeURIComponent(file));if(!response.ok)return;const d=await response.json();if(seq!==reviewSeq||d.season!=="2026/27"||d.team!==team||d.competition!=="IND_1_super-league")return;
+ const h=document.createElement("h2");h.textContent=team+" · últimos partidos registrados";root.append(h);
  const p=document.createElement("p");p.textContent="Muestra provisional: sistemas declarados por proveedor, no verificados por vídeo.";root.append(p);
  const table=document.createElement("table");for(const m of d.matches){const tr=document.createElement("tr");for(const value of [m.opponent,m.gf+"–"+m.ga,m.possession+" %",m.formation,m.date_status==="reported"?m.date:"Fecha pendiente de contraste"]){const cell=document.createElement("td");cell.textContent=value;tr.append(cell)}table.append(tr)}root.append(table);root.hidden=false;
  }catch(e){if(seq===reviewSeq)root.hidden=true}
 }
 function renderTeam(){
-renderOdishaReview();
+renderCurrentTeamReview();
 renderCurrentShooting();
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
