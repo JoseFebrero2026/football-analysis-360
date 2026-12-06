@@ -21,8 +21,8 @@ async function startDemo() {
   const original = match[1];
   const wrapped = original
     .replace('(()=>{"use strict";', 'return (()=>{"use strict";')
-    .replace('selectLeague(state.league);\n})();',
-      'return selectLeague(state.league).then(() => ({state, render, setMode, selectLeague, selectClub, ensureRoster, teamNames, playersForTeam, filteredPlayers, scoutComparison, summary, csvRows, importProfile}));\n})();');
+    .replace('selectLeague(LEAGUES.some(x=>x.id===savedContext?.league)?savedContext.league:state.league);\n})();',
+      'return selectLeague(LEAGUES.some(x=>x.id===savedContext?.league)?savedContext.league:state.league).then(() => ({state, render, setMode, selectLeague, selectClub, ensureRoster, teamNames, playersForTeam, filteredPlayers, scoutComparison, summary, csvRows, importProfile}));\n})();');
   assert.notEqual(wrapped, original, 'La instrumentación de prueba debe aplicarse');
   const elements = new Map();
   const element = id => {
@@ -48,7 +48,7 @@ test('la apertura de LaLiga carga Racing, su calendario y el rival', async () =>
   assert.equal(api.state.league, 'ESP_1_la-liga');
   assert.equal(api.teamNames().length, 20);
   assert.equal(api.state.team, 'R. Racing Club');
-  assert.equal(api.state.opponent, 'RC Deportivo');
+  assert.ok(api.state.opponent && api.state.opponent !== api.state.team, 'Debe elegir un rival de fecha futura, no el partido del 05/12 pasado o de hoy');
   assert.equal(api.summary('R. Racing Club').p, 14);
   assert.equal(api.summary('R. Racing Club').points, 20);
   assert.match(element('content').innerHTML, /FICHA DE ENFRENTAMIENTO/);

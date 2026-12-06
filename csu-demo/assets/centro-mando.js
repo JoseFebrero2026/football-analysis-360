@@ -3,7 +3,11 @@
    Uso académico. Nunca inferir sistemas tácticos, métricas avanzadas o conclusiones no verificadas. */
 (()=>{
 "use strict";
-const SNAP="2026-12-05";
+const BRIDGE=window.FA360WarehouseBridge;
+const SNAP=BRIDGE?.madridDate()||new Date().toISOString().slice(0,10);
+const sharedAtStart=BRIDGE?.readContext()||null;
+const sourceInfo=new Map();
+const fetchTokens=new Map();
 const LEAGUES=[
 {id:"ESP_1_la-liga",name:"LaLiga EA SPORTS",country:"España",short:"LaLiga"},
 {id:"ESP_2_segunda-division",name:"LaLiga Hypermotion",country:"España",short:"Segunda"},
@@ -80,8 +84,8 @@ function roster(team=state.team){
 }
 function matchesFor(team){return leagueData().results.filter(r=>r.home===team||r.away===team).sort((a,b)=>b.date.localeCompare(a.date))}
 function fixturesFor(team){return leagueData().fixtures.filter(r=>r.home===team||r.away===team).sort((a,b)=>a.date.localeCompare(b.date))}
-function nextFor(team){return fixturesFor(team).find(r=>r.date>=SNAP)||null}
-function duelFixture(){return leagueData().fixtures.filter(r=>r.date>=SNAP&&((r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team))).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
+function nextFor(team){return fixturesFor(team).find(r=>BRIDGE?.isUpcoming(r,leagueData().results,SNAP)??(r.date>SNAP))||null}
+function duelFixture(){return leagueData().fixtures.filter(r=>(BRIDGE?.isUpcoming(r,leagueData().results,SNAP)??(r.date>SNAP))&&((r.home===state.team&&r.away===state.opponent)||(r.home===state.opponent&&r.away===state.team))).sort((a,b)=>a.date.localeCompare(b.date))[0]||null}
 function matchScore(r,team){return r.home===team?[toNumber(r.ft_home),toNumber(r.ft_away)]:[toNumber(r.ft_away),toNumber(r.ft_home)]}
 function summary(team,subset=null){
  const rows=(subset||leagueData().results).filter(r=>r.home===team||r.away===team);
@@ -118,16 +122,32 @@ function setupLeague(id){
  if(!LEAGUES.some(x=>x.id===id))return;
  state.league=id;const teams=leagueData().teams;
  const preferred=id==="ESP_1_la-liga"?"R. Racing Club":id==="IND_1_super-league"?"FC GOA":"";
- state.team=teams.includes(preferred)?preferred:teams[0]||"";
- const f=nextFor(state.team);state.opponent=f?(f.home===state.team?f.away:f.home):teams.find(t=>t!==state.team)||"";
+ state.team=teams.includes(sharedAtStart?.team)&&sharedAtStart?.league===id?sharedAtStart.team:teams.includes(preferred)?preferred:teams[0]||"";
+ const f=nextFor(state.team);state.opponent=teams.includes(sharedAtStart?.opponent)&&sharedAtStart.opponent!==state.team&&sharedAtStart.league===id?sharedAtStart.opponent:f?(f.home===state.team?f.away:f.home):"";
  state.compareTeam=state.team;state.selectedPlayer="";state.compareA="";state.compareB="";state.position="";state.playerSearch="";
- syncSelectors();render();
+ syncSelectors();render();persistContext();
 }
 function chooseTeam(team){
  if(!leagueData().teams.includes(team))return;
- state.team=team;const f=nextFor(team);state.opponent=f?(f.home===team?f.away:f.home):leagueData().teams.find(t=>t!==team)||"";
+ state.team=team;const f=nextFor(team);state.opponent=f?(f.home===team?f.away:f.home):"";
  state.compareTeam=team;state.selectedPlayer="";state.compareA="";state.compareB="";state.position="";state.playerSearch="";
- syncSelectors();render();
+ syncSelectors();render();persistContext();
+}
+function persistContext(){BRIDGE?.saveContext({league:state.league,team:state.team,opponent:state.opponent,view:state.view});}
+async function hydrateWarehouse(id){
+ if(!BRIDGE)return;
+ const token=Symbol(id);fetchTokens.set(id,token);
+ try{
+  const data=await BRIDGE.fetchLeague(id);
+  if(fetchTokens.get(id)!==token)return;
+  cache.set(id,{results:data.results,fixtures:data.fixtures,teams:data.teams});
+  sourceInfo.set(id,{provider:data.provider,date:data.updated_at});
+  if(id!==state.league)return;
+  const teams=leagueData().teams;
+  if(!teams.includes(state.team))state.team=teams[0]||"";
+  if(!teams.includes(state.opponent)||state.opponent===state.team){const next=nextFor(state.team);state.opponent=next?(next.home===state.team?next.away:next.home):"";}
+  syncSelectors();render();persistContext();
+ }catch(err){if(id===state.league){state.info="No se pudo consultar data/weekly ("+err.message+"). Se conserva la copia académica.";render();}}
 }
 function syncSelectors(){
  renderSelect("leagueSelect",LEAGUES.map(x=>x.name),currentLeague().name);
@@ -140,7 +160,7 @@ function fixtureMarkup(f){
  return 'Registrado en calendario: '+esc(f.date.slice(8,10)+"/"+f.date.slice(5,7)+"/"+f.date.slice(0,4))+(f.time?" · "+esc(f.time):"")+' · '+esc(f.home)+' vs '+esc(f.away);
 }
 function sharedMeta(){
- return badge(currentLeague().name,"ink")+badge("Temporada 2026/27")+badge("Copia: 05/12/2026","warn");
+ const info=sourceInfo.get(state.league);const pending=leagueData().fixtures.filter(f=>BRIDGE?.fixtureStatus(f,leagueData().results,SNAP)==="result-pending");return badge(currentLeague().name,"ink")+badge("Temporada 2026/27")+(info?badge("Almacén: "+info.date,"good"):badge("Copia local: 05/12/2026","warn"))+(pending.length?badge(pending.length+" partidos pasados sin marcador","warn"):"");
 }
 function hero(){
  const a=summary(state.team),b=summary(state.opponent),f=duelFixture(),rankA=leagueRank(state.team),rankB=leagueRank(state.opponent);
@@ -459,10 +479,11 @@ function render(){
  $("mainTitle").textContent=view.title;$("mainLead").textContent=view.desc;$("crumb").textContent=view.title.toUpperCase();
  document.querySelectorAll("[data-view]").forEach(b=>{b.classList.toggle("active",b.dataset.view===state.view);b.setAttribute("aria-current",b.dataset.view===state.view?"page":"false")});
  $("workspaceContent").innerHTML=view.render();
- $("footerSource").textContent="Origen: open-matchday · "+leagueData().results.length+" resultados en "+currentLeague().name+" · 05/12/2026";
+ const info=sourceInfo.get(state.league);$("footerSource").textContent="Origen: "+(info?.provider||"open-matchday")+" · "+leagueData().results.length+" resultados en "+currentLeague().name+" · "+(info?.date||"copia 05/12/2026");
+  const topLabel=$("topSourceChip");if(topLabel)topLabel.textContent=info?"Almacén · "+info.date.slice(0,10):"Copia local · 05 dic 2026";
  $("printReport").innerHTML=dossierSheet();
 }
-function setView(id){if(!views[id])return;state.view=id;render();window.scrollTo?.({top:0,behavior:"instant"})}
+function setView(id){if(!views[id])return;state.view=id;render();persistContext();window.scrollTo?.({top:0,behavior:"instant"})}
 function saveStatus(phase,value,el){
  const n=phaseNote(phase);
  if(value==="contrastado"&&(!(n.text||"").trim()||!(n.source||"").trim())){state.info="Para contrastar una observación necesitas texto y referencia de evidencia.";if(el)el.value=n.status||"pendiente";alert("Añade una observación y una evidencia (partido y minuto, o fuente comprobable) antes de marcarla como contrastada.");return}
@@ -482,9 +503,9 @@ function downloadJSON(){
 function printDossier(){if(state.view!=="dossier")setView("dossier");$("printReport").innerHTML=dossierSheet();window.print()}
 function bind(){
  const $league=$("leagueSelect");
- $league.addEventListener("change",()=>setupLeague($league.value));
+ $league.addEventListener("change",()=>{setupLeague($league.value);hydrateWarehouse($league.value)});
  $("teamSelect").addEventListener("change",e=>chooseTeam(e.target.value));
- $("opponentSelect").addEventListener("change",e=>{state.opponent=e.target.value;state.compareB="";render()});
+ $("opponentSelect").addEventListener("change",e=>{state.opponent=e.target.value;state.compareB="";render();persistContext()});
  $("goDossier").addEventListener("click",()=>setView("dossier"));
  $("openRival").addEventListener("click",()=>setView("rival"));
  $("sideNav").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)setView(b.dataset.view)});
@@ -518,6 +539,6 @@ function bind(){
   if(target.id==="eventFile"){const file=target.files?.[0];if(!file)return;if(file.size>3000000){alert("Archivo demasiado grande (máximo 3 MB).");return}file.text().then(text=>{const parsed=validateEventing(JSON.parse(text));state.eventLog=parsed;state.eventFilter="all";state.eventShowAll=false;setView("eventing")}).catch(err=>alert("No se pudo importar el registro: "+err.message));return}
  });
 }
-function start(){try{bind();setupLeague(state.league);const initial=String(window.location?.hash||"").replace(/^#/,"");if(views[initial])setView(initial)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
+function start(){try{bind();const initialLeague=LEAGUES.some(x=>x.id===sharedAtStart?.league)?sharedAtStart.league:state.league;setupLeague(initialLeague);const initial=String(window.location?.hash||"").replace(/^#/,"");if(views[initial])setView(initial);else if(views[sharedAtStart?.view])setView(sharedAtStart.view);hydrateWarehouse(initialLeague)}catch(e){$("workspaceContent").innerHTML='<div class="panel"><h2>No se ha podido iniciar la demo</h2><p>'+esc(e.message)+'</p><p>Comprueba que los paquetes de datos CSV están integrados.</p></div>'}}
 start();
 })();
