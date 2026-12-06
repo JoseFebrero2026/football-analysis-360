@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FA360 ISL current event",
+  "type": "object",
+  "required": [
+    "match_id",
+    "season",
+    "competition",
+    "team_id",
+    "event_id",
+    "period",
+    "second",
+    "phase",
+    "action",
+    "source"
+  ],
+  "properties": {
+    "match_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "season": {
+      "const": "2026/27"
+    },
+    "competition": {
+      "const": "IND_1_super-league"
+    },
+    "team_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "player_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "period": {
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "second": {
+      "type": "number",
+      "minimum": 0
+    },
+    "phase": {
+      "enum": [
+        "con_balon",
+        "sin_balon",
+        "transicion_ataque_defensa",
+        "transicion_defensa_ataque",
+        "abp_favor",
+        "abp_contra",
+        "sin_clasificar"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "url",
+        "method",
+        "review_status"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "method": {
+          "enum": [
+            "provider_event",
+            "manual_video",
+            "computer_vision"
+          ]
+        },
+        "review_status": {
+          "enum": [
+            "pending",
+            "verified",
+            "rejected"
+          ]
+        },
+        "original_event_id": {
+          "type": "string"
+        },
+        "video_second": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
