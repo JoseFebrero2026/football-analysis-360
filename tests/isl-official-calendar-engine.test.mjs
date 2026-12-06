@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {OFFICIAL_CLUBS,reconcileOfficialCalendar,ISL_2526_REFERENCE} from "../fa360/isl-official-calendar-engine.js";
+const season=ISL_2526_REFERENCE.season;
+const full=OFFICIAL_CLUBS.flatMap((a,i)=>OFFICIAL_CLUBS.slice(i+1).map((b,j)=>({match_id:"m_"+i+"_"+j,status:"finished",season,league_id:ISL_2526_REFERENCE.leagueId,home_team_id:"t_"+i,away_team_id:"t_"+(i+j+1),home_team_name:a,away_team_name:b})));
+test("referencia oficial: 14 clubes, 91 cruces, 13 por club",()=>{const r=reconcileOfficialCalendar(full,season);assert.equal(r.stored,91);assert.equal(r.located,91);assert.equal(r.complete,true);assert.ok(r.clubs.every(c=>c.located===13))});
+test("86 registros distintos no equivalen a calendario completo",()=>{const r=reconcileOfficialCalendar(full.slice(0,86),season);assert.equal(r.located,86);assert.equal(r.missing.length,5);assert.equal(r.complete,false);assert.equal(r.clean,true)});
+test("un cruce repetido no cubre otro y se reconoce con orientación inversa",()=>{const m=full[0],x={...m,match_id:"m_extra",home_team_id:m.away_team_id,away_team_id:m.home_team_id,home_team_name:m.away_team_name,away_team_name:m.home_team_name};const r=reconcileOfficialCalendar([...full.slice(0,90),x],season);assert.equal(r.stored,91);assert.equal(r.located,90);assert.equal(r.duplicates.length,1);assert.equal(r.complete,false)});
+test("nombre desconocido no se asigna automáticamente",()=>{const r=reconcileOfficialCalendar([{...full[0],home_team_name:"Desconocido"}],season);assert.equal(r.located,0);assert.equal(r.issues.length,1);assert.equal(r.clean,false)});
+test("correspondencias ID-club ambiguas invalidan los cruces afectados",()=>{const a=full[0],b={...full[1],home_team_id:"otro"};const r=reconcileOfficialCalendar([a,b],season);assert.equal(r.located,0);assert.equal(r.issues.length,2)});
+test("solo equivalencias explícitas y ámbito ISL 2025/26",()=>{assert.equal(reconcileOfficialCalendar(full,"2026/2027"),null);const r=reconcileOfficialCalendar([{...full[0],home_team_name:"  EAST BENGAL  "},{...full[1],season:"2026/2027"}],season);assert.equal(r.located,1);assert.equal(r.issues.length,1)});
+test("IDs repetidos y estados no finales se registran",()=>{const r=reconcileOfficialCalendar([full[0],full[0],{...full[1],status:"scheduled"}],season);assert.equal(r.located,1);assert.equal(r.issues.length,2);assert.equal(r.complete,false)});

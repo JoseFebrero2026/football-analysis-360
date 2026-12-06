@@ -63,3 +63,11 @@ El usuario aportó captura de la auditoría general de Supabase realizada desde 
 **Cerrada: ingesta y completitud estructural 2025/26.**
 
 **Abierta: validación semántica de datos 2025/26**, definición de métricas comparables y agregaciones por jugador/equipo antes de radares e informes. La temporada 2024/25 continúa sin cobertura verificada (PitchAPI 403).
+
+## Rectificación del denominador oficial · 06/12/2026
+
+La AIFF anunció el 7 de febrero de 2026 una liga de 14 clubes a una vuelta, con 13 encuentros por equipo y 91 encuentros totales. La clasificación final recogida por RSSSF confirma los 14 clubes con 13 partidos cada uno. Por tanto, el 86/86 de la auditoría privada del 02/12 describe **completitud de los registros devueltos**, no completitud oficial de la competición. La diferencia de recuento es de cinco (86/91 ≈ 94,5 %), condicionada a que sean encuentros distintos y compatibles. No se han identificado todavía los cinco cruces concretos ni se ha consultado nuevamente la base privada. Las 774 filas de bloques tampoco certifican validez semántica. Se corrige así la afirmación anterior de ingesta cerrada.
+
+Fuentes: https://www.the-aiff.com/index.php/article/isl-2025-26-fixtures-announced ; https://www.indiansuperleague.com/press-releases/indian-super-league-2025-26-key-facts-and-figures ; https://www.rsssf.org/tablesi/india2026.html .
+
+Comparador ISL → 2025/26 → Auditar solo calendario. Se concilian los 91 cruces teóricos sin orientación de sede, a partir de nombres normalizados y equivalencias explícitas, con consistencia uno-a-uno de los IDs dentro del almacén. No se presume que los IDs del proveedor sean IDs oficiales. Se muestran cruces distintos localizados, no localizados, repetidos e incidencias; la lista de no localizados es provisional hasta revisar el calendario oficial encuentro a encuentro, con fechas y resultados. El botón no solicita bloques ni hace nuevas descargas a PitchAPI. También se incorpora el contraste a la auditoría de temporada. Para 2026/27 no se establece un denominador oficial no contrastado. Siete pruebas sintéticas. Pendiente ejecución con sesión privada real y prueba de navegador.
