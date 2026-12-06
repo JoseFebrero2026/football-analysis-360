@@ -1,0 +1,76 @@
+{
+  "schema": "fa360.match-stat-review-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "date": "2026-12-05",
+  "home": "FC GOA",
+  "away": "Mumbai City FC",
+  "official_match_id": "194675",
+  "status": "pending_source_reverification",
+  "sources": [
+    {
+      "name": "ISL",
+      "url": "https://www.indiansuperleague.com/matchcentre/194675",
+      "scope": "match identity and result, previously recorded"
+    },
+    {
+      "name": "HalaScore",
+      "url": null,
+      "scope": "statistics transcribed in prior conversation; exact source URL and independent verification pending"
+    }
+  ],
+  "score": [
+    2,
+    0
+  ],
+  "metrics": {
+    "possession_pct": [
+      51,
+      49
+    ],
+    "shots": [
+      10,
+      12
+    ],
+    "shots_on_target": [
+      5,
+      5
+    ],
+    "shots_inside_box": [
+      8,
+      8
+    ],
+    "shots_outside_box": [
+      2,
+      4
+    ],
+    "passes": [
+      441,
+      429
+    ],
+    "completed_passes": [
+      373,
+      355
+    ],
+    "corners": [
+      3,
+      5
+    ],
+    "fouls": [
+      16,
+      5
+    ]
+  },
+  "derived": {
+    "inside_box_shot_pct": [
+      80,
+      66.66666666666667
+    ],
+    "pass_completion_pct": [
+      84.58049886621315,
+      82.75058275058275
+    ]
+  },
+  "spatial_events": null,
+  "notes": "Do not publish as verified or infer tactical patterns. No event coordinates or video timestamps supplied."
+}
