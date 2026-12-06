@@ -25,6 +25,7 @@ const clubs=[
 export const OFFICIAL_CLUBS=Object.freeze(clubs.map(c=>c[0]));
 const norm=s=>typeof s==="string"?s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," "):"";
 const labels=new Map(clubs.flatMap(([n,a])=>[n,...a].map(x=>[norm(x),n])));
+export const officialClubName=value=>labels.get(norm(value))||null;
 const text=v=>typeof v==="string"&&v.trim().length>0;
 const key=(a,b)=>JSON.stringify([a,b].sort());
 const expected=OFFICIAL_CLUBS.flatMap((a,i)=>OFFICIAL_CLUBS.slice(i+1).map(b=>({a,b,key:key(a,b)})));
@@ -52,6 +53,7 @@ export function reconcileOfficialCalendar(matches,season){
  const duplicates=expected.filter(r=>(counts.get(r.key)?.length||0)>1).map(r=>({home:r.a,away:r.b,ids:counts.get(r.key)}));
  const missing=expected.filter(r=>!counts.has(r.key)).map(r=>({clubA:r.a,clubB:r.b}));
  const clubRows=OFFICIAL_CLUBS.map(club=>({club,expected:13,located:expected.filter(r=>(r.a===club||r.b===club)&&counts.has(r.key)).length}));
- return {reference:ISL_2526_REFERENCE,stored:matches.length,located:counts.size,missing,duplicates,issues,clubs:clubRows,
+ const pairs=expected.map(r=>({clubA:r.a,clubB:r.b,ids:[...(counts.get(r.key)||[])]}));
+ return {reference:ISL_2526_REFERENCE,stored:matches.length,located:counts.size,missing,duplicates,issues,clubs:clubRows,pairs,
  clean:issues.length===0&&duplicates.length===0,complete:counts.size===91&&issues.length===0&&duplicates.length===0};
 }

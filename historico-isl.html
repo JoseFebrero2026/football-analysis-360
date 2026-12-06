@@ -19,7 +19,7 @@
 <div id="result" class="status" role="status">Selecciona la temporada y pulsa Comprobar calendario.</div>
 <div class="panel" style="border-color:#ffbc00;margin-top:18px">
 <h2>Importacion controlada · 2025/26</h2>
-<p>El calendario 2025/26 ya ha devuelto 86 partidos finalizados. Usa primero la vista previa de almacenamiento. Despues podras confirmar expresamente que quieres guardar el calendario en Supabase.</p>
+<p>Importador inicial de la muestra de 86 partidos del 02/12/2026. Para ampliar el calendario a los 91 cruces oficiales, utiliza primero el <a href="./index.html#5/5">comparador ISL → Contrastar calendario con PitchAPI</a>. No repitas la importación inicial sobre una temporada ya guardada.</p>
 <p class="small"><strong>Este paso solo guarda competicion y partidos;</strong> no importa aun estadisticas, mapas de calor ni metricas avanzadas de los 86 encuentros. No modifica la temporada 2026/27.</p>
 <button id="previewStorage">1 · Vista previa del almacenamiento</button>
 <button id="importStorage" class="gold" disabled>2 · Importar calendario 2025/26</button>
@@ -50,9 +50,9 @@
 </div>
 <div class="panel" style="border-color:#124B59;margin-top:18px">
 <h2>Auditoria general · Temporada 2025/26</h2>
-<p>Comprueba en Supabase los 86 partidos y sus nueve bloques estadisticos. No consulta PitchAPI, no importa datos y no cambia ninguna fila. Cada partido se comprueba por separado.</p>
-<button id="auditAll" class="gold">8 · Auditar los 86 partidos (lectura con reintentos)</button>
-<div id="auditAllStatus" class="status" role="status">Sin ejecutar. La conclusion de temporada completa requiere esta auditoria.</div>
+<p>Comprueba todos los encuentros finalizados que estén almacenados y sus nueve bloques. Distingue la cobertura del almacén de los 91 cruces oficiales. No consulta PitchAPI, no importa datos y no cambia ninguna fila durante la auditoría.</p>
+<button id="auditAll" class="gold">8 · Auditar partidos almacenados (lectura con reintentos)</button>
+<div id="auditAllStatus" class="status" role="status">Sin ejecutar. La presencia de bloques no acredita el calendario oficial completo.</div>
 <p class="small">La auditoria se realiza con un maximo de dos consultas simultaneas. Ante una interrupcion temporal, reintenta la lectura. Una consulta fallida nunca se confunde con un partido sin datos.</p>
 <button id="repairMissing" class="gold" disabled>9 · Reparar solamente partidos incompletos</button>
 <div id="repairStatus" class="status" role="status">La reparacion se habilitara cuando la auditoria identifique de forma verificable los bloques ausentes.</div>
@@ -78,6 +78,7 @@
 <script type="module">
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./supabase/config.js";
 import {createHistoricalClient,BLOCK_TYPES} from "./fa360/historical-engine.js";
+import {reconcileOfficialCalendar} from "./fa360/isl-official-calendar-engine.js";
 import {auditStoredMatch,summariseAudits} from "./fa360/semantic-inspector.js";
 import {prepareSchemaReport,compactSchemaText} from "./fa360/field-probe.js";
 const $=id=>document.getElementById(id);
@@ -481,20 +482,22 @@ $("auditAll").onclick=async()=>{
  if(working)return;
  working=true;repairCandidates=[];
  $("auditAll").disabled=true;$("repairMissing").disabled=true;
- let checked=0,full=0,blocks=0,empty=0,pending=0;
+ let checked=0,full=0,blocks=0,empty=0,pending=0,total=null,calendarAudit=null;
  const incomplete=[],errors=[];
  const report=(title,kind="")=>setStatus("auditAllStatus",
-  title+"\nPartidos revisados: "+checked+"/86"+
+  title+"\nPartidos revisados: "+checked+"/"+(total??"N/D")+" almacenados"+
+  "\nCruces distintos localizados: "+(calendarAudit?.located??"N/D")+"/91 oficiales"+
   "\nPartidos con 9/9 bloques con contenido: "+full+
-  "\nBloques presentes: "+blocks+"/774"+
+  "\nBloques presentes: "+blocks+"/"+(total===null?"N/D":total*BLOCK_TYPES.length)+" esperados en la muestra"+
   "\nBloques vacios detectados: "+empty+
   "\nBloques pendientes de validacion estadistica: "+pending+
   (incomplete.length?"\n\nPartidos incompletos:\n"+incomplete.slice(0,20).join("\n"):"")+
   (errors.length?"\n\nLecturas no verificadas (NO equivalen a bloques ausentes):\n"+errors.slice(0,12).join("\n"):""),kind);
  report("Consultando el calendario almacenado...");
  try{
-  const matches=await historyClient.matches("l_1qpFVw","2025/2026");
-  if(matches.length!==86||matches.some(m=>m.status!=="finished"))throw Error("El calendario almacenado no tiene exactamente 86 partidos finalizados. Auditoria detenida.");
+  const matches=(await historyClient.matches("l_1qpFVw","2025/2026")).filter(m=>m.status==="finished");
+  total=matches.length;calendarAudit=reconcileOfficialCalendar(matches,"2025/2026");
+  if(!total)throw Error("No hay partidos finalizados almacenados.");
   let cursor=0;
   async function worker(){
    while(cursor<matches.length){
@@ -514,18 +517,18 @@ $("auditAll").onclick=async()=>{
      }
     }catch(e){errors.push(m.match_id+" · "+String(e.message||e))}
     checked++;
-    if(checked%2===0||checked===86)report("Revisando el almacenamiento, con reintentos ante interrupciones...");
+    if(checked%2===0||checked===total)report("Revisando el almacenamiento, con reintentos ante interrupciones...");
    }
   }
   await Promise.all([worker(),worker()]);
-  const completed=checked===86&&full===86&&blocks===774&&empty===0&&!errors.length;
-  const eligible=checked===86&&!errors.length&&repairCandidates.length>0&&
+  const completed=checked===total&&full===total&&blocks===total*BLOCK_TYPES.length&&empty===0&&!errors.length;
+  const eligible=checked===total&&calendarAudit.clean&&!errors.length&&repairCandidates.length>0&&
    repairCandidates.every(m=>m.missing.length>0&&m.empty.length===0);
   report(completed?
-   "AUDITORIA COMPLETA: 86/86 partidos y 774/774 bloques presentes con contenido.\nLa validacion semantica de las estadisticas continua siendo independiente.":
+   "AUDITORIA DE LA MUESTRA: "+total+"/"+total+" partidos y "+blocks+"/"+total*BLOCK_TYPES.length+" bloques presentes con contenido.\n"+(calendarAudit.complete?"Los 91 cruces están representados, sin validar fechas ni marcadores.":"El calendario oficial aún no está conciliado por completo.")+"\nLa validacion semantica de las estadisticas continua siendo independiente.":
    errors.length?
     "AUDITORIA CON LECTURAS FALLIDAS: no se habilita la reparacion hasta confirmar el estado real de esos partidos.":
-    "AUDITORIA COMPLETA CON FALTANTES: detectados "+repairCandidates.length+" partidos con bloques ausentes.\nPuedes repararlos sin tocar los partidos completos.",
+    "AUDITORIA DE LA MUESTRA: "+repairCandidates.length+" partidos con bloques ausentes o vacíos.\n"+(eligible?"Puedes reparar los bloques ausentes de partidos almacenados.":"Reparación no habilitada: revisa identidades, errores y bloques vacíos."),
    completed?"ok":"err");
   if(eligible){
    $("repairMissing").disabled=false;
@@ -539,7 +542,7 @@ $("auditAll").onclick=async()=>{
    setStatus("repairStatus",errors.length?
     "Existen consultas no verificadas. No se debe reparar a ciegas: repite la auditoria en otro momento.":
     repairCandidates.some(m=>m.empty.length)?"Hay bloques almacenados vacios. La funcion actual no los sobrescribe; es necesaria una revision especifica.":
-    "No hay bloques ausentes reparables.","err");
+    !calendarAudit.clean?"El calendario contiene identidades ambiguas o cruces repetidos. Revisa antes de reparar.":"No hay bloques ausentes reparables.","err");
   }
  }catch(e){report("AUDITORIA NO CONCLUIDA: "+e.message,"err");
   setStatus("repairStatus","No se habilita reparacion sin una auditoria completa.","err")}
@@ -559,11 +562,16 @@ $("repairMissing").onclick=async()=>{
   (logs.length?"\n\n"+logs.join("\n"):""),kind);
  report("Preparando reparacion de "+targets.length+" partidos...");
  try{
+  const fresh=(await historyClient.matches("l_1qpFVw","2025/2026")).filter(m=>m.status==="finished");
+  if(!reconcileOfficialCalendar(fresh,"2025/2026").clean||targets.some(t=>!fresh.some(m=>m.match_id===t.matchId)))throw Error("El calendario almacenado ha cambiado o contiene incidencias. Repite la auditoría.");
   for(const [index,m] of targets.entries()){
    report("Comprobando partido "+(index+1)+"/"+targets.length+": "+m.matchId);
    const before=await readMatchWithRetry(m.matchId);
    const present=new Set(before.map(row=>row.data_type));
+   if(before.some(row=>!populated(row.payload)))throw Error("Bloque vacío detectado; no se sobrescribe.");
+   if(BLOCK_TYPES.some(block=>!present.has(block.key)&&!m.missing.includes(block.key)))throw Error("El inventario de bloques ha cambiado; repite la auditoría.");
    for(const block of BLOCK_TYPES){
+    if(!m.missing.includes(block.key))continue;
     if(present.has(block.key)){already++;continue}
     report("Partido "+(index+1)+"/"+targets.length+" · "+m.matchId+" · "+block.label);
     const result=await importBlockRecoverable(m.matchId,block.key);
@@ -576,7 +584,7 @@ $("repairMissing").onclick=async()=>{
    if(!all)throw Error("La verificacion posterior detecta datos incompletos en "+m.matchId);
    verified++;
   }
-  report("REPARACION COMPLETA. Los partidos tratados tienen 9/9 bloques. Ejecuta de nuevo la auditoria general para cerrar la temporada.","ok");
+  report("REPARACION COMPLETA DE LOS PARTIDOS TRATADOS. Ejecuta de nuevo la auditoría de la muestra; no acredita el calendario oficial completo.","ok");
   repairCandidates=[];
  }catch(e){report("REPARACION INTERRUMPIDA: "+e.message+"\nLos datos guardados se conservan. Repite la auditoria general antes de reintentar.","err")}
  finally{working=false;$("auditAll").disabled=false;$("repairMissing").disabled=true}

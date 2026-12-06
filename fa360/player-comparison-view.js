@@ -8,6 +8,8 @@ import {renderPrivateDossier} from "./player-dossier-private.js";
 import {inspectMatch,failedMatch} from "./player-coverage-engine.js";
 import {drawSeasonCoverage} from "./player-coverage-view.js";
 import {drawOfficialCalendar} from "./isl-official-calendar-view.js";
+import {inspectCalendarSources} from "./isl-calendar-recovery-engine.js";
+import {drawCalendarSources} from "./isl-calendar-recovery-view.js";
 import {renderRecentStudy} from "./player-recent-study-view.js";
 import {renderComparisonReportActions} from "./player-comparison-report-actions.js";
 import {renderTacticalFit} from "./player-tactical-fit-view.js";
@@ -91,11 +93,12 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
  const seasonSelect=select([["2025/2026","2025/26"],["2026/2027","2026/27"]]);
  seasonSelect.style.maxWidth="220px";
  if(planning)seasonSelect.value=planning.season;
- const load=make("button","Cargar datos almacenados"),auditCalendar=make("button","Auditar solo calendario");
+ const load=make("button","Cargar datos almacenados"),auditCalendar=make("button","Auditar solo calendario"),contrastCalendar=make("button","Contrastar calendario con PitchAPI");
+ const syncContrast=()=>{contrastCalendar.disabled=busy||seasonSelect.value!=="2025/2026"||typeof recoverRequest!=="function"};seasonSelect.addEventListener("change",()=>{syncContrast();auditHost.hidden=true});syncContrast();
  const status=make("div","Seleccione la temporada y pulse Cargar datos almacenados.");status.className="status";
  const progress=make("progress");progress.max=100;progress.value=0;progress.style.cssText="display:none;width:100%;height:13px";
  const cancelLoad=make("button","Cancelar lectura");cancelLoad.hidden=true;
- panel.append(seasonSelect,load,auditCalendar,cancelLoad,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La cobertura se calcula sobre el calendario almacenado."));root.append(panel);
+ panel.append(seasonSelect,load,auditCalendar,contrastCalendar,cancelLoad,status,progress,make("p","La aplicación consulta Supabase con tu sesión actual. La cobertura se calcula sobre el calendario almacenado."));root.append(panel);
  const auditHost=make("section");auditHost.className="panel";auditHost.hidden=true;root.append(auditHost);let controller=null;cancelLoad.onclick=()=>controller?.abort();
  const choices=make("div");choices.className="panel";choices.hidden=true;choices.append(make("h3","2. Seleccionar perfil y jugadores"));
  const roleSelect=select(ROLE_PROFILES.map(p=>[p.id,p.position+" · "+p.label]));roleSelect.id="fa360-role-select";if(planning)roleSelect.value=planning.roleId;
@@ -149,15 +152,24 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
  function progressText(text,isError=false){status.textContent=text;status.className="status"+(isError?" error":"")}
  auditCalendar.onclick=async()=>{
   if(busy||cancelled)return;
-  busy=true;load.disabled=auditCalendar.disabled=seasonSelect.disabled=true;cancelLoad.hidden=false;controller=new AbortController();const signal=controller.signal;
+  busy=true;load.disabled=auditCalendar.disabled=contrastCalendar.disabled=seasonSelect.disabled=true;cancelLoad.hidden=false;controller=new AbortController();const signal=controller.signal;
   try{progressText("Consultando solo el calendario almacenado…");const calendar=(await client.matches("l_1qpFVw",seasonSelect.value,{signal})).filter(m=>m.status==="finished");if(cancelled||signal.aborted)return;
    drawOfficialCalendar(auditHost,calendar,seasonSelect.value);auditHost.hidden=false;progressText("Auditoría de calendario: "+calendar.length+" registros finalizados. No se han consultado bloques ni al proveedor.");
   }catch(e){if(!cancelled)progressText(signal.aborted?"Lectura cancelada.":"Auditoría no disponible: "+String(e.message||e),!signal.aborted)}
-  finally{controller=null;busy=false;load.disabled=auditCalendar.disabled=seasonSelect.disabled=false;cancelLoad.hidden=true}
+  finally{controller=null;busy=false;load.disabled=auditCalendar.disabled=seasonSelect.disabled=false;cancelLoad.hidden=true;syncContrast()}
+ };
+ contrastCalendar.onclick=async()=>{
+  if(busy||cancelled||contrastCalendar.disabled)return;
+  busy=true;load.disabled=auditCalendar.disabled=contrastCalendar.disabled=seasonSelect.disabled=true;cancelLoad.hidden=false;controller=new AbortController();const signal=controller.signal;
+  auditHost.hidden=true;auditHost.replaceChildren();
+  try{const r=await inspectCalendarSources(client,recoverRequest,{signal,onProgress:msg=>progressText(msg)});if(cancelled||signal.aborted)return;
+   drawCalendarSources(auditHost,r);auditHost.hidden=false;progressText("Contraste terminado: "+r.candidates.length+" candidatos a recuperar. No se ha escrito en la base.");
+  }catch(e){if(!cancelled)progressText(signal.aborted?"Consulta cancelada.":"Contraste no disponible: "+String(e.message||e),!signal.aborted)}
+  finally{controller=null;busy=false;load.disabled=auditCalendar.disabled=seasonSelect.disabled=false;cancelLoad.hidden=true;syncContrast()}
  };
  load.onclick=async()=>{
   if(busy||cancelled)return;
-  disposeReport();disposeReport=()=>{};busy=true;load.disabled=auditCalendar.disabled=true;seasonSelect.disabled=true;choices.hidden=true;result.hidden=true;auditHost.hidden=true;auditHost.replaceChildren();players=[];matches=[];sampleCut="";controller=new AbortController();const signal=controller.signal;cancelLoad.hidden=false;const reports=[];
+  disposeReport();disposeReport=()=>{};busy=true;load.disabled=auditCalendar.disabled=contrastCalendar.disabled=true;seasonSelect.disabled=true;choices.hidden=true;result.hidden=true;auditHost.hidden=true;auditHost.replaceChildren();players=[];matches=[];sampleCut="";controller=new AbortController();const signal=controller.signal;cancelLoad.hidden=false;const reports=[];
   dossier.reset();season=seasonSelect.value;progress.style.display="block";progress.value=0;
   try{
    progressText("Consultando calendario de "+season+"...");
@@ -203,7 +215,7 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
    if(planning&&planning.season===season){const pair=resolvePlanningPair(planning,players);countSelect.value="2";updateSelection();[pair.incumbent,pair.candidate].forEach((p,i)=>{if(p){refs[i].team.value=p.clubId;refresh(i);refs[i].player.value=p.id}});updateSelection();handoffNote=pair.incumbent&&pair.candidate?" · Integrante y candidato seleccionados por ID.":!pair.incumbent?" · Integrante sin muestra en el club/temporada seleccionados.":pair.candidateFound?" · El candidato tiene varios clubes observados; selecciona el club explícitamente.":" · Candidato no observado en esta temporada.";planning=null}
    progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D."+handoffNote);
   }catch(e){if(!cancelled)progressText(signal.aborted?"Lectura cancelada; sin agregados de jugadores.":"Carga incompleta: "+String(e.message||e),!signal.aborted)}
-  finally{controller=null;cancelLoad.hidden=true;busy=false;load.disabled=auditCalendar.disabled=false;seasonSelect.disabled=false;progress.style.display="none"}
+  finally{controller=null;cancelLoad.hidden=true;busy=false;load.disabled=auditCalendar.disabled=false;seasonSelect.disabled=false;progress.style.display="none";syncContrast()}
  };
  compare.onclick=()=>{
   if(compare.disabled||cancelled)return;
