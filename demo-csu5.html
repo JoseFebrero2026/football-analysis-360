@@ -484,6 +484,7 @@ function syncHistoricFromCurrent(){
   }
   put("historicalTeam","Sin club histórico vinculado");
   put("spatialDataStatus","Sin correspondencia histórica verificada. No se muestran gráficos del club anterior.");
+  window.FA360SpatialLab?.invalidateHistorical?.();
   put("historicContext","Equipo actual: "+(current||"sin seleccionar")+" · "+(season||"temporada sin seleccionar")+
    ". No se ha establecido una equivalencia histórica verificada.");
  }
