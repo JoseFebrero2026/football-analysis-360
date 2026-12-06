@@ -44,12 +44,34 @@ function supports(competition,m){
  const s=season(competition?.season);
  return Boolean(competition?.league_id===LEAGUE&&s&&m?.status==="finished"&&mid(m.match_id)&&date(m.match_date)&&tid(m.home_team_id)&&tid(m.away_team_id)&&m.home_team_id!==m.away_team_id&&text(m.home_team_name)&&text(m.away_team_name)&&(m.league_id==null||m.league_id===LEAGUE)&&(m.season==null||season(m.season)===s));
 }
+const ROLE_LABELS=Object.freeze({GK:"Portería",DEF:"Defensa",MID:"Centrocampo",ATT:"Ataque",MIXED:"Varias líneas",UNKNOWN:"Sin línea confirmada"});
+function nominalRoles(block,match){
+ const roles=new Map(),p=block?.payload;
+ if(!p||p.match_id!==match.match_id)return roles;
+ for(const side of ["home","away"]){
+  const l=p[side],teamId=match[side+"_team_id"];
+  if(l?.confirmed!==true||!Array.isArray(l.starters)||l.starters.length!==11||typeof l.formation!=="string"||!/^\d(?:-\d){1,4}$/.test(l.formation)||p[side+"_team"]?.id!==teamId)continue;
+  const ids=new Set(),lines=new Map();
+  if(!l.starters.every(x=>{if(!pid(x?.player_id)||ids.has(x.player_id)||!finite(x.pitch_x)||x.pitch_x<0||x.pitch_x>1)return false;ids.add(x.player_id);const row=lines.get(x.pitch_x)||[];row.push(x.player_id);lines.set(x.pitch_x,row);return true}))continue;
+  const groups=[...lines.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]),expected=[1,...l.formation.split("-").map(Number)];
+  if(groups.length!==expected.length||groups.some((g,i)=>g.length!==expected[i]))continue;
+  for(let i=0;i<groups.length;i++)for(const id of groups[i]){
+   if(roles.has(id)){roles.delete(id);continue}
+   roles.set(id,{teamId,role:i===0?"GK":i===1?"DEF":i===groups.length-1?"ATT":"MID",formation:l.formation});
+  }
+ }
+ return roles;
+}
+function roleSummary(rows){
+ const played=rows.filter(r=>r.appearance),known=played.filter(r=>r.nominalRole),roles=[...new Set(known.map(r=>r.nominalRole))];
+ return {role:roles.length===1?roles[0]:roles.length>1?"MIXED":"UNKNOWN",observed:known.length,appearances:played.length};
+}
 function normalize(doc){
  const m=doc?.match,s=season(doc?.competition?.season);
  if(doc?.format!=="fa360-historical-export"||doc.version!=="1.0"||!supports(doc.competition,m)||!Array.isArray(doc.blocks))throw Error("Partido, competición o temporada incompatible");
  const selected=new Map(),issues=[];
  for(const b of doc.blocks){
-  if(!["players","advancedPlayers"].includes(b?.data_type))continue;
+  if(!["players","advancedPlayers","lineups"].includes(b?.data_type))continue;
   if(b.match_id!==m.match_id||selected.has(b.data_type)||b.source!=null&&b.source!=="PitchAPI")throw Error("Bloque individual duplicado o ajeno al partido");
   selected.set(b.data_type,b);
  }
@@ -66,7 +88,7 @@ function normalize(doc){
   if(invalid){coverage[family]=false;issues.push(family+": identidades inválidas o duplicadas");continue}
   maps.set(family,out);coverage[family]=true;
  }
- const base=maps.get("players")||new Map(),adv=maps.get("advancedPlayers")||new Map(),rows=[];
+ const base=maps.get("players")||new Map(),adv=maps.get("advancedPlayers")||new Map(),rows=[],roles=nominalRoles(selected.get("lineups"),m);
  for(const id of new Set([...base.keys(),...adv.keys()])){
   const a=base.get(id),b=adv.get(id);
   if(a&&b&&a.team_id!==b.team_id){issues.push("Identidad con equipo discordante: "+id);continue}
@@ -79,7 +101,7 @@ function normalize(doc){
    values[metric.key]=validValue(raw,metric.unit)?raw:null;
   }
   if(values.passes_attempted!=null&&values.passes_completed!=null&&values.passes_completed>values.passes_attempted){values.passes_attempted=null;values.passes_completed=null;issues.push("Pases completados superiores a intentados: "+id)}
-  rows.push({playerId:"PitchAPI:"+id,providerPlayerId:id,name:p.player.name,clubId,clubName,season:s,matchId:m.match_id,matchDate:m.match_date,positionId:a?.player?.position_id??null,minutes:mins,advancedMinutes:advMins,appearance:mins>0||advMins>0,values,source:"PitchAPI",sourceState:{players:selected.get("players")?.validation_status??null,advancedPlayers:selected.get("advancedPlayers")?.validation_status??null},connectorVersions:{players:selected.get("players")?.connector_version??null,advancedPlayers:selected.get("advancedPlayers")?.connector_version??null},fetchedAt:{players:selected.get("players")?.fetched_at??null,advancedPlayers:selected.get("advancedPlayers")?.fetched_at??null}});
+  rows.push({playerId:"PitchAPI:"+id,providerPlayerId:id,name:p.player.name,clubId,clubName,season:s,matchId:m.match_id,matchDate:m.match_date,positionId:a?.player?.position_id??null,nominalRole:roles.get(id)?.teamId===clubId?roles.get(id).role:null,minutes:mins,advancedMinutes:advMins,appearance:mins>0||advMins>0,values,source:"PitchAPI",sourceState:{players:selected.get("players")?.validation_status??null,advancedPlayers:selected.get("advancedPlayers")?.validation_status??null},connectorVersions:{players:selected.get("players")?.connector_version??null,advancedPlayers:selected.get("advancedPlayers")?.connector_version??null},fetchedAt:{players:selected.get("players")?.fetched_at??null,advancedPlayers:selected.get("advancedPlayers")?.fetched_at??null}});
  }
  return {matchId:m.match_id,season:s,matchDate:m.match_date,homeTeamId:m.home_team_id,awayTeamId:m.away_team_id,coverage,rows,issues};
 }
@@ -94,7 +116,7 @@ function summarize(rows,minMinutes=450){
   metrics[m.key]={value,observedMatches:observed.length,appearanceMatches:played.length,minutes,complete,per90:complete&&minutes>=Math.max(1,minMinutes)?90*value/minutes:null,family:m.family,versions:[...new Set(observed.map(r=>r.connectorVersions[m.family]))]};
  }
  const totals=key=>{const x=played.filter(r=>integer(r[key]));return {value:x.length?x.reduce((n,r)=>n+r[key],0):null,known:x.length,expected:played.length}};
- return {appearances:played.length,records:rows.length,minutes:totals("minutes"),advancedMinutes:totals("advancedMinutes"),metrics};
+ return {appearances:played.length,records:rows.length,nominalRole:roleSummary(rows),minutes:totals("minutes"),advancedMinutes:totals("advancedMinutes"),metrics};
 }
 function build(docs,minMinutes=450){
  if(!Array.isArray(docs))throw Error("Lista de exportaciones requerida");
@@ -122,6 +144,19 @@ function build(docs,minMinutes=450){
  profiles.sort((a,b)=>a.name.localeCompare(b.name,"es")||a.id.localeCompare(b.id));
  return {schema:"fa360.isl-player-history-v1",provider:"PitchAPI",seasons:SEASONS,profiles,coverage:SEASONS.map(s=>{const x=[...matches.values()].filter(m=>m.season===s);return {season:s,matches:x.length,players:x.filter(m=>m.coverage.players).length,advancedPlayers:x.filter(m=>m.coverage.advancedPlayers).length}}),issues:[...matches.values()].flatMap(x=>x.issues.map(issue=>({matchId:x.matchId,issue})))};
 }
-const api=Object.freeze({SEASONS,METRICS,season,supports,normalize,summarize,build});
+function compareProfiles(a,sa,b,sb,key,minMinutes=450){
+ const metric=METRICS.find(m=>m.key===key),left=a?.seasons?.find(s=>s.season===sa),right=b?.seasons?.find(s=>s.season===sb);
+ const reject=reason=>({ok:false,reason});
+ if(!metric||!left||!right||!integer(minMinutes)||!a.id?.startsWith("PitchAPI:")||!b.id?.startsWith("PitchAPI:"))return reject("Selecciona dos muestras válidas del mismo proveedor.");
+ if(a.id===b.id&&sa===sb)return reject("Selecciona jugadores o temporadas diferentes.");
+ const x=left.metrics[key],y=right.metrics[key],same=a.id===b.id;
+ if(!x?.complete||!y?.complete||!finite(x.per90)||!finite(y.per90)||x.minutes<Math.max(1,minMinutes)||y.minutes<Math.max(1,minMinutes))return reject("Cobertura o minutos insuficientes para esta métrica.");
+ if(x.family!==y.family||x.family!==metric.family)return reject("Bloques estadísticos distintos.");
+ if(x.versions.length!==1||y.versions.length!==1||!text(x.versions[0])||x.versions[0]!==y.versions[0])return reject("Versiones del conector distintas o no documentadas.");
+ const l=left.nominalRole,r=right.nominalRole,known=v=>["GK","DEF","MID","ATT"].includes(v?.role)&&v.observed>0;
+ if(!same&&(!known(l)||!known(r)||l.role!==r.role))return reject("Los jugadores no tienen la misma línea nominal confirmada en las muestras elegidas.");
+ return {ok:true,metric:key,label:metric.label,left:x.per90,right:y.per90,totals:[x.value,y.value],minutes:[x.minutes,y.minutes],matches:[x.observedMatches,y.observedMatches],roles:[l.role,r.role],roleCoverage:[l.observed+"/"+l.appearances,r.observed+"/"+r.appearances],seasons:[sa,sb],version:x.versions[0],samePlayer:same,warning:(!known(l)||!known(r)||l.role!==r.role)?"Cambio o ausencia de línea nominal: evolución descriptiva, no comparación posicional.":"Línea nominal de alineaciones confirmadas; no acredita el rol dinámico."};
+}
+const api=Object.freeze({SEASONS,METRICS,ROLE_LABELS,season,supports,nominalRoles,normalize,summarize,build,compareProfiles});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FA360PlayerHistory=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
