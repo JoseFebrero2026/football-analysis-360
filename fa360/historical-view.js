@@ -2,6 +2,7 @@ import { BLOCK_TYPES, createHistoricalClient } from './historical-engine.js';
 import '../assets/fa360-isl-official-crests.js';
 import '../assets/fa360-club-theme.js';
 import '../assets/fa360-pitch-current.js';
+import { mountPlayerHistory } from './player-history-view.js';
 
 const PREFERRED_LEAGUE = 'l_1qpFVw';
 const PREFERRED_SEASON = '2026/2027';
@@ -282,6 +283,7 @@ export function renderHistorical(container, { request } = {}) {
   const note = node('p', 'hr-note', 'Consulta de solo lectura. «Con contenido» indica que existe información guardada; no acredita su calidad estadística. El estado de validación se muestra tal como está registrado. Los campos ausentes permanecen ausentes.');
   root.append(hero, mainStatus, selectionPanel, detailPanel, note);
   container.append(root);
+  const cleanupPlayerHistory = mountPlayerHistory(root,{client});
 
   emptySelect(leagueSelect, 'Sin competiciones cargadas');
   emptySelect(seasonSelect, 'Sin temporadas cargadas');
@@ -861,6 +863,7 @@ export function renderHistorical(container, { request } = {}) {
   return function cleanupHistorical() {
     if (disposed) return;
     disposed = true;
+    cleanupPlayerHistory();
     for (const kind of [...jobs.keys()]) cancelJob(kind);
     spatialView?.clear();
     spatialView = null;
