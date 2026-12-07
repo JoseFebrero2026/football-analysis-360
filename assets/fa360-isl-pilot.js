@@ -119,6 +119,7 @@ function setTheme(team){
    direct.href="./demo-csu5.html?team="+encodeURIComponent(team)+"#rival";
    direct.textContent="Abrir análisis y mapas actuales de "+team;
    direct.removeAttribute("aria-disabled");
+   direct.removeAttribute("tabindex");
   }else{
    direct.href="#actual";
    direct.textContent="Selecciona un club para abrir sus mapas 2026/27";
