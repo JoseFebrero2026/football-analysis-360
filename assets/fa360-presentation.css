@@ -150,3 +150,5 @@ h2{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;line-height:1.15;margi
 /* CSU 9: cabecera multiclub. La identidad del equipo nunca sustituye a la marca de plataforma. */
 .neutral-watermark{font-size:clamp(120px,24vw,420px);font-weight:900;letter-spacing:-.08em;color:#93a5b9;opacity:.06;transform:rotate(-14deg)}
 .league-emblem{display:grid;place-items:center;min-width:53px;height:53px;padding:0 10px;border-radius:12px;background:#112c49;color:#fff;font-size:19px;font-weight:900;letter-spacing:.04em;border-bottom:4px solid #f89927}
+
+.league-logo{width:63px;height:63px;object-fit:contain;flex:0 0 63px;background:white;border-radius:12px;padding:4px}
