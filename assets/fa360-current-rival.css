@@ -123,3 +123,14 @@
  body.fa360-print-comparison .compare-metric-head{margin-bottom:5px}
  body.fa360-print-comparison #compareSource{font-size:10px}
 }
+
+/* CSU10: ficha individual actual, asociada al club y al partido documentado. */
+#fa360IndividualHeat{border:1px solid #d9e6ef;background:#fff;border-radius:13px;padding:15px;margin-top:18px;box-shadow:0 5px 16px #09283a0b}
+#fa360IndividualHeat[hidden]{display:none!important}
+#fa360IndividualHeat label{display:block;font-size:12px;font-weight:750;color:#23455a;margin:12px 0 5px}
+#fa360IndividualHeat select{width:min(100%,520px);margin-bottom:13px}
+#fa360IndividualHeat p{color:#597083;font-size:12px;line-height:1.55}
+#fa360PlayerHeatPitch{max-width:760px;margin:0 auto}
+#fa360PlayerHeatPitch svg{width:100%;height:auto;display:block}
+#fa360IndividualHeat a{font-size:12px;color:#125d70}
+@media print{#fa360IndividualHeat{break-inside:avoid;box-shadow:none;padding:7px}#fa360PlayerHeatPitch svg{max-height:70mm;width:auto;margin:0 auto}}

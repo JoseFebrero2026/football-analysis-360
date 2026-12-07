@@ -397,6 +397,7 @@ put("interpretation",evidence.available?
  "No disponible: "+evidence.reason+" No se muestra un balance incompleto como si representara toda la liga.");
 window.FA360SpatialLab?.updateCurrent?.(team,$("competition").value);
  window.FA360CurrentRivalVisuals?.render?.();
+window.FA360PlayerHeatmaps?.render?.();
 renderRivalExtras();
 }
 async function loadLeague(){
@@ -638,4 +639,5 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
 <script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-neutral-compare"></script>
 <script src="./fa360/isl-team-compare.js?v=20261207-csu10-navigation"></script>
+<script src="./fa360/isl-player-action-heatmaps-view.js?v=20261207-csu10-individual"></script>
 </body></html>
