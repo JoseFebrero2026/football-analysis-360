@@ -219,23 +219,34 @@ function renderPassEvidence(doc,team){
   }
  }
  if(!d.size)return false;
- const top=[...d.values()].sort((a,b)=>b.count-a.count).slice(0,9),max=Math.max(...top.map(e=>e.count));
- const svgRoot=svg("svg",{viewBox:"0 0 640 400",role:"img","aria-label":"Principales conexiones de pase de "+team+"; gráfico de relaciones no espacial"});
- svgRoot.append(svg("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
- const header=svg("text",{x:30,y:31,fill:"#fff","font-size":15,"font-weight":750});
- header.textContent="Conexiones dirigidas (no espaciales)";svgRoot.append(header);
- for(let i=0;i<top.length;i++){
-  const e=top[i],y=62+i*34;
-  const name=svg("text",{x:30,y,fill:"#edf5f5","font-size":12});
-  name.textContent=(e.from+" → "+e.to).slice(0,68);
-  const title=svg("title");title.textContent=e.from+" pasa a "+e.to+" · "+e.count+" pases";name.append(title);svgRoot.append(name);
-  svgRoot.append(svg("rect",{x:31,y:y+6,width:Math.max(3,500*e.count/max),height:6,fill:"#eec655",rx:3}));
-  const val=svg("text",{x:601,y:y+3,fill:"#ffda77","font-size":13,"text-anchor":"end","font-weight":700});
-  val.textContent=String(e.count);svgRoot.append(val);
+ const top=[...d.values()].sort((a,b)=>b.count-a.count).slice(0,12),max=Math.max(...top.map(e=>e.count));
+ // Esquema de conexiones, NO posiciones medias: no se han acreditado coordenadas.
+ const svgRoot=svg("svg",{viewBox:"0 0 760 490",role:"img","aria-label":"Diagrama esquematico de relaciones de pases de "+team});
+ svgRoot.append(svg("rect",{x:5,y:5,width:750,height:480,rx:9,fill:"#0b3541"}));
+ const header=svg("text",{x:26,y:35,fill:"#fff","font-size":18,"font-weight":750});
+ header.textContent="Red de relaciones de pase · "+team;svgRoot.append(header);
+ const caption=svg("text",{x:26,y:57,fill:"#c9dfe4","font-size":12});
+ caption.textContent="Esquema de conexiones, NO posiciones sobre el terreno";svgRoot.append(caption);
+ const senders=[...new Set(top.map(e=>e.from))],receivers=[...new Set(top.map(e=>e.to))];
+ const positions=(names,x)=>new Map(names.map((name,i)=>[name,{x,y:92+(i+1)*355/(names.length+1)}]));
+ const left=positions(senders,195),right=positions(receivers,552);
+ for(const e of top){
+  const from=left.get(e.from),to=right.get(e.to);
+  const p=svg("path",{d:"M "+from.x+" "+from.y+" C 330 "+from.y+", 430 "+to.y+", "+to.x+" "+to.y,
+   stroke:"#ffce55","stroke-width":(1.4+8*e.count/max).toFixed(2),opacity:".65",fill:"none"});
+  const info=svg("title");info.textContent=e.from+" → "+e.to+" · "+e.count+" pases";p.append(info);svgRoot.append(p);
+ }
+ for(const [names,where,side] of [[senders,left,"left"],[receivers,right,"right"]]){
+  for(const name of names){
+   const p=where.get(name),cx=p.x,cy=p.y;
+   svgRoot.append(svg("circle",{cx,cy,r:8,fill:side==="left"?"#f5c655":"#dcebf0",stroke:"#0b3541","stroke-width":2}));
+   const label=svg("text",{x:side==="left"?cx-17:cx+17,y:cy+4,fill:"#fff","font-size":12,"font-weight":650,"text-anchor":side==="left"?"end":"start"});
+   label.textContent=name.length>24?name.slice(0,23)+"…":name;svgRoot.append(label);
+  }
  }
  holder.replaceChildren(svgRoot);
  const windows=pieces.map(x=>Math.round(x.summary.window.until_seconds/60)+"′").join(", ");
- note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · ventana hasta primera sustitución ("+windows+"). Relaciones y recuentos reales; ubicación de los jugadores NO verificada, por lo que no se dibujan posiciones sobre el campo.";
+ note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · hasta primera sustitucion ("+windows+"). Grosor proporcional a pases registrados, nombres y conexiones reales. Nodos esquematicos: no se conocen posiciones medias verificadas.";
  return true;
 }
 function render(){
