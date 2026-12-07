@@ -6,7 +6,7 @@
 "use strict";
 const SEASON="2026/27", LEAGUE="IND_1_super-league";
 const PITCH_NS="http://www.w3.org/2000/svg";
-const SPATIAL="./data/verified/isl-spatial-2026-27.json";
+const SPATIAL="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/pitchapi/isl-2026-27.json";
 const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
 const KINDS=["actions","passes","shots","progressions"];
 const cache={spatial:null,totals:null,error:null,loaded:false};
@@ -17,80 +17,56 @@ function endCoords(e){return e&&number(e.end_x)&&number(e.end_y)&&e.end_x>=0&&e.
 function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)}
 function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function audit(doc){
- if(!doc||doc.schema!=="fa360.isl.current-spatial-v1"||doc.competition!==LEAGUE||doc.season!==SEASON)
-  return {ok:false,reason:"Temporada o formato de eventos incompatible: se excluyen por completo los datos anteriores."};
- if(!Array.isArray(doc.matches)||doc.coordinate_system!=="attacking_left_to_right_0_100")
-  return {ok:false,reason:"Falta la normalización de coordenadas o el listado de partidos."};
- if(!doc.source||doc.source.usage_permission!=="authorized"||!okUrl(doc.source.url))
-  return {ok:false,reason:"No existe un proveedor con permiso de uso documental acreditado."};
- if(doc.matches.some(m=>!m||typeof m.id!=="string"||!m.id||!m.date||!m.home||!m.away||
-   m.home===m.away||!okUrl(m.source_url)||!Array.isArray(m.events)||m.status!=="final"))
-  return {ok:false,reason:"Alguno de los partidos no cumple los requisitos de identidad, fuente y estado final."};
- return {ok:true,reason:"Fuente documentada; cada gráfico se limita a partidos y familias de eventos con cobertura declarada."};
-}
-function auditMatchEvents(match,kind){
- const events=match.events;
- for(const e of events){
-  if(!e||!e.type||!e.team)continue;
-  const relevant=kind==="shots"?e.type==="shot":
-   kind==="passes"?e.type==="pass":
-   kind==="progressions"?(e.type==="pass"||e.type==="carry"):
-   ["touch","pass","carry","shot"].includes(e.type);
-  if(!relevant)continue;
-  if(!coords(e))return false;
-  if(kind==="progressions"&&!endCoords(e))return false;
-  if(kind==="passes"&&e.success===true&&(!e.player_id||!e.recipient_id))return false;
- }
- return true;
+ if(!doc||doc.schema!=="fa360.isl.pitchapi-spatial-v2"||doc.competition!==LEAGUE||doc.season!==SEASON)return {ok:false,reason:"No se ha incorporado un conjunto actual y verificado de eventos ISL 2026/27."};
+ if(!doc.source||!okUrl(doc.source.url)||doc.source.permission!=="redistribution_allowed_as_of_2026-11-29")return {ok:false,reason:"No se ha acreditado la procedencia y el permiso de reutilización."};
+ if(!Array.isArray(doc.matches)||!doc.matches.length)return {ok:false,reason:"No hay partidos con eventos importados de la temporada actual."};
+ return {ok:true,reason:"Importación con fuente declarada; cobertura variable por encuentro."};
 }
 function teamEvents(doc,team,kind){
- const check=audit(doc);if(!check.ok)return {available:false,reason:check.reason,matches:[],events:[]};
- const matched=doc.matches.filter(m=>(normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)));
- const eligible=matched.filter(m=>m.coverage&&m.coverage[kind]==="complete");
- if(!eligible.length)return {available:false,reason:"No hay partidos de "+SEASON+" con cobertura completa de "+kind+".",matches:[],events:[]};
- if(eligible.some(m=>!auditMatchEvents(m,kind)))return {available:false,reason:"Coordenadas o identificadores incompletos; se bloquea el dibujo para evitar un gráfico sesgado.",matches:[],events:[]};
- const all=eligible.flatMap(m=>m.events.map(e=>Object.assign({match_id:m.id},e)));
- return {available:true,reason:"Partidos con cobertura completa de "+kind+": "+eligible.length+". No equivale necesariamente a la temporada completa.",
-  matches:eligible,events:all};
+ const check=audit(doc);if(!check.ok)return {available:false,reason:check.reason,matches:[]};
+ const matched=doc.matches.filter(m=>normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team));
+ const flag={actions:"heatmaps",passes:"passes",shots:"shots",progressions:"progressions"}[kind];
+ const subset=matched.filter(m=>m.coverage?.[flag]===true&&
+  (kind==="actions"?!!m.heatmaps:kind==="passes"?!!m.networks:kind==="shots"?Array.isArray(m.shots):false));
+ if(!subset.length)return {available:false,reason:"No hay "+kind+" actuales con coordenadas y cobertura declarada para "+team+".",matches:[]};
+ return {available:true,reason:subset.length+" partido(s) con cobertura de "+kind+"; no equivale a temporada completa.",matches:subset};
 }
-function subset(e,team){return normalize(e.team)===normalize(team)}
+function identity(m,team){return normalize(m.home)===normalize(team)?m.home_id:normalize(m.away)===normalize(team)?m.away_id:null}
 function currentModel(doc,team){
  const kind={};for(const k of KINDS)kind[k]=teamEvents(doc,team,k);
- const heat=Array(96).fill(0);
- if(kind.actions.available)for(const e of kind.actions.events){
-  if(!subset(e,team)||!["touch","pass","carry","shot"].includes(e.type))continue;
-  const xi=Math.min(11,Math.floor(e.x/100*12)),yi=Math.min(7,Math.floor(e.y/100*8));
-  heat[yi*12+xi]++;
- }
- const positions=new Map(),edges=new Map();
- if(kind.passes.available)for(const e of kind.passes.events){
-  if(!subset(e,team)||e.type!=="pass"||e.success!==true)continue;
-  const f=String(e.player_id),t=String(e.recipient_id),key=f+"|"+t;
-  edges.set(key,(edges.get(key)||0)+1);
-  function add(id,name,x,y){
-   const record=positions.get(id)||{id,name:name||id,x:0,y:0,n:0};
-   record.x+=x;record.y+=y;record.n++;if(name)record.name=name;positions.set(id,record);
+ const heat=Array(96).fill(0),nodesMap=new Map(),edges=new Map(),shotsFor=[],shotsAgainst=[];
+ if(kind.actions.available)for(const m of kind.actions.matches){
+  const grid=m.heatmaps?.[identity(m,team)];if(!Array.isArray(grid?.cells))continue;
+  for(const [x,y,val] of grid.cells){
+   if(!Number.isInteger(x)||!Number.isInteger(y)||!number(val)||val<0||x<0||x>=16||y<0||y>=12)continue;
+   const bx=Math.min(11,Math.floor(x/16*12)),by=Math.min(7,Math.floor(y/12*8));heat[by*12+bx]+=val;
   }
-  add(f,e.player_name,e.x,e.y);
-  if(endCoords(e))add(t,e.recipient_name,e.end_x,e.end_y);
  }
- const nodes=[...positions.values()].map(n=>({id:n.id,name:n.name,x:n.x/n.n,y:n.y/n.n}));
+ if(kind.passes.available)for(const m of kind.passes.matches){
+  const network=m.networks?.[identity(m,team)];if(!network)continue;
+  for(const n of network.nodes||[]){
+   if(!n?.id||!coords(n))continue;
+   const id=String(n.id),record=nodesMap.get(id)||{id,name:n.name||id,x:0,y:0,n:0};
+   record.x+=n.x;record.y+=n.y;record.n++;nodesMap.set(id,record);
+  }
+  for(const l of network.edges||[]){
+   if(!l?.from||!l?.to||!number(l.count)||l.count<=0)continue;
+   const k=String(l.from)+"|"+String(l.to);edges.set(k,(edges.get(k)||0)+l.count);
+  }
+ }
+ const nodes=[...nodesMap.values()].map(n=>({id:n.id,name:n.name,x:n.x/n.n,y:n.y/n.n}));
  const ids=new Set(nodes.map(n=>n.id));
- const links=[...edges].map(([key,count])=>{const [from,to]=key.split("|");return {from,to,count}}).filter(x=>ids.has(x.from)&&ids.has(x.to)).sort((a,b)=>b.count-a.count);
- const shotsFor=[],shotsAgainst=[];
- if(kind.shots.available)for(const e of kind.shots.events){
-  if(e.type!=="shot")continue;
-  const row={x:e.x,y:e.y,goal:e.outcome==="goal",player:e.player_name||"N/D"};
-  if(subset(e,team))shotsFor.push(row);
-  else if(kind.shots.matches.some(m=>normalize(m.home)===normalize(e.team)||normalize(m.away)===normalize(e.team)))shotsAgainst.push(row);
+ const links=[...edges].map(([key,count])=>{const [from,to]=key.split("|");return {from,to,count}}).filter(l=>ids.has(l.from)&&ids.has(l.to)).sort((a,b)=>b.count-a.count);
+ if(kind.shots.available)for(const m of kind.shots.matches){
+  const selected=identity(m,team);
+  for(const s of m.shots||[]){
+   if(!coords(s))continue;
+   const entry={x:s.x,y:s.y,goal:!!s.goal,player:s.player_name||"N/D"};
+   if(String(s.team_id)===String(selected))shotsFor.push(entry);
+   else if([String(m.home_id),String(m.away_id)].includes(String(s.team_id)))shotsAgainst.push(entry);
+  }
  }
  const lanes=[0,0,0];
- if(kind.progressions.available)for(const e of kind.progressions.events){
-  if(!subset(e,team)||!["pass","carry"].includes(e.type)||e.success===false)continue;
-  if(e.end_x-e.x<10)continue;
-  const idx=e.y<100/3?0:e.y>200/3?2:1;
-  lanes[idx]++;
- }
  return {kind,heat,nodes,links,shotsFor,shotsAgainst,lanes};
 }
 function svg(tag,props){const x=global.document.createElementNS(PITCH_NS,tag);for(const [k,v] of Object.entries(props||{}))x.setAttribute(k,String(v));return x}
