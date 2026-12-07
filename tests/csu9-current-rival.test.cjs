@@ -31,6 +31,8 @@ test("Con cobertura parcial no se fabrica progresion y se filtra por equipo",()=
  const model=engine.currentModel(data,"FC Goa");
  assert.equal(model.shotsFor.length,1);
  assert.equal(model.shotsAgainst.length,1);
+ assert.equal(model.shotsAgainst[0].x,24,"Remate recibido debe situarse hacia la portería propia");
+ assert.equal(model.shotsAgainst[0].y,58,"También se invierte el eje transversal al rotar 180 grados");
  assert.equal(model.kind.progressions.available,false);
  assert.equal(model.kind.actions.available,false);
 });
