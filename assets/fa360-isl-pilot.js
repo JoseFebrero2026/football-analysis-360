@@ -75,13 +75,15 @@ function sourceLink(root,href,title){
 }
 function fillSelect(id,names,current){
  const s=$(id);clear(s);
+ if(id==="currentClub"){const placeholder=el("option","","Seleccionar equipo de la ISL…");placeholder.value="";s.append(placeholder)}
  names.forEach(name=>{const x=el("option","",name);x.value=name;s.append(x)});
- s.value=names.includes(current)?current:names[0]||"";
+ s.value=id==="currentClub"?"":(names.includes(current)?current:names[0]||"");
  s.disabled=!names.length;
 }
 function setTheme(team){
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  global.FA360ClubTheme?.apply?.(LEAGUE,team);
+ if(!team){const mark=$("clubWatermark");if(mark)mark.textContent="ISL";}
  if(!theme){
   const root=global.document.documentElement;
   root.style.setProperty("--club-primary","#144654");root.style.setProperty("--club-accent","#458a93");
@@ -92,6 +94,14 @@ function setTheme(team){
 }
 function renderCurrent(){
  const club=$("currentClub").value;state.selected=club;setTheme(club);
+ if(!club){
+  ["metricMatches","metricPoints","metricRecord","metricGoals"].forEach(id=>put(id,"—"));
+  put("currentStatus","Selecciona un club: sus estadísticas, colores y escudo se mostrarán solo dentro de su análisis.");
+  put("currentDetails","Vista de competición: no se asigna a un club ninguna identidad por defecto.");
+  put("officialScope","Sin equipo seleccionado.");
+  const rows=$("resultRows");if(rows)rows.replaceChildren();
+  return;
+ }
  const data=sampleForTeam(state.live,state.official,club),box=$("currentStatus");
  const ids=["metricMatches","metricPoints","metricRecord","metricGoals"];
  if(!data.ok){
@@ -247,11 +257,11 @@ async function boot(){
  }
  if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT){
   const names=[...new Set(state.live.matches.flatMap(x=>[x.home,x.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
-  fillSelect("currentClub",names,"FC GOA");
+  fillSelect("currentClub",names,"");
  }
  if(state.history?.schema==="fa360.spatial-season-summary-v1"&&state.history.competition===LEAGUE&&state.history.season===PAST)
   fillSelect("historicClub",state.history.teams.map(x=>x.team).sort((a,b)=>a.localeCompare(b,"es")),"Goa");
- const r=$("currentClub");if(!r.disabled)renderCurrent();
+ const r=$("currentClub");setTheme("");if(!r.disabled)renderCurrent();
  const h=$("historicClub");if(!h.disabled)renderHistoric();
  renderVideos();renderRoster();showSummary();
  r.addEventListener("change",renderCurrent);h.addEventListener("change",renderHistoric);
