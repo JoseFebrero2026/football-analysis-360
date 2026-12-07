@@ -402,6 +402,8 @@ renderRivalExtras();
 async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
+ // No conservar datos de la liga anterior mientras se verifica la nueva.
+ state.league=null;state.leagueAudit=null;window.FA360ActiveLeagueId=null;
  $("team").disabled=true;
  $("team").value="";
  delete $("team").dataset.season;
@@ -424,7 +426,7 @@ async function loadLeague(){
    }catch(e){check={ok:false,reason:e.message}}
   }
   if(seq!==leagueRequest||$("competition").value!==slug)return;
-  state.league=doc;state.leagueAudit=check;
+  state.league=doc;state.leagueAudit=check;window.FA360ActiveLeagueId=slug;
   const names=[...new Set(doc.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   clear($("team"));option($("team"),"","Selecciona un equipo");names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
   const explicitTeam=new URLSearchParams(location.search).get("team");
@@ -459,7 +461,7 @@ async function loadLeague(){
   show("No se pudieron cargar o validar los datos de esta competición: "+e.message,"error");
  }
 }
-async function loadLive(){show("Consultando manifiesto del almacén semanal…");try{const [manifest,index]=await Promise.all([get("manifest.json"),get("live/index.json")]);state.index=index;clear($("competition"));(index.competitions||[]).filter(x=>x.status!=="unavailable").forEach(x=>option($("competition"),x.id,x.id.replaceAll("_"," · ")+(x.status==="stale"?" (copia anterior)":"")));$("competition").disabled=false;if([...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;$("provenance").textContent="Almacén creado "+manifest.generated_at+" · "+manifest.competitions+" competiciones · Datos según su origen, no todos los indicadores disponibles.";await loadLeague()}catch(e){show("Almacén no disponible: "+e.message+"; no se muestran datos de demostración inventados.","error")}}
+async function loadLive(){show("Consultando manifiesto del almacén semanal…");try{const [manifest,index]=await Promise.all([get("manifest.json"),get("live/index.json")]);state.index=index;clear($("competition"));(index.competitions||[]).filter(x=>x.status!=="unavailable").forEach(x=>option($("competition"),x.id,x.id.replaceAll("_"," · ")+(x.status==="stale"?" (copia anterior)":"")));$("competition").disabled=false;if([...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;const directTeam=new URLSearchParams(location.search).get("team");if((directTeam||window.FA360ComparePendingTeam)&&[...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";$("provenance").textContent="Almacén creado "+manifest.generated_at+" · "+manifest.competitions+" competiciones · Datos según su origen, no todos los indicadores disponibles.";await loadLeague()}catch(e){show("Almacén no disponible: "+e.message+"; no se muestran datos de demostración inventados.","error")}}
 const NS="http://www.w3.org/2000/svg";
 function element(name,attributes){const e=document.createElementNS(NS,name);Object.entries(attributes||{}).forEach(([k,v])=>e.setAttribute(k,String(v)));return e}
 function drawPitch(grid){
@@ -635,5 +637,5 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
 <script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-neutral-compare"></script>
-<script src="./fa360/isl-team-compare.js?v=20261207-csu10-racefix"></script>
+<script src="./fa360/isl-team-compare.js?v=20261207-csu10-navigation"></script>
 </body></html>

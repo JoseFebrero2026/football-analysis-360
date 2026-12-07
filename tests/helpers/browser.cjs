@@ -49,7 +49,7 @@ async function withPage(route, run, initScript) {
       "--user-data-dir="+profile,...(proxy ? ["--proxy-server="+proxy] : []),"about:blank"],{stdio:"ignore"});
     closed = once(browser,"close");
     const portFile = path.join(profile,"DevToolsActivePort");
-    await until(()=>existsSync(portFile),"puerto de Chromium",10000);
+    await until(()=>existsSync(portFile),"puerto de Chromium",20000);
     const port = (await fs.readFile(portFile,"utf8")).split("\n")[0];
     const pages = await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
     socket = new WebSocket(pages.find(p=>p.type==="page").webSocketDebuggerUrl);
