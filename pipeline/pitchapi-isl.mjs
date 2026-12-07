@@ -23,22 +23,18 @@ async function api(path,{optional=false}={}){
 }
 function shots(doc,homeId,awayId){
  if(!doc)return null;
- const found=new Map(),seen=new Set();
- function find(v,depth=0){
-  if(v===null||typeof v!=="object"||seen.has(v)||depth>7)return;seen.add(v);
-  if(Array.isArray(v)){for(const item of v)find(item,depth+1);return}
-  if(v.team_id&&("x" in v)&&("y" in v)&&("event_type" in v)){
-   const id=String(v.id||"");
-   if([homeId,awayId].includes(String(v.team_id))&&id&&validNumber(v.x,0,105)&&validNumber(v.y,0,68)){
-    found.set(id,{id,team_id:String(v.team_id),x:+(v.x/105*100).toFixed(4),
-     y:+(v.y/68*100).toFixed(4),player_name:v.player?.name||null,
-     goal:v.event_type==="Goal",xg:validNumber(v.expected_goals,0,1)?v.expected_goals:null});
-   }
-   return;
+ const found=[];
+ const periods=list(doc,["periods"]);
+ for(const period of periods){
+  for(const s of list(period,["shots"])){
+   const id=String(s?.team_id||"");
+   if(![homeId,awayId].includes(id)||!validNumber(s.x,0,105)||!validNumber(s.y,0,68))continue;
+   found.push({team_id:id,x:+(s.x/105*100).toFixed(4),
+    y:+(s.y/68*100).toFixed(4),player_name:s.player?.name||null,
+    goal:s.event_type==="Goal",xg:validNumber(s.expected_goals,0,1)?s.expected_goals:null});
   }
-  for(const [k,item]of Object.entries(v)){if(k!=="player"&&k!=="keeper")find(item,depth+1)}
  }
- find(doc);return {events:[...found.values()],coverage:found.size>0,reason:found.size?"Coordenadas de remate validadas":"Sin tiros con coordenadas reconocibles"};
+ return {events:found,coverage:periods.length>0,reason:periods.length?"Capa de remates disponible":"Proveedor sin periodos de remate"};
 }
 function heat(doc,homeId,awayId){
  if(!doc)return null;
@@ -46,7 +42,7 @@ function heat(doc,homeId,awayId){
  const result={};
  for(const t of candidates){
   const id=teamId(t);if(![homeId,awayId].includes(id))continue;
-  const grid=t.grid||t,frame=grid.frame||doc.grid?.frame||doc.frame;
+  const grid=t.grid||t,frame=grid.frame||t.frame||doc.frame||"acting_ltr";
   const cells=grid.cells||t.cells||grid.data||[];
   if(frame!=="acting_ltr"||!Array.isArray(cells)||!cells.every(c=>Array.isArray(c)&&c.length>=3&&
    Number.isInteger(c[0])&&c[0]>=0&&c[0]<16&&Number.isInteger(c[1])&&c[1]>=0&&c[1]<12&&validNumber(c[2],0,1e9)))continue;
@@ -89,7 +85,7 @@ if(!records.length)throw Error("La consulta de temporada no devolvió partidos f
 const teamCatalog=new Map(),matches=[];
 for(const m of records){
  const home=m.home_team||m.home,away=m.away_team||m.away;
- if(!home?.id||!away?.id||!home?.name||!away?.name||!/^m_[a-zA-Z0-9]{6}$/.test(m.id||""))continue;
+ if(!home?.id||!away?.id||!home?.name||!away?.name||!/^m_[a-zA-Z0-9_-]+$/.test(m.id||""))continue;
  const date=String(m.date||m.time_utc||"").slice(0,10);if(!/^2026-\d\d-\d\d$|^2027-\d\d-\d\d$/.test(date))continue;
  for(const t of [home,away])teamCatalog.set(t.id,{id:t.id,name:t.name,image_url:typeof t.image_url==="string"&&/^https:\/\//.test(t.image_url)?t.image_url:null});
  const [shotRes,heatRes,netRes]=await Promise.allSettled([
