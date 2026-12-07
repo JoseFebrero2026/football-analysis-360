@@ -134,3 +134,21 @@
 #fa360PlayerHeatPitch svg{width:100%;height:auto;display:block}
 #fa360IndividualHeat a{font-size:12px;color:#125d70}
 @media print{#fa360IndividualHeat{break-inside:avoid;box-shadow:none;padding:7px}#fa360PlayerHeatPitch svg{max-height:70mm;width:auto;margin:0 auto}}
+
+/* CSU10: visuales compactos si el proveedor no acredita eventos. */
+.rival-pitch-card.rival-no-spatial-data{min-height:0;box-shadow:none;background:#f8fafc;border-style:dashed}
+.rival-pitch-card.rival-no-spatial-data.wide{grid-column:1/-1}
+.rival-pitch-card.rival-no-spatial-data .rival-pitch-box{min-height:0;background:#f1f5f8;overflow:visible}
+.rival-missing-indicator{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:6px;min-height:70px;padding:12px 16px;border-left:4px solid var(--club-accent,#ffbc00);color:#516579}
+.rival-missing-indicator strong{font-size:13px;color:#23455a}
+.rival-missing-indicator span{font-size:11px;line-height:1.5}
+.rival-report-heading{align-items:center}
+.rival-report-club-badge{display:flex;align-items:center;gap:10px;padding:6px 12px;border:1px solid #d8e6ee;border-top:3px solid var(--club-accent,#ffbc00);border-radius:11px;box-shadow:0 4px 14px #09283a14;background:#fff;max-width:225px}
+.rival-report-club-badge[hidden]{display:none}
+.rival-report-club-badge img{max-width:48px;max-height:59px;object-fit:contain}
+.rival-report-club-badge span{font-weight:800;font-size:12px;color:var(--club-primary,#102e48)}
+.rival-report-watermark{right:1%;top:9%;width:min(580px,57%);max-height:700px;opacity:.085}
+#fa360IndividualHeat[hidden]{display:none!important}
+#fa360PlayerHeatPitch:empty{display:none!important;min-height:0}
+#fa360IndividualHeat #fa360PlayerHeatPitch{background:#0b3541}
+@media print{.rival-no-spatial-data{break-inside:avoid}.rival-missing-indicator{min-height:0;padding:5px 8px}.rival-report-club-badge img{max-height:36px}}
