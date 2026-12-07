@@ -96,28 +96,22 @@ function openAnalysis(side){
  const club=byId(el(side==="a"?"compareClubA":"compareClubB")?.value);
  const current=el("team"),competition=el("competition");
  if(!club||!current||!competition)return;
- // La comparativa procede del corte local auditado; el almacén semanal remoto
- // puede seguir cargándose o no estar accesible. No bloquear al usuario.
- const needsRemoteLoad=current.disabled||current.dataset.season!==SEASON;
- if(needsRemoteLoad)w.FA360ComparePendingTeam=club.name;
- else w.FA360ComparePendingTeam=null;
- if(![...competition.options].some(option=>option.value===LEAGUE)){
-  const option=tag("option","Indian Super League · 2026/27");
-  option.value=LEAGUE;competition.append(option);
+ // El nombre visible no certifica que el almacen corresponda a ISL:
+ // contrastar competencia realmente cargada y temporada.
+ const option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
+ const ready=w.FA360ActiveLeagueId===LEAGUE&&competition.value===LEAGUE&&
+  current.dataset.season===SEASON&&!current.disabled&&!!option;
+ w.FA360ComparePendingTeam=ready?null:club.name;
+ if(![...competition.options].some(opt=>opt.value===LEAGUE)){
+  const opt=tag("option","Indian Super League · 2026/27");opt.value=LEAGUE;competition.append(opt);
  }
  competition.value=LEAGUE;competition.disabled=false;
- let option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
- if(!option||current.disabled||current.dataset.season!==SEASON){
-  clear(current);
-  const placeholder=tag("option","Selecciona un equipo");placeholder.value="";current.append(placeholder);
-  for(const entry of [...snapshot.clubs].sort((a,b)=>a.name.localeCompare(b.name,"es"))){
-   const opt=tag("option",entry.name);opt.value=entry.name;current.append(opt);
-  }
-  current.dataset.season=SEASON;current.disabled=false;
-  option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
+ if(ready){
+  current.value=option.value;current.dispatchEvent(new Event("change",{bubbles:true}));
+ }else{
+  setStatus("Abriendo "+club.name+" · verificando datos ISL 2026/27…",false);
+  competition.dispatchEvent(new Event("change",{bubbles:true}));
  }
- if(!option){setStatus("No se ha podido abrir el club en el módulo de análisis.",false);return}
- current.value=option.value;current.dispatchEvent(new Event("change",{bubbles:true}));
  d.querySelector('[data-tab="rival"]')?.click();
  el("rivalVisualReport")?.scrollIntoView?.({behavior:"smooth",block:"start"});
 }
