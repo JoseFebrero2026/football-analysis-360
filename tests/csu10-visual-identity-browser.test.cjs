@@ -6,13 +6,16 @@ test("Bengaluru uses its club palette/crest; unavailable shots never occupy a wh
  {skip:!chrome&&"Requires Chromium",timeout:90000},
  async()=>withPage("demo-csu5.html?team=Bengaluru%20FC#rival",async({wait,evaluate})=>{
   await wait('document.querySelector("#team").value==="Bengaluru FC" && document.querySelector("#team").dataset.season==="2026/27"');
-  await wait('document.querySelector("#rivalReportClubBadge img") && document.querySelector("#currentShotsFor .rival-missing-indicator")');
+  await wait('document.querySelector("#rivalReportClubBadge img") && document.querySelector("#rivalAggregateDashboard .rival-aggregate-card")');
   assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim()'),"#2B479C");
   assert.equal(await evaluate('document.body.getAttribute("data-club-theme")'),"isl-656");
   assert.equal(await evaluate('document.querySelector("#rivalReportClubBadge img").getAttribute("src")'),"./assets/isl-crests/Bengaluru_FC.svg");
   await wait('document.querySelector("#rivalReportClubBadge img").complete && document.querySelector("#rivalReportClubBadge img").naturalWidth>0');
   assert.equal(await evaluate('!!document.querySelector("#clubWatermark img")'),true);
-  assert.equal(await evaluate('document.querySelector("#currentShotsFor svg")===null && document.querySelector("#currentShotsAgainst svg")===null && document.querySelector("#currentLanes svg")===null'),true);
+  assert.equal(await evaluate('document.querySelector(".rival-visual-grid").hidden'),true);
+  assert.equal(await evaluate('document.querySelectorAll("#rivalAggregateDashboard .rival-aggregate-card").length'),4);
+  assert.match(await evaluate('document.querySelector("#rivalAggregateDashboard").textContent'),/Remates \/ partido/);
+  assert.ok(await evaluate('document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().height >= 120'));
   assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
  }));
 test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",

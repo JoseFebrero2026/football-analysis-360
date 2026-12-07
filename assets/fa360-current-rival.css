@@ -152,3 +152,60 @@
 #fa360PlayerHeatPitch:empty{display:none!important;min-height:0}
 #fa360IndividualHeat #fa360PlayerHeatPitch{background:#0b3541}
 @media print{.rival-no-spatial-data{break-inside:avoid}.rival-missing-indicator{min-height:0;padding:5px 8px}.rival-report-club-badge img{max-height:36px}}
+
+/* CSU10: identidad protagonista DENTRO del informe y dashboard con datos agregados.
+   Las piezas espaciales solo se muestran si existe cobertura documentada. */
+#rivalVisualReport .rival-visual-grid[hidden],#rivalAggregateDashboard[hidden]{display:none!important}
+#rivalVisualReport .rival-report-heading{display:grid;grid-template-columns:clamp(120px,20%,240px) minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px);padding:17px 18px;border-radius:17px;background:linear-gradient(120deg,var(--club-primary,#102e48),#17475a);color:white;overflow:hidden}
+#rivalVisualReport .rival-report-heading>div:not(.rival-report-club-badge){grid-column:2;grid-row:1;min-width:0}
+#rivalVisualReport .rival-report-heading h2{color:#fff;font-size:clamp(19px,2.1vw,28px)}
+#rivalVisualReport .rival-report-heading .section-eyebrow{color:var(--club-accent,#ffd46c)}
+#rivalVisualReport .rival-report-heading p{color:#deebf0;margin-top:8px}
+#rivalVisualReport .rival-report-club-badge{grid-column:1;grid-row:1;display:grid;place-items:center;gap:4px;width:100%;max-width:none;min-height:180px;padding:8px;background:#ffffffed;border:3px solid var(--club-accent,#ffbc00);border-radius:14px;box-shadow:0 10px 24px #001c302e}
+#rivalVisualReport .rival-report-club-badge[hidden]{display:none}
+#rivalVisualReport .rival-report-club-badge img{max-width:95%;width:auto;height:clamp(125px,14vw,175px);max-height:180px;object-fit:contain}
+#rivalVisualReport .rival-report-club-badge strong{color:var(--club-primary,#143d50);font-size:13px;text-align:center}
+#rivalVisualReport .rival-report-actions{grid-column:3;grid-row:1;align-self:start}
+#rivalVisualReport .rival-report-actions button{background:var(--club-accent,#ffbc00);color:#082c3e}
+#rivalVisualReport .rival-report-watermark{position:absolute!important;z-index:0!important;right:2%;top:3%;width:min(610px,65%);max-height:720px;opacity:.11;object-fit:contain;pointer-events:none}
+#rivalVisualReport .rival-aggregate-dashboard{padding:18px 19px;margin:17px 0;border-radius:15px;background:#fff;border:1px solid #d5e5eb;border-top:5px solid var(--club-accent,#ffbc00);box-shadow:0 8px 24px #123e4d14}
+#rivalVisualReport .rival-aggregate-dashboard h3{margin:0 0 4px;color:var(--club-primary,#163d50);font-size:19px}
+#rivalVisualReport .rival-aggregate-note{color:#526a78;font-size:11px;line-height:1.55}
+#rivalVisualReport .rival-aggregate-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+#rivalVisualReport .rival-aggregate-card{padding:13px;border:1px solid #dfe9ef;border-radius:12px;background:#f9fbfd}
+#rivalVisualReport .rival-aggregate-card>strong{display:block;color:#193e51;font-size:13px;margin-bottom:10px}
+#rivalVisualReport .rival-bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:11px;color:#425b6d;margin-bottom:8px}
+#rivalVisualReport .rival-bar-row b{font-variant-numeric:tabular-nums;font-size:12px;color:#153a51}
+#rivalVisualReport .rival-bar-track{grid-column:1/-1;width:100%;height:10px;border-radius:20px;overflow:hidden;background:#e4edf0}
+#rivalVisualReport .rival-bar-fill{display:block;height:100%;border-radius:20px}
+#rivalVisualReport .rival-bar-fill.club{background:var(--club-accent,#edb934)}
+#rivalVisualReport .rival-bar-fill.reference{background:#789bad}
+#rivalVisualReport .rival-aggregate-result{padding:12px;background:#f4f8fa;border-radius:11px;color:#21445a;font-size:12px}
+#rivalVisualReport .rival-aggregate-result>strong{display:block;margin-bottom:8px}
+#rivalVisualReport .rival-result-bar{display:flex;height:17px;overflow:hidden;border-radius:12px;background:#e0e9ed}
+#rivalVisualReport .rival-result-bar .won{background:#16775f}
+#rivalVisualReport .rival-result-bar .drawn{background:#edbb48}
+#rivalVisualReport .rival-result-bar .lost{background:#c64e50}
+@media(max-width:850px){
+ #rivalVisualReport .rival-report-heading{grid-template-columns:140px minmax(0,1fr)}
+ #rivalVisualReport .rival-report-actions{grid-column:2;grid-row:2}
+ #rivalVisualReport .rival-report-club-badge{min-height:150px}
+ #rivalVisualReport .rival-report-club-badge img{height:120px}
+}
+@media(max-width:560px){
+ #rivalVisualReport .rival-report-heading{grid-template-columns:105px minmax(0,1fr);padding:10px}
+ #rivalVisualReport .rival-report-club-badge{min-height:115px;padding:4px}
+ #rivalVisualReport .rival-report-club-badge img{height:92px}
+ #rivalVisualReport .rival-report-club-badge strong{font-size:10px}
+ #rivalVisualReport .rival-report-heading h2{font-size:18px}
+ #rivalVisualReport .rival-aggregate-metrics{grid-template-columns:1fr}
+}
+@media print{
+ #rivalVisualReport .rival-report-heading{grid-template-columns:24mm minmax(0,1fr) auto;padding:2mm;gap:3mm}
+ #rivalVisualReport .rival-report-club-badge{min-height:0;padding:1mm}
+ #rivalVisualReport .rival-report-club-badge img{height:18mm;max-height:18mm}
+ #rivalVisualReport .rival-report-club-badge strong{font-size:7px}
+ #rivalVisualReport .rival-aggregate-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm}
+ #rivalVisualReport .rival-aggregate-card{padding:2mm}
+ #rivalVisualReport .rival-aggregate-dashboard{padding:3mm;box-shadow:none;break-inside:avoid}
+}
