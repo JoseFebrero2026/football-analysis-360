@@ -70,7 +70,12 @@ function currentModel(doc,team){
    if(!coords(s))continue;
    const entry={x:s.x,y:s.y,goal:!!s.goal,player:s.player_name||"N/D"};
    if(String(s.team_id)===String(selected))shotsFor.push(entry);
-   else if([String(m.home_id),String(m.away_id)].includes(String(s.team_id)))shotsAgainst.push(entry);
+   else if([String(m.home_id),String(m.away_id)].includes(String(s.team_id))){
+    // PitchAPI orienta todos los tiros hacia x=105, incluso los del rival.
+    // En perspectiva del equipo estudiado, los tiros recibidos atacan
+    // NUESTRA porteria (izquierda): rotacion completa de 180 grados.
+    shotsAgainst.push({...entry,x:100-entry.x,y:100-entry.y});
+   }
   }
  }
  const lanes=[0,0,0];
@@ -196,8 +201,10 @@ function render(){
  const sum=a=>a.reduce((x,y)=>x+y,0);
  visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
  visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
+ if(model.kind.passes.available){const foot=byId("currentNetworkFoot");if(foot)foot.textContent+=" · Red: hasta la primera sustitución de cada equipo; no representa 90 minutos."}
  visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor),model.shotsFor.length);
  visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst),model.shotsAgainst.length);
+ if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}
  visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
 }
 async function load(){
