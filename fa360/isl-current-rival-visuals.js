@@ -314,7 +314,7 @@ function paintHalfShots(id,title,arr,available,reason,received){
  }
  holder.append(pitch);
  const foot=byId(id+"Foot");
- if(foot)foot.textContent=available?count+" remates en medio campo ofensivo · "+reason+(received?" · Portería propia arriba.":" · Portería rival arriba."):"N/D · "+reason;
+ if(foot)foot.textContent=available?count+" de "+arr.length+" remates localizados en medio campo ofensivo"+(count<arr.length?" ("+(arr.length-count)+" desde campo propio, fuera del encuadre)":"")+" · "+reason+(received?" · Portería propia arriba.":" · Portería rival arriba."):"N/D · "+reason;
 }
 function render(){
  const select=byId("team");
@@ -376,7 +376,7 @@ async function load(){
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
-const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load});
+const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load,halfPitch,drawHalfShots});
 global.FA360CurrentRivalVisuals=API;
 if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
 else if(global.document)load();
