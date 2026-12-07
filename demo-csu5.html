@@ -448,7 +448,16 @@ async function loadLeague(){
    " · proveedor "+(doc.provenance?.provider||"sin identificar")+
    " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
   renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
-  show("Datos cargados. Selecciona un club: sus estadísticas y mapas muestran únicamente la cobertura acreditada.");$("competition").disabled=false;if([...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;$("provenance").textContent="Almacén creado "+manifest.generated_at+" · "+manifest.competitions+" competiciones · Datos según su origen, no todos los indicadores disponibles.";await loadLeague()}catch(e){show("Almacén no disponible: "+e.message+"; no se muestran datos de demostración inventados.","error")}}
+  show("Datos cargados. Selecciona un club: sus estadísticas y mapas muestran únicamente la cobertura acreditada.");
+ }catch(e){
+  if(seq!==leagueRequest)return;
+  state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
+  $("leagueAuditStatus").textContent="ERROR: "+e.message;
+  $("leagueAuditStatus").dataset.warning="true";
+  show("No se pudieron cargar o validar los datos de esta competición: "+e.message,"error");
+ }
+}
+async function loadLive(){show("Consultando manifiesto del almacén semanal…");try{const [manifest,index]=await Promise.all([get("manifest.json"),get("live/index.json")]);state.index=index;clear($("competition"));(index.competitions||[]).filter(x=>x.status!=="unavailable").forEach(x=>option($("competition"),x.id,x.id.replaceAll("_"," · ")+(x.status==="stale"?" (copia anterior)":"")));$("competition").disabled=false;if([...$("competition").options].some(o=>o.value==="IND_1_super-league"))$("competition").value="IND_1_super-league";if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;$("provenance").textContent="Almacén creado "+manifest.generated_at+" · "+manifest.competitions+" competiciones · Datos según su origen, no todos los indicadores disponibles.";await loadLeague()}catch(e){show("Almacén no disponible: "+e.message+"; no se muestran datos de demostración inventados.","error")}}
 const NS="http://www.w3.org/2000/svg";
 function element(name,attributes){const e=document.createElementNS(NS,name);Object.entries(attributes||{}).forEach(([k,v])=>e.setAttribute(k,String(v)));return e}
 function drawPitch(grid){
