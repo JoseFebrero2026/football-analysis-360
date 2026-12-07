@@ -84,7 +84,7 @@ async function loadReconciledLeague(){
 }
 function setWatermark(){
  const mark=$("homeWatermark");if(mark)mark.textContent="FA360";
- put("crestSource","Marca independiente FOOTBALL ANALYSIS 360° · Indian Super League como liga piloto. FC Goa se muestra solo como ejemplo.");
+ put("crestSource","Marca independiente FA360 · ISL como liga piloto · FC Goa solo como ejemplo.");
 }
 function renderPitch(data){
  const target=$("previewPitch");
