@@ -171,7 +171,8 @@ function renderIdentity(team){
  if(!img||!report)return;
  const extra=cache.spatial?.team_catalog?.find(t=>normalize(t.name)===normalize(team));
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
- const source=(typeof extra?.image_url==="string"&&okUrl(extra.image_url))?extra.image_url:theme?.crest||null;
+ // No reutilizar escudos remotos de PitchAPI/ISL sin licencia de imagen explícita.
+ const source=theme?.crest||null;
  let mark=byId("rivalReportWatermark");
  if(!mark){mark=global.document.createElement("img");mark.id="rivalReportWatermark";mark.className="rival-report-watermark";mark.alt="";mark.setAttribute("aria-hidden","true");report.prepend(mark)}
  const show=!!source;
@@ -179,7 +180,7 @@ function renderIdentity(team){
  if(show){img.src=source;mark.src=source;img.alt="Escudo de "+team}
  else {img.removeAttribute("src");mark.removeAttribute("src")}
  if(note)note.textContent=show?
-   (extra?.image_url?"Escudo del catálogo PitchAPI · temporada "+SEASON:"Escudo local verificado en FA360"):
+   "Escudo facilitado para los informes locales FA360":
    "Identidad neutral FA360 · escudo del club no verificado";
 }
 function render(){
