@@ -32,3 +32,19 @@ test("Comparativa ISL permite dos clubes cualesquiera, imprime solo su tabla y a
   await wait('document.querySelector("#team").value==="Odisha FC" && document.querySelector("#pane-rival").hidden===false');
   assert.equal(await evaluate('document.querySelector("#rivalVisualTeam").textContent'),"Odisha FC · 2026/27");
  }));
+
+test("CSU10: desde LaLiga cargada, abrir Odisha cambia tambien el almacen y presenta sus resultados ISL",
+ {skip:!chrome&&"Requiere Chromium",timeout:90000},async()=>withPage("demo-csu5.html#compare",async({wait,evaluate})=>{
+  await wait('document.querySelector("#compareClubA").options.length===14 && !document.querySelector("#compareClubB").disabled');
+  await wait('!document.querySelector("#competition").disabled && [...document.querySelector("#competition").options].some(o=>o.value==="ESP_1_la-liga")');
+  await evaluate('document.querySelector("#competition").value="ESP_1_la-liga";document.querySelector("#competition").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#competition").value==="ESP_1_la-liga" && document.querySelector("#team").dataset.season==="2026/27" && !document.querySelector("#team").disabled');
+  await evaluate('document.querySelector("#compareClubA").value="1499";document.querySelector("#compareClubA").dispatchEvent(new Event("change"))');
+  await evaluate('document.querySelector("#compareClubB").value="1874";document.querySelector("#compareClubB").dispatchEvent(new Event("change"))');
+  await wait('!document.querySelector("#compareOpenA").disabled');
+  await evaluate('document.querySelector("#compareOpenA").click()');
+  await wait('document.querySelector("#competition").value==="IND_1_super-league" && document.querySelector("#team").value==="Odisha FC" && document.querySelector("#pane-rival").hidden===false');
+  await wait('document.querySelector("#results").children.length===5 && document.querySelector("#games").textContent==="5"');
+  assert.match(await evaluate('document.querySelector("#provenance").textContent'),/IND_1_super-league/);
+  assert.match(await evaluate('document.querySelector("#interpretation").textContent'),/Odisha FC/);
+ }));
