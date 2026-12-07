@@ -184,20 +184,17 @@ function renderTotals(team){
  }
 }
 function renderIdentity(team){
- const img=byId("rivalTeamCrest"),note=byId("rivalClubIdentityNote"),report=byId("rivalVisualReport");
- if(!img||!report)return;
+ const report=byId("rivalVisualReport");
+ if(!report)return;
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  // No reproducir imágenes remotas de PitchAPI o ISL sin licencia explícita de terceros.
  const source=theme?.crest||null;
  let mark=byId("rivalReportWatermark");
  if(!mark){mark=global.document.createElement("img");mark.id="rivalReportWatermark";mark.className="rival-report-watermark";mark.alt="";mark.setAttribute("aria-hidden","true");report.prepend(mark)}
  const show=!!source;
- img.hidden=!show;mark.hidden=!show;
- if(show){img.src=source;mark.src=source;img.alt="Escudo de "+team}
- else {img.removeAttribute("src");mark.removeAttribute("src")}
- if(note)note.textContent=show?
-   "Escudo facilitado para los informes locales FA360":
-   "Identidad neutral FA360 · escudo del club no verificado";
+ mark.hidden=!show;
+ if(show)mark.src=source;
+ else mark.removeAttribute("src");
 }
 function renderPassEvidence(doc,team){
  const holder=byId("currentNetwork");
@@ -246,7 +243,20 @@ function render(){
  if(!team){text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");return}
  const doc=cache.spatial,model=currentModel(doc,team);
  const sourceOk=audit(doc);
- text("rivalVisualStatus",sourceOk.ok?("Datos espaciales de "+SEASON+" disponibles por cobertura acreditada. No representan partidos ausentes."):"SIN DATOS ESPACIALES ACTUALES · "+sourceOk.reason);
+ const coveredKinds=["actions","shots","passes","progressions"].filter(k=>model.kind[k].available);
+ const counted=new Set(coveredKinds.flatMap(k=>model.kind[k].matches.map(m=>m.id)));
+ const teamMatches=(doc?.matches||[]).filter(m=>normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team));
+ const hasConnections=teamMatches.some(m=>m.passes_summary?.[identity(m,team)]?.edges?.length>0);
+ const parts=[];
+ if(model.kind.actions.available)parts.push("mapa de calor");
+ if(model.kind.shots.available)parts.push("remates");
+ if(model.kind.passes.available||hasConnections)parts.push("conexiones de pase");
+ const status=byId("rivalVisualStatus");
+ if(status)status.dataset.ready=parts.length?"true":"false";
+ text("rivalVisualStatus",!cache.loaded?"Consultando datos espaciales del equipo…":
+  !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
+  !parts.length?"Sin eventos espaciales del equipo "+team+" en 2026/27. El almacén cubre otros clubes, no este.":
+  "Cobertura PARCIAL de "+team+": "+Math.max(counted.size,teamMatches.length)+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
   const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;
