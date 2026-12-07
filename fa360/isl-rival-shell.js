@@ -6,7 +6,7 @@
 const d=w.document;
 function elt(tag,className,content){const e=d.createElement(tag);if(className)e.className=className;if(content!==undefined)e.textContent=content;return e}
 function card(index,title,id,foot){
- const a=elt("article","rival-pitch-card"+(index===5?" wide":""));
+ const a=elt("article","rival-pitch-card"+(index===5?" wide":"")+(index===3||index===4?" rival-shot-half":""));
  a.append(elt("h3","",String(index).padStart(2,"0")+" · "+title));
  const p=elt("div","rival-pitch-box");p.id=id;p.setAttribute("aria-label",title);a.append(p);
  const note=elt("p","",foot);note.id=id+"Foot";a.append(note);

@@ -155,6 +155,34 @@ function drawLanes(p,m){
   n.textContent=(100*counts[i]/total).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";p.append(n);
  }
 }
+/* Reparto de actividad por carril: NO son progresiones ofensivas. */
+function laneActivity(heat){
+ const bands=[0,0,0];
+ if(!Array.isArray(heat)||heat.length!==192||heat.some(n=>!number(n)||n<0))return null;
+ for(let y=0;y<12;y++)for(let x=0;x<16;x++)bands[Math.floor(y/4)]+=heat[y*16+x];
+ return bands;
+}
+function renderLaneActivity(model){
+ const holder=byId("currentLanes"),foot=byId("currentLanesFoot");
+ if(!holder)return;
+ const d=model.kind.actions,counts=laneActivity(model.heat);
+ if(!d.available||!counts||!counts.some(Boolean)){
+  paint("currentLanes","Acciones por carril",()=>{},false,0,"Sin acciones territoriales; progresiones con coordenadas de inicio y final: N/D.");return;
+ }
+ const p=basePitch("Acciones con balón por carril, no progresiones ofensivas");
+ const total=counts.reduce((a,b)=>a+b,0);
+ const ys=[91,200,307],names=["CARRIL IZQUIERDO","CARRIL CENTRAL","CARRIL DERECHO"];
+ for(let i=0;i<3;i++){
+  const ratio=counts[i]/total,y=ys[i],tip=190+230*ratio;
+  const path=i===0?"M 118 "+y+" Q "+(tip-70)+" "+y+" "+tip+" 200":i===2?"M 118 "+y+" Q "+(tip-70)+" "+y+" "+tip+" 200":"M 118 "+y+" L "+tip+" "+y;
+  p.append(svg("path",{d:path,stroke:"#ffd15d","stroke-width":12,fill:"none",opacity:.78,"stroke-linecap":"round"}));
+  const label=svg("text",{x:25,y:y-25,fill:"#f1f8f6","font-size":15,"font-weight":750});label.textContent=names[i];p.append(label);
+  const pct=svg("text",{x:i===1?tip+8:470,y:i===0?169:i===2?237:y-14,fill:"#ffda77","font-size":21,"font-weight":850});pct.textContent=(100*ratio).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";p.append(pct);
+ }
+ const label=svg("text",{x:320,y:377,"text-anchor":"middle",fill:"#fff","font-size":14,"font-weight":800});label.textContent="ACCIONES CON BALÓN · NO PROGRESIONES";p.append(label);
+ holder.replaceChildren(p);
+ if(foot)foot.textContent=total+" acciones con balón en "+d.matches.length+" partido(s): "+["izquierdo","central","derecho"].map((n,i)=>n+" "+counts[i]).join(" · ")+". Actividad territorial, NO progresiones ofensivas. Progresiones reales: N/D.";
+}
 function teamTotals(){
  const d=cache.totals,team=byId("team")?.value||"";
  if(d?.schema!=="fa360.isl.club-totals-v1"||d.season!==SEASON||d.competition!==LEAGUE)return null;
@@ -204,39 +232,117 @@ function passEvidence(doc,team){
  return matches.map(m=>({match:m,summary:m.passes_summary?.[identity(m,team)]}))
   .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.edges.length>0&&x.summary.window?.kind==="first_substitution"&&number(x.summary.window.until_seconds)&&x.summary.window.until_seconds>0&&x.summary.edges.every(e=>e?.from&&e?.to&&Number.isSafeInteger(e.count)&&e.count>0));
 }
+/* Red RELACIONAL sobre un campograma. La disposición visual no equivale
+ * a coordenadas reales: las posiciones medias originales carecen de
+ * orientación de campo acreditada, pero conexiones y recuentos sí son reales.
+ */
 function renderPassEvidence(doc,team){
  const holder=byId("currentNetwork");
  const note=byId("currentNetworkFoot");
  if(!holder||!note)return false;
  const pieces=passEvidence(doc,team);
  if(!pieces.length)return false;
- const d=new Map(),sample=pieces[0].match;
+ const edges=new Map(),players=new Map();
  for(const {summary} of pieces){
-  for(const e of summary.edges){
-   if(!e.from||!e.to||!Number.isInteger(e.count)||e.count<=0)continue;
-   const key=e.from+"|"+e.to,record=d.get(key)||{from:e.from_name||e.from,to:e.to_name||e.to,count:0};
-   record.count+=e.count;d.set(key,record);
+  for(const n of summary.nodes||[])if(n.player_id){
+   players.set(String(n.player_id),{id:String(n.player_id),name:n.name||String(n.player_id),shirt:n.shirt_number});
+  }
+  for(const edge of summary.edges){
+   if(!edge.from||!edge.to||!Number.isSafeInteger(edge.count)||edge.count<=0)continue;
+   const from=String(edge.from),to=String(edge.to),key=from+"|"+to;
+   const item=edges.get(key)||{from,to,count:0};
+   item.count+=edge.count;edges.set(key,item);
+   if(!players.has(from))players.set(from,{id:from,name:edge.from_name||from});
+   if(!players.has(to))players.set(to,{id:to,name:edge.to_name||to});
   }
  }
- if(!d.size)return false;
- const top=[...d.values()].sort((a,b)=>b.count-a.count).slice(0,9),max=Math.max(...top.map(e=>e.count));
- const svgRoot=svg("svg",{viewBox:"0 0 640 400",role:"img","aria-label":"Principales conexiones de pase de "+team+"; gráfico de relaciones no espacial"});
- svgRoot.append(svg("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
- const header=svg("text",{x:30,y:31,fill:"#fff","font-size":15,"font-weight":750});
- header.textContent="Conexiones dirigidas (no espaciales)";svgRoot.append(header);
- for(let i=0;i<top.length;i++){
-  const e=top[i],y=62+i*34;
-  const name=svg("text",{x:30,y,fill:"#edf5f5","font-size":12});
-  name.textContent=(e.from+" → "+e.to).slice(0,68);
-  const title=svg("title");title.textContent=e.from+" pasa a "+e.to+" · "+e.count+" pases";name.append(title);svgRoot.append(name);
-  svgRoot.append(svg("rect",{x:31,y:y+6,width:Math.max(3,500*e.count/max),height:6,fill:"#eec655",rx:3}));
-  const val=svg("text",{x:601,y:y+3,fill:"#ffda77","font-size":13,"text-anchor":"end","font-weight":700});
-  val.textContent=String(e.count);svgRoot.append(val);
+ if(!edges.size||!players.size)return false;
+ const directed=[...edges.values()].sort((a,b)=>b.count-a.count).slice(0,40);
+ const traffic=new Map();
+ for(const edge of directed){traffic.set(edge.from,(traffic.get(edge.from)||0)+edge.count);traffic.set(edge.to,(traffic.get(edge.to)||0)+edge.count)}
+ const nodes=[...players.values()].sort((a,b)=>(traffic.get(b.id)||0)-(traffic.get(a.id)||0)).slice(0,15);
+ const present=new Set(nodes.map(n=>n.id));
+ const links=directed.filter(e=>present.has(e.from)&&present.has(e.to));
+ const max=Math.max(1,...links.map(e=>e.count));
+ const root=basePitch("Red relacional de pases de "+team+"; campo esquemático sin geolocalización de jugadores");
+ // Posiciones de nodos calculadas como esquema radial únicamente para
+ // legibilidad, NO son posiciones medias, formaciones o zonas observadas.
+ const location=new Map();
+ const cx=320,cy=200,rx=235,ry=139;
+ nodes.forEach((n,i)=>{
+  const t=-Math.PI/2+2*Math.PI*i/nodes.length;
+  location.set(n.id,{x:cx+rx*Math.cos(t),y:cy+ry*Math.sin(t)});
+ });
+ for(const link of links){
+  const a=location.get(link.from),b=location.get(link.to);
+  const line=svg("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,
+   stroke:"#f9c84e","stroke-width":(1+5*link.count/max).toFixed(2),opacity:.65});
+  const title=svg("title");title.textContent=players.get(link.from)?.name+" → "+players.get(link.to)?.name+" · "+link.count+" pases";line.append(title);root.append(line);
  }
- holder.replaceChildren(svgRoot);
+ nodes.forEach(n=>{
+  const p=location.get(n.id),circle=svg("circle",{cx:p.x,cy:p.y,r:12,fill:"#f8fafb",stroke:"#f5b62a","stroke-width":2});
+  const label=svg("title");label.textContent=n.name+" · jugador en esquema NO posicional";circle.append(label);root.append(circle);
+  const shirt=svg("text",{x:p.x,y:p.y+4,"text-anchor":"middle",fill:"#0f3141","font-size":11,"font-weight":800});
+  shirt.textContent=n.shirt||String(nodes.indexOf(n)+1);root.append(shirt);
+ });
+ const tag=svg("rect",{x:131,y:6,width:378,height:29,rx:9,fill:"#102f40",opacity:.94});root.append(tag);
+ const label=svg("text",{x:320,y:25,"text-anchor":"middle",fill:"#fff","font-size":15,"font-weight":750});
+ label.textContent="RED RELACIONAL · POSICIONES ESQUEMÁTICAS";root.append(label);
+ holder.replaceChildren(root);
  const windows=pieces.map(x=>Math.round(x.summary.window.until_seconds/60)+"′").join(", ");
- note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · ventana hasta primera sustitución ("+windows+"). Relaciones y recuentos reales; ubicación de los jugadores NO verificada, por lo que no se dibujan posiciones sobre el campo.";
+ note.textContent="PitchAPI · "+pieces.length+" partido(s) · "+nodes.length+" jugadores, "+links.length+" conexiones dirigidas · hasta primera sustitución ("+windows+"). Ubicación de los nodos: ESQUEMÁTICA, NO coordenadas reales de jugadores. Los recuentos y nombres de las conexiones sí proceden de los eventos.";
  return true;
+}
+/* El ataque se representa vertical, con portería arriba y media pista.
+ * La proyección de los tiros en contra respeta la rotación previa de 180°
+ * al invertir ambos ejes: se vuelven a orientar a la portería superior.
+ */
+function halfPitch(label){
+ const root=svg("svg",{viewBox:"0 0 420 500",role:"img","aria-label":label});
+ root.append(svg("rect",{x:8,y:5,width:404,height:490,rx:12,fill:"#0b3541"}));
+ const g=svg("g",{stroke:"#e5f1ef","stroke-width":2.2,fill:"none"});
+ [
+ svg("rect",{x:21,y:33,width:378,height:450}),
+ svg("rect",{x:90,y:33,width:240,height:151}),
+ svg("rect",{x:163,y:33,width:94,height:53}),
+ svg("line",{x1:21,y1:483,x2:399,y2:483}),
+ svg("path",{d:"M 142 184 A 70 70 0 0 0 278 184"}),
+ svg("circle",{cx:210,cy:144,r:3,fill:"#e5f1ef"}),
+ svg("rect",{x:180,y:22,width:60,height:11}),
+ svg("line",{x1:180,y1:22,x2:240,y2:22})
+ ].forEach(x=>g.append(x));root.append(g);
+ return root;
+}
+function drawHalfShots(root,arr,received){
+ const width=378,height=450;
+ let visible=0;
+ for(const shot of arr){
+  // Los tiros recibidos están rotados 180° en currentModel;
+  // deshacemos la inversión horizontal para comparar ambos ataques
+  // hacia la portería superior del campo vertical.
+  const forward=received?100-shot.x:shot.x;
+  const lateral=received?100-shot.y:shot.y;
+  if(forward<50||forward>100||lateral<0||lateral>100)continue;
+  const x=21+width*lateral/100;
+  const y=33+(100-forward)/50*height;
+  const circle=svg("circle",{cx:x,cy:y,r:shot.goal?9:5.5,
+    fill:shot.goal?"#ffd067":"#e6f4f4",stroke:"#f08a39","stroke-width":1.8,opacity:.91});
+  const tip=svg("title");tip.textContent=shot.player+(shot.goal?" · Gol":" · Remate");circle.append(tip);
+  root.append(circle);visible++;
+ }
+ return visible;
+}
+function paintHalfShots(id,title,arr,available,reason,received){
+ const holder=clear(id);if(!holder)return;
+ const pitch=halfPitch(title);
+ const count=available?drawHalfShots(pitch,arr,received):0;
+ if(!available){
+  const titleNode=svg("text",{x:210,y:280,"text-anchor":"middle",fill:"#e5f4ed","font-size":17,"font-weight":750});
+  titleNode.textContent="DATOS NO DISPONIBLES";pitch.append(titleNode);
+ }
+ holder.append(pitch);
+ const foot=byId(id+"Foot");
+ if(foot)foot.textContent=available?count+" de "+arr.length+" remates localizados en medio campo ofensivo"+(count<arr.length?" ("+(arr.length-count)+" desde campo propio, fuera del encuadre)":"")+" · "+reason+(received?" · Portería propia arriba.":" · Portería rival arriba."):"N/D · "+reason;
 }
 function render(){
  const select=byId("team");
@@ -284,10 +390,9 @@ function render(){
   const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
   const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";
  }
- visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor),model.shotsFor.length);
- visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst),model.shotsAgainst.length);
- if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}
- visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+ paintHalfShots("currentShotsFor","Remates a favor de "+team+" · portería rival arriba",model.shotsFor,model.kind.shots.available,model.kind.shots.reason,false);
+ paintHalfShots("currentShotsAgainst","Remates en contra de "+team+" · portería propia arriba",model.shotsAgainst,model.kind.shots.available,model.kind.shots.reason,true);
+ renderLaneActivity(model);
 }
 async function load(){
  const reads=await Promise.allSettled([SPATIAL,TOTALS].map(async url=>{
@@ -299,7 +404,7 @@ async function load(){
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
-const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load});
+const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load,halfPitch,drawHalfShots,laneActivity});
 global.FA360CurrentRivalVisuals=API;
 if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
 else if(global.document)load();
