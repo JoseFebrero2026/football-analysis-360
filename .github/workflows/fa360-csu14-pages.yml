@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -49,6 +50,25 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Esperar artefacto Pages indexado por GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 15); do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
+            echo "Intento ${attempt}: ${count} artefacto(s) github-pages"
+            if [ "$count" = "1" ]; then
+              echo "Artefacto publicado e indexado"
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo "ERROR: artefactos duplicados; lanzar nueva ejecución en lugar de reintentar el mismo workflow"
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "ERROR: GitHub no indexó el artefacto dentro del plazo"
+          exit 1
       - name: Publicar GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
