@@ -72,7 +72,7 @@ function render(){
  const option=(value,label)=>{const o=d.createElement("option");o.value=value;o.textContent=label;sel.append(o)};
  option("","Selecciona un jugador");
  if(!team){
-  container.hidden=!teamName;
+  container.hidden=true;
   sel.disabled=true;byId("fa360PlayerHeatPitch").replaceChildren();
   note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":error||"Mapa individual: N/D. El partido 194658 solo cubre Mohun Bagan y Odisha.";
   return;
