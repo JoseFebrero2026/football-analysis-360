@@ -49,7 +49,8 @@ test("Comparador tiene dos selectores independientes y salida a PDF; rival sigue
 });
 
 test("Navegación A/B preserva el club seleccionado durante la carga asíncrona de la liga",()=>{
- assert.match(js,/FA360ComparePendingTeam=club\.name/);
+ assert.match(js,/FA360ComparePendingTeam=ready\?null:club\.name/);
+ assert.match(js,/competition\.dispatchEvent\(new Event\("change"/);
  assert.match(html,/const pendingTeam=slug==="IND_1_super-league"/);
  assert.match(html,/const desired=names\.find\(x=>x===\(pendingTeam\|\|explicitTeam\)\)\|\|null/);
  assert.match(html,/if\(pendingTeam\)window\.FA360ComparePendingTeam=null/);
