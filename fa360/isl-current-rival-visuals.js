@@ -108,10 +108,23 @@ function text(id,v){const el=byId(id);if(el)el.textContent=String(v)}
 function stamp(svgRoot,msg){const t=svg("text",{x:320,y:204,"text-anchor":"middle",fill:"#e5f4ed","font-size":19,"font-weight":750});t.textContent=msg;svgRoot.append(t)}
 function paint(id,title,draw,available,count,reason,kind){
  const holder=clear(id);if(!holder)return;
- const pitch=kind==="shots"?halfPitch(title):basePitch(title);
- if(available){draw(pitch);if(count===0)stamp(pitch,"0 acciones registradas")}
- else stamp(pitch,"DATOS NO DISPONIBLES");
- holder.append(pitch);
+ const card=holder.closest(".rival-pitch-card");
+ card?.classList.toggle("rival-no-spatial-data",!available);
+ if(available){
+  const pitch=kind==="shots"?halfPitch(title):basePitch(title);
+  draw(pitch);if(count===0)stamp(pitch,"0 acciones registradas");
+  holder.append(pitch);
+ }else{
+  // Lack of coordinate events is not a blank full-size football pitch.
+  const info=global.document.createElement("div");
+  info.className="rival-missing-indicator";
+  const title=global.document.createElement("strong");title.textContent="Sin cobertura espacial";
+  const detail=global.document.createElement("span");
+  detail.textContent=kind==="progressions"?
+   "No hay secuencias de progresión por carriles verificadas para calcular porcentajes.":
+   "No constan coordenadas actuales verificadas para esta visualización.";
+  info.append(title,detail);holder.append(info);
+ }
  const foot=byId(id+"Foot");if(foot)foot.textContent=available?reason:("N/D · "+reason);
 }
 function visual(id,title,model,kind,draw,count){
@@ -224,17 +237,27 @@ function renderTotals(team){
  }
 }
 function renderIdentity(team){
- const report=byId("rivalVisualReport");
- if(!report)return;
+ const report=byId("rivalVisualReport");if(!report)return;
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
- // No reproducir imágenes remotas de PitchAPI o ISL sin licencia explícita de terceros.
- const source=theme?.crest||null;
  let mark=byId("rivalReportWatermark");
  if(!mark){mark=global.document.createElement("img");mark.id="rivalReportWatermark";mark.className="rival-report-watermark";mark.alt="";mark.setAttribute("aria-hidden","true");report.prepend(mark)}
- const show=!!source;
- mark.hidden=!show;
- if(show)mark.src=source;
- else mark.removeAttribute("src");
+ let badge=byId("rivalReportClubBadge");
+ if(!badge){
+  badge=global.document.createElement("div");badge.id="rivalReportClubBadge";badge.className="rival-report-club-badge";
+  const head=report.querySelector(".rival-report-heading");
+  if(head)head.insertBefore(badge,head.lastElementChild);
+ }
+ badge.replaceChildren();badge.hidden=!theme;
+ if(!theme){mark.hidden=true;mark.removeAttribute("src");return}
+ const name=global.document.createElement("span");name.textContent=theme.name;
+ const img=global.document.createElement("img");img.alt="Escudo de "+theme.name;img.className="rival-team-crest";
+ const icon=global.document.createElement("img");icon.alt="";icon.setAttribute("aria-hidden","true");
+ icon.addEventListener("error",()=>{icon.hidden=true;mark.hidden=true},{once:true});
+ img.addEventListener("error",()=>{img.hidden=true},{once:true});
+ badge.append(img,name);
+ mark.hidden=false;
+ mark.addEventListener("error",()=>{mark.hidden=true},{once:true});
+ img.src=theme.crest;mark.src=theme.crest;
 }
 function passEvidence(doc,team){
  if(!audit(doc).ok)return [];
