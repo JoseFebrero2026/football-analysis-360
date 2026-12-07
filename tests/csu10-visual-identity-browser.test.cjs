@@ -1,0 +1,27 @@
+/* CSU10 visual regression - club identity, local shields, coverage placeholders. */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {chrome,withPage}=require("./helpers/browser.cjs");
+test("Bengaluru uses its club palette/crest; unavailable shots never occupy a whole pitch",
+ {skip:!chrome&&"Requires Chromium",timeout:90000},
+ async()=>withPage("demo-csu5.html?team=Bengaluru%20FC#rival",async({wait,evaluate})=>{
+  await wait('document.querySelector("#team").value==="Bengaluru FC" && document.querySelector("#team").dataset.season==="2026/27"');
+  await wait('document.querySelector("#rivalReportClubBadge img") && document.querySelector("#currentShotsFor .rival-missing-indicator")');
+  assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim()'),"#2B479C");
+  assert.equal(await evaluate('document.body.getAttribute("data-club-theme")'),"isl-656");
+  assert.equal(await evaluate('document.querySelector("#rivalReportClubBadge img").getAttribute("src")'),"./assets/isl-crests/Bengaluru_FC.svg");
+  await wait('document.querySelector("#rivalReportClubBadge img").complete && document.querySelector("#rivalReportClubBadge img").naturalWidth>0');
+  assert.equal(await evaluate('!!document.querySelector("#clubWatermark img")'),true);
+  assert.equal(await evaluate('document.querySelector("#currentShotsFor svg")===null && document.querySelector("#currentShotsAgainst svg")===null && document.querySelector("#currentLanes svg")===null'),true);
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
+ }));
+test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
+ {skip:!chrome&&"Requires Chromium",timeout:90000},
+ async()=>withPage("demo-csu5.html?team=Odisha%20FC#rival",async({wait,evaluate})=>{
+  await wait('document.querySelector("#team").value==="Odisha FC" && document.querySelector("#rivalReportClubBadge img")');
+  assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-accent").trim()'),"#FC2727");
+  await evaluate('document.querySelector("#team").value="Mumbai City FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#rivalReportClubBadge img")?.getAttribute("src")==="./assets/isl-crests/Mumbai_City_FC.svg"');
+  assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim()'),"#00285E");
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
+ }));
