@@ -10,10 +10,10 @@ const source=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-presentatio
 const app={};
 vm.runInNewContext(source,{window:app,document:{readyState:"loading",addEventListener(){}},console},{filename:"fa360-presentation.js"});
 const compute=app.FA360Presentation.teamStats;
-test("La portada carga el escudo local y la auditoria de liga",()=>{
+test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
  assert.match(html,/id="homeWatermark"/);
  assert.match(html,/id="navCrest"/);
- assert.match(html,/id="clubCrest"/);
+ assert.match(html,/class="league-emblem"/);
  assert.match(html,/fa360-club-theme\.js/);
  assert.match(html,/fa360-three-lane-pitch\.js/);
  assert.match(html,/fa360-league-audit\.js/);
