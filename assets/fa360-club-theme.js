@@ -11,7 +11,7 @@ const THEMES={
  "IND_1_super-league|CHURCHILL BROTHERS":Object.freeze({name:"Churchill Brothers",id:"isl-1101",navy:"#781E28",accent:"#E9AC45",glow:"#E9AC4515",crest:"https://www.indiansuperleague.com/static-assets/images/club/1101.png",source:"https://www.indiansuperleague.com/clubs"}),
  "IND_1_super-league|SPORTING CLUB DELHI":Object.freeze({name:"Sporting Club Delhi",id:"isl-3234",navy:"#710B1B",accent:"#FF6D24",glow:"#FF6D2415",crest:"https://www.indiansuperleague.com/static-assets/images/club/3234.png",source:"https://www.indiansuperleague.com/clubs"}),
  "IND_1_super-league|MOHUN BAGAN SUPER GIANT":Object.freeze({name:"Mohun Bagan Super Giant",id:"isl-1874",navy:"#02572E",accent:"#A82D30",glow:"#A82D3015",crest:"https://www.indiansuperleague.com/static-assets/images/club/1874.png",source:"https://www.indiansuperleague.com/clubs"}),
- "IND_1_super-league|MUMBAI CITY FC":Object.freeze({name:"Mumbai City FC",id:"isl-506",navy:"#00285E",accent:"#6CADDF",glow:"#6CADDF15",crest:"https://www.indiansuperleague.com/static-assets/images/club/506.png",source:"https://www.indiansuperleague.com/clubs"}),
+ "IND_1_super-league|MUMBAI CITY FC":Object.freeze({name:"Mumbai City FC",id:"isl-506",navy:"#00285E",accent:"#FFFFFF",highlight:"#1875B0",glow:"#6CADDF15",crest:"https://www.indiansuperleague.com/static-assets/images/club/506.png",source:"https://www.indiansuperleague.com/clubs"}),
  "IND_1_super-league|NORTHEAST UNITED FC":Object.freeze({name:"NorthEast United FC",id:"isl-504",navy:"#1E1E1E",accent:"#ED1C24",glow:"#ED1C2415",crest:"https://www.indiansuperleague.com/static-assets/images/club/504.png",source:"https://www.indiansuperleague.com/clubs"}),
  "IND_1_super-league|ODISHA FC":Object.freeze({name:"Odisha FC",id:"isl-1499",navy:"#212051",accent:"#FC2727",glow:"#FC272715",crest:"https://www.indiansuperleague.com/static-assets/images/club/1499.png",source:"https://www.indiansuperleague.com/clubs"}),
  "IND_1_super-league|PUNJAB FC":Object.freeze({name:"Punjab FC",id:"isl-1252",navy:"#171717",accent:"#F15B2B",glow:"#F15B2B15",crest:"https://www.indiansuperleague.com/static-assets/images/club/1252.png",source:"https://www.indiansuperleague.com/clubs"}),
@@ -26,9 +26,10 @@ function apply(league,team){
  root.style.setProperty("--navy",data.navy);
  root.style.setProperty("--gold",data.accent);
  root.style.setProperty("--club-accent",data.accent);
+ root.style.setProperty("--club-highlight",data.highlight||data.accent);
  root.style.setProperty("--club-primary",data.navy);
  root.style.setProperty("--club-glow",data.glow);
- root.style.setProperty("--club-tint",active?"#fffaf5":"#f8fbfc");
+ root.style.setProperty("--club-tint",active?"color-mix(in srgb, "+data.navy+" 7%, #ffffff)":"#f8fbfc");
  body?.classList?.toggle("has-club-crest",!!active);
  body?.setAttribute("data-club-theme",active?.id||"neutral");
  const mark=doc.getElementById("clubWatermark");
