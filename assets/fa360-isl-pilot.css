@@ -80,3 +80,12 @@ footer a{color:var(--club-primary)}
 @media(max-width:750px){.topline{align-items:flex-start;flex-direction:column;padding:11px 0}.split,.sources{grid-template-columns:1fr}}
 @media(max-width:590px){.wrap{padding:0 12px}.hero{padding:27px 0 13px}.hero p{font-size:14px}.filters{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.visual-grid{grid-template-columns:1fr}#clubWatermark img{width:205vw;transform:translate(10vw,8vh)}}
 @media print{body{background:#fff}.top nav,.actions{display:none}.top{position:static}.panel{box-shadow:none}.visual-card{break-inside:avoid}#clubWatermark{opacity:.035}}
+
+/* CSU14: identidad de club visible y legible en la ficha, no solo en el fondo */
+.club-preview{display:flex;align-items:center;gap:14px;min-height:84px;padding:12px 16px;border:1px solid #dce7ea;border-radius:12px;background:linear-gradient(125deg,#fff,#f8fbfc);box-shadow:0 6px 16px #16314a0d;overflow:hidden}
+.club-preview img{display:block;width:68px;height:68px;object-fit:contain;flex:0 0 68px}
+.club-preview strong{font-size:clamp(15px,1.8vw,22px);line-height:1.2;color:var(--club-primary);overflow-wrap:anywhere}
+.club-preview span{color:#60778c;font-size:12px}
+.club-open-action{margin:12px 0}
+.club-open-action a[aria-disabled="true"]{opacity:.55;pointer-events:none;cursor:default}
+@media(max-width:590px){.club-preview{min-height:66px}.club-preview img{width:50px;height:50px;flex-basis:50px}}
