@@ -106,9 +106,9 @@ const px=x=>18+604*x/100,py=y=>18+364*y/100;
 function clear(id){const e=byId(id);if(e)e.replaceChildren();return e}
 function text(id,v){const el=byId(id);if(el)el.textContent=String(v)}
 function stamp(svgRoot,msg){const t=svg("text",{x:320,y:204,"text-anchor":"middle",fill:"#e5f4ed","font-size":19,"font-weight":750});t.textContent=msg;svgRoot.append(t)}
-function paint(id,title,draw,available,count,reason){
+function paint(id,title,draw,available,count,reason,kind){
  const holder=clear(id);if(!holder)return;
- const pitch=basePitch(title);
+ const pitch=kind==="shots"?halfPitch(title):basePitch(title);
  if(available){draw(pitch);if(count===0)stamp(pitch,"0 acciones registradas")}
  else stamp(pitch,"DATOS NO DISPONIBLES");
  holder.append(pitch);
@@ -117,7 +117,7 @@ function paint(id,title,draw,available,count,reason){
 function visual(id,title,model,kind,draw,count){
  const d=model.kind[kind];
  const units=kind==="actions"?"acciones con balón":kind==="shots"?"remates":kind==="passes"?"conexiones":"progresiones";
- paint(id,title,draw,d.available,count,d.available?count+" "+units+" · "+d.reason:d.reason);
+ paint(id,title,draw,d.available,count,d.available?count+" "+units+" · "+d.reason:d.reason,kind);
 }
 function drawHeat(p,m){
  const max=Math.max(0,...m.heat);if(!max)return;
@@ -140,8 +140,46 @@ function drawNetwork(p,m){
   const title=svg("title");title.textContent=n.name;p.lastChild.append(title);
  }
 }
-function drawShots(p,arr){
- for(const s of arr){const c=svg("circle",{cx:px(s.x),cy:py(s.y),r:s.goal?7:4,fill:s.goal?"#ffd762":"#e7f6f7",stroke:"#ed8746","stroke-width":1.5});const title=svg("title");title.textContent=s.player+(s.goal?" · Gol":" · Remate");c.append(title);p.append(c)}
+function halfPitch(label){
+ // Vista de 90 grados: porteria arriba, medio campo abajo, proporciones 68 x 52,5 m.
+ const p=svg("svg",{viewBox:"0 0 640 520",role:"img","aria-label":label+"; medio campo vertical"});
+ p.append(svg("rect",{x:5,y:5,width:630,height:510,rx:11,fill:"#0b3541"}));
+ const g=svg("g",{fill:"none",stroke:"#dcece9","stroke-width":2});
+ const draw=(name,attrs)=>g.append(svg(name,attrs));
+ draw("rect",{x:46,y:31,width:548,height:424});
+ draw("line",{x1:46,y1:455,x2:594,y2:455});
+ // Area grande: 40,32m de ancho y 16,5m de fondo; area pequena: 18,32 x 5,5.
+ draw("rect",{x:157.4,y:31,width:325.2,height:133});
+ draw("rect",{x:246.2,y:31,width:147.6,height:44.3});
+ draw("circle",{cx:320,cy:119.7,r:2.7,fill:"#dcece9"});
+ draw("path",{d:"M 260.5 164 Q 320 226 379.5 164"});
+ draw("path",{d:"M 246.4 455 A 73.6 73.6 0 0 1 393.6 455"});
+ p.append(g);
+ const goal=svg("rect",{x:285,y:23,width:70,height:8,fill:"none",stroke:"#f5c955","stroke-width":2});
+ p.append(goal);
+ const legend=svg("text",{x:320,y:492,"text-anchor":"middle",fill:"#d6e7ea","font-size":15,"font-weight":600});
+ legend.textContent="PORTERIA ARRIBA · MEDIO CAMPO";p.append(legend);
+ return p;
+}
+function drawShots(p,arr,received=false){
+ // ShotsFor en coordenadas atacando la derecha; ShotsAgainst reflejados a la izquierda.
+ // La transformacion no modifica el dato original del evento.
+ let outside=0;
+ for(const shot of arr){
+  const depth=received?shot.x:100-shot.x;
+  if(depth>50){outside++;continue}
+  const x=46+548*shot.y/100,y=31+424*Math.max(0,depth)/50;
+  const c=svg("circle",{cx:x,cy:y,r:shot.goal?8:5,
+   fill:shot.goal?"#ffd762":"#e7f6f7",stroke:"#f28b47","stroke-width":1.8});
+  const title=svg("title");
+  title.textContent=(shot.player||"Jugador no identificado")+(shot.goal?" · Gol":" · Remate");
+  c.append(title);p.append(c);
+ }
+ if(outside){
+  const note=svg("text",{x:320,y:474,"text-anchor":"middle",fill:"#f8d78e","font-size":12,"font-weight":650});
+  note.textContent=outside+" remate(s) desde campo propio, fuera del medio campo ampliado";
+  p.append(note);
+ }
 }
 function drawLanes(p,m){
  const counts=m.lanes,total=counts.reduce((a,b)=>a+b,0);
@@ -295,9 +333,9 @@ function render(){
   const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
   const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";
  }
- visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor),model.shotsFor.length);
- visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst),model.shotsAgainst.length);
- if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}
+ visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor,false),model.shotsFor.length);
+ visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst,true),model.shotsAgainst.length);
+ if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Medio campo ampliado y girado 90°: portería del equipo analizado arriba."}
  visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
 }
 async function load(){
