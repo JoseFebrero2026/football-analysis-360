@@ -47,3 +47,12 @@
  .rival-report-heading h2{font-size:19px}
  footer{color:#516579}
 }
+
+.rival-report-heading{position:relative;z-index:2}
+.rival-branding{display:grid;justify-items:center;gap:4px;min-width:110px;max-width:170px;font-size:10px;color:#536d80;text-align:center}
+.rival-team-crest{max-width:95px;max-height:105px;object-fit:contain;filter:drop-shadow(0 5px 8px #192e3d25)}
+.rival-team-crest[hidden],.rival-report-watermark[hidden]{display:none!important}
+#rivalVisualReport{position:relative;overflow:hidden;isolation:isolate}
+#rivalVisualReport>*:not(.rival-report-watermark){position:relative;z-index:1}
+.rival-report-watermark{position:absolute!important;z-index:0!important;right:4%;top:12%;width:min(500px,48%);max-height:500px;object-fit:contain;opacity:.055;pointer-events:none}
+@media print{.rival-report-watermark{opacity:.035!important}.rival-team-crest{max-width:65px;max-height:65px}}
