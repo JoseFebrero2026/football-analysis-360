@@ -24,7 +24,9 @@ function audit(doc){
 }
 function teamEvents(doc,team,kind){
  const check=audit(doc);if(!check.ok)return {available:false,reason:check.reason,matches:[]};
- const matched=doc.matches.filter(m=>normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team));
+ const matched=doc.matches.filter(m=>m && (!m.season || m.season===SEASON) &&
+  (!m.competition || m.competition===LEAGUE) &&
+  (normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)));
  const flag={actions:"heatmaps",passes:"passes",shots:"shots",progressions:"progressions"}[kind];
  const subset=matched.filter(m=>{
   if(m.coverage?.[flag]!==true)return false;
@@ -211,19 +213,24 @@ function render(){
  text("rivalVisualStatus",sourceOk.ok?("Datos espaciales de "+SEASON+" disponibles por cobertura acreditada. No representan partidos ausentes."):"SIN DATOS ESPACIALES ACTUALES · "+sourceOk.reason);
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
-  const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"No incorporada")+" · Temporada "+SEASON+" · ";
+  const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;
   source.append(t);
   if(sourceOk.ok){
    sourceLink(source,doc.source.url,"Calendario PitchAPI");
    sourceLink(source,doc.source.permission_url,"Permiso documentado");
    const sample=new Set(Object.values(model.kind).flatMap(k=>k.matches));
    for(const m of sample)sourceLink(source,m.source_url,[m.date,m.home,"–",m.away].join(" "));
+  }else{
+   sourceLink(source,"https://github.com/JoseFebrero2026/football-analysis-360/blob/bee1b158aad6eb33ae3e813ca6f791ea71882e76/data/verified/isl-spatial-2026-27.json","Estado documental de la cobertura");
   }
  }
  const sum=a=>a.reduce((x,y)=>x+y,0);
  visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
  visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
- if(model.kind.passes.available){const foot=byId("currentNetworkFoot");if(foot)foot.textContent+=" · Red: hasta la primera sustitución de cada equipo; no representa 90 minutos."}
+ if(model.kind.passes.available){
+  const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
+  const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";
+ }
  visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor),model.shotsFor.length);
  visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst),model.shotsAgainst.length);
  if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}

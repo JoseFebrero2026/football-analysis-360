@@ -6,7 +6,7 @@ const {chrome,withPage}=require("./helpers/browser.cjs");
 
 test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes sin arrastrar otro club ni el archivo histórico",
   {skip:!chrome && "Requiere Chromium",timeout:60000},async()=>withPage("demo-csu5.html#rival",async({wait,evaluate,send})=>{
-    await wait('Array.from(document.querySelector("#team").options).some(o=>o.value==="Odisha FC") && !document.querySelector("#team").disabled');
+    await wait('Array.from(document.querySelectorAll("#team option")).some(o=>o.value==="Odisha FC") && !document.querySelector("#team").disabled');
     assert.equal(await evaluate('document.querySelector("#team").value'),"");
     assert.equal(await evaluate('document.querySelector("#printRival").disabled'),true);
     await evaluate('window.qaIdentity=123');
@@ -27,5 +27,9 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
       "Remates a favor","Remates en contra","Progresiones ofensivas","Fuente espacial","Clasificación","Ocasiones creadas"]){
       assert.ok(text.includes(title),title+" falta en el PDF");
     }
+    assert.ok(text.includes("Interpretación para el cuerpo técnico"));
     assert.doesNotMatch(text,/2021\/22|StatsBomb|Exportar informe PDF|Plantillas archivadas/);
-  }));
+    assert.equal((text.match(/DATOS NO DISPONIBLES/g)||[]).length,5);
+  }, `const originalFetch=window.fetch;
+      window.fetch=(url,options)=>String(url).includes("/warehouse/pitchapi/")
+        ? Promise.resolve(new Response(null,{status:404})) : originalFetch(url,options);`));

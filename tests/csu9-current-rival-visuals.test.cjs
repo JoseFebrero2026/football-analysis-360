@@ -12,15 +12,15 @@ function match(overrides={}){
  return {
   id:"m_prueba_1",date:"2026-12-01",home:"FC GOA",away:"Odisha FC",home_id:"h",away_id:"a",
   coverage:{shots:true,heatmaps:true,passes:true,progressions:false},
-  heatmaps:{h:{cells:[[15,11,7]]}},
-  networks:{h:{nodes:[{id:"p1",name:"Uno",x:20,y:10},{id:"p2",name:"Dos",x:60,y:70}],edges:[{from:"p1",to:"p2",count:5}]}},
+  heatmaps:{h:{cols:16,rows:12,frame:"acting_ltr",cells:[[15,11,7]]}},
+  networks:{h:{frame:"acting_ltr",nodes:[{id:"p1",name:"Uno",x:20,y:10},{id:"p2",name:"Dos",x:60,y:70}],edges:[{from:"p1",to:"p2",count:5}]}},
   shots:[{team_id:"h",x:84,y:40,goal:true},{team_id:"a",x:90,y:30,goal:false}],
   ...overrides
  };
 }
 function doc(overrides={}){
  return {schema:"fa360.isl.pitchapi-spatial-v2",competition:"IND_1_super-league",
-  season:"2026/27",source:{url:"https://pitchapi.dev",permission:"redistribution_allowed_as_of_2026-11-29"},
+  season:"2026/27",provider:"PitchAPI",source:{url:"https://pitchapi.dev",permission:"verified",permission_url:"https://example.org/test-permission"},
   matches:[match()],...overrides};
 }
 test("No mezclar temporada anterior con 2026/27",()=>{
@@ -54,4 +54,9 @@ test("Carriles sin eventos progresivos se declaran NO disponibles (no 0 %)",()=>
 test("No aceptar mapas de calor sin geometría del club seleccionado",()=>{
  const r=api.currentModel(doc({matches:[match({heatmaps:{a:{cells:[[1,1,3]]}}})]}),"FC GOA");
  assert.equal(r.kind.actions.available,false);
+});
+
+test("Una declaración heredada de permisos o una fila de otra temporada no habilitan datos",()=>{
+ assert.equal(api.audit(doc({source:{url:"https://pitchapi.dev",permission:"redistribution_allowed_as_of_2026-11-29"}})).ok,false);
+ assert.equal(api.currentModel(doc({matches:[match({season:"2021/22"})]}),"FC GOA").kind.shots.available,false);
 });

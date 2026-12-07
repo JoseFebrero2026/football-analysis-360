@@ -97,7 +97,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 </div>
 <section class="panel"><h2>Comparativa visual del rival</h2>
 <div class="controls"><div><label for="rivalTeam">RIVAL A COMPARAR</label><select id="rivalTeam" disabled><option value="">Sin rival</option></select></div>
-<div><span class="badge">Misma competición y corte</span></div><div><button id="printRival" class="no-print" type="button">Exportar informe PDF</button></div></div>
+<div><span class="badge">Misma competición y corte</span></div><div><button id="printRival" class="no-print" type="button" disabled>Exportar informe PDF</button></div></div>
 <div class="gridtwo" style="margin-top:13px"><div><h3>Últimos partidos · goles</h3><div id="trendChart" class="mini-chart">Selecciona un equipo.</div></div>
 <div><h3>Comparativa de rendimiento</h3><div id="rivalBars" class="bars">Selecciona un rival.</div><p id="rivalNote" class="muted"></p></div></div></section>
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
@@ -349,7 +349,7 @@ function renderTeam(){
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
 const audit=$("leagueAuditStatus"),link=$("leagueAuditOfficial");
-audit.hidden=!team || team!=="FC GOA" || $("competition").value!=="IND_1_super-league";
+audit.hidden=team!=="FC GOA" || $("competition").value!=="IND_1_super-league" || $("team").dataset.season!=="2026/27";
 link.hidden=audit.hidden;
 const evidence=teamEvidence(team),matches=evidence.rows;
 const n=matches.length;let pts=0,gf=0,ga=0;
@@ -620,7 +620,7 @@ $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
-<script src="./assets/fa360-club-theme.js?v=20261205"></script>
+<script src="./assets/fa360-club-theme.js?v=20261207-csu9-49"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
