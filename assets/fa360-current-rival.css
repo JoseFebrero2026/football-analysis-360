@@ -123,3 +123,15 @@
  body.fa360-print-comparison .compare-metric-head{margin-bottom:5px}
  body.fa360-print-comparison #compareSource{font-size:10px}
 }
+
+/* CSU10: remates a media cancha girada, escala legible en pantalla. */
+#rivalVisualReport .rival-pitch-card.rival-shot-half{display:flex;flex-direction:column;align-items:stretch}
+#rivalVisualReport .rival-shot-half .rival-pitch-box{display:flex;align-items:center;justify-content:center;min-height:0}
+#rivalVisualReport .rival-shot-half .rival-pitch-box svg{width:min(100%,520px);height:auto;max-height:610px;margin:0 auto}
+#rivalVisualReport #currentNetwork svg{min-height:245px}
+@media(min-width:920px){#rivalVisualReport .rival-pitch-card.rival-shot-half .rival-pitch-box svg{width:min(100%,550px)}}
+@media print{
+ #rivalVisualReport .rival-pitch-card.rival-shot-half{grid-column:span 1}
+ #rivalVisualReport .rival-shot-half .rival-pitch-box svg{height:57mm!important;max-height:57mm!important;width:auto!important;max-width:100%;margin:0 auto}
+ #rivalVisualReport #currentNetwork svg{min-height:0;height:40mm!important}
+}
