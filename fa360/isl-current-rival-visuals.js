@@ -6,7 +6,7 @@
 "use strict";
 const SEASON="2026/27", LEAGUE="IND_1_super-league";
 const PITCH_NS="http://www.w3.org/2000/svg";
-const SPATIAL="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/pitchapi/isl-2026-27.json";
+const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
 const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
 const KINDS=["actions","passes","shots","progressions"];
 const cache={spatial:null,totals:null,error:null,loaded:false};
@@ -199,6 +199,42 @@ function renderIdentity(team){
    "Escudo facilitado para los informes locales FA360":
    "Identidad neutral FA360 · escudo del club no verificado";
 }
+function renderPassEvidence(doc,team){
+ const holder=byId("currentNetwork");
+ const note=byId("currentNetworkFoot");
+ if(!holder||!note)return false;
+ const matches=doc?.matches?.filter(m=>m.season===SEASON&&(normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)))||[];
+ const pieces=matches.map(m=>({match:m,summary:m.passes_summary?.[identity(m,team)]}))
+  .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.window?.kind==="first_substitution");
+ if(!pieces.length)return false;
+ const d=new Map(),sample=pieces[0].match;
+ for(const {summary} of pieces){
+  for(const e of summary.edges){
+   if(!e.from||!e.to||!Number.isInteger(e.count)||e.count<=0)continue;
+   const key=e.from+"|"+e.to,record=d.get(key)||{from:e.from_name||e.from,to:e.to_name||e.to,count:0};
+   record.count+=e.count;d.set(key,record);
+  }
+ }
+ if(!d.size)return false;
+ const top=[...d.values()].sort((a,b)=>b.count-a.count).slice(0,9),max=Math.max(...top.map(e=>e.count));
+ const svgRoot=svg("svg",{viewBox:"0 0 640 400",role:"img","aria-label":"Principales conexiones de pase de "+team+"; gráfico de relaciones no espacial"});
+ svgRoot.append(svg("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
+ const header=svg("text",{x:30,y:31,fill:"#fff","font-size":15,"font-weight":750});
+ header.textContent="Conexiones dirigidas (no espaciales)";svgRoot.append(header);
+ for(let i=0;i<top.length;i++){
+  const e=top[i],y=62+i*34;
+  const name=svg("text",{x:30,y,fill:"#edf5f5","font-size":12});
+  name.textContent=(e.from+" → "+e.to).slice(0,68);
+  const title=svg("title");title.textContent=e.from+" pasa a "+e.to+" · "+e.count+" pases";name.append(title);svgRoot.append(name);
+  svgRoot.append(svg("rect",{x:31,y:y+6,width:Math.max(3,500*e.count/max),height:6,fill:"#eec655",rx:3}));
+  const val=svg("text",{x:601,y:y+3,fill:"#ffda77","font-size":13,"text-anchor":"end","font-weight":700});
+  val.textContent=String(e.count);svgRoot.append(val);
+ }
+ holder.replaceChildren(svgRoot);
+ const windows=pieces.map(x=>Math.round(x.summary.window.until_seconds/60)+"′").join(", ");
+ note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · ventana hasta primera sustitución ("+windows+"). Relaciones y recuentos reales; ubicación de los jugadores NO verificada, por lo que no se dibujan posiciones sobre el campo.";
+ return true;
+}
 function render(){
  const select=byId("team");
  const team=byId("competition")?.value===LEAGUE && select?.dataset.season===SEASON ? select.value : "";
@@ -226,7 +262,7 @@ function render(){
  }
  const sum=a=>a.reduce((x,y)=>x+y,0);
  visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
- visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
+ if(!renderPassEvidence(doc,team))visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
  if(model.kind.passes.available){
   const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
   const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";

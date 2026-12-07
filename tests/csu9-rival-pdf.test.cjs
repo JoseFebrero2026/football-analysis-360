@@ -29,7 +29,10 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     }
     assert.ok(text.includes("Interpretación para el cuerpo técnico"));
     assert.doesNotMatch(text,/2021\/22|StatsBomb|Exportar informe PDF|Plantillas archivadas/);
-    assert.equal((text.match(/DATOS NO DISPONIBLES/g)||[]).length,5);
+    assert.equal((text.match(/DATOS NO DISPONIBLES/g)||[]).length,1,
+      "Solo las progresiones por carril siguen N/D para Odisha; los cuatro gráficos restantes usan el partido Mohun-Odisha real.");
+    assert.match(text,/Conexiones dirigidas.*no espaciales/,
+      "La red muestra relaciones verificadas sin fingir posicionamiento espacial.");
   }, `const originalFetch=window.fetch;
       window.fetch=(url,options)=>String(url).includes("/warehouse/pitchapi/")
         ? Promise.resolve(new Response(null,{status:404})) : originalFetch(url,options);`));

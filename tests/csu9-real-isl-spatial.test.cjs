@@ -1,0 +1,61 @@
+/* CSU9: validación de la evidencia REAL, archivo ISL 2026/27.
+ * No usa datos sintéticos ni permite presentar una sola muestra como temporada completa.
+ */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const json=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../data/verified/isl-current-spatial-evidence-2026-12-07.json"),"utf8"));
+const code=fs.readFileSync(path.resolve(__dirname,"../fa360/isl-current-rival-visuals.js"),"utf8");
+const ctx={window:{document:{readyState:"loading",addEventListener(){}}},console};
+vm.runInNewContext(code,ctx);
+const api=ctx.window.FA360CurrentRivalVisuals;
+const match=json.matches[0];
+test("Exportación original de 2026/27 corresponde a Mohun-Odisha 194658",()=>{
+ assert.equal(json.season,"2026/27");
+ assert.equal(json.schema,"fa360.isl.pitchapi-spatial-v2");
+ assert.equal(match.id,"m_2yiD4P");
+ assert.equal(match.isl_match_id,"194658");
+ assert.equal(match.home,"Mohun Bagan Super Giant");
+ assert.equal(match.away,"Odisha FC");
+ assert.equal(match.date,"2026-11-05");
+ assert.equal(json.matches.length,1);
+ assert.equal(match.coverage.progressions,false);
+ assert.equal(match.coverage.passes,false,"No dibujar posiciones de red de pase sin orientación contrastada");
+ assert.equal(api.audit(json).ok,true);
+});
+test("Remates 29 contra 16, fuente 105x68 sin coordenadas fuera de rango",()=>{
+ assert.equal(match.shots.length,45);
+ assert.equal(match.shots.filter(x=>x.team_id===match.home_id).length,29);
+ assert.equal(match.shots.filter(x=>x.team_id===match.away_id).length,16);
+ for(const shot of match.shots){assert.equal(api.coords(shot),true);assert.ok(shot.id);assert.ok(shot.match_id)}
+ const odisha=api.currentModel(json,"Odisha FC");
+ const mohun=api.currentModel(json,"Mohun Bagan Super Giant");
+ assert.equal(odisha.shotsFor.length,16);assert.equal(odisha.shotsAgainst.length,29);
+ assert.equal(mohun.shotsFor.length,29);assert.equal(mohun.shotsAgainst.length,16);
+});
+test("Grillas de calor de 16 por 12 registran 762 y 620 acciones de los equipos correctos",()=>{
+ for(const [id,expected] of [[match.home_id,762],[match.away_id,620]]){
+  const grid=match.heatmaps[id];
+  assert.equal(grid.frame,"acting_ltr");assert.equal(grid.cols,16);assert.equal(grid.rows,12);
+  assert.equal(grid.actions,expected);
+  assert.equal(grid.cells.reduce((sum,c)=>sum+c[2],0),expected);
+ }
+ const home=api.currentModel(json,match.home),away=api.currentModel(json,match.away);
+ assert.equal(home.kind.actions.available,true);
+ assert.equal(away.kind.actions.available,true);
+ assert.equal(home.heat.reduce((a,b)=>a+b,0),762);
+ assert.equal(away.heat.reduce((a,b)=>a+b,0),620);
+});
+test("Red de pase conserva conexiones reales pero nunca inventa sus posiciones o porcentajes por carriles",()=>{
+ const network=match.passes_summary[match.away_id];
+ assert.equal(network.window.kind,"first_substitution");
+ assert.equal(network.window.until_seconds,3605);
+ assert.equal(network.total_passes,176);
+ assert.equal(network.edges_count,72);
+ assert.ok(network.edges.every(x=>Number.isSafeInteger(x.count)&&x.count>0));
+ assert.equal(api.currentModel(json,"Odisha FC").kind.passes.available,false);
+ assert.equal(api.currentModel(json,"Odisha FC").kind.progressions.available,false);
+ assert.equal(api.currentModel(json,"FC GOA").kind.shots.available,false);
+});

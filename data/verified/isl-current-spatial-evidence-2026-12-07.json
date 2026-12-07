@@ -1,0 +1,3644 @@
+{
+  "schema": "fa360.isl.pitchapi-spatial-v2",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "provider": "PitchAPI",
+  "league_id": "l_1qpFVw",
+  "updated_at": "2026-12-07",
+  "snapshot_type": "validated_original_library_export",
+  "source": {
+    "url": "https://pitchapi.dev/leagues/indian-super-league-india",
+    "permission": "verified",
+    "permission_url": "https://pitchapi.dev/terms",
+    "terms_date": "2026-11-29",
+    "raw_original": "Library: FA360_historico_m_2yiD4P_2026-12-06.json",
+    "normalised_evidence": "Library: FA360_Odisha_Mohun_194658_Datos_Espaciales.json",
+    "raw_export_checked": "2026-12-07"
+  },
+  "team_catalog": [
+    {
+      "id": "t_3p0lpu",
+      "name": "Mohun Bagan Super Giant"
+    },
+    {
+      "id": "t_31fJv8",
+      "name": "Odisha FC"
+    }
+  ],
+  "matches": [
+    {
+      "id": "m_2yiD4P",
+      "isl_match_id": "194658",
+      "date": "2026-11-05",
+      "competition": "IND_1_super-league",
+      "season": "2026/27",
+      "status": "final",
+      "home": "Mohun Bagan Super Giant",
+      "away": "Odisha FC",
+      "home_id": "t_3p0lpu",
+      "away_id": "t_31fJv8",
+      "score": [
+        3,
+        2
+      ],
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194658",
+      "raw_source_type": "library_saved_pitchapi_authenticated_export",
+      "raw_export_date": "2026-12-06T12:33:09.464Z",
+      "shots": [
+        {
+          "id": "s_2fLEzZ",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 1,
+          "added_minutes": null,
+          "x": 89.8,
+          "y": 46.52941,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.3,
+          "situation": "FastBreak",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2XnVjr",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4MFaPA",
+          "player_name": "Lalrinfela Khiangte",
+          "minute": 4,
+          "added_minutes": null,
+          "x": 87.61905,
+          "y": 71.92647,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4Z75d4",
+          "team_id": "t_31fJv8",
+          "player_id": "p_31bVqq",
+          "player_name": "Puitea",
+          "minute": 4,
+          "added_minutes": null,
+          "x": 74.1619,
+          "y": 44.55882,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.02,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_19fwNI",
+          "team_id": "t_31fJv8",
+          "player_id": "p_2exh3X",
+          "player_name": "Mahmoud Eid",
+          "minute": 4,
+          "added_minutes": null,
+          "x": 91.73333,
+          "y": 55.54412,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.07,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_23nFOr",
+          "team_id": "t_31fJv8",
+          "player_id": "p_31bVqq",
+          "player_name": "Puitea",
+          "minute": 5,
+          "added_minutes": null,
+          "x": 76.95238,
+          "y": 60.75,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_00BEfo",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0oKmxz",
+          "player_name": "Samir Zeljković",
+          "minute": 11,
+          "added_minutes": null,
+          "x": 82.34286,
+          "y": 35.5,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.06,
+          "situation": "FastBreak",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2NAKp4",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 17,
+          "added_minutes": null,
+          "x": 92.55238,
+          "y": 63.88235,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.17,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4KdqDl",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_1uNtYe",
+          "player_name": "Manvir Singh",
+          "minute": 21,
+          "added_minutes": null,
+          "x": 91.6381,
+          "y": 66.97059,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.14,
+          "situation": "FastBreak",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3VGQj3",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_1uNtYe",
+          "player_name": "Manvir Singh",
+          "minute": 22,
+          "added_minutes": null,
+          "x": 96.75238,
+          "y": 44.83824,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.23,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4WiIeg",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0oKmxz",
+          "player_name": "Samir Zeljković",
+          "minute": 23,
+          "added_minutes": null,
+          "x": 78.01905,
+          "y": 45.17647,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3MnobN",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 23,
+          "added_minutes": null,
+          "x": 78.77143,
+          "y": 60.5,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3oe6n8",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0ryiXS",
+          "player_name": "Subhasish Bose",
+          "minute": 23,
+          "added_minutes": null,
+          "x": 85.61905,
+          "y": 71.39706,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.03,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3UBZEZ",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 23,
+          "added_minutes": null,
+          "x": 90.99048,
+          "y": 54.82353,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.25,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_11H5rU",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4KAqXP",
+          "player_name": "Éverton",
+          "minute": 26,
+          "added_minutes": null,
+          "x": 92.09524,
+          "y": 53.02941,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.07,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3Macmh",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4KAqXP",
+          "player_name": "Éverton",
+          "minute": 26,
+          "added_minutes": null,
+          "x": 91.26667,
+          "y": 52.47059,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.05,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0a4NMH",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 30,
+          "added_minutes": null,
+          "x": 75.22857,
+          "y": 62.70588,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0cgg4m",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0KRSO0",
+          "player_name": "Mehtab Singh",
+          "minute": 34,
+          "added_minutes": null,
+          "x": 74.69524,
+          "y": 59.88235,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.02,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_1Az2kA",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 35,
+          "added_minutes": null,
+          "x": 83.3619,
+          "y": 44.54412,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2ECWWe",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 37,
+          "added_minutes": null,
+          "x": 89.2381,
+          "y": 72.54412,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.05,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3dkv79",
+          "team_id": "t_31fJv8",
+          "player_id": "p_189wuO",
+          "player_name": "Giorgi Aburjania",
+          "minute": 38,
+          "added_minutes": null,
+          "x": 89.14286,
+          "y": 49.22059,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2PaQNP",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_1uNtYe",
+          "player_name": "Manvir Singh",
+          "minute": 42,
+          "added_minutes": null,
+          "x": 89.61905,
+          "y": 36.61765,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.1,
+          "situation": "FastBreak",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0HS8zP",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4MFaPA",
+          "player_name": "Lalrinfela Khiangte",
+          "minute": 44,
+          "added_minutes": null,
+          "x": 74.8,
+          "y": 47.19118,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4gM7nK",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 45,
+          "added_minutes": 0,
+          "x": 91.6381,
+          "y": 65.94118,
+          "goal": false,
+          "outcome": "Post",
+          "xg": 0.13,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_02yB7i",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0mXL48",
+          "player_name": "Dejan Dražić",
+          "minute": 45,
+          "added_minutes": 0,
+          "x": 87.04762,
+          "y": 62.79412,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.12,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0cgrnD",
+          "team_id": "t_31fJv8",
+          "player_id": "p_2exh3X",
+          "player_name": "Mahmoud Eid",
+          "minute": 45,
+          "added_minutes": 0,
+          "x": 70.72381,
+          "y": 41.97059,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.03,
+          "situation": "FastBreak",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0WKrId",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4KAqXP",
+          "player_name": "Éverton",
+          "minute": 45,
+          "added_minutes": 2,
+          "x": 88.85714,
+          "y": 65.22059,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.06,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0Xmhr5",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0mXL48",
+          "player_name": "Dejan Dražić",
+          "minute": 47,
+          "added_minutes": null,
+          "x": 91.6381,
+          "y": 36.86765,
+          "goal": true,
+          "outcome": "Goal",
+          "xg": 0.12,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2PFzkl",
+          "team_id": "t_31fJv8",
+          "player_id": "p_2exh3X",
+          "player_name": "Mahmoud Eid",
+          "minute": 52,
+          "added_minutes": null,
+          "x": 95.57143,
+          "y": 51.23529,
+          "goal": true,
+          "outcome": "Goal",
+          "xg": 0.32,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2MWX1L",
+          "team_id": "t_31fJv8",
+          "player_id": "p_31bVqq",
+          "player_name": "Puitea",
+          "minute": 57,
+          "added_minutes": null,
+          "x": 74.8,
+          "y": 59.26471,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.02,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3LkQb2",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4KAqXP",
+          "player_name": "Éverton",
+          "minute": 60,
+          "added_minutes": null,
+          "x": 87.52381,
+          "y": 32.41176,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_1X9PNj",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4MFaPA",
+          "player_name": "Lalrinfela Khiangte",
+          "minute": 61,
+          "added_minutes": null,
+          "x": 87.14286,
+          "y": 62.88235,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.03,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_1aQjXr",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 62,
+          "added_minutes": null,
+          "x": 73.61905,
+          "y": 62.79412,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.02,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_213f8F",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 63,
+          "added_minutes": null,
+          "x": 93.57143,
+          "y": 33.54412,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.04,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_2tMdRA",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_25KcaB",
+          "player_name": "Liston Colaço",
+          "minute": 64,
+          "added_minutes": null,
+          "x": 87.42857,
+          "y": 42.47059,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.07,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0QtCgV",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0oKmxz",
+          "player_name": "Samir Zeljković",
+          "minute": 65,
+          "added_minutes": null,
+          "x": 80.70476,
+          "y": 60.01471,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.07,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4WXngd",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 67,
+          "added_minutes": null,
+          "x": 81.11429,
+          "y": 58.16176,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.11,
+          "situation": "FreeKick",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3vA50U",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_2NMfBV",
+          "player_name": "Lallianzuala Chhangte",
+          "minute": 71,
+          "added_minutes": null,
+          "x": 77.91429,
+          "y": 33.85294,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_1Pbsck",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0mXL48",
+          "player_name": "Dejan Dražić",
+          "minute": 72,
+          "added_minutes": null,
+          "x": 78.99048,
+          "y": 52.01471,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3jX9qh",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0mXL48",
+          "player_name": "Dejan Dražić",
+          "minute": 74,
+          "added_minutes": null,
+          "x": 96.29524,
+          "y": 55.38235,
+          "goal": true,
+          "outcome": "Goal",
+          "xg": 0.5,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_4CSrb2",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_1uNtYe",
+          "player_name": "Manvir Singh",
+          "minute": 77,
+          "added_minutes": null,
+          "x": 89.33333,
+          "y": 57.66176,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.23,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0QBQII",
+          "team_id": "t_31fJv8",
+          "player_id": "p_2exh3X",
+          "player_name": "Mahmoud Eid",
+          "minute": 77,
+          "added_minutes": null,
+          "x": 77.1619,
+          "y": 54.94118,
+          "goal": false,
+          "outcome": "AttemptSaved",
+          "xg": 0.03,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3NzEPG",
+          "team_id": "t_31fJv8",
+          "player_id": "p_4KAqXP",
+          "player_name": "Éverton",
+          "minute": 79,
+          "added_minutes": null,
+          "x": 90.17143,
+          "y": 68.82353,
+          "goal": true,
+          "outcome": "Goal",
+          "xg": 0.04,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_0DeqAB",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_0hXbG2",
+          "player_name": "Lee Erwin",
+          "minute": 87,
+          "added_minutes": null,
+          "x": 88.57143,
+          "y": 45.29412,
+          "goal": true,
+          "outcome": "Goal",
+          "xg": 0.1,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_3rVoEy",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_2jna16",
+          "player_name": "Anirudh Thapa",
+          "minute": 90,
+          "added_minutes": 1,
+          "x": 92.27619,
+          "y": 36.11765,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.09,
+          "situation": "FromCorner",
+          "match_id": "m_2yiD4P"
+        },
+        {
+          "id": "s_08gkdj",
+          "team_id": "t_3p0lpu",
+          "player_id": "p_2NMfBV",
+          "player_name": "Lallianzuala Chhangte",
+          "minute": 90,
+          "added_minutes": 7,
+          "x": 97.11429,
+          "y": 42.08824,
+          "goal": false,
+          "outcome": "Miss",
+          "xg": 0.23,
+          "situation": "RegularPlay",
+          "match_id": "m_2yiD4P"
+        }
+      ],
+      "heatmaps": {
+        "t_3p0lpu": {
+          "frame": "acting_ltr",
+          "cols": 16,
+          "rows": 12,
+          "cells": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              0,
+              3,
+              1
+            ],
+            [
+              0,
+              4,
+              1
+            ],
+            [
+              0,
+              5,
+              9
+            ],
+            [
+              0,
+              6,
+              8
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              3,
+              4
+            ],
+            [
+              1,
+              4,
+              8
+            ],
+            [
+              1,
+              5,
+              14
+            ],
+            [
+              1,
+              7,
+              5
+            ],
+            [
+              1,
+              8,
+              2
+            ],
+            [
+              1,
+              10,
+              4
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              3
+            ],
+            [
+              2,
+              2,
+              1
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              2,
+              4,
+              1
+            ],
+            [
+              2,
+              5,
+              3
+            ],
+            [
+              2,
+              6,
+              2
+            ],
+            [
+              2,
+              9,
+              3
+            ],
+            [
+              2,
+              10,
+              2
+            ],
+            [
+              2,
+              11,
+              1
+            ],
+            [
+              3,
+              1,
+              3
+            ],
+            [
+              3,
+              2,
+              2
+            ],
+            [
+              3,
+              3,
+              1
+            ],
+            [
+              3,
+              4,
+              2
+            ],
+            [
+              3,
+              5,
+              1
+            ],
+            [
+              3,
+              6,
+              2
+            ],
+            [
+              3,
+              7,
+              2
+            ],
+            [
+              3,
+              8,
+              2
+            ],
+            [
+              3,
+              10,
+              4
+            ],
+            [
+              3,
+              11,
+              1
+            ],
+            [
+              4,
+              0,
+              5
+            ],
+            [
+              4,
+              2,
+              6
+            ],
+            [
+              4,
+              3,
+              7
+            ],
+            [
+              4,
+              4,
+              4
+            ],
+            [
+              4,
+              5,
+              2
+            ],
+            [
+              4,
+              6,
+              5
+            ],
+            [
+              4,
+              7,
+              4
+            ],
+            [
+              4,
+              8,
+              4
+            ],
+            [
+              4,
+              9,
+              7
+            ],
+            [
+              4,
+              10,
+              1
+            ],
+            [
+              4,
+              11,
+              3
+            ],
+            [
+              5,
+              0,
+              3
+            ],
+            [
+              5,
+              1,
+              6
+            ],
+            [
+              5,
+              2,
+              5
+            ],
+            [
+              5,
+              3,
+              9
+            ],
+            [
+              5,
+              4,
+              5
+            ],
+            [
+              5,
+              5,
+              4
+            ],
+            [
+              5,
+              6,
+              6
+            ],
+            [
+              5,
+              7,
+              4
+            ],
+            [
+              5,
+              8,
+              10
+            ],
+            [
+              5,
+              9,
+              10
+            ],
+            [
+              5,
+              10,
+              5
+            ],
+            [
+              5,
+              11,
+              1
+            ],
+            [
+              6,
+              0,
+              1
+            ],
+            [
+              6,
+              1,
+              9
+            ],
+            [
+              6,
+              2,
+              10
+            ],
+            [
+              6,
+              3,
+              5
+            ],
+            [
+              6,
+              4,
+              6
+            ],
+            [
+              6,
+              5,
+              2
+            ],
+            [
+              6,
+              6,
+              6
+            ],
+            [
+              6,
+              7,
+              3
+            ],
+            [
+              6,
+              8,
+              4
+            ],
+            [
+              6,
+              9,
+              8
+            ],
+            [
+              6,
+              10,
+              5
+            ],
+            [
+              7,
+              1,
+              5
+            ],
+            [
+              7,
+              2,
+              7
+            ],
+            [
+              7,
+              3,
+              4
+            ],
+            [
+              7,
+              4,
+              3
+            ],
+            [
+              7,
+              5,
+              5
+            ],
+            [
+              7,
+              6,
+              8
+            ],
+            [
+              7,
+              8,
+              8
+            ],
+            [
+              7,
+              9,
+              4
+            ],
+            [
+              7,
+              10,
+              4
+            ],
+            [
+              7,
+              11,
+              2
+            ],
+            [
+              8,
+              0,
+              3
+            ],
+            [
+              8,
+              1,
+              8
+            ],
+            [
+              8,
+              2,
+              10
+            ],
+            [
+              8,
+              3,
+              6
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              8,
+              5,
+              5
+            ],
+            [
+              8,
+              6,
+              5
+            ],
+            [
+              8,
+              7,
+              2
+            ],
+            [
+              8,
+              8,
+              1
+            ],
+            [
+              8,
+              9,
+              8
+            ],
+            [
+              8,
+              10,
+              6
+            ],
+            [
+              8,
+              11,
+              2
+            ],
+            [
+              9,
+              0,
+              8
+            ],
+            [
+              9,
+              1,
+              12
+            ],
+            [
+              9,
+              2,
+              13
+            ],
+            [
+              9,
+              3,
+              9
+            ],
+            [
+              9,
+              4,
+              7
+            ],
+            [
+              9,
+              7,
+              3
+            ],
+            [
+              9,
+              8,
+              7
+            ],
+            [
+              9,
+              9,
+              12
+            ],
+            [
+              9,
+              10,
+              12
+            ],
+            [
+              9,
+              11,
+              6
+            ],
+            [
+              10,
+              0,
+              3
+            ],
+            [
+              10,
+              1,
+              10
+            ],
+            [
+              10,
+              2,
+              15
+            ],
+            [
+              10,
+              3,
+              9
+            ],
+            [
+              10,
+              4,
+              3
+            ],
+            [
+              10,
+              5,
+              4
+            ],
+            [
+              10,
+              6,
+              2
+            ],
+            [
+              10,
+              7,
+              5
+            ],
+            [
+              10,
+              8,
+              5
+            ],
+            [
+              10,
+              9,
+              9
+            ],
+            [
+              10,
+              10,
+              7
+            ],
+            [
+              10,
+              11,
+              6
+            ],
+            [
+              11,
+              0,
+              6
+            ],
+            [
+              11,
+              1,
+              8
+            ],
+            [
+              11,
+              2,
+              8
+            ],
+            [
+              11,
+              3,
+              5
+            ],
+            [
+              11,
+              4,
+              3
+            ],
+            [
+              11,
+              5,
+              2
+            ],
+            [
+              11,
+              6,
+              2
+            ],
+            [
+              11,
+              7,
+              5
+            ],
+            [
+              11,
+              8,
+              4
+            ],
+            [
+              11,
+              9,
+              9
+            ],
+            [
+              11,
+              10,
+              6
+            ],
+            [
+              11,
+              11,
+              8
+            ],
+            [
+              12,
+              0,
+              2
+            ],
+            [
+              12,
+              1,
+              7
+            ],
+            [
+              12,
+              2,
+              3
+            ],
+            [
+              12,
+              3,
+              1
+            ],
+            [
+              12,
+              4,
+              3
+            ],
+            [
+              12,
+              5,
+              2
+            ],
+            [
+              12,
+              6,
+              2
+            ],
+            [
+              12,
+              7,
+              5
+            ],
+            [
+              12,
+              8,
+              6
+            ],
+            [
+              12,
+              9,
+              4
+            ],
+            [
+              12,
+              10,
+              5
+            ],
+            [
+              12,
+              11,
+              6
+            ],
+            [
+              13,
+              0,
+              1
+            ],
+            [
+              13,
+              1,
+              11
+            ],
+            [
+              13,
+              3,
+              1
+            ],
+            [
+              13,
+              4,
+              1
+            ],
+            [
+              13,
+              5,
+              2
+            ],
+            [
+              13,
+              7,
+              2
+            ],
+            [
+              13,
+              8,
+              3
+            ],
+            [
+              13,
+              9,
+              2
+            ],
+            [
+              13,
+              10,
+              8
+            ],
+            [
+              13,
+              11,
+              1
+            ],
+            [
+              14,
+              0,
+              2
+            ],
+            [
+              14,
+              1,
+              5
+            ],
+            [
+              14,
+              2,
+              5
+            ],
+            [
+              14,
+              3,
+              3
+            ],
+            [
+              14,
+              4,
+              4
+            ],
+            [
+              14,
+              5,
+              3
+            ],
+            [
+              14,
+              6,
+              2
+            ],
+            [
+              14,
+              7,
+              5
+            ],
+            [
+              14,
+              8,
+              1
+            ],
+            [
+              14,
+              9,
+              1
+            ],
+            [
+              14,
+              10,
+              5
+            ],
+            [
+              14,
+              11,
+              1
+            ],
+            [
+              15,
+              0,
+              11
+            ],
+            [
+              15,
+              1,
+              3
+            ],
+            [
+              15,
+              2,
+              3
+            ],
+            [
+              15,
+              3,
+              3
+            ],
+            [
+              15,
+              5,
+              1
+            ],
+            [
+              15,
+              6,
+              3
+            ],
+            [
+              15,
+              7,
+              1
+            ],
+            [
+              15,
+              8,
+              3
+            ],
+            [
+              15,
+              10,
+              1
+            ],
+            [
+              15,
+              11,
+              2
+            ]
+          ],
+          "actions": 762
+        },
+        "t_31fJv8": {
+          "frame": "acting_ltr",
+          "cols": 16,
+          "rows": 12,
+          "cells": [
+            [
+              0,
+              4,
+              4
+            ],
+            [
+              0,
+              5,
+              20
+            ],
+            [
+              0,
+              6,
+              21
+            ],
+            [
+              0,
+              7,
+              3
+            ],
+            [
+              0,
+              8,
+              1
+            ],
+            [
+              1,
+              3,
+              1
+            ],
+            [
+              1,
+              4,
+              6
+            ],
+            [
+              1,
+              5,
+              17
+            ],
+            [
+              1,
+              6,
+              10
+            ],
+            [
+              1,
+              7,
+              3
+            ],
+            [
+              1,
+              8,
+              1
+            ],
+            [
+              1,
+              9,
+              1
+            ],
+            [
+              1,
+              10,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              4
+            ],
+            [
+              2,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              1
+            ],
+            [
+              2,
+              4,
+              2
+            ],
+            [
+              2,
+              5,
+              2
+            ],
+            [
+              2,
+              6,
+              9
+            ],
+            [
+              2,
+              7,
+              7
+            ],
+            [
+              2,
+              8,
+              2
+            ],
+            [
+              2,
+              9,
+              1
+            ],
+            [
+              3,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              1
+            ],
+            [
+              3,
+              2,
+              3
+            ],
+            [
+              3,
+              3,
+              6
+            ],
+            [
+              3,
+              4,
+              2
+            ],
+            [
+              3,
+              5,
+              6
+            ],
+            [
+              3,
+              6,
+              3
+            ],
+            [
+              3,
+              7,
+              1
+            ],
+            [
+              3,
+              9,
+              1
+            ],
+            [
+              3,
+              11,
+              1
+            ],
+            [
+              4,
+              0,
+              1
+            ],
+            [
+              4,
+              1,
+              1
+            ],
+            [
+              4,
+              2,
+              1
+            ],
+            [
+              4,
+              3,
+              7
+            ],
+            [
+              4,
+              4,
+              8
+            ],
+            [
+              4,
+              5,
+              7
+            ],
+            [
+              4,
+              6,
+              7
+            ],
+            [
+              4,
+              7,
+              4
+            ],
+            [
+              4,
+              8,
+              7
+            ],
+            [
+              4,
+              9,
+              5
+            ],
+            [
+              4,
+              10,
+              2
+            ],
+            [
+              4,
+              11,
+              3
+            ],
+            [
+              5,
+              0,
+              1
+            ],
+            [
+              5,
+              1,
+              2
+            ],
+            [
+              5,
+              2,
+              9
+            ],
+            [
+              5,
+              3,
+              4
+            ],
+            [
+              5,
+              4,
+              6
+            ],
+            [
+              5,
+              5,
+              8
+            ],
+            [
+              5,
+              6,
+              8
+            ],
+            [
+              5,
+              7,
+              6
+            ],
+            [
+              5,
+              8,
+              5
+            ],
+            [
+              5,
+              9,
+              3
+            ],
+            [
+              5,
+              10,
+              3
+            ],
+            [
+              5,
+              11,
+              3
+            ],
+            [
+              6,
+              0,
+              1
+            ],
+            [
+              6,
+              1,
+              2
+            ],
+            [
+              6,
+              2,
+              8
+            ],
+            [
+              6,
+              3,
+              16
+            ],
+            [
+              6,
+              4,
+              6
+            ],
+            [
+              6,
+              5,
+              4
+            ],
+            [
+              6,
+              6,
+              7
+            ],
+            [
+              6,
+              7,
+              10
+            ],
+            [
+              6,
+              8,
+              14
+            ],
+            [
+              6,
+              9,
+              9
+            ],
+            [
+              6,
+              10,
+              6
+            ],
+            [
+              7,
+              1,
+              3
+            ],
+            [
+              7,
+              2,
+              3
+            ],
+            [
+              7,
+              3,
+              6
+            ],
+            [
+              7,
+              4,
+              5
+            ],
+            [
+              7,
+              5,
+              3
+            ],
+            [
+              7,
+              6,
+              6
+            ],
+            [
+              7,
+              7,
+              4
+            ],
+            [
+              7,
+              8,
+              10
+            ],
+            [
+              7,
+              9,
+              6
+            ],
+            [
+              7,
+              10,
+              3
+            ],
+            [
+              7,
+              11,
+              2
+            ],
+            [
+              8,
+              0,
+              1
+            ],
+            [
+              8,
+              1,
+              1
+            ],
+            [
+              8,
+              2,
+              2
+            ],
+            [
+              8,
+              3,
+              4
+            ],
+            [
+              8,
+              4,
+              2
+            ],
+            [
+              8,
+              5,
+              2
+            ],
+            [
+              8,
+              6,
+              3
+            ],
+            [
+              8,
+              7,
+              2
+            ],
+            [
+              8,
+              8,
+              6
+            ],
+            [
+              8,
+              9,
+              5
+            ],
+            [
+              8,
+              11,
+              2
+            ],
+            [
+              9,
+              0,
+              2
+            ],
+            [
+              9,
+              1,
+              5
+            ],
+            [
+              9,
+              2,
+              6
+            ],
+            [
+              9,
+              3,
+              3
+            ],
+            [
+              9,
+              4,
+              4
+            ],
+            [
+              9,
+              5,
+              1
+            ],
+            [
+              9,
+              6,
+              4
+            ],
+            [
+              9,
+              7,
+              3
+            ],
+            [
+              9,
+              8,
+              8
+            ],
+            [
+              9,
+              9,
+              6
+            ],
+            [
+              9,
+              10,
+              11
+            ],
+            [
+              9,
+              11,
+              1
+            ],
+            [
+              10,
+              0,
+              2
+            ],
+            [
+              10,
+              1,
+              7
+            ],
+            [
+              10,
+              2,
+              3
+            ],
+            [
+              10,
+              3,
+              2
+            ],
+            [
+              10,
+              4,
+              3
+            ],
+            [
+              10,
+              5,
+              2
+            ],
+            [
+              10,
+              6,
+              2
+            ],
+            [
+              10,
+              7,
+              6
+            ],
+            [
+              10,
+              8,
+              4
+            ],
+            [
+              10,
+              9,
+              4
+            ],
+            [
+              10,
+              10,
+              4
+            ],
+            [
+              10,
+              11,
+              1
+            ],
+            [
+              11,
+              1,
+              4
+            ],
+            [
+              11,
+              3,
+              2
+            ],
+            [
+              11,
+              4,
+              6
+            ],
+            [
+              11,
+              5,
+              8
+            ],
+            [
+              11,
+              6,
+              2
+            ],
+            [
+              11,
+              7,
+              4
+            ],
+            [
+              11,
+              8,
+              4
+            ],
+            [
+              11,
+              9,
+              6
+            ],
+            [
+              11,
+              10,
+              4
+            ],
+            [
+              11,
+              11,
+              1
+            ],
+            [
+              12,
+              0,
+              2
+            ],
+            [
+              12,
+              1,
+              4
+            ],
+            [
+              12,
+              3,
+              2
+            ],
+            [
+              12,
+              4,
+              1
+            ],
+            [
+              12,
+              6,
+              1
+            ],
+            [
+              12,
+              7,
+              2
+            ],
+            [
+              12,
+              8,
+              2
+            ],
+            [
+              12,
+              9,
+              3
+            ],
+            [
+              12,
+              10,
+              5
+            ],
+            [
+              12,
+              11,
+              4
+            ],
+            [
+              13,
+              0,
+              1
+            ],
+            [
+              13,
+              1,
+              2
+            ],
+            [
+              13,
+              2,
+              1
+            ],
+            [
+              13,
+              3,
+              1
+            ],
+            [
+              13,
+              7,
+              2
+            ],
+            [
+              13,
+              8,
+              1
+            ],
+            [
+              13,
+              9,
+              1
+            ],
+            [
+              13,
+              10,
+              1
+            ],
+            [
+              13,
+              11,
+              2
+            ],
+            [
+              14,
+              1,
+              4
+            ],
+            [
+              14,
+              2,
+              1
+            ],
+            [
+              14,
+              3,
+              1
+            ],
+            [
+              14,
+              5,
+              1
+            ],
+            [
+              14,
+              6,
+              3
+            ],
+            [
+              14,
+              7,
+              1
+            ],
+            [
+              14,
+              8,
+              3
+            ],
+            [
+              14,
+              10,
+              1
+            ],
+            [
+              15,
+              0,
+              5
+            ],
+            [
+              15,
+              1,
+              1
+            ],
+            [
+              15,
+              3,
+              1
+            ],
+            [
+              15,
+              5,
+              1
+            ],
+            [
+              15,
+              6,
+              1
+            ],
+            [
+              15,
+              11,
+              2
+            ]
+          ],
+          "actions": 620
+        }
+      },
+      "passes_summary": {
+        "t_3p0lpu": {
+          "frame": "orientation_not_certified",
+          "window": {
+            "kind": "first_substitution",
+            "until_seconds": 4031
+          },
+          "nodes_count": 11,
+          "edges_count": 82,
+          "total_passes": 287,
+          "edges": [
+            {
+              "from": "p_381Bdr",
+              "to": "p_0ryiXS",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Subhasish Bose",
+              "count": 16
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_25KcaB",
+              "from_name": "Subhasish Bose",
+              "to_name": "Liston Colaço",
+              "count": 14
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_2jna16",
+              "from_name": "Abhishek Singh",
+              "to_name": "Anirudh Thapa",
+              "count": 13
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_1uNtYe",
+              "from_name": "Abhishek Singh",
+              "to_name": "Manvir Singh",
+              "count": 12
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_381Bdr",
+              "from_name": "Subhasish Bose",
+              "to_name": "Alberto Rodríguez",
+              "count": 8
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_3iQ2ep",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Samir Zeljković",
+              "count": 8
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_0mXL48",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Dejan Dražić",
+              "count": 8
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_0mXL48",
+              "from_name": "Liston Colaço",
+              "to_name": "Dejan Dražić",
+              "count": 8
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_3KXy0V",
+              "from_name": "Mehtab Singh",
+              "to_name": "Abhishek Singh",
+              "count": 8
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_2jna16",
+              "from_name": "Dejan Dražić",
+              "to_name": "Anirudh Thapa",
+              "count": 7
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_0ryiXS",
+              "from_name": "Samir Zeljković",
+              "to_name": "Subhasish Bose",
+              "count": 6
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_25KcaB",
+              "from_name": "Dejan Dražić",
+              "to_name": "Liston Colaço",
+              "count": 6
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_381Bdr",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Alberto Rodríguez",
+              "count": 6
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_0hXbG2",
+              "from_name": "Dejan Dražić",
+              "to_name": "Lee Erwin",
+              "count": 5
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_3KXy0V",
+              "from_name": "Dejan Dražić",
+              "to_name": "Abhishek Singh",
+              "count": 5
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_3iQ2ep",
+              "from_name": "Subhasish Bose",
+              "to_name": "Samir Zeljković",
+              "count": 5
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_0mXL48",
+              "from_name": "Subhasish Bose",
+              "to_name": "Dejan Dražić",
+              "count": 5
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_0ryiXS",
+              "from_name": "Liston Colaço",
+              "to_name": "Subhasish Bose",
+              "count": 5
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_0KRSO0",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Mehtab Singh",
+              "count": 5
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_0mXL48",
+              "from_name": "Samir Zeljković",
+              "to_name": "Dejan Dražić",
+              "count": 4
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_2jna16",
+              "from_name": "Samir Zeljković",
+              "to_name": "Anirudh Thapa",
+              "count": 4
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_0mXL48",
+              "from_name": "Lee Erwin",
+              "to_name": "Dejan Dražić",
+              "count": 4
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_0ryiXS",
+              "from_name": "Dejan Dražić",
+              "to_name": "Subhasish Bose",
+              "count": 4
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_1uNtYe",
+              "from_name": "Dejan Dražić",
+              "to_name": "Manvir Singh",
+              "count": 4
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_2jna16",
+              "from_name": "Subhasish Bose",
+              "to_name": "Anirudh Thapa",
+              "count": 4
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_25KcaB",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Liston Colaço",
+              "count": 4
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_3KXy0V",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Abhishek Singh",
+              "count": 4
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_0mXL48",
+              "from_name": "Manvir Singh",
+              "to_name": "Dejan Dražić",
+              "count": 4
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_381Bdr",
+              "from_name": "Mehtab Singh",
+              "to_name": "Alberto Rodríguez",
+              "count": 4
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_25KcaB",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Liston Colaço",
+              "count": 4
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_3KXy0V",
+              "from_name": "Samir Zeljković",
+              "to_name": "Abhishek Singh",
+              "count": 3
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_0ryiXS",
+              "from_name": "Lee Erwin",
+              "to_name": "Subhasish Bose",
+              "count": 3
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_0KRSO0",
+              "from_name": "Subhasish Bose",
+              "to_name": "Mehtab Singh",
+              "count": 3
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_3iQ2ep",
+              "from_name": "Manvir Singh",
+              "to_name": "Samir Zeljković",
+              "count": 3
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_0hXbG2",
+              "from_name": "Manvir Singh",
+              "to_name": "Lee Erwin",
+              "count": 3
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_25KcaB",
+              "from_name": "Manvir Singh",
+              "to_name": "Liston Colaço",
+              "count": 3
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_3iQ2ep",
+              "from_name": "Liston Colaço",
+              "to_name": "Samir Zeljković",
+              "count": 3
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_1uNtYe",
+              "from_name": "Liston Colaço",
+              "to_name": "Manvir Singh",
+              "count": 3
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_0mXL48",
+              "from_name": "Mehtab Singh",
+              "to_name": "Dejan Dražić",
+              "count": 3
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_2jna16",
+              "from_name": "Mehtab Singh",
+              "to_name": "Anirudh Thapa",
+              "count": 3
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_0hXbG2",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Lee Erwin",
+              "count": 3
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_2jna16",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Anirudh Thapa",
+              "count": 3
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_3iQ2ep",
+              "from_name": "Abhishek Singh",
+              "to_name": "Samir Zeljković",
+              "count": 3
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_0mXL48",
+              "from_name": "Abhishek Singh",
+              "to_name": "Dejan Dražić",
+              "count": 3
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_0KRSO0",
+              "from_name": "Abhishek Singh",
+              "to_name": "Mehtab Singh",
+              "count": 3
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_0hXbG2",
+              "from_name": "Samir Zeljković",
+              "to_name": "Lee Erwin",
+              "count": 2
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_3iQ2ep",
+              "from_name": "Lee Erwin",
+              "to_name": "Samir Zeljković",
+              "count": 2
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_25KcaB",
+              "from_name": "Lee Erwin",
+              "to_name": "Liston Colaço",
+              "count": 2
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_0KRSO0",
+              "from_name": "Dejan Dražić",
+              "to_name": "Mehtab Singh",
+              "count": 2
+            },
+            {
+              "from": "p_3SXosm",
+              "to": "p_381Bdr",
+              "from_name": "Vishal Kaith",
+              "to_name": "Alberto Rodríguez",
+              "count": 2
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_3KXy0V",
+              "from_name": "Subhasish Bose",
+              "to_name": "Abhishek Singh",
+              "count": 2
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_0ryiXS",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Subhasish Bose",
+              "count": 2
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_0KRSO0",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Mehtab Singh",
+              "count": 2
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_3KXy0V",
+              "from_name": "Manvir Singh",
+              "to_name": "Abhishek Singh",
+              "count": 2
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_0hXbG2",
+              "from_name": "Liston Colaço",
+              "to_name": "Lee Erwin",
+              "count": 2
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_0ryiXS",
+              "from_name": "Mehtab Singh",
+              "to_name": "Subhasish Bose",
+              "count": 2
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_1uNtYe",
+              "from_name": "Samir Zeljković",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_25KcaB",
+              "from_name": "Samir Zeljković",
+              "to_name": "Liston Colaço",
+              "count": 1
+            },
+            {
+              "from": "p_3iQ2ep",
+              "to": "p_381Bdr",
+              "from_name": "Samir Zeljković",
+              "to_name": "Alberto Rodríguez",
+              "count": 1
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_2jna16",
+              "from_name": "Lee Erwin",
+              "to_name": "Anirudh Thapa",
+              "count": 1
+            },
+            {
+              "from": "p_0hXbG2",
+              "to": "p_1uNtYe",
+              "from_name": "Lee Erwin",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_0mXL48",
+              "to": "p_3iQ2ep",
+              "from_name": "Dejan Dražić",
+              "to_name": "Samir Zeljković",
+              "count": 1
+            },
+            {
+              "from": "p_3SXosm",
+              "to": "p_3iQ2ep",
+              "from_name": "Vishal Kaith",
+              "to_name": "Samir Zeljković",
+              "count": 1
+            },
+            {
+              "from": "p_3SXosm",
+              "to": "p_0mXL48",
+              "from_name": "Vishal Kaith",
+              "to_name": "Dejan Dražić",
+              "count": 1
+            },
+            {
+              "from": "p_3SXosm",
+              "to": "p_1uNtYe",
+              "from_name": "Vishal Kaith",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_0hXbG2",
+              "from_name": "Subhasish Bose",
+              "to_name": "Lee Erwin",
+              "count": 1
+            },
+            {
+              "from": "p_0ryiXS",
+              "to": "p_3SXosm",
+              "from_name": "Subhasish Bose",
+              "to_name": "Vishal Kaith",
+              "count": 1
+            },
+            {
+              "from": "p_2jna16",
+              "to": "p_1uNtYe",
+              "from_name": "Anirudh Thapa",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_2jna16",
+              "from_name": "Manvir Singh",
+              "to_name": "Anirudh Thapa",
+              "count": 1
+            },
+            {
+              "from": "p_1uNtYe",
+              "to": "p_1uNtYe",
+              "from_name": "Manvir Singh",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_3SXosm",
+              "from_name": "Liston Colaço",
+              "to_name": "Vishal Kaith",
+              "count": 1
+            },
+            {
+              "from": "p_25KcaB",
+              "to": "p_25KcaB",
+              "from_name": "Liston Colaço",
+              "to_name": "Liston Colaço",
+              "count": 1
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_3iQ2ep",
+              "from_name": "Mehtab Singh",
+              "to_name": "Samir Zeljković",
+              "count": 1
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_3SXosm",
+              "from_name": "Mehtab Singh",
+              "to_name": "Vishal Kaith",
+              "count": 1
+            },
+            {
+              "from": "p_0KRSO0",
+              "to": "p_25KcaB",
+              "from_name": "Mehtab Singh",
+              "to_name": "Liston Colaço",
+              "count": 1
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_3iQ2ep",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Samir Zeljković",
+              "count": 1
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_0mXL48",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Dejan Dražić",
+              "count": 1
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_3SXosm",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Vishal Kaith",
+              "count": 1
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_1uNtYe",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Manvir Singh",
+              "count": 1
+            },
+            {
+              "from": "p_381Bdr",
+              "to": "p_3KXy0V",
+              "from_name": "Alberto Rodríguez",
+              "to_name": "Abhishek Singh",
+              "count": 1
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_3SXosm",
+              "from_name": "Abhishek Singh",
+              "to_name": "Vishal Kaith",
+              "count": 1
+            },
+            {
+              "from": "p_3KXy0V",
+              "to": "p_25KcaB",
+              "from_name": "Abhishek Singh",
+              "to_name": "Liston Colaço",
+              "count": 1
+            }
+          ],
+          "nodes": [
+            {
+              "player_id": "p_0ryiXS",
+              "name": "Subhasish Bose",
+              "shirt_number": 15,
+              "mean_x_original": 55.61000061035156,
+              "mean_y_original": 56.40999984741211
+            },
+            {
+              "player_id": "p_2jna16",
+              "name": "Anirudh Thapa",
+              "shirt_number": 6,
+              "mean_x_original": 56.68000030517578,
+              "mean_y_original": 23.010000228881836
+            },
+            {
+              "player_id": "p_381Bdr",
+              "name": "Alberto Rodríguez",
+              "shirt_number": 21,
+              "mean_x_original": 36.61000061035156,
+              "mean_y_original": 46.880001068115234
+            },
+            {
+              "player_id": "p_3KXy0V",
+              "name": "Abhishek Singh",
+              "shirt_number": 27,
+              "mean_x_original": 51.880001068115234,
+              "mean_y_original": 9.09000015258789
+            },
+            {
+              "player_id": "p_0mXL48",
+              "name": "Dejan Dražić",
+              "shirt_number": 71,
+              "mean_x_original": 70.44999694824219,
+              "mean_y_original": 30.040000915527344
+            },
+            {
+              "player_id": "p_3iQ2ep",
+              "name": "Samir Zeljković",
+              "shirt_number": 8,
+              "mean_x_original": 59.72999954223633,
+              "mean_y_original": 31.93000030517578
+            },
+            {
+              "player_id": "p_25KcaB",
+              "name": "Liston Colaço",
+              "shirt_number": 7,
+              "mean_x_original": 64.55000305175781,
+              "mean_y_original": 53.75
+            },
+            {
+              "player_id": "p_0KRSO0",
+              "name": "Mehtab Singh",
+              "shirt_number": 5,
+              "mean_x_original": 34.88999938964844,
+              "mean_y_original": 24.90999984741211
+            },
+            {
+              "player_id": "p_1uNtYe",
+              "name": "Manvir Singh",
+              "shirt_number": 11,
+              "mean_x_original": 67.47000122070312,
+              "mean_y_original": 13.489999771118164
+            },
+            {
+              "player_id": "p_0hXbG2",
+              "name": "Lee Erwin",
+              "shirt_number": 19,
+              "mean_x_original": 71.12999725341797,
+              "mean_y_original": 36.09000015258789
+            },
+            {
+              "player_id": "p_3SXosm",
+              "name": "Vishal Kaith",
+              "shirt_number": 1,
+              "mean_x_original": 13.460000038146973,
+              "mean_y_original": 37.75
+            }
+          ]
+        },
+        "t_31fJv8": {
+          "frame": "orientation_not_certified",
+          "window": {
+            "kind": "first_substitution",
+            "until_seconds": 3605
+          },
+          "nodes_count": 11,
+          "edges_count": 72,
+          "total_passes": 176,
+          "edges": [
+            {
+              "from": "p_4KAqXP",
+              "to": "p_4Q8iUr",
+              "from_name": "Éverton",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 6
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_4Q8iUr",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 6
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_4KAqXP",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Éverton",
+              "count": 5
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_31bVqq",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Puitea",
+              "count": 5
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_2AJeVl",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Nihal Sudeesh",
+              "count": 5
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_2exh3X",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Mahmoud Eid",
+              "count": 5
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_31bVqq",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Puitea",
+              "count": 5
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_2exh3X",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Mahmoud Eid",
+              "count": 4
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_4MFaPA",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 4
+            },
+            {
+              "from": "p_4KAqXP",
+              "to": "p_189wuO",
+              "from_name": "Éverton",
+              "to_name": "Giorgi Aburjania",
+              "count": 4
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_2exh3X",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Mahmoud Eid",
+              "count": 4
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_4MFaPA",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 4
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_2exh3X",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Mahmoud Eid",
+              "count": 4
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_31bVqq",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Puitea",
+              "count": 4
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_4MFaPA",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 4
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_29A7Lf",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Stephen Eze",
+              "count": 3
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_4Q8iUr",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 3
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_189wuO",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Giorgi Aburjania",
+              "count": 3
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_2AJeVl",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Nihal Sudeesh",
+              "count": 3
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_4Q8iUr",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 3
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_1wwBgn",
+              "from_name": "Stephen Eze",
+              "to_name": "Saurabh Bhanwala",
+              "count": 3
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_189wuO",
+              "from_name": "Puitea",
+              "to_name": "Giorgi Aburjania",
+              "count": 3
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_2exh3X",
+              "from_name": "Puitea",
+              "to_name": "Mahmoud Eid",
+              "count": 3
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_29A7Lf",
+              "from_name": "Puitea",
+              "to_name": "Stephen Eze",
+              "count": 3
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_0ATfau",
+              "from_name": "Puitea",
+              "to_name": "Thoiba Singh",
+              "count": 3
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_2AJeVl",
+              "from_name": "Puitea",
+              "to_name": "Nihal Sudeesh",
+              "count": 3
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_189wuO",
+              "from_name": "Thoiba Singh",
+              "to_name": "Giorgi Aburjania",
+              "count": 3
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_189wuO",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Giorgi Aburjania",
+              "count": 3
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_4KAqXP",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Éverton",
+              "count": 3
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_29A7Lf",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Stephen Eze",
+              "count": 3
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_4KAqXP",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Éverton",
+              "count": 3
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_1wwBgn",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Saurabh Bhanwala",
+              "count": 3
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_4MFaPA",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 2
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_31bVqq",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Puitea",
+              "count": 2
+            },
+            {
+              "from": "p_4KAqXP",
+              "to": "p_31bVqq",
+              "from_name": "Éverton",
+              "to_name": "Puitea",
+              "count": 2
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_4KAqXP",
+              "from_name": "Stephen Eze",
+              "to_name": "Éverton",
+              "count": 2
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_0ATfau",
+              "from_name": "Stephen Eze",
+              "to_name": "Thoiba Singh",
+              "count": 2
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_4KAqXP",
+              "from_name": "Puitea",
+              "to_name": "Éverton",
+              "count": 2
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_4MFaPA",
+              "from_name": "Puitea",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 2
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_2exh3X",
+              "from_name": "Thoiba Singh",
+              "to_name": "Mahmoud Eid",
+              "count": 2
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_31bVqq",
+              "from_name": "Thoiba Singh",
+              "to_name": "Puitea",
+              "count": 2
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_0IDiZW",
+              "from_name": "Thoiba Singh",
+              "to_name": "Hrithik Tiwari",
+              "count": 2
+            },
+            {
+              "from": "p_0IDiZW",
+              "to": "p_0ATfau",
+              "from_name": "Hrithik Tiwari",
+              "to_name": "Thoiba Singh",
+              "count": 2
+            },
+            {
+              "from": "p_0IDiZW",
+              "to": "p_4MFaPA",
+              "from_name": "Hrithik Tiwari",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 2
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_0ATfau",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Thoiba Singh",
+              "count": 2
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_1wwBgn",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Saurabh Bhanwala",
+              "count": 2
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_189wuO",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Giorgi Aburjania",
+              "count": 2
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_4Q8iUr",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 2
+            },
+            {
+              "from": "p_189wuO",
+              "to": "p_0ATfau",
+              "from_name": "Giorgi Aburjania",
+              "to_name": "Thoiba Singh",
+              "count": 1
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_4KAqXP",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Éverton",
+              "count": 1
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_0ATfau",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Thoiba Singh",
+              "count": 1
+            },
+            {
+              "from": "p_2exh3X",
+              "to": "p_1wwBgn",
+              "from_name": "Mahmoud Eid",
+              "to_name": "Saurabh Bhanwala",
+              "count": 1
+            },
+            {
+              "from": "p_4KAqXP",
+              "to": "p_2AJeVl",
+              "from_name": "Éverton",
+              "to_name": "Nihal Sudeesh",
+              "count": 1
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_189wuO",
+              "from_name": "Stephen Eze",
+              "to_name": "Giorgi Aburjania",
+              "count": 1
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_31bVqq",
+              "from_name": "Stephen Eze",
+              "to_name": "Puitea",
+              "count": 1
+            },
+            {
+              "from": "p_29A7Lf",
+              "to": "p_4Q8iUr",
+              "from_name": "Stephen Eze",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 1
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_1wwBgn",
+              "from_name": "Puitea",
+              "to_name": "Saurabh Bhanwala",
+              "count": 1
+            },
+            {
+              "from": "p_31bVqq",
+              "to": "p_4Q8iUr",
+              "from_name": "Puitea",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 1
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_2AJeVl",
+              "from_name": "Thoiba Singh",
+              "to_name": "Nihal Sudeesh",
+              "count": 1
+            },
+            {
+              "from": "p_0ATfau",
+              "to": "p_4Q8iUr",
+              "from_name": "Thoiba Singh",
+              "to_name": "Jeremy Zohminghlua",
+              "count": 1
+            },
+            {
+              "from": "p_0IDiZW",
+              "to": "p_189wuO",
+              "from_name": "Hrithik Tiwari",
+              "to_name": "Giorgi Aburjania",
+              "count": 1
+            },
+            {
+              "from": "p_0IDiZW",
+              "to": "p_4KAqXP",
+              "from_name": "Hrithik Tiwari",
+              "to_name": "Éverton",
+              "count": 1
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_189wuO",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Giorgi Aburjania",
+              "count": 1
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_29A7Lf",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Stephen Eze",
+              "count": 1
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_31bVqq",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Puitea",
+              "count": 1
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_0ATfau",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Thoiba Singh",
+              "count": 1
+            },
+            {
+              "from": "p_2AJeVl",
+              "to": "p_4MFaPA",
+              "from_name": "Nihal Sudeesh",
+              "to_name": "Lalrinfela Khiangte",
+              "count": 1
+            },
+            {
+              "from": "p_4MFaPA",
+              "to": "p_2AJeVl",
+              "from_name": "Lalrinfela Khiangte",
+              "to_name": "Nihal Sudeesh",
+              "count": 1
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_2exh3X",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Mahmoud Eid",
+              "count": 1
+            },
+            {
+              "from": "p_1wwBgn",
+              "to": "p_4KAqXP",
+              "from_name": "Saurabh Bhanwala",
+              "to_name": "Éverton",
+              "count": 1
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_189wuO",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Giorgi Aburjania",
+              "count": 1
+            },
+            {
+              "from": "p_4Q8iUr",
+              "to": "p_0ATfau",
+              "from_name": "Jeremy Zohminghlua",
+              "to_name": "Thoiba Singh",
+              "count": 1
+            }
+          ],
+          "nodes": [
+            {
+              "player_id": "p_189wuO",
+              "name": "Giorgi Aburjania",
+              "shirt_number": 29,
+              "mean_x_original": 54.84000015258789,
+              "mean_y_original": 27.540000915527344
+            },
+            {
+              "player_id": "p_4MFaPA",
+              "name": "Lalrinfela Khiangte",
+              "shirt_number": 25,
+              "mean_x_original": 57.18000030517578,
+              "mean_y_original": 44.18000030517578
+            },
+            {
+              "player_id": "p_31bVqq",
+              "name": "Puitea",
+              "shirt_number": 7,
+              "mean_x_original": 48.02000045776367,
+              "mean_y_original": 32.779998779296875
+            },
+            {
+              "player_id": "p_4Q8iUr",
+              "name": "Jeremy Zohminghlua",
+              "shirt_number": 23,
+              "mean_x_original": 57.11000061035156,
+              "mean_y_original": 53.869998931884766
+            },
+            {
+              "player_id": "p_2exh3X",
+              "name": "Mahmoud Eid",
+              "shirt_number": 93,
+              "mean_x_original": 60.4900016784668,
+              "mean_y_original": 37.47999954223633
+            },
+            {
+              "player_id": "p_4KAqXP",
+              "name": "Éverton",
+              "shirt_number": 8,
+              "mean_x_original": 62.529998779296875,
+              "mean_y_original": 41.13999938964844
+            },
+            {
+              "player_id": "p_1wwBgn",
+              "name": "Saurabh Bhanwala",
+              "shirt_number": 6,
+              "mean_x_original": 39.599998474121094,
+              "mean_y_original": 53.630001068115234
+            },
+            {
+              "player_id": "p_0ATfau",
+              "name": "Thoiba Singh",
+              "shirt_number": 24,
+              "mean_x_original": 38.70000076293945,
+              "mean_y_original": 21.729999542236328
+            },
+            {
+              "player_id": "p_29A7Lf",
+              "name": "Stephen Eze",
+              "shirt_number": 66,
+              "mean_x_original": 43.279998779296875,
+              "mean_y_original": 34.75
+            },
+            {
+              "player_id": "p_2AJeVl",
+              "name": "Nihal Sudeesh",
+              "shirt_number": 77,
+              "mean_x_original": 64.08999633789062,
+              "mean_y_original": 10.859999656677246
+            },
+            {
+              "player_id": "p_0IDiZW",
+              "name": "Hrithik Tiwari",
+              "shirt_number": 55,
+              "mean_x_original": 12.460000038146973,
+              "mean_y_original": 33.66999816894531
+            }
+          ]
+        }
+      },
+      "networks": {},
+      "coverage": {
+        "shots": true,
+        "heatmaps": true,
+        "passes": false,
+        "progressions": false
+      },
+      "notes": [
+        "Cobertura de un partido solamente, no temporada completa",
+        "Red de pases disponible como conexiones dirigidas con recuento y ventana; localizaciones medias no orientadas con marco acreditado. Sin dibujo de posiciones.",
+        "Progresiones por carriles no disponibles: faltan coordenadas de inicio y final."
+      ]
+    }
+  ],
+  "coverage_note": "1 match / 45 tiros localizados / 1382 acciones de calor. No extrapolar a temporada completa. Red de pases sin ubicación espacial autorizada. Carriles N/D."
+}
