@@ -335,7 +335,7 @@ function render(){
  }
  visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor,false),model.shotsFor.length);
  visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst,true),model.shotsAgainst.length);
- if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}
+ if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Medio campo ampliado y girado 90°: portería del equipo analizado arriba."}
  visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
 }
 async function load(){
