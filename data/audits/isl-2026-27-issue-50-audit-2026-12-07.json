@@ -1,0 +1,800 @@
+{
+  "schema": "fa360.isl-2026-27.issue-50-audit.v1",
+  "season": "2026/27",
+  "consulted_utc": "2026-12-07",
+  "issue_url": "https://github.com/JoseFebrero2026/football-analysis-360/issues/50",
+  "related_pr": "https://github.com/JoseFebrero2026/football-analysis-360/pull/48",
+  "field_dictionary": {
+    "clubs": "One record per official ISL club. pitchapi_club_id=null means not independently verified, not provider absence. Crest dimensions come from the returned PNG header, in pixels; the URL is a source reference, not a licence. Fallback is text, not an imitation.",
+    "pitchapi.matches": "One record per checked fixture. ISL and provider IDs are separate namespaces. Stored export, project workflow evidence, receipt only and direct authenticated HTTP probe are distinct evidence levels. Counts are per match and never season totals.",
+    "pitchapi.matches.blocks.shots": "Located shot origin counts; the provider uses 105 × 68 m in attacking orientation. Separate shot origin from goal-line crossing and raw blocked/on-target flags.",
+    "pitchapi.matches.blocks.heatmaps": "Recorded on-ball actions in provider cells; not player tracking. Grid size is length × width.",
+    "pitchapi.matches.blocks.network": "Directed player pairs; edge weights count inferred connections. Window ends at each team's first substitution, not full match.",
+    "license_audit": "provider permissions are not third-party clearances. source_url and literal_excerpt document claim; limits indicate what should not be published.",
+    "lanes": "qualifying passes/carries require start/end coordinates, IDs, direct evidence, orientation, rule and eligible-action denominator. Null means no verified source, never zero.",
+    "standings_audit": "Match rows by official club ID; ranks and points are from the same reference date. Metrics outside the standings are compared only against their metric-specific table and definition."
+  },
+  "clubs": [
+    {
+      "isl_club_id": "1874",
+      "pitchapi_club_id": "t_3p0lpu",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Mohun Bagan Super Giant",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/1874-mohun-bagan-super-giant-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/1874.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "MBSG",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "656",
+      "pitchapi_club_id": "t_0J0C1F",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Bengaluru FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/656-bengaluru-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/656.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "BFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "504",
+      "pitchapi_club_id": null,
+      "pitchapi_id_status": "not_verified",
+      "name": "NorthEast United FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/504-northeast-united-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/504.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "NEUFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null
+    },
+    {
+      "isl_club_id": "505",
+      "pitchapi_club_id": null,
+      "pitchapi_id_status": "not_verified",
+      "name": "Chennaiyin FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/505-chennaiyin-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/505.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "CFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null
+    },
+    {
+      "isl_club_id": "498",
+      "pitchapi_club_id": "t_2DvCDD",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Kerala Blasters FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/498-kerala-blasters-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/498.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "KBFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "496",
+      "pitchapi_club_id": "t_2KWKFi",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "FC Goa",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/496-fc-goa-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/496.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "FCG",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "1252",
+      "pitchapi_club_id": "t_1LbDuV",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Punjab FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/1252-punjab-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/1252.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "PFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "3234",
+      "pitchapi_club_id": "t_2YlYYn",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Sporting Club Delhi",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/3234-sporting-club-delhi-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/3234.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 300,
+        "height_px": 300,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "SCD",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "1102",
+      "pitchapi_club_id": "t_1VMgwm",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "East Bengal FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/1102-east-bengal-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/1102.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "EBFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "1101",
+      "pitchapi_club_id": null,
+      "pitchapi_id_status": "not_verified",
+      "name": "Churchill Brothers SC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/1101-churchill-brothers-sc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/1101.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "CBSC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": "Churchill Brothers FC"
+    },
+    {
+      "isl_club_id": "1499",
+      "pitchapi_club_id": "t_31fJv8",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Odisha FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/1499-odisha-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/1499.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "OFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null,
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    },
+    {
+      "isl_club_id": "506",
+      "pitchapi_club_id": null,
+      "pitchapi_id_status": "not_verified",
+      "name": "Mumbai City FC",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/506-mumbai-city-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/506.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 600,
+        "height_px": 600,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "MCFC",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": null
+    },
+    {
+      "isl_club_id": "2354",
+      "pitchapi_club_id": "t_1ZNrIo",
+      "pitchapi_id_status": "verified_existing_project_source",
+      "name": "Inter Kashi",
+      "official_club_url": "https://www.indiansuperleague.com/clubs/2354-inter-kashi-fc-profile",
+      "crest": {
+        "official_url": "https://www.indiansuperleague.com/static-assets/images/club/2354.png?v=103.77",
+        "original_source": "https://www.indiansuperleague.com/clubs",
+        "checked_utc": "2026-12-07",
+        "http_status": 206,
+        "mime_type": "image/png",
+        "width_px": 300,
+        "height_px": 300,
+        "license_status": "public_reference_only_reuse_not_verified",
+        "rights_notice_url": "https://www.indiansuperleague.com/clubs",
+        "fallback": {
+          "type": "original_text_badge",
+          "label": "KSHI",
+          "theme": "neutral_FA360",
+          "note": "Use text only, not a reconstruction or a remote crest."
+        }
+      },
+      "alternate_official_display_name": "Inter Kashi FC",
+      "pitchapi_evidence": "Official ISL identity reconciled to the project's PitchAPI match, lineup or player export; API access is audited separately."
+    }
+  ],
+  "pitchapi": {
+    "season_as_served": "2026/2027",
+    "catalogue_url": "https://pitchapi.dev/leagues/indian-super-league-india",
+    "free_plan_documentation": "https://pitchapi.dev/free-football-api",
+    "direct_live_authenticated_calls_performed": false,
+    "endpoints": [
+      {
+        "path": "/v1/matches/{id}/shots",
+        "docs": "https://pitchapi.dev/docs/shots"
+      },
+      {
+        "path": "/v1/matches/{id}/heatmaps",
+        "docs": "https://pitchapi.dev/docs/matches"
+      },
+      {
+        "path": "/v1/matches/{id}/advanced/network",
+        "docs": "https://pitchapi.dev/docs/advanced"
+      }
+    ],
+    "matches": [
+      {
+        "isl_match_id": "194658",
+        "pitchapi_match_id": "m_2yiD4P",
+        "home": "Mohun Bagan Super Giant",
+        "away": "Odisha FC",
+        "date": "2026-11-05",
+        "score": [
+          3,
+          2
+        ],
+        "official_match": "https://www.indiansuperleague.com/matchcentre/194658",
+        "evidence": "actual_stored_authenticated_export_independently_recomputed",
+        "blocks": {
+          "shots": {
+            "total_located": 45,
+            "home": 29,
+            "away": 16
+          },
+          "heatmaps": {
+            "actions": 1382,
+            "home": 762,
+            "away": 620,
+            "player_grids": 30,
+            "length_cells": 16,
+            "width_cells": 12,
+            "orientation": "acting_ltr"
+          },
+          "network": {
+            "away_nodes": 11,
+            "away_directed_edges": 72,
+            "away_edge_sum": 176,
+            "away_window_seconds": 3605,
+            "home_window_seconds": 4031
+          }
+        }
+      },
+      {
+        "isl_match_id": "194669",
+        "pitchapi_match_id": "m_2FQjQr",
+        "home": "FC Goa",
+        "away": "Kerala Blasters FC",
+        "date": "2026-11-29",
+        "score": [
+          2,
+          3
+        ],
+        "official_match": "https://www.indiansuperleague.com/matchcentre/194669",
+        "evidence": "three_original_endpoint_payloads_in_authorized_project_chat_independently_recomputed",
+        "blocks": {
+          "shots": {
+            "total_located": 30,
+            "home": 18,
+            "away": 12,
+            "goal_events_matched_official": 5
+          },
+          "heatmaps": {
+            "actions": 1208,
+            "home": 661,
+            "away": 547,
+            "player_grids": 30,
+            "length_cells": 16,
+            "width_cells": 12,
+            "orientation": "acting_ltr"
+          },
+          "network": {
+            "home_nodes": 11,
+            "away_nodes": 11,
+            "home_directed_edges": 76,
+            "away_directed_edges": 66,
+            "home_edge_sum": 206,
+            "away_edge_sum": 138,
+            "home_window_seconds": 3796,
+            "away_window_seconds": 3686
+          }
+        }
+      }
+    ],
+    "coverage_verified_matches": 2,
+    "verified_geolocated_shots": 75,
+    "verified_recorded_heatmap_actions": 2590,
+    "today_live_access": "not_tested_no_authorized_api_key_used; original project payloads prove prior authenticated retrieval for the two fixtures only"
+  },
+  "license_audit": [
+    {
+      "provider": "PitchAPI",
+      "source_url": "https://pitchapi.dev/terms",
+      "document_date": "2026-11-29",
+      "clause": "Permitted use / Ownership",
+      "literal_excerpt": "publishing, and redistributing the data we return, with or without attribution",
+      "assessment": "Provider permits storage, derivatives and publication of returned metrics/geometries without mandatory attribution. Recommend source, check date and provider/match IDs. This is not permission for third-party crests, broadcasts or other protected source material."
+    },
+    {
+      "provider": "Indian Super League",
+      "source_url": "https://www.indiansuperleague.com/clubs",
+      "clause": "Footer",
+      "literal_excerpt": "All Rights Reserved",
+      "assessment": "Official location confirms origin, not permission to copy, hotlink, recolor or republish. Use only a reference link and a neutral text badge until there is documented permission."
+    },
+    {
+      "provider": "GioScore",
+      "source_url": "https://gioscore.com/terms",
+      "clause": "§1–3",
+      "literal_excerpt": "reproduce, redistribute or commercially exploit our content or data",
+      "assessment": "Personal reference and official widgets under their terms, not raw storage, professional republication or geometry extraction."
+    },
+    {
+      "provider": "FotMob",
+      "source_url": "https://www.fotmob.com/tos.txt",
+      "literal_excerpt": "without the express written consent of FotMob is strictly prohibited",
+      "assessment": "Do not harvest, store systematically or republish without consent."
+    },
+    {
+      "provider": "Sofascore",
+      "source_url": "https://sofascore.helpscoutdocs.com/article/129-sports-data-api-availability?lng=es-ES",
+      "literal_excerpt": "we are unable to share the data sources in the form of API endpoints",
+      "assessment": "Public pages/official widget are not licensed event feeds."
+    },
+    {
+      "provider": "BeSoccer",
+      "source_url": "https://es.besoccer.com/legal",
+      "literal_excerpt": "sin autorización expresa de su legítimo titular",
+      "assessment": "No authorization for extraction or redistribution verified; API access is separate."
+    },
+    {
+      "provider": "SportsAPI",
+      "source_url": "https://sportsapi.app/terms",
+      "literal_excerpt": "The Free plan is for evaluating, testing and developing with SportsAPI only.",
+      "assessment": "Correct documented player-action shape, but free use restricted, raw redistribution not allowed, and actual licensed current ISL payload not verified."
+    }
+  ],
+  "lanes": {
+    "status": "not_verified",
+    "counts": null,
+    "coverage_matches": 0,
+    "indicators_excluded": [
+      "shot locations",
+      "heatmap bands",
+      "pass-network averages",
+      "ball-territory summary",
+      "historical ISL 2021/22"
+    ],
+    "providers": [
+      {
+        "name": "PitchAPI Free",
+        "status": "network_and_grid_are_aggregated; pass/carry endpoints not documented",
+        "source": "https://pitchapi.dev/openapi.json"
+      },
+      {
+        "name": "GioScore",
+        "status": "ball-territory visualization is not qualifying player start/end events; no reproduction licence",
+        "source": "https://gioscore.com/football/match/bengaluru-odisha-fc/19665486"
+      },
+      {
+        "name": "FotMob / Sofascore / BeSoccer",
+        "status": "no authorized qualifying free current-ISL export verified; public previews are not a reuse licence"
+      },
+      {
+        "name": "SportsAPI",
+        "status": "correct documented shape; free plan restricted; no current ISL sample validated",
+        "source": "https://sportsapi.app/docs/fixtures/player-actions"
+      },
+      {
+        "name": "Hudl Wyscout",
+        "status": "positions start/end documented, no free licensed ISL 2026/27 sample verified",
+        "source": "https://support.wyscout.com/matches-wyid-events"
+      },
+      {
+        "name": "StatsBomb Open Data",
+        "status": "historical ISL only; incompatible for collective current-season evidence",
+        "source": "https://github.com/hudl/open-data/blob/master/data/competitions.json"
+      }
+    ]
+  },
+  "standings_audit": {
+    "file_url": "https://github.com/JoseFebrero2026/football-analysis-360/blob/bee1b158aad6eb33ae3e813ca6f791ea71882e76/data/verified/isl-club-totals-2026-12-07.json",
+    "warehouse_url": "https://github.com/JoseFebrero2026/football-analysis-360/tree/d2c4f8f053ee2eb9f38cc3edac6dbe4123f01d37/warehouse",
+    "file_snapshot_date": "2026-12-07",
+    "results_cutoff": "2026-12-06",
+    "warehouse_capture_utc": "2026-12-07T08:58:27Z",
+    "official_sources": {
+      "standings": "https://www.indiansuperleague.com/standings",
+      "shots": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+      "chances_created": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+    },
+    "final_matches": 45,
+    "played_club_appearances": 90,
+    "goals_for": 127,
+    "goals_against": 127,
+    "rows_reconciled": 13,
+    "rows_checked": 13,
+    "numeric_discrepancies": [],
+    "non_numeric_notes": [
+      "The source file does not store a rank field; array order matches official ranks at this cut, but must not be used after sorting or filtering.",
+      "FC GOA and Churchill Brothers are presentation aliases; compare by official ISL identifiers.",
+      "An older, separate Goa-only file that reports 4th is not the newer verified cut. At this cut Goa is 6th.",
+      "Shots and chances use their own official tables and denominators, not standings derivations. Inter Kashi is present in the official ranking data even if omitted in the initial top-12 visible list."
+    ],
+    "rows": [
+      {
+        "isl_club_id": "1874",
+        "name": "Mohun Bagan Super Giant",
+        "official_rank": 1,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 8,
+        "points": 19,
+        "gf": 13,
+        "ga": 8,
+        "shots": 171,
+        "chances_created": 108,
+        "won": 6,
+        "drawn": 1,
+        "lost": 1,
+        "gd": 5,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "656",
+        "name": "Bengaluru FC",
+        "official_rank": 2,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 6,
+        "points": 16,
+        "gf": 12,
+        "ga": 5,
+        "shots": 104,
+        "chances_created": 55,
+        "won": 5,
+        "drawn": 1,
+        "lost": 0,
+        "gd": 7,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "504",
+        "name": "NorthEast United FC",
+        "official_rank": 3,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 9,
+        "points": 15,
+        "gf": 13,
+        "ga": 7,
+        "shots": 139,
+        "chances_created": 87,
+        "won": 4,
+        "drawn": 3,
+        "lost": 2,
+        "gd": 6,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "505",
+        "name": "Chennaiyin FC",
+        "official_rank": 4,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 8,
+        "points": 12,
+        "gf": 12,
+        "ga": 9,
+        "shots": 152,
+        "chances_created": 100,
+        "won": 3,
+        "drawn": 3,
+        "lost": 2,
+        "gd": 3,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "498",
+        "name": "Kerala Blasters FC",
+        "official_rank": 5,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 6,
+        "points": 11,
+        "gf": 10,
+        "ga": 7,
+        "shots": 94,
+        "chances_created": 63,
+        "won": 3,
+        "drawn": 2,
+        "lost": 1,
+        "gd": 3,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "496",
+        "name": "FC GOA",
+        "official_rank": 6,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 11,
+        "gf": 10,
+        "ga": 8,
+        "shots": 110,
+        "chances_created": 66,
+        "won": 3,
+        "drawn": 2,
+        "lost": 2,
+        "gd": 2,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "1252",
+        "name": "Punjab FC",
+        "official_rank": 7,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 11,
+        "gf": 9,
+        "ga": 10,
+        "shots": 108,
+        "chances_created": 67,
+        "won": 3,
+        "drawn": 2,
+        "lost": 2,
+        "gd": -1,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "3234",
+        "name": "Sporting Club Delhi",
+        "official_rank": 8,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 9,
+        "gf": 13,
+        "ga": 11,
+        "shots": 103,
+        "chances_created": 62,
+        "won": 2,
+        "drawn": 3,
+        "lost": 2,
+        "gd": 2,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "1102",
+        "name": "East Bengal FC",
+        "official_rank": 9,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 6,
+        "points": 7,
+        "gf": 14,
+        "ga": 10,
+        "shots": 133,
+        "chances_created": 79,
+        "won": 2,
+        "drawn": 1,
+        "lost": 3,
+        "gd": 4,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "1101",
+        "name": "Churchill Brothers",
+        "official_rank": 10,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 6,
+        "gf": 7,
+        "ga": 16,
+        "shots": 98,
+        "chances_created": 60,
+        "won": 2,
+        "drawn": 0,
+        "lost": 5,
+        "gd": -9,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "1499",
+        "name": "Odisha FC",
+        "official_rank": 11,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 5,
+        "points": 2,
+        "gf": 5,
+        "ga": 8,
+        "shots": 57,
+        "chances_created": 36,
+        "won": 0,
+        "drawn": 2,
+        "lost": 3,
+        "gd": -3,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "506",
+        "name": "Mumbai City FC",
+        "official_rank": 12,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 2,
+        "gf": 4,
+        "ga": 12,
+        "shots": 91,
+        "chances_created": 54,
+        "won": 0,
+        "drawn": 2,
+        "lost": 5,
+        "gd": -8,
+        "matches_official_checks": true
+      },
+      {
+        "isl_club_id": "2354",
+        "name": "Inter Kashi",
+        "official_rank": 13,
+        "rank_is_explicit_in_repo_file": false,
+        "played": 7,
+        "points": 2,
+        "gf": 5,
+        "ga": 16,
+        "shots": 53,
+        "chances_created": 30,
+        "won": 0,
+        "drawn": 2,
+        "lost": 5,
+        "gd": -11,
+        "matches_official_checks": true
+      }
+    ]
+  },
+  "remaining_limits": [
+    "Four PitchAPI club IDs not verified; null is not absence.",
+    "Live authenticated requests were not repeated; two existing raw authorized exports were revalidated.",
+    "No case of current ISL start/end pass and carry data with verified license found.",
+    "Crest reuse not cleared; avoid copying or embedding assets."
+  ]
+}

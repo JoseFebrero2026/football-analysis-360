@@ -1,0 +1,39 @@
+name: FA360 — ISL 2026/27 · mapas y redes de PitchAPI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fa360-isl-pitchapi
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Código de análisis desde main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: code
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validar que se ha configurado una clave privada
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          if [ -z "$PITCHAPI_API_KEY" ]; then
+            echo "Falta secreto de GitHub Actions PITCHAPI_API_KEY" >&2
+            exit 1
+          fi
+      - name: Obtener mapas y remates de la temporada actual
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: node code/pipeline/pitchapi-isl.mjs /tmp/isl-2026-27.json
+      - name: Comprobar temporada y resultados del importador
+        run: |
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/isl-2026-27.json'));if(d.schema!=='fa360.isl.pitchapi-spatial-v2'||d.season!=='2026/27'||!d.matches.length||!d.source?.url){process.exit(1)}console.log('ISL',d.season,'partidos',d.matches.length,'mapas',d.matches.filter(m=>m.coverage.heatmaps).length,'redes',d.matches.filter(m=>m.coverage.passes).length,'remates',d.matches.filter(m=>m.coverage.shots).length)"

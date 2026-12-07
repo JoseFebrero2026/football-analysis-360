@@ -9,7 +9,8 @@ function identify(league,team){return THEMES[String(league||"")+"|"+String(team|
 function apply(league,team){
  const active=identify(league,team),data=active||DEFAULT;
  const doc=global.document;if(!doc?.documentElement)return {applied:!!active,team:String(team||"")};
- const root=doc.documentElement,body=doc.body;
+ const pane=doc.getElementById("pane-rival");
+ const root=pane||doc.documentElement,body=pane||doc.body;
  root.style.setProperty("--navy",data.navy);
  root.style.setProperty("--gold",data.accent);
  root.style.setProperty("--club-accent",data.accent);

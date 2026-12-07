@@ -1,0 +1,80 @@
+/* CSU 9 · Informe actual integrado en Análisis del rival. */
+.rival-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rival-report-heading h2{font-size:clamp(22px,2.4vw,30px);margin:0 0 7px}
+.rival-report-heading p{max-width:780px}
+.rival-report-status{border-left:4px solid #ba8541;background:#fff8e9;color:#755326;border-radius:8px;padding:12px 15px;font-size:12px;line-height:1.55;margin:10px 0}
+.rival-report-status[data-ready="true"]{border-left-color:#13775e;color:#145d4a;background:#edf8f3}
+.rival-totals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:12px 0}
+.rival-total{padding:10px 12px;border:1px solid #dfe8ee;background:#f8fbfd;border-radius:10px}
+.rival-total small{display:block;color:#546d82;font-size:11px;font-weight:700}
+.rival-total strong{display:block;color:#102f49;font-size:24px;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+.rival-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}
+.rival-pitch-card{border:1px solid #d9e6ef;background:#fff;border-radius:13px;padding:14px;min-width:0;box-shadow:0 5px 16px #09283a0b;break-inside:avoid}
+.rival-pitch-card.wide{grid-column:1/-1}
+.rival-pitch-card h3{margin:0 0 8px;color:#143a51}
+.rival-pitch-box{border-radius:11px;background:#0b3541;min-height:180px;overflow:hidden}
+.rival-pitch-box svg{display:block;width:100%;height:auto}
+.rival-pitch-card p{color:#597083;font-size:12px;margin:7px 0 0}
+.rival-report-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rival-report-actions button{background:#102e48;color:#fff}
+.rival-readme{margin-top:11px;padding-top:10px;border-top:1px solid #e4ecf1;color:#587184;font-size:12px}
+#rivalVisualSource{font-size:12px;color:#526b7c}
+#rivalVisualSource a{color:#125d70}
+.rival-pdf-note{font-size:11px;color:#647a8b}
+@media(max-width:850px){.rival-totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rival-visual-grid{grid-template-columns:1fr}.rival-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ html,body{background:#fff!important;color:#132c42!important}
+ header{background:#fff!important;color:#122b43!important;box-shadow:none;padding:0 0 8px!important;border-bottom:2px solid #f0c34a}
+ header h1{font-size:23px}
+ main{max-width:none!important;margin:0;padding:0!important}
+ .tabstrip,.no-print,header nav,#status,#pane-espacial,#pane-scouting,#pane-videos,.club-watermark{display:none!important}
+ #pane-rival{display:block!important}
+ .rival-report-status,.rival-total,.rival-pitch-card,.rival-pitch-box{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .rival-report-status{font-size:10px}
+ .rival-visual-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .rival-pitch-card{box-shadow:none;break-inside:avoid;padding:8px}
+ .rival-pitch-card.wide{grid-column:1/-1}
+ .rival-pitch-card h3{font-size:12px}
+ .rival-pitch-card p{font-size:9px}
+ .rival-totals{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .rival-total{padding:5px}.rival-total strong{font-size:17px}
+ .panel{box-shadow:none!important;border:1px solid #d7e2e8;break-inside:avoid}
+ .gridtwo,.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tablewrap{max-height:none;overflow:visible}
+ .tablewrap table{min-width:0!important;font-size:10px}
+ .rival-report-heading h2{font-size:19px}
+ footer{color:#516579}
+}
+
+.rival-report-heading{position:relative;z-index:2}
+.rival-branding{display:grid;justify-items:center;gap:4px;min-width:110px;max-width:170px;font-size:10px;color:#536d80;text-align:center}
+.rival-team-crest{max-width:95px;max-height:105px;object-fit:contain;filter:drop-shadow(0 5px 8px #192e3d25)}
+.rival-team-crest[hidden],.rival-report-watermark[hidden]{display:none!important}
+#rivalVisualReport{position:relative;overflow:hidden;isolation:isolate}
+#rivalVisualReport>*:not(.rival-report-watermark){position:relative;z-index:1}
+.rival-report-watermark{position:absolute!important;z-index:0!important;right:4%;top:12%;width:min(500px,48%);max-height:500px;object-fit:contain;opacity:.055;pointer-events:none}
+@media print{.rival-report-watermark{opacity:.035!important}.rival-team-crest{max-width:65px;max-height:65px}}
+
+@media print{
+ header p{color:#354e60}
+ #pane-rival>.panel,#pane-rival>.two>.panel{padding:3mm;margin:2mm 0}
+ #pane-rival .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}
+ #pane-rival .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm}
+ #pane-rival .stat{padding:2mm}
+ #pane-rival .mini-chart svg{max-height:34mm}
+ #rivalVisualReport{overflow:visible;isolation:auto;break-inside:auto;break-before:page}
+ #rivalVisualReport .rival-visual-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;margin:2mm 0}
+ #rivalVisualReport .rival-pitch-card{grid-column:auto;padding:2mm}
+ .rival-pitch-box{min-height:0;background:transparent}
+ .rival-pitch-box svg{height:31mm}
+ .rival-readme,#refresh{display:none}
+ th{position:static}
+}
+
+/* Puesto oficial adicional por ID, conserva layout fluido en exportación A4. */
+.rival-totals{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:850px){.rival-totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rival-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.rival-totals{grid-template-columns:repeat(6,minmax(0,1fr))}}

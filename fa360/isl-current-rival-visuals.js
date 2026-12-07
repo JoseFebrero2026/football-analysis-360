@@ -1,0 +1,253 @@
+/* CSU 9: campogramas del rival actual. No lee ni acepta eventos históricos.
+ * Un dato espacial solo aparece con fuente declarada, permiso y cobertura completa
+ * para esa familia de eventos. Los ejemplos sintéticos viven solo en tests.
+ */
+(function(global){
+"use strict";
+const SEASON="2026/27", LEAGUE="IND_1_super-league";
+const PITCH_NS="http://www.w3.org/2000/svg";
+const SPATIAL="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/pitchapi/isl-2026-27.json";
+const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
+const KINDS=["actions","passes","shots","progressions"];
+const cache={spatial:null,totals:null,error:null,loaded:false};
+const byId=id=>global.document.getElementById(id);
+function number(n){return typeof n==="number"&&Number.isFinite(n)}
+function coords(e){return e&&number(e.x)&&number(e.y)&&e.x>=0&&e.x<=100&&e.y>=0&&e.y<=100}
+function endCoords(e){return e&&number(e.end_x)&&number(e.end_y)&&e.end_x>=0&&e.end_x<=100&&e.end_y>=0&&e.end_y<=100}
+function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)}
+function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function audit(doc){
+ if(!doc||doc.schema!=="fa360.isl.pitchapi-spatial-v2"||doc.competition!==LEAGUE||doc.season!==SEASON)return {ok:false,reason:"No se ha incorporado un conjunto actual y verificado de eventos ISL 2026/27."};
+ if(!doc.source||!okUrl(doc.source.url)||doc.provider!=="PitchAPI"||doc.source.permission!=="verified"||!okUrl(doc.source.permission_url))return {ok:false,reason:"No se ha acreditado la procedencia y el permiso de reutilización."};
+ if(!Array.isArray(doc.matches)||!doc.matches.length)return {ok:false,reason:"No hay partidos con eventos importados de la temporada actual."};
+ return {ok:true,reason:"Importación con fuente declarada; cobertura variable por encuentro."};
+}
+function teamEvents(doc,team,kind){
+ const check=audit(doc);if(!check.ok)return {available:false,reason:check.reason,matches:[]};
+ const matched=doc.matches.filter(m=>m && (!m.season || m.season===SEASON) &&
+  (!m.competition || m.competition===LEAGUE) &&
+  (normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)));
+ const flag={actions:"heatmaps",passes:"passes",shots:"shots",progressions:"progressions"}[kind];
+ const subset=matched.filter(m=>{
+  if(m.coverage?.[flag]!==true)return false;
+  const id=identity(m,team);
+  if(!id)return false;
+  if(kind==="actions"){
+   const g=m.heatmaps?.[id];
+   return g?.frame==="acting_ltr"&&g.cols===16&&g.rows===12&&Array.isArray(g.cells)&&g.cells.every(c=>
+    Array.isArray(c)&&c.length===3&&c.every(Number.isSafeInteger)&&c[0]>=0&&c[0]<16&&c[1]>=0&&c[1]<12&&c[2]>=0);
+  }
+  if(kind==="passes")return m.networks?.[id]?.frame==="acting_ltr"&&Array.isArray(m.networks?.[id]?.nodes)&&Array.isArray(m.networks?.[id]?.edges);
+  if(kind==="shots")return Array.isArray(m.shots)&&m.shots.every(s=>coords(s)&&[m.home_id,m.away_id].includes(s.team_id));
+  return false;
+ });
+ if(!subset.length)return {available:false,reason:"No hay "+kind+" actuales con coordenadas y cobertura declarada para "+team+".",matches:[]};
+ return {available:true,reason:subset.length+" partido(s) con cobertura de "+kind+"; no equivale a temporada completa.",matches:subset};
+}
+function identity(m,team){return normalize(m.home)===normalize(team)?m.home_id:normalize(m.away)===normalize(team)?m.away_id:null}
+function currentModel(doc,team){
+ const kind={};for(const k of KINDS)kind[k]=teamEvents(doc,team,k);
+ const heat=Array(192).fill(0),nodesMap=new Map(),edges=new Map(),shotsFor=[],shotsAgainst=[];
+ if(kind.actions.available)for(const m of kind.actions.matches){
+  const grid=m.heatmaps?.[identity(m,team)];if(!Array.isArray(grid?.cells))continue;
+  for(const [x,y,val] of grid.cells){
+   if(!Number.isInteger(x)||!Number.isInteger(y)||!number(val)||val<0||x<0||x>=16||y<0||y>=12)continue;
+   heat[y*16+x]+=val;
+  }
+ }
+ if(kind.passes.available)for(const m of kind.passes.matches){
+  const network=m.networks?.[identity(m,team)];if(!network)continue;
+  for(const n of network.nodes||[]){
+   if(!n?.id||!coords(n))continue;
+   const id=String(n.id),record=nodesMap.get(id)||{id,name:n.name||id,x:0,y:0,n:0};
+   record.x+=n.x;record.y+=n.y;record.n++;nodesMap.set(id,record);
+  }
+  for(const l of network.edges||[]){
+   if(!l?.from||!l?.to||!number(l.count)||l.count<=0)continue;
+   const k=String(l.from)+"|"+String(l.to);edges.set(k,(edges.get(k)||0)+l.count);
+  }
+ }
+ const nodes=[...nodesMap.values()].map(n=>({id:n.id,name:n.name,x:n.x/n.n,y:n.y/n.n}));
+ const ids=new Set(nodes.map(n=>n.id));
+ const links=[...edges].map(([key,count])=>{const [from,to]=key.split("|");return {from,to,count}}).filter(l=>ids.has(l.from)&&ids.has(l.to)).sort((a,b)=>b.count-a.count);
+ if(kind.shots.available)for(const m of kind.shots.matches){
+  const selected=identity(m,team);
+  for(const s of m.shots||[]){
+   if(!coords(s))continue;
+   const entry={x:s.x,y:s.y,goal:!!s.goal,player:s.player_name||"N/D"};
+   if(String(s.team_id)===String(selected))shotsFor.push(entry);
+   else if([String(m.home_id),String(m.away_id)].includes(String(s.team_id))){
+    // PitchAPI orienta todos los tiros hacia x=105, incluso los del rival.
+    // En perspectiva del equipo estudiado, los tiros recibidos atacan
+    // NUESTRA porteria (izquierda): rotacion completa de 180 grados.
+    shotsAgainst.push({...entry,x:100-entry.x,y:100-entry.y});
+   }
+  }
+ }
+ const lanes=[0,0,0];
+ return {kind,heat,nodes,links,shotsFor,shotsAgainst,lanes};
+}
+function svg(tag,props){const x=global.document.createElementNS(PITCH_NS,tag);for(const [k,v] of Object.entries(props||{}))x.setAttribute(k,String(v));return x}
+function basePitch(label){
+ const root=svg("svg",{viewBox:"0 0 640 400",role:"img","aria-label":label});
+ root.append(svg("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
+ const g=svg("g",{stroke:"#d8e9e9","stroke-width":1.5,fill:"none"});
+ [
+ svg("rect",{x:18,y:18,width:604,height:364}),
+ svg("line",{x1:320,y1:18,x2:320,y2:382}),
+ svg("circle",{cx:320,cy:200,r:52}),
+ svg("rect",{x:18,y:120,width:104,height:160}),
+ svg("rect",{x:518,y:120,width:104,height:160}),
+ svg("rect",{x:18,y:160,width:32,height:80}),
+ svg("rect",{x:590,y:160,width:32,height:80})
+ ].forEach(x=>g.append(x));root.append(g);return root;
+}
+const px=x=>18+604*x/100,py=y=>18+364*y/100;
+function clear(id){const e=byId(id);if(e)e.replaceChildren();return e}
+function text(id,v){const el=byId(id);if(el)el.textContent=String(v)}
+function stamp(svgRoot,msg){const t=svg("text",{x:320,y:204,"text-anchor":"middle",fill:"#e5f4ed","font-size":19,"font-weight":750});t.textContent=msg;svgRoot.append(t)}
+function paint(id,title,draw,available,count,reason){
+ const holder=clear(id);if(!holder)return;
+ const pitch=basePitch(title);
+ if(available){draw(pitch);if(count===0)stamp(pitch,"0 acciones registradas")}
+ else stamp(pitch,"DATOS NO DISPONIBLES");
+ holder.append(pitch);
+ const foot=byId(id+"Foot");if(foot)foot.textContent=available?reason:("N/D · "+reason);
+}
+function visual(id,title,model,kind,draw,count){
+ const d=model.kind[kind];paint(id,title,draw,d.available,count,d.reason);
+}
+function drawHeat(p,m){
+ const max=Math.max(0,...m.heat);if(!max)return;
+ for(let i=0;i<192;i++){
+  const n=m.heat[i];if(!n)continue;
+  p.append(svg("rect",{x:px(i%16*100/16),y:py(Math.floor(i/16)*100/12),
+   width:604/16+.3,height:364/12+.3,fill:"#f1cb63",opacity:(.14+.77*n/max).toFixed(3)}));
+ }
+}
+function drawNetwork(p,m){
+ const byId=new Map(m.nodes.map(n=>[n.id,n]));
+ const top=m.links.slice(0,40),max=Math.max(1,...top.map(x=>x.count));
+ for(const l of top){
+  const a=byId.get(l.from),b=byId.get(l.to);
+  p.append(svg("line",{x1:px(a.x),y1:py(a.y),x2:px(b.x),y2:py(b.y),stroke:"#f5c955",
+   "stroke-width":(1+5*l.count/max).toFixed(2),opacity:.8}));
+ }
+ for(const n of m.nodes.slice(0,35)){
+  p.append(svg("circle",{cx:px(n.x),cy:py(n.y),r:5,fill:"#fdf9dd",stroke:"#b57d26","stroke-width":1.5}));
+  const title=svg("title");title.textContent=n.name;p.lastChild.append(title);
+ }
+}
+function drawShots(p,arr){
+ for(const s of arr){const c=svg("circle",{cx:px(s.x),cy:py(s.y),r:s.goal?7:4,fill:s.goal?"#ffd762":"#e7f6f7",stroke:"#ed8746","stroke-width":1.5});const title=svg("title");title.textContent=s.player+(s.goal?" · Gol":" · Remate");c.append(title);p.append(c)}
+}
+function drawLanes(p,m){
+ const counts=m.lanes,total=counts.reduce((a,b)=>a+b,0);
+ if(!total)return;
+ for(let i=0;i<3;i++){
+  const x=72+i*198,y=260;
+  p.append(svg("rect",{x:x-22,y:90,width:180,height:240,rx:7,fill:"#f9d56d",opacity:.04+.32*counts[i]/total}));
+  const label=svg("text",{x:x+68,y:170,"text-anchor":"middle",fill:"#ffffff","font-size":14,"font-weight":650});
+  label.textContent=["Izquierdo","Central","Derecho"][i];p.append(label);
+  const n=svg("text",{x:x+68,y:215,"text-anchor":"middle",fill:"#ffd46c","font-size":27,"font-weight":850});
+  n.textContent=(100*counts[i]/total).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";p.append(n);
+ }
+}
+function teamTotals(){
+ const d=cache.totals,team=byId("team")?.value||"";
+ if(d?.schema!=="fa360.isl.club-totals-v1"||d.season!==SEASON||d.competition!==LEAGUE)return null;
+ return d.clubs.find(c=>normalize(c.name)===normalize(team))||null;
+}
+function sourceLink(holder, url, label){
+ if(!okUrl(url))return;
+ const a=global.document.createElement("a");
+ a.href=url;a.textContent=label;a.target="_blank";a.rel="noopener noreferrer";
+ holder.append(" · ",a);
+}
+function renderTotals(team){
+ const root=clear("currentRivalTotals");if(!root)return;
+ const d=teamTotals();
+ const source=clear("rivalTotalsSource");
+ if(!team){root.textContent="Selecciona un equipo para consultar estadísticas de 2026/27.";return}
+ if(!d){root.textContent="No se dispone de una captura verificable de estadísticas de este club.";return}
+ const items=[["Puesto ISL",d.official_rank??"N/D"],["PJ",d.played],["Puntos",d.points],["GF / GC",(d.gf??"N/D")+" / "+(d.ga??"N/D")],["Tiros",d.shots],["Ocasiones creadas",d.chances_created]];
+ for(const [name,value] of items){
+  const cell=global.document.createElement("div");cell.className="rival-total";
+  const label=global.document.createElement("small");label.textContent=name;
+  const strong=global.document.createElement("strong");strong.textContent=String(value??"N/D");
+  cell.append(label,strong);root.append(cell);
+ }
+ const snapshot=cache.totals;
+ source.textContent="ISL "+SEASON+" · resultados hasta "+snapshot.results_cutoff+" · auditoría Josefina 07/12: 13 clubes conciliados por ID con clasificación, remates y ocasiones. Los valores son colectivos, no eventos espaciales.";
+ for(const [k,label] of [["standings","Clasificación"],["shots","Tiros"],["chances_created","Ocasiones creadas"]]){
+  sourceLink(source,snapshot.sources?.[k],label);
+ }
+}
+function renderIdentity(team){
+ const img=byId("rivalTeamCrest"),note=byId("rivalClubIdentityNote"),report=byId("rivalVisualReport");
+ if(!img||!report)return;
+ const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
+ // No reproducir imágenes remotas de PitchAPI o ISL sin licencia explícita de terceros.
+ const source=theme?.crest||null;
+ let mark=byId("rivalReportWatermark");
+ if(!mark){mark=global.document.createElement("img");mark.id="rivalReportWatermark";mark.className="rival-report-watermark";mark.alt="";mark.setAttribute("aria-hidden","true");report.prepend(mark)}
+ const show=!!source;
+ img.hidden=!show;mark.hidden=!show;
+ if(show){img.src=source;mark.src=source;img.alt="Escudo de "+team}
+ else {img.removeAttribute("src");mark.removeAttribute("src")}
+ if(note)note.textContent=show?
+   "Escudo facilitado para los informes locales FA360":
+   "Identidad neutral FA360 · escudo del club no verificado";
+}
+function render(){
+ const select=byId("team");
+ const team=byId("competition")?.value===LEAGUE && select?.dataset.season===SEASON ? select.value : "";
+ renderIdentity(team);
+ text("rivalVisualTeam",team?team+" · "+SEASON:"Selecciona un equipo · "+SEASON);
+ renderTotals(team);
+ for(const id of ["printRival","printVisualReport"]){const button=byId(id);if(button)button.disabled=!team}
+ clear("rivalVisualSource");
+ if(!team){text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");return}
+ const doc=cache.spatial,model=currentModel(doc,team);
+ const sourceOk=audit(doc);
+ text("rivalVisualStatus",sourceOk.ok?("Datos espaciales de "+SEASON+" disponibles por cobertura acreditada. No representan partidos ausentes."):"SIN DATOS ESPACIALES ACTUALES · "+sourceOk.reason);
+ const source=byId("rivalVisualSource");if(source){
+  source.replaceChildren();
+  const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;
+  source.append(t);
+  if(sourceOk.ok){
+   sourceLink(source,doc.source.url,"Calendario PitchAPI");
+   sourceLink(source,doc.source.permission_url,"Permiso documentado");
+   const sample=new Set(Object.values(model.kind).flatMap(k=>k.matches));
+   for(const m of sample)sourceLink(source,m.source_url,[m.date,m.home,"–",m.away].join(" "));
+  }else{
+   sourceLink(source,"https://github.com/JoseFebrero2026/football-analysis-360/blob/bee1b158aad6eb33ae3e813ca6f791ea71882e76/data/verified/isl-spatial-2026-27.json","Estado documental de la cobertura");
+  }
+ }
+ const sum=a=>a.reduce((x,y)=>x+y,0);
+ visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
+ visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
+ if(model.kind.passes.available){
+  const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
+  const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";
+ }
+ visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor),model.shotsFor.length);
+ visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst),model.shotsAgainst.length);
+ if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Vista del equipo analizado: tiros recibidos hacia su portería izquierda."}
+ visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+}
+async function load(){
+ const reads=await Promise.allSettled([SPATIAL,TOTALS].map(async url=>{
+  const response=await global.fetch(url+"?v=20261207",{cache:"no-store"});
+  if(!response.ok)throw Error("HTTP "+response.status);return response.json();
+ }));
+ cache.spatial=reads[0].status==="fulfilled"?reads[0].value:null;
+ cache.totals=reads[1].status==="fulfilled"?reads[1].value:null;
+ cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
+ render();
+}
+const API=Object.freeze({audit,teamEvents,currentModel,coords,normalize,render,load});
+global.FA360CurrentRivalVisuals=API;
+if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
+else if(global.document)load();
+})(typeof window!=="undefined"?window:globalThis);
