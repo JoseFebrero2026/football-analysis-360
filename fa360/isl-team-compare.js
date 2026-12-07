@@ -84,12 +84,12 @@ function render(){
  const first=byId(el("compareClubA")?.value),second=byId(el("compareClubB")?.value);
  const s=el("compareSummary"),b=el("compareBars");
  clear(s);clear(b);
- for(const id of ["compareOpenA","compareOpenB"]){const button=el(id);if(button)button.disabled=true}
+ for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=true}
  if(!snapshot){setStatus("Todavía no se ha validado la clasificación de los 13 clubes.",false);return}
  if(!first||!second){setStatus("Selecciona dos clubes distintos de la ISL para comparar sus cifras de 2026/27.",false);return}
  if(first.isl_club_id===second.isl_club_id){setStatus("Selecciona dos equipos distintos. La comparación no puede hacerse contra el mismo club.",false);return}
  summary(s,first,"EQUIPO A");summary(s,second,"EQUIPO B");bars(b,first,second);
- for(const id of ["compareOpenA","compareOpenB"]){const button=el(id);if(button)button.disabled=false}
+ for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=false}
  setStatus("ISL 2026/27 · corte oficial 06/12/2026 · "+first.name+" frente a "+second.name+". Mismo alcance y métricas por partido.",true);
 }
 function openAnalysis(side){
@@ -120,6 +120,8 @@ function init(){
  ["compareClubA","compareClubB"].forEach(id=>el(id)?.addEventListener("change",render));
  el("compareOpenA")?.addEventListener("click",()=>openAnalysis("a"));
  el("compareOpenB")?.addEventListener("click",()=>openAnalysis("b"));
+ el("comparePrint")?.addEventListener("click",()=>{d.body.classList.add("fa360-print-comparison");w.print()});
+ w.addEventListener("afterprint",()=>d.body.classList.remove("fa360-print-comparison"));
  load();
 }
 w.FA360TeamCompare={audit,metric,render,load};
