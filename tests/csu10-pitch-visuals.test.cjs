@@ -25,7 +25,7 @@ test("Remates se proyectan sobre media cancha vertical con la portería arriba y
  assert.match(engine,/function drawHalfShots\(root,arr,received\)/);
  assert.match(engine,/received\?100-shot.x:shot.x/);
  assert.match(engine,/forward<50/);
- assert.match(engine,/arr.length+" remates localizados/);
+ assert.match(engine,/remates localizados en medio campo ofensivo/);
  assert.match(shell,/rival-shot-half/);
  assert.match(css,/#rivalVisualReport \.rival-shot-half \.rival-pitch-box svg/);
 });
