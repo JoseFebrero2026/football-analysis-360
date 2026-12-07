@@ -49,7 +49,8 @@ test("No presentar estado sin verificaciones ni mezclar otras competiciones",()=
  assert.match(html,/m\.league===slug/);
  assert.match(html,/m\.season===doc\.season/);
  assert.match(html,/if\(!check\?\.ok\)return \{available:false/);
- assert.match(html,/Competición: Indian Super League 2026\/27 exclusivamente/);
+ assert.match(html,/Indian Super League 2026\/27 · 13 clubes con clasificación auditada/);
+ assert.match(html,/Selecciona cualquier club para estudiar sus resultados/);
  assert.match(html,/data-audit-box/);
 });
 test("Los scripts inline siguen compilando (control regresión)",()=>{
