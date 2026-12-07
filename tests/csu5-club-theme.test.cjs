@@ -16,7 +16,7 @@ const doc={
  documentElement:{style:{setProperty:(name,value)=>properties.set(name,value)}},
  body:{classList:{toggle:(name,on)=>attrs[name]=on},setAttribute:(name,value)=>attrs[name]=value},
  getElementById:id=>id==="clubWatermark"?mark:id==="clubThemeSource"?info:null,
- createElement:()=>({src:"",alt:"",setAttribute(){},decoding:"",draggable:true})
+ createElement:()=>({src:"",alt:"",setAttribute(){},addEventListener(){},decoding:"",draggable:true})
 };
 const window={document:doc};vm.runInNewContext(script,{window},{filename:"fa360-club-theme.js"});
 const theme=window.FA360ClubTheme;
@@ -37,12 +37,14 @@ test("No atribuir el escudo FC Goa a otros equipos, ni a otra competición",()=>
  assert.equal(properties.get("--club-primary"),"#061747");
  assert.equal(attrs["data-club-theme"],"neutral");
  theme.apply("IND_1_super-league","Mumbai City FC");
- assert.equal(mark.children.length,0);
- assert.equal(mark.textContent,"MUMBAI CITY FC");
+ assert.equal(mark.children.length,1);
+ assert.match(mark.children[0].src,/indiansuperleague\\.com/);
+ assert.notEqual(mark.children[0].src,theme.identify("IND_1_super-league","FC GOA").crest);
 });
 test("No construir nombres ni identidades fuera del catálogo validado",()=>{
  assert.equal(theme.identify("IND_1_super-league","FC GOA").name,"FC Goa");
- assert.equal(theme.identify("IND_1_super-league","Mumbai City FC"),null);
+ assert.equal(theme.identify("IND_1_super-league","Mumbai City FC").name,"Mumbai City FC");
+ assert.equal(theme.identify("IND_1_super-league","Club inexistente"),null);
  assert.equal(theme.identify("ESP_1_la-liga","FC GOA"),null);
 });
 test("La demo carga el tema en todos los módulos y el campograma usa 3 carriles",()=>{
