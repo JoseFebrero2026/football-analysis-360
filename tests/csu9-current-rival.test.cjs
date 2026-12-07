@@ -15,13 +15,13 @@ test("El informe actual rechaza StatsBomb historico, ausencia de proveedor y tem
 });
 test("Sin fuente de eventos de 2026/27 todos los campogramas quedan sin cobertura",()=>{
  const data={schema:"fa360.isl.pitchapi-spatial-v2",competition:"IND_1_super-league",season:"2026/27",
-  matches:[],source:{url:"https://pitchapi.dev",permission:"redistribution_allowed_as_of_2026-11-29"}};
+  matches:[],provider:"PitchAPI",source:{url:"https://pitchapi.dev",permission:"verified",permission_url:"https://example.org/test-permission"}};
  assert.equal(engine.audit(data).ok,false);
  for(const kind of ["actions","passes","shots","progressions"])assert.equal(engine.teamEvents(data,"FC GOA",kind).available,false);
 });
 test("Con cobertura parcial no se fabrica progresion y se filtra por equipo",()=>{
  const data={schema:"fa360.isl.pitchapi-spatial-v2",competition:"IND_1_super-league",season:"2026/27",
- source:{url:"https://pitchapi.dev",permission:"redistribution_allowed_as_of_2026-11-29"},matches:[
+ provider:"PitchAPI",source:{url:"https://pitchapi.dev",permission:"verified",permission_url:"https://example.org/test-permission"},matches:[
  {id:"m_1",home:"FC GOA",home_id:"11",away:"Odisha FC",away_id:"12",
   coverage:{shots:true,heatmaps:false,passes:false,progressions:false},
   shots:[{team_id:"11",x:72,y:31,goal:true},{team_id:"12",x:76,y:42,goal:false}]},

@@ -59,10 +59,9 @@ body.has-club-crest .club-watermark{opacity:.105}
 
 .data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu9">
+<link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu9-49">
 </head>
 <body>
-<div class="club-watermark" id="clubWatermark" aria-hidden="true">FA360</div>
 <header>
 <div style="font-size:12px;font-weight:900;letter-spacing:.15em">FOOTBALL ANALYSIS <span class="gold">360°</span> · CSU 9</div>
 <h1>Del análisis a la <span class="gold">toma de decisiones</span></h1>
@@ -82,7 +81,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 <h2>Contexto de análisis · 2026/27</h2>
 <div class="controls">
 <div><label for="competition">COMPETICIÓN · TEMPORADA 2026/27</label><select id="competition" disabled><option>Cargando…</option></select></div>
-<div><label for="team">EQUIPO</label><select id="team" disabled><option>Selecciona competición</option></select></div>
+<div><label for="team">EQUIPO</label><select id="team" disabled><option value="">Selecciona competición</option></select></div>
 <div><button id="refresh" type="button">Volver a consultar datos</button></div>
 </div>
 <div id="provenance" style="margin-top:11px" class="muted">Fuente y fecha por cargar.</div>
@@ -98,7 +97,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 </div>
 <section class="panel"><h2>Comparativa visual del rival</h2>
 <div class="controls"><div><label for="rivalTeam">RIVAL A COMPARAR</label><select id="rivalTeam" disabled><option value="">Sin rival</option></select></div>
-<div><span class="badge">Misma competición y corte</span></div><div><button id="printRival" class="no-print" type="button">Exportar informe PDF</button></div></div>
+<div><span class="badge">Misma competición y corte</span></div><div><button id="printRival" class="no-print" type="button" disabled>Exportar informe PDF</button></div></div>
 <div class="gridtwo" style="margin-top:13px"><div><h3>Últimos partidos · goles</h3><div id="trendChart" class="mini-chart">Selecciona un equipo.</div></div>
 <div><h3>Comparativa de rendimiento</h3><div id="rivalBars" class="bars">Selecciona un rival.</div><p id="rivalNote" class="muted"></p></div></div></section>
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
@@ -329,6 +328,7 @@ function metricBar(root,label,value,max){const block=document.createElement("div
 function score(m,team){return m.home===team?[m.home_goals,m.away_goals]:[m.away_goals,m.home_goals]}
 function teamEvidence(team){
  const doc=state.league,slug=$("competition").value;
+ if(!team)return {available:false,rows:[],source:"none",reason:"Selecciona un equipo."};
  if(!doc||doc.schema!=="fa360.league-v1"||doc.competition!==slug||!Array.isArray(doc.matches))
   return {available:false,rows:[],source:"none",reason:"Fuente de resultados sin esquema verificable."};
  if(slug==="IND_1_super-league"&&doc.season==="2026/27"&&team==="FC GOA"){
@@ -348,6 +348,9 @@ function teamEvidence(team){
 function renderTeam(){
 const team=$("team").value;
 window.FA360ClubTheme?.apply?.($("competition").value,team);
+const audit=$("leagueAuditStatus"),link=$("leagueAuditOfficial");
+audit.hidden=team!=="FC GOA" || $("competition").value!=="IND_1_super-league" || $("team").dataset.season!=="2026/27";
+link.hidden=audit.hidden;
 const evidence=teamEvidence(team),matches=evidence.rows;
 const n=matches.length;let pts=0,gf=0,ga=0;
 const detailed=matches.map(m=>{const [forGoals,againstGoals]=score(m,team);
@@ -388,6 +391,10 @@ async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
  const seq=++leagueRequest;
  $("team").disabled=true;
+ $("team").value="";
+ delete $("team").dataset.season;
+ state.advanced=null;
+ renderTeam();showAdvanced();
  show("Consultando "+slug+" y comprobando la procedencia…");
  try{
   const doc=await get("live/leagues/"+encodeURIComponent(slug)+".json");
@@ -407,9 +414,10 @@ async function loadLeague(){
   if(seq!==leagueRequest||$("competition").value!==slug)return;
   state.league=doc;state.leagueAudit=check;
   const names=[...new Set(doc.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
-  clear($("team"));names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
+  clear($("team"));option($("team"),"","Selecciona un equipo");names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
   const desired=savedContext?.league===slug?names.find(x=>x===savedContext.team):null;
-  const prefer=desired||names[0];if(prefer)$("team").value=prefer;
+  $("team").value=desired||"";
+  $("team").dataset.season=doc.season;
   const opponents=names.filter(x=>x!==$("team").value);
   clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");opponents.forEach(x=>option($("rivalTeam"),x,x));
   const savedOpponent=savedContext?.league===slug?opponents.find(x=>x===savedContext.opponent):null;
@@ -521,6 +529,7 @@ async function loadAdvanced(slug){
 }
 function showAdvanced(){
  const root=$("advanced");clear(root);const doc=state.advanced,team=$("team").value;
+ if(!team){root.textContent="Selecciona un equipo.";put("advancedSource","");return}
  const record=doc?.teams?.find(x=>x.team===team);
  if(!record){root.textContent="Sin captura avanzada documentada para "+team+" en esta competición.";put("advancedSource","No se extrapolan datos de otros equipos o fuentes.");return}
  [["xG acumulado",record.expected_goals],["Tiros / partido",record.shots_per_match],["Posesión (%)",record.possession_pct]].forEach(([label,value])=>{
@@ -611,9 +620,9 @@ $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",loadLive);loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
 </script>
-<script src="./assets/fa360-club-theme.js?v=20261205"></script>
+<script src="./assets/fa360-club-theme.js?v=20261207-csu9-49"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
-<script src="./fa360/isl-rival-shell.js?v=20261207-csu9"></script>
-<script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9"></script>
+<script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
+<script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-49"></script>
 </body></html>

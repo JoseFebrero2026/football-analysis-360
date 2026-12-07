@@ -56,3 +56,25 @@
 #rivalVisualReport>*:not(.rival-report-watermark){position:relative;z-index:1}
 .rival-report-watermark{position:absolute!important;z-index:0!important;right:4%;top:12%;width:min(500px,48%);max-height:500px;object-fit:contain;opacity:.055;pointer-events:none}
 @media print{.rival-report-watermark{opacity:.035!important}.rival-team-crest{max-width:65px;max-height:65px}}
+
+@media print{
+ header p{color:#354e60}
+ #pane-rival>.panel,#pane-rival>.two>.panel{padding:3mm;margin:2mm 0}
+ #pane-rival .controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}
+ #pane-rival .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:2mm}
+ #pane-rival .stat{padding:2mm}
+ #pane-rival .mini-chart svg{max-height:34mm}
+ #rivalVisualReport{overflow:visible;isolation:auto;break-inside:auto;break-before:page}
+ #rivalVisualReport .rival-visual-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2mm;margin:2mm 0}
+ #rivalVisualReport .rival-pitch-card{grid-column:auto;padding:2mm}
+ .rival-pitch-box{min-height:0;background:transparent}
+ .rival-pitch-box svg{height:31mm}
+ .rival-readme,#refresh{display:none}
+ th{position:static}
+}
+
+/* Puesto oficial adicional por ID, conserva layout fluido en exportación A4. */
+.rival-totals{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:850px){.rival-totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rival-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.rival-totals{grid-template-columns:repeat(6,minmax(0,1fr))}}

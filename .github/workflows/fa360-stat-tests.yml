@@ -18,7 +18,7 @@ jobs:
       - name: Instalar herramientas de verificación de vídeo
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
+          sudo apt-get install --yes --no-install-recommends ffmpeg poppler-utils
       - name: Ejecutar pruebas de regresión
         run: node --test tests/*.test.mjs tests/*.test.cjs
       - name: Guardar capturas de la aplicación para control visual
