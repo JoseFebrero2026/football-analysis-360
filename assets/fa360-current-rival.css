@@ -78,3 +78,48 @@
 @media(max-width:850px){.rival-totals{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.rival-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.rival-totals{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* CSU9 comparativa multiclub: paleta propia de FA360, no un club concreto. */
+#islComparator{--compare-a:#14536d;--compare-b:#edb934}
+.compare-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
+.compare-team{border:1px solid #d5e2e8;border-radius:12px;background:#fcfdfd;padding:15px;box-shadow:0 6px 16px #113e5210}
+.compare-team:first-child{border-top:5px solid var(--compare-a)}
+.compare-team:last-child{border-top:5px solid var(--compare-b)}
+.compare-team-header{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid #e4ecf1}
+.compare-team-header small,.compare-indicator small{font-size:11px;color:#577085;font-weight:700}
+.compare-team-header strong{font-size:clamp(17px,2.1vw,24px);color:#163d50}
+.compare-team-indicators{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:12px}
+.compare-indicator{display:flex;flex-direction:column;gap:5px;padding:8px;background:#f1f6f7;border-radius:8px}
+.compare-indicator strong{font-size:16px;color:#112c45;font-variant-numeric:tabular-nums}
+.compare-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare-metric{padding:14px;border:1px solid #d9e5e9;border-radius:12px;background:#fff;break-inside:avoid}
+.compare-metric-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.compare-metric-head strong{font-size:14px;color:#193e51}.compare-metric-head small{font-size:11px;color:#607587}
+.compare-metric-row{margin-bottom:13px}
+.compare-metric-label{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12px;color:#456174}
+.compare-metric-label strong{font-variant-numeric:tabular-nums;color:#18394c}
+.compare-metric-track{height:9px;border-radius:50px;background:#e8eef1;overflow:hidden}
+.compare-metric-fill{display:block;height:100%;border-radius:50px}
+.compare-a{background:var(--compare-a)}.compare-b{background:var(--compare-b)}
+.compare-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.compare-actions button{background:#163b56;color:#fff}
+#compareSource{margin-top:16px;border-top:1px solid #e1eaef;padding-top:10px;font-size:12px}
+@media(max-width:850px){.compare-team-indicators{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.compare-summary,.compare-bars{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ body.fa360-print-comparison #pane-rival{display:none!important}
+ body.fa360-print-comparison #pane-compare{display:block!important}
+ body.fa360-print-comparison #pane-scouting,body.fa360-print-comparison #pane-videos,body.fa360-print-comparison #pane-espacial{display:none!important}
+ body.fa360-print-comparison #islComparator{border:0;box-shadow:none;padding:2mm}
+ body.fa360-print-comparison #compareStatus{font-size:10px}
+ body.fa360-print-comparison .compare-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+ body.fa360-print-comparison .compare-team{padding:8px}
+ body.fa360-print-comparison .compare-team-indicators{grid-template-columns:repeat(5,minmax(0,1fr))}
+ body.fa360-print-comparison .compare-indicator{padding:6px}
+ body.fa360-print-comparison .compare-indicator strong{font-size:13px}
+ body.fa360-print-comparison .compare-bars{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.fa360-print-comparison .compare-metric{padding:8px}
+ body.fa360-print-comparison .compare-metric-row{margin-bottom:7px}
+ body.fa360-print-comparison .compare-metric-head{margin-bottom:5px}
+ body.fa360-print-comparison #compareSource{font-size:10px}
+}

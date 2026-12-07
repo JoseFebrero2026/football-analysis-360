@@ -59,7 +59,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 
 .data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu9-49">
+<link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu9-compare2">
 </head>
 <body>
 <header>
@@ -71,7 +71,8 @@ body.has-club-crest .club-watermark{opacity:.105}
 <main>
 <div class="tabstrip no-print" role="tablist" aria-label="Módulos de análisis">
 <button type="button" role="tab" data-tab="rival" aria-controls="pane-rival" aria-selected="true">◈ Análisis del rival</button>
-<button type="button" role="tab" data-tab="scouting" aria-controls="pane-scouting" aria-selected="false">◎ Plantillas archivadas</button>
+<button type="button" role="tab" data-tab="compare" aria-controls="pane-compare" aria-selected="false">⇄ Comparativa de equipos</button>
+ <button type="button" role="tab" data-tab="scouting" aria-controls="pane-scouting" aria-selected="false">◎ Plantillas archivadas</button>
 <a class="tab-link" href="./estudio-individual.html" style="display:inline-flex;align-items:center;text-decoration:none;padding:10px 12px;border:1px solid #dce7ef;border-radius:10px;background:white;color:#123046;font-size:12px;font-weight:800">▦ Archivo individual 2021/22</a>
 <button type="button" role="tab" data-tab="videos" aria-controls="pane-videos" aria-selected="false">▶ Videoteca ISL</button>
 </div>
@@ -95,18 +96,29 @@ body.has-club-crest .club-watermark{opacity:.105}
 <div class="stat"><label>GOLES A FAVOR / CONTRA</label><strong id="goals">—</strong><small>Sin extrapolar partidos ausentes</small></div>
 <div class="stat"><label>ÚLTIMOS RESULTADOS</label><strong id="form">—</strong><small>Hasta 5 partidos documentados</small></div>
 </div>
-<section class="panel"><h2>Comparativa visual del rival</h2>
-<div class="controls"><div><label for="rivalTeam">RIVAL A COMPARAR</label><select id="rivalTeam" disabled><option value="">Sin rival</option></select></div>
-<div><span class="badge">Misma competición y corte</span></div><div><button id="printRival" class="no-print" type="button" disabled>Exportar informe PDF</button></div></div>
-<div class="gridtwo" style="margin-top:13px"><div><h3>Últimos partidos · goles</h3><div id="trendChart" class="mini-chart">Selecciona un equipo.</div></div>
-<div><h3>Comparativa de rendimiento</h3><div id="rivalBars" class="bars">Selecciona un rival.</div><p id="rivalNote" class="muted"></p></div></div></section>
+<section class="panel"><h2>Evolución reciente del equipo</h2>
+<p class="muted">Tendencia de goles en partidos documentados. No representa automáticamente todos los encuentros de la temporada. Para una comparación homogénea, usa la pestaña «Comparativa de equipos».</p>
+<div id="trendChart" class="mini-chart">Selecciona un equipo.</div>
+<div hidden aria-hidden="true"><select id="rivalTeam" disabled><option value="">Sin rival</option></select><button id="printRival" class="no-print" type="button" disabled>Exportar informe PDF</button><div id="rivalBars" class="bars"></div><p id="rivalNote"></p></div></section>
 <div class="two"><section class="panel"><h2>Resultados recientes</h2><p class="muted">Histórico de los últimos diez partidos registrados para el equipo elegido.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>Resultado</th></tr></thead><tbody id="results"><tr><td colspan="4">Selecciona un equipo.</td></tr></tbody></table></div></section>
 <section class="panel"><h2>Lectura del rendimiento</h2><div class="bars" id="comparison">Selecciona un equipo.</div><p class="muted">Los indicadores ausentes se muestran como «Sin dato». No se estiman tiros, xG ni distribución espacial a partir de marcadores.</p></section>
 </div>
 <section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
 <section class="panel" id="rivalVisualReport" aria-label="Campogramas actuales de análisis del rival"></section>
 </section>
-<section id="pane-espacial" class="pane" data-pane="espacial" role="tabpanel" hidden inert aria-hidden="true">
+<section id="pane-compare" class="pane" data-pane="compare" role="tabpanel" hidden>
+ <section class="panel" id="islComparator" aria-label="Comparativa entre dos clubes de la ISL 2026/27">
+ <div class="section-eyebrow">INDIAN SUPER LEAGUE · TEMPORADA 2026/27 · CORTE 06/12/2026</div>
+ <h2>Comparativa de equipos</h2>
+ <p class="muted">Elige dos clubes cualesquiera de la ISL. Comparación de estadísticas oficiales recopiladas con el mismo corte temporal. Se emplean valores por partido para evitar diferencias por encuentros disputados; no son mapas espaciales ni predicciones.</p>
+ <div class="controls"><div><label for="compareClubA">EQUIPO A</label><select id="compareClubA" disabled><option value="">Cargando clubes…</option></select></div><div><label for="compareClubB">EQUIPO B</label><select id="compareClubB" disabled><option value="">Cargando clubes…</option></select></div><div><button id="comparePrint" class="no-print" type="button" disabled>Exportar comparativa PDF</button></div></div>
+ <p id="compareStatus" class="rival-report-status" role="status" aria-live="polite">Consultando clasificación y métricas de los 13 clubes.</p>
+ <div id="compareSummary" class="compare-summary"></div>
+ <div id="compareBars" class="compare-bars" aria-label="Gráficos de rendimiento comparado"></div>
+ <div class="compare-actions no-print"><button id="compareOpenA" type="button" disabled>Analizar equipo A</button><button id="compareOpenB" type="button" disabled>Analizar equipo B</button></div>
+ <div id="compareSource" class="muted"></div>
+ </section></section>
+ <section id="pane-espacial" class="pane" data-pane="espacial" role="tabpanel" hidden inert aria-hidden="true">
 <section class="panel context-showcase">
   <div class="section-eyebrow">01 · COMPETICIÓN Y CLUB SELECCIONADOS</div>
   <div class="spatial-current">
@@ -415,24 +427,20 @@ async function loadLeague(){
   state.league=doc;state.leagueAudit=check;
   const names=[...new Set(doc.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   clear($("team"));option($("team"),"","Selecciona un equipo");names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
-  const desired=savedContext?.league===slug?names.find(x=>x===savedContext.team):null;
+  const explicitTeam=new URLSearchParams(location.search).get("team");
+  const desired=explicitTeam?names.find(x=>x===explicitTeam):null;
+  // La selección anterior no convierte a FC Goa en equipo predeterminado.
   $("team").value=desired||"";
   $("team").dataset.season=doc.season;
   const opponents=names.filter(x=>x!==$("team").value);
   clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");opponents.forEach(x=>option($("rivalTeam"),x,x));
-  const savedOpponent=savedContext?.league===slug?opponents.find(x=>x===savedContext.opponent):null;
+  const savedOpponent=desired && savedContext?.league===slug?opponents.find(x=>x===savedContext.opponent):null;
   if(savedOpponent)$("rivalTeam").value=savedOpponent;
   $("rivalTeam").disabled=!opponents.length;
   const isGoaLeague=slug==="IND_1_super-league"&&doc.season==="2026/27";
   const evidenceText=isGoaLeague?
-   check?.ok?
-    "FC Goa: "+check.verified.played+" PJ, "+check.verified.points+" puntos; "+
-    check.archive.played+" partidos en almacén y "+check.added+" incorporado(s) tras contraste. "+
-    "Corte ISL 06/12/2026. Competición: Indian Super League 2026/27 exclusivamente.":
-    "ALERTA DE DATOS · FC Goa: el archivo solo contiene una muestra parcial. "+
-    "No se presentarán sus métricas de temporada hasta validar la conciliación. "+
-    (check?.reason||"Sin comprobación"):
-   "Sólo muestra parcial de "+doc.season+". No equivale a clasificación oficial.";
+   "Indian Super League 2026/27 · 13 clubes con clasificación auditada al 06/12/2026. Selecciona cualquier club para estudiar sus resultados y la cobertura espacial actual.":
+   "Muestra parcial de "+doc.season+"; comprobar cobertura específica antes de emitir informes.";
   const box=$("leagueAuditStatus");box.textContent=evidenceText;box.dataset.warning=isGoaLeague&&!check?.ok?"true":"false";
   const link=$("leagueAuditOfficial");link.hidden=!isGoaLeague;
   $("provenance").textContent="Competición "+slug+" · temporada "+doc.season+
@@ -440,8 +448,7 @@ async function loadLeague(){
    " · proveedor "+(doc.provenance?.provider||"sin identificar")+
    " · "+(doc.coverage?.matches??"sin cifra")+" resultados en esta liga · alcance parcial según proveedor.";
   renderTeam();persistContext();loadAdvanced(slug);syncScoutClub();
-  show("Datos cargados con alcance declarado. "+(isGoaLeague?(check?.ok?
-   "FC Goa conciliado con clasificación oficial de 7 partidos.":"FC Goa bloqueado por discrepancia."):"Muestra parcial del proveedor."));
+  show("Datos cargados. Selecciona un club: sus estadísticas y mapas muestran únicamente la cobertura acreditada.");
  }catch(e){
   if(seq!==leagueRequest)return;
   state.league=null;state.leagueAudit=null;clear($("team"));$("team").disabled=true;
@@ -609,7 +616,8 @@ async function loadVideos(){
 }
 function switchTab(name){
  if(name==="espacial")name="rival";
-  if(!["rival","scouting","videos"].includes(name))name="rival";
+  if(!["rival","compare","scouting","videos"].includes(name))name="rival";
+   if(name!=="compare")document.body.classList.remove("fa360-print-comparison");
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
  document.querySelectorAll("[data-pane]").forEach(p=>{p.hidden=p.dataset.pane!==name});
 }
@@ -624,5 +632,6 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
-<script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-49"></script>
+<script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-neutral-compare"></script>
+<script src="./fa360/isl-team-compare.js?v=20261207-csu9-compare2"></script>
 </body></html>
