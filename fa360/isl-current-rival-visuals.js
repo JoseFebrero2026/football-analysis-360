@@ -26,20 +26,27 @@ function teamEvents(doc,team,kind){
  const check=audit(doc);if(!check.ok)return {available:false,reason:check.reason,matches:[]};
  const matched=doc.matches.filter(m=>normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team));
  const flag={actions:"heatmaps",passes:"passes",shots:"shots",progressions:"progressions"}[kind];
- const subset=matched.filter(m=>m.coverage?.[flag]===true&&
-  (kind==="actions"?!!m.heatmaps:kind==="passes"?!!m.networks:kind==="shots"?Array.isArray(m.shots):false));
+ const subset=matched.filter(m=>{
+  if(m.coverage?.[flag]!==true)return false;
+  const id=identity(m,team);
+  if(!id)return false;
+  if(kind==="actions")return Array.isArray(m.heatmaps?.[id]?.cells);
+  if(kind==="passes")return Array.isArray(m.networks?.[id]?.nodes)&&Array.isArray(m.networks?.[id]?.edges);
+  if(kind==="shots")return Array.isArray(m.shots);
+  return false;
+ });
  if(!subset.length)return {available:false,reason:"No hay "+kind+" actuales con coordenadas y cobertura declarada para "+team+".",matches:[]};
  return {available:true,reason:subset.length+" partido(s) con cobertura de "+kind+"; no equivale a temporada completa.",matches:subset};
 }
 function identity(m,team){return normalize(m.home)===normalize(team)?m.home_id:normalize(m.away)===normalize(team)?m.away_id:null}
 function currentModel(doc,team){
  const kind={};for(const k of KINDS)kind[k]=teamEvents(doc,team,k);
- const heat=Array(96).fill(0),nodesMap=new Map(),edges=new Map(),shotsFor=[],shotsAgainst=[];
+ const heat=Array(192).fill(0),nodesMap=new Map(),edges=new Map(),shotsFor=[],shotsAgainst=[];
  if(kind.actions.available)for(const m of kind.actions.matches){
   const grid=m.heatmaps?.[identity(m,team)];if(!Array.isArray(grid?.cells))continue;
   for(const [x,y,val] of grid.cells){
    if(!Number.isInteger(x)||!Number.isInteger(y)||!number(val)||val<0||x<0||x>=16||y<0||y>=12)continue;
-   const bx=Math.min(11,Math.floor(x/16*12)),by=Math.min(7,Math.floor(y/12*8));heat[by*12+bx]+=val;
+   heat[y*16+x]+=val;
   }
  }
  if(kind.passes.available)for(const m of kind.passes.matches){
@@ -101,10 +108,10 @@ function visual(id,title,model,kind,draw,count){
 }
 function drawHeat(p,m){
  const max=Math.max(0,...m.heat);if(!max)return;
- for(let i=0;i<96;i++){
+ for(let i=0;i<192;i++){
   const n=m.heat[i];if(!n)continue;
-  p.append(svg("rect",{x:px(i%12*100/12),y:py(Math.floor(i/12)*100/8),
-   width:604/12+.3,height:364/8+.3,fill:"#f1cb63",opacity:(.14+.77*n/max).toFixed(3)}));
+  p.append(svg("rect",{x:px(i%16*100/16),y:py(Math.floor(i/16)*100/12),
+   width:604/16+.3,height:364/12+.3,fill:"#f1cb63",opacity:(.14+.77*n/max).toFixed(3)}));
  }
 }
 function drawNetwork(p,m){
