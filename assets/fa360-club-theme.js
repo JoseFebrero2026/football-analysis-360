@@ -49,7 +49,7 @@ function apply(league,team){
     if(info)info.textContent="Escudo no disponible. Se conserva el nombre y la paleta del club.";
    },{once:true});
    mark.append(img);img.src=active.crest;
-  }else if(active)mark.textContent=active.name.toUpperCase();
+  }else mark.textContent=String(team||"FA360").toUpperCase().slice(0,27);
  }
  const info=doc.getElementById("clubThemeSource");
  if(info)info.textContent=active?
