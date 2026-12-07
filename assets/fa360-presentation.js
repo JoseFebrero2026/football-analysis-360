@@ -83,14 +83,8 @@ async function loadReconciledLeague(){
  renderLeague(audit);
 }
 function setWatermark(){
- const theme=window.FA360ClubTheme?.identify?.("IND_1_super-league","FC GOA");
- if(!theme?.crest){const mark=$("homeWatermark");if(mark)mark.textContent="FC GOA";
-  put("crestSource","Escudo no disponible. Identidad tipográfica alternativa.");return}
- const img=new Image();img.src=theme.crest;img.alt="";img.setAttribute("aria-hidden","true");img.decoding="async";
- const mark=$("homeWatermark");mark.replaceChildren(img);
- const crest=$("clubCrest");crest.src=theme.crest;crest.hidden=false;
- const nav=$("navCrest");nav.src=theme.crest;nav.hidden=false;
- put("crestSource","Escudo: recurso FC Goa ya guardado en la biblioteca FA360.");
+ const mark=$("homeWatermark");if(mark)mark.textContent="FA360";
+ put("crestSource","Marca independiente FOOTBALL ANALYSIS 360° · Indian Super League como liga piloto. FC Goa se muestra solo como ejemplo.");
 }
 function renderPitch(data){
  const target=$("previewPitch");
