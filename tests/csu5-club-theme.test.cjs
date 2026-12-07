@@ -38,7 +38,7 @@ test("No atribuir el escudo FC Goa a otros equipos, ni a otra competición",()=>
  assert.equal(attrs["data-club-theme"],"neutral");
  theme.apply("IND_1_super-league","Mumbai City FC");
  assert.equal(mark.children.length,1);
- assert.match(mark.children[0].src,/indiansuperleague\\.com/);
+ assert.match(mark.children[0].src,/indiansuperleague\.com/);
  assert.notEqual(mark.children[0].src,theme.identify("IND_1_super-league","FC GOA").crest);
 });
 test("No construir nombres ni identidades fuera del catálogo validado",()=>{
