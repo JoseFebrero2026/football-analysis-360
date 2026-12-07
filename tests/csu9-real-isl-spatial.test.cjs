@@ -20,7 +20,7 @@ test("Exportación original de 2026/27 corresponde a Mohun-Odisha 194658",()=>{
  assert.equal(match.home,"Mohun Bagan Super Giant");
  assert.equal(match.away,"Odisha FC");
  assert.equal(match.date,"2026-11-05");
- assert.equal(json.matches.length,1);
+ assert.equal(json.matches.length,2);
  assert.equal(match.coverage.progressions,false);
  assert.equal(match.coverage.passes,false,"No dibujar posiciones de red de pase sin orientación contrastada");
  assert.equal(api.audit(json).ok,true);
@@ -57,5 +57,40 @@ test("Red de pase conserva conexiones reales pero nunca inventa sus posiciones o
  assert.ok(network.edges.every(x=>Number.isSafeInteger(x.count)&&x.count>0));
  assert.equal(api.currentModel(json,"Odisha FC").kind.passes.available,false);
  assert.equal(api.currentModel(json,"Odisha FC").kind.progressions.available,false);
- assert.equal(api.currentModel(json,"FC GOA").kind.shots.available,false);
+ assert.equal(api.currentModel(json,"Mumbai City FC").kind.shots.available,false);
+});
+
+test("Goa–Kerala 194669 añade una segunda muestra actual sin sustituir el partido de Odisha",()=>{
+ const add=json.matches.find(m=>m.isl_match_id==="194669");
+ assert.equal(add.id,"m_2FQjQr");
+ assert.equal(add.date,"2026-11-29");
+ assert.equal(add.score.join("-"),"2-3");
+ assert.equal(new Set(add.shots.map(s=>s.id)).size,30);
+ assert.equal(json.team_catalog.length,4);
+ assert.equal(api.audit(json).ok,true);
+ for(const [club,id,forCount,againstCount,actions,pairs,passes,seconds] of [
+  ["FC Goa",add.home_id,18,12,661,76,206,3796],
+  ["Kerala Blasters FC",add.away_id,12,18,547,66,138,3686]
+ ]){
+  const view=api.currentModel(json,club);
+  assert.equal(view.shotsFor.length,forCount);
+  assert.equal(view.shotsAgainst.length,againstCount);
+  assert.equal(view.heat.reduce((a,b)=>a+b,0),actions);
+  const net=add.passes_summary[id];
+  assert.equal(net.window.kind,"first_substitution");
+  assert.equal(net.window.until_seconds,seconds);
+  assert.equal(net.edges_count,pairs);
+  assert.equal(net.edges.reduce((n,e)=>n+e.count,0),passes);
+  assert.equal(view.kind.passes.available,false);
+  assert.equal(view.kind.progressions.available,false);
+ }
+});
+
+test("Las relaciones de pase no eluden temporada, competición, permiso ni validación de la ventana",()=>{
+ assert.equal(api.passEvidence(json,"Odisha FC").length,1);
+ assert.equal(api.passEvidence(json,"FC Goa").length,1);
+ for(const mutate of [d=>{d.source.permission="unknown"},d=>{d.season="2021/22"},d=>{d.matches[0].competition="other"},d=>{d.matches[0].season="2021/22"},d=>{d.matches[0].passes_summary[d.matches[0].away_id].window.until_seconds=0},d=>{d.matches[0].passes_summary[d.matches[0].away_id].edges[0].count=-1}]){
+  const invalid=structuredClone(json);mutate(invalid);assert.equal(api.passEvidence(invalid,"Odisha FC").length,0);
+ }
+ assert.equal(api.passEvidence(json,"Mumbai City FC").length,0);
 });

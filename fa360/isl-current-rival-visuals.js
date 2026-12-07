@@ -115,7 +115,9 @@ function paint(id,title,draw,available,count,reason){
  const foot=byId(id+"Foot");if(foot)foot.textContent=available?reason:("N/D · "+reason);
 }
 function visual(id,title,model,kind,draw,count){
- const d=model.kind[kind];paint(id,title,draw,d.available,count,d.reason);
+ const d=model.kind[kind];
+ const units=kind==="actions"?"acciones con balón":kind==="shots"?"remates":kind==="passes"?"conexiones":"progresiones";
+ paint(id,title,draw,d.available,count,d.available?count+" "+units+" · "+d.reason:d.reason);
 }
 function drawHeat(p,m){
  const max=Math.max(0,...m.heat);if(!max)return;
@@ -196,13 +198,17 @@ function renderIdentity(team){
  if(show)mark.src=source;
  else mark.removeAttribute("src");
 }
+function passEvidence(doc,team){
+ if(!audit(doc).ok)return [];
+ const matches=doc.matches.filter(m=>m?.season===SEASON&&m.competition===LEAGUE&&(normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)));
+ return matches.map(m=>({match:m,summary:m.passes_summary?.[identity(m,team)]}))
+  .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.edges.length>0&&x.summary.window?.kind==="first_substitution"&&number(x.summary.window.until_seconds)&&x.summary.window.until_seconds>0&&x.summary.edges.every(e=>e?.from&&e?.to&&Number.isSafeInteger(e.count)&&e.count>0));
+}
 function renderPassEvidence(doc,team){
  const holder=byId("currentNetwork");
  const note=byId("currentNetworkFoot");
  if(!holder||!note)return false;
- const matches=doc?.matches?.filter(m=>m.season===SEASON&&(normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)))||[];
- const pieces=matches.map(m=>({match:m,summary:m.passes_summary?.[identity(m,team)]}))
-  .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.window?.kind==="first_substitution");
+ const pieces=passEvidence(doc,team);
  if(!pieces.length)return false;
  const d=new Map(),sample=pieces[0].match;
  for(const {summary} of pieces){
@@ -245,8 +251,9 @@ function render(){
  const sourceOk=audit(doc);
  const coveredKinds=["actions","shots","passes","progressions"].filter(k=>model.kind[k].available);
  const counted=new Set(coveredKinds.flatMap(k=>model.kind[k].matches.map(m=>m.id)));
- const teamMatches=(doc?.matches||[]).filter(m=>normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team));
- const hasConnections=teamMatches.some(m=>m.passes_summary?.[identity(m,team)]?.edges?.length>0);
+ const connections=passEvidence(doc,team);
+ for(const {match} of connections)counted.add(match.id);
+ const hasConnections=connections.length>0;
  const parts=[];
  if(model.kind.actions.available)parts.push("mapa de calor");
  if(model.kind.shots.available)parts.push("remates");
@@ -256,7 +263,7 @@ function render(){
  text("rivalVisualStatus",!cache.loaded?"Consultando datos espaciales del equipo…":
   !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
   !parts.length?"Sin eventos espaciales del equipo "+team+" en 2026/27. El almacén cubre otros clubes, no este.":
-  "Cobertura PARCIAL de "+team+": "+Math.max(counted.size,teamMatches.length)+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
+  "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
   const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;
@@ -264,7 +271,7 @@ function render(){
   if(sourceOk.ok){
    sourceLink(source,doc.source.url,"Calendario PitchAPI");
    sourceLink(source,doc.source.permission_url,"Permiso documentado");
-   const sample=new Set(Object.values(model.kind).flatMap(k=>k.matches));
+   const sample=new Set([...Object.values(model.kind).flatMap(k=>k.matches),...connections.map(x=>x.match)]);
    for(const m of sample)sourceLink(source,m.source_url,[m.date,m.home,"–",m.away].join(" "));
   }else{
    sourceLink(source,"https://github.com/JoseFebrero2026/football-analysis-360/blob/bee1b158aad6eb33ae3e813ca6f791ea71882e76/data/verified/isl-spatial-2026-27.json","Estado documental de la cobertura");
@@ -292,7 +299,7 @@ async function load(){
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
-const API=Object.freeze({audit,teamEvents,currentModel,coords,normalize,render,load});
+const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load});
 global.FA360CurrentRivalVisuals=API;
 if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
 else if(global.document)load();
