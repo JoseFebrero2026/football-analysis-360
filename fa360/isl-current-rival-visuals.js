@@ -155,6 +155,34 @@ function drawLanes(p,m){
   n.textContent=(100*counts[i]/total).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";p.append(n);
  }
 }
+/* Reparto de actividad por carril: NO son progresiones ofensivas. */
+function laneActivity(heat){
+ const bands=[0,0,0];
+ if(!Array.isArray(heat)||heat.length!==192||heat.some(n=>!number(n)||n<0))return null;
+ for(let y=0;y<12;y++)for(let x=0;x<16;x++)bands[Math.floor(y/4)]+=heat[y*16+x];
+ return bands;
+}
+function renderLaneActivity(model){
+ const holder=byId("currentLanes"),foot=byId("currentLanesFoot");
+ if(!holder)return;
+ const d=model.kind.actions,counts=laneActivity(model.heat);
+ if(!d.available||!counts||!counts.some(Boolean)){
+  paint("currentLanes","Acciones por carril",()=>{},false,0,"Sin acciones territoriales; progresiones con coordenadas de inicio y final: N/D.");return;
+ }
+ const p=basePitch("Acciones con balón por carril, no progresiones ofensivas");
+ const total=counts.reduce((a,b)=>a+b,0);
+ const ys=[91,200,307],names=["CARRIL IZQUIERDO","CARRIL CENTRAL","CARRIL DERECHO"];
+ for(let i=0;i<3;i++){
+  const ratio=counts[i]/total,y=ys[i],tip=190+230*ratio;
+  const path=i===0?"M 118 "+y+" Q "+(tip-70)+" "+y+" "+tip+" 200":i===2?"M 118 "+y+" Q "+(tip-70)+" "+y+" "+tip+" 200":"M 118 "+y+" L "+tip+" "+y;
+  p.append(svg("path",{d:path,stroke:"#ffd15d","stroke-width":12,fill:"none",opacity:.78,"stroke-linecap":"round"}));
+  const label=svg("text",{x:25,y:y-25,fill:"#f1f8f6","font-size":15,"font-weight":750});label.textContent=names[i];p.append(label);
+  const pct=svg("text",{x:i===1?tip+8:470,y:i===0?169:i===2?237:y-14,fill:"#ffda77","font-size":21,"font-weight":850});pct.textContent=(100*ratio).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";p.append(pct);
+ }
+ const label=svg("text",{x:320,y:377,"text-anchor":"middle",fill:"#fff","font-size":14,"font-weight":800});label.textContent="ACCIONES CON BALÓN · NO PROGRESIONES";p.append(label);
+ holder.replaceChildren(p);
+ if(foot)foot.textContent=total+" acciones con balón en "+d.matches.length+" partido(s): "+["izquierdo","central","derecho"].map((n,i)=>n+" "+counts[i]).join(" · ")+". Actividad territorial, NO progresiones ofensivas. Progresiones reales: N/D.";
+}
 function teamTotals(){
  const d=cache.totals,team=byId("team")?.value||"";
  if(d?.schema!=="fa360.isl.club-totals-v1"||d.season!==SEASON||d.competition!==LEAGUE)return null;
@@ -364,7 +392,7 @@ function render(){
  }
  paintHalfShots("currentShotsFor","Remates a favor de "+team+" · portería rival arriba",model.shotsFor,model.kind.shots.available,model.kind.shots.reason,false);
  paintHalfShots("currentShotsAgainst","Remates en contra de "+team+" · portería propia arriba",model.shotsAgainst,model.kind.shots.available,model.kind.shots.reason,true);
- visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+ renderLaneActivity(model);
 }
 async function load(){
  const reads=await Promise.allSettled([SPATIAL,TOTALS].map(async url=>{
@@ -376,7 +404,7 @@ async function load(){
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
-const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load,halfPitch,drawHalfShots});
+const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load,halfPitch,drawHalfShots,laneActivity});
 global.FA360CurrentRivalVisuals=API;
 if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
 else if(global.document)load();
