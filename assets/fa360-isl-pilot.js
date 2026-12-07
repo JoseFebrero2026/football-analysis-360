@@ -89,8 +89,8 @@ function setTheme(team){
   root.style.setProperty("--club-primary","#144654");root.style.setProperty("--club-accent","#458a93");
   root.style.setProperty("--navy","#144654");root.style.setProperty("--gold","#458a93");
  }
- put("themeEvidence",theme?"Escudo y colores de FC Goa guardados en la biblioteca FA360.":
-  "Escudo y paleta del club aún no verificados: se utiliza el tema neutro de FA360, no colores inventados.");
+ put("themeEvidence",theme?("Identidad de "+theme.name+" · "+(theme.crest.startsWith("data:")?"escudo local":"imagen enlazada de ISL (sujeta a disponibilidad)")+". Colores del club."):
+  "Club sin recurso visual: se utiliza el tema neutro de FA360.");
 }
 function renderCurrent(){
  const club=$("currentClub").value;state.selected=club;setTheme(club);
