@@ -47,3 +47,10 @@ test("Comparador tiene dos selectores independientes y salida a PDF; rival sigue
  assert.doesNotMatch(html,/id="rivalTeamCrest"/);
  assert.doesNotMatch(html,/Estudio del rival de Goa/i);
 });
+
+test("Navegación A/B preserva el club seleccionado durante la carga asíncrona de la liga",()=>{
+ assert.match(js,/FA360ComparePendingTeam=club\.name/);
+ assert.match(html,/const pendingTeam=slug==="IND_1_super-league"/);
+ assert.match(html,/const desired=names\.find\(x=>x===\(pendingTeam\|\|explicitTeam\)\)\|\|null/);
+ assert.match(html,/if\(pendingTeam\)window\.FA360ComparePendingTeam=null/);
+});

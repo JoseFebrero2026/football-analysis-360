@@ -428,9 +428,11 @@ async function loadLeague(){
   const names=[...new Set(doc.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   clear($("team"));option($("team"),"","Selecciona un equipo");names.forEach(x=>option($("team"),x,x));$("team").disabled=!names.length;
   const explicitTeam=new URLSearchParams(location.search).get("team");
-  const desired=explicitTeam?names.find(x=>x===explicitTeam):null;
-  // La selección anterior no convierte a FC Goa en equipo predeterminado.
+  const pendingTeam=slug==="IND_1_super-league"&&doc.season==="2026/27"?window.FA360ComparePendingTeam:null;
+  const desired=names.find(x=>x===(pendingTeam||explicitTeam))||null;
+  // Sólo se selecciona un club si la persona lo elige o llega con ?team=.
   $("team").value=desired||"";
+  if(pendingTeam)window.FA360ComparePendingTeam=null;
   $("team").dataset.season=doc.season;
   const opponents=names.filter(x=>x!==$("team").value);
   clear($("rivalTeam"));option($("rivalTeam"),"","Sin rival");opponents.forEach(x=>option($("rivalTeam"),x,x));
@@ -633,5 +635,5 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
 <script src="./fa360/isl-current-rival-visuals.js?v=20261207-csu9-neutral-compare"></script>
-<script src="./fa360/isl-team-compare.js?v=20261207-csu9-compare2"></script>
+<script src="./fa360/isl-team-compare.js?v=20261207-csu10-racefix"></script>
 </body></html>
