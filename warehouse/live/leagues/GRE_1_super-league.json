@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "GRE_1_super-league",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 83,
-    "fixtures": 99,
+    "matches": 88,
+    "fixtures": 94,
     "teams": 14,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2258,28 +2258,6 @@
         "away_yellow": 2
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "GRE_1_super-league_d866cfb60645e84222d3",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "19:00",
-      "round": "13",
-      "home": "Olympiacos",
-      "away": "AEK Athens"
-    },
-    {
-      "id": "GRE_1_super-league_f68919abbe6af60af860",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "date": "2026-12-06",
-      "time": "14:00",
-      "round": "13",
-      "home": "Kalamata",
-      "away": "Levadiakos"
     },
     {
       "id": "GRE_1_super-league_0256178b9e673b56db5d",
@@ -2289,27 +2267,24 @@
       "time": "15:00",
       "round": "13",
       "home": "Asteras Tripoli",
-      "away": "Kifisia"
-    },
-    {
-      "id": "GRE_1_super-league_a69e98a970427e7e25d0",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "date": "2026-12-06",
-      "time": "16:30",
-      "round": "13",
-      "home": "Panathinaikos",
-      "away": "Aris"
-    },
-    {
-      "id": "GRE_1_super-league_2cd43a1baa2ee5c6a56d",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "date": "2026-12-06",
-      "time": "17:00",
-      "round": "13",
-      "home": "OFI Crete",
-      "away": "Iraklis"
+      "away": "Kifisia",
+      "home_goals": 1,
+      "away_goals": 4,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "GRE_1_super-league_1c5e1bcdbf8d1fb9ca31",
@@ -2319,8 +2294,108 @@
       "time": "18:30",
       "round": "13",
       "home": "PAOK",
-      "away": "Volos NFC"
+      "away": "Volos NFC",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "GRE_1_super-league_2cd43a1baa2ee5c6a56d",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "date": "2026-12-06",
+      "time": "17:00",
+      "round": "13",
+      "home": "OFI Crete",
+      "away": "Iraklis",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    },
+    {
+      "id": "GRE_1_super-league_a69e98a970427e7e25d0",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "date": "2026-12-06",
+      "time": "16:30",
+      "round": "13",
+      "home": "Panathinaikos",
+      "away": "Aris",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    },
+    {
+      "id": "GRE_1_super-league_f68919abbe6af60af860",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "date": "2026-12-06",
+      "time": "14:00",
+      "round": "13",
+      "home": "Kalamata",
+      "away": "Levadiakos",
+      "home_goals": 3,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "GRE_1_super-league_5db478209aae6515b49f",
       "league": "GRE_1_super-league",
@@ -2356,7 +2431,7 @@
       "league": "GRE_1_super-league",
       "season": "2026/27",
       "date": "2026-12-12",
-      "time": "18:30",
+      "time": "17:30",
       "round": "14",
       "home": "Levadiakos",
       "away": "Asteras Tripoli"
@@ -2482,12 +2557,22 @@
       "away": "AEK Athens"
     },
     {
+      "id": "GRE_1_super-league_a31d2de656c79232490f",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "date": "2026-12-23",
+      "time": "19:00",
+      "round": "16",
+      "home": "Olympiacos",
+      "away": "AEK Athens"
+    },
+    {
       "id": "GRE_1_super-league_dc2e3e34d171fd5bd63f",
       "league": "GRE_1_super-league",
       "season": "2026/27",
       "date": "2027-01-09",
       "time": "16:00",
-      "round": "16",
+      "round": "17",
       "home": "Levadiakos",
       "away": "OFI Crete"
     },
@@ -2497,7 +2582,7 @@
       "season": "2026/27",
       "date": "2027-01-09",
       "time": "18:00",
-      "round": "16",
+      "round": "17",
       "home": "AEK Athens",
       "away": "Atromitos"
     },
@@ -2507,7 +2592,7 @@
       "season": "2026/27",
       "date": "2027-01-09",
       "time": "18:30",
-      "round": "16",
+      "round": "17",
       "home": "Kalamata",
       "away": "Olympiacos"
     },
@@ -2517,7 +2602,7 @@
       "season": "2026/27",
       "date": "2027-01-09",
       "time": "19:00",
-      "round": "16",
+      "round": "17",
       "home": "Iraklis",
       "away": "Volos NFC"
     },
@@ -2527,7 +2612,7 @@
       "season": "2026/27",
       "date": "2027-01-10",
       "time": "16:00",
-      "round": "16",
+      "round": "17",
       "home": "Asteras Tripoli",
       "away": "Panathinaikos"
     },
@@ -2537,7 +2622,7 @@
       "season": "2026/27",
       "date": "2027-01-10",
       "time": "18:30",
-      "round": "16",
+      "round": "17",
       "home": "Aris",
       "away": "PAOK"
     },
@@ -2547,7 +2632,7 @@
       "season": "2026/27",
       "date": "2027-01-10",
       "time": "18:30",
-      "round": "16",
+      "round": "17",
       "home": "Panetolikos",
       "away": "Kifisia"
     },
@@ -2557,7 +2642,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "AEK Athens",
       "away": "Kalamata"
     },
@@ -2567,7 +2652,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "Atromitos",
       "away": "Panetolikos"
     },
@@ -2577,7 +2662,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "Kifisia",
       "away": "Asteras Tripoli"
     },
@@ -2587,7 +2672,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "Levadiakos",
       "away": "Iraklis"
     },
@@ -2597,7 +2682,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "OFI Crete",
       "away": "Panathinaikos"
     },
@@ -2607,7 +2692,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "PAOK",
       "away": "Olympiacos"
     },
@@ -2617,7 +2702,7 @@
       "season": "2026/27",
       "date": "2027-01-16",
       "time": "21:00",
-      "round": "17",
+      "round": "18",
       "home": "Volos NFC",
       "away": "Aris"
     },
@@ -2627,7 +2712,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Aris",
       "away": "Kifisia"
     },
@@ -2637,7 +2722,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Iraklis",
       "away": "PAOK"
     },
@@ -2647,7 +2732,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Kalamata",
       "away": "Asteras Tripoli"
     },
@@ -2657,7 +2742,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Olympiacos",
       "away": "Levadiakos"
     },
@@ -2667,7 +2752,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Panathinaikos",
       "away": "Atromitos"
     },
@@ -2677,7 +2762,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Panetolikos",
       "away": "AEK Athens"
     },
@@ -2687,7 +2772,7 @@
       "season": "2026/27",
       "date": "2027-01-23",
       "time": "21:00",
-      "round": "18",
+      "round": "19",
       "home": "Volos NFC",
       "away": "OFI Crete"
     },
@@ -2697,7 +2782,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "Atromitos",
       "away": "Aris"
     },
@@ -2707,7 +2792,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "Iraklis",
       "away": "Asteras Tripoli"
     },
@@ -2717,7 +2802,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "Kifisia",
       "away": "Volos NFC"
     },
@@ -2727,7 +2812,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "Levadiakos",
       "away": "Kalamata"
     },
@@ -2737,7 +2822,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "OFI Crete",
       "away": "AEK Athens"
     },
@@ -2747,7 +2832,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "PAOK",
       "away": "Panetolikos"
     },
@@ -2757,7 +2842,7 @@
       "season": "2026/27",
       "date": "2027-01-30",
       "time": "21:00",
-      "round": "19",
+      "round": "20",
       "home": "Panathinaikos",
       "away": "Olympiacos"
     },
@@ -2767,7 +2852,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "AEK Athens",
       "away": "Kifisia"
     },
@@ -2777,7 +2862,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Aris",
       "away": "Panathinaikos"
     },
@@ -2787,7 +2872,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Iraklis",
       "away": "OFI Crete"
     },
@@ -2797,7 +2882,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Kalamata",
       "away": "PAOK"
     },
@@ -2807,7 +2892,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Olympiacos",
       "away": "Asteras Tripoli"
     },
@@ -2817,7 +2902,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Panetolikos",
       "away": "Levadiakos"
     },
@@ -2827,7 +2912,7 @@
       "season": "2026/27",
       "date": "2027-02-06",
       "time": "21:00",
-      "round": "20",
+      "round": "21",
       "home": "Volos NFC",
       "away": "Atromitos"
     },
@@ -2837,7 +2922,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "Asteras Tripoli",
       "away": "Panetolikos"
     },
@@ -2847,7 +2932,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "Atromitos",
       "away": "Iraklis"
     },
@@ -2857,7 +2942,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "Levadiakos",
       "away": "Kifisia"
     },
@@ -2867,7 +2952,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "OFI Crete",
       "away": "Aris"
     },
@@ -2877,7 +2962,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "Olympiacos",
       "away": "Volos NFC"
     },
@@ -2887,7 +2972,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "PAOK",
       "away": "AEK Athens"
     },
@@ -2897,7 +2982,7 @@
       "season": "2026/27",
       "date": "2027-02-13",
       "time": "21:00",
-      "round": "21",
+      "round": "22",
       "home": "Panathinaikos",
       "away": "Kalamata"
     },
@@ -2907,7 +2992,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "AEK Athens",
       "away": "Asteras Tripoli"
     },
@@ -2917,7 +3002,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Aris",
       "away": "Levadiakos"
     },
@@ -2927,7 +3012,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Atromitos",
       "away": "OFI Crete"
     },
@@ -2937,7 +3022,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Iraklis",
       "away": "Olympiacos"
     },
@@ -2947,7 +3032,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Kifisia",
       "away": "PAOK"
     },
@@ -2957,7 +3042,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Panetolikos",
       "away": "Panathinaikos"
     },
@@ -2967,7 +3052,7 @@
       "season": "2026/27",
       "date": "2027-02-20",
       "time": "21:00",
-      "round": "22",
+      "round": "23",
       "home": "Volos NFC",
       "away": "Kalamata"
     },
@@ -2977,7 +3062,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Asteras Tripoli",
       "away": "OFI Crete"
     },
@@ -2987,7 +3072,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Kalamata",
       "away": "Kifisia"
     },
@@ -2997,7 +3082,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Levadiakos",
       "away": "AEK Athens"
     },
@@ -3007,7 +3092,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Olympiacos",
       "away": "Aris"
     },
@@ -3017,7 +3102,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "PAOK",
       "away": "Atromitos"
     },
@@ -3027,7 +3112,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Panathinaikos",
       "away": "Volos NFC"
     },
@@ -3037,7 +3122,7 @@
       "season": "2026/27",
       "date": "2027-02-27",
       "time": "21:00",
-      "round": "23",
+      "round": "24",
       "home": "Panetolikos",
       "away": "Iraklis"
     },
@@ -3047,7 +3132,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "AEK Athens",
       "away": "Olympiacos"
     },
@@ -3057,7 +3142,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "Aris",
       "away": "Asteras Tripoli"
     },
@@ -3067,7 +3152,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "Atromitos",
       "away": "Levadiakos"
     },
@@ -3077,7 +3162,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "Iraklis",
       "away": "Kalamata"
     },
@@ -3087,7 +3172,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "Kifisia",
       "away": "Panathinaikos"
     },
@@ -3097,7 +3182,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "OFI Crete",
       "away": "Panetolikos"
     },
@@ -3107,7 +3192,7 @@
       "season": "2026/27",
       "date": "2027-03-06",
       "time": "21:00",
-      "round": "24",
+      "round": "25",
       "home": "Volos NFC",
       "away": "PAOK"
     },
@@ -3117,7 +3202,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Asteras Tripoli",
       "away": "Volos NFC"
     },
@@ -3127,7 +3212,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Iraklis",
       "away": "AEK Athens"
     },
@@ -3137,7 +3222,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Kalamata",
       "away": "Atromitos"
     },
@@ -3147,7 +3232,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Olympiacos",
       "away": "Kifisia"
     },
@@ -3157,7 +3242,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "PAOK",
       "away": "OFI Crete"
     },
@@ -3167,7 +3252,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Panathinaikos",
       "away": "Levadiakos"
     },
@@ -3177,7 +3262,7 @@
       "season": "2026/27",
       "date": "2027-03-13",
       "time": "21:00",
-      "round": "25",
+      "round": "26",
       "home": "Panetolikos",
       "away": "Aris"
     },
@@ -3187,7 +3272,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "AEK Athens",
       "away": "Panathinaikos"
     },
@@ -3197,7 +3282,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "Aris",
       "away": "Kalamata"
     },
@@ -3207,7 +3292,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "Atromitos",
       "away": "Asteras Tripoli"
     },
@@ -3217,7 +3302,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "Kifisia",
       "away": "Iraklis"
     },
@@ -3227,7 +3312,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "Levadiakos",
       "away": "PAOK"
     },
@@ -3237,7 +3322,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "OFI Crete",
       "away": "Olympiacos"
     },
@@ -3247,7 +3332,7 @@
       "season": "2026/27",
       "date": "2027-03-20",
       "time": "19:00",
-      "round": "26",
+      "round": "27",
       "home": "Volos NFC",
       "away": "Panetolikos"
     }
@@ -3257,11 +3342,11 @@
       "team": "Panathinaikos",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
-      "wins": 11,
+      "played": 13,
+      "wins": 12,
       "draws": 0,
       "losses": 1,
-      "goals_for": 28,
+      "goals_for": 30,
       "goals_against": 5,
       "shots": 222,
       "shots_matches": 12,
@@ -3269,7 +3354,7 @@
       "target_matches": 12,
       "corners": 80,
       "corners_matches": 12,
-      "points": 33
+      "points": 36
     },
     {
       "team": "Olympiacos",
@@ -3311,11 +3396,11 @@
       "team": "PAOK",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
-      "wins": 7,
+      "played": 13,
+      "wins": 8,
       "draws": 1,
       "losses": 4,
-      "goals_for": 25,
+      "goals_for": 27,
       "goals_against": 16,
       "shots": 185,
       "shots_matches": 12,
@@ -3323,18 +3408,36 @@
       "target_matches": 12,
       "corners": 63,
       "corners_matches": 12,
-      "points": 22
+      "points": 25
+    },
+    {
+      "team": "OFI Crete",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 7,
+      "draws": 2,
+      "losses": 4,
+      "goals_for": 17,
+      "goals_against": 14,
+      "shots": 114,
+      "shots_matches": 12,
+      "target": 38,
+      "target_matches": 12,
+      "corners": 54,
+      "corners_matches": 12,
+      "points": 23
     },
     {
       "team": "Aris",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 7,
       "draws": 1,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 17,
-      "goals_against": 19,
+      "goals_against": 21,
       "shots": 176,
       "shots_matches": 12,
       "target": 51,
@@ -3344,74 +3447,56 @@
       "points": 22
     },
     {
-      "team": "OFI Crete",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 6,
-      "draws": 2,
-      "losses": 4,
-      "goals_for": 15,
-      "goals_against": 14,
-      "shots": 114,
-      "shots_matches": 12,
-      "target": 38,
-      "target_matches": 12,
-      "corners": 54,
-      "corners_matches": 12,
-      "points": 20
-    },
-    {
       "team": "Kifisia",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
-      "wins": 4,
+      "played": 13,
+      "wins": 5,
       "draws": 3,
       "losses": 5,
-      "goals_for": 17,
-      "goals_against": 21,
+      "goals_for": 21,
+      "goals_against": 22,
       "shots": 148,
       "shots_matches": 12,
       "target": 48,
       "target_matches": 12,
       "corners": 59,
       "corners_matches": 12,
-      "points": 15
-    },
-    {
-      "team": "Iraklis",
-      "league": "GRE_1_super-league",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 3,
-      "draws": 4,
-      "losses": 5,
-      "goals_for": 16,
-      "goals_against": 20,
-      "shots": 110,
-      "shots_matches": 12,
-      "target": 33,
-      "target_matches": 12,
-      "corners": 29,
-      "corners_matches": 12,
-      "points": 13
+      "points": 18
     },
     {
       "team": "Kalamata",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
-      "wins": 3,
+      "played": 13,
+      "wins": 4,
       "draws": 4,
       "losses": 5,
-      "goals_for": 17,
-      "goals_against": 22,
+      "goals_for": 20,
+      "goals_against": 23,
       "shots": 124,
       "shots_matches": 12,
       "target": 49,
       "target_matches": 12,
       "corners": 33,
+      "corners_matches": 12,
+      "points": 16
+    },
+    {
+      "team": "Iraklis",
+      "league": "GRE_1_super-league",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 3,
+      "draws": 4,
+      "losses": 6,
+      "goals_for": 16,
+      "goals_against": 22,
+      "shots": 110,
+      "shots_matches": 12,
+      "target": 33,
+      "target_matches": 12,
+      "corners": 29,
       "corners_matches": 12,
       "points": 13
     },
@@ -3437,12 +3522,12 @@
       "team": "Asteras Tripoli",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 1,
       "draws": 5,
-      "losses": 6,
-      "goals_for": 9,
-      "goals_against": 19,
+      "losses": 7,
+      "goals_for": 10,
+      "goals_against": 23,
       "shots": 115,
       "shots_matches": 12,
       "target": 44,
@@ -3473,12 +3558,12 @@
       "team": "Levadiakos",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 1,
       "draws": 4,
-      "losses": 7,
-      "goals_for": 5,
-      "goals_against": 15,
+      "losses": 8,
+      "goals_for": 6,
+      "goals_against": 18,
       "shots": 122,
       "shots_matches": 12,
       "target": 31,
@@ -3491,12 +3576,12 @@
       "team": "Volos NFC",
       "league": "GRE_1_super-league",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 0,
       "draws": 4,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 7,
-      "goals_against": 20,
+      "goals_against": 22,
       "shots": 109,
       "shots_matches": 12,
       "target": 31,

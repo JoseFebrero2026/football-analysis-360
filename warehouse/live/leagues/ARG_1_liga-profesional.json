@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ARG_1_liga-profesional",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 501,
-    "fixtures": 2,
+    "matches": 503,
+    "fixtures": 0,
     "teams": 30,
     "named_goal_events": 0,
     "players_identified": 0
@@ -13544,9 +13544,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ARG_1_liga-profesional_a78c76af03dce29d2cf2",
       "league": "ARG_1_liga-profesional",
@@ -13555,7 +13553,24 @@
       "time": "23:00",
       "round": "37",
       "home": "River Plate",
-      "away": "Independiente"
+      "away": "Independiente",
+      "home_goals": 6,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "ARG_1_liga-profesional_de578872834b0a39d04d",
@@ -13565,19 +13580,37 @@
       "time": "02:00",
       "round": "38",
       "home": "Rosario Central",
-      "away": "Boca Juniors"
+      "away": "Boca Juniors",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     }
   ],
+  "fixtures": [],
   "teams": [
     {
       "team": "Rosario Central",
       "league": "ARG_1_liga-profesional",
       "season": "2026/27",
-      "played": 37,
-      "wins": 22,
+      "played": 38,
+      "wins": 23,
       "draws": 9,
       "losses": 6,
-      "goals_for": 58,
+      "goals_for": 60,
       "goals_against": 33,
       "shots": 0,
       "shots_matches": 0,
@@ -13585,18 +13618,36 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 75
+      "points": 78
+    },
+    {
+      "team": "River Plate",
+      "league": "ARG_1_liga-profesional",
+      "season": "2026/27",
+      "played": 38,
+      "wins": 21,
+      "draws": 6,
+      "losses": 11,
+      "goals_for": 58,
+      "goals_against": 32,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 69
     },
     {
       "team": "Boca Juniors",
       "league": "ARG_1_liga-profesional",
       "season": "2026/27",
-      "played": 34,
+      "played": 35,
       "wins": 19,
       "draws": 11,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 49,
-      "goals_against": 25,
+      "goals_against": 27,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -13604,24 +13655,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 68
-    },
-    {
-      "team": "River Plate",
-      "league": "ARG_1_liga-profesional",
-      "season": "2026/27",
-      "played": 37,
-      "wins": 20,
-      "draws": 6,
-      "losses": 11,
-      "goals_for": 52,
-      "goals_against": 31,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 66
     },
     {
       "team": "Argentinos Juniors",
@@ -13735,12 +13768,12 @@
       "team": "Independiente",
       "league": "ARG_1_liga-profesional",
       "season": "2026/27",
-      "played": 35,
+      "played": 36,
       "wins": 13,
       "draws": 12,
-      "losses": 10,
-      "goals_for": 43,
-      "goals_against": 41,
+      "losses": 11,
+      "goals_for": 44,
+      "goals_against": 47,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

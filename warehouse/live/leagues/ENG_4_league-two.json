@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_4_league-two",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 211,
-    "fixtures": 341,
+    "matches": 213,
+    "fixtures": 339,
     "teams": 24,
     "named_goal_events": 0,
     "players_identified": 0
@@ -5714,18 +5714,6 @@
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "ENG_4_league-two_c7d1dcfa44954bafb9ca",
-      "league": "ENG_4_league-two",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "16:00",
-      "round": "18",
-      "home": "Tranmere Rovers",
-      "away": "Salford City"
     },
     {
       "id": "ENG_4_league-two_0fc4bb052ab2647953a8",
@@ -5735,8 +5723,54 @@
       "time": "16:00",
       "round": "9",
       "home": "Walsall",
-      "away": "Crawley Town"
+      "away": "Crawley Town",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "fixturedl"
     },
+    {
+      "id": "ENG_4_league-two_c7d1dcfa44954bafb9ca",
+      "league": "ENG_4_league-two",
+      "season": "2026/27",
+      "date": "2026-12-05",
+      "time": "16:00",
+      "round": "18",
+      "home": "Tranmere Rovers",
+      "away": "Salford City",
+      "home_goals": 2,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_4_league-two_0647d95c4256f029378b",
       "league": "ENG_4_league-two",
@@ -9151,12 +9185,12 @@
       "team": "Salford City",
       "league": "ENG_4_league-two",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 10,
       "draws": 3,
-      "losses": 4,
-      "goals_for": 28,
-      "goals_against": 19,
+      "losses": 5,
+      "goals_for": 29,
+      "goals_against": 21,
       "shots": 237,
       "shots_matches": 17,
       "target": 71,
@@ -9202,15 +9236,33 @@
       "points": 30
     },
     {
+      "team": "Tranmere Rovers",
+      "league": "ENG_4_league-two",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 7,
+      "draws": 7,
+      "losses": 4,
+      "goals_for": 26,
+      "goals_against": 21,
+      "shots": 207,
+      "shots_matches": 17,
+      "target": 74,
+      "target_matches": 17,
+      "corners": 75,
+      "corners_matches": 17,
+      "points": 28
+    },
+    {
       "team": "Walsall",
       "league": "ENG_4_league-two",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 6,
       "draws": 9,
-      "losses": 1,
+      "losses": 2,
       "goals_for": 26,
-      "goals_against": 14,
+      "goals_against": 16,
       "shots": 227,
       "shots_matches": 16,
       "target": 74,
@@ -9272,24 +9324,6 @@
       "corners": 74,
       "corners_matches": 18,
       "points": 27
-    },
-    {
-      "team": "Tranmere Rovers",
-      "league": "ENG_4_league-two",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 6,
-      "draws": 7,
-      "losses": 4,
-      "goals_for": 24,
-      "goals_against": 20,
-      "shots": 207,
-      "shots_matches": 17,
-      "target": 74,
-      "target_matches": 17,
-      "corners": 75,
-      "corners_matches": 17,
-      "points": 25
     },
     {
       "team": "Port Vale",
@@ -9508,6 +9542,24 @@
       "points": 18
     },
     {
+      "team": "Crawley Town",
+      "league": "ENG_4_league-two",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 4,
+      "draws": 5,
+      "losses": 8,
+      "goals_for": 17,
+      "goals_against": 25,
+      "shots": 191,
+      "shots_matches": 16,
+      "target": 61,
+      "target_matches": 16,
+      "corners": 58,
+      "corners_matches": 16,
+      "points": 17
+    },
+    {
       "team": "Oldham Athletic",
       "league": "ENG_4_league-two",
       "season": "2026/27",
@@ -9542,24 +9594,6 @@
       "corners": 60,
       "corners_matches": 17,
       "points": 16
-    },
-    {
-      "team": "Crawley Town",
-      "league": "ENG_4_league-two",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 3,
-      "draws": 5,
-      "losses": 8,
-      "goals_for": 15,
-      "goals_against": 25,
-      "shots": 191,
-      "shots_matches": 16,
-      "target": 61,
-      "target_matches": 16,
-      "corners": 58,
-      "corners_matches": 16,
-      "points": 14
     }
   ],
   "scorers": [],

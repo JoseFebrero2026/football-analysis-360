@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "CRO_1_hnl",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 75,
-    "fixtures": 105,
+    "matches": 77,
+    "fixtures": 101,
     "teams": 10,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2042,38 +2042,6 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "CRO_1_hnl_bd11c22eb5991bb2eb60",
-      "league": "CRO_1_hnl",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "15:00",
-      "round": "16",
-      "home": "Rudes",
-      "away": "Istra 1961"
-    },
-    {
-      "id": "CRO_1_hnl_3b6c1761e6954a654316",
-      "league": "CRO_1_hnl",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "18:00",
-      "round": "16",
-      "home": "Slaven Belupo",
-      "away": "Hajduk Split"
-    },
-    {
-      "id": "CRO_1_hnl_cb3e4e299f5b54254d9e",
-      "league": "CRO_1_hnl",
-      "season": "2026/27",
-      "date": "2026-12-06",
-      "time": "15:00",
-      "round": "16",
-      "home": "Varazdin",
-      "away": "Gorica"
     },
     {
       "id": "CRO_1_hnl_2a9ade18481d6dc517a5",
@@ -2083,8 +2051,54 @@
       "time": "18:00",
       "round": "16",
       "home": "Din. Zagreb",
-      "away": "Osijek"
+      "away": "Osijek",
+      "home_goals": 7,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
+    {
+      "id": "CRO_1_hnl_cb3e4e299f5b54254d9e",
+      "league": "CRO_1_hnl",
+      "season": "2026/27",
+      "date": "2026-12-06",
+      "time": "15:00",
+      "round": "16",
+      "home": "Varazdin",
+      "away": "Gorica",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "CRO_1_hnl_1a764345a5ba2612070d",
       "league": "CRO_1_hnl",
@@ -3098,6 +3112,24 @@
   ],
   "teams": [
     {
+      "team": "Din. Zagreb",
+      "league": "CRO_1_hnl",
+      "season": "2026/27",
+      "played": 16,
+      "wins": 12,
+      "draws": 1,
+      "losses": 3,
+      "goals_for": 43,
+      "goals_against": 18,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 37
+    },
+    {
       "team": "Hajduk Split",
       "league": "CRO_1_hnl",
       "season": "2026/27",
@@ -3116,33 +3148,33 @@
       "points": 35
     },
     {
-      "team": "Din. Zagreb",
+      "team": "Varazdin",
       "league": "CRO_1_hnl",
       "season": "2026/27",
-      "played": 15,
-      "wins": 11,
-      "draws": 1,
-      "losses": 3,
-      "goals_for": 36,
-      "goals_against": 18,
+      "played": 16,
+      "wins": 6,
+      "draws": 5,
+      "losses": 5,
+      "goals_for": 20,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 34
+      "points": 23
     },
     {
       "team": "Osijek",
       "league": "CRO_1_hnl",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 7,
       "draws": 2,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 23,
-      "goals_against": 19,
+      "goals_against": 26,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3161,24 +3193,6 @@
       "losses": 5,
       "goals_for": 28,
       "goals_against": 23,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 22
-    },
-    {
-      "team": "Varazdin",
-      "league": "CRO_1_hnl",
-      "season": "2026/27",
-      "played": 15,
-      "wins": 6,
-      "draws": 4,
-      "losses": 5,
-      "goals_for": 20,
-      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3263,9 +3277,9 @@
       "team": "Gorica",
       "league": "CRO_1_hnl",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 1,
-      "draws": 4,
+      "draws": 5,
       "losses": 10,
       "goals_for": 10,
       "goals_against": 30,
@@ -3275,7 +3289,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 7
+      "points": 8
     }
   ],
   "scorers": [],

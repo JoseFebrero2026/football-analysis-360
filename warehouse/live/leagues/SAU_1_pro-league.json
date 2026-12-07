@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "SAU_1_pro-league",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 121,
-    "fixtures": 185,
+    "matches": 123,
+    "fixtures": 183,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3284,18 +3284,6 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "SAU_1_pro-league_daa6024ac422ae65c46a",
-      "league": "SAU_1_pro-league",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "13:15",
-      "round": "12",
-      "home": "Al Fayha",
-      "away": "Al Fateh"
     },
     {
       "id": "SAU_1_pro-league_56f282c65587132972d2",
@@ -3305,8 +3293,54 @@
       "time": "15:40",
       "round": "12",
       "home": "Al Riyadh",
-      "away": "Al Hazem"
+      "away": "Al Hazem",
+      "home_goals": 2,
+      "away_goals": 6,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "SAU_1_pro-league_daa6024ac422ae65c46a",
+      "league": "SAU_1_pro-league",
+      "season": "2026/27",
+      "date": "2026-12-05",
+      "time": "13:15",
+      "round": "12",
+      "home": "Al Fayha",
+      "away": "Al Fateh",
+      "home_goals": 3,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "SAU_1_pro-league_776b8253b54f4b97ffca",
       "league": "SAU_1_pro-league",
@@ -5338,15 +5372,51 @@
       "points": 16
     },
     {
+      "team": "Al Fayha",
+      "league": "SAU_1_pro-league",
+      "season": "2026/27",
+      "played": 14,
+      "wins": 3,
+      "draws": 5,
+      "losses": 6,
+      "goals_for": 19,
+      "goals_against": 23,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 14
+    },
+    {
+      "team": "Al Hazem",
+      "league": "SAU_1_pro-league",
+      "season": "2026/27",
+      "played": 14,
+      "wins": 3,
+      "draws": 4,
+      "losses": 7,
+      "goals_for": 20,
+      "goals_against": 23,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 13
+    },
+    {
       "team": "Al Riyadh",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 3,
       "draws": 3,
-      "losses": 6,
-      "goals_for": 11,
-      "goals_against": 26,
+      "losses": 7,
+      "goals_for": 13,
+      "goals_against": 32,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -5354,24 +5424,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 12
-    },
-    {
-      "team": "Al Fayha",
-      "league": "SAU_1_pro-league",
-      "season": "2026/27",
-      "played": 13,
-      "wins": 2,
-      "draws": 5,
-      "losses": 6,
-      "goals_for": 16,
-      "goals_against": 22,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 11
     },
     {
       "team": "Al Faisaly",
@@ -5392,33 +5444,15 @@
       "points": 11
     },
     {
-      "team": "Al Hazem",
-      "league": "SAU_1_pro-league",
-      "season": "2026/27",
-      "played": 13,
-      "wins": 2,
-      "draws": 4,
-      "losses": 7,
-      "goals_for": 14,
-      "goals_against": 21,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 10
-    },
-    {
       "team": "Al Fateh",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 13,
+      "played": 14,
       "wins": 2,
       "draws": 3,
-      "losses": 8,
-      "goals_for": 11,
-      "goals_against": 25,
+      "losses": 9,
+      "goals_for": 12,
+      "goals_against": 28,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

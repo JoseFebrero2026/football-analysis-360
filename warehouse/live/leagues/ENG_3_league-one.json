@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_3_league-one",
   "season": "2026/27",
-  "updated_at": "2026-12-05T19:32:45.560Z",
+  "updated_at": "2026-12-07T08:58:27.482Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 203,
-    "fixtures": 349,
+    "matches": 204,
+    "fixtures": 348,
     "teams": 24,
     "named_goal_events": 0,
     "players_identified": 0
@@ -5498,6 +5498,33 @@
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
+    },
+    {
+      "id": "ENG_3_league-one_2ccfbfd1bbaab831674f",
+      "league": "ENG_3_league-one",
+      "season": "2026/27",
+      "date": "2026-12-05",
+      "time": "16:00",
+      "round": "15",
+      "home": "Peterborough United",
+      "away": "Oxford United",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "fixturedl"
     }
   ],
   "fixtures": [
@@ -5560,16 +5587,6 @@
       "round": "15",
       "home": "Wycombe Wanderers",
       "away": "Huddersfield Town"
-    },
-    {
-      "id": "ENG_3_league-one_2ccfbfd1bbaab831674f",
-      "league": "ENG_3_league-one",
-      "season": "2026/27",
-      "date": "2026-12-05",
-      "time": "16:00",
-      "round": "15",
-      "home": "Peterborough United",
-      "away": "Oxford United"
     },
     {
       "id": "ENG_3_league-one_0461942dd0af03460681",
@@ -9033,19 +9050,19 @@
       "team": "Oxford United",
       "league": "ENG_3_league-one",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 9,
-      "draws": 6,
+      "draws": 7,
       "losses": 1,
-      "goals_for": 30,
-      "goals_against": 17,
+      "goals_for": 31,
+      "goals_against": 18,
       "shots": 238,
       "shots_matches": 16,
       "target": 83,
       "target_matches": 16,
       "corners": 88,
       "corners_matches": 16,
-      "points": 33
+      "points": 34
     },
     {
       "team": "Luton Town",
@@ -9372,6 +9389,24 @@
       "points": 14
     },
     {
+      "team": "Peterborough United",
+      "league": "ENG_3_league-one",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 3,
+      "draws": 5,
+      "losses": 9,
+      "goals_for": 16,
+      "goals_against": 28,
+      "shots": 222,
+      "shots_matches": 16,
+      "target": 56,
+      "target_matches": 16,
+      "corners": 90,
+      "corners_matches": 16,
+      "points": 14
+    },
+    {
       "team": "Bromley",
       "league": "ENG_3_league-one",
       "season": "2026/27",
@@ -9388,24 +9423,6 @@
       "corners": 57,
       "corners_matches": 17,
       "points": 14
-    },
-    {
-      "team": "Peterborough United",
-      "league": "ENG_3_league-one",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 3,
-      "draws": 4,
-      "losses": 9,
-      "goals_for": 15,
-      "goals_against": 27,
-      "shots": 222,
-      "shots_matches": 16,
-      "target": 56,
-      "target_matches": 16,
-      "corners": 90,
-      "corners_matches": 16,
-      "points": 13
     },
     {
       "team": "Barnsley",
