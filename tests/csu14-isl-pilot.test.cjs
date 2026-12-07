@@ -80,7 +80,7 @@ test("HTML del piloto muestra ambas temporadas separadas y módulos funcionales"
   assert.match(html,new RegExp('id="'+item+'"'));
  assert.match(html,/StatsBomb Open Data 2021\/22/);
  assert.match(html,/actual 2026\/27/);
- assert.match(html,/src="\.\/assets\/fa360-isl-pilot\.js"/);
+ assert.match(html,/src="\.\/assets\/fa360-isl-pilot\.js(?:\?[^"]*)?"/);
  assert.match(html,/sincronización automática/);
  assert.match(html,/muestra parcial/);
 });
