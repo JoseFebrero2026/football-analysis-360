@@ -83,14 +83,50 @@ function fillSelect(id,names,current){
 function setTheme(team){
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  global.FA360ClubTheme?.apply?.(LEAGUE,team);
- if(!team){const mark=$("clubWatermark");if(mark)mark.textContent="ISL";}
+ const mark=$("clubWatermark");
+ if(!team&&mark)mark.textContent="ISL";
  if(!theme){
   const root=global.document.documentElement;
   root.style.setProperty("--club-primary","#144654");root.style.setProperty("--club-accent","#458a93");
   root.style.setProperty("--navy","#144654");root.style.setProperty("--gold","#458a93");
  }
+ const preview=$("selectedClubIdentity");
+ if(preview){
+  preview.replaceChildren();
+  if(!team){
+   preview.textContent="Selecciona un equipo para mostrar su identidad";
+  }else if(theme?.crest){
+   const image=global.document.createElement("img");
+   image.alt="Escudo de "+team;
+   image.loading="lazy";
+   image.decoding="async";
+   image.addEventListener("error",()=>{
+    if(image.isConnected){
+     image.replaceWith(Object.assign(global.document.createElement("strong"),{textContent:team}));
+     const info=$("themeEvidence");if(info)info.textContent="No se ha podido cargar el escudo externo. Identidad mostrada con el nombre del club.";
+    }
+   },{once:true});
+   const label=global.document.createElement("strong");label.textContent=team;
+   preview.append(image,label);
+   image.src=theme.crest;
+  }else{
+   const label=global.document.createElement("strong");label.textContent=team;preview.append(label);
+  }
+ }
+ const direct=$("openSelectedRival");
+ if(direct){
+  if(team){
+   direct.href="./demo-csu5.html?team="+encodeURIComponent(team)+"#rival";
+   direct.textContent="Abrir análisis y mapas actuales de "+team;
+   direct.removeAttribute("aria-disabled");
+  }else{
+   direct.href="#actual";
+   direct.textContent="Selecciona un club para abrir sus mapas 2026/27";
+   direct.setAttribute("aria-disabled","true");
+  }
+ }
  put("themeEvidence",theme?("Identidad de "+theme.name+" · "+(theme.crest.startsWith("data:")?"escudo local":"imagen enlazada de ISL (sujeta a disponibilidad)")+". Colores del club."):
-  "Club sin recurso visual: se utiliza el tema neutro de FA360.");
+  team?"Escudo no disponible en el catálogo, sin atribuir identidad falsa.":"Vista neutral de la liga; ningún club elegido.");
 }
 function renderCurrent(){
  const club=$("currentClub").value;state.selected=club;setTheme(club);
