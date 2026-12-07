@@ -19,11 +19,14 @@ test("Cada script inline y el laboratorio externo se compilan, y existen los cua
  scripts.forEach((s,i)=>assert.doesNotThrow(()=>new vm.Script(s,{filename:"csu5-"+i+".js"})));
  const spatial=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-spatial-lab.js"),"utf8");
  assert.doesNotThrow(()=>new vm.Script(spatial,{filename:"fa360-spatial-lab.js"}));
- for(const name of ["rival","scouting","espacial","videos"]){
+ for(const name of ["rival","scouting","videos"]){
   assert.match(html,new RegExp('id="pane-'+name+'"'));
   assert.match(html,new RegExp('data-tab="'+name+'"'));
   assert.match(html,new RegExp('data-pane="'+name+'"'));
  }
+ assert.match(html,/id="pane-espacial"/);
+ assert.match(html,/id="rivalVisualReport"/);
+ assert.match(html,/fa360\/isl-current-rival-visuals\.js/);
 });
 test("El visor no convierte snapshots históricos ni archivos de jugadores en tracking actual",()=>{
  assert.match(html,/ISL 2021\/22/);
