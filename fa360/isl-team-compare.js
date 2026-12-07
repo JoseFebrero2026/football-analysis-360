@@ -95,11 +95,28 @@ function render(){
 function openAnalysis(side){
  const club=byId(el(side==="a"?"compareClubA":"compareClubB")?.value);
  const current=el("team"),competition=el("competition");
- if(!club||!current||competition?.value!==LEAGUE)return;
- const match=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
- if(!match){setStatus("El club seleccionado no está en el catálogo actual del módulo de rival; conserva la comparación estadística.",false);return}
- current.value=match.value;current.dispatchEvent(new Event("change",{bubbles:true}));
- const button=d.querySelector('[data-tab="rival"]');button?.click();
+ if(!club||!current||!competition)return;
+ // La comparativa procede del corte local auditado; el almacén semanal remoto
+ // puede seguir cargándose o no estar accesible. No bloquear al usuario.
+ w.FA360ComparePendingTeam=club.name;
+ if(![...competition.options].some(option=>option.value===LEAGUE)){
+  const option=tag("option","Indian Super League · 2026/27");
+  option.value=LEAGUE;competition.append(option);
+ }
+ competition.value=LEAGUE;competition.disabled=false;
+ let option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
+ if(!option||current.disabled||current.dataset.season!==SEASON){
+  clear(current);
+  const placeholder=tag("option","Selecciona un equipo");placeholder.value="";current.append(placeholder);
+  for(const entry of [...snapshot.clubs].sort((a,b)=>a.name.localeCompare(b.name,"es"))){
+   const opt=tag("option",entry.name);opt.value=entry.name;current.append(opt);
+  }
+  current.dataset.season=SEASON;current.disabled=false;
+  option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
+ }
+ if(!option){setStatus("No se ha podido abrir el club en el módulo de análisis.",false);return}
+ current.value=option.value;current.dispatchEvent(new Event("change",{bubbles:true}));
+ d.querySelector('[data-tab="rival"]')?.click();
  el("rivalVisualReport")?.scrollIntoView?.({behavior:"smooth",block:"start"});
 }
 async function load(){
