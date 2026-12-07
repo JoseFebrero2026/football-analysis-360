@@ -157,14 +157,14 @@ function renderTotals(){
  const team=byId("team")?.value||"",d=teamTotals();
  if(!team){root.textContent="Selecciona un equipo para consultar estadísticas de 2026/27.";return}
  if(!d){root.textContent="No se dispone de una captura verificable de estadísticas de este club.";return}
- const items=[["PJ",d.played],["Puntos",d.points],["GF / GC",d.gf+" / "+d.ga],["Tiros",d.shots],["Ocasiones creadas",d.chances_created]];
+ const items=[["Puesto ISL",d.official_rank??"N/D"],["PJ",d.played],["Puntos",d.points],["GF / GC",d.gf+" / "+d.ga],["Tiros",d.shots],["Ocasiones creadas",d.chances_created]];
  for(const [name,value] of items){
   const cell=global.document.createElement("div");cell.className="rival-total";
   const label=global.document.createElement("small");label.textContent=name;
   const strong=global.document.createElement("strong");strong.textContent=String(value);
   cell.append(label,strong);root.append(cell);
  }
- text("rivalTotalsSource","Corte documental ISL 06/12/2026, recopilado 07/12; estadísticas colectivas del proveedor oficial, pendientes de comprobación independiente por fila. No son eventos espaciales.");
+ text("rivalTotalsSource","Corte ISL 06/12/2026, auditado por Josefina el 07/12: 13 equipos conciliados por ID oficial (clasificación, remates y ocasiones). Puesto ligado al ID, independiente del orden en pantalla. Estadísticas colectivas, no eventos espaciales.");
 }
 function renderIdentity(team){
  const img=byId("rivalTeamCrest"),note=byId("rivalClubIdentityNote"),report=byId("rivalVisualReport");
