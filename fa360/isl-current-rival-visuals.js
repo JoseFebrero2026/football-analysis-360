@@ -236,6 +236,7 @@ function renderTotals(team){
   sourceLink(source,snapshot.sources?.[k],label);
  }
 }
+
 function renderIdentity(team){
  const report=byId("rivalVisualReport");if(!report)return;
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
@@ -245,20 +246,82 @@ function renderIdentity(team){
  if(!badge){
   badge=global.document.createElement("div");badge.id="rivalReportClubBadge";badge.className="rival-report-club-badge";
   const head=report.querySelector(".rival-report-heading");
-  if(head)head.insertBefore(badge,head.lastElementChild);
+  if(head)head.insertBefore(badge,head.firstElementChild);
  }
  badge.replaceChildren();badge.hidden=!theme;
  if(!theme){mark.hidden=true;mark.removeAttribute("src");return}
- const name=global.document.createElement("span");name.textContent=theme.name;
  const img=global.document.createElement("img");img.alt="Escudo de "+theme.name;img.className="rival-team-crest";
- const icon=global.document.createElement("img");icon.alt="";icon.setAttribute("aria-hidden","true");
- icon.addEventListener("error",()=>{icon.hidden=true;mark.hidden=true},{once:true});
- img.addEventListener("error",()=>{img.hidden=true},{once:true});
+ const name=global.document.createElement("strong");name.textContent=theme.name;
  badge.append(img,name);
+ img.addEventListener("error",()=>{img.hidden=true},{once:true});
  mark.hidden=false;
  mark.addEventListener("error",()=>{mark.hidden=true},{once:true});
  img.src=theme.crest;mark.src=theme.crest;
 }
+function renderAggregateDashboard(team,show){
+ let box=byId("rivalAggregateDashboard");
+ const report=byId("rivalVisualReport");
+ if(!report)return;
+ if(!box){
+  box=global.document.createElement("section");box.id="rivalAggregateDashboard";box.className="rival-aggregate-dashboard";
+  const grid=report.querySelector(".rival-visual-grid");
+  if(grid)grid.before(box);else report.append(box);
+ }
+ box.replaceChildren();box.hidden=!show;
+ if(!show)return;
+ const snapshot=cache.totals;
+ const entry=snapshot?.clubs?.find(c=>normalize(c.name)===normalize(team));
+ if(!entry||!number(entry.played)||entry.played<=0){
+  const n=global.document.createElement("p");n.textContent="Sin métricas colectivas verificadas para este equipo.";box.append(n);return;
+ }
+ const league=snapshot.clubs.filter(c=>number(c.played)&&c.played>0);
+ const rate=(c,k)=>number(c[k])?c[k]/c.played:null;
+ const avg=k=>{
+  let numerator=0,denominator=0;
+  for(const c of league){if(number(c[k])){numerator+=c[k];denominator+=c.played}}
+  return denominator?numerator/denominator:null;
+ };
+ const title=global.document.createElement("h3");title.textContent="Radiografía estadística · "+entry.name;
+ const note=global.document.createElement("p");note.className="rival-aggregate-note";
+ note.textContent="Indicadores colectivos ISL "+SEASON+" · corte "+snapshot.results_cutoff+". La referencia es la media ponderada de clubes documentados; no representa eventos espaciales.";
+ box.append(title,note);
+ const metrics=global.document.createElement("div");metrics.className="rival-aggregate-metrics";
+ for(const [key,label] of [["shots","Remates / partido"],["chances_created","Ocasiones creadas / partido"],["gf","Goles a favor / partido"],["ga","Goles recibidos / partido"]]){
+  const own=rate(entry,key),reference=avg(key);
+  const card=global.document.createElement("article");card.className="rival-aggregate-card";
+  const h=global.document.createElement("strong");h.textContent=label;card.append(h);
+  const fmt=v=>v===null?"N/D":v.toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:2});
+  const max=Math.max(own||0,reference||0,.01);
+  for(const [name,value,cls] of [["Equipo",own,"club"],["Media ponderada ISL",reference,"reference"]]){
+   const line=global.document.createElement("div");line.className="rival-bar-row";
+   const k=global.document.createElement("span");k.textContent=name;
+   const val=global.document.createElement("b");val.textContent=fmt(value);
+   const track=global.document.createElement("div");track.className="rival-bar-track";
+   const fill=global.document.createElement("i");fill.className="rival-bar-fill "+cls;
+   fill.style.width=(value===null?0:100*value/max).toFixed(2)+"%";
+   track.append(fill);line.append(k,val,track);card.append(line);
+  }
+  metrics.append(card);
+ }
+ box.append(metrics);
+ const records=global.document.createElement("div");records.className="rival-aggregate-result";
+ const played=entry.played,won=entry.won,drawn=entry.drawn,lost=entry.lost;
+ const label=global.document.createElement("strong");label.textContent="Balance documentado · "+played+" partidos";records.append(label);
+ if([won,drawn,lost].every(Number.isSafeInteger)&&won+drawn+lost===played){
+  const bar=global.document.createElement("div");bar.className="rival-result-bar";
+  for(const [value,cls] of [[won,"won"],[drawn,"drawn"],[lost,"lost"]]){
+   const segment=global.document.createElement("i");segment.className=cls;segment.style.width=100*value/played+"%";bar.append(segment);
+  }
+  const cap=global.document.createElement("p");cap.textContent=won+" victorias · "+drawn+" empates · "+lost+" derrotas";records.append(bar,cap);
+ }else{
+  const cap=global.document.createElement("p");cap.textContent="Desglose V/E/D no disponible";records.append(cap);
+ }
+ box.append(records);
+ const caution=global.document.createElement("p");caution.className="rival-aggregate-note";
+ caution.textContent="Sin coordenadas verificadas para este equipo. Campogramas documentados de 2026/27 disponibles para Odisha FC, Mohun Bagan, FC Goa y Kerala Blasters FC.";
+ box.append(caution);
+}
+
 function passEvidence(doc,team){
  if(!audit(doc).ok)return [];
  const matches=doc.matches.filter(m=>m?.season===SEASON&&m.competition===LEAGUE&&(normalize(m.home)===normalize(team)||normalize(m.away)===normalize(team)));
@@ -318,7 +381,13 @@ function render(){
  renderTotals(team);
  for(const id of ["printRival","printVisualReport"]){const button=byId(id);if(button)button.disabled=!team}
  clear("rivalVisualSource");
- if(!team){text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");return}
+ if(!team){
+  text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");
+  renderAggregateDashboard("",false);
+  for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");
+  const grid=byId("currentHeat")?.closest(".rival-visual-grid");if(grid)grid.hidden=true;
+  return
+ }
  const doc=cache.spatial,model=currentModel(doc,team);
  const sourceOk=audit(doc);
  const coveredKinds=["actions","shots","passes","progressions"].filter(k=>model.kind[k].available);
@@ -336,6 +405,14 @@ function render(){
   !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
   !parts.length?"Sin eventos espaciales del equipo "+team+" en 2026/27. El almacén cubre otros clubes, no este.":
   "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
+ const hasSpatial=parts.length>0;
+ const grid=byId("currentHeat")?.closest(".rival-visual-grid");
+ if(grid)grid.hidden=!hasSpatial;
+ renderAggregateDashboard(team,!hasSpatial);
+ const intro=byId("rivalVisualReport")?.querySelector(".rival-report-heading p");
+ if(intro)intro.textContent=hasSpatial?
+  "Visualizaciones basadas en partidos con eventos espaciales acreditados; cobertura parcial.":
+  "Análisis estadístico colectivo con datos reales. Los campogramas solo aparecen cuando hay coordenadas verificadas.";
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
   const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;
