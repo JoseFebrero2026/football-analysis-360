@@ -1,0 +1,63 @@
+name: FA360 | Publicar demo CSU14
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: fa360-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+      - name: Comprobar archivos imprescindibles
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const mandatory = [
+            'index.html',
+            'presentacion-csu14.html',
+            'demo-csu5.html',
+            'piloto-isl.html',
+            'fa360/isl-current-rival-visuals.js',
+            'fa360/isl-rival-shell.js',
+            'data/verified/isl-current-spatial-evidence-2026-12-07.json'
+          ];
+          for (const f of mandatory) {
+            if (!fs.existsSync(f) || fs.statSync(f).size === 0) throw new Error('Falta: ' + f);
+            console.log('OK ' + f);
+          }
+          const data = JSON.parse(fs.readFileSync(mandatory.at(-1), 'utf8'));
+          if (data.season !== '2026/27' || !Array.isArray(data.matches)) throw new Error('Datos ISL invalidos');
+          for (const id of ['194658','194669']) {
+            if (!data.matches.some(m => String(m.isl_match_id) === id)) throw new Error('Falta partido ' + id);
+          }
+          console.log('OK evidencia ISL actual para cuatro clubes');
+          NODE
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Subir sitio estatico
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Publicar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Comprobar URLs publicas
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for page in presentacion-csu14.html demo-csu5.html piloto-isl.html data/verified/isl-current-spatial-evidence-2026-12-07.json; do
+            echo "Comprobando ${URL}${page}"
+            curl --fail --location --retry 5 --retry-delay 4 --retry-all-errors --max-time 25 --silent --show-error --output /dev/null "${URL}${page}"
+          done
+          echo "Demo publicada y rutas esenciales accesibles"
