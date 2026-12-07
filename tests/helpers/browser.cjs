@@ -11,7 +11,7 @@ const {setTimeout: delay} = require("node:timers/promises");
 const root = path.resolve(__dirname, "../..");
 const chrome = [process.env.CHROME_BIN, "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
   "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(file => file && existsSync(file));
-const mime = {".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".png":"image/png", ".json":"application/json"};
+const mime = {".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".png":"image/png", ".svg":"image/svg+xml", ".json":"application/json"};
 
 async function until(read, description, timeout = 25000) {
   const end = Date.now() + timeout;

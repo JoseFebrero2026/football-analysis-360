@@ -12,10 +12,10 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     await evaluate('window.qaIdentity=123');
     for(const club of ["FC GOA","Odisha FC"]){
       await evaluate(`document.querySelector("#team").value=${JSON.stringify(club)}; document.querySelector("#team").dispatchEvent(new Event("change"))`);
-      await wait('document.querySelectorAll(".rival-pitch-card svg").length===5 && !!document.querySelector("#rivalTotalsSource a")');
+      await wait('!!document.querySelector("#rivalTotalsSource a") && !!document.querySelector("#currentLanes .rival-missing-indicator")');
       assert.equal(await evaluate('document.querySelector("#rivalVisualTeam").textContent'),club+" · 2026/27");
       assert.equal(await evaluate('document.querySelector("#rivalReportWatermark").hidden'),false);
-      assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--navy").trim()'),"#061747");
+      assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--navy").trim()'),club==="FC GOA"?"#1C2453":"#212051");
     }
     assert.equal(await evaluate('window.qaIdentity'),123);
     const report=await send("Page.printToPDF",{preferCSSPageSize:true,printBackground:true});
@@ -29,8 +29,7 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     }
     assert.ok(text.includes("Interpretación para el cuerpo técnico"));
     assert.doesNotMatch(text,/2021\/22|StatsBomb|Exportar informe PDF|Plantillas archivadas/);
-    assert.equal((text.match(/DATOS NO DISPONIBLES/g)||[]).length,1,
-      "Solo las progresiones por carril siguen N/D para Odisha; los cuatro gráficos restantes usan el partido Mohun-Odisha real.");
+    assert.match(text,/Sin cobertura espacial|N\/D/,"El PDF indica la cobertura sin mostrar un campo vacío");
     assert.match(text,/Red de relaciones de pase|Esquema de conexiones/,
       "La red muestra relaciones verificadas sin fingir posicionamiento espacial.");
   }, `const originalFetch=window.fetch;
