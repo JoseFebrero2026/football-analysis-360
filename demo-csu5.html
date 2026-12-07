@@ -397,6 +397,7 @@ put("interpretation",evidence.available?
  "No disponible: "+evidence.reason+" No se muestra un balance incompleto como si representara toda la liga.");
 window.FA360SpatialLab?.updateCurrent?.(team,$("competition").value);
  window.FA360CurrentRivalVisuals?.render?.();
+window.FA360PlayerHeatmaps?.render?.();
 renderRivalExtras();
 }
 async function loadLeague(){
