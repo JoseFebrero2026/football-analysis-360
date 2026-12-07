@@ -154,8 +154,25 @@ function renderTotals(){
  }
  text("rivalTotalsSource","Corte documental ISL 06/12/2026, recopilado 07/12; estadísticas colectivas del proveedor oficial, pendientes de comprobación independiente por fila. No son eventos espaciales.");
 }
+function renderIdentity(team){
+ const img=byId("rivalTeamCrest"),note=byId("rivalClubIdentityNote"),report=byId("rivalVisualReport");
+ if(!img||!report)return;
+ const extra=cache.spatial?.team_catalog?.find(t=>normalize(t.name)===normalize(team));
+ const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
+ const source=(typeof extra?.image_url==="string"&&okUrl(extra.image_url))?extra.image_url:theme?.crest||null;
+ let mark=byId("rivalReportWatermark");
+ if(!mark){mark=global.document.createElement("img");mark.id="rivalReportWatermark";mark.className="rival-report-watermark";mark.alt="";mark.setAttribute("aria-hidden","true");report.prepend(mark)}
+ const show=!!source;
+ img.hidden=!show;mark.hidden=!show;
+ if(show){img.src=source;mark.src=source;img.alt="Escudo de "+team}
+ else {img.removeAttribute("src");mark.removeAttribute("src")}
+ if(note)note.textContent=show?
+   (extra?.image_url?"Escudo del catálogo PitchAPI · temporada "+SEASON:"Escudo local verificado en FA360"):
+   "Identidad neutral FA360 · escudo del club no verificado";
+}
 function render(){
  const team=byId("team")?.value||"";
+ renderIdentity(team);
  const competition=byId("competition")?.value||"";
  text("rivalVisualTeam",team?team+" · "+SEASON:"Selecciona un equipo · "+SEASON);
  renderTotals();
@@ -165,7 +182,7 @@ function render(){
  text("rivalVisualStatus",sourceOk.ok?("Datos espaciales de "+SEASON+" disponibles por cobertura acreditada. No representan partidos ausentes."):"SIN DATOS ESPACIALES ACTUALES · "+sourceOk.reason);
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
-  const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.source.name||"No identificada"):"No incorporada")+" · Temporada "+SEASON+" · ";
+  const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"No incorporada")+" · Temporada "+SEASON+" · ";
   source.append(t);
   if(sourceOk.ok){const a=global.document.createElement("a");a.href=doc.source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Consultar fuente";source.append(a)}
  }
