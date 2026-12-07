@@ -98,7 +98,9 @@ function openAnalysis(side){
  if(!club||!current||!competition)return;
  // La comparativa procede del corte local auditado; el almacén semanal remoto
  // puede seguir cargándose o no estar accesible. No bloquear al usuario.
- w.FA360ComparePendingTeam=club.name;
+ const needsRemoteLoad=current.disabled||current.dataset.season!==SEASON;
+ if(needsRemoteLoad)w.FA360ComparePendingTeam=club.name;
+ else w.FA360ComparePendingTeam=null;
  if(![...competition.options].some(option=>option.value===LEAGUE)){
   const option=tag("option","Indian Super League · 2026/27");
   option.value=LEAGUE;competition.append(option);
