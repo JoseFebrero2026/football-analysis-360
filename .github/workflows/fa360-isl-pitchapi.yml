@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: fa360-isl-pitchapi
@@ -19,11 +19,6 @@ jobs:
         with:
           ref: main
           path: code
-      - name: Rama independiente de datos
-        uses: actions/checkout@v4
-        with:
-          ref: data/weekly
-          path: storage
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -38,19 +33,7 @@ jobs:
       - name: Obtener mapas y remates de la temporada actual
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
-        run: node code/pipeline/pitchapi-isl.mjs storage/warehouse/pitchapi/isl-2026-27.json
+        run: node code/pipeline/pitchapi-isl.mjs /tmp/isl-2026-27.json
       - name: Comprobar temporada y resultados del importador
         run: |
-          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('storage/warehouse/pitchapi/isl-2026-27.json'));if(d.schema!=='fa360.isl.pitchapi-spatial-v2'||d.season!=='2026/27'||!d.matches.length||!d.source?.url){process.exit(1)}console.log('ISL',d.season,'partidos',d.matches.length,'mapas',d.matches.filter(m=>m.coverage.heatmaps).length,'redes',d.matches.filter(m=>m.coverage.passes).length,'remates',d.matches.filter(m=>m.coverage.shots).length)"
-      - name: Publicar solo datos en data/weekly
-        working-directory: storage
-        run: |
-          git config user.name "FA360 Data Robot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add warehouse/pitchapi/isl-2026-27.json
-          if git diff --cached --quiet; then
-            echo "Datos sin cambios"
-          else
-            git commit -m "data(csu9): mapas actuales ISL desde API autorizada"
-            git push origin HEAD:data/weekly
-          fi
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/isl-2026-27.json'));if(d.schema!=='fa360.isl.pitchapi-spatial-v2'||d.season!=='2026/27'||!d.matches.length||!d.source?.url){process.exit(1)}console.log('ISL',d.season,'partidos',d.matches.length,'mapas',d.matches.filter(m=>m.coverage.heatmaps).length,'redes',d.matches.filter(m=>m.coverage.passes).length,'remates',d.matches.filter(m=>m.coverage.shots).length)"

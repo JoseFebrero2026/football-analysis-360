@@ -18,7 +18,7 @@ function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u)}
 function normalize(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function audit(doc){
  if(!doc||doc.schema!=="fa360.isl.pitchapi-spatial-v2"||doc.competition!==LEAGUE||doc.season!==SEASON)return {ok:false,reason:"No se ha incorporado un conjunto actual y verificado de eventos ISL 2026/27."};
- if(!doc.source||!okUrl(doc.source.url)||doc.source.permission!=="redistribution_allowed_as_of_2026-11-29")return {ok:false,reason:"No se ha acreditado la procedencia y el permiso de reutilización."};
+ if(!doc.source||!okUrl(doc.source.url)||doc.provider!=="PitchAPI"||doc.source.permission!=="verified"||!okUrl(doc.source.permission_url))return {ok:false,reason:"No se ha acreditado la procedencia y el permiso de reutilización."};
  if(!Array.isArray(doc.matches)||!doc.matches.length)return {ok:false,reason:"No hay partidos con eventos importados de la temporada actual."};
  return {ok:true,reason:"Importación con fuente declarada; cobertura variable por encuentro."};
 }
@@ -30,9 +30,13 @@ function teamEvents(doc,team,kind){
   if(m.coverage?.[flag]!==true)return false;
   const id=identity(m,team);
   if(!id)return false;
-  if(kind==="actions")return Array.isArray(m.heatmaps?.[id]?.cells);
-  if(kind==="passes")return Array.isArray(m.networks?.[id]?.nodes)&&Array.isArray(m.networks?.[id]?.edges);
-  if(kind==="shots")return Array.isArray(m.shots);
+  if(kind==="actions"){
+   const g=m.heatmaps?.[id];
+   return g?.frame==="acting_ltr"&&g.cols===16&&g.rows===12&&Array.isArray(g.cells)&&g.cells.every(c=>
+    Array.isArray(c)&&c.length===3&&c.every(Number.isSafeInteger)&&c[0]>=0&&c[0]<16&&c[1]>=0&&c[1]<12&&c[2]>=0);
+  }
+  if(kind==="passes")return m.networks?.[id]?.frame==="acting_ltr"&&Array.isArray(m.networks?.[id]?.nodes)&&Array.isArray(m.networks?.[id]?.edges);
+  if(kind==="shots")return Array.isArray(m.shots)&&m.shots.every(s=>coords(s)&&[m.home_id,m.away_id].includes(s.team_id));
   return false;
  });
  if(!subset.length)return {available:false,reason:"No hay "+kind+" actuales con coordenadas y cobertura declarada para "+team+".",matches:[]};
@@ -152,24 +156,35 @@ function teamTotals(){
  if(d?.schema!=="fa360.isl.club-totals-v1"||d.season!==SEASON||d.competition!==LEAGUE)return null;
  return d.clubs.find(c=>normalize(c.name)===normalize(team))||null;
 }
-function renderTotals(){
+function sourceLink(holder, url, label){
+ if(!okUrl(url))return;
+ const a=global.document.createElement("a");
+ a.href=url;a.textContent=label;a.target="_blank";a.rel="noopener noreferrer";
+ holder.append(" · ",a);
+}
+function renderTotals(team){
  const root=clear("currentRivalTotals");if(!root)return;
- const team=byId("team")?.value||"",d=teamTotals();
+ const d=teamTotals();
+ const source=clear("rivalTotalsSource");
  if(!team){root.textContent="Selecciona un equipo para consultar estadísticas de 2026/27.";return}
  if(!d){root.textContent="No se dispone de una captura verificable de estadísticas de este club.";return}
- const items=[["PJ",d.played],["Puntos",d.points],["GF / GC",d.gf+" / "+d.ga],["Tiros",d.shots],["Ocasiones creadas",d.chances_created]];
+ const items=[["PJ",d.played],["Puntos",d.points],["GF / GC",(d.gf??"N/D")+" / "+(d.ga??"N/D")],["Tiros",d.shots],["Ocasiones creadas",d.chances_created]];
  for(const [name,value] of items){
   const cell=global.document.createElement("div");cell.className="rival-total";
   const label=global.document.createElement("small");label.textContent=name;
-  const strong=global.document.createElement("strong");strong.textContent=String(value);
+  const strong=global.document.createElement("strong");strong.textContent=String(value??"N/D");
   cell.append(label,strong);root.append(cell);
  }
- text("rivalTotalsSource","Corte documental ISL 06/12/2026, recopilado 07/12; estadísticas colectivas del proveedor oficial, pendientes de comprobación independiente por fila. No son eventos espaciales.");
+ const snapshot=cache.totals;
+ source.textContent="ISL "+SEASON+" · resultados hasta "+snapshot.results_cutoff+" · recopilación "+snapshot.snapshot_date+". Verificación independiente por fila pendiente.";
+ for(const [k,label] of [["standings","Clasificación"],["shots","Tiros"],["chances_created","Ocasiones creadas"]]){
+  sourceLink(source,snapshot.sources?.[k],label);
+ }
 }
 function renderIdentity(team){
  const img=byId("rivalTeamCrest"),note=byId("rivalClubIdentityNote"),report=byId("rivalVisualReport");
  if(!img||!report)return;
- const extra=cache.spatial?.team_catalog?.find(t=>normalize(t.name)===normalize(team));
+ const extra=audit(cache.spatial).ok&&cache.spatial.team_catalog?.find(t=>normalize(t.name)===normalize(team));
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  const source=(typeof extra?.image_url==="string"&&okUrl(extra.image_url))?extra.image_url:theme?.crest||null;
  let mark=byId("rivalReportWatermark");
@@ -183,12 +198,14 @@ function renderIdentity(team){
    "Identidad neutral FA360 · escudo del club no verificado";
 }
 function render(){
- const team=byId("team")?.value||"";
+ const select=byId("team");
+ const team=byId("competition")?.value===LEAGUE && select?.dataset.season===SEASON ? select.value : "";
  renderIdentity(team);
- const competition=byId("competition")?.value||"";
  text("rivalVisualTeam",team?team+" · "+SEASON:"Selecciona un equipo · "+SEASON);
- renderTotals();
- if(!team||competition!==LEAGUE){text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");return}
+ renderTotals(team);
+ for(const id of ["printRival","printVisualReport"]){const button=byId(id);if(button)button.disabled=!team}
+ clear("rivalVisualSource");
+ if(!team){text("rivalVisualStatus","Selecciona Indian Super League 2026/27 y un equipo.");for(const id of ["currentHeat","currentNetwork","currentShotsFor","currentShotsAgainst","currentLanes"])paint(id,id,()=>{},false,0,"Sin equipo ISL 2026/27 seleccionado.");return}
  const doc=cache.spatial,model=currentModel(doc,team);
  const sourceOk=audit(doc);
  text("rivalVisualStatus",sourceOk.ok?("Datos espaciales de "+SEASON+" disponibles por cobertura acreditada. No representan partidos ausentes."):"SIN DATOS ESPACIALES ACTUALES · "+sourceOk.reason);
@@ -196,7 +213,12 @@ function render(){
   source.replaceChildren();
   const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"No incorporada")+" · Temporada "+SEASON+" · ";
   source.append(t);
-  if(sourceOk.ok){const a=global.document.createElement("a");a.href=doc.source.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Consultar fuente";source.append(a)}
+  if(sourceOk.ok){
+   sourceLink(source,doc.source.url,"Calendario PitchAPI");
+   sourceLink(source,doc.source.permission_url,"Permiso documentado");
+   const sample=new Set(Object.values(model.kind).flatMap(k=>k.matches));
+   for(const m of sample)sourceLink(source,m.source_url,[m.date,m.home,"–",m.away].join(" "));
+  }
  }
  const sum=a=>a.reduce((x,y)=>x+y,0);
  visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
