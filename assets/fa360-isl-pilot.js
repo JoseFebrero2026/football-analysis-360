@@ -83,6 +83,7 @@ function fillSelect(id,names,current){
 function setTheme(team){
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  global.FA360ClubTheme?.apply?.(LEAGUE,team);
+ if(!team){const mark=$("clubWatermark");if(mark)mark.textContent="ISL";}
  if(!theme){
   const root=global.document.documentElement;
   root.style.setProperty("--club-primary","#144654");root.style.setProperty("--club-accent","#458a93");
