@@ -105,5 +105,6 @@ test("Existe tabla histórica de jugadores y el tema por club de la ISL",()=>{
  assert.match(html,/id="playersScope"/);
  assert.match(code,/var\(--club-accent\)/);
  assert.match(code,/FA360ClubTheme\?\.identify/);
- assert.match(code,/paleta del club aún no verificados/);
+ assert.match(code,/Escudo no disponible en el catálogo/);
+ assert.match(code,/openSelectedRival/);
 });
