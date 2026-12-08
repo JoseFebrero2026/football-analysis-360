@@ -2,14 +2,14 @@
   "schema": "fa360.isl.player-coverage-audit-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-08",
+  "checked_at": "2026-12-08T16:14:38.048Z",
   "scope": "match-level on-ball action samples, NOT season heatmaps or full squad roster",
   "clubs_expected": 13,
-  "clubs_with_verified_player_maps": 4,
-  "match_samples": 2,
-  "unique_provider_player_ids": 60,
-  "player_match_records": 60,
-  "documented_actions": 2590,
+  "clubs_with_verified_player_maps": 13,
+  "match_samples": 7,
+  "unique_provider_player_ids": 206,
+  "player_match_records": 217,
+  "documented_actions": 9375,
   "pending": "Full active-squad census, all fixtures, player minutes and per-match heatmaps via licensed API",
   "sources": [
     {
@@ -21,6 +21,31 @@
       "match_id": "194669",
       "provider": "PitchAPI",
       "source_document": "data/verified/isl-player-action-heatmaps-194669.json"
+    },
+    {
+      "match_id": "194648",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/isl-player-action-heatmaps-194648.json"
+    },
+    {
+      "match_id": "194660",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/isl-player-action-heatmaps-194660.json"
+    },
+    {
+      "match_id": "194661",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/isl-player-action-heatmaps-194661.json"
+    },
+    {
+      "match_id": "194663",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/isl-player-action-heatmaps-194663.json"
+    },
+    {
+      "match_id": "194672",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/isl-player-action-heatmaps-194672.json"
     }
   ],
   "teams": [
@@ -30,9 +55,6 @@
       "players_with_heatmaps": 14,
       "player_match_records": 14,
       "action_count": 762,
-      "coverage": "partial_match_sample",
-      "squad_complete": false,
-      "minutes_complete": false,
       "player_ids": [
         "p_0KRSO0",
         "p_0hXbG2",
@@ -48,40 +70,93 @@
         "p_3iQ2ep",
         "p_4D2NFI",
         "p_4UKvsw"
-      ]
+      ],
+      "coverage": "partial_match_sample",
+      "squad_complete": false,
+      "minutes_complete": false
     },
     {
       "club": "Bengaluru FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 706,
+      "player_ids": [
+        "p_04qZ6L",
+        "p_0DIE0b",
+        "p_0DRzU3",
+        "p_0IHqjj",
+        "p_0Qk8ss",
+        "p_0fg6es",
+        "p_1WzTsN",
+        "p_1YrNRA",
+        "p_1fNQTu",
+        "p_2Zev9x",
+        "p_2b9fxF",
+        "p_2kGKEV",
+        "p_2sgiVz",
+        "p_30VG52",
+        "p_40lKpA",
+        "p_4PDCRt"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "NorthEast United FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 15,
+      "player_match_records": 15,
+      "action_count": 675,
+      "player_ids": [
+        "p_0P73jk",
+        "p_0UlXqE",
+        "p_0Xephj",
+        "p_0eZbBK",
+        "p_0xkZJz",
+        "p_16qXFq",
+        "p_1NcYcv",
+        "p_1dZyrK",
+        "p_1ui4MG",
+        "p_20Yynp",
+        "p_2NHMne",
+        "p_3ChakX",
+        "p_3WqK4x",
+        "p_40Imoc",
+        "p_42DKYF"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Chennaiyin FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 642,
+      "player_ids": [
+        "p_0m2zaA",
+        "p_0yDzX8",
+        "p_1Ahgpj",
+        "p_1B6EJg",
+        "p_1N1cn6",
+        "p_1Q5xHR",
+        "p_1WXxsL",
+        "p_1bvny1",
+        "p_1mdyzv",
+        "p_2NrBwK",
+        "p_2V1WjZ",
+        "p_2itAub",
+        "p_3hPoT5",
+        "p_3jx0hJ",
+        "p_3wcXhY",
+        "p_3zllpI"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Kerala Blasters FC",
@@ -89,9 +164,6 @@
       "players_with_heatmaps": 15,
       "player_match_records": 15,
       "action_count": 547,
-      "coverage": "partial_match_sample",
-      "squad_complete": false,
-      "minutes_complete": false,
       "player_ids": [
         "p_0XhzT3",
         "p_0k6v2C",
@@ -108,7 +180,10 @@
         "p_3o0oJ5",
         "p_4FSFea",
         "p_4FXedg"
-      ]
+      ],
+      "coverage": "partial_match_sample",
+      "squad_complete": false,
+      "minutes_complete": false
     },
     {
       "club": "FC GOA",
@@ -116,9 +191,6 @@
       "players_with_heatmaps": 15,
       "player_match_records": 15,
       "action_count": 661,
-      "coverage": "partial_match_sample",
-      "squad_complete": false,
-      "minutes_complete": false,
       "player_ids": [
         "p_07hMAw",
         "p_0Beqab",
@@ -135,51 +207,125 @@
         "p_3ipsX3",
         "p_43ekXw",
         "p_4BsuKZ"
-      ]
+      ],
+      "coverage": "partial_match_sample",
+      "squad_complete": false,
+      "minutes_complete": false
     },
     {
       "club": "Punjab FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 2,
+      "players_with_heatmaps": 21,
+      "player_match_records": 32,
+      "action_count": 1412,
+      "player_ids": [
+        "p_0L4bH7",
+        "p_0Vd4c3",
+        "p_0hGWPn",
+        "p_1DKAXx",
+        "p_1R4KuY",
+        "p_1TGFZt",
+        "p_1VP1G5",
+        "p_1lddfQ",
+        "p_27SB54",
+        "p_2GZtgb",
+        "p_2beA9V",
+        "p_2hoM4u",
+        "p_2wR45m",
+        "p_3A672i",
+        "p_3A7Gy2",
+        "p_3T4KYq",
+        "p_3XHrld",
+        "p_3bpuXR",
+        "p_3nDrNr",
+        "p_3xRt7N",
+        "p_4a6w60"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Sporting Club Delhi",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 583,
+      "player_ids": [
+        "p_0x74hS",
+        "p_0xPpiQ",
+        "p_17SHLJ",
+        "p_1Jz4Li",
+        "p_1K46Nn",
+        "p_1QVscE",
+        "p_1RBp4d",
+        "p_1Y5MgX",
+        "p_1dbm6B",
+        "p_2EG6m8",
+        "p_2Zbqsq",
+        "p_2g8Vzc",
+        "p_3QnOWR",
+        "p_3XqzX0",
+        "p_3xl1Qt",
+        "p_46lpqb"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "East Bengal FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 717,
+      "player_ids": [
+        "p_0C1WJB",
+        "p_0D14Eb",
+        "p_0YtEpU",
+        "p_17AOda",
+        "p_1CrCh1",
+        "p_1J87lg",
+        "p_1eE85r",
+        "p_31iC4R",
+        "p_3ZrFzm",
+        "p_3db8Rb",
+        "p_3gnfU6",
+        "p_3sQQEd",
+        "p_3wcThn",
+        "p_41SPJK",
+        "p_41vPib",
+        "p_48adCu"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Churchill Brothers",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 14,
+      "player_match_records": 14,
+      "action_count": 535,
+      "player_ids": [
+        "p_06n889",
+        "p_0DbP3G",
+        "p_0Hymrj",
+        "p_0Oxm4x",
+        "p_0ZjGJY",
+        "p_1JpwCI",
+        "p_26VsEU",
+        "p_2h2RVp",
+        "p_36yP5N",
+        "p_3PpCep",
+        "p_3jP3nb",
+        "p_40D3C0",
+        "p_4H8hcz",
+        "p_4M89em"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Odisha FC",
@@ -187,9 +333,6 @@
       "players_with_heatmaps": 16,
       "player_match_records": 16,
       "action_count": 620,
-      "coverage": "partial_match_sample",
-      "squad_complete": false,
-      "minutes_complete": false,
       "player_ids": [
         "p_0ATfau",
         "p_0IDiZW",
@@ -207,29 +350,66 @@
         "p_4KAqXP",
         "p_4MFaPA",
         "p_4Q8iUr"
-      ]
+      ],
+      "coverage": "partial_match_sample",
+      "squad_complete": false,
+      "minutes_complete": false
     },
     {
       "club": "Mumbai City FC",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 745,
+      "player_ids": [
+        "p_0OKnME",
+        "p_0cc3nc",
+        "p_17owpK",
+        "p_1K3oxI",
+        "p_1bLQK0",
+        "p_1bpUDY",
+        "p_1etcFS",
+        "p_2owA2Z",
+        "p_2vyChU",
+        "p_3MENtL",
+        "p_3evSqx",
+        "p_3pgGme",
+        "p_43XupR",
+        "p_49IYFq",
+        "p_4GHto4",
+        "p_4QJw3z"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     },
     {
       "club": "Inter Kashi",
-      "matches_with_player_heatmaps": 0,
-      "players_with_heatmaps": 0,
-      "player_match_records": 0,
-      "action_count": 0,
-      "coverage": "not_available",
+      "matches_with_player_heatmaps": 1,
+      "players_with_heatmaps": 16,
+      "player_match_records": 16,
+      "action_count": 770,
+      "player_ids": [
+        "p_0AgKfT",
+        "p_0E9dKM",
+        "p_0dCp2J",
+        "p_1lyZTw",
+        "p_1xzWv0",
+        "p_25I2jn",
+        "p_29mUSO",
+        "p_2AeqRn",
+        "p_2REJcQ",
+        "p_2UopLv",
+        "p_2W1umR",
+        "p_2kap2U",
+        "p_31fKsq",
+        "p_40XRMW",
+        "p_4FdPun",
+        "p_4Qsu3r"
+      ],
+      "coverage": "partial_match_sample",
       "squad_complete": false,
-      "minutes_complete": false,
-      "player_ids": []
+      "minutes_complete": false
     }
   ]
 }
