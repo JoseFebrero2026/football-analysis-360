@@ -33,3 +33,20 @@ test("Vista por jugador incluye datos de procedencia y se monta en Rival",()=>{
  assert.match(source,/NO representa desplazamientos sin balón ni totales de temporada/);
  assert.match(source,/getElementById|function byId/);
 });
+
+const second=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-194669.json"),"utf8"));
+test("Segunda muestra verificable: Goa-Kerala, 30 jugadores y 1208 acciones",()=>{
+ assert.ok(api.valid(second));
+ assert.equal(second.isl_match_id,"194669");
+ assert.equal(second.coverage.players_with_grid,30);
+ assert.equal(second.coverage.documented_actions,1208);
+ assert.deepEqual(second.teams.map(t=>t.player_count),[15,15]);
+ assert.deepEqual(second.teams.map(t=>t.team_actions),[661,547]);
+ assert.equal(doc.coverage.documented_actions+second.coverage.documented_actions,2590);
+});
+test("Rechaza mapa alterado Goa-Kerala y mantiene cobertura por partido",()=>{
+ const altered=structuredClone(second);altered.teams[0].players[0].actions++;
+ assert.equal(api.valid(altered),false);
+ const old=structuredClone(second);old.season="2021/22";
+ assert.equal(api.valid(old),false);
+});
