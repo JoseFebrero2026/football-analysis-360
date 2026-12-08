@@ -4,6 +4,8 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
+const fs=require("node:fs");
+const path=require("node:path");
 const cases=[
  {name:"BENGALURU",team:"Bengaluru FC",expect:"aggregate"},
  {name:"ODISHA",team:"Odisha FC",expect:"spatial"},
@@ -23,5 +25,9 @@ for(const t of cases)test("CSU10 captura visual REAL "+t.name,
   await new Promise(resolve=>setTimeout(resolve,450));
   const shot=await send("Page.captureScreenshot",{format:"jpeg",quality:70,captureBeyondViewport:false});
   assert.ok(shot.data.length>2000);
-  console.log("CSU10_VISUAL_"+t.name+"_BEGIN"+shot.data+"CSU10_VISUAL_"+t.name+"_END");
+  const folder=path.resolve(__dirname,"../warehouse-qa");
+  fs.mkdirSync(folder,{recursive:true});
+  const target=path.join(folder,"csu10-visual-"+t.name.toLowerCase()+".jpg");
+  fs.writeFileSync(target,Buffer.from(shot.data,"base64"));
+  console.log("CSU10_VISUAL_FILE:"+target);
  }));
