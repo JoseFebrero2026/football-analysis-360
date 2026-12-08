@@ -63,7 +63,8 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
     assert.match(text, /Bengaluru FC/);
     assert.match(text, /Fuente espacial/);
     assert.match(text, /Sin eventos espaciales del equipo Bengaluru FC/);
-    assert.match(text, /Tiros \(partidos con cobertura: 0\/\d+\)\s+Sin dato/);
+    assert.match(text, /N\/D · Sin eventos espaciales del equipo Bengaluru FC/);
+    assert.match(text, /Tiros\\s+Ocasiones creadas/);
     assert.doesNotMatch(text, /Exportar informe PDF/);
     assert.doesNotMatch(text, /Evolución reciente del equipo/);
     assert.doesNotMatch(text, /Resultados recientes/);
