@@ -7,6 +7,10 @@ function table(headers,rows){const wrap=el("div","table-scroll"),t=el("table"),h
 async function get(path){const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 async function boot(){
  const host=document.getElementById("odishaStructure");if(!host)return;
+ const panel=document.getElementById("estructura-odisha");
+ const club=document.getElementById("currentClub");
+ const syncClub=()=>{if(panel)panel.hidden=club?.value!=="Odisha FC"};
+ club?.addEventListener("change",syncClub);syncClub();
  try{
   const [data,goals]=await Promise.all([get("./data/verified/odisha-lineups-2026-12-06.json"),get("./data/verified/isl-goal-events-2026-12-06.json")]),s=studyLineups(data,goals);
   host.replaceChildren(el("p","audit","Odisha FC · ISL 2026/27 · corte "+s.cut+" · "+s.rows.length+" listas de once, una figura como Squad en ISL y coincide con una fuente secundaria. No implica identidad táctica."));
