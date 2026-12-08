@@ -24,6 +24,16 @@ export function validateOfficialGoals(snapshot){
  if(!snapshot.next||!day(snapshot.next.date)||snapshot.next.date<=snapshot.checkedOn||!name(snapshot.next.home)||!name(snapshot.next.away)||snapshot.next.home===snapshot.next.away||snapshot.next.source!=="https://www.indiansuperleague.com/schedule-fixtures")throw Error("Próximo encuentro no válido.");
  return snapshot;
 }
+/**
+ * Solo el encuentro expresamente documentado que afecta al club elegido.
+ * Si el corte no contiene su próximo partido (o ya pasó), no se infiere nada.
+ */
+export function nextFixtureForClub(snapshot,team,asOf){
+ const s=validateOfficialGoals(snapshot);
+ if(!name(team))return null;
+ const current=day(asOf)?asOf:new Date().toISOString().slice(0,10);
+ return s.next.date>=current && [club(s.next.home),club(s.next.away)].includes(club(team))?s.next:null;
+}
 export function goalBin(g){return Math.min(5,Math.floor((g.minute-1)/15))}
 export function clubGoalSummary(snapshot,team){
  const s=validateOfficialGoals(snapshot),t=club(team);
