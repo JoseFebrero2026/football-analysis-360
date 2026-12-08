@@ -22,7 +22,10 @@ function build(){
  // FA360 es multiclub: solo se usa el escudo local como tenue marca de agua al seleccionar equipo.
  head.append(t);
  const actions=elt("div","rival-report-actions");
- const btn=elt("button","no-print","Exportar informe PDF");btn.id="printVisualReport";btn.type="button";btn.disabled=true;btn.addEventListener("click",()=>d.getElementById("printRival")?.click());actions.append(btn);head.append(actions);root.append(head);
+ const btn=elt("button","no-print","Exportar informe PDF");btn.id="printVisualReport";btn.type="button";btn.disabled=true;btn.addEventListener("click",()=>{
+  w.document.body.classList.add("fa360-print-visual");
+  if(typeof w.print==="function")w.print();
+ });actions.append(btn);head.append(actions);root.append(head);
  const status=elt("div","rival-report-status","Comprobando información espacial de 2026/27…");
  status.id="rivalVisualStatus";status.setAttribute("role","status");root.append(status);
  root.append(elt("h3","","Datos colectivos de la temporada · corte documental"));
