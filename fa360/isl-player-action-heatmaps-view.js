@@ -1,15 +1,15 @@
 /* FOOTBALL ANALYSIS 360 - ISL 2026/27 individual on-ball action maps.
- * One audited match only: Mohun Bagan - Odisha (194658).
+ * Coverage limited to two documented matches: 194658 and 194669.
  * Never infer player movements or season totals from these cells.
  */
 (function(w){
 "use strict";
-const d=w.document, URL="./data/verified/isl-player-action-heatmaps-194658.json";
+const d=w.document, FILES=["194658","194669"].map(id=>({id,url:"./data/verified/isl-player-action-heatmaps-"+id+".json"}));
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-let data=null,error="",teamName="",playerId="";
+let data=[],error="",teamName="",playerId="",matchId="";
 function valid(x){
  if(!x||x.schema!=="fa360.isl.player-action-heatmaps-v1"||x.season!=="2026/27"||
- x.competition!=="IND_1_super-league"||x.isl_match_id!=="194658"||
+ x.competition!=="IND_1_super-league"||!FILES.some(f=>f.id===x.isl_match_id)||
  x.grid?.frame!=="acting_ltr"||x.grid?.columns!==16||x.grid?.rows!==12||
  !Array.isArray(x.teams)||x.teams.length!==2)return false;
  let globalCount=0,playerCount=0;
@@ -65,7 +65,9 @@ function render(){
  const container=byId("fa360IndividualHeat"),sel=byId("fa360PlayerHeatSelect"),note=byId("fa360PlayerHeatStatus");
  if(!container||!sel||!note)return;
  teamName=selectedTeam();
- const team=data?.teams.find(t=>norm(t.name)===norm(teamName));
+ const record=data.find(x=>x.teams.some(t=>norm(t.name)===norm(teamName)));
+ const team=record?.teams.find(t=>norm(t.name)===norm(teamName));
+ matchId=record?.isl_match_id||"";
  // Always clear stale player selection when the club changes.
  if(sel.dataset.team!==teamName){playerId="";sel.dataset.team=teamName}
  sel.replaceChildren();
@@ -74,37 +76,47 @@ function render(){
  if(!team){
   container.hidden=true;
   sel.disabled=true;byId("fa360PlayerHeatPitch").replaceChildren();
-  note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":error||"Mapa individual: N/D. El partido 194658 solo cubre Mohun Bagan y Odisha.";
+  note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":error||"Mapa individual: N/D. Solo existen muestras para Mohun Bagan, Odisha, FC Goa y Kerala Blasters.";
   return;
  }
  container.hidden=false;
+ const sourceLink=byId("fa360PlayerHeatSource");
+ if(sourceLink)sourceLink.href="https://www.indiansuperleague.com/matchcentre/"+matchId;
  for(const p of team.players){option(p.pitchapi_player_id,(p.shirt_number??"—")+" · "+p.name)}
  sel.disabled=false;
  if(!team.players.some(p=>p.pitchapi_player_id===playerId))playerId="";
  sel.value=playerId;
  const player=team.players.find(p=>p.pitchapi_player_id===playerId);
- if(!player){byId("fa360PlayerHeatPitch").replaceChildren();note.textContent=team.name+" · partido 194658 · "+team.player_count+" jugadores disponibles. Elige un jugador para mostrar sus acciones.";return}
+ if(!player){byId("fa360PlayerHeatPitch").replaceChildren();note.textContent=team.name+" · partido "+matchId+" · "+team.player_count+" jugadores disponibles. Elige un jugador para mostrar sus acciones.";return}
  paint(player);
  note.textContent=player.name+" · dorsal "+(player.shirt_number??"N/D")+" · "+player.actions+
- " acciones con balón verificadas · Mohun Bagan–Odisha, 05/11/2026 · partido 194658. NO representa desplazamientos sin balón ni totales de temporada.";
+ " acciones con balón verificadas · "+(matchId==="194658"?"Mohun Bagan–Odisha, 05/11/2026":"FC Goa–Kerala Blasters, 29/11/2026")+" · partido "+matchId+". NO representa desplazamientos sin balón ni totales de temporada.";
 }
 async function load(){
- try{const response=await w.fetch(URL+"?v=csu10-20261207",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);
-  const x=await response.json();if(!valid(x))throw Error("Integridad de celdas, IDs o totales no verificada");
-  data=x;
- }catch(e){error="Datos individuales no disponibles: "+e.message;data=null}
+ data=[];const failures=[];
+ for(const file of FILES){
+  try{
+   const response=await w.fetch(file.url+"?v=csu10-20261208",{cache:"no-store"});
+   if(!response.ok)throw Error("HTTP "+response.status);
+   const payload=await response.json();
+   if(payload.isl_match_id!==file.id||!valid(payload))throw Error("integridad no verificada");
+   data.push(payload);
+  }catch(e){failures.push(file.id+": "+e.message)}
+ }
+ error=failures.length?"Cobertura parcial: "+failures.join(" · "):"";
  render();
 }
+
 function init(){
  const root=byId("rivalVisualReport");if(!root)return;
  const section=d.createElement("section");section.id="fa360IndividualHeat";section.className="fa360-individual-heat";section.hidden=true;
  const h=d.createElement("h3");h.textContent="Mapa individual de acciones con balón · ISL 2026/27";
- const sub=d.createElement("p");sub.textContent="Muestra real del partido Mohun Bagan–Odisha (05/11/2026). Un jugador y un partido; no son recorridos ni posiciones sin balón.";
- const label=d.createElement("label");label.textContent="JUGADOR · PARTIDO 194658";label.htmlFor="fa360PlayerHeatSelect";
+ const sub=d.createElement("p");sub.textContent="Muestras reales Mohun Bagan–Odisha y Goa–Kerala (2026/27); cada jugador corresponde a un único partido documentado. No son recorridos ni posiciones sin balón.";
+ const label=d.createElement("label");label.textContent="JUGADOR · MUESTRA DEL PARTIDO";label.htmlFor="fa360PlayerHeatSelect";
  const select=d.createElement("select");select.id="fa360PlayerHeatSelect";select.disabled=true;
  const box=d.createElement("div");box.id="fa360PlayerHeatPitch";box.className="rival-pitch-box";
  const status=d.createElement("p");status.id="fa360PlayerHeatStatus";status.setAttribute("role","status");
- const link=d.createElement("a");link.href="https://www.indiansuperleague.com/matchcentre/194658";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fuente: Matchcentre ISL 194658 · datos espaciales PitchAPI";
+ const link=d.createElement("a");link.id="fa360PlayerHeatSource";link.href="https://www.indiansuperleague.com/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fuente: Matchcentre ISL y datos espaciales PitchAPI. Partido 194658 o 194669 según club.";
  section.append(h,sub,label,select,box,status,link);
  const grid=root.querySelector(".rival-visual-grid");
  if(grid)grid.after(section);else root.append(section);
