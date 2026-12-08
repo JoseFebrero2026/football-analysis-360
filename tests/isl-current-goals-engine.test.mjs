@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,goalBin} from "../fa360/isl-current-goals-engine.js";
+import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,goalBin,nextFixtureForClub} from "../fa360/isl-current-goals-engine.js";
 const s=JSON.parse(fs.readFileSync(new URL("../data/verified/isl-goal-events-2026-12-06.json",import.meta.url),"utf8"));
 const clone=()=>JSON.parse(JSON.stringify(s));
 const archive=(matches=[])=>({schema:"fa360.league-v1",competition:s.competition,season:s.season,updated_at:"2026-12-05T19:32:45Z",matches});
@@ -15,3 +15,20 @@ test("concilia cinco coincidencias y cuatro adiciones sin escribir; no duplica a
 test("discrepancia de marcador bloquea consolidación y nunca corrige el archivo",()=>{const a=archive([{...row(s.matches[0]),home_goals:7}]),r=reconcileGoalArchive(a,s);assert.equal(r.conflicts.length,1);assert.equal(r.rows,null);assert.equal(r.total,null);assert.equal(a.matches[0].home_goals,7)});
 test("la cobertura de Goa en estas fichas no se confunde con la temporada",()=>{const r=clubGoalSummary(s,"FC GOA");assert.equal(r.matches.length,1);assert.equal(r.gf,2);assert.equal(referenceMatches(r,s.reference),false);assert.equal(clubGoalSummary(s,"Club desconocido"),null)});
 test("piloto y portada enlazan a la evidencia actual separada del histórico",()=>{const pilot=fs.readFileSync(new URL("../piloto-isl.html",import.meta.url),"utf8"),home=fs.readFileSync(new URL("../presentacion-csu14.html",import.meta.url),"utf8");assert.match(pilot,/id="actualidad"/);assert.match(pilot,/isl-current-goals-view\.js/);assert.match(home,/piloto-isl\.html#actualidad/);assert.match(pilot,/StatsBomb Open Data 2021\/22/)});
+
+test("Próximo partido documentado solo para uno de sus dos clubes, nunca NorthEast ni Mumbai",()=>{
+ const fixture=nextFixtureForClub(s,"Odisha FC","2026-12-08");
+ assert.deepEqual(fixture,s.next);
+ assert.deepEqual(nextFixtureForClub(s,"FC GOA","2026-12-08"),s.next);
+ for(const other of ["NorthEast United FC","Mumbai City FC","Bengaluru FC","", "Kerala Blasters FC"])
+  assert.equal(nextFixtureForClub(s,other,"2026-12-08"),null);
+ assert.equal(nextFixtureForClub(s,"Odisha FC","2026-12-10"),null,"Encuentro ya pasado no es próximo");
+});
+test("Piloto ISL nunca presenta el siguiente partido fijo, ni preselecciona Odisha en cronología",()=>{
+ const view=fs.readFileSync(new URL("../fa360/isl-current-goals-view.js",import.meta.url),"utf8");
+ assert.match(view,/getElementById\("currentClub"\)/);
+ assert.match(view,/mainSelect\?\.addEventListener\("change",render\)/);
+ assert.match(view,/nextFixtureForClub\(snapshot,selected/);
+ assert.doesNotMatch(view,/select.value="Odisha FC"/);
+ assert.doesNotMatch(view,/snapshot\.next\.home\+" — "\+snapshot\.next\.away/);
+});

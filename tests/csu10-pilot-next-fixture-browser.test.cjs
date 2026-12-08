@@ -1,0 +1,22 @@
+/* CSU10: reproduce Josefina's ISL Piloto bug in actual Chromium browser. */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {chrome,withPage}=require("./helpers/browser.cjs");
+test("ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru",
+ {skip:!chrome&&"Requiere Chromium",timeout:90000},
+ async()=>withPage("piloto-isl.html#actualidad",async({wait,evaluate})=>{
+  await wait('!!document.querySelector("#currentClub") && !document.querySelector("#currentClub").disabled');
+  await wait('!!document.querySelector("#currentGoalEvidence .cg-next")');
+  for(const name of ["NorthEast United FC","Mumbai City FC","Bengaluru FC"]){
+   await evaluate('document.querySelector("#currentClub").value='+JSON.stringify(name)+';document.querySelector("#currentClub").dispatchEvent(new Event("change"))');
+   await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="false"');
+   assert.doesNotMatch(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/Odisha FC — FC Goa/);
+   assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/N\/D/);
+  }
+  await evaluate('document.querySelector("#currentClub").value="Odisha FC";document.querySelector("#currentClub").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="true"');
+  assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/Odisha FC — FC Goa/);
+  await evaluate('document.querySelector("#currentClub").value="Mumbai City FC";document.querySelector("#currentClub").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="false"');
+  assert.doesNotMatch(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/Odisha FC — FC Goa/);
+ }));

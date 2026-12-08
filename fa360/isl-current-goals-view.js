@@ -1,4 +1,4 @@
-import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches} from "./isl-current-goals-engine.js";
+import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,nextFixtureForClub} from "./isl-current-goals-engine.js";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/live/leagues/IND_1_super-league.json";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x};
 const link=(url,label)=>{const a=el("a","source-link",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
@@ -19,12 +19,29 @@ async function boot(){
  try{
   const snapshot=validateOfficialGoals(await get("./data/verified/isl-goal-events-2026-12-06.json")),clubs=[...new Set(snapshot.matches.flatMap(m=>[m.home,m.away]))].sort((a,b)=>a.localeCompare(b,"es"));
   host.replaceChildren();
-  const next=el("div","cg-next");next.append(el("small","","PRÓXIMO RIVAL · CALENDARIO OFICIAL"),el("h3","",snapshot.next.home+" — "+snapshot.next.away),el("p","",snapshot.next.date.split("-").reverse().join("/")+" · "+snapshot.next.venue),link(snapshot.next.source,"Consultar calendario oficial"));host.append(next);
+  const next=el("div","cg-next");host.append(next);
   const scope=el("p","audit","ISL 2026/27 · corte "+snapshot.checkedOn+" · "+snapshot.matches.length+" fichas oficiales con cronología de goles conciliada. No equivalen al total de partidos de la liga.");host.append(scope);
-  const select=el("select");select.id="currentGoalClub";for(const c of clubs)select.append(new Option(c,c));select.value="Odisha FC";const label=el("label","","EQUIPO · MUESTRA DE GOLES OFICIALES");label.htmlFor=select.id;host.append(label,select);
+  const mainSelect=document.getElementById("currentClub");
+  const scopeLabel=el("p","compact-note","Goles oficiales del equipo seleccionado en ISL Piloto. La muestra puede ser parcial; se mantiene separada de los datos espaciales.");
+  host.append(scopeLabel);
   const details=el("div");host.append(details);
   function render(){
-   const s=clubGoalSummary(snapshot,select.value);details.replaceChildren();if(!s)return;
+   const selected=mainSelect?.value||"";
+   next.replaceChildren();
+   const fixture=nextFixtureForClub(snapshot,selected,new Date().toISOString().slice(0,10));
+   if(fixture){
+    next.append(el("small","","PRÓXIMO PARTIDO DOCUMENTADO · "+selected),el("h3","",fixture.home+" — "+fixture.away),el("p","",fixture.date.split("-").reverse().join("/")+" · "+fixture.venue),link(fixture.source,"Consultar calendario oficial"));
+    next.dataset.available="true";
+   }else{
+    next.dataset.available="false";
+    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · No hay próximo encuentro acreditado para "+selected+" en la fuente disponible.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."));
+   }
+   const s=selected?clubGoalSummary(snapshot,selected):null;
+   details.replaceChildren();
+   if(!s){
+    details.append(el("p","audit",selected?"Cronología de goles oficiales N/D para "+selected+" en esta muestra. No se asignan goles de Odisha ni de otro club.":"Selecciona un equipo en el selector principal ISL para consultar los goles oficiales documentados."));
+    return;
+   }
    const full=referenceMatches(s,snapshot.reference);
    details.append(el("h3","",s.team+" · "+(full?"balance conciliado con clasificación":"muestra de partidos documentados")),stats([["Partidos",s.matches.length],["Puntos en muestra",s.points],["Goles a favor",s.gf],["Goles en contra",s.ga]]));
    details.append(el("p","compact-note",s.wins+" V · "+s.draws+" E · "+s.losses+" D · "+(full?"Coinciden PJ, V/E/D, GF/GC y puntos de la clasificación consultada el 06/12.":"No acredita cobertura de temporada completa.")));
@@ -34,7 +51,7 @@ async function boot(){
    details.append(el("h3","","Goleadores del equipo en la muestra"),table(["Nombre registrado","Goles"],[...s.scorers.map(p=>[p.name,p.goals]),...(s.ownGoals?[["En propia puerta del rival",s.ownGoals]]:[])]));
    details.append(el("h3","","Partidos y cronología oficial"),table(["Fecha","Partido","Resultado","Goles (L = local, V = visitante)","Fuente"],s.matches.slice().reverse().map(m=>[m.date,m.home+" – "+m.away,m.homeGoals+"–"+m.awayGoals,m.goals.length?m.goals.map(g=>num(g)+" "+(g.side==="home"?"L":"V")+" · "+g.scorer+(g.ownGoal?" (p. p.)":"")).join("\n"):"Sin goles (0–0)",link(m.source,"Matchcentre")])));
   }
-  select.onchange=render;render();
+  mainSelect?.addEventListener("change",render);render();
   host.append(el("h3","","Actualización del 5 y 6 de diciembre"),table(["Fecha","Partido","Resultado","Fuente"],snapshot.matches.filter(m=>m.date>="2026-12-05").map(m=>[m.date,m.home+" – "+m.away,m.homeGoals+"–"+m.awayGoals,link(m.source,"Matchcentre")])));
   const coverage=el("p","audit","Contrastando el archivo semanal con los resultados oficiales…");host.append(coverage);
   try{const c=reconcileGoalArchive(await get(ROOT),snapshot);coverage.textContent=c.conflicts.length?"Discrepancias de marcador entre fuentes: "+c.conflicts.length+". No se presenta una suma consolidada.":c.archived+" marcadores del archivo hasta "+c.cut+" + "+c.added.length+" marcadores oficiales nuevos = "+c.total+" marcadores documentados (muestra parcial). "+c.matched.length+" fichas oficiales coinciden con el archivo. No modifica la rama semanal ni certifica una clasificación completa.";coverage.dataset.warning=String(c.conflicts.length>0)}catch(e){coverage.textContent="Archivo semanal no conciliado: "+String(e.message||e)+". Se mantienen las fichas oficiales verificadas.";coverage.dataset.warning="true"}
