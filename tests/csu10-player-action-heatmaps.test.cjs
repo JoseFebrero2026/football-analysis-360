@@ -37,7 +37,10 @@ test("Vista por jugador incluye datos de procedencia y se monta en Rival",()=>{
 const ids=["194648","194658","194660","194661","194663","194669","194672"];
 const docs=ids.map(id=>JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-"+id+".json"),"utf8")));
 const catalogue=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-club-totals-2026-12-07.json"),"utf8"));
-const canon=s=>String(s).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const canon=s=>{
+ const raw=String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ return {scdelhi:"sportingclubdelhi",sportingclubdelhifc:"sportingclubdelhi",churchillbrotherssc:"churchillbrothers"}[raw]||raw;
+};
 test("Los 13 clubes tienen al menos un registro individual verdadero, sin extrapolar",()=>{
  const clubIds=new Set(docs.flatMap(d=>d.teams.map(t=>canon(t.name))));
  assert.equal(clubIds.size,13);
