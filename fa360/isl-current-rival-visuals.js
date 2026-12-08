@@ -318,7 +318,7 @@ function renderAggregateDashboard(team,show){
  }
  box.append(records);
  const caution=global.document.createElement("p");caution.className="rival-aggregate-note";
- caution.textContent="Sin coordenadas verificadas para este equipo. Campogramas documentados de 2026/27 disponibles para Odisha FC, Mohun Bagan, FC Goa y Kerala Blasters FC.";
+ caution.textContent="Sin coordenadas verificadas para los campogramas colectivos de este equipo. Hay campogramas colectivos documentados de 2026/27 para Odisha FC, Mohun Bagan, FC Goa y Kerala Blasters FC.";
  box.append(caution);
 }
 
@@ -403,7 +403,7 @@ function render(){
  if(status)status.dataset.ready=parts.length?"true":"false";
  text("rivalVisualStatus",!cache.loaded?"Consultando datos espaciales del equipo…":
   !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
-  !parts.length?"Sin eventos espaciales del equipo "+team+" en 2026/27. El almacén cubre otros clubes, no este.":
+  !parts.length?"N/D · Sin eventos espaciales del equipo "+team+" para los campogramas colectivos de 2026/27.":
   "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
  const hasSpatial=parts.length>0;
  const grid=byId("currentHeat")?.closest(".rival-visual-grid");
@@ -419,7 +419,7 @@ function render(){
   source.append(t);
   if(sourceOk.ok){
    sourceLink(source,doc.source.url,"Calendario PitchAPI");
-   sourceLink(source,doc.source.permission_url,"Permiso documentado");
+   sourceLink(source,doc.source.permission_url,"Condiciones de PitchAPI");
    const sample=new Set([...Object.values(model.kind).flatMap(k=>k.matches),...connections.map(x=>x.match)]);
    for(const m of sample)sourceLink(source,m.source_url,[m.date,m.home,"–",m.away].join(" "));
   }else{

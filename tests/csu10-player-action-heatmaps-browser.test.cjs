@@ -40,11 +40,53 @@ test("El informe ISL abre jugador real, cambia de club y limpia datos previos",
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
  }));
 
+test("Cambiar partido o competición descarta el mapa individual anterior",
+ {skip:!chrome&&"Requiere Chromium",timeout:90000},
+ async()=>withPage("demo-csu5.html?team=Punjab%20FC#rival",async({wait,evaluate})=>{
+  async function select(id,value){
+   await evaluate(`(() => {
+    const select=document.getElementById(${JSON.stringify(id)});
+    select.value=${JSON.stringify(value)};
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+   })()`);
+  }
+  const map='document.querySelector("#fa360PlayerHeatPitch svg")';
+  const player='document.querySelector("#fa360PlayerHeatSelect")';
+  const fixture='document.querySelector("#fa360PlayerHeatMatchSelect")';
+  await wait(`${fixture}?.options.length===2 && !${fixture}.disabled`);
+  await select("fa360PlayerHeatMatchSelect","194648");
+  await select("fa360PlayerHeatSelect",await evaluate(`${player}.options[1].value`));
+  await wait(`!!${map}`);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/194648/);
+
+  await select("fa360PlayerHeatMatchSelect","194672");
+  assert.equal(await evaluate(`${player}.value`),"");
+  assert.equal(await evaluate(`!!${map}`),false);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/194672/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),/194672$/);
+  await select("fa360PlayerHeatSelect",await evaluate(`${player}.options[1].value`));
+  await wait(`!!${map}`);
+
+  await select("competition","ESP_1_la-liga");
+  assert.equal(await evaluate(`!!${map}`),false);
+  await wait('window.FA360ActiveLeagueId==="ESP_1_la-liga" && !document.querySelector("#team").disabled');
+  await select("team","Real Madrid");
+  assert.equal(await evaluate('document.querySelector("#team").value'),"Real Madrid");
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
+  assert.equal(await evaluate(`${fixture}.options.length`),0);
+
+  await select("competition","IND_1_super-league");
+  await wait(`window.FA360ActiveLeagueId==="IND_1_super-league" && ${fixture}.options.length===2`);
+  assert.equal(await evaluate('document.querySelector("#team").value'),"Punjab FC");
+  assert.equal(await evaluate(`${player}.value`),"");
+  assert.equal(await evaluate(`!!${map}`),false);
+ }));
+
 
 test("CSU11: error 404 conserva las seis muestras válidas y avisa fuera del panel oculto",
  {skip:!chrome&&"Requiere Chromium",timeout:90000},
  async()=>withPage("demo-csu5.html?team=NorthEast%20United%20FC#rival",async({wait,evaluate})=>{
-  await wait('document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga completa")');
+  await wait('document.querySelector("#fa360PlayerHeatMatchSelect")?.value==="194672" && document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga completa")');
   await evaluate(`(()=>{
    const original=window.fetch.bind(window);
    window.fetch=(url,options)=>String(url).includes("isl-player-action-heatmaps-194672.json")
@@ -64,7 +106,7 @@ test("CSU11: error 404 conserva las seis muestras válidas y avisa fuera del pan
 test("CSU11: rechaza respuesta cruzada aunque su cuadrícula sea formalmente válida",
  {skip:!chrome&&"Requiere Chromium",timeout:90000},
  async()=>withPage("demo-csu5.html?team=Punjab%20FC#rival",async({wait,evaluate})=>{
-  await wait('document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga completa")');
+  await wait('document.querySelector("#fa360PlayerHeatMatchSelect")?.options.length===2 && document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga completa")');
   await evaluate(`(()=>{
    const original=window.fetch.bind(window);
    window.fetch=(url,options)=>String(url).includes("isl-player-action-heatmaps-194672.json")
