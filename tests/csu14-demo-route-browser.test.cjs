@@ -55,14 +55,21 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
     await evaluate('window.print = () => { window.qaPrintRequested = true; }');
     await click("#printVisualReport");
     assert.equal(await evaluate("window.qaPrintRequested"), true);
+    assert.equal(await evaluate('document.body.classList.contains("fa360-print-visual")'),true);
+    assert.equal(await evaluate('matchMedia("print").matches'),false);
     const {data} = await send("Page.printToPDF", {preferCSSPageSize: true, printBackground: true});
     const pdf = Buffer.from(data, "base64");
     const text = execFileSync("pdftotext", ["-layout", "-", "-"], {input: pdf, encoding: "utf8"}).normalize("NFC");
     assert.match(text, /Bengaluru FC/);
     assert.match(text, /Fuente espacial/);
     assert.match(text, /Sin eventos espaciales del equipo Bengaluru FC/);
-    assert.match(text, /Tiros \(partidos con cobertura: 0\/\d+\)\s+Sin dato/);
+    assert.match(text, /N\/D · Sin eventos espaciales del equipo Bengaluru FC/);
+    assert.match(text, /Tiros\s+Ocasiones creadas/);
     assert.doesNotMatch(text, /Exportar informe PDF/);
+    assert.doesNotMatch(text, /Evolución reciente del equipo/);
+    assert.doesNotMatch(text, /Resultados recientes/);
+    assert.doesNotMatch(text, /Datos avanzados · captura archivada/);
+    assert.match(text, /Radiografía estadística/);
     if (evidence) await fs.writeFile(path.join(evidence, "informe-bengaluru.pdf"), pdf);
 
     await click('header nav a[href="./scouting.html"]');

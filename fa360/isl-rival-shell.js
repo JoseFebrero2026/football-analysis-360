@@ -22,7 +22,10 @@ function build(){
  // FA360 es multiclub: solo se usa el escudo local como tenue marca de agua al seleccionar equipo.
  head.append(t);
  const actions=elt("div","rival-report-actions");
- const btn=elt("button","no-print","Exportar informe PDF");btn.id="printVisualReport";btn.type="button";btn.disabled=true;btn.addEventListener("click",()=>d.getElementById("printRival")?.click());actions.append(btn);head.append(actions);root.append(head);
+ const btn=elt("button","no-print","Exportar informe PDF");btn.id="printVisualReport";btn.type="button";btn.disabled=true;btn.addEventListener("click",()=>{
+  w.document.body.classList.add("fa360-print-visual");
+  if(typeof w.print==="function")w.print();
+ });actions.append(btn);head.append(actions);root.append(head);
  const status=elt("div","rival-report-status","Comprobando información espacial de 2026/27…");
  status.id="rivalVisualStatus";status.setAttribute("role","status");root.append(status);
  root.append(elt("h3","","Datos colectivos de la temporada · corte documental"));
@@ -39,5 +42,6 @@ function build(){
  const source=elt("p","","Fuente espacial de temporada: pendiente de importar.");source.id="rivalVisualSource";root.append(source);
  root.append(elt("p","rival-readme","La ausencia de datos se identifica como N/D y nunca se interpreta como cero. Para guardar el informe en Safari, pulsa Exportar informe PDF y elige Guardar como PDF en el cuadro de impresión."));
 }
+w.addEventListener?.("afterprint",()=>d.body.classList.remove("fa360-print-visual"));
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",build);else build();
 })(window);
