@@ -23,11 +23,11 @@ for(const t of cases)test("CSU10 captura visual REAL "+t.name,
   console.log("CSU10_VISUAL_METRICS_"+t.name+":"+metrics);
   await evaluate('document.querySelector("#rivalVisualReport").scrollIntoView({block:"start"});window.scrollBy(0,-15)');
   await new Promise(resolve=>setTimeout(resolve,450));
-  const shot=await send("Page.captureScreenshot",{format:"jpeg",quality:70,captureBeyondViewport:false});
+  const shot=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
   assert.ok(shot.data.length>2000);
   const folder=path.resolve(__dirname,"../warehouse-qa");
   fs.mkdirSync(folder,{recursive:true});
-  const target=path.join(folder,"csu10-visual-"+t.name.toLowerCase()+".jpg");
+  const target=path.join(folder,"csu10-visual-"+t.name.toLowerCase()+".png");
   fs.writeFileSync(target,Buffer.from(shot.data,"base64"));
   console.log("CSU10_VISUAL_FILE:"+target);
  }));
