@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "CRO_1_hnl",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 77,
-    "fixtures": 101,
+    "matches": 78,
+    "fixtures": 100,
     "teams": 10,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2096,9 +2096,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "CRO_1_hnl_1a764345a5ba2612070d",
       "league": "CRO_1_hnl",
@@ -2107,8 +2105,27 @@
       "time": "18:00",
       "round": "16",
       "home": "Rijeka",
-      "away": "Lok. Zagreb"
-    },
+      "away": "Lok. Zagreb",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "CRO_1_hnl_7168db116b617fea7593",
       "league": "CRO_1_hnl",
@@ -3205,19 +3222,19 @@
       "team": "Rijeka",
       "league": "CRO_1_hnl",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 6,
-      "draws": 3,
+      "draws": 4,
       "losses": 6,
-      "goals_for": 22,
-      "goals_against": 21,
+      "goals_for": 24,
+      "goals_against": 23,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 21
+      "points": 22
     },
     {
       "team": "Slaven Belupo",
@@ -3259,19 +3276,19 @@
       "team": "Lok. Zagreb",
       "league": "CRO_1_hnl",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 4,
-      "draws": 2,
+      "draws": 3,
       "losses": 9,
-      "goals_for": 17,
-      "goals_against": 24,
+      "goals_for": 19,
+      "goals_against": 26,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 14
+      "points": 15
     },
     {
       "team": "Gorica",

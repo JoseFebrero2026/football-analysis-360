@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "FRA_2_ligue-2",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 125,
-    "fixtures": 181,
+    "matches": 126,
+    "fixtures": 180,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3392,9 +3392,7 @@
         "away_yellow": null
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "FRA_2_ligue-2_be4685f9b9e2d6e91677",
       "league": "FRA_2_ligue-2",
@@ -3403,8 +3401,27 @@
       "time": "20:45",
       "round": "14",
       "home": "Rodez Aveyron Football",
-      "away": "Stade de Reims"
-    },
+      "away": "Stade de Reims",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "FRA_2_ligue-2_bcbb9d67b1b4909071e3",
       "league": "FRA_2_ligue-2",
@@ -5262,6 +5279,24 @@
       "points": 25
     },
     {
+      "team": "Stade de Reims",
+      "league": "FRA_2_ligue-2",
+      "season": "2026/27",
+      "played": 14,
+      "wins": 6,
+      "draws": 6,
+      "losses": 2,
+      "goals_for": 25,
+      "goals_against": 16,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 24
+    },
+    {
       "team": "FC Metz",
       "league": "FRA_2_ligue-2",
       "season": "2026/27",
@@ -5278,24 +5313,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 23
-    },
-    {
-      "team": "Stade de Reims",
-      "league": "FRA_2_ligue-2",
-      "season": "2026/27",
-      "played": 13,
-      "wins": 5,
-      "draws": 6,
-      "losses": 2,
-      "goals_for": 24,
-      "goals_against": 16,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 21
     },
     {
       "team": "USL Dunkerque",
@@ -5445,12 +5462,12 @@
       "team": "Rodez Aveyron Football",
       "league": "FRA_2_ligue-2",
       "season": "2026/27",
-      "played": 13,
+      "played": 14,
       "wins": 5,
       "draws": 1,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 20,
-      "goals_against": 24,
+      "goals_against": 25,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

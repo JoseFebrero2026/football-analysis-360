@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "POL_2_division-1",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 104,
-    "fixtures": 118,
+    "matches": 105,
+    "fixtures": 117,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2825,9 +2825,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "POL_2_division-1_114324fed52346a74423",
       "league": "POL_2_division-1",
@@ -2836,8 +2834,27 @@
       "time": "17:30",
       "round": "17",
       "home": "Polonia Bytom",
-      "away": "Termalica B-B."
-    },
+      "away": "Termalica B-B.",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "POL_2_division-1_3ef852eee589564196bd",
       "league": "POL_2_division-1",
@@ -4047,30 +4064,12 @@
       "points": 20
     },
     {
-      "team": "S. Rzeszow",
-      "league": "POL_2_division-1",
-      "season": "2026/27",
-      "played": 11,
-      "wins": 6,
-      "draws": 1,
-      "losses": 4,
-      "goals_for": 20,
-      "goals_against": 15,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 19
-    },
-    {
       "team": "Termalica B-B.",
       "league": "POL_2_division-1",
       "season": "2026/27",
-      "played": 10,
+      "played": 11,
       "wins": 5,
-      "draws": 4,
+      "draws": 5,
       "losses": 1,
       "goals_for": 15,
       "goals_against": 11,
@@ -4080,18 +4079,36 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 19
+      "points": 20
     },
     {
       "team": "Polonia Bytom",
       "league": "POL_2_division-1",
       "season": "2026/27",
-      "played": 11,
+      "played": 12,
       "wins": 5,
-      "draws": 4,
+      "draws": 5,
       "losses": 2,
       "goals_for": 14,
       "goals_against": 12,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 20
+    },
+    {
+      "team": "S. Rzeszow",
+      "league": "POL_2_division-1",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 6,
+      "draws": 1,
+      "losses": 4,
+      "goals_for": 20,
+      "goals_against": 15,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

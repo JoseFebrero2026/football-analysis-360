@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_6_national-league-south",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 116,
-    "fixtures": 114,
+    "matches": 117,
+    "fixtures": 113,
     "teams": 24,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3149,9 +3149,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_6_national-league-south_cce0c3292b0c481f0ac6",
       "league": "ENG_6_national-league-south",
@@ -3160,8 +3158,27 @@
       "time": "20:45",
       "round": "21",
       "home": "Chelmsford",
-      "away": "Hemel Hempstead"
-    },
+      "away": "Hemel Hempstead",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_6_national-league-south_d9a1a0a3142f6afb282b",
       "league": "ENG_6_national-league-south",
@@ -4316,11 +4333,11 @@
       "team": "Chelmsford",
       "league": "ENG_6_national-league-south",
       "season": "2026/27",
-      "played": 11,
-      "wins": 6,
+      "played": 12,
+      "wins": 7,
       "draws": 4,
       "losses": 1,
-      "goals_for": 24,
+      "goals_for": 27,
       "goals_against": 13,
       "shots": 0,
       "shots_matches": 0,
@@ -4328,7 +4345,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 22
+      "points": 25
     },
     {
       "team": "Farnham",
@@ -4712,12 +4729,12 @@
       "team": "Hemel Hempstead",
       "league": "ENG_6_national-league-south",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 0,
       "draws": 3,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 9,
-      "goals_against": 24,
+      "goals_against": 27,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

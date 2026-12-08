@@ -1,14 +1,14 @@
 {
   "schema": "fa360.warehouse-manifest-v1",
-  "generated_at": "2026-12-07T11:42:15.709Z",
-  "run_started_at": "2026-12-07T11:42:15.709Z",
+  "generated_at": "2026-12-08T15:18:38.665Z",
+  "run_started_at": "2026-12-08T15:18:38.665Z",
   "storage": "GitHub branch data/weekly (separate from site main)",
   "public_only": true,
   "academic_use": true,
   "competitions": 101,
-  "matches": 14041,
-  "fixtures": 8963,
-  "club_season_records": 2728,
+  "matches": 14073,
+  "fixtures": 8955,
+  "club_season_records": 2724,
   "players_with_named_goals": 586,
   "current_player_roster_records": 240,
   "roster_clubs": 9,
@@ -17,7 +17,7 @@
   "historical_spatial_events": 344667,
   "historical_spatial_clubs": 11,
   "historical_player_records": 293,
-  "recent_official_video_links": 37,
+  "recent_official_video_links": 49,
   "sources": [
     {
       "source": "open-matchday",
@@ -25,11 +25,6 @@
       "success": 101,
       "stale": 0,
       "unavailable": 0
-    },
-    {
-      "source": "openfootball",
-      "status": "ok",
-      "success": 8
     },
     {
       "source": "StatsBomb historical ISL",
@@ -42,10 +37,15 @@
       "errors": 0
     },
     {
+      "source": "openfootball",
+      "status": "ok",
+      "success": 8
+    },
+    {
       "source": "Official ISL YouTube channel",
       "status": "ok",
       "method": "official-channel-feed",
-      "video_links": 37
+      "video_links": 49
     },
     {
       "source": "FA360 archived public squad snapshots",

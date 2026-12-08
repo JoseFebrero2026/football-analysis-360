@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "MKD_1_1-mfl",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 83,
-    "fixtures": 7,
+    "matches": 85,
+    "fixtures": 5,
     "teams": 10,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2258,18 +2258,6 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "MKD_1_1-mfl_463a6d286d8766dd0d79",
-      "league": "MKD_1_1-mfl",
-      "season": "2026/27",
-      "date": "2026-12-07",
-      "time": "12:00",
-      "round": "17",
-      "home": "Shkendija Haracine",
-      "away": "Vardar"
     },
     {
       "id": "MKD_1_1-mfl_2b0485491dbb06977adb",
@@ -2279,8 +2267,54 @@
       "time": "13:00",
       "round": "17",
       "home": "Tikves",
-      "away": "Sileks"
+      "away": "Sileks",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
+    {
+      "id": "MKD_1_1-mfl_463a6d286d8766dd0d79",
+      "league": "MKD_1_1-mfl",
+      "season": "2026/27",
+      "date": "2026-12-07",
+      "time": "12:00",
+      "round": "17",
+      "home": "Shkendija Haracine",
+      "away": "Vardar",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "MKD_1_1-mfl_b02f3e2f705ae097497c",
       "league": "MKD_1_1-mfl",
@@ -2352,6 +2386,24 @@
       "points": 38
     },
     {
+      "team": "Vardar",
+      "league": "MKD_1_1-mfl",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 10,
+      "draws": 3,
+      "losses": 4,
+      "goals_for": 23,
+      "goals_against": 14,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 33
+    },
+    {
       "team": "Shkendija",
       "league": "MKD_1_1-mfl",
       "season": "2026/27",
@@ -2370,33 +2422,15 @@
       "points": 32
     },
     {
-      "team": "Vardar",
-      "league": "MKD_1_1-mfl",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 9,
-      "draws": 3,
-      "losses": 4,
-      "goals_for": 21,
-      "goals_against": 14,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 30
-    },
-    {
       "team": "Tikves",
       "league": "MKD_1_1-mfl",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 7,
       "draws": 6,
-      "losses": 3,
+      "losses": 4,
       "goals_for": 29,
-      "goals_against": 13,
+      "goals_against": 15,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -2409,11 +2443,11 @@
       "team": "Sileks",
       "league": "MKD_1_1-mfl",
       "season": "2026/27",
-      "played": 16,
-      "wins": 6,
+      "played": 17,
+      "wins": 7,
       "draws": 6,
       "losses": 4,
-      "goals_for": 22,
+      "goals_for": 24,
       "goals_against": 13,
       "shots": 0,
       "shots_matches": 0,
@@ -2421,18 +2455,18 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 24
+      "points": 27
     },
     {
       "team": "Shkendija Haracine",
       "league": "MKD_1_1-mfl",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 5,
       "draws": 5,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 11,
-      "goals_against": 17,
+      "goals_against": 19,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

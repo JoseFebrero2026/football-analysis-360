@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "SAU_1_pro-league",
   "season": "2026/27",
-  "updated_at": "2026-12-07T11:42:15.709Z",
+  "updated_at": "2026-12-08T15:18:38.665Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 123,
-    "fixtures": 183,
+    "matches": 124,
+    "fixtures": 182,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3338,9 +3338,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "SAU_1_pro-league_776b8253b54f4b97ffca",
       "league": "SAU_1_pro-league",
@@ -3349,8 +3347,27 @@
       "time": "14:40",
       "round": "13",
       "home": "Abha",
-      "away": "Al Kholood"
-    },
+      "away": "Al Kholood",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "SAU_1_pro-league_9d87c7c79ceda614e4c9",
       "league": "SAU_1_pro-league",
@@ -5321,19 +5338,19 @@
       "team": "Al Kholood",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 13,
+      "played": 14,
       "wins": 5,
-      "draws": 3,
+      "draws": 4,
       "losses": 5,
-      "goals_for": 22,
-      "goals_against": 28,
+      "goals_for": 23,
+      "goals_against": 29,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 18
+      "points": 19
     },
     {
       "team": "Al Diriyah",
@@ -5483,19 +5500,19 @@
       "team": "Abha",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 13,
+      "played": 14,
       "wins": 0,
-      "draws": 3,
+      "draws": 4,
       "losses": 10,
-      "goals_for": 8,
-      "goals_against": 22,
+      "goals_for": 9,
+      "goals_against": 23,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 3
+      "points": 4
     }
   ],
   "scorers": [],
