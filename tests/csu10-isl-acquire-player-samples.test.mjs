@@ -9,20 +9,21 @@ const clubs=[
  ["Inter Kashi","Sporting Club Delhi FC"],
  ["Chennaiyin FC","East Bengal FC"],
  ["Bengaluru FC","Mumbai City FC"],
- ["NorthEast United FC","Chennaiyin FC"]
+ ["NorthEast United FC","Punjab FC"]
 ];
-const ids=["194648","194660","194661","194663","194678"];
-const dates=["2026-10-25","2026-11-07","2026-11-07","2026-11-20","2026-12-06"];
+const ids=["194648","194660","194661","194663","194672"];
+const dates=["2026-10-25","2026-11-07","2026-11-07","2026-11-20","2026-11-30"];
+const scores=[[2,3],[0,3],[5,3],[2,0],[3,0]];
 const matches=clubs.map(([home,away],i)=>({
  id:"m_"+String(i+1).padStart(6,"0"),status:"finished",date:dates[i],season:"2026/2027",
  home_team:{id:"t_"+String(2*i+1).padStart(6,"0"),name:home},
  away_team:{id:"t_"+String(2*i+2).padStart(6,"0"),name:away},
- score_home:1,score_away:0
+ score_home:scores[i][0],score_away:scores[i][1]
 }));
 const calendar={league:{id:"l_1qpFVw",season:"2026/2027"},matches};
 const queue={competition:"IND_1_super-league",season:"2026/27",
  priority_matches:ids.map((id,i)=>({
- id,date:dates[i],home:clubs[i][0].replace(" SC",""),away:clubs[i][1].replace(" FC"," FC").replace("Sporting Club Delhi FC","Sporting Club Delhi")
+ id,date:dates[i],home:clubs[i][0].replace(" SC",""),away:clubs[i][1].replace("Sporting Club Delhi FC","Sporting Club Delhi"),verified_score:scores[i]
  }))};
 const grid=m=>({
  grid:{length:16,width:12,frame:"acting_ltr"},
@@ -42,6 +43,10 @@ test("Resolve the five official fixtures using date + exact normalized teams, no
  assert.deepEqual(mapping.map(m=>m.pitchapi_match_id),matches.map(m=>m.id));
  assert.equal(mapping[0].home,"Churchill Brothers SC");
  assert.equal(mapping[1].away,"Sporting Club Delhi FC");
+ assert.deepEqual(mapping[4].score,[3,0]);
+ const wrongScore=structuredClone(calendar);
+ wrongScore.matches[0].score_home=8;
+ assert.equal(resolveTargets(wrongScore,queue)[0].status,"no_provider_match_mapping");
 });
 test("Reject ambiguity, missing fixtures and wrong season before requesting any player data",()=>{
  const extra=structuredClone(calendar);
