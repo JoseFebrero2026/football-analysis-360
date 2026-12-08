@@ -1,0 +1,133 @@
+{
+  "schema": "fa360.isl.roster-coverage-manifest.v1",
+  "season": "2026/27",
+  "as_of": "2026-12-08",
+  "source": "https://www.indiansuperleague.com/clubs",
+  "scope": "Directorio oficial publicado; no representa registro, minutos, disponibilidad ni cobertura de mapas.",
+  "counts": {
+    "clubs": 13,
+    "unique_isl_player_ids": 359,
+    "with_country_label": 193,
+    "with_age_reported_or_derived": 50,
+    "with_verified_season_minutes": 0,
+    "players_with_some_sourced_metrics": 53
+  },
+  "clubs": [
+    {
+      "isl_club_id": "656",
+      "club": "Bengaluru FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/656-bengaluru-fc-profile/squad",
+      "squad_checked_date": "2026-12-07",
+      "roster_entries": 29
+    },
+    {
+      "isl_club_id": "505",
+      "club": "Chennaiyin FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/505-chennaiyin-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 27
+    },
+    {
+      "isl_club_id": "1101",
+      "club": "Churchill Brothers SC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/1101-churchill-brothers-sc-profile/squad",
+      "squad_checked_date": "2026-12-07",
+      "roster_entries": 29
+    },
+    {
+      "isl_club_id": "1102",
+      "club": "East Bengal FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/1102-east-bengal-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 29
+    },
+    {
+      "isl_club_id": "496",
+      "club": "FC Goa",
+      "squad_url": "https://www.indiansuperleague.com/clubs/496-fc-goa-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 28
+    },
+    {
+      "isl_club_id": "2354",
+      "club": "Inter Kashi",
+      "squad_url": "https://www.indiansuperleague.com/clubs/2354-inter-kashi-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 23
+    },
+    {
+      "isl_club_id": "498",
+      "club": "Kerala Blasters FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/498-kerala-blasters-fc-profile/squad",
+      "squad_checked_date": "2026-12-07",
+      "roster_entries": 28
+    },
+    {
+      "isl_club_id": "1874",
+      "club": "Mohun Bagan Super Giant",
+      "squad_url": "https://www.indiansuperleague.com/clubs/1874-mohun-bagan-super-giant-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 27
+    },
+    {
+      "isl_club_id": "506",
+      "club": "Mumbai City FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/506-mumbai-city-fc-profile/squad",
+      "squad_checked_date": "2026-12-07",
+      "roster_entries": 30
+    },
+    {
+      "isl_club_id": "504",
+      "club": "NorthEast United FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/504-northeast-united-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 26
+    },
+    {
+      "isl_club_id": "1499",
+      "club": "Odisha FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/1499-odisha-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 30
+    },
+    {
+      "isl_club_id": "1252",
+      "club": "Punjab FC",
+      "squad_url": "https://www.indiansuperleague.com/clubs/1252-punjab-fc-profile/squad",
+      "squad_checked_date": "2026-12-08",
+      "roster_entries": 28
+    },
+    {
+      "isl_club_id": "3234",
+      "club": "Sporting Club Delhi",
+      "squad_url": "https://www.indiansuperleague.com/clubs/3234-sporting-club-delhi-profile/squad",
+      "squad_checked_date": "2026-12-07",
+      "roster_entries": 25
+    }
+  ],
+  "private_handoff": {
+    "filename": "FA360_ISL_2026-27_Plantillas_13_Clubes_2026-12-08.json",
+    "sha256": "bc7c449b6f76dccdcbdd8eff690e735a460d7a98776bfad5566611ea85ba2598",
+    "machine_schema": "fa360.isl.official_roster_directory.v1",
+    "distribution": "Copia privada entregada al propietario; no enlazar ni publicar el fichero desde esta rama."
+  },
+  "integration": {
+    "join": [
+      "season",
+      "isl_club_id",
+      "isl_player_id"
+    ],
+    "evidence_states": [
+      "listed_roster_only",
+      "appearance_verified_grid_missing",
+      "provider_id_unresolved",
+      "verified_match_grid"
+    ],
+    "conditions": [
+      "Separar listados oficiales de minutos, métricas y mapas.",
+      "Relacionar datos PitchAPI únicamente con equivalencias verificadas y el identificador de partido.",
+      "Conservar límites y fechas de cada fuente; campos faltantes no se convierten en cero.",
+      "Antes de publicar fichas completas, documentar permiso de reutilización. No incorpora escudos, retratos o ficheros originales."
+    ]
+  }
+}
