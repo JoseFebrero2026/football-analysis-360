@@ -16,6 +16,7 @@ test("Bengaluru uses its club palette/crest; unavailable shots never occupy a wh
   assert.equal(await evaluate('document.querySelectorAll("#rivalAggregateDashboard .rival-aggregate-card").length'),4);
   assert.match(await evaluate('document.querySelector("#rivalAggregateDashboard").textContent'),/Remates \/ partido/);
   assert.ok(await evaluate('document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().height >= 120'));
+  assert.ok(await evaluate('document.querySelector("#rivalVisualReport .rival-report-actions").getBoundingClientRect().left > document.querySelector("#rivalVisualReport .rival-report-heading>div:not(.rival-report-club-badge):not(.rival-report-actions)").getBoundingClientRect().left+250'),"Exportar PDF debe quedar separado del titulo en escritorio");
   assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
  }));
 test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
