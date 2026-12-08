@@ -15,8 +15,13 @@ test("Five verified official fixtures cover all nine missing ISL clubs",()=>{
  assert.equal(new Set(x.priority_matches.map(m=>m.id)).size,5);
  const participants=new Set(x.priority_matches.flatMap(m=>[m.home,m.away]).map(norm));
  assert.ok(x.gap_clubs.every(c=>participants.has(norm(c))));
- assert.equal(x.gap_clubs.length+covered.clubs_with_verified_player_maps,13);
- assert.deepEqual(new Set(covered.teams.filter(t=>t.coverage==="not_available").map(t=>norm(t.club))),new Set(x.gap_clubs.map(norm)));
+ assert.equal(covered.clubs_with_verified_player_maps,13);
+ assert.equal(covered.match_samples,7);
+ assert.equal(covered.player_match_records,217);
+ assert.equal(covered.documented_actions,9375);
+ assert.ok(covered.teams.every(t=>t.matches_with_player_heatmaps>=1));
+ assert.ok(covered.teams.every(t=>t.squad_complete===false));
+ assert.ok(x.gap_clubs.every(club=>covered.teams.some(t=>norm(t.club)===norm(club))));
 });
 test("Source match verification is NOT declared as player heatmap coverage",()=>{
  for(const m of x.priority_matches){
