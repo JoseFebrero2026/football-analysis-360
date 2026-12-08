@@ -209,3 +209,29 @@
  #rivalVisualReport .rival-aggregate-card{padding:2mm}
  #rivalVisualReport .rival-aggregate-dashboard{padding:3mm;box-shadow:none;break-inside:avoid}
 }
+
+/* CSU11: Exportar informe PDF = un informe único, no toda la pestaña web.
+   En Safari, la cabecera y el pie de URL/hora los controla el diálogo de impresión. */
+@media print{
+ body.fa360-print-visual header,
+ body.fa360-print-visual footer,
+ body.fa360-print-visual .tabstrip,
+ body.fa360-print-visual #pane-rival > :not(#rivalVisualReport){display:none!important}
+ body.fa360-print-visual #pane-rival{display:block!important;padding:0!important;margin:0!important}
+ body.fa360-print-visual #rivalVisualReport{
+  display:block!important;break-before:auto!important;page-break-before:auto!important;
+  break-inside:auto!important;overflow:visible!important;
+  border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-aggregate-dashboard{
+  break-inside:auto!important;page-break-inside:auto!important;margin:3mm 0!important;
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-aggregate-card,
+ body.fa360-print-visual #rivalVisualReport .rival-report-heading,
+ body.fa360-print-visual #rivalVisualReport .rival-totals,
+ body.fa360-print-visual #rivalVisualReport .rival-report-status{
+  break-inside:avoid;page-break-inside:avoid
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-report-watermark{opacity:.025!important}
+ body.fa360-print-visual #rivalVisualReport .rival-report-actions{display:none!important}
+}
