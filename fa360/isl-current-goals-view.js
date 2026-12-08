@@ -26,15 +26,15 @@ async function boot(){
   host.append(scopeLabel);
   const details=el("div");host.append(details);
   function render(){
-   const selected=mainSelect?.value||"";
+   const selected=mainSelect?.disabled?"":([...(mainSelect?.options||[])].some(o=>o.value===mainSelect.value&&o.value&&o.textContent.trim()!==mainSelect.value)||!mainSelect?.value?"":mainSelect.value);
    next.replaceChildren();
-   const fixture=nextFixtureForClub(snapshot,selected,new Date().toISOString().slice(0,10));
+   const fixture=selected?nextFixtureForClub(snapshot,selected,new Date().toISOString().slice(0,10)):null;
    if(fixture){
     next.append(el("small","","PRÓXIMO PARTIDO DOCUMENTADO · "+selected),el("h3","",fixture.home+" — "+fixture.away),el("p","",fixture.date.split("-").reverse().join("/")+" · "+fixture.venue),link(fixture.source,"Consultar calendario oficial"));
     next.dataset.available="true";
    }else{
     next.dataset.available="false";
-    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · No hay próximo encuentro acreditado para "+selected+" en la fuente disponible.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."));
+    next.append(el("small","","PRÓXIMO PARTIDO"+(selected?" · "+selected:"")),el("p","",selected?"N/D · No hay próximo encuentro acreditado para "+selected+" en la fuente disponible.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."));
    }
    const s=selected?clubGoalSummary(snapshot,selected):null;
    details.replaceChildren();
