@@ -22,7 +22,7 @@ Copia estable inicial: `backup/csu11-stable-main-2026-12-08` (commit `f83fbbfe22
 - [x] `main` CI + despliegue Pages aprobados en commit `f83fbbf` (2026-12-08).
 - [x] Rama de respaldo del mismo commit.
 - [x] #77: revisión correctiva #79 fusionada en la rama de datos y CI verde en HEAD `ea6c9ae` (2026-12-08). **Aún sin integrar en release/main**.
-- [x] #77: términos públicos de PitchAPI consultados (versión 29/11/2026): permiten publicar y redistribuir datos devueltos; no otorgan derechos sobre terceros. https://pitchapi.dev/terms. Pendiente comprobar que archivos concretos provienen del proveedor y que no contienen contenido de terceros restringido.
+- [ ] #77: validación independiente de procedencia y derechos de publicación PitchAPI, incluidos derechos de terceros. La página https://pitchapi.dev/terms no ha podido verificarse de forma concluyente desde la consulta actual; no presuponer autorización de redistribución.
 - [ ] Prueba navegador: cambiar liga/club y no heredar datos del equipo anterior.
 - [ ] Prueba navegador: colores, escudo y partido siguiente por equipo.
 - [ ] Prueba navegador: archivo faltante o cruce ID informa carga parcial y conserva muestras válidas.
@@ -33,4 +33,4 @@ Copia estable inicial: `backup/csu11-stable-main-2026-12-08` (commit `f83fbbfe22
 - [ ] Cierre y congelación el 12/12.
 
 ## Evidencia / decisiones
-2026-12-08: corrección PR #78 integrada en main y CI verde. PR #79 fusionada **solo en rama de #77**; CI del HEAD `ea6c9ae` verde. Términos PitchAPI revisados: permiten redistribución, pero esto no prueba por sí solo todos los derechos de terceros. Publicación de #77 sigue condicionada a auditoría de origen y QA visual. Se conserva `main` sin cambios de datos.
+2026-12-08: corrección PR #78 integrada en main y CI verde. PR #79 fusionada **solo en rama de #77**; CI del HEAD `ea6c9ae` verde. Consulta de términos PitchAPI sin verificación concluyente; no presumir derechos de redistribución. Publicación de #77 sigue condicionada a auditoría de origen, derechos y QA visual. Se conserva `main` sin cambios de datos.
