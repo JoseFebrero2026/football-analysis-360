@@ -1,0 +1,27 @@
+/* CSU10 visual QA. Captures REAL Chrome rendering of published page files.
+ * Transient QA branch; screenshots are emitted as JPEG to inspection logs only.
+ */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const {chrome,withPage}=require("./helpers/browser.cjs");
+const cases=[
+ {name:"BENGALURU",team:"Bengaluru FC",expect:"aggregate"},
+ {name:"ODISHA",team:"Odisha FC",expect:"spatial"},
+ {name:"GOA",team:"FC GOA",expect:"spatial"},
+ {name:"MUMBAI",team:"Mumbai City FC",expect:"aggregate"}
+];
+for(const t of cases)test("CSU10 captura visual REAL "+t.name,
+ {skip:!chrome&&"Chromium no disponible",timeout:90000},
+ async()=>withPage("demo-csu5.html?team="+encodeURIComponent(t.team)+"#rival",async({wait,evaluate,send})=>{
+  await wait('document.querySelector("#team")?.value==='+JSON.stringify(t.team)+' && document.querySelector("#team").dataset.season==="2026/27"');
+  await wait('!!document.querySelector("#rivalReportClubBadge img") && !!document.querySelector("#rivalVisualStatus")');
+  if(t.expect==="aggregate")await wait('!document.querySelector("#rivalAggregateDashboard").hidden && document.querySelectorAll("#rivalAggregateDashboard .rival-aggregate-card").length===4');
+  else await wait('!document.querySelector(".rival-visual-grid").hidden && !!document.querySelector("#currentHeat svg")');
+  const metrics=await evaluate('JSON.stringify({name:document.querySelector("#team").value,gridHidden:document.querySelector(".rival-visual-grid").hidden,statisticsHidden:document.querySelector("#rivalAggregateDashboard").hidden,shield:document.querySelector("#rivalReportClubBadge img").getAttribute("src"),shieldWidth:document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().width,shieldHeight:document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().height,colour:getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim(),data:document.querySelector("#rivalVisualStatus").textContent})');
+  console.log("CSU10_VISUAL_METRICS_"+t.name+":"+metrics);
+  await evaluate('document.querySelector("#rivalVisualReport").scrollIntoView({block:"start"});window.scrollBy(0,-15)');
+  await new Promise(resolve=>setTimeout(resolve,450));
+  const shot=await send("Page.captureScreenshot",{format:"jpeg",quality:70,captureBeyondViewport:false});
+  assert.ok(shot.data.length>2000);
+  console.log("CSU10_VISUAL_"+t.name+"_BEGIN"+shot.data+"CSU10_VISUAL_"+t.name+"_END");
+ }));
