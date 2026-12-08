@@ -8,7 +8,7 @@ const d=w.document, IDS=["194648","194658","194660","194661","194663","194669","
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const aliases={scdelhi:"sportingclubdelhi",sportingclubdelhifc:"sportingclubdelhi"};
 const clubKey=s=>aliases[norm(s)]||norm(s);
-let documents=[],error="",teamName="",playerId="",matchId="";
+let documents=[],errors=[],teamName="",playerId="",matchId="",loaded=false;
 function valid(x){
  if(!x||x.schema!=="fa360.isl.player-action-heatmaps-v1"||x.season!=="2026/27"||
  x.competition!=="IND_1_super-league"||!IDS.includes(x.isl_match_id)||
@@ -69,6 +69,16 @@ function render(){
  if(!container||!sel||!matchSelect||!note)return;
  teamName=selectedTeam();
  const eligible=documents.filter(doc=>doc.teams.some(t=>clubKey(t.name)===clubKey(teamName)));
+ const coverage=byId("fa360PlayerHeatCoverage");
+ if(coverage){
+  const count=documents.length, missing=IDS.length-count;
+  const state=!loaded?"Cargando muestras":!count?"Carga no disponible":missing?"Carga parcial":"Carga completa";
+  const issue=errors.length?" Archivos rechazados: "+errors.map(e=>e.id+" ("+e.reason+")").join("; ")+".":"";
+  const clubMessage=!teamName?" Selecciona un club ISL.":eligible.length?
+   " Club "+teamName+": "+eligible.length+" partido(s) con muestra individual.":
+   " Club "+teamName+": "+(loaded&&missing?"sin muestra cargada; puede faltar un archivo.":"sin muestra individual disponible.") ;
+  coverage.textContent=state+": "+count+"/"+IDS.length+" encuentros verificados."+clubMessage+issue;
+ }
  // Limpiar toda seleccion al cambiar de club; nunca reutilizar mapas antiguos.
  if(sel.dataset.team!==teamName){playerId="";matchId="";sel.dataset.team=teamName}
  const option=(select,value,label)=>{const o=d.createElement("option");o.value=value;o.textContent=label;select.append(o)};
@@ -77,7 +87,7 @@ function render(){
  if(!eligible.length){
   container.hidden=true;sel.disabled=true;matchSelect.disabled=true;
   byId("fa360PlayerHeatPitch").replaceChildren();
-  note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":error||"Mapa individual N/D en los partidos revisados. Consulte la cobertura de ISL; cada mapa es una muestra parcial.";
+  note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":"Mapa individual N/D en los partidos cargados. Consulte el estado visible de cobertura.";
   return;
  }
  if(!eligible.some(doc=>doc.isl_match_id===matchId)){matchId=eligible[eligible.length-1].isl_match_id;playerId=""}
@@ -110,21 +120,33 @@ function render(){
   ". NO representa desplazamientos sin balón ni totales de temporada.";
 }
 async function load(){
- const reads=await Promise.all(URLS.map(async url=>{
+ const reads=await Promise.all(IDS.map(async (id,i)=>{
   try{
-   const response=await w.fetch(url+"?v=csu10-20261208", {cache:"no-store"});
+   const response=await w.fetch(URLS[i]+"?v=csu11-20261208", {cache:"no-store"});
    if(!response.ok)throw Error("HTTP "+response.status);
    const doc=await response.json();
    if(!valid(doc))throw Error("Integridad de celdas, IDs o totales no verificada");
-   return {ok:true,doc};
-  }catch(e){return {ok:false,reason:e.message}}
+   if(doc.isl_match_id!==id)throw Error("ID de partido distinto al solicitado: "+doc.isl_match_id);
+   return {ok:true,id,doc};
+  }catch(e){return {ok:false,id,reason:e.message}}
  }));
- documents=reads.filter(r=>r.ok).map(r=>r.doc);
- error=reads.filter(r=>!r.ok).map(r=>r.reason).join(" · ");
+ const seen=new Set();
+ documents=[];errors=[];
+ for(const item of reads){
+  if(!item.ok){errors.push({id:item.id,reason:item.reason});continue}
+  if(seen.has(item.doc.isl_match_id)){
+   errors.push({id:item.id,reason:"Partido duplicado"});continue;
+  }
+  seen.add(item.doc.isl_match_id);
+  documents.push(item.doc);
+ }
+ loaded=true;
  render();
 }
 function init(){
  const root=byId("rivalVisualReport");if(!root)return;
+ const coverage=d.createElement("p");coverage.id="fa360PlayerHeatCoverage";coverage.setAttribute("role","status");
+ coverage.textContent="Cargando muestras individuales verificadas...";
  const section=d.createElement("section");section.id="fa360IndividualHeat";
  section.className="fa360-individual-heat";section.hidden=true;
  const h=d.createElement("h3");h.textContent="Mapa individual de acciones con balón · ISL 2026/27";
@@ -141,13 +163,14 @@ function init(){
  link.rel="noopener noreferrer";link.textContent="Fuente: Matchcentre ISL · datos espaciales PitchAPI";
  section.append(h,sub,matchLabel,matchSelect,label,select,box,status,link);
  const grid=root.querySelector(".rival-visual-grid");
- if(grid)grid.after(section);else root.append(section);
+ if(grid){grid.after(coverage);coverage.after(section)}else root.append(coverage,section);
  matchSelect.addEventListener("change",()=>{matchId=matchSelect.value;playerId="";render()});
  select.addEventListener("change",()=>{playerId=select.value;render()});
  byId("team")?.addEventListener("change",render);
  byId("competition")?.addEventListener("change",render);
+ render();
  load();
 }
-w.FA360PlayerHeatmaps=Object.freeze({render,valid});
+w.FA360PlayerHeatmaps=Object.freeze({render,valid,reload:load});
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);
