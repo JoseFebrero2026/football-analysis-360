@@ -329,48 +329,60 @@ function passEvidence(doc,team){
   .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.edges.length>0&&x.summary.window?.kind==="first_substitution"&&number(x.summary.window.until_seconds)&&x.summary.window.until_seconds>0&&x.summary.edges.every(e=>e?.from&&e?.to&&Number.isSafeInteger(e.count)&&e.count>0));
 }
 function renderPassEvidence(doc,team){
- const holder=byId("currentNetwork");
- const note=byId("currentNetworkFoot");
+ const holder=byId("currentNetwork"),note=byId("currentNetworkFoot");
  if(!holder||!note)return false;
  const pieces=passEvidence(doc,team);
  if(!pieces.length)return false;
- const d=new Map(),sample=pieces[0].match;
+ const edges=new Map(),sample=pieces[0].match,players=new Map();
  for(const {summary} of pieces){
   for(const e of summary.edges){
    if(!e.from||!e.to||!Number.isInteger(e.count)||e.count<=0)continue;
-   const key=e.from+"|"+e.to,record=d.get(key)||{from:e.from_name||e.from,to:e.to_name||e.to,count:0};
-   record.count+=e.count;d.set(key,record);
+   players.set(String(e.from),e.from_name||String(e.from));
+   players.set(String(e.to),e.to_name||String(e.to));
+   const key=String(e.from)+"|"+String(e.to),value=edges.get(key)||{from:String(e.from),to:String(e.to),count:0};
+   value.count+=e.count;edges.set(key,value);
   }
  }
- if(!d.size)return false;
- const top=[...d.values()].sort((a,b)=>b.count-a.count).slice(0,12),max=Math.max(...top.map(e=>e.count));
- // Esquema de conexiones, NO posiciones medias: no se han acreditado coordenadas.
- const svgRoot=svg("svg",{viewBox:"0 0 760 490",role:"img","aria-label":"Diagrama esquematico de relaciones de pases de "+team});
- svgRoot.append(svg("rect",{x:5,y:5,width:750,height:480,rx:9,fill:"#0b3541"}));
- const header=svg("text",{x:26,y:35,fill:"#fff","font-size":18,"font-weight":750});
- header.textContent="Red de relaciones de pase · "+team;svgRoot.append(header);
- const caption=svg("text",{x:26,y:57,fill:"#c9dfe4","font-size":12});
- caption.textContent="Esquema de conexiones, NO posiciones sobre el terreno";svgRoot.append(caption);
- const senders=[...new Set(top.map(e=>e.from))],receivers=[...new Set(top.map(e=>e.to))];
- const positions=(names,x)=>new Map(names.map((name,i)=>[name,{x,y:92+(i+1)*355/(names.length+1)}]));
- const left=positions(senders,195),right=positions(receivers,552);
- for(const e of top){
-  const from=left.get(e.from),to=right.get(e.to);
-  const p=svg("path",{d:"M "+from.x+" "+from.y+" C 330 "+from.y+", 430 "+to.y+", "+to.x+" "+to.y,
-   stroke:"#ffce55","stroke-width":(1.4+8*e.count/max).toFixed(2),opacity:".65",fill:"none"});
-  const info=svg("title");info.textContent=e.from+" → "+e.to+" · "+e.count+" pases";p.append(info);svgRoot.append(p);
+ if(!edges.size||players.size<11)return false;
+ // Los 11 titulares se acreditan por identificadores de pases. SIN posiciones promedio:
+ // puntos ordenados por participacion en red, sobre plantilla esquematica.
+ const involvement=new Map([...players.keys()].map(k=>[k,0]));
+ for(const e of edges.values()){
+  involvement.set(e.from,(involvement.get(e.from)||0)+e.count);
+  involvement.set(e.to,(involvement.get(e.to)||0)+e.count);
  }
- for(const [names,where,side] of [[senders,left,"left"],[receivers,right,"right"]]){
-  for(const name of names){
-   const p=where.get(name),cx=p.x,cy=p.y;
-   svgRoot.append(svg("circle",{cx,cy,r:8,fill:side==="left"?"#f5c655":"#dcebf0",stroke:"#0b3541","stroke-width":2}));
-   const label=svg("text",{x:side==="left"?cx-17:cx+17,y:cy+4,fill:"#fff","font-size":12,"font-weight":650,"text-anchor":side==="left"?"end":"start"});
-   label.textContent=name.length>24?name.slice(0,23)+"…":name;svgRoot.append(label);
-  }
+ const topPlayers=[...players.keys()].sort((a,b)=>(involvement.get(b)||0)-(involvement.get(a)||0)||a.localeCompare(b)).slice(0,11);
+ const active=new Set(topPlayers);
+ const links=[...edges.values()].filter(e=>active.has(e.from)&&active.has(e.to)).sort((a,b)=>b.count-a.count).slice(0,36);
+ const max=Math.max(1,...links.map(e=>e.count));
+ const svgRoot=basePitch("Red de pases entre once futbolistas registrados de "+team);
+ // Disposicion en lineas 1-4-3-3 SOLO como cuadricula de visualizacion.
+ // Esta plantilla NO expresa sistema, zona real de juego ni titularidad al final del partido.
+ const slots=[
+  [12,50],
+  [34,15],[34,38],[34,62],[34,85],
+  [57,26],[57,50],[57,74],
+  [80,22],[80,50],[80,78]
+ ];
+ const coord=new Map(topPlayers.map((id,i)=>[id,{x:px(slots[i][0]),y:py(slots[i][1])}]));
+ for(const e of links){
+  const a=coord.get(e.from),b=coord.get(e.to);
+  if(!a||!b)continue;
+  const line=svg("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:"#f5c955",
+   "stroke-width":(1.2+6*e.count/max).toFixed(2),opacity:".65"});
+  const tip=svg("title");tip.textContent=players.get(e.from)+" → "+players.get(e.to)+" · "+e.count+" pases";line.append(tip);svgRoot.append(line);
+ }
+ for(let i=0;i<topPlayers.length;i++){
+  const id=topPlayers[i],p=coord.get(id),name=players.get(id);
+  const c=svg("circle",{cx:p.x,cy:p.y,r:12,fill:"#f9d56d",stroke:"#0b3541","stroke-width":2});
+  const tip=svg("title");tip.textContent=name+" · participación en pases acreditados";c.append(tip);svgRoot.append(c);
+  const n=svg("text",{x:p.x,y:p.y+4,fill:"#0b3541","font-size":10,"font-weight":800,"text-anchor":"middle"});n.textContent=i+1;svgRoot.append(n);
+  const label=svg("text",{x:p.x,y:p.y+(i===0?-19:(i>=8?26:27)),fill:"#ffffff","font-size":9,"font-weight":650,"text-anchor":"middle"});
+  label.textContent=name.length>17?name.slice(0,16)+"…":name;svgRoot.append(label);
  }
  holder.replaceChildren(svgRoot);
  const windows=pieces.map(x=>Math.round(x.summary.window.until_seconds/60)+"′").join(", ");
- note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · hasta primera sustitucion ("+windows+"). Grosor proporcional a pases registrados, nombres y conexiones reales. Nodos esquematicos: no se conocen posiciones medias verificadas.";
+ note.textContent="PitchAPI · "+pieces.length+" partido(s): "+sample.home+"–"+sample.away+" · hasta primera sustitución ("+windows+"). 11 jugadores identificados por pases y conexiones reales; grosor proporcional al volumen registrado. ATENCIÓN: posiciones esquemáticas, no demarcaciones ni ubicaciones medias verificadas.";
  return true;
 }
 function render(){
