@@ -26,7 +26,7 @@ async function boot(){
   host.append(scopeLabel);
   const details=el("div");host.append(details);
   function render(){
-   const selected=mainSelect?.disabled?"":([...(mainSelect?.options||[])].some(o=>o.value===mainSelect.value&&o.value&&o.textContent.trim()!==mainSelect.value)||!mainSelect?.value?"":mainSelect.value);
+   const selected=mainSelect&&!mainSelect.disabled&&[...mainSelect.options].some(o=>o.value===mainSelect.value&&o.value&&!/cargando|consultando|selecciona/i.test(o.value))?mainSelect.value:"";
    next.replaceChildren();
    const fixture=selected?nextFixtureForClub(snapshot,selected,new Date().toISOString().slice(0,10)):null;
    if(fixture){
