@@ -12,3 +12,18 @@ test("sustitución inválida y once duplicado bloquean publicación",()=>{for(co
 test("no combina cifras secundarias discrepantes ni las etiqueta como oficiales",()=>{const r=studyLineups(s(),g);assert.deepEqual(r.rows[0].stats.values.shots,[9,16]);assert.deepEqual(r.rows[0].otherStats[0].values.shots,[11,17]);const v=s();v.matches[0].stats.source.kind="official";assert.throws(()=>studyLineups(v,g));const w=s();w.matches[0].stats.values.onTarget=[100,5];assert.throws(()=>studyLineups(w,g))});
 test("frecuencia usa listas registradas y no minutos inferidos",()=>{const r=studyLineups(s(),g);assert.equal(r.frequency.find(x=>x.number===55).listed,5);assert.equal(r.frequency.find(x=>x.number===66).listed,5);assert.equal(r.frequency.find(x=>x.number===24).listed,5);assert.equal(r.frequency.find(x=>x.number===29).listed,5);assert.equal(r.frequency.find(x=>x.number===93).listed,5);assert.equal(r.frequency.find(x=>x.number===55).minutes,undefined)});
 test("piloto enlaza el nuevo estudio separado",()=>{const h=fs.readFileSync(new URL("../piloto-isl.html",import.meta.url),"utf8");assert.match(h,/id="odishaStructure"/);assert.match(h,/isl-lineup-evidence-view\.js/)});
+
+test("frecuencias de sistemas y empate con referencia oficial, sin posiciones ficticias",()=>{
+ const rows=studyLineups(s(),g).rows;
+ assert.equal(rows[2].consensusSystem,null);
+ assert.equal(rows[2].preferredSystem,"4-3-3");
+ assert.equal(rows[4].consensusSystem,null);
+ assert.equal(rows[4].preferredSystem,"4-3-3");
+ assert.deepEqual(rows[4].systemVotes,{"4-3-3":1,"4-4-2":1,"4-2-3-1":1});
+ assert.equal(rows[4].lines,null);
+ const d=s();
+ d.matches[4].forms.push({...d.matches[4].forms[1],source:{...d.matches[4].forms[1].source,label:"Otra publicación"}});
+ const majority=studyLineups(d,g).rows[4];
+ assert.equal(majority.consensusSystem,"4-4-2");
+ assert.equal(majority.lines,null);
+});
