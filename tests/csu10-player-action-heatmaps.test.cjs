@@ -33,3 +33,23 @@ test("Vista por jugador incluye datos de procedencia y se monta en Rival",()=>{
  assert.match(source,/NO representa desplazamientos sin balón ni totales de temporada/);
  assert.match(source,/getElementById|function byId/);
 });
+
+const ids=["194648","194658","194660","194661","194663","194669","194672"];
+const docs=ids.map(id=>JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-"+id+".json"),"utf8")));
+const catalogue=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-club-totals-2026-12-07.json"),"utf8"));
+const canon=s=>String(s).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+test("Los 13 clubes tienen al menos un registro individual verdadero, sin extrapolar",()=>{
+ const clubIds=new Set(docs.flatMap(d=>d.teams.map(t=>canon(t.name))));
+ assert.equal(clubIds.size,13);
+ assert.ok(catalogue.clubs.every(c=>clubIds.has(canon(c.name))));
+ assert.ok(docs.every(d=>api.valid(d)&&d.coverage.matches===1));
+ assert.equal(docs.reduce((a,d)=>a+d.coverage.players_with_grid,0),217);
+ assert.equal(docs.reduce((a,d)=>a+d.coverage.documented_actions,0),9375);
+ const unique=new Set(docs.flatMap(d=>d.teams.flatMap(t=>t.players.map(p=>p.pitchapi_player_id))));
+ assert.equal(unique.size,206);
+});
+test("El visor declara exactamente los siete partidos, no los históricos",()=>{
+ for(const id of ids)assert.ok(source.includes(id));
+ assert.ok(!source.includes('2021/22'));
+ assert.match(source,/siete encuentros/);
+});
