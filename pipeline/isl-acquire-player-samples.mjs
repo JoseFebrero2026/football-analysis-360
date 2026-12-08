@@ -10,7 +10,7 @@ import {pathToFileURL} from "node:url";
 import {finishedMatches} from "./pitchapi-isl.mjs";
 const API="https://api.pitchapi.dev/v1",LEAGUE="l_1qpFVw",SEASON="2026/2027";
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-const aliases=new Map([["churchillbrotherssc","churchillbrothers"],["sportingclubdelhifc","sportingclubdelhi"],["fcgoa","fcgoa"]]);
+const aliases=new Map([["churchillbrotherssc","churchillbrothers"],["sportingclubdelhifc","sportingclubdelhi"],["scdelhi","sportingclubdelhi"]]);
 const canonical=s=>aliases.get(norm(s))??norm(s);
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const idMatch=s=>/^m_[a-zA-Z0-9]{6}$/.test(s);
@@ -24,7 +24,8 @@ export function resolveTargets(calendar,queue){
  return queue.priority_matches.map(target=>{
   const options=matches.filter(m=>date(m)===target.date&&
     canonical(m.home_team.name)===canonical(target.home)&&
-    canonical(m.away_team.name)===canonical(target.away));
+    canonical(m.away_team.name)===canonical(target.away)&&
+    (!Array.isArray(target.verified_score)||(m.score_home===target.verified_score[0]&&m.score_away===target.verified_score[1])));
   if(options.length!==1||!idMatch(options[0].id))
    return {official_match_id:target.id,status:options.length?"ambiguous_match_mapping":"no_provider_match_mapping",found:options.length};
   const match=options[0];
