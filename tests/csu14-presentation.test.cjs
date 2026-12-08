@@ -14,6 +14,8 @@ test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
  assert.match(html,/id="homeWatermark"/);
  assert.match(html,/id="navCrest"/);
  assert.match(html,/class="league-emblem"/);
+ assert.match(html,/aria-label="Balance de FC Goa en la ISL"/);
+ assert.match(html,/id="liveGames">—<\/strong><small>Partidos de FC Goa<\/small>/);
  assert.match(html,/fa360-club-theme\.js/);
  assert.match(html,/fa360-three-lane-pitch\.js/);
  assert.match(html,/fa360-league-audit\.js/);
