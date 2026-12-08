@@ -1,0 +1,48 @@
+name: "FA360 | Revisar y preparar muestras ISL en rama de QA"
+on:
+  push:
+    branches:
+      - feature/csu10-stage-acquired-isl-maps-20261208
+    paths:
+      - "pipeline/isl-review-and-stage.mjs"
+      - ".github/workflows/fa360-isl-stage-acquired.yml"
+permissions:
+  contents: write
+concurrency:
+  group: fa360-isl-stage-acquired
+  cancel-in-progress: false
+jobs:
+  verify-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Obtener mapas originales con credencial protegida
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          if [ -z "$PITCHAPI_API_KEY" ]; then
+            echo "Missing PITCHAPI_API_KEY secret" >&2
+            exit 1
+          fi
+          node pipeline/isl-acquire-player-samples.mjs data/coverage/isl-player-acquisition-queue-2026-27.json "$RUNNER_TEMP/fa360-source"
+      - name: Verificar cada jugador, equipo, marcador y grid; normalizar solo alias de equipo
+        run: |
+          node pipeline/isl-review-and-stage.mjs "$RUNNER_TEMP/fa360-source"
+      - name: Guardar los cinco JSON validados en rama independiente, nunca en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/verified/isl-player-action-heatmaps-194*.json data/coverage/isl-player-coverage-2026-27.json
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "No verified changes to commit"
+          else
+            git commit -m "CSU10: cinco partidos individuales verificados, 13 clubes con muestra"
+            git push origin HEAD:feature/csu10-stage-acquired-isl-maps-20261208
+          fi
