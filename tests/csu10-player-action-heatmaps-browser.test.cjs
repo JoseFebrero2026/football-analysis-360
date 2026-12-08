@@ -52,7 +52,7 @@ test("CSU11: error 404 conserva las seis muestras válidas y avisa fuera del pan
    return window.FA360PlayerHeatmaps.reload();
   })()`);
   await wait('document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga parcial")');
-  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/6\\/7/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/6[/]7/);
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/194672.*HTTP 404/);
   assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").hidden'),false);
@@ -72,7 +72,7 @@ test("CSU11: rechaza respuesta cruzada aunque su cuadrícula sea formalmente vá
    return window.FA360PlayerHeatmaps.reload();
   })()`);
   await wait('document.querySelector("#fa360PlayerHeatCoverage")?.textContent.includes("Carga parcial")');
-  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/6\\/7/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/6[/]7/);
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCoverage").textContent'),/194672.*ID de partido distinto/);
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatMatchSelect").options.length'),1);
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatMatchSelect").value'),"194648");
