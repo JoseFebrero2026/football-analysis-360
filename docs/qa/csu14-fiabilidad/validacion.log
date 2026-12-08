@@ -1,0 +1,47 @@
+2026-12-08 17:31:38 UTC
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+ea6c9ae373129bc992b4920370ad19a0e12c626c
+Suite del candidato con la revisión de esta PR
+node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs
+✔ ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru (872.758586ms)
+✔ El informe ISL abre jugador real, cambia de club y limpia datos previos (965.324752ms)
+✔ Cambiar partido o competición descarta el mapa individual anterior (1106.668043ms)
+✔ CSU11: error 404 conserva las seis muestras válidas y avisa fuera del panel oculto (651.180866ms)
+✔ CSU11: rechaza respuesta cruzada aunque su cuadrícula sea formalmente válida (805.644349ms)
+✔ Bengaluru retains club identity and exposes verified player-match maps without fabricated team shots (676.588471ms)
+✔ Odisha and Mumbai switch crest colors without inheriting Bengaluru theme (653.640028ms)
+✔ CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium (1781.895619ms)
+✔ El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes sin arrastrar otro club ni el archivo histórico (950.646462ms)
+ℹ tests 451
+ℹ suites 0
+ℹ pass 451
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18394.652543
+
+Suite original de la rama de release (fd97979)
+ℹ tests 445
+ℹ suites 0
+ℹ pass 445
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13573.90982
+
+Recorrido de contingencia sobre la copia local de release con ajustes de portada y Rival
+✔ CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium (3293.127765ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3383.001586
+
+Pages:           5
+Page size:       841.92 x 594.96 pts (A4)
