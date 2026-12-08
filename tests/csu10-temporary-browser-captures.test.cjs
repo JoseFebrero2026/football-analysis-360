@@ -30,4 +30,8 @@ for(const t of cases)test("CSU10 captura visual REAL "+t.name,
   const target=path.join(folder,"csu10-visual-"+t.name.toLowerCase()+".png");
   fs.writeFileSync(target,Buffer.from(shot.data,"base64"));
   console.log("CSU10_VISUAL_FILE:"+target);
+  if(["BENGALURU","ODISHA","GOA"].includes(t.name)){
+    const thumbnail=await send("Page.captureScreenshot",{format:"jpeg",quality:52,captureBeyondViewport:false});
+    console.log("CSU10_PREVIEW_B64_"+t.name+":"+thumbnail.data);
+  }
  }));
