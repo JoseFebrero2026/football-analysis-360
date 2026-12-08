@@ -157,7 +157,7 @@
    Las piezas espaciales solo se muestran si existe cobertura documentada. */
 #rivalVisualReport .rival-visual-grid[hidden],#rivalAggregateDashboard[hidden]{display:none!important}
 #rivalVisualReport .rival-report-heading{display:grid;grid-template-columns:clamp(120px,20%,240px) minmax(0,1fr) auto;align-items:center;gap:clamp(12px,2vw,24px);padding:17px 18px;border-radius:17px;background:linear-gradient(120deg,var(--club-primary,#102e48),#17475a);color:white;overflow:hidden}
-#rivalVisualReport .rival-report-heading>div:not(.rival-report-club-badge){grid-column:2;grid-row:1;min-width:0}
+#rivalVisualReport .rival-report-heading>div:not(.rival-report-club-badge):not(.rival-report-actions){grid-column:2;grid-row:1;min-width:0}
 #rivalVisualReport .rival-report-heading h2{color:#fff;font-size:clamp(19px,2.1vw,28px)}
 #rivalVisualReport .rival-report-heading .section-eyebrow{color:var(--club-accent,#ffd46c)}
 #rivalVisualReport .rival-report-heading p{color:#deebf0;margin-top:8px}
