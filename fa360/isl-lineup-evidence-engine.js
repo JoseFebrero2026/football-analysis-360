@@ -26,7 +26,20 @@ export function studyLineups(data,goals){
     if(!Array.isArray(f.rows)||f.rows.length!==sizes.length||!f.rows.every((r,i)=>numbers(r)&&r.length===sizes[i])||!unique(flat)||flat.some(n=>!m.xi.includes(n)))throw Error("Líneas incompatibles con XI.");
    }
   }
-  const systems=[...new Set(m.forms.map(f=>f.system))],lineup=systems.length===1&&m.forms.length>=2?m.forms.find(f=>f.rows!==null&&f.kind==="lineup"):null;
+  const systems=[...new Set(m.forms.map(f=>f.system))];
+  const votes=new Map();
+  for(const f of m.forms){
+   // El consenso se calcula entre publicaciones, nunca por cantidad de filas.
+   // Un empate se marca como incierto y se muestra la fuente oficial como referencia.
+   const v=votes.get(f.system)||{count:0,official:0};
+   v.count++;if(f.source.kind==="official")v.official++;
+   votes.set(f.system,v);
+  }
+  const ranked=[...votes].sort((a,b)=>b[1].count-a[1].count||b[1].official-a[1].official||a[0].localeCompare(b[0]));
+  const lead=ranked[0],runner=ranked[1];
+  const consensus=lead&&(!runner||lead[1].count>runner[1].count)?lead[0]:null;
+  const preferred=consensus||ranked.find(([system,score])=>score.official)?.[0]||null;
+  const lineup=preferred?m.forms.find(f=>f.system===preferred&&f.rows!==null&&f.kind==="lineup"):null;
   if(m.changes===null){if(m.changesSource!==null)throw Error("Fuente de cambios incompatible.")}
   else{
    if(!source(m.changesSource)||m.changesSource.kind!=="official"||m.changesSource.url!==g.source||!Array.isArray(m.changes)||m.changes.length>5)throw Error("Cambios no válidos.");
@@ -45,7 +58,7 @@ export function studyLineups(data,goals){
    const before=g.goals.filter(x=>x.minute*100+x.added<t);
    return {...c,score:same?null:[before.filter(x=>x.side===side).length,before.filter(x=>x.side!==side).length]};
   })??null;
-  return {...m,match:g,systems,lines:lineup?.rows??null,linesSource:lineup?.source??null,changes};
+  return {...m,match:g,systems,systemVotes:Object.fromEntries([...votes].map(([k,v])=>[k,v.count])),consensusSystem:consensus,preferredSystem:preferred,disputed:systems.length>1,lines:lineup?.rows??null,linesSource:lineup?.source??null,changes};
  }).sort((a,b)=>a.match.date.localeCompare(b.match.date));
  const frequency=Object.entries(data.people).map(([number,name])=>({number:Number(number),name,listed:rows.filter(r=>r.xi.includes(Number(number))).length})).filter(x=>x.listed).sort((a,b)=>b.listed-a.listed||a.number-b.number);
  const observed=rows.filter(r=>r.changes!==null),changes=observed.flatMap(r=>r.changes);
