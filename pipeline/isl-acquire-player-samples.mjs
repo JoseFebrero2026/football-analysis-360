@@ -10,7 +10,7 @@ import {pathToFileURL} from "node:url";
 import {finishedMatches} from "./pitchapi-isl.mjs";
 const API="https://api.pitchapi.dev/v1",LEAGUE="l_1qpFVw",SEASON="2026/2027";
 const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-const aliases=new Map([["churchillbrotherssc","churchillbrothers"],["sportingclubdelhifc","sportingclubdelhi"],["f c goa","fcgoa"]]);
+const aliases=new Map([["churchillbrotherssc","churchillbrothers"],["sportingclubdelhifc","sportingclubdelhi"],["fcgoa","fcgoa"]]);
 const canonical=s=>aliases.get(norm(s))??norm(s);
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const idMatch=s=>/^m_[a-zA-Z0-9]{6}$/.test(s);
@@ -115,11 +115,18 @@ export async function collect({targets,api,outDir,clock=()=>new Date().toISOStri
    const targetFile="isl-player-action-heatmaps-"+target.official_match_id+".json";
    await fs.writeFile(path.join(outDir,targetFile),JSON.stringify(normalized,null,2)+"\n");
    const statsFile="isl-player-stats-"+target.official_match_id+".json";
-   if(playerStats.status==="ok"){
+   // Record only metadata about individual stats until the provider contract
+   // and redistribution permission for the payload have been verified.
+   // The heatmap itself is an internal research artifact, NOT published here.
+   const statsAvailable=playerStats.status==="ok";
+   if(statsAvailable){
     await fs.writeFile(path.join(outDir,statsFile),JSON.stringify({
       competition:"IND_1_super-league",season:"2026/27",match_id:target.official_match_id,
-      pitchapi_match_id:target.pitchapi_match_id,provider:"PitchAPI",source_url:API+"/matches/"+target.pitchapi_match_id+"/players",
-      fetched_at:clock(),raw_data:playerStats.data},null,2)+"\n");
+      pitchapi_match_id:target.pitchapi_match_id,provider:"PitchAPI",
+      endpoint:API+"/matches/"+target.pitchapi_match_id+"/players",
+      fetched_at:clock(),status:"endpoint_available",
+      storage_policy:"Player statistics payload omitted pending schema and reuse rights review"
+    },null,2)+"\n");
    }
    manifest.results.push({id:target.official_match_id,status:"verified_match_heatmaps",
     heatmap_file:targetFile,player_stats_file:playerStats.status==="ok"?statsFile:null,
