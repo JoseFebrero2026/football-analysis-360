@@ -89,5 +89,10 @@ test("Import with mocked authenticated provider only, writing per-match samples 
   const report=JSON.parse(await readFile(join(dir,"acquisition-report.json"),"utf8"));
   assert.equal(report.results.length,5);
   assert.equal(report.results.filter(x=>x.status==="verified_match_heatmaps").length,5);
+  // 404 de estadísticas no se disfraza de dato disponible.
+  assert.ok(report.results.every(x=>x.player_stats_file===null));
+  // Identidades y recuentos se mantienen por partido, sin fabricar temporada.
+  assert.equal(saved.season,"2026/27");
+  assert.equal(saved.coverage.matches,1);
  }finally{await rm(dir,{recursive:true,force:true})}
 });
