@@ -22,7 +22,13 @@ test("El informe ISL abre jugador real, cambia de club y limpia datos previos",
   await wait('document.querySelector("#fa360PlayerHeatPitch svg") && document.querySelector("#fa360PlayerHeatStatus").textContent.includes("95 acciones con balón")');
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/Dejan Dražić/);
   await evaluate('document.querySelector("#team").value="FC GOA";document.querySelector("#team").dispatchEvent(new Event("change"))');
-  await wait('document.querySelector("#fa360PlayerHeatSelect").disabled');
+  await wait('document.querySelector("#fa360PlayerHeatSelect").options.length===16 && !document.querySelector("#fa360PlayerHeatSelect").disabled');
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
-  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/N\/D/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/194669/);
+  await evaluate('document.querySelector("#team").value="Kerala Blasters FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#fa360PlayerHeatSelect").options.length===16 && document.querySelector("#fa360PlayerHeatSelect").value===""');
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
+  await evaluate('document.querySelector("#team").value="Bengaluru FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
+  await wait('document.querySelector("#fa360PlayerHeatSelect").disabled');
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
  }));
