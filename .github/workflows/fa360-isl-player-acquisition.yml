@@ -1,0 +1,47 @@
+name: "FA360 | ISL 2026/27 | adquisición individual auditada"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/isl-acquire-player-samples.mjs"
+      - ".github/workflows/fa360-isl-player-acquisition.yml"
+permissions:
+  contents: read
+concurrency:
+  group: fa360-isl-player-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validar API key sin revelarla
+        id: credential
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          if [ -z "$PITCHAPI_API_KEY" ]; then
+            echo "CSU10: sin credencial PITCHAPI_API_KEY. No se realizará ninguna petición ni se inventarán mapas."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Importar cinco encuentros con validación de IDs y coordenadas
+        if: steps.credential.outputs.configured == 'true'
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          node pipeline/isl-acquire-player-samples.mjs data/coverage/isl-player-acquisition-queue-2026-27.json "$RUNNER_TEMP/fa360-isl-import"
+      - name: Guardar resultados para revisión antes de publicar
+        if: steps.credential.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa360-isl-player-acquisition-review
+          path: ${{ runner.temp }}/fa360-isl-import/
+          if-no-files-found: error
+          retention-days: 7
