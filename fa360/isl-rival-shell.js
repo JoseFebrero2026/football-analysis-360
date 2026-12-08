@@ -42,5 +42,6 @@ function build(){
  const source=elt("p","","Fuente espacial de temporada: pendiente de importar.");source.id="rivalVisualSource";root.append(source);
  root.append(elt("p","rival-readme","La ausencia de datos se identifica como N/D y nunca se interpreta como cero. Para guardar el informe en Safari, pulsa Exportar informe PDF y elige Guardar como PDF en el cuadro de impresión."));
 }
+w.addEventListener?.("afterprint",()=>d.body.classList.remove("fa360-print-visual"));
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",build);else build();
 })(window);
