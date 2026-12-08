@@ -171,6 +171,6 @@ function init(){
  render();
  load();
 }
-w.FA360PlayerHeatmaps=Object.freeze({render,valid});
+w.FA360PlayerHeatmaps=Object.freeze({render,valid,reload:load});
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);
