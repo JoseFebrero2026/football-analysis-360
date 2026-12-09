@@ -209,3 +209,67 @@
  #rivalVisualReport .rival-aggregate-card{padding:2mm}
  #rivalVisualReport .rival-aggregate-dashboard{padding:3mm;box-shadow:none;break-inside:avoid}
 }
+
+/* CSU11: Exportar informe PDF = un informe único, no toda la pestaña web.
+   En Safari, la cabecera y el pie de URL/hora los controla el diálogo de impresión. */
+@media print{
+ body.fa360-print-visual header,
+ body.fa360-print-visual footer,
+ body.fa360-print-visual .tabstrip,
+ body.fa360-print-visual #pane-rival > :not(#rivalVisualReport){display:none!important}
+ body.fa360-print-visual #pane-rival{display:block!important;padding:0!important;margin:0!important}
+ body.fa360-print-visual #rivalVisualReport{
+  display:block!important;break-before:auto!important;page-break-before:auto!important;
+  break-inside:auto!important;overflow:visible!important;
+  border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-aggregate-dashboard{
+  break-inside:auto!important;page-break-inside:auto!important;margin:3mm 0!important;
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-aggregate-card,
+ body.fa360-print-visual #rivalVisualReport .rival-report-heading,
+ body.fa360-print-visual #rivalVisualReport .rival-totals,
+ body.fa360-print-visual #rivalVisualReport .rival-report-status{
+  break-inside:avoid;page-break-inside:avoid
+ }
+ body.fa360-print-visual #rivalVisualReport .rival-report-watermark{opacity:.025!important}
+ body.fa360-print-visual #rivalVisualReport .rival-report-actions{display:none!important}
+}
+
+/* CSU12 · Franjas de goles oficiales con cobertura de partidos explícita. */
+.compare-goal-timeline{margin-top:22px;border-top:1px solid #dce8ed;padding-top:15px}
+.compare-goal-timeline>h3{margin:0 0 7px;font-size:19px;color:#143b51}
+.compare-goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0}
+.compare-goal-team{padding:15px;background:#fff;border:1px solid #d5e2e8;border-radius:12px;min-width:0}
+.compare-goal-team h4{margin:0 0 6px;font-size:17px;color:#143b51}
+.compare-goal-coverage{font-size:13px;font-weight:800;color:#124b59;margin:6px 0}
+.compare-goal-note{font-size:11px;color:#5d7080;margin:6px 0 12px}
+.compare-goal-caution,.compare-goal-empty{padding:11px 13px;border-left:4px solid #c69431;background:#fff8e9;font-size:12px;line-height:1.55;color:#685129}
+.compare-goal-legend{font-size:11px;color:#375469;font-weight:700;margin-bottom:8px}
+.compare-goal-bins{display:grid;gap:7px}
+.compare-goal-bin{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(0,1fr);align-items:center;gap:9px}
+.compare-goal-bin>strong{font-size:11px;color:#173b53}
+.compare-goal-value{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:5px;align-items:center;font-size:11px;font-variant-numeric:tabular-nums}
+.compare-goal-track{height:11px;overflow:hidden;background:#e9f0f3;border-radius:15px}
+.compare-goal-fill{display:block;height:100%;border-radius:15px}
+.compare-goal-fill.for{background:#124b59}
+.compare-goal-fill.against{background:#dc9341}
+.compare-goal-sources{font-size:11px;padding-top:7px;border-top:1px solid #e1eaed}
+.compare-goal-sources summary{cursor:pointer;font-weight:700;color:#124b59}
+.compare-goal-sources a{display:block;margin:6px 0;font-size:11px}
+@media(max-width:750px){.compare-goal-grid{grid-template-columns:1fr}}
+@media print{body.fa360-print-comparison .compare-goal-team{padding:8px}body.fa360-print-comparison .compare-goal-bin{gap:4px}body.fa360-print-comparison .compare-goal-sources{display:none!important}.compare-goal-timeline{break-inside:avoid}}
+
+/* CSU12 · Radar colectivo basado en las cinco tasas por partido reales. */
+.compare-radar{margin:18px 0;padding:16px;border:1px solid #d5e2e8;border-radius:12px;background:#fff;break-inside:avoid}
+.compare-radar h3,.compare-coaching-interpretation h3{margin:0 0 12px;color:#143b51;font-size:19px}
+.compare-radar svg{width:100%;height:auto;max-height:490px;display:block;margin:auto}
+.compare-radar-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;font-size:12px;font-weight:800;margin:8px 0}
+.compare-radar-legend span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--radar-team);border-radius:3px;margin-right:6px;vertical-align:middle}
+.compare-radar-note{font-size:12px;color:#567180;line-height:1.55}
+.compare-coaching-interpretation{margin-top:16px;padding:17px;border:1px solid #d7e4ea;border-radius:12px;background:#f7fafb}
+.compare-coaching-interpretation p{line-height:1.55;font-size:13px}
+.compare-observation{color:#1b4051}
+.compare-interpretive-caution{color:#4a6172;border-left:3px solid #d6a53c;padding-left:12px}
+#rivalCoachingInterpretation[hidden]{display:none!important}
+@media print{body.fa360-print-comparison .compare-radar{padding:7px;break-inside:avoid}body.fa360-print-comparison .compare-radar svg{height:80mm;max-height:80mm;width:auto}body.fa360-print-comparison .compare-radar-note{font-size:10px}body.fa360-print-comparison .compare-coaching-interpretation{padding:8px}}

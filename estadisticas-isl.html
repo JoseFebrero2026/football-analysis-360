@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#124b59">
+<meta name="description" content="FOOTBALL ANALYSIS 360° — tabla comparativa de los 13 clubes de la ISL 2026/27. Totales y tasas por partido con corte y procedencia.">
+<title>Estadísticas de competición · ISL 2026/27 | FOOTBALL ANALYSIS 360°</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142d40;background:#f3f6f7}
+*{box-sizing:border-box}body{margin:0;line-height:1.55}a{color:#124b59}a:focus-visible,select:focus-visible{outline:3px solid #d59a16;outline-offset:3px}
+header{background:#12384b;color:white;padding:18px 22px}header .inner{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header strong{font-size:18px;letter-spacing:-.03em}header small{display:block;color:#b9d1da}nav{display:flex;flex-wrap:wrap;gap:15px}nav a{color:white;font-size:13px;font-weight:650}
+main{max-width:1280px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:clamp(28px,4vw,47px);line-height:1.2;margin:0 0 12px;color:#0b3545}
+h2{font-size:21px;margin:0 0 9px}h3{font-size:17px}
+.lead{max-width:920px;color:#496377}.tag{display:inline-block;font-size:12px;font-weight:750;color:#124b59;letter-spacing:.07em;margin-bottom:12px}
+.panel{padding:21px;border:1px solid #dae5e9;border-radius:17px;background:#fff;margin:18px 0;box-shadow:0 8px 26px #0f30410a}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:15px}.controls>div{flex:1;min-width:190px}
+label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}select{width:100%;padding:11px 12px;font-size:14px;border:1px solid #b7cbd4;border-radius:9px;background:white}
+.notice{border-left:4px solid #d3a33a;padding:9px 13px;background:#fff8e9;font-size:13px}
+.table-scroll{max-width:100%;overflow-x:auto;border:1px solid #dce5e9;border-radius:12px}table{border-collapse:collapse;min-width:1010px;width:100%;font-size:12px}
+thead th{background:#12384b;color:white;text-align:right;padding:10px 8px;white-space:nowrap}thead th:nth-child(2){text-align:left}
+tbody tr:nth-child(even){background:#f2f7f8}tbody tr:hover{background:#e5f1f3}
+tbody td,tbody th{border-bottom:1px solid #e0e9ed;padding:9px 8px;text-align:right;font-variant-numeric:tabular-nums}tbody th{text-align:left;white-space:nowrap}
+tbody th a{text-decoration:none;font-weight:750}tbody th a:hover{text-decoration:underline}
+.sources{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px}.sources a{font-weight:750}
+.small{color:#607787;font-size:12px}
+.stats-bar-row{display:grid;grid-template-columns:minmax(120px,235px) minmax(100px,1fr) 65px;align-items:center;gap:10px;margin:8px 0;font-size:12px}
+.stats-bar-row strong{text-align:right;font-variant-numeric:tabular-nums}.stats-bar-track{height:13px;border-radius:15px;background:#e5edef;overflow:hidden}.stats-bar-fill{height:100%;background:#124b59;border-radius:15px}
+.stats-note{font-size:12px;color:#617788}
+.nd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.nd div{background:#f0f3f5;border:1px solid #d9e3e7;padding:15px;border-radius:10px}.nd strong{display:block}.nd small{color:#637b8b}
+footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
+@media(max-width:850px){.nd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.nd{grid-template-columns:1fr}.stats-bar-row{grid-template-columns:minmax(90px,130px) minmax(60px,1fr) 50px;gap:6px;font-size:10px}.panel{padding:15px}}
+@media print{header nav,.controls,#statsBars{display:none!important}.panel{box-shadow:none;break-inside:avoid}body{background:white}main{padding:8px}table{font-size:10px}thead th{background:#12384b!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding:5px}}
+</style></head>
+<body>
+<header><div class="inner"><div><strong>FOOTBALL ANALYSIS 360°</strong><small>Del análisis a la toma de decisiones</small></div>
+<nav aria-label="Navegación principal"><a href="./presentacion-csu14.html">Inicio</a><a href="./piloto-isl.html">Competiciones</a><a href="./demo-csu5.html#compare">Comparar equipos</a><a href="./scouting.html">Jugadores</a></nav></div></header>
+<main>
+<section aria-labelledby="title"><span class="tag">03 · ESTADÍSTICA DE COMPETICIÓN</span>
+<h1 id="title">ISL 2026/27 · Rendimiento de los 13 clubes</h1>
+<p class="lead">Todos los equipos de la misma competición, temporada y corte documental. Compara los totales y tasas por partido de goles, remates, ocasiones y puntos. Los valores provienen de un archivo documentado en el proyecto; no equivalen a eventos espaciales ni sustituyen una auditoría independiente del proveedor.</p>
+<div id="statsStatus" class="notice" role="status" aria-live="polite">Comprobando identidad de competición, consistencia y procedencia…</div>
+</section>
+<section class="panel" aria-labelledby="leagueTableTitle"><h2 id="leagueTableTitle">Clasificación y estadísticas disponibles</h2>
+<div class="controls"><div><label for="metricSelect">Métrica para la comparación visual</label>
+<select id="metricSelect"><option value="shots">Remates por partido</option><option value="chances_created">Ocasiones creadas por partido</option><option value="gf">Goles a favor por partido</option><option value="ga">Goles encajados por partido</option><option value="points">Puntos por partido</option></select></div>
+<div><label for="sortSelect">Orden de la tabla</label><select id="sortSelect"><option value="rank">Clasificación documentada</option><option value="highest">Mayor valor por partido</option><option value="lowest">Menor valor por partido</option></select></div></div>
+<p class="small" id="statsCount">Sin datos todavía.</p>
+<div class="table-scroll"><table aria-describedby="statsContext"><thead><tr><th scope="col">Puesto</th><th scope="col">Club</th><th scope="col">PJ</th><th scope="col">Puntos</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">Remates</th><th scope="col">Ocasiones</th><th scope="col">Pts/PJ</th><th scope="col">GF/PJ</th><th scope="col">GC/PJ</th><th scope="col">Rem/PJ</th><th scope="col">Ocas/PJ</th></tr></thead>
+<tbody id="statsRows"><tr><td colspan="13">Consultando datos…</td></tr></tbody></table></div>
+<p class="small" id="statsContext">El corte y el alcance de las métricas aparecerán tras verificar el archivo.</p>
+<div class="sources" id="statsSources"></div></section>
+<section class="panel" id="statsBars" aria-label="Comparación visual por partido"><h2>Comparación visual</h2><p>Selecciona una métrica para ver todos los equipos.</p></section>
+<section class="panel"><h2>Estadística avanzada y datos espaciales</h2>
+<p class="lead">Una clasificación con remates acumulados no permite deducir dónde se realizaron, qué jugador participó ni el número de pases entre dos futbolistas. Para mostrar estos indicadores hacen falta eventos acreditados de la temporada y cobertura explícita por encuentro.</p>
+<div class="nd"><div><strong>xG / xGA</strong><small>N/D · sin cobertura homogénea verificada para los 13 clubes</small></div>
+<div><strong>Mapas de calor</strong><small>Solo en partidos con coordenadas autorizadas</small></div>
+<div><strong>Redes de pases</strong><small>Solo con relaciones entre jugadores verificadas</small></div>
+<div><strong>Remates geolocalizados</strong><small>La cifra total no acredita coordenadas</small></div></div>
+<a href="./demo-csu5.html#rival">Consultar los campogramas realmente disponibles por club</a>
+<p class="small">Los datos ausentes se presentan como N/D. Nunca como cero, muestras inventadas o mapas de otra temporada.</p></section>
+</main><footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · Fuente documental con corte 06/12/2026</footer>
+<script src="./fa360/isl-league-stats.js?v=20261209-csu12"></script>
+</body></html>

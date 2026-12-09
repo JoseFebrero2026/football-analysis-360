@@ -75,7 +75,7 @@ function drawCommonMetrics(players,target,roleId){
  }
  const scale=make("p","Cada indicador utiliza su propia escala visual. Un valor mayor no significa necesariamente mejor rendimiento.");scale.className="small";target.append(scale);
 }
-export function renderPlayerComparison(container,{request,watchlist,recoverRequest,fitLibrary,planning=null}={}){
+export function renderPlayerComparison(container,{request,watchlist,recoverRequest,fitLibrary,planning=null,initial=null}={}){
  const client=createHistoricalClient(request);
  let cancelled=false,busy=false,players=[],matches=[],season="2025/2026",sampleCut="",disposeReport=()=>{};
  const root=make("section");root.className="cmp";
@@ -93,6 +93,7 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
  const seasonSelect=select([["2025/2026","2025/26"],["2026/2027","2026/27"]]);
  seasonSelect.style.maxWidth="220px";
  if(planning)seasonSelect.value=planning.season;
+ else if(["2025/2026","2026/2027"].includes(initial?.season))seasonSelect.value=initial.season;
  const load=make("button","Cargar datos almacenados"),auditCalendar=make("button","Auditar solo calendario"),contrastCalendar=make("button","Contrastar calendario con PitchAPI");
  const syncContrast=()=>{contrastCalendar.disabled=busy||seasonSelect.value!=="2025/2026"||typeof recoverRequest!=="function"};seasonSelect.addEventListener("change",()=>{syncContrast();auditHost.hidden=true});syncContrast();
  const status=make("div","Seleccione la temporada y pulse Cargar datos almacenados.");status.className="status";
@@ -211,9 +212,17 @@ export function renderPlayerComparison(container,{request,watchlist,recoverReque
    });
    candidates.setData(players.map(p=>pitchSampleProfile(p,{competition:"IND_1_super-league",asOf:sampleCut})),roleSelect.value);
    choices.hidden=false;updateSelection();
+   let entryClubNote="";
+   if(!planning&&initial?.team){
+    const normalizeClub=name=>String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const requested=normalizeClub(initial.team);
+    const matched=teams.find(([,label])=>normalizeClub(label)===requested);
+    if(matched){refs[0].team.value=matched[0];refresh(0);entryClubNote=" · Equipo de entrada: "+matched[1]+" (elige jugador).";}
+    else entryClubNote=" · Equipo de entrada sin jugadores observados en la temporada cargada; puedes elegir otro.";
+   }
    let handoffNote="";
    if(planning&&planning.season===season){const pair=resolvePlanningPair(planning,players);countSelect.value="2";updateSelection();[pair.incumbent,pair.candidate].forEach((p,i)=>{if(p){refs[i].team.value=p.clubId;refresh(i);refs[i].player.value=p.id}});updateSelection();handoffNote=pair.incumbent&&pair.candidate?" · Integrante y candidato seleccionados por ID.":!pair.incumbent?" · Integrante sin muestra en el club/temporada seleccionados.":pair.candidateFound?" · El candidato tiene varios clubes observados; selecciona el club explícitamente.":" · Candidato no observado en esta temporada.";planning=null}
-   progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D."+handoffNote);
+   progressText("Temporada "+season+" · "+matches.length+" partidos finalizados · "+players.length+" jugadores identificados. Los datos no observados se muestran como N/D."+handoffNote+entryClubNote);
   }catch(e){if(!cancelled)progressText(signal.aborted?"Lectura cancelada; sin agregados de jugadores.":"Carga incompleta: "+String(e.message||e),!signal.aborted)}
   finally{controller=null;cancelLoad.hidden=true;busy=false;load.disabled=auditCalendar.disabled=false;seasonSelect.disabled=false;progress.style.display="none";syncContrast()}
  };
