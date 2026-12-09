@@ -102,6 +102,7 @@ function render(){
 }
 async function boot(){
  window.FA360TeamGoals={render};
+ for(const id of ["compareClubA","compareClubB"])document.getElementById(id)?.addEventListener("change",render);
  try{
   const responses=await Promise.all([
    fetch(URL_GOALS,{cache:"no-store"}),fetch(URL_TOTALS,{cache:"no-store"})
