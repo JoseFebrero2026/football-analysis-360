@@ -23,7 +23,7 @@ test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
  assert.match(css,/\.club-watermark img/);
  assert.match(css,/\.page-shell\{position:relative;z-index:1/);
  for(const target of ["#rival","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
- assert.match(html,/href="\.\/piloto-isl\.html#analisis-visual-actual"/);
+ assert.match(html,/href="\.\/piloto-isl\.html"/);
  assert.match(html,/href="\.\/scouting\.html"/);
  assert.match(html,/href="\.\/warehouse\.html"/);
 });
@@ -46,7 +46,7 @@ test("No se presentan los seis partidos incompletos como temporada oficial",()=>
  assert.match(html,/No se mostrarán contadores de liga hasta verificar/);
  assert.doesNotMatch(html,/id="visual"/);
  assert.doesNotMatch(html,/Laboratorio de análisis visual/);
- assert.match(html,/histórico individual en Scouting/);
+ assert.match(html,/Jugadores e histórico/);
  assert.match(html,/Las estadísticas individuales ausentes no se sustituyen por estimaciones/);
  assert.doesNotMatch(source,/spatial-season-summary-v1/);
  assert.match(source,/metadata_reverified_at/);
@@ -84,7 +84,7 @@ test("Los informes tienen acceso propio y distinguen público, privado y alcance
  assert.match(html,/id="homePrivateSeason"/);
  assert.match(html,/fa360-home-routes\.js/);
  assert.doesNotMatch(html,/href="\.\/informe-rival-odisha\.html"/);
- assert.match(html,/Corte automático de vídeo pendiente/);
+ assert.match(html,/Herramientas complementarias: informes PDF, vídeo/);
  assert.match(html,/quedan por contrastar su cobertura efectiva/);
 });
 test("El centro de scouting muestra planificación y encaje y conserva los enlaces existentes",()=>{
@@ -116,7 +116,7 @@ test("La portada prioriza exactamente cinco funciones y conserva las herramienta
  assert.match(html,/id="herramientas-complementarias"/);
  assert.match(html,/id="homeRivalClub"/);
  assert.match(html,/id="homePrivateClub"/);
- assert.match(html,/temporada actual/);
+ assert.match(html,/temporada\.? Mapas de calor/);
  assert.match(html,/hasta cinco jugadores/i);
  assert.match(css,/\.core-priorities\{display:grid/);
  assert.match(css,/@media\(max-width:650px\)\{\.core-priorities\{grid-template-columns:1fr/);
