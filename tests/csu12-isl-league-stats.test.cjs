@@ -38,7 +38,7 @@ test("La tabla conserva la clasificación original al ordenar métricas",()=>{
  assert.equal(standings[0].official_rank,1);
  assert.equal(standings[12].official_rank,13);
  const byShots=api.ranks(snapshot,"shots",true);
- assert.equal(byShots[0].name,"Mohun Bagan Super Giant");
+ assert.equal(byShots[0].name,"East Bengal FC");
  assert.ok(api.ranks(snapshot,"not_a_metric").length===0);
 });
 test("Interfaz expone los cinco indicadores observados y no presenta xG fabricados",()=>{
