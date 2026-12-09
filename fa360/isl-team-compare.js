@@ -79,11 +79,94 @@ function bars(root,a,b){
   root.append(card);
  }
 }
+
+/* Radar colectivo. Escala porcentual respecto al máximo de la liga en el MISMO corte.
+   No es un percentil; en GC se invierte para que hacia fuera signifique mejor. */
+const RADAR_FIELDS=Object.freeze([
+ {key:"points",label:"Puntos/PJ",higher:true},
+ {key:"gf",label:"Goles/PJ",higher:true},
+ {key:"ga",label:"Menos GC/PJ",higher:false},
+ {key:"shots",label:"Remates/PJ",higher:true},
+ {key:"chances_created",label:"Ocasiones/PJ",higher:true}
+]);
+function radarValues(data,club){
+ if(!data||!club||!audit(data))return null;
+ const matches=RADAR_FIELDS.map(field=>{
+  const all=data.clubs.map(c=>metric(c,field.key));
+  if(all.some(v=>v===null))return null;
+  const max=Math.max(...all),val=metric(club,field.key);
+  if(max<=0||val===null)return null;
+  const norm=field.higher?val/max:1-val/max;
+  return {key:field.key,label:field.label,raw:val,relative:Math.max(0,Math.min(1,norm))};
+ });
+ return matches.some(v=>v===null)?null:matches;
+}
+function renderRadar(first,second){
+ const host=el("compareRadar");if(!host)return;
+ clear(host);
+ host.append(tag("h3","Radar comparativo · indicadores ISL 2026/27"));
+ if(!first||!second||!snapshot||first.isl_club_id===second.isl_club_id){
+  host.append(tag("p","Selecciona dos clubes distintos para construir el radar con el mismo corte y fuente.","compare-radar-note"));return;
+ }
+ const aa=radarValues(snapshot,first),bb=radarValues(snapshot,second);
+ if(!aa||!bb){host.append(tag("p","N/D · faltan indicadores comparables de la liga para construir el radar.","compare-radar-note"));return}
+ const ns="http://www.w3.org/2000/svg";
+ const svg=(name,attrs={})=>{const x=d.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));return x};
+ const diagram=svg("svg",{viewBox:"0 0 760 510",role:"img","aria-label":"Radar de cinco indicadores por partido, relativos a los 13 clubes: "+first.name+" y "+second.name});
+ const cx=380,cy=251,r=155,N=RADAR_FIELDS.length,angle=i=>-Math.PI/2+i*2*Math.PI/N;
+ const pt=(i,value)=>[cx+r*value*Math.cos(angle(i)),cy+r*value*Math.sin(angle(i))];
+ const polygon=(points,attrs)=>svg("polygon",{points:points.map(p=>p.join(",")).join(" "),...attrs});
+ for(const step of [.25,.5,.75,1])diagram.append(polygon(RADAR_FIELDS.map((_,i)=>pt(i,step)),{fill:"none",stroke:"#b6cdd6","stroke-width":1,"stroke-dasharray":step===1?"none":"4 5"}));
+ RADAR_FIELDS.forEach((field,i)=>{
+  const end=pt(i,1);
+  diagram.append(svg("line",{x1:cx,y1:cy,x2:end[0],y2:end[1],stroke:"#b6cdd6","stroke-width":1}));
+  const place=pt(i,1.22),label=svg("text",{x:place[0],y:place[1],"text-anchor":"middle",fill:"#164054","font-size":15,"font-weight":700});
+  label.textContent=field.label;diagram.append(label);
+ });
+ for(const [vals,color] of [[aa,"#1b5879"],[bb,"#e2a72c"]]){
+  const coords=vals.map((v,i)=>pt(i,v.relative));
+  diagram.append(polygon(coords,{fill:color,"fill-opacity":".20",stroke:color,"stroke-width":3,"stroke-linejoin":"round"}));
+  coords.forEach(([x,y])=>diagram.append(svg("circle",{cx:x,cy:y,r:4.5,fill:color,stroke:"#fff","stroke-width":1.5})));
+ }
+ host.append(diagram);
+ const legend=tag("div",undefined,"compare-radar-legend");
+ for(const [club,color] of [[first,"#1b5879"],[second,"#e2a72c"]]){
+  const entry=tag("span",club.name);entry.style.setProperty("--radar-team",color);legend.append(entry);
+ }
+ host.append(legend);
+ const detail=tag("p","Normalización descriptiva: 100 % = mayor tasa observada entre los 13 clubes en este corte; en goles encajados se invierte (0 = mayor GC/PJ). Una posición cercana al centro NO significa 0 goles reales. No es un radar de métricas tácticas ni de eventos espaciales.","compare-radar-note");
+ host.append(detail);
+}
+function interpretation(first,second){
+ const host=el("compareInterpretation");if(!host)return;
+ clear(host);
+ host.append(tag("h3","Interpretación para el cuerpo técnico · comparación A/B"));
+ if(!first||!second||first.isl_club_id===second.isl_club_id){
+  host.append(tag("p","Selecciona dos equipos distintos para obtener una lectura estadística de los indicadores disponibles."));return;
+ }
+ const observed=tag("p",undefined,"compare-observation");
+ const keys=[["points","puntos/PJ"],["gf","GF/PJ"],["ga","GC/PJ"],["shots","remates/PJ"],["chances_created","ocasiones creadas/PJ"]];
+ const segments=keys.map(([key,label])=>label+": "+first.name+" "+format(metric(first,key))+", "+second.name+" "+format(metric(second,key)));
+ observed.textContent="Datos observados · corte "+snapshot.results_cutoff+". "+segments.join(" · ")+".";
+ host.append(observed);
+ const advantages=keys.filter(([key])=>{
+  const a=metric(first,key),b=metric(second,key);
+  return a!==null&&b!==null&&(key==="ga"?a<b:a>b);
+ }).map(([,label])=>label);
+ const summary=tag("p",advantages.length?
+  first.name+" presenta mejor valor que "+second.name+" en "+advantages.length+" de los cinco indicadores observados ("+advantages.join(", ")+"). Esto describe diferencias de rendimiento, no causas tácticas."
+  :"No se observa una ventaja uniforme del equipo A en estos cinco indicadores; conviene examinar cada tasa antes de concluir.", "compare-observation");
+ host.append(summary);
+ host.append(tag("p","Hipótesis por contrastar con vídeo y eventos: origen de los remates, comportamiento en presión, zonas de progresión, relaciones de pase y estructura defensiva. No se infieren de esta tabla.","compare-interpretive-caution"));
+ host.append(tag("p","Decisión para el cuerpo técnico: utilizar estas cifras como guía para seleccionar secuencias de vídeo, no para recomendar un sistema, un ajuste de presión o una debilidad por carril sin evidencia táctica.","compare-interpretive-caution"));
+}
+
 function byId(value){return snapshot?.clubs.find(x=>String(x.isl_club_id)===String(value))||null}
 function render(){
  const first=byId(el("compareClubA")?.value),second=byId(el("compareClubB")?.value);
  const s=el("compareSummary"),b=el("compareBars");
  clear(s);clear(b);
+ renderRadar(first,second);interpretation(first,second);
  for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=true}
  if(!snapshot){setStatus("Todavía no se ha validado la clasificación de los 13 clubes.",false);return}
  if(!first||!second){setStatus("Selecciona dos clubes distintos de la ISL para comparar sus cifras de 2026/27.",false);return}
@@ -137,6 +220,6 @@ function init(){
  w.addEventListener("afterprint",()=>d.body.classList.remove("fa360-print-comparison"));
  load();
 }
-w.FA360TeamCompare={audit,metric,render,load};
+w.FA360TeamCompare={audit,metric,radarValues,render,load};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);
