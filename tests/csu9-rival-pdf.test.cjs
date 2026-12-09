@@ -12,7 +12,7 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     await evaluate('window.qaIdentity=123');
     for(const club of ["FC GOA","Odisha FC"]){
       await evaluate(`document.querySelector("#team").value=${JSON.stringify(club)}; document.querySelector("#team").dispatchEvent(new Event("change"))`);
-      await wait('!!document.querySelector("#rivalTotalsSource a") && !!document.querySelector("#currentLanes .rival-missing-indicator")');
+      await wait('!!document.querySelector("#rivalTotalsSource a") && !!document.querySelector("#currentLanes svg") && document.querySelector("#currentLanesFoot")?.textContent.includes("remates")');
       assert.equal(await evaluate('document.querySelector("#rivalVisualTeam").textContent'),club+" · 2026/27");
       assert.equal(await evaluate('document.querySelector("#rivalReportWatermark").hidden'),false);
       assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--navy").trim()'),club==="FC GOA"?"#1C2453":"#212051");
@@ -24,12 +24,12 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     assert.match(info,/Page size:\s+84[01][.\d]* x 59[45][.\d]* pts/);
     const text=execFileSync("pdftotext",["-layout","-","-"],{input:pdf,encoding:"utf8"}).normalize("NFC");
     for(const title of ["Resultados recientes","Lectura del rendimiento","Odisha FC","Mapa de calor","Red de pases",
-      "Remates a favor","Remates en contra","Progresiones ofensivas","Fuente espacial","Clasificación","Ocasiones creadas"]){
+      "Remates a favor","Remates en contra","Zonas de remate","Fuente espacial","Clasificación","Ocasiones creadas"]){
       assert.ok(text.includes(title),title+" falta en el PDF");
     }
     assert.ok(text.includes("Interpretación para el cuerpo técnico"));
     assert.doesNotMatch(text,/2021\/22|StatsBomb|Exportar informe PDF|Plantillas archivadas/);
-    assert.match(text,/Sin cobertura espacial|N\/D/,"El PDF indica la cobertura sin mostrar un campo vacío");
+    assert.match(text,/NO progresiones|N\/D/,"El PDF distingue zonas de remate de las progresiones no acreditadas");
     assert.match(text,/Red de relaciones de pase|Esquema de conexiones/,
       "La red muestra relaciones verificadas sin fingir posicionamiento espacial.");
   }, `const originalFetch=window.fetch;
