@@ -41,6 +41,7 @@ test("Se conservan jugador y minuto originales en los remates sin fabricar segun
 });
 test("El quinto campo distingue explícitamente zonas de remate de las progresiones",()=>{
  assert.match(code,/Zonas de remate · NO progresiones ofensivas/);
+ assert.match(code,/\["Banda izquierda","Carril central","Banda derecha"\]/);
  assert.match(code,/No refleja trayectorias, progresiones por carril ni toda la temporada/);
  assert.match(code,/Solo ubicación transversal de remates · NO progresiones/);
  assert.match(code,/shot\.minute===null\?"Minuto N\/D"/);
