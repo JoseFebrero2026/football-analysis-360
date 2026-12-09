@@ -48,7 +48,8 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
     await wait('document.querySelector("#rivalReportClubBadge img")?.naturalWidth > 0 && document.querySelector("#rivalAggregateDashboard .rival-aggregate-card")');
     assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim()'), "#2B479C");
     assert.match(await evaluate('document.querySelector("#rivalReportClubBadge img").src'), /Bengaluru_FC\.svg$/);
-    assert.equal(await evaluate('document.querySelector(".rival-visual-grid").hidden'), true);
+    assert.equal(await evaluate('document.querySelector(".rival-visual-grid").hidden'), false);
+    assert.equal(await evaluate('document.querySelectorAll(".rival-visual-grid .rival-pitch-unavailable").length'), 5);
     await evaluate('document.querySelector("#rivalVisualReport").scrollIntoView({behavior: "instant"})');
     await capture("03-rival");
 
