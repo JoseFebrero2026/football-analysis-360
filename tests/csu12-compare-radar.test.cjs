@@ -35,6 +35,8 @@ test("La interfaz distingue radar cuantitativo de redes de pase con coordenadas"
  assert.match(html,/id="compareRadar"/);
  assert.match(html,/id="compareInterpretation"/);
  assert.match(html,/id="rivalCoachingInterpretation"/);
+ assert.match(html,/Interpretación para el cuerpo técnico · equipo seleccionado/);
+ assert.match(html,/<h3>Interpretación para el cuerpo técnico · comparación A\/B<\/h3>/);
  assert.match(js,/function renderRadar\(/);
  assert.match(js,/function interpretation\(/);
  assert.match(js,/No es un radar de métricas tácticas ni de eventos espaciales/);
