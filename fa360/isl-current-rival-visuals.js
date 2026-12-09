@@ -8,8 +8,9 @@ const SEASON="2026/27", LEAGUE="IND_1_super-league";
 const PITCH_NS="http://www.w3.org/2000/svg";
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
 const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
+const PLAYER_GRID_URLS=["./data/verified/isl-player-action-heatmaps-194658.json","./data/verified/isl-player-action-heatmaps-194669.json"];
 const KINDS=["actions","passes","shots","progressions"];
-const cache={spatial:null,totals:null,error:null,loaded:false};
+const cache={spatial:null,totals:null,playerGrids:[],error:null,loaded:false};
 const byId=id=>global.document.getElementById(id);
 function number(n){return typeof n==="number"&&Number.isFinite(n)}
 function coords(e){return e&&number(e.x)&&number(e.y)&&e.x>=0&&e.x<=100&&e.y>=0&&e.y<=100}
@@ -368,6 +369,49 @@ function passEvidence(doc,team){
  return matches.map(m=>({match:m,summary:m.passes_summary?.[identity(m,team)]}))
   .filter(x=>x.summary?.frame==="orientation_not_certified"&&Array.isArray(x.summary.edges)&&x.summary.edges.length>0&&x.summary.window?.kind==="first_substitution"&&number(x.summary.window.until_seconds)&&x.summary.window.until_seconds>0&&x.summary.edges.every(e=>e?.from&&e?.to&&Number.isSafeInteger(e.count)&&e.count>0));
 }
+/* Datos de pases y centros de acciones, del MISMO partido y jugador.
+   Las posiciones representan acciones con balón del partido COMPLETO,
+   NO posiciones reales ni ubicaciones de pases hasta la sustitución. */
+function renderPitchPassNetwork(doc,team){
+ const holder=byId("currentNetwork"),note=byId("currentNetworkFoot");
+ if(!holder||!note||!global.FA360PassPitch?.build||!audit(doc).ok)return false;
+ const matches=passEvidence(doc,team);
+ for(const {match} of matches){
+  const grid=cache.playerGrids.find(g=>String(g?.isl_match_id)===String(match.isl_match_id));
+  if(!grid)continue;
+  const id=identity(match,team);
+  const model=global.FA360PassPitch.build(grid,match,id);
+  if(!model)continue;
+  const p=basePitch("Red de relaciones de pases en campo, "+team+" · partido "+model.matchId);
+  const nodes=new Map(model.nodes.map(n=>[n.id,n]));
+  const strongest=model.links.slice(0,40),max=Math.max(1,...strongest.map(e=>e.count));
+  for(const edge of strongest){
+   const from=nodes.get(edge.from),to=nodes.get(edge.to);
+   if(!from||!to)continue;
+   const line=svg("line",{x1:px(from.x),y1:py(from.y),x2:px(to.x),y2:py(to.y),
+    stroke:"#efb93f","stroke-width":(1+5*edge.count/max).toFixed(2),opacity:".66"});
+   const tip=svg("title");tip.textContent=from.name+" → "+to.name+" · "+edge.count+" pases hasta la primera sustitución";
+   line.append(tip);p.append(line);
+  }
+  for(const n of model.nodes){
+   const point=svg("circle",{cx:px(n.x),cy:py(n.y),r:12,fill:"#f8d264",stroke:"#103a48","stroke-width":2});
+   const tip=svg("title");tip.textContent=n.name+" · "+n.actions+" acciones con balón en todo el partido";
+   point.append(tip);p.append(point);
+   const shirt=svg("text",{x:px(n.x),y:py(n.y)+4,"text-anchor":"middle",fill:"#092d3b","font-size":12,"font-weight":900});
+   shirt.textContent=String(n.shirt??"•");p.append(shirt);
+  }
+  holder.closest(".rival-pitch-card")?.classList.remove("rival-no-spatial-data");
+  holder.replaceChildren(p);
+  const minutes=(model.windowSeconds/60).toLocaleString("es-ES",{maximumFractionDigits:1});
+  note.textContent="11 jugadores identificados · partido "+model.matchId+" ("+model.matchDate+
+   "). Nodos = centro ponderado de acciones CON BALÓN durante el partido completo ("+
+   model.actionsInMatch+" acciones), NO posición media real. Conexiones y grosor = "+
+   model.links.reduce((sum,e)=>sum+e.count,0)+" pases hasta la primera sustitución ("+
+   minutes+" min). Ventanas diferentes; sin extrapolar a temporada.";
+  return true;
+ }
+ return false;
+}
 function renderPassEvidence(doc,team){
  const holder=byId("currentNetwork");
  const note=byId("currentNetworkFoot");
@@ -470,7 +514,8 @@ function render(){
  }
  const sum=a=>a.reduce((x,y)=>x+y,0);
  visual("currentHeat","Densidad de acciones actuales de "+team,model,"actions",p=>drawHeat(p,model),sum(model.heat));
- if(!renderPassEvidence(doc,team))visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
+ if(!renderPitchPassNetwork(doc,team)&&!renderPassEvidence(doc,team))
+  visual("currentNetwork","Conexiones de pase actuales de "+team,model,"passes",p=>drawNetwork(p,model),model.links.length);
  if(model.kind.passes.available){
   const firstSub=model.kind.passes.matches.every(m=>m.networks[identity(m,team)].window?.kind==="first_substitution");
   const foot=byId("currentNetworkFoot");if(foot&&firstSub)foot.textContent+=" · Red hasta la primera sustitución.";
@@ -497,12 +542,13 @@ function render(){
  }
 }
 async function load(){
- const reads=await Promise.allSettled([SPATIAL,TOTALS].map(async url=>{
+ const reads=await Promise.allSettled([SPATIAL,TOTALS,...PLAYER_GRID_URLS].map(async url=>{
   const response=await global.fetch(url+"?v=20261207",{cache:"no-store"});
   if(!response.ok)throw Error("HTTP "+response.status);return response.json();
  }));
  cache.spatial=reads[0].status==="fulfilled"?reads[0].value:null;
  cache.totals=reads[1].status==="fulfilled"?reads[1].value:null;
+ cache.playerGrids=reads.slice(2).filter(r=>r.status==="fulfilled").map(r=>r.value);
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
