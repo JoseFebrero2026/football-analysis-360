@@ -115,15 +115,21 @@ function paint(id,title,draw,available,count,reason,kind){
   draw(pitch);if(count===0)stamp(pitch,"0 acciones registradas");
   holder.append(pitch);
  }else{
-  // Lack of coordinate events is not a blank full-size football pitch.
+  // Mantener el terreno visible para que la ausencia sea comprensible, nunca
+  // dibujar acciones o posiciones ficticias sobre él.
+  const field=kind==="shots"?halfPitch(title):basePitch(title);
+  field.classList.add("rival-pitch-unavailable");
+  field.setAttribute("aria-label",title+"; N/D, sin eventos espaciales acreditados");
+  holder.append(field);
   const info=global.document.createElement("div");
   info.className="rival-missing-indicator";
-  const title=global.document.createElement("strong");title.textContent="Sin cobertura espacial";
+  info.setAttribute("role","status");
+  const heading=global.document.createElement("strong");heading.textContent="N/D · Sin eventos geolocalizados";
   const detail=global.document.createElement("span");
   detail.textContent=kind==="progressions"?
-   "No hay secuencias de progresión por carriles verificadas para calcular porcentajes.":
-   "No constan coordenadas actuales verificadas para esta visualización.";
-  info.append(title,detail);holder.append(info);
+   "No hay progresiones verificadas para calcular porcentajes por carril.":
+   "Sin coordenadas actuales acreditadas para este club. Campo de referencia, no mapa de acciones.";
+  info.append(heading,detail);holder.append(info);
  }
  const foot=byId(id+"Foot");if(foot)foot.textContent=available?reason:("N/D · "+reason);
 }
@@ -407,7 +413,9 @@ function render(){
   "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
  const hasSpatial=parts.length>0;
  const grid=byId("currentHeat")?.closest(".rival-visual-grid");
- if(grid)grid.hidden=!hasSpatial;
+ // Los cinco módulos tácticos permanecen accesibles con N/D cuando no hay
+ // eventos. La radiografía estadística colectiva se presenta además.
+ if(grid)grid.hidden=false;
  renderAggregateDashboard(team,!hasSpatial);
  const intro=byId("rivalVisualReport")?.querySelector(".rival-report-heading p");
  if(intro)intro.textContent=hasSpatial?
