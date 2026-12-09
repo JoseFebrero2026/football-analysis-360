@@ -74,7 +74,8 @@ test("El centro de scouting enlaza a los módulos reales, separados por acceso",
 });
 
 test("Los informes tienen acceso propio y distinguen público, privado y alcance histórico",()=>{
- assert.match(html,/href="#informes-fa360" class="nav-side"/);
+ assert.match(html,/id="herramientas-complementarias"/);
+ assert.match(html,/<summary>Herramientas complementarias/);
  assert.match(html,/id="informes-fa360"/);
  for(const target of ["./demo-csu5.html#rival","./directorio-jugadores.html","./estudio-individual.html","./index.html#5/5","./index.html#4/4"])assert.ok(html.includes('href="'+target+'"'),target);
  assert.match(html,/id="homeRivalClub"/);
@@ -102,4 +103,21 @@ test("Cuadernos privados mantienen claves y no se presentan como motores",()=>{
  const demo=fs.readFileSync(path.resolve(__dirname,"../demo-csu5.html"),"utf8");
  assert.match(demo,/href="\.\/presentacion-csu14\.html"/);
  assert.match(demo,/href="\.\/scouting\.html"/);
+});
+
+test("La portada prioriza exactamente cinco funciones y conserva las herramientas de apoyo",()=>{
+ const cards=html.match(/class="module paper-card core-module"/g)||[];
+ assert.equal(cards.length,5);
+ for(const expected of [
+  "Seguimiento de equipos","Comparar equipos","Datos de la competición",
+  "Jugadores e histórico","Comparar jugadores"
+ ])assert.ok(html.includes("<strong>"+expected+"</strong>"),expected);
+ assert.match(html,/id="funciones-principales"/);
+ assert.match(html,/id="herramientas-complementarias"/);
+ assert.match(html,/id="homeRivalClub"/);
+ assert.match(html,/id="homePrivateClub"/);
+ assert.match(html,/temporada actual/);
+ assert.match(html,/hasta cinco jugadores/i);
+ assert.match(css,/\.core-priorities\{display:grid/);
+ assert.match(css,/@media\(max-width:650px\)\{\.core-priorities\{grid-template-columns:1fr/);
 });
