@@ -112,15 +112,15 @@ function renderRadar(first,second){
  if(!aa||!bb){host.append(tag("p","N/D · faltan indicadores comparables de la liga para construir el radar.","compare-radar-note"));return}
  const ns="http://www.w3.org/2000/svg";
  const svg=(name,attrs={})=>{const x=d.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));return x};
- const diagram=svg("svg",{viewBox:"0 0 760 510",role:"img","aria-label":"Radar de cinco indicadores por partido, relativos a los 13 clubes: "+first.name+" y "+second.name});
- const cx=380,cy=251,r=155,N=RADAR_FIELDS.length,angle=i=>-Math.PI/2+i*2*Math.PI/N;
+ const diagram=svg("svg",{viewBox:"0 0 640 450",role:"img","aria-label":"Radar de cinco indicadores por partido, relativos a los 13 clubes: "+first.name+" y "+second.name});
+ const cx=320,cy=226,r=176,N=RADAR_FIELDS.length,angle=i=>-Math.PI/2+i*2*Math.PI/N;
  const pt=(i,value)=>[cx+r*value*Math.cos(angle(i)),cy+r*value*Math.sin(angle(i))];
  const polygon=(points,attrs)=>svg("polygon",{points:points.map(p=>p.join(",")).join(" "),...attrs});
  for(const step of [.25,.5,.75,1])diagram.append(polygon(RADAR_FIELDS.map((_,i)=>pt(i,step)),{fill:"none",stroke:"#b6cdd6","stroke-width":1,"stroke-dasharray":step===1?"none":"4 5"}));
  RADAR_FIELDS.forEach((field,i)=>{
   const end=pt(i,1);
   diagram.append(svg("line",{x1:cx,y1:cy,x2:end[0],y2:end[1],stroke:"#b6cdd6","stroke-width":1}));
-  const place=pt(i,1.22),label=svg("text",{x:place[0],y:place[1],"text-anchor":"middle",fill:"#164054","font-size":15,"font-weight":700});
+  const place=pt(i,1.18),label=svg("text",{x:place[0],y:place[1],"text-anchor":"middle",fill:"#164054","font-size":15,"font-weight":700});
   label.textContent=field.label;diagram.append(label);
  });
  for(const [vals,color] of [[aa,"#1b5879"],[bb,"#e2a72c"]]){
