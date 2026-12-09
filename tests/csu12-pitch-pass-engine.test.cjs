@@ -26,7 +26,8 @@ test("Cada red publicada tiene once jugadores identificados y enlaces del mismo 
    assert.equal(network.nodes.length,11,team.name);
    assert.ok(network.links.length>40,team.name);
    assert.ok(network.nodes.every(n=>n.x>=0&&n.x<=100&&n.y>=0&&n.y<=100));
-   assert.equal(network.links.reduce((s,e)=>s+e.count,0),match.passes_summary[team.pitchapi_team_id].total_passes);
+   assert.equal(network.links.reduce((s,e)=>s+e.count,0)+network.selfPassesOmitted,match.passes_summary[team.pitchapi_team_id].total_passes);
+   assert.equal(network.passesInSource,match.passes_summary[team.pitchapi_team_id].total_passes);
    assert.equal(network.windowSeconds,match.passes_summary[team.pitchapi_team_id].window.until_seconds);
    assert.equal(network.actionsInMatch,team.team_actions);
   }
