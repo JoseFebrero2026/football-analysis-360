@@ -6,6 +6,7 @@ const path=require("node:path");
 const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
 const doc=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-194658.json"),"utf8"));
+const goaKerala=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-194669.json"),"utf8"));
 const source=fs.readFileSync(path.join(root,"fa360/isl-player-action-heatmaps-view.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"demo-csu5.html"),"utf8");
 const ctx={window:{document:{readyState:"loading",addEventListener(){}},addEventListener(){}}};
@@ -32,4 +33,24 @@ test("Vista por jugador incluye datos de procedencia y se monta en Rival",()=>{
  assert.match(source,/documented_on_ball_actions|acciones con balón/);
  assert.match(source,/NO representa desplazamientos sin balón ni totales de temporada/);
  assert.match(source,/getElementById|function byId/);
+});
+
+test("30 mapas adicionales de Goa–Kerala, 1208 acciones reales del partido 194669",()=>{
+ assert.ok(api.valid(goaKerala));
+ assert.equal(goaKerala.coverage.players_with_grid,30);
+ assert.equal(goaKerala.coverage.documented_actions,1208);
+ assert.deepEqual(goaKerala.teams.map(t=>t.player_count),[15,15]);
+ assert.deepEqual(goaKerala.teams.map(t=>t.team_actions),[661,547]);
+ assert.equal(goaKerala.isl_match_id,"194669");
+});
+test("Rechaza otras muestras y no permite reutilizar identidad de otro encuentro",()=>{
+ const bad=structuredClone(goaKerala);
+ bad.isl_match_id="194672";
+ assert.equal(api.valid(bad),false);
+ const foreign=structuredClone(goaKerala);
+ foreign.competition="other";
+ assert.equal(api.valid(foreign),false);
+ const corrupted=structuredClone(goaKerala);
+ corrupted.teams[0].players[0].cells[0][2]++;
+ assert.equal(api.valid(corrupted),false);
 });
