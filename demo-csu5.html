@@ -115,6 +115,7 @@ body.has-club-crest .club-watermark{opacity:.105}
  <p id="compareStatus" class="rival-report-status" role="status" aria-live="polite">Consultando clasificación y métricas de los 13 clubes.</p>
  <div id="compareSummary" class="compare-summary"></div>
  <div id="compareBars" class="compare-bars" aria-label="Gráficos de rendimiento comparado"></div>
+ <section id="compareInterpretation" class="compare-coaching-interpretation" aria-label="Interpretación comparada para el cuerpo técnico" aria-live="polite"><h3>Interpretación para el cuerpo técnico · comparación A/B</h3><p>Selecciona dos clubes para consultar diferencias estadísticas observadas, límites de los datos y aspectos que requieren vídeo.</p></section>
   <section id="compareGoalTimeline" class="compare-goal-timeline" aria-label="Goles oficiales por franjas de quince minutos"><h3>Goles por franjas de 15 minutos</h3><p>Selecciona dos clubes para consultar cobertura y cronologías oficiales verificadas.</p></section>
  <div class="compare-actions no-print"><button id="compareOpenA" type="button" disabled>Analizar equipo A</button><button id="compareOpenB" type="button" disabled>Analizar equipo B</button></div>
  <div id="compareSource" class="muted"></div>
@@ -193,7 +194,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 <p>Enlaces del canal oficial. No se descargan imágenes ni vídeos y no se prometen cortes o saltos automáticos sin marcas verificadas.</p>
 <div class="note">Catálogo parcial de publicaciones recientes, no un archivo íntegro de todas las jornadas.</div>
 <div id="videoLinks">Cargando enlaces disponibles…</div><p id="videoSource" class="muted"></p></section></section>
-<section class="panel"><h2>Interpretación para el cuerpo técnico</h2><p id="interpretation">Los datos cuantitativos no sustituyen al visionado. La plataforma separa señales observadas, hipótesis y decisiones: consulta resultados actuales, explora eventos históricos y documenta cada conclusión con su fuente.</p></section>
+<section class="panel" id="rivalCoachingInterpretation"><h2>Interpretación del equipo seleccionado</h2><p id="interpretation">Los datos cuantitativos no sustituyen al visionado. La plataforma separa señales observadas, hipótesis y decisiones: consulta resultados actuales, explora eventos históricos y documenta cada conclusión con su fuente.</p></section>
 <footer>FOOTBALL ANALYSIS 360° · Proyecto CSU · Del análisis a la toma de decisiones. Datos públicos con atribución; sin copias de vídeos ni archivos privados. <a href="https://github.com/JoseFebrero2026/football-analysis-360/issues/8">Registro del proyecto</a>.</footer>
 </main>
 <script>
@@ -626,6 +627,7 @@ function switchTab(name){
    if(name!=="compare")document.body.classList.remove("fa360-print-comparison");
  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
  document.querySelectorAll("[data-pane]").forEach(p=>{p.hidden=p.dataset.pane!==name});
+  $("rivalCoachingInterpretation").hidden=name!=="rival";
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{switchTab(b.dataset.tab);history.replaceState(null,"","#"+b.dataset.tab)}));
 window.addEventListener("hashchange",()=>switchTab(location.hash.slice(1)));
