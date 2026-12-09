@@ -15,6 +15,15 @@ test("FC Goa: dos jugadores, dos mapas y tres franjas; limpiar al cambiar equipo
   await wait('document.querySelector("#fa360PlayerHeatPitchB svg") && document.querySelectorAll("#fa360PlayerHeatCompareTable tr").length===5');
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").value'),second);
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCompareStatus").textContent'),/Mismo partido 194669/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCompareStatus").textContent'),/ESCALA COMÚN/);
+  const sameCellOpacity=await evaluate(`(()=>{
+    const ids=["fa360PlayerHeatPitch","fa360PlayerHeatPitchB"];
+    const maps=ids.map(id=>[...document.querySelectorAll("#"+id+" svg rect[fill='#ffd46c']")]);
+    for(const a of maps[0])for(const b of maps[1])
+      if(a.getAttribute("opacity")===b.getAttribute("opacity")&&a.getAttribute("opacity")!==null)return true;
+    return false;
+  })()`);
+  assert.equal(sameCellOpacity,true,"Ambos mapas deben usar la misma escala de intensidad");
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatCompareStatus").textContent'),/no constituyen ranking/);
   await evaluate('document.querySelector("#team").value="Odisha FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
   await wait('document.querySelector("#fa360PlayerHeatSelect").options.length===17 && document.querySelector("#fa360PlayerHeatComparison").hidden');
