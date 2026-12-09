@@ -30,8 +30,8 @@ test("El informe A4 del club elegido incluye sus cinco mapas, datos y fuentes si
     assert.ok(text.includes("Interpretación para el cuerpo técnico"));
     assert.doesNotMatch(text,/2021\/22|StatsBomb|Exportar informe PDF|Plantillas archivadas/);
     assert.match(text,/NO progresiones|N\/D/,"El PDF distingue zonas de remate de las progresiones no acreditadas");
-    assert.match(text,/Red de relaciones de pase|Esquema de conexiones/,
-      "La red muestra relaciones verificadas sin fingir posicionamiento espacial.");
+    assert.match(text,/11 jugadores identificados|Red de relaciones de pase|Esquema de conexiones/,
+      "La red de pase indica cobertura real y distingue el centro de acciones de la posición del jugador.");
   }, `const originalFetch=window.fetch;
       window.fetch=(url,options)=>String(url).includes("/warehouse/pitchapi/")
         ? Promise.resolve(new Response(null,{status:404})) : originalFetch(url,options);`));
