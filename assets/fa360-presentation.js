@@ -6,7 +6,6 @@
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
 const URLS=Object.freeze({
  leagues:ROOT+"live/leagues/IND_1_super-league.json",
- history:ROOT+"historic/isl-2021-22/teams.json",
  videos:ROOT+"videos/isl-catalog.json",
  players:ROOT+"live/players/rosters/goa.json",
  official:"./data/verified/fc-goa-isl-2026-12-06.json"
@@ -86,16 +85,6 @@ function setWatermark(){
  const mark=$("homeWatermark");if(mark)mark.textContent="FA360";
  put("crestSource","Marca independiente FA360 · ISL como liga piloto · FC Goa solo como ejemplo.");
 }
-function renderPitch(data){
- const target=$("previewPitch");
- const team=data?.teams?.find(x=>x.team==="Goa"&&x.season==="2021/22");
- if(!team||data.season!=="2021/22"||data.schema!=="fa360.spatial-season-summary-v1")
-  throw Error("Eventos históricos no contrastables");
- const valid=window.FA360ThreeLanePitch?.render?.(target,team.progression_lanes,team.progressions,team.matches);
- if(!valid)throw Error("Totales de carriles incoherentes");
- put("pitchScope","Goa · ISL 2021/22 · "+team.matches+" partidos · "+team.progressions+
- " progresiones de eventos StatsBomb. Ejemplo histórico; no representa el equipo actual.");
-}
 function renderVideos(data){
  const root=$("videoItems");root.replaceChildren();
  if(data?.schema!=="fa360.video-links-v1"||data.status!=="ok"||!Array.isArray(data.items))throw Error("Catálogo oficial no verificable");
@@ -121,7 +110,6 @@ function boot(){
  setWatermark();
  const actions=[
   [null,loadReconciledLeague,"liveCoverage","No se puede confirmar la clasificación oficial de FC Goa. El contador permanece vacío."],
-  [URLS.history,renderPitch,"previewPitch","Eventos espaciales históricos no disponibles."],
   [URLS.videos,renderVideos,"videoItems","Catálogo de vídeos oficiales inaccesible."],
   [URLS.players,renderRoster,"rosterCoverage","Plantilla no accesible."]
  ];

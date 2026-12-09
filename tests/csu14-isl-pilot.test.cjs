@@ -74,12 +74,14 @@ test("Videoteca solo incluye enlaces de canal oficial con metadata revalidada",(
  ]};
  assert.equal(officialVideos(catalog).length,1);
 });
-test("HTML del piloto muestra ambas temporadas separadas y módulos funcionales",()=>{
+test("HTML del piloto prioriza equipos actuales y separa histórico individual",()=>{
  const html=fs.readFileSync(path.resolve(__dirname,"../piloto-isl.html"),"utf8");
- for(const item of ["currentClub","historicClub","heatPitch","networkPitch","lanePitch","officialVideos","resultRows","clubWatermark"])
+ for(const item of ["currentClub","visualCurrentClub","visualCurrentOpen","analisis-visual-actual","officialVideos","resultRows","clubWatermark"])
   assert.match(html,new RegExp('id="'+item+'"'));
- assert.match(html,/StatsBomb Open Data 2021\/22/);
- assert.match(html,/actual 2026\/27/);
+ for(const old of ["historicClub","heatPitch","networkPitch","lanePitch","historicalPlayers"])
+  assert.doesNotMatch(html,new RegExp('id="'+old+'"'));
+ assert.match(html,/ISL 2026\/27/);
+ assert.match(html,/histórico pertenece a los futbolistas/);
  assert.match(html,/src="\.\/assets\/fa360-isl-pilot\.js(?:\?[^"]*)?"/);
  assert.match(html,/sincronización automática/);
  assert.match(html,/muestra parcial/);
@@ -99,11 +101,12 @@ test("Los jugadores históricos se ordenan con eventos verificados y descartan n
  assert.equal(ranked[0].name,"Jugador B");
  assert.equal(ranked[1].name,"Jugador A");
 });
-test("Existe tabla histórica de jugadores y el tema por club de la ISL",()=>{
+test("La selección visual actual conserva el tema de cada club y enlaza Rival",()=>{
  const html=fs.readFileSync(path.resolve(__dirname,"../piloto-isl.html"),"utf8");
- assert.match(html,/id="historicalPlayers"/);
- assert.match(html,/id="playersScope"/);
- assert.match(code,/var\(--club-accent\)/);
+ assert.match(html,/id="visualCurrentClub"/);
+ assert.match(html,/id="visualCurrentOpen"/);
+ assert.match(code,/visualCurrentClub/);
+ assert.match(code,/encodeURIComponent\(club\).*#rival/);
  assert.match(code,/FA360ClubTheme\?\.identify/);
  assert.match(code,/Escudo no disponible en el catálogo/);
  assert.match(code,/openSelectedRival/);

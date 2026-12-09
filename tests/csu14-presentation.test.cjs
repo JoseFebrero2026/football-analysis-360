@@ -17,12 +17,13 @@ test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
  assert.match(html,/aria-label="Balance de FC Goa en la ISL"/);
  assert.match(html,/id="liveGames">—<\/strong><small>Partidos de FC Goa<\/small>/);
  assert.match(html,/fa360-club-theme\.js/);
- assert.match(html,/fa360-three-lane-pitch\.js/);
+ assert.doesNotMatch(html,/fa360-three-lane-pitch\.js/);
  assert.match(html,/fa360-league-audit\.js/);
  assert.match(html,/fa360-presentation\.js/);
  assert.match(css,/\.club-watermark img/);
  assert.match(css,/\.page-shell\{position:relative;z-index:1/);
- for(const target of ["#rival","#espacial","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
+ for(const target of ["#rival","#videos"])assert.ok(html.includes('demo-csu5.html'+target),target);
+ assert.match(html,/href="\.\/piloto-isl\.html#analisis-visual-actual"/);
  assert.match(html,/href="\.\/scouting\.html"/);
  assert.match(html,/href="\.\/warehouse\.html"/);
 });
@@ -43,9 +44,11 @@ test("No se presentan los seis partidos incompletos como temporada oficial",()=>
  assert.match(source,/Contraste|Verificación cruzada/);
  assert.match(html,/Ver clasificación oficial ISL/);
  assert.match(html,/No se mostrarán contadores de liga hasta verificar/);
- assert.match(html,/Histórico 2021\/22 ≠ ISL 2026\/27/);
+ assert.doesNotMatch(html,/id="visual"/);
+ assert.doesNotMatch(html,/Laboratorio de análisis visual/);
+ assert.match(html,/histórico individual en Scouting/);
  assert.match(html,/Las estadísticas individuales ausentes no se sustituyen por estimaciones/);
- assert.match(source,/fa360\.spatial-season-summary-v1/);
+ assert.doesNotMatch(source,/spatial-season-summary-v1/);
  assert.match(source,/metadata_reverified_at/);
 });
 test("La portada es responsive y tiene enlaces seguros",()=>{
@@ -74,7 +77,12 @@ test("Los informes tienen acceso propio y distinguen público, privado y alcance
  assert.match(html,/href="#informes-fa360" class="nav-side"/);
  assert.match(html,/id="informes-fa360"/);
  for(const target of ["./demo-csu5.html#rival","./directorio-jugadores.html","./estudio-individual.html","./index.html#5/5","./index.html#4/4"])assert.ok(html.includes('href="'+target+'"'),target);
- assert.match(html,/Los cuatro iconos de campo son esquemas de navegación/);
+ assert.match(html,/id="homeRivalClub"/);
+ assert.match(html,/id="homeRivalOpen"/);
+ assert.match(html,/id="homePrivateClub"/);
+ assert.match(html,/id="homePrivateSeason"/);
+ assert.match(html,/fa360-home-routes\.js/);
+ assert.doesNotMatch(html,/href="\.\/informe-rival-odisha\.html"/);
  assert.match(html,/Corte automático de vídeo pendiente/);
  assert.match(html,/quedan por contrastar su cobertura efectiva/);
 });

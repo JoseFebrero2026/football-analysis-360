@@ -285,7 +285,7 @@ function showSummary(){
  put("coverageUpdated","Almacén generado "+String(state.manifest?.generated_at||"fecha no indicada").slice(0,16).replace("T"," ")+" UTC.");
 }
 async function boot(){
- const req=[["live","live"],["official","official"],["history","historical"],["videos","videos"],["roster","roster"],["manifest","manifest"]];
+ const req=[["live","live"],["official","official"],["videos","videos"],["roster","roster"],["manifest","manifest"]];
  const results=await Promise.allSettled(req.map(([,key])=>get(URLS[key])));
  for(let i=0;i<results.length;i++){
   const name=req[i][0],r=results[i];
@@ -295,14 +295,28 @@ async function boot(){
  if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT){
   const names=[...new Set(state.live.matches.flatMap(x=>[x.home,x.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   fillSelect("currentClub",names,"");
+  const visual=$("visualCurrentClub");
+  if(visual){
+   clear(visual);const empty=el("option","","Seleccionar equipo de la ISL…");empty.value="";visual.append(empty);
+   for(const name of names){const opt=el("option","",name);opt.value=name;visual.append(opt)}
+   visual.disabled=!names.length;
+  }
  }
- if(state.history?.schema==="fa360.spatial-season-summary-v1"&&state.history.competition===LEAGUE&&state.history.season===PAST)
-  fillSelect("historicClub",state.history.teams.map(x=>x.team).sort((a,b)=>a.localeCompare(b,"es")),"Goa");
- const r=$("currentClub");setTheme("");if(!r.disabled)renderCurrent();
- const h=$("historicClub");if(!h.disabled)renderHistoric();
+ const r=$("currentClub");setTheme("");if(r&&!r.disabled)renderCurrent();
  renderVideos();renderRoster();showSummary();
- r.addEventListener("change",renderCurrent);h.addEventListener("change",renderHistoric);
+ r?.addEventListener("change",renderCurrent);
+ const visual=$("visualCurrentClub"),link=$("visualCurrentOpen");
+ function updateVisual(){
+  if(!visual||!link)return;
+  const club=visual.value;
+  link.href=club?"./demo-csu5.html?team="+encodeURIComponent(club)+"#rival":"#analisis-visual-actual";
+  link.textContent=club?"Abrir análisis visual 2026/27 de "+club+" ›":"Selecciona un equipo para consultar el análisis visual";
+  link.setAttribute("aria-disabled",club?"false":"true");
+  link.tabIndex=club?0:-1;
+ }
+ visual?.addEventListener("change",updateVisual);updateVisual();
 }
+
 global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally,historicalPlayerRanks});
 if(global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",boot);else boot();
 })(window);
