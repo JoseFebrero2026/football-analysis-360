@@ -5,7 +5,7 @@ const {chrome,withPage}=require("./helpers/browser.cjs");
 
 test("Comparativa ISL muestra goles por franjas y cobertura parcial, sin extrapolar",
  {skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("demo-csu5.html#compare",async({wait,evaluate})=>{
-  await wait('document.querySelector("#compareClubA").options.length===14');
+  await wait('document.querySelector("#compareClubA")?.options.length===14');
   await evaluate('document.querySelector("#compareClubA").value="1499";document.querySelector("#compareClubA").dispatchEvent(new Event("change"))');
   await evaluate('document.querySelector("#compareClubB").value="504";document.querySelector("#compareClubB").dispatchEvent(new Event("change"))');
   await wait('document.querySelectorAll("#compareGoalTimeline .compare-goal-team").length===2');
