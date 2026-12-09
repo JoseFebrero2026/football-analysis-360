@@ -1,0 +1,39 @@
+/* CSU12 - Comparativa espacial individual: solo un mismo partido documentado. */
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const root=path.resolve(__dirname,"..");
+const code=fs.readFileSync(path.join(root,"fa360/isl-player-action-heatmaps-view.js"),"utf8");
+const ctx={window:{document:{readyState:"loading",addEventListener(){}}}};
+vm.runInNewContext(code,ctx);
+const api=ctx.window.FA360PlayerHeatmaps;
+const get=id=>JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-"+id+".json"),"utf8"));
+test("Las dos muestras verificadas tienen mapas individuales válidos",()=>{
+ assert.equal(api.valid(get("194658")),true);
+ assert.equal(api.valid(get("194669")),true);
+});
+test("Reparto de acciones individual: tres franjas suman 100 %, sin extrapolar",()=>{
+ for(const id of ["194658","194669"]){
+  const doc=get(id);
+  for(const team of doc.teams)for(const player of team.players){
+   const z=api.actionZones(player);
+   assert.equal(z.total,player.actions);
+   assert.equal(z.counts.reduce((a,b)=>a+b,0),player.actions);
+   assert.ok(Math.abs(z.percent.reduce((a,b)=>a+b,0)-100)<1e-8);
+   assert.ok(z.percent.every(p=>p>=0&&p<=100));
+  }
+ }
+});
+test("Sin acciones documentadas, no se divide por cero ni se atribuye porcentaje",()=>{
+ const z=api.actionZones({cells:[]});
+ assert.equal(z.total,0);
+ assert.deepEqual(Array.from(z.percent),[0,0,0]);
+});
+test("La interfaz distingue un partido de una temporada completa o ranking",()=>{
+ assert.match(code,/Mismo partido/);
+ assert.match(code,/no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas/);
+ assert.match(code,/NO representa desplazamientos sin balón ni totales de temporada/);
+ assert.match(code,/fa360PlayerHeatCompareSelect/);
+});

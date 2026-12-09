@@ -308,3 +308,18 @@
  .rival-pitch-card.rival-no-spatial-data{break-inside:avoid}
  .rival-pitch-card.rival-no-spatial-data .rival-pitch-unavailable{height:31mm}
 }
+
+/* CSU12 · Comparativa de mapas individuales de acciones con balón: un partido. */
+.fa360-player-compare{margin-top:16px;padding:14px;border:1px solid #cbdde6;border-radius:12px;background:#f7fafb}
+.fa360-player-compare h4{margin:0 0 11px;color:#143b51;font-size:16px}
+.fa360-player-compare label{display:block;color:#36566a;font-size:12px;font-weight:800;margin-bottom:6px}
+.fa360-player-compare select{width:100%;max-width:440px;margin-bottom:10px}
+#fa360PlayerHeatPitchB{max-width:750px;margin:9px auto;background:#0b3541}
+#fa360PlayerHeatPitchB svg{display:block;width:100%;height:auto}
+#fa360PlayerHeatCompareTable{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+#fa360PlayerHeatCompareTable caption{text-align:left;color:#536879;margin:5px 0;font-size:11px}
+#fa360PlayerHeatCompareTable th,#fa360PlayerHeatCompareTable td{border-bottom:1px solid #d5e4ea;padding:9px 5px;text-align:right}
+#fa360PlayerHeatCompareTable th:first-child,#fa360PlayerHeatCompareTable td:first-child{text-align:left}
+#fa360PlayerHeatCompareTable th{color:#143b51;font-weight:800}
+#fa360PlayerHeatCompareStatus{font-size:12px;line-height:1.55;color:#5a6d7f}
+@media print{.fa360-player-compare{break-inside:avoid}#fa360PlayerHeatPitchB svg{max-height:68mm;width:auto;margin:auto}#fa360PlayerHeatCompareTable{font-size:10px}}
