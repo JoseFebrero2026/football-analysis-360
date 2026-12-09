@@ -1,8 +1,10 @@
 # CSU14 · Caso de demostración: dos defensas de Goa en el mismo partido
 
-**Partido:** [FC Goa–Kerala Blasters, ISL 2026/27, 29/11/2026, #194669](https://www.indiansuperleague.com/matchcentre/194669). **Versión de referencia:** [#98](https://github.com/JoseFebrero2026/football-analysis-360/pull/98), `7f0c8703`. **Alcance:** una muestra, no mapas de temporada, progresiones por carril ni seguimiento sin balón.
+**Partido:** [FC Goa–Kerala Blasters, ISL 2026/27, 29/11/2026, #194669](https://www.indiansuperleague.com/matchcentre/194669). **Versión de referencia:** [#100](https://github.com/JoseFebrero2026/football-analysis-360/pull/100), `c9c1c9f`; prueba de selección original en #98. **Alcance:** una muestra, no mapas de temporada, progresiones por carril ni seguimiento sin balón.
 
 ## Recorrido corto para el ensayo
+
+**En calibración:** las filas de esta nota son posiciones en la rejilla, no bandas físicas hasta confirmar qué lado del ataque corresponde a `y=0`. La interfaz #100 usa el vocabulario táctico que pidió José; no extraer una conclusión izquierda/derecha de esos rótulos hasta cerrar la comprobación.
 
 1. Abrir [Rival FC Goa](https://josefebrero2026.github.io/football-analysis-360/demo-csu5.html?team=FC%20GOA#rival). En el mapa individual seleccionar **Sandesh Jhingan #3** y elegir como segundo jugador **Álex Zalaya #15**.
 2. Pregunta para el cuerpo técnico: **¿En qué franjas intervino con balón cada defensa en este partido?** Usar la tabla: Jhingan concentró 57 de sus 74 acciones documentadas en la franja superior; Zalaya acumuló 61 de 64 entre la central y la inferior. No deducir superioridad, posición media, formación ni recorridos.
@@ -15,7 +17,7 @@
 | Central | 17/74 · 23 % | 32/64 · 50 % |
 | Inferior | 0/74 · 0 % | 29/64 · 45,3 % |
 
-**Leyenda que acompaña el ejemplo:** el color se escala por separado para cada jugador. La celda más intensa de Jhingan tiene seis acciones y la de Zalaya cinco; ambas tienen opacidad 0,95. Para comparar, leer la tabla, no el brillo. Si se muestran los 40 enlaces del visor, identificar la selección como **40 de 76 conexiones inferidas de Goa**.
+**Leyenda vigente desde #99:** escala común de recuentos en los dos mapas. La celda más intensa de Jhingan tiene seis acciones (opacidad 0,950) y la de Zalaya cinco (0,817); comparar proporciones en la tabla. Si se muestran los 40 enlaces del visor, identificar la selección como **40 de 76 conexiones inferidas de Goa**.
 
 **Comprobación de auditoría:** ejecuté el JS exacto de #98 con ambos JSON originales de cuadrícula en un DOM de prueba. Dos SVG y la tabla anterior en Goa; 0 SVG con sección visible y comparación cerrada en Odisha; 0 SVG y sección oculta en NorthEast. No sustituye una comprobación nativa del PDF. El visto bueno de José en Safari correspondió a la red de Odisha; su captura de Goa mostraba un mapa, no el comparador de dos jugadores.
 
