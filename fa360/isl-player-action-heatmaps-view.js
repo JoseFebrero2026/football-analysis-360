@@ -106,7 +106,7 @@ function renderComparison(doc,team,player){
   const cell=d.createElement("th");cell.textContent=label;head.append(cell);
  }table.append(head);
  for(let i=0;i<3;i++){
-  const row=d.createElement("tr"),labels=["Superior","Central","Inferior"];
+  const row=d.createElement("tr"),labels=["Banda izquierda","Carril central","Banda derecha"];
   for(const value of [labels[i],first.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %",second.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %"]){
    const cell=d.createElement("td");cell.textContent=value;row.append(cell);
   }table.append(row);

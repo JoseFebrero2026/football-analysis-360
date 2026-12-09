@@ -33,6 +33,7 @@ test("Sin acciones documentadas, no se divide por cero ni se atribuye porcentaje
 });
 test("La interfaz distingue un partido de una temporada completa o ranking",()=>{
  assert.match(code,/Mismo partido/);
+ assert.match(code,/\["Banda izquierda","Carril central","Banda derecha"\]/);
  assert.match(code,/no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas/);
  assert.match(code,/NO representa desplazamientos sin balón ni totales de temporada/);
  assert.match(code,/fa360PlayerHeatCompareSelect/);
