@@ -43,4 +43,7 @@ test("La interfaz distingue radar cuantitativo de redes de pase con coordenadas"
  assert.match(html,/rivalCoachingInterpretation"\)\.hidden=name!=="rival"/);
  assert.match(css,/\.compare-radar svg/);
  assert.match(css,/\.compare-coaching-interpretation/);
+ assert.match(css,/\.compare-goal-bin>strong\{white-space:nowrap/);
+ assert.match(css,/\.compare-radar svg\{width:min\(100%,720px\)/);
+ assert.match(js,/viewBox:"0 0 640 450"/);
 });
