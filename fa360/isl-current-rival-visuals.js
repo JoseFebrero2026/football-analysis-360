@@ -74,7 +74,9 @@ function currentModel(doc,team){
   const selected=identity(m,team);
   for(const s of m.shots||[]){
    if(!coords(s))continue;
-   const entry={x:s.x,y:s.y,goal:!!s.goal,player:s.player_name||"N/D"};
+   const entry={x:s.x,y:s.y,goal:!!s.goal,player:s.player_name||"N/D",
+    minute:Number.isSafeInteger(s.minute)&&s.minute>=0?s.minute:null,
+    addedMinutes:Number.isSafeInteger(s.added_minutes)&&s.added_minutes>=0?s.added_minutes:null};
    if(String(s.team_id)===String(selected))shotsFor.push(entry);
    else if([String(m.home_id),String(m.away_id)].includes(String(s.team_id))){
     // PitchAPI orienta todos los tiros hacia x=105, incluso los del rival.
@@ -191,7 +193,8 @@ function drawShots(p,arr,received=false){
   const c=svg("circle",{cx:x,cy:y,r:shot.goal?8:5,
    fill:shot.goal?"#ffd762":"#e7f6f7",stroke:"#f28b47","stroke-width":1.8});
   const title=svg("title");
-  title.textContent=(shot.player||"Jugador no identificado")+(shot.goal?" · Gol":" · Remate");
+  const time=shot.minute===null?"Minuto N/D":shot.minute+(shot.addedMinutes?"+"+shot.addedMinutes:"")+"′";
+  title.textContent=(shot.player||"Jugador no identificado")+" · "+time+(shot.goal?" · Gol":" · Remate");
   c.append(title);p.append(c);
  }
  if(outside){
@@ -199,6 +202,37 @@ function drawShots(p,arr,received=false){
   note.textContent=outside+" remate(s) desde campo propio, fuera del medio campo ampliado";
   p.append(note);
  }
+}
+/* Perfil observacional: reparto transversal de REMATES, no avances por carril.
+   Se respeta y=0…100 en la orientación normalizada del proveedor. */
+function shotLaneSummary(model){
+ if(!model?.kind?.shots?.available||!Array.isArray(model.shotsFor))return null;
+ const counts=[0,0,0];
+ for(const shot of model.shotsFor){
+  if(!coords(shot))return null;
+  counts[Math.min(2,Math.floor(shot.y*3/100))]++;
+ }
+ return {counts,total:counts.reduce((a,b)=>a+b,0)};
+}
+function drawShotLaneField(p,summary){
+ const total=summary.total;
+ const labels=["Zona superior","Zona central","Zona inferior"];
+ for(let i=0;i<3;i++){
+  const y=18+i*364/3,amount=summary.counts[i],share=total?amount/total:0;
+  p.append(svg("rect",{x:19,y:y+1,width:602,height:364/3-2,
+   fill:i===1?"#1e5361":"#13434e",opacity:".8"}));
+  if(i) p.append(svg("line",{x1:19,y1:y,x2:621,y2:y,
+   stroke:"#dcefeb","stroke-width":1,"stroke-dasharray":"7 7",opacity:".65"}));
+  const title=svg("text",{x:38,y:y+35,fill:"#eaf4f5","font-size":18,"font-weight":750});
+  title.textContent=labels[i];p.append(title);
+  const number=svg("text",{x:600,y:y+35,"text-anchor":"end",fill:"#ffda73","font-size":18,"font-weight":850});
+  number.textContent=amount+" / "+total+" · "+(total?100*share:0).toLocaleString("es-ES",{maximumFractionDigits:1})+" %";
+  p.append(number);
+  p.append(svg("rect",{x:38,y:y+63,width:560,height:22,rx:11,fill:"#325d69"}));
+  if(amount) p.append(svg("rect",{x:38,y:y+63,width:(560*share).toFixed(2),height:22,rx:11,fill:"#e6b342"}));
+ }
+ const legend=svg("text",{x:320,y:380,"text-anchor":"middle",fill:"#e7efef","font-size":11});
+ legend.textContent="Solo ubicación transversal de remates · NO progresiones";p.append(legend);
 }
 function drawLanes(p,m){
  const counts=m.lanes,total=counts.reduce((a,b)=>a+b,0);
@@ -410,7 +444,7 @@ function render(){
  text("rivalVisualStatus",!cache.loaded?"Consultando datos espaciales del equipo…":
   !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
   !parts.length?"N/D · Sin eventos espaciales del equipo "+team+" para los campogramas colectivos de 2026/27.":
-  "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Carriles: N/D.");
+  "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Progresiones por carril: N/D."+(model.kind.shots.available?" Remates por zonas: disponibles.":""));
  const hasSpatial=parts.length>0;
  const grid=byId("currentHeat")?.closest(".rival-visual-grid");
  // Los cinco módulos tácticos permanecen accesibles con N/D cuando no hay
@@ -444,7 +478,23 @@ function render(){
  visual("currentShotsFor","Remates realizados por "+team,model,"shots",p=>drawShots(p,model.shotsFor,false),model.shotsFor.length);
  visual("currentShotsAgainst","Remates recibidos por "+team,model,"shots",p=>drawShots(p,model.shotsAgainst,true),model.shotsAgainst.length);
  if(model.kind.shots.available){const foot=byId("currentShotsAgainstFoot");if(foot)foot.textContent+=" · Medio campo ampliado y girado 90°: portería del equipo analizado arriba."}
- visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+ const laneHolder=byId("currentLanes");
+ const laneTitle=laneHolder?.closest(".rival-pitch-card")?.querySelector("h3");
+ if(model.kind.progressions.available){
+  if(laneTitle)laneTitle.textContent="05 · Progresiones ofensivas por carril";
+  visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+ }else if(model.kind.shots.available){
+  const shotProfile=shotLaneSummary(model);
+  if(laneTitle)laneTitle.textContent="05 · Zonas de remate · NO progresiones ofensivas";
+  const evidence=model.kind.shots.matches.length;
+  paint("currentLanes","Distribución transversal de remates de "+team,
+   p=>drawShotLaneField(p,shotProfile),!!shotProfile,shotProfile?.total||0,
+   shotProfile?"Distribución de "+shotProfile.total+" remates en "+evidence+" partido(s) con coordenadas. Zonas superior/central/inferior del sistema del proveedor. No refleja trayectorias, progresiones por carril ni toda la temporada.":"No hay perfil de remates válido.",
+   "progressions");
+ }else{
+  if(laneTitle)laneTitle.textContent="05 · Progresiones ofensivas · carriles N/D";
+  visual("currentLanes","Progresiones por carril de "+team,model,"progressions",p=>drawLanes(p,model),sum(model.lanes));
+ }
 }
 async function load(){
  const reads=await Promise.allSettled([SPATIAL,TOTALS].map(async url=>{
@@ -456,7 +506,7 @@ async function load(){
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();
 }
-const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,coords,normalize,render,load});
+const API=Object.freeze({audit,teamEvents,currentModel,passEvidence,shotLaneSummary,coords,normalize,render,load});
 global.FA360CurrentRivalVisuals=API;
 if(global.document&&global.document.readyState==="loading")global.document.addEventListener("DOMContentLoaded",load);
 else if(global.document)load();
