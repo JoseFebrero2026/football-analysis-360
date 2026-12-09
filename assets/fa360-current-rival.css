@@ -273,3 +273,22 @@
 .compare-interpretive-caution{color:#4a6172;border-left:3px solid #d6a53c;padding-left:12px}
 #rivalCoachingInterpretation[hidden]{display:none!important}
 @media print{body.fa360-print-comparison .compare-radar{padding:7px;break-inside:avoid}body.fa360-print-comparison .compare-radar svg{height:80mm;max-height:80mm;width:auto}body.fa360-print-comparison .compare-radar-note{font-size:10px}body.fa360-print-comparison .compare-coaching-interpretation{padding:8px}}
+
+/* CSU12 · QA Mac Safari 09/12: radar legible y tramos de 15' sin saltos. */
+@media screen and (min-width:751px){
+ #pane-compare #islComparator{max-width:1180px;width:100%;margin-inline:auto}
+ .compare-radar{display:flex;flex-direction:column;align-items:center}
+ .compare-radar>h3{align-self:stretch}
+ .compare-radar svg{width:min(100%,720px);max-width:720px;max-height:none;aspect-ratio:640/450}
+ .compare-radar-note{align-self:stretch;max-width:900px;margin-inline:auto}
+}
+.compare-goal-bin{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}
+.compare-goal-bin>strong{white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1.2}
+@media(min-width:751px) and (max-width:1000px){
+ .compare-goal-grid{grid-template-columns:1fr}
+}
+@media print{
+ body.fa360-print-comparison .compare-radar{display:block}
+ body.fa360-print-comparison .compare-radar svg{width:auto;height:80mm;max-height:80mm}
+ body.fa360-print-comparison .compare-goal-bin{grid-template-columns:64px minmax(0,1fr) minmax(0,1fr)}
+}
