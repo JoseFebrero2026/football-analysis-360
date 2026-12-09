@@ -63,9 +63,14 @@ function build(doc,match,teamId){
    summary.window.until_seconds<=0||
    !Array.isArray(summary.edges)||!summary.edges.length)return null;
  const unique=new Set(),merged=new Map();
+ let sourceTotal=0,selfPasses=0;
  for(const e of summary.edges){
-  if(!e||!e.from||!e.to||!Number.isSafeInteger(e.count)||e.count<=0||
-     e.from===e.to)return null;
+  if(!e||!e.from||!e.to||!Number.isSafeInteger(e.count)||e.count<=0)return null;
+  sourceTotal+=e.count;
+  // El proveedor incluye algunas filas autorreferenciales (misma ID de origen
+  // y destino). Se conservan en el total pero NO se dibujan como pase entre
+  // dos jugadores distintos.
+  if(e.from===e.to){selfPasses+=e.count;continue}
   unique.add(String(e.from));unique.add(String(e.to));
   const key=e.from+"|"+e.to;
   merged.set(key,{from:e.from,to:e.to,count:(merged.get(key)?.count||0)+e.count});
@@ -83,10 +88,11 @@ function build(doc,match,teamId){
  // Preserve all directed counts in the total; render may cap display links.
  const links=[...merged.values()].sort((a,b)=>b.count-a.count);
  if(Number.isSafeInteger(summary.total_passes)&&
-    links.reduce((n,e)=>n+e.count,0)!==summary.total_passes)return null;
+    sourceTotal!==summary.total_passes)return null;
  return {nodes,links,matchId:doc.isl_match_id,matchDate:doc.match_date,
   teamName:team.name,windowSeconds:summary.window.until_seconds,
   actionsInMatch:team.team_actions,
+  passesInSource:sourceTotal,selfPassesOmitted:selfPasses,
   source:"Centros ponderados de acciones con balón del partido completo; relaciones de pase hasta primera sustitución"};
 }
 w.FA360PassPitch=Object.freeze({build,centroid,validGrid});
