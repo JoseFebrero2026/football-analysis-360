@@ -161,3 +161,19 @@ h2{font-size:clamp(23px,2.5vw,33px);letter-spacing:-.04em;line-height:1.15;margi
 .pro-links{width:100%}
 .pro-card a[aria-disabled="true"]{opacity:.62;pointer-events:none}
 @media print{.pro-select,.pro-control-label{display:none}}
+
+/* CSU12: cinco líneas principales. El resto queda como herramientas de apoyo. */
+.core-priorities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-top:8px}
+.core-module{min-height:184px;border-top:4px solid #124b59}
+.core-module strong{font-size:17px}
+.core-module small{font-size:12px;line-height:1.55}
+.core-number{font-size:10px;font-weight:850;letter-spacing:.065em;color:#124b59}
+.secondary-features{margin:25px 0;border:1px solid #dfe7ed;border-radius:20px;background:#ffffffdb;padding:14px 18px}
+.secondary-features>summary{cursor:pointer;font-size:14px;font-weight:800;color:#183a4a;min-height:44px;display:list-item;padding:9px 5px}
+.secondary-features>summary:focus-visible{outline:3px solid #124b59}
+.secondary-note{font-size:12px;color:#597081;margin:3px 4px 0}
+.secondary-features .section{margin-top:24px}
+@media(max-width:1110px){.core-priorities{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:920px){.core-priorities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.core-priorities{grid-template-columns:1fr}.core-module{min-height:0}.core-module strong{font-size:17px}}
+@media print{.secondary-features:not([open]){display:none!important}.core-priorities .module{display:flex!important}.core-priorities{grid-template-columns:repeat(2,minmax(0,1fr))}}
