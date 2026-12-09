@@ -22,6 +22,8 @@ test("Próximo partido documentado solo para uno de sus dos clubes, nunca NorthE
  assert.deepEqual(nextFixtureForClub(s,"FC GOA","2026-12-08"),s.next);
  for(const other of ["NorthEast United FC","Mumbai City FC","Bengaluru FC","", "Kerala Blasters FC"])
   assert.equal(nextFixtureForClub(s,other,"2026-12-08"),null);
+ assert.equal(nextFixtureForClub(s,"Odisha FC","2026-12-09"),null,"Sin hora de inicio y estado, el encuentro de hoy NO se asegura como próximo");
+ assert.equal(nextFixtureForClub(s,"FC Goa","2026-12-09"),null,"El mismo día queda N/D para ambos participantes");
  assert.equal(nextFixtureForClub(s,"Odisha FC","2026-12-10"),null,"Encuentro ya pasado no es próximo");
 });
 test("Piloto ISL nunca presenta el siguiente partido fijo, ni preselecciona Odisha en cronología",()=>{
