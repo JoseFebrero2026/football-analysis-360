@@ -34,7 +34,7 @@ async function boot(){
     next.dataset.available="true";
    }else{
     next.dataset.available="false";
-    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · No hay próximo encuentro acreditado para "+selected+" en la fuente disponible.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."));
+    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · La instantánea del "+snapshot.checkedOn+" no acredita el próximo encuentro pendiente de disputar de "+selected+". No se presupone que un partido siga pendiente si solo tenemos su fecha.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."),link(snapshot.next.source,"Consultar calendario oficial actualizado"));
    }
    const s=selected?clubGoalSummary(snapshot,selected):null;
    details.replaceChildren();
