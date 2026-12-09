@@ -217,7 +217,7 @@ function shotLaneSummary(model){
 }
 function drawShotLaneField(p,summary){
  const total=summary.total;
- const labels=["Zona superior","Zona central","Zona inferior"];
+ const labels=["Banda izquierda","Carril central","Banda derecha"];
  for(let i=0;i<3;i++){
   const y=18+i*364/3,amount=summary.counts[i],share=total?amount/total:0;
   p.append(svg("rect",{x:19,y:y+1,width:602,height:364/3-2,
@@ -534,7 +534,7 @@ function render(){
   const evidence=model.kind.shots.matches.length;
   paint("currentLanes","Distribución transversal de remates de "+team,
    p=>drawShotLaneField(p,shotProfile),!!shotProfile,shotProfile?.total||0,
-   shotProfile?"Distribución de "+shotProfile.total+" remates en "+evidence+" partido(s) con coordenadas. Zonas superior/central/inferior del sistema del proveedor. No refleja trayectorias, progresiones por carril ni toda la temporada.":"No hay perfil de remates válido.",
+   shotProfile?"Distribución de "+shotProfile.total+" remates en "+evidence+" partido(s) con coordenadas. Bandas izquierda/derecha y carril central en el sentido de ataque de izquierda a derecha (campo normalizado). No refleja trayectorias, progresiones por carril ni toda la temporada.":"No hay perfil de remates válido.",
    "progressions");
  }else{
   if(laneTitle)laneTitle.textContent="05 · Progresiones ofensivas · carriles N/D";
