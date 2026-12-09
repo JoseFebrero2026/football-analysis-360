@@ -31,5 +31,10 @@ test("ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru",
    document.querySelector("#currentClub").value="Odisha FC";
    document.querySelector("#currentClub").dispatchEvent(new Event("change"))`);
   await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="false"');
-  assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/N\/D/);
+  assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/N\\/D/);
+  await evaluate(`window.fixtureTestNow=Date.parse("2026-12-09T18:30:00Z");
+   document.querySelector("#currentClub").value="Odisha FC";
+   document.querySelector("#currentClub").dispatchEvent(new Event("change"))`);
+  await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="false"');
+  assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/calendario oficial actualizado/);
  }));
