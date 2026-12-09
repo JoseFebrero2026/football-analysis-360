@@ -295,8 +295,7 @@
 
 /* CSU12 · Mantener cinco referencias de campo visibles aunque el proveedor no
    disponga de eventos espaciales de un club. No son mapas de acciones. */
-#rivalVisualReport .rival-visual-grid{display:grid!important}
-#rivalVisualReport .rival-visual-grid[hidden]{display:grid!important}
+#rivalVisualReport .rival-visual-grid:not([hidden]){display:grid}
 .rival-pitch-card.rival-no-spatial-data{min-height:0;background:#fff;border:1px solid #d5e4ec;box-shadow:none}
 .rival-pitch-card.rival-no-spatial-data .rival-pitch-box{background:#0b3541;min-height:0;overflow:hidden}
 .rival-pitch-card.rival-no-spatial-data .rival-pitch-unavailable{display:block;width:100%;height:auto;opacity:.38;filter:grayscale(.4)}
