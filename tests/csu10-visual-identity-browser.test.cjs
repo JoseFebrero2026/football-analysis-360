@@ -12,7 +12,10 @@ test("Bengaluru uses its club palette/crest; unavailable shots never occupy a wh
   assert.equal(await evaluate('document.querySelector("#rivalReportClubBadge img").getAttribute("src")'),"./assets/isl-crests/Bengaluru_FC.svg");
   await wait('document.querySelector("#rivalReportClubBadge img").complete && document.querySelector("#rivalReportClubBadge img").naturalWidth>0');
   assert.equal(await evaluate('!!document.querySelector("#clubWatermark img")'),true);
-  assert.equal(await evaluate('document.querySelector(".rival-visual-grid").hidden'),true);
+  assert.equal(await evaluate('document.querySelector(".rival-visual-grid").hidden'),false);
+  assert.equal(await evaluate('document.querySelectorAll(".rival-pitch-card .rival-pitch-unavailable").length'),5);
+  assert.equal(await evaluate('document.querySelectorAll(".rival-pitch-card .rival-missing-indicator").length'),5);
+  assert.match(await evaluate('document.querySelector("#currentNetwork").textContent'),/N\/D/);
   assert.equal(await evaluate('document.querySelectorAll("#rivalAggregateDashboard .rival-aggregate-card").length'),4);
   assert.match(await evaluate('document.querySelector("#rivalAggregateDashboard").textContent'),/Remates \/ partido/);
   assert.ok(await evaluate('document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().height >= 120'));
