@@ -45,7 +45,8 @@ function selectedTeam(){
  if(byId("competition")?.value!=="IND_1_super-league"||byId("team")?.dataset.season!=="2026/27")return "";
  return byId("team")?.value||"";
 }
-function paint(p,holderId="fa360PlayerHeatPitch"){
+function maxCellCount(p){return Math.max(1,...p.cells.map(c=>c[2]))}
+function paint(p,holderId="fa360PlayerHeatPitch",sharedMaximum=null){
  const holder=byId(holderId);if(!holder)return;
  holder.replaceChildren();
  const ns="http://www.w3.org/2000/svg";
@@ -53,7 +54,7 @@ function paint(p,holderId="fa360PlayerHeatPitch"){
  const svg=el("svg",{viewBox:"0 0 640 400",role:"img","aria-label":"Mapa de acciones con balón: "+p.name});
  svg.append(el("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
  const grid=Array(192).fill(0);for(const [x,y,v] of p.cells)grid[y*16+x]+=v;
- const maximum=Math.max(1,...grid);
+ const maximum=sharedMaximum??Math.max(1,...grid);
  grid.forEach((v,i)=>{if(!v)return;svg.append(el("rect",{x:18+(i%16)*604/16,y:18+Math.floor(i/16)*364/12,width:604/16+.3,height:364/12+.3,fill:"#ffd46c",opacity:(.15+.8*v/maximum).toFixed(3)}))});
  const pitch=el("g",{stroke:"#dceae9","stroke-width":1.5,fill:"none"});
  [
@@ -92,7 +93,10 @@ function renderComparison(doc,team,player){
  }
  const opponent=team.players.find(p=>p.pitchapi_player_id===comparisonPlayerId&&p.pitchapi_player_id!==player.pitchapi_player_id);
  if(!opponent){comparisonPlayerId="";sel.value="";pitch.replaceChildren();msg.textContent="Elige un segundo futbolista del mismo club y partido para comparar dónde se registran sus acciones con balón.";return;}
- sel.value=comparisonPlayerId;panel.hidden=false;paint(opponent,"fa360PlayerHeatPitchB");
+ sel.value=comparisonPlayerId;panel.hidden=false;
+ const sharedMaximum=Math.max(maxCellCount(player),maxCellCount(opponent));
+ paint(player,"fa360PlayerHeatPitch",sharedMaximum);
+ paint(opponent,"fa360PlayerHeatPitchB",sharedMaximum);
  const first=actionZones(player),second=actionZones(opponent);
  const table=byId("fa360PlayerHeatCompareTable");table.replaceChildren();
  const caption=d.createElement("caption");
@@ -111,7 +115,7 @@ function renderComparison(doc,team,player){
  for(const val of ["Acciones documentadas",String(first.total),String(second.total)]){
   const cell=d.createElement("td");cell.textContent=val;total.append(cell);
  }table.append(total);
- msg.textContent="Mismo partido "+doc.isl_match_id+". Distribuciones porcentuales de acciones CON BALÓN, no heatmap de desplazamientos. Sin minutos individuales comparables ni equivalencia posicional acreditada: no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas.";
+ msg.textContent="Mismo partido "+doc.isl_match_id+". ESCALA COMÚN en ambos mapas: máxima intensidad de celda = "+sharedMaximum+" acciones con balón; mismo color significa el mismo número de acciones por celda. Distribuciones porcentuales por jugador en la tabla. Sin minutos individuales comparables ni equivalencia posicional acreditada: no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas.";
 }
 function render(){
  const container=byId("fa360IndividualHeat"),sel=byId("fa360PlayerHeatSelect"),note=byId("fa360PlayerHeatStatus");
@@ -197,6 +201,6 @@ function init(){
  byId("competition")?.addEventListener("change",render);
  load();
 }
-w.FA360PlayerHeatmaps=Object.freeze({render,valid,actionZones});
+w.FA360PlayerHeatmaps=Object.freeze({render,valid,actionZones,maxCellCount});
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);
