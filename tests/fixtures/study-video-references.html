@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentary video reference interface test — no footage playback</title>
+<link rel="stylesheet" href="/assets/fa360-individual.css"><link rel="stylesheet" href="/assets/fa360-match-study.css">
+</head><body style="margin:0;padding:16px"><main class="match-study">
+<p id="statisticalContent">El estudio estadístico sigue disponible.</p>
+<div id="studyVideoReferences"></div>
+<section id="studyReviewCards">
+ <div class="review-buttons"><button type="button" data-review-event="s_1y72I1">Ver registro · Nemil 67′</button></div>
+ <div class="review-buttons"><button type="button" data-review-event="s_1y72I1">Ver registro · 67′</button></div>
+ <div class="review-buttons"><button type="button" data-review-event="s_0r5BuC">Ver registro · Chiki 90+4′</button></div>
+ <div class="review-buttons"><button type="button" data-review-event="s_4WoYe7">Ver registro · Nemil 65′</button></div>
+</section></main>
+<script type="module">
+import {mountStudyVideoReferences} from "/fa360/match-study-video-references.js";
+window.__mountReferences = () => mountStudyVideoReferences({
+ host:document.querySelector("#studyVideoReferences"), reviewRoot:document.querySelector("#studyReviewCards"),
+ model:window.__videoReferenceModel, fetcher:window.__referenceFetcher
+});
+window.__initialReferenceMount = window.__mountReferences();
+</script></body></html>
