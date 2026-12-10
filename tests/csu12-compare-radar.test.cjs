@@ -10,6 +10,7 @@ const js=fs.readFileSync(path.join(root,"fa360/isl-team-compare.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"demo-csu5.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"assets/fa360-current-rival.css"),"utf8");
 const env={window:{document:{readyState:"loading",addEventListener(){}},addEventListener(){}}};
+env.window.FA360ClubTotals=require("../fa360/isl-club-totals-engine.js");
 vm.runInNewContext(js,env,{filename:"fa360/isl-team-compare.js"});
 const api=env.window.FA360TeamCompare;
 const club=id=>snapshot.clubs.find(x=>x.isl_club_id===id);

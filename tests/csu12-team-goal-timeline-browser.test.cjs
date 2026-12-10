@@ -42,6 +42,13 @@ test("Comparativa ISL muestra goles por franjas y cobertura parcial, sin extrapo
   await wait('document.querySelector("#compareGoalTimeline").textContent.includes("7/7 partidos")');
   const complete=await evaluate('document.querySelector("#compareGoalTimeline").textContent');
   assert.match(complete,/5\/5 partidos/);
+  assert.match(await evaluate('document.querySelector("#compareStatus").textContent'),/09\/12\/2026/);
+  const current=await evaluate('[...document.querySelectorAll("#compareSummary .compare-team")].map(t=>[...t.querySelectorAll(".compare-indicator")].map(n=>[n.querySelector("small").textContent,n.querySelector("strong").textContent]))');
+  assert.deepEqual(current[0].find(x=>x[0]==="PJ"),["PJ","8"]);
+  assert.deepEqual(current[0].find(x=>x[0]==="Puntos"),["Puntos","14"]);
+  assert.deepEqual(current[1].find(x=>x[0]==="PJ"),["PJ","6"]);
+  assert.match(complete,/corte 2026-12-06/);
+
   assert.match(complete,/Ambos conjuntos disponen de la cronología completa/);
   assert.doesNotMatch(complete,/MUESTRA PARCIAL/);
   await assertCommonScale(evaluate);

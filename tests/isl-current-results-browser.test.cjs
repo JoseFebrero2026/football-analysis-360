@@ -1,15 +1,16 @@
 /* Componente real: selección, N/D, recarga, estado conservado y regreso a pestaña. */
 const test=require("node:test"),assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
-const {fixture,status,advanced}=require("./fixtures/isl-current-results.cjs");
+const {fixture,status,advanced,advancedManifest}=require("./fixtures/isl-current-results.cjs");
 function setup(){
- return `window.__icrTest={calls:0,offline:false,offset:0,visible:"visible",data:${JSON.stringify(fixture())},status:${JSON.stringify(status())},advanced:${JSON.stringify(advanced())}};
+ return `window.__icrTest={calls:0,offline:false,offset:0,visible:"visible",data:${JSON.stringify(fixture())},status:${JSON.stringify(status())},advanced:${JSON.stringify(advanced())},manifest:${JSON.stringify(advancedManifest())}};
  const originalFetch=window.fetch.bind(window),originalNow=Date.now.bind(Date);Date.now=()=>originalNow()+window.__icrTest.offset;
  Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>window.__icrTest.visible});
  window.fetch=async(...args)=>{const u=String(args[0]),s=window.__icrTest;let value;
  if(u.endsWith("/current/isl-2026-27.json")){s.calls++;if(s.offline)return new Response("Offline",{status:503});value=s.data;}
  else if(u.endsWith("/current/isl-2026-27-status.json")){s.calls++;value=s.offline?{...s.status,status:"stale",checked_at:"2026-12-10T19:17:00Z",error:"Source unavailable"}:s.status;}
- else if(u.includes("isl-club-totals-2026-12-07.json")){s.calls++;value=s.advanced;}
+ else if(u.includes("isl-club-totals-current.json")){s.calls++;value=s.manifest;}
+ else if(u.includes("isl-club-totals-2026-12-10.json")){s.calls++;value=s.advanced;}
  else return originalFetch(...args);
  return new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}});};`;
 }
@@ -52,5 +53,5 @@ test("Sigue currentClub, evita listeners duplicados y consulta al volver despué
   assert.equal(await evaluate('window.__icrTest.calls'),before);
   await evaluate('window.__icrTest.visible="visible";document.dispatchEvent(new Event("visibilitychange"))');
   await wait('!document.querySelector(".icr-refresh").disabled');
-  assert.equal(await evaluate('window.__icrTest.calls'),before+3);
+  assert.equal(await evaluate('window.__icrTest.calls'),before+4);
  },setup()));

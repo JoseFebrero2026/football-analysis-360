@@ -1,27 +1,18 @@
 /* FOOTBALL ANALYSIS 360° — Comparativa independiente multiclub ISL 2026/27
- * Datos de corte auditado 06/12/2026, NO eventos posicionales.
+ * Corte colectivo validado y fechado, NO eventos posicionales.
  * No usa datos de la temporada 2021/22 ni depende de FC Goa.
  */
 (function(w){
 "use strict";
 const d=w.document, LEAGUE="IND_1_super-league", SEASON="2026/27";
-const URL="./data/verified/isl-club-totals-2026-12-07.json";
 const el=id=>d.getElementById(id);
 const normal=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
-let snapshot=null;
+let snapshot=null,loadState=null;
 function audit(data){
- if(!data||data.schema!=="fa360.isl.club-totals-v1"||data.competition!==LEAGUE||data.season!==SEASON||
- !Array.isArray(data.clubs)||data.clubs.length!==13||data.results_cutoff!=="2026-12-06")return false;
- const seen=new Set();
- return data.clubs.every(x=>{
-  if(!x||!x.isl_club_id||!x.name||seen.has(String(x.isl_club_id)))return false;
-  seen.add(String(x.isl_club_id));
-  return ["played","points","gf","ga","shots","chances_created","official_rank","won","drawn","lost"].every(k=>integer(x[k]))&&
-  x.played>0&&x.played===x.won+x.drawn+x.lost&&x.official_rank>=1&&x.official_rank<=13;
- });
+ return !!w.FA360ClubTotals?.audit(data).ok;
 }
-function metric(c,key){return c&&integer(c[key])&&integer(c.played)&&c.played>0?c[key]/c.played:null}
+function metric(c,key){return w.FA360ClubTotals?.perMatch(c,key)??null}
 function format(n){return n===null?"N/D":n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function clear(root){if(root)root.replaceChildren()}
 function tag(t,text,cls){const node=d.createElement(t);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node}
@@ -173,7 +164,7 @@ function render(){
  if(first.isl_club_id===second.isl_club_id){setStatus("Selecciona dos equipos distintos. La comparación no puede hacerse contra el mismo club.",false);return}
  summary(s,first,"EQUIPO A");summary(s,second,"EQUIPO B");bars(b,first,second);
  for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=false}
- setStatus("ISL 2026/27 · corte oficial 06/12/2026 · "+first.name+" frente a "+second.name+". Mismo alcance y métricas por partido.",true);
+ setStatus("ISL 2026/27 · corte colectivo "+w.FA360ClubTotals.formatDay(snapshot.results_cutoff)+" · "+first.name+" frente a "+second.name+". Mismo alcance y métricas por partido."+(loadState?.warning?" "+loadState.warning:""),true);
 }
 function openAnalysis(side){
  const club=byId(el(side==="a"?"compareClubA":"compareClubB")?.value);
@@ -200,14 +191,15 @@ function openAnalysis(side){
 }
 async function load(){
  try{
-  const response=await w.fetch(URL+"?v=csu9-20261207-compare",{cache:"no-store"});
-  if(!response.ok)throw Error("HTTP "+response.status);
-  const d=await response.json();
+  if(!w.FA360ClubTotals)throw Error("Contrato de estadísticas colectivas no disponible");
+  loadState=await w.FA360ClubTotals.loadCurrent();
+  const d=loadState.snapshot;
   if(!audit(d))throw Error("Temporada, cobertura o totales incompatibles");
   snapshot=d;populate();render();
+  const heading=el("compareCutoff");if(heading)heading.textContent="INDIAN SUPER LEAGUE · TEMPORADA "+SEASON+" · CORTE COLECTIVO "+w.FA360ClubTotals.formatDay(d.results_cutoff);
   const link=el("compareSource");if(link){
    link.replaceChildren();
-   link.append(tag("span","Fuente documental ISL · corte "+d.results_cutoff+" · fecha de recopilación "+d.snapshot_date+". Datos colectivos: no implican cobertura de eventos de pase o posición. "));
+   link.append(tag("span","Fuente documental ISL · corte "+d.results_cutoff+" · fecha de recopilación "+d.snapshot_date+". Datos colectivos: no implican cobertura de eventos de pase o posición. Las cronologías de goles conservan su propio corte. "+(loadState.warning||"")+" "));
    const a=tag("a","Clasificación oficial ISL");a.href=d.sources?.standings||"https://www.indiansuperleague.com/standings";a.target="_blank";a.rel="noopener noreferrer";link.append(a);
   }
  }catch(err){setStatus("Comparativa no disponible: "+err.message+"; no se mostrarán métricas de muestra parcial.",false)}

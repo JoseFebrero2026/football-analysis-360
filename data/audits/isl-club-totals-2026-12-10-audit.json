@@ -1,0 +1,46 @@
+{
+  "schema": "fa360.isl.club-totals-audit-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "snapshot_date": "2026-12-10",
+  "results_cutoff": "2026-12-09",
+  "checked_at": "2026-12-10T08:23:13Z",
+  "source": {
+    "standings": "https://www.indiansuperleague.com/standings",
+    "shots": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+    "chances_created": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+  },
+  "status": "official_tables_rechecked",
+  "clubs_checked": 13,
+  "club_ids_unique": true,
+  "ranks_complete": true,
+  "games_per_metric_match_standings": true,
+  "played_sum": 94,
+  "documented_matches_expected": 47,
+  "goals_for_sum": 136,
+  "goals_against_sum": 136,
+  "independent_provider_verification": false,
+  "notes": [
+    "Las 13 filas de clasificación, remates y ocasiones fueron leídas de nuevo en las páginas oficiales.",
+    "La fuente no expone fecha de actualización; se conserva fecha de consulta y se explicita cómo se determina el corte.",
+    "Este contraste comprueba coherencia de las tablas de un mismo proveedor; no equivale a una segunda verificación de sus métricas con otro proveedor.",
+    "El contraste final con el paquete diario de 47 resultados debe validarlo el integrador antes de publicar."
+  ],
+  "result_reconciliation": {
+    "status": "all_13_clubs_match",
+    "matches": 47,
+    "results_cutoff": "2026-12-09",
+    "results_checked_at": "2026-12-10T08:08:57.542Z",
+    "results_url": "https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/current/isl-2026-27.json",
+    "fields": [
+      "played",
+      "won",
+      "drawn",
+      "lost",
+      "gf",
+      "ga",
+      "points"
+    ],
+    "mismatches": []
+  }
+}

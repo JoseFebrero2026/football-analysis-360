@@ -2,7 +2,7 @@
 (function(w){
 "use strict";
 const d=w.document,EXPECTED={schema:"fa360.isl.club-totals-v1",competition:"IND_1_super-league",season:"2026/27"};
-const SOURCE="./data/verified/isl-club-totals-2026-12-07.json";
+let loadState=null;
 const METRICS=Object.freeze([
  {key:"points",name:"Puntos por partido",unit:"pts/PJ",direction:"higher"},
  {key:"gf",name:"Goles a favor por partido",unit:"GF/PJ",direction:"higher"},
@@ -13,22 +13,9 @@ const METRICS=Object.freeze([
 const $=id=>d.getElementById(id);
 const validInt=x=>Number.isSafeInteger(x)&&x>=0;
 function audit(doc){
- if(!doc||Object.keys(EXPECTED).some(k=>doc[k]!==EXPECTED[k])||
- !/^\d{4}-\d\d-\d\d$/.test(doc.results_cutoff||"")||
- !Array.isArray(doc.clubs)||doc.clubs.length!==13||
- !doc.sources||!["standings","shots","chances_created"].every(x=>/^https:\/\/www\.indiansuperleague\.com\//.test(doc.sources[x]||"")))return {ok:false,reason:"Esquema, temporada, fecha o procedencia incompatible"};
- const ids=new Set(),ranks=new Set();
- for(const club of doc.clubs){
-  if(!club||!club.isl_club_id||typeof club.name!=="string"||!club.name.trim()||
-  ids.has(String(club.isl_club_id))||ranks.has(club.official_rank)||
-  !["played","points","gf","ga","shots","chances_created","official_rank","won","drawn","lost"].every(k=>validInt(club[k]))||
-  club.played<1||club.official_rank<1||club.official_rank>13||
-  club.played!==club.won+club.drawn+club.lost||club.points!==3*club.won+club.drawn)return {ok:false,reason:"Club duplicado o cifras internas incoherentes"};
-  ids.add(String(club.isl_club_id));ranks.add(club.official_rank);
- }
- return {ok:true,reason:"Coherencia interna validada; contraste independiente de fuentes aún pendiente"};
+ return w.FA360ClubTotals?.audit(doc)||{ok:false,reason:"Contrato de estadísticas colectivas no disponible"};
 }
-function perMatch(club,key){return club&&validInt(club[key])&&validInt(club.played)&&club.played>0?club[key]/club.played:null}
+function perMatch(club,key){return w.FA360ClubTotals?.perMatch(club,key)??null}
 function format(n,digits=2){return n===null||!Number.isFinite(n)?"N/D":n.toLocaleString("es-ES",{minimumFractionDigits:digits,maximumFractionDigits:digits})}
 function ranks(doc,key,reverse=false){
  if(!audit(doc).ok) return [];
@@ -85,7 +72,8 @@ function render(doc){
  makeTable(doc,ordered);
  const forBars=ranks(doc,m,true);
  makeBars(doc,forBars,m);
- const context=$("statsContext");if(context)context.textContent="ISL "+doc.season+" · corte "+doc.results_cutoff+". Valores por partido = total documentado / PJ. El archivo declara importación documental y NO una segunda verificación independiente por nuestra parte.";
+ const context=$("statsContext");if(context)context.textContent="ISL "+doc.season+" · corte "+doc.results_cutoff+" · consulta "+doc.snapshot_date+". Valores por partido = total documentado / PJ. "+(doc.checked_at?"Los PJ de clasificación, remates y ocasiones coinciden para cada club. ":"Copia documental archivada; no es una nueva consulta a la fuente. ")+(loadState?.warning||"Las fuentes y la evidencia del corte se conservan en el archivo versionado.");
+ const footer=$("statsFooterCut");if(footer)footer.textContent="Fuente documental con corte "+w.FA360ClubTotals.formatDay(doc.results_cutoff);
  const sources=$("statsSources");if(sources){
   sources.replaceChildren();
   for(const [field,label] of [["standings","Clasificación"],["shots","Remates"],["chances_created","Ocasiones creadas"]]){
@@ -95,11 +83,11 @@ function render(doc){
 }
 async function boot(){
  try{
-  const response=await w.fetch(SOURCE,{cache:"no-store"});
-  if(!response.ok)throw Error("HTTP "+response.status);
-  const doc=await response.json(),result=audit(doc);
+  if(!w.FA360ClubTotals)throw Error("Contrato de estadísticas colectivas no disponible");
+  loadState=await w.FA360ClubTotals.loadCurrent();
+  const doc=loadState.snapshot,result=audit(doc);
   if(!result.ok)throw Error(result.reason);
-  const status=$("statsStatus");if(status)status.textContent=result.reason+" · "+doc.results_cutoff;
+  const status=$("statsStatus");if(status)status.textContent=result.reason+" · corte "+doc.results_cutoff+(loadState.warning?" · "+loadState.warning:"");
   $("metricSelect")?.addEventListener("change",()=>render(doc));
   $("sortSelect")?.addEventListener("change",()=>render(doc));
   render(doc);

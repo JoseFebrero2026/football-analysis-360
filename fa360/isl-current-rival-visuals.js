@@ -7,10 +7,9 @@
 const SEASON="2026/27", LEAGUE="IND_1_super-league";
 const PITCH_NS="http://www.w3.org/2000/svg";
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
-const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
 const PLAYER_GRID_URLS=["./data/verified/isl-player-action-heatmaps-194658.json","./data/verified/isl-player-action-heatmaps-194669.json"];
 const KINDS=["actions","passes","shots","progressions"];
-const cache={spatial:null,totals:null,playerGrids:[],error:null,loaded:false};
+const cache={spatial:null,totals:null,totalsWarning:null,playerGrids:[],error:null,loaded:false};
 const byId=id=>global.document.getElementById(id);
 function number(n){return typeof n==="number"&&Number.isFinite(n)}
 function coords(e){return e&&number(e.x)&&number(e.y)&&e.x>=0&&e.x<=100&&e.y>=0&&e.y<=100}
@@ -249,7 +248,7 @@ function drawLanes(p,m){
 }
 function teamTotals(){
  const d=cache.totals,team=byId("team")?.value||"";
- if(d?.schema!=="fa360.isl.club-totals-v1"||d.season!==SEASON||d.competition!==LEAGUE)return null;
+ if(!global.FA360ClubTotals?.audit(d).ok)return null;
  return d.clubs.find(c=>normalize(c.name)===normalize(team))||null;
 }
 function sourceLink(holder, url, label){
@@ -272,7 +271,7 @@ function renderTotals(team){
   cell.append(label,strong);root.append(cell);
  }
  const snapshot=cache.totals;
- source.textContent="ISL "+SEASON+" · resultados hasta "+snapshot.results_cutoff+" · auditoría Josefina 07/12: 13 clubes conciliados por ID con clasificación, remates y ocasiones. Los valores son colectivos, no eventos espaciales.";
+ source.textContent="ISL "+SEASON+" · corte colectivo "+snapshot.results_cutoff+" · consulta documental "+snapshot.snapshot_date+" · "+(snapshot.checked_at?"13 clubes con balances y cobertura por métrica validados.":"Archivo documental de 13 clubes; no es una nueva consulta a la fuente.")+" Los valores son colectivos; cada muestra espacial conserva su partido y su cobertura."+(cache.totalsWarning?" "+cache.totalsWarning:"");
  for(const [k,label] of [["standings","Clasificación"],["shots","Tiros"],["chances_created","Ocasiones creadas"]]){
   sourceLink(source,snapshot.sources?.[k],label);
  }
@@ -316,7 +315,7 @@ function renderAggregateDashboard(team,show){
   const n=global.document.createElement("p");n.textContent="Sin métricas colectivas verificadas para este equipo.";box.append(n);return;
  }
  const league=snapshot.clubs.filter(c=>number(c.played)&&c.played>0);
- const rate=(c,k)=>number(c[k])?c[k]/c.played:null;
+ const rate=(c,k)=>global.FA360ClubTotals.perMatch(c,k);
  const avg=k=>{
   let numerator=0,denominator=0;
   for(const c of league){if(number(c[k])){numerator+=c[k];denominator+=c.played}}
@@ -324,7 +323,7 @@ function renderAggregateDashboard(team,show){
  };
  const title=global.document.createElement("h3");title.textContent="Radiografía estadística · "+entry.name;
  const note=global.document.createElement("p");note.className="rival-aggregate-note";
- note.textContent="Indicadores colectivos ISL "+SEASON+" · corte "+snapshot.results_cutoff+". La referencia es la media ponderada de clubes documentados; no representa eventos espaciales.";
+ note.textContent="Indicadores colectivos ISL "+SEASON+" · corte "+snapshot.results_cutoff+". La referencia es la media ponderada de clubes documentados; no representa eventos espaciales."+(cache.totalsWarning?" "+cache.totalsWarning:"");
  box.append(title,note);
  const metrics=global.document.createElement("div");metrics.className="rival-aggregate-metrics";
  for(const [key,label] of [["shots","Remates / partido"],["chances_created","Ocasiones creadas / partido"],["gf","Goles a favor / partido"],["ga","Goles recibidos / partido"]]){
@@ -542,12 +541,18 @@ function render(){
  }
 }
 async function load(){
- const reads=await Promise.allSettled([SPATIAL,TOTALS,...PLAYER_GRID_URLS].map(async url=>{
+ const read=async url=>{
   const response=await global.fetch(url+"?v=20261207",{cache:"no-store"});
   if(!response.ok)throw Error("HTTP "+response.status);return response.json();
- }));
+ };
+ const reads=await Promise.allSettled([
+  read(SPATIAL),
+  global.FA360ClubTotals?global.FA360ClubTotals.loadCurrent():Promise.reject(Error("Contrato colectivo no disponible")),
+  ...PLAYER_GRID_URLS.map(read)
+ ]);
  cache.spatial=reads[0].status==="fulfilled"?reads[0].value:null;
- cache.totals=reads[1].status==="fulfilled"?reads[1].value:null;
+ cache.totals=reads[1].status==="fulfilled"?reads[1].value.snapshot:null;
+ cache.totalsWarning=reads[1].status==="fulfilled"?reads[1].value.warning:null;
  cache.playerGrids=reads.slice(2).filter(r=>r.status==="fulfilled").map(r=>r.value);
  cache.loaded=true;cache.error=reads.filter(r=>r.status==="rejected").map(r=>r.reason.message).join(" · ");
  render();

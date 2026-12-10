@@ -1,11 +1,14 @@
 /* FA360 — Resultados documentados ISL. Las fechas de consulta, partido y
    estadísticas avanzadas son independientes. No representa seguimiento en directo. */
+import "./isl-club-totals-engine.js";
+const CLUB_TOTALS=globalThis.FA360ClubTotals;
 const LEAGUE="IND_1_super-league",SEASON="2026/27";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/current/";
 export const CURRENT_RESULTS_URLS=Object.freeze({
  data:ROOT+"isl-2026-27.json",
  status:ROOT+"isl-2026-27-status.json",
- advanced:"./data/verified/isl-club-totals-2026-12-07.json"
+ advanced:CLUB_TOTALS.MANIFEST_URL,
+ advancedFallback:CLUB_TOTALS.ARCHIVE_URL
 });
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const day=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -52,9 +55,9 @@ export function validateCurrentStatus(status){
   status.latest_result_date!==null&&!day(status.latest_result_date)||!integer(status.match_count))throw Error("Estado de actualización no verificable.");
  return status;
 }
-function validateAdvanced(doc){
- if(!doc||doc.schema!=="fa360.isl.club-totals-v1"||doc.competition!==LEAGUE||doc.season!==SEASON||!day(doc.results_cutoff)||!day(doc.snapshot_date))throw Error("Corte de estadísticas avanzadas no disponible.");
- return {cut:doc.results_cutoff,collected:doc.snapshot_date};
+function advancedContext(result){
+ const doc=result.snapshot;
+ return {cut:doc.results_cutoff,collected:doc.snapshot_date,checkedAt:doc.checked_at||null,status:result.status,warning:result.warning};
 }
 export function currentTeam(data,selected){return data?.teams.find(t=>canonical(t.team)===canonical(selected))||null}
 export function latestCurrentMatches(data,selected,limit=8){
@@ -66,12 +69,13 @@ export function latestCurrentMatches(data,selected,limit=8){
 export function createCurrentResultsStore({fetcher=globalThis.fetch,urls=CURRENT_RESULTS_URLS,onUpdate=()=>{}}={}){
  const state={data:null,status:null,advanced:null,dataError:false,statusError:false,advancedError:false,loading:false};
  let pending=null;
+ const advancedLoader=CLUB_TOTALS.createLoader({fetcher,manifestURL:urls.advanced,fallbackURL:urls.advancedFallback});
  async function read(url){const response=await fetcher(url,{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);return response.json()}
  function refresh(){
   if(pending)return pending;
   state.loading=true;onUpdate(state);
   pending=(async()=>{
-   const entries=await Promise.allSettled([read(urls.data).then(validateCurrentResults),read(urls.status).then(validateCurrentStatus),read(urls.advanced).then(validateAdvanced)]);
+   const entries=await Promise.allSettled([read(urls.data).then(validateCurrentResults),read(urls.status).then(validateCurrentStatus),advancedLoader.load().then(advancedContext)]);
    for(let i=0;i<entries.length;i++){
     const key=["data","status","advanced"][i],result=entries[i];state[key+"Error"]=result.status==="rejected";
     if(result.status!=="fulfilled")continue;
@@ -122,7 +126,7 @@ export function mountCurrentResults(host,{fetcher=globalThis.fetch,urls=CURRENT_
   for(const [label,value,detail] of [
    ["Consulta automática al proveedor",stamp(status?.checked_at||data?.checked_at),state.statusError?"Estado no disponible":status?.status==="ok"?"Consulta del archivo base completada":status?"Último intento sin actualización":"Consulta válida del archivo base"],
    ["Último resultado incluido",shortDay(data?.latest_result_date),"No equivale al último partido disputado"],
-   ["Estadísticas avanzadas",shortDay(state.advanced?.cut),state.advanced?"Corte independiente · recopiladas "+shortDay(state.advanced.collected):"Corte no disponible"]
+   ["Estadísticas avanzadas",shortDay(state.advanced?.cut),state.advanced?(state.advanced.warning||"Corte independiente · recopiladas "+shortDay(state.advanced.collected)):"Corte no disponible"]
   ]){const item=make("div");item.append(make("dt",label),make("dd",value),make("small",detail));dates.append(item)}
   selection.hidden=!data;
   if(!external&&data){

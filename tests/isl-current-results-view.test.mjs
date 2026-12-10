@@ -2,12 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {validateCurrentResults,validateCurrentStatus,currentTeam,latestCurrentMatches,createCurrentResultsStore,CURRENT_RESULTS_URLS} from "../fa360/isl-current-results-view.js";
-import {fixture,status,advanced} from "./fixtures/isl-current-results.cjs";
-function responses(payloads){return async url=>{const key=Object.keys(CURRENT_RESULTS_URLS).find(k=>CURRENT_RESULTS_URLS[k]===url);const value=payloads[key];if(value instanceof Error)throw value;return{ok:true,json:async()=>structuredClone(value)}}}
+import {fixture,status,advanced,advancedManifest} from "./fixtures/isl-current-results.cjs";
+function responses(payloads){return async url=>{const key=Object.keys(CURRENT_RESULTS_URLS).find(k=>CURRENT_RESULTS_URLS[k]===url);const value=url===payloads.advanced?.path?payloads.advancedSnapshot:payloads[key];if(value instanceof Error)throw value;return{ok:true,json:async()=>structuredClone(value)}}}
 
 test("Acepta partidos y balances conciliados, conserva separado el corte avanzado",async()=>{
  const data=fixture();assert.equal(validateCurrentResults(data),data);
- const store=createCurrentResultsStore({fetcher:responses({data,status:status(),advanced:advanced()})});await store.refresh();
+ const store=createCurrentResultsStore({fetcher:responses({data,status:status(),advanced:advancedManifest(),advancedSnapshot:advanced()})});await store.refresh();
  assert.equal(store.state.data.latest_result_date,"2026-12-09");assert.equal(store.state.advanced.cut,"2026-12-06");
  assert.equal(currentTeam(data,"FC GOA").points,3);assert.equal(currentTeam(data,"Club ajeno"),null);
  assert.equal(latestCurrentMatches(data,"Odisha FC").length,1);assert.equal(latestCurrentMatches(data,"Club de prueba 3").length,0);
@@ -25,7 +25,7 @@ test("El día de partido se valida en India, igual que el proceso de actualizaci
  assert.throws(()=>validateCurrentResults(data));
 });
 test("Fallo de fuente mantiene copia válida y fecha de éxito, con intento posterior fallido",async()=>{
- const payloads={data:fixture(),status:status(),advanced:advanced()},store=createCurrentResultsStore({fetcher:responses(payloads)});
+ const payloads={data:fixture(),status:status(),advanced:advancedManifest(),advancedSnapshot:advanced()},store=createCurrentResultsStore({fetcher:responses(payloads)});
  await store.refresh();const old=store.state.data;
  payloads.data=new Error("HTTP 503");payloads.status={...status(),status:"stale",checked_at:"2026-12-10T19:17:00Z",error:"Source unavailable"};
  await store.refresh();assert.equal(store.state.data,old);assert.equal(store.state.dataError,true);
@@ -33,15 +33,15 @@ test("Fallo de fuente mantiene copia válida y fecha de éxito, con intento post
  assert.equal(store.state.advanced.cut,"2026-12-06");
 });
 test("No reemplaza un archivo válido por una copia anterior o un balance corrupto",async()=>{
- const payloads={data:fixture(),status:status(),advanced:advanced()},store=createCurrentResultsStore({fetcher:responses(payloads)});
+ const payloads={data:fixture(),status:status(),advanced:advancedManifest(),advancedSnapshot:advanced()},store=createCurrentResultsStore({fetcher:responses(payloads)});
  await store.refresh();const old=store.state.data;
  payloads.data={...fixture(),checked_at:"2026-12-09T20:00:00Z"};await store.refresh();assert.equal(store.state.data,old);assert.equal(store.state.dataError,true);
  payloads.data=fixture();payloads.data.teams[0].goals_for=8;await store.refresh();assert.equal(store.state.data,old);assert.equal(store.state.dataError,true);
 });
 test("Recargas simultáneas comparten una consulta y una respuesta válida recupera el estado",async()=>{
- const payloads={data:fixture(),status:status(),advanced:advanced()};let calls=0;
+ const payloads={data:fixture(),status:status(),advanced:advancedManifest(),advancedSnapshot:advanced()};let calls=0;
  const fetcher=responses(payloads),store=createCurrentResultsStore({fetcher:async(...args)=>{calls++;return fetcher(...args)}});
- const first=store.refresh(),second=store.refresh();assert.equal(first,second);await first;assert.equal(calls,3);
+ const first=store.refresh(),second=store.refresh();assert.equal(first,second);await first;assert.equal(calls,4);
  payloads.data=new Error("Offline");await store.refresh();assert.equal(store.state.dataError,true);
  payloads.data=fixture();await store.refresh();assert.equal(store.state.dataError,false);assert.equal(store.state.loading,false);
 });
