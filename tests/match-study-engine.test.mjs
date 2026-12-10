@@ -28,6 +28,75 @@ test("caso real: Nemil y Chiki se vinculan por ID, con situaciones documentadas"
  assert.ok(result.limits.some(x=>x.includes("No hay vídeo visionado")));
 });
 
+test("los cinco goles documentados reconstruyen el marcador anterior y posterior",()=>{
+ const result=buildMatchStudy(source,grids),goals=result.events.filter(e=>e.goal);
+ assert.deepEqual(goals.map(e=>[e.id,e.minuteLabel,e.scoreContext.before,e.scoreContext.after]),[
+  ["s_2PeLTy","37′",[0,0],[0,1]],
+  ["s_4ZmiU8","46′",[0,1],[0,2]],
+  ["s_1y72I1","67′",[0,2],[1,2]],
+  ["s_1qINQa","80′",[1,2],[1,3]],
+  ["s_0r5BuC","90+4′",[1,3],[2,3]]
+ ]);
+ assert.ok(goals.every(e=>e.scoreContext.status==="known"&&e.scoreContext.reason===null));
+ const expected={s_26J6fJ:[0,0],s_0KbBVv:[0,0],s_0JOE9V:[0,1],s_1qDTKy:[0,2],s_4WoYe7:[0,2],s_1y72I1:[0,2],s_1zKU3m:[1,2],s_4GQ28g:[0,0],s_05Hdb1:[0,1],s_0r5BuC:[1,3]};
+ for(const [id,before] of Object.entries(expected))assert.deepEqual(result.events.find(e=>e.id===id).scoreContext.before,before,id);
+ assert.deepEqual(result.events.find(e=>e.id==="s_17dojp").scoreContext.before,[2,3]);
+});
+
+test("el contexto no depende del orden de las filas ni del orden entre acciones en el mismo minuto",()=>{
+ const baseline=buildMatchStudy(source,grids),sanan=baseline.events.find(e=>e.id==="s_3kqtRE");
+ assert.equal(sanan.scoreContext.status,"unresolved");
+ assert.equal(sanan.scoreContext.before,null);assert.equal(sanan.scoreContext.after,null);
+ assert.match(sanan.scoreContext.reason,/no hay segundos acreditados/);
+ const [spatial,heat]=fixture(),shots=selected(spatial).shots;shots.reverse();
+ // Extra unverified fields must not create sub-minute precision.
+ shots.find(e=>e.id==="s_3kqtRE").second=1;
+ shots.find(e=>e.id==="s_2PeLTy").second=59;
+ const reversed=buildMatchStudy(spatial,heat);
+ for(const event of baseline.events)assert.deepEqual(reversed.events.find(e=>e.id===event.id).scoreContext,event.scoreContext,event.id);
+});
+
+test("periodo y añadido acreditados prevalecen sobre sumar minutos de distintas mitades",()=>{
+ const [spatial,heat]=fixture(),shots=selected(spatial).shots;
+ Object.assign(shots.find(e=>e.id==="s_2PeLTy"),{minute:45,added_minutes:5});
+ const result=buildMatchStudy(spatial,heat);
+ assert.deepEqual(result.events.find(e=>e.id==="s_05Hdb1").scoreContext.before,[0,0]);
+ assert.deepEqual(result.events.find(e=>e.id==="s_4ZmiU8").scoreContext.before,[0,1]);
+ assert.deepEqual(result.events.find(e=>e.id==="s_4ZmiU8").scoreContext.after,[0,2]);
+ // An event in 90+4 cannot be placed on either side of the goal in 90+4.
+ Object.assign(shots.find(e=>e.id==="s_17dojp"),{added_minutes:4});
+ const tied=buildMatchStudy(spatial,heat).events.find(e=>e.id==="s_17dojp");
+ assert.equal(tied.scoreContext.status,"unresolved");assert.equal(tied.scoreContext.before,null);
+});
+
+test("un añadido ausente en 45 o 90 conserva la incertidumbre frente a un gol del mismo minuto",()=>{
+ for(const missing of [null,undefined]){
+  const [spatial,heat]=fixture(),shots=selected(spatial).shots;
+  Object.assign(shots.find(e=>e.id==="s_2PeLTy"),{minute:45,added_minutes:5});
+  shots.find(e=>e.id==="s_05Hdb1").added_minutes=missing;
+  shots.find(e=>e.id==="s_17dojp").added_minutes=missing;
+  const result=buildMatchStudy(spatial,heat);
+  for(const id of ["s_05Hdb1","s_17dojp"]){
+   const context=result.events.find(e=>e.id===id).scoreContext;
+   assert.equal(context.status,"unresolved",id);assert.equal(context.before,null);assert.equal(context.after,null);
+   assert.match(context.reason,/Falta el añadido/);
+  }
+  assert.deepEqual(result.events.find(e=>e.id==="s_4ZmiU8").scoreContext.before,[0,1]);
+ }
+});
+
+test("dos goles en el mismo minuto dejan ambos contextos pendientes y los posteriores recuperan el total",()=>{
+ const [spatial,heat]=fixture(),shots=selected(spatial).shots;
+ Object.assign(shots.find(e=>e.id==="s_1qINQa"),{minute:67});
+ const result=buildMatchStudy(spatial,heat);
+ for(const id of ["s_1y72I1","s_1qINQa"]){
+  const context=result.events.find(e=>e.id===id).scoreContext;
+  assert.equal(context.status,"unresolved");assert.equal(context.before,null);assert.equal(context.after,null);
+ }
+ assert.deepEqual(result.events.find(e=>e.id==="s_1zKU3m").scoreContext.before,[1,3]);
+ assert.deepEqual(result.events.find(e=>e.id==="s_0r5BuC").scoreContext.before,[1,3]);
+});
+
 test("un xG ausente permanece N/D en jugador, parte, situación y equipo afectados",()=>{
  const [spatial,heat]=fixture(),shot=selected(spatial).shots.find(s=>s.player_id==="p_0irspC");delete shot.xg;
  const result=buildMatchStudy(spatial,heat),goa=result.teams[0];
@@ -84,5 +153,7 @@ test("el área usa sus límites geométricos, y no utiliza nombres o flags bruto
 test("el estudio no modifica ni expone por referencia las evidencias recibidas",()=>{
  const before=JSON.stringify([source,grids]),result=buildMatchStudy(source,grids);
  result.teams[0].players[0].cells[0][2]++;result.match.score[0]++;
+ const event=result.events.find(e=>e.id==="s_1y72I1");event.scoreContext.after[0]++;
+ assert.deepEqual(event.scoreContext.before,[0,2]);
  assert.equal(JSON.stringify([source,grids]),before);
 });

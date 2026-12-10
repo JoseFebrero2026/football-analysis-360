@@ -43,6 +43,31 @@ function groups(events,definitions,key,includeEmpty=false){
  });
 }
 
+// Only the documented match clock establishes order. A minute has no seconds;
+// at 45/90 a missing added time is unknown, never an implicit zero.
+function goalOrder(goal,event){
+ if(goal.period!==event.period)return {order:goal.period==="FirstHalf"?-1:1};
+ if(goal.minute!==event.minute)return {order:Math.sign(goal.minute-event.minute)};
+ if(goal.minute===45||goal.minute===90){
+  if(goal.addedMinutes===null||event.addedMinutes===null)return {order:null,reason:"missing_added_time"};
+  if(goal.addedMinutes!==event.addedMinutes)return {order:Math.sign(goal.addedMinutes-event.addedMinutes)};
+ }
+ return {order:null,reason:"same_recorded_minute"};
+}
+function scoreContext(event,goals,homeId){
+ const before=[0,0],unresolved=new Set();
+ for(const goal of goals){
+  if(goal.id===event.id)continue;
+  const {order,reason}=goalOrder(goal,event);
+  if(order===null){unresolved.add(reason);continue;}
+  if(order<0)before[goal.teamId===homeId?0:1]++;
+ }
+ if(unresolved.size)return {status:"unresolved",before:null,after:null,reason:unresolved.has("missing_added_time")?"Falta el añadido de una acción del mismo minuto; no se puede acreditar su orden respecto al gol.":"Hay otro gol en el mismo minuto registrado y no hay segundos acreditados para ordenar las acciones."};
+ const after=[...before];
+ if(event.goal)after[event.teamId===homeId?0:1]++;
+ return {status:"known",before,after,reason:null};
+}
+
 /** Build the bounded Goa–Kerala 29/11/2026 study. Throws on an unlinked ID or
  * incompatible evidence; an unresolved identity is never replaced with zero.
  * Shots are counts in summaries and individual observations in `events`.
@@ -100,6 +125,8 @@ export function buildMatchStudy(spatial,grids,matchId=MATCH_ID){
   Object.assign(team,summary,{periods:groups(observed,PERIODS,"period",true),situations:groups(observed,SITUATIONS,"situation")});
   team.players=team.players.map(p=>({...p,...summarize(observed.filter(e=>e.playerId===p.id))}));
  }
+ const goals=events.filter(e=>e.goal);
+ for(const event of events)event.scoreContext=scoreContext(event,goals,m.home_id);
  return {match:{id:m.id,islId:m.isl_match_id,date:m.date,home:m.home,away:m.away,score:[...m.score],sourceUrl:m.source_url},provenance:{provider:spatial.provider,updatedAt:spatial.updated_at,sourceUrl:spatial.source.url,termsUrl:spatial.source.permission_url,coordinateDocumentation:"https://pitchapi.dev/docs/shots"},teams,events,limits:[
   "Muestra de un único partido: FC Goa–Kerala Blasters, 29/11/2026. No describe la temporada ni acredita el rol habitual de un futbolista.",
   "Los remates y las situaciones son observaciones y categorías del proveedor. No se deriva una clasificación adicional de tiros a puerta a partir de los indicadores brutos.",
@@ -107,6 +134,7 @@ export function buildMatchStudy(spatial,grids,matchId=MATCH_ID){
   "Dentro del área es una clasificación geométrica sobre campo 105 × 68 m: x ≥ 100 × (105 − 16,5) / 105, e y entre 100 × (34 − 20,16) / 68 y 100 × (34 + 20,16) / 68. Las líneas se incluyen.",
   "Las rejillas 16 × 12 cuentan acciones documentadas con balón; no muestran recorridos, tiempo en zona, posiciones sin balón ni esfuerzos físicos. Ambos equipos atacan hacia x=100; no se invierte al visitante.",
   "Minutos individuales N/D: no se calculan tasas /90, rankings de rendimiento ni equivalencias de función táctica. Cero remates significa ninguna acción de remate en este registro íntegro vinculado por ID.",
+  "El marcador antes y después de cada remate se reconstruye con los cinco goles documentados, por periodo, minuto y añadido, en orden local–visitante. Si el orden respecto a otro gol es incierto, el marcador queda N/D; no se deducen segundos ni se convierte un añadido ausente en cero.",
   "Los minutos son del partido, no tiempos de vídeo. No hay vídeo visionado ni clips sincronizados; cualquier interpretación y decisión requiere observación adicional."
  ]};
 }
