@@ -3,7 +3,7 @@ const {chrome,withPage}=require("./helpers/browser.cjs");
 
 test("Estudio Goa–Kerala: evidencia por mitad, jugador y selección de secuencias en 820px",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("caso-goa-kerala.html",async({send,evaluate,wait})=>{
  await send("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:1,mobile:false});
- await wait('!document.querySelector("#studyContent").hidden');
+ await wait('document.querySelector("#studyContent")?.hidden===false');
  assert.match(await evaluate('document.querySelector("#studyStatus").textContent'),/30 remates/);
  assert.match(await evaluate('document.querySelector("#studyHalfComparison").textContent'),/0,33/);
  assert.match(await evaluate('document.querySelector("#studyHalfComparison").textContent'),/1,03/);
@@ -48,7 +48,7 @@ test("Estudio Goa–Kerala: evidencia por mitad, jugador y selección de secuenc
 
 test("Marcador previo: filtra mapa y registros, conserva la incertidumbre y permite abrir una acción desde otra selección",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("caso-goa-kerala.html",async({send,evaluate,wait})=>{
  await send("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:1,mobile:false});
- await wait('!document.querySelector("#studyContent").hidden');
+ await wait('document.querySelector("#studyContent")?.hidden===false');
  const choose=async(id,value)=>evaluate('{const control=document.getElementById('+JSON.stringify(id)+');control.value='+JSON.stringify(value)+';control.dispatchEvent(new Event("change"));}');
  const count=()=>evaluate('document.querySelectorAll("#studyEventList button").length');
  const maps=await evaluate('document.querySelector("#studyPlayerMaps").innerHTML');
@@ -94,7 +94,7 @@ test("Marcador previo: filtra mapa y registros, conserva la incertidumbre y perm
 }));
 
 test("Estudio de partido: una fuente inaccesible deja N/D y no expone cifras simuladas",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("caso-goa-kerala.html",async({evaluate,wait})=>{
- await wait('document.querySelector("#studyStatus").dataset.error==="true"');
+ await wait('document.querySelector("#studyStatus")?.dataset.error==="true"');
  assert.match(await evaluate('document.querySelector("#studyStatus").textContent'),/N\/D/);
  assert.equal(await evaluate('document.querySelector("#studyContent").hidden'),true);
  assert.equal(await evaluate('document.querySelector("#studyPrint").disabled'),true);
