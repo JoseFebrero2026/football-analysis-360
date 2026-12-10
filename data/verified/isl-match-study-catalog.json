@@ -1,0 +1,87 @@
+{
+  "schema": "fa360.isl.match-study-catalog-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "updatedAt": "2026-12-07",
+  "defaultMatchId": "194669",
+  "scope": "Solo partidos con evidencia espacial y rejillas individuales validadas y compatibles. No representa todos los partidos de la liga ni una actualización automática del proveedor.",
+  "matches": [
+    {
+      "id": "194669",
+      "providerMatchId": "m_2FQjQr",
+      "date": "2026-11-29",
+      "home": "FC Goa",
+      "away": "Kerala Blasters FC",
+      "score": [
+        2,
+        3
+      ],
+      "sources": {
+        "spatial": "./data/verified/isl-current-spatial-evidence-2026-12-07.json",
+        "grids": "./data/verified/isl-player-action-heatmaps-194669.json"
+      },
+      "coverage": {
+        "shots": 30,
+        "totalPlayers": 30,
+        "documentedActions": 1208,
+        "linkedShots": 30,
+        "unlinkedShots": 0
+      },
+      "capabilities": {
+        "periods": {
+          "available": true,
+          "reason": null
+        },
+        "scoreContext": {
+          "available": true,
+          "reason": null
+        },
+        "playerLinks": {
+          "available": true,
+          "linkedShots": 30,
+          "totalShots": 30,
+          "reason": null
+        }
+      }
+    },
+    {
+      "id": "194658",
+      "providerMatchId": "m_2yiD4P",
+      "date": "2026-11-05",
+      "home": "Mohun Bagan Super Giant",
+      "away": "Odisha FC",
+      "score": [
+        3,
+        2
+      ],
+      "sources": {
+        "spatial": "./data/verified/isl-current-spatial-evidence-2026-12-07.json",
+        "grids": "./data/verified/isl-player-action-heatmaps-194658.json"
+      },
+      "coverage": {
+        "shots": 45,
+        "totalPlayers": 30,
+        "documentedActions": 1382,
+        "linkedShots": 42,
+        "unlinkedShots": 3
+      },
+      "capabilities": {
+        "periods": {
+          "available": false,
+          "reason": "Falta el periodo en 45 remates; no se deducen las mitades a partir del minuto."
+        },
+        "scoreContext": {
+          "available": false,
+          "reason": "Marcador de cada acción N/D: faltan periodos acreditados para ordenar todos los goles y remates."
+        },
+        "playerLinks": {
+          "available": false,
+          "linkedShots": 42,
+          "totalShots": 45,
+          "reason": "3 remates conservan su ID original sin vínculo exacto con una rejilla individual; no se unen por nombre."
+        }
+      }
+    }
+  ],
+  "unavailableMatches": []
+}
