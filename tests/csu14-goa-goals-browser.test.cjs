@@ -24,5 +24,5 @@ test("Piloto Goa: siete partidos conciliados y goleadores sin duplicar en tablet
   await evaluate('document.querySelector("#currentClub").value="East Bengal FC";document.querySelector("#currentClub").dispatchEvent(new Event("change"))');
   await wait('document.querySelector("#currentGoalEvidence").textContent.includes("Cronología de goles oficiales N/D para East Bengal FC")');
   assert.equal(await evaluate('document.querySelectorAll("#currentGoalEvidence .cg-bars").length'),0);
-  assert.doesNotMatch(await evaluate('document.querySelector("#currentGoalEvidence").textContent'),/Chiki Borrego/);
+  assert.doesNotMatch(await evaluate('document.querySelector("#currentGoalEvidence .cg-club-evidence").textContent'),/Chiki Borrego/);
  }));

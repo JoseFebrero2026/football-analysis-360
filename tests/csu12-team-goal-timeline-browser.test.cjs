@@ -50,13 +50,14 @@ test("Comparativa ISL muestra goles por franjas y cobertura parcial, sin extrapo
 test("El contador se obtiene del archivo cargado y un club sin fichas conserva N/D",
  {skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>{
   const subset={...goals,matches:goals.matches.filter(m=>[m.home,m.away].includes("Odisha FC"))};
-  const init='const originalFetch=window.fetch;window.fetch=async(...args)=>String(args[0]).includes("isl-goal-events-2026-12-06.json")?new Response('+JSON.stringify(JSON.stringify(subset))+',{status:200,headers:{"Content-Type":"application/json"}}):originalFetch(...args);';
+  const init='window.__goalsSubsetRequests=0;const originalFetch=window.fetch;window.fetch=async(...args)=>{if(String(args[0]).includes("isl-goal-events-2026-12-06.json")){window.__goalsSubsetRequests++;return new Response('+JSON.stringify(JSON.stringify(subset))+',{status:200,headers:{"Content-Type":"application/json"}})}return originalFetch(...args)};';
   await withPage("demo-csu5.html#compare",async({wait,evaluate})=>{
    await wait('document.querySelector("#compareClubA")?.options.length===14');
    await evaluate('document.querySelector("#compareClubA").value="1499";document.querySelector("#compareClubB").value="1102";document.querySelector("#compareClubB").dispatchEvent(new Event("change"))');
    await wait('document.querySelectorAll("#compareGoalTimeline .compare-goal-team").length===2');
    const text=await evaluate('document.querySelector("#compareGoalTimeline").textContent');
-   assert.ok(text.includes("Fuente: "+subset.matches.length+" partidos con ficha oficial de gol"));
+   assert.ok(await evaluate('window.__goalsSubsetRequests>0'),"La prueba debe sustituir la respuesta de goles antes de evaluar el contador");
+   assert.ok(text.includes("Fuente: "+subset.matches.length+" partidos con ficha oficial de gol"),text);
    assert.match(text,/5\/5 partidos/);
    assert.match(text,/0\/6 partidos/);
    assert.match(text,/N\/D/);

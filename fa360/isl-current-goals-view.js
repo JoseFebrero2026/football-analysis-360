@@ -24,7 +24,7 @@ async function boot(){
   const mainSelect=document.getElementById("currentClub");
   const scopeLabel=el("p","compact-note","Goles oficiales del equipo seleccionado en ISL Piloto. La muestra puede ser parcial; se mantiene separada de los datos espaciales.");
   host.append(scopeLabel);
-  const details=el("div");host.append(details);
+  const details=el("div","cg-club-evidence");host.append(details);
   function render(){
    const selected=mainSelect?.value||"";
    next.replaceChildren();
