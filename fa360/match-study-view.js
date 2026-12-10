@@ -1,5 +1,5 @@
 import {buildMatchStudy} from "./match-study-engine.js?v=20261210-context2";
-import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-bounded";
+import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-loading";
 
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
 const GRIDS="./data/verified/isl-player-action-heatmaps-194669.json";

@@ -108,7 +108,7 @@ export async function mountStudyVideoReferences({host, reviewRoot, model, fetche
   const result = buildStudyVideoReferences(raw, model), byEvent = new Map(result.references.map(reference => [reference.eventId, reference]));
   let windowSeconds = null;
   try {
-   const module = await import("./match-study-review-player.js?v=20261210-bounded");
+   const module = await import("./match-study-review-player.js?v=20261210-loading");
    if (!current()) return {status: "superseded", referenceCount: 0, destroy};
    state.player = module.createStudyReviewPlayer({document: d, video: result.video, references: result.references});
    windowSeconds = module.REVIEW_WINDOW_SECONDS;
