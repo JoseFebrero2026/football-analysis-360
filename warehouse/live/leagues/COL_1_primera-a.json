@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "COL_1_primera-a",
   "season": "2026/27",
-  "updated_at": "2026-12-10T12:09:35.904Z",
+  "updated_at": "2026-12-10T18:02:11.288Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 414,
-    "fixtures": 2,
+    "matches": 416,
+    "fixtures": 0,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -11195,9 +11195,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "COL_1_primera-a_1cae4031ac6d298b5444",
       "league": "COL_1_primera-a",
@@ -11206,7 +11204,24 @@
       "time": "01:30",
       "round": "42",
       "home": "Atlético Nacional",
-      "away": "Once Caldas"
+      "away": "Once Caldas",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "COL_1_primera-a_a96a115aa8fb7f926f5f",
@@ -11216,27 +11231,63 @@
       "time": "01:30",
       "round": "42",
       "home": "Independiente Santa Fe",
-      "away": "Independiente Medellín"
+      "away": "Independiente Medellín",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     }
   ],
+  "fixtures": [],
   "teams": [
     {
       "team": "Atlético Nacional",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 49,
+      "played": 50,
       "wins": 31,
-      "draws": 8,
+      "draws": 9,
       "losses": 10,
-      "goals_for": 92,
-      "goals_against": 44,
+      "goals_for": 94,
+      "goals_against": 46,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 101
+      "points": 102
+    },
+    {
+      "team": "Independiente Santa Fe",
+      "league": "COL_1_primera-a",
+      "season": "2026/27",
+      "played": 48,
+      "wins": 21,
+      "draws": 17,
+      "losses": 10,
+      "goals_for": 73,
+      "goals_against": 45,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 80
     },
     {
       "team": "América de Cali",
@@ -11257,33 +11308,33 @@
       "points": 79
     },
     {
-      "team": "Independiente Santa Fe",
+      "team": "Once Caldas",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 47,
-      "wins": 20,
-      "draws": 17,
-      "losses": 10,
-      "goals_for": 71,
-      "goals_against": 45,
+      "played": 46,
+      "wins": 16,
+      "draws": 19,
+      "losses": 11,
+      "goals_for": 60,
+      "goals_against": 52,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 77
+      "points": 67
     },
     {
       "team": "Independiente Medellín",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 42,
+      "played": 43,
       "wins": 20,
       "draws": 7,
-      "losses": 15,
+      "losses": 16,
       "goals_for": 60,
-      "goals_against": 52,
+      "goals_against": 54,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -11320,24 +11371,6 @@
       "losses": 13,
       "goals_for": 63,
       "goals_against": 52,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 66
-    },
-    {
-      "team": "Once Caldas",
-      "league": "COL_1_primera-a",
-      "season": "2026/27",
-      "played": 45,
-      "wins": 16,
-      "draws": 18,
-      "losses": 11,
-      "goals_for": 58,
-      "goals_against": 50,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "updated_at": "2026-12-10T12:09:35.904Z",
+  "updated_at": "2026-12-10T18:02:11.288Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 45,
-    "fixtures": 111,
+    "matches": 48,
+    "fixtures": 108,
     "teams": 13,
     "named_goal_events": 0,
     "players_identified": 0
@@ -1232,9 +1232,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "IND_1_super-league_3c25192725689cf2b39e",
       "league": "IND_1_super-league",
@@ -1243,7 +1241,24 @@
       "time": "12:30",
       "round": "9",
       "home": "Odisha FC",
-      "away": "FC GOA"
+      "away": "FC GOA",
+      "home_goals": 3,
+      "away_goals": 5,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "IND_1_super-league_c361ada9c37780d797c7",
@@ -1253,7 +1268,24 @@
       "time": "15:00",
       "round": "9",
       "home": "Mohun Bagan Super Giant",
-      "away": "Bengaluru FC"
+      "away": "Bengaluru FC",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "IND_1_super-league_6b16eaf982cde6ef2239",
@@ -1263,8 +1295,27 @@
       "time": "12:30",
       "round": "9",
       "home": "Kerala Blasters FC",
-      "away": "Sporting Club Delhi"
-    },
+      "away": "Sporting Club Delhi",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "IND_1_super-league_00089e29e4078095007d",
       "league": "IND_1_super-league",
@@ -2348,15 +2399,15 @@
   ],
   "teams": [
     {
-      "team": "Mohun Bagan Super Giant",
+      "team": "Bengaluru FC",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 8,
+      "played": 7,
       "wins": 6,
       "draws": 1,
-      "losses": 1,
+      "losses": 0,
       "goals_for": 13,
-      "goals_against": 8,
+      "goals_against": 5,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -2366,22 +2417,22 @@
       "points": 19
     },
     {
-      "team": "Bengaluru FC",
+      "team": "Mohun Bagan Super Giant",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 6,
-      "wins": 5,
+      "played": 9,
+      "wins": 6,
       "draws": 1,
-      "losses": 0,
-      "goals_for": 12,
-      "goals_against": 5,
+      "losses": 2,
+      "goals_for": 13,
+      "goals_against": 9,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 16
+      "points": 19
     },
     {
       "team": "NorthEast United FC",
@@ -2400,6 +2451,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 15
+    },
+    {
+      "team": "FC GOA",
+      "league": "IND_1_super-league",
+      "season": "2026/27",
+      "played": 8,
+      "wins": 4,
+      "draws": 2,
+      "losses": 2,
+      "goals_for": 15,
+      "goals_against": 11,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 14
     },
     {
       "team": "Chennaiyin FC",
@@ -2423,29 +2492,11 @@
       "team": "Kerala Blasters FC",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 6,
-      "wins": 3,
-      "draws": 2,
-      "losses": 1,
-      "goals_for": 10,
-      "goals_against": 7,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 11
-    },
-    {
-      "team": "FC GOA",
-      "league": "IND_1_super-league",
-      "season": "2026/27",
       "played": 7,
       "wins": 3,
-      "draws": 2,
-      "losses": 2,
-      "goals_for": 10,
+      "draws": 3,
+      "losses": 1,
+      "goals_for": 11,
       "goals_against": 8,
       "shots": 0,
       "shots_matches": 0,
@@ -2453,7 +2504,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 11
+      "points": 12
     },
     {
       "team": "Punjab FC",
@@ -2477,19 +2528,19 @@
       "team": "Sporting Club Delhi",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 7,
+      "played": 8,
       "wins": 2,
-      "draws": 3,
+      "draws": 4,
       "losses": 2,
-      "goals_for": 13,
-      "goals_against": 11,
+      "goals_for": 14,
+      "goals_against": 12,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 9
+      "points": 10
     },
     {
       "team": "East Bengal FC",
@@ -2531,12 +2582,12 @@
       "team": "Odisha FC",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 5,
+      "played": 6,
       "wins": 0,
       "draws": 2,
-      "losses": 3,
-      "goals_for": 5,
-      "goals_against": 8,
+      "losses": 4,
+      "goals_for": 8,
+      "goals_against": 13,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
