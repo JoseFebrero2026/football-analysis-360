@@ -2,9 +2,115 @@
   "schema": "fa360.isl.player-heatmap-acquisition-queue-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "verified_on": "2026-12-08",
-  "scope": "9 teams without individual spatial heatmap sample",
-  "gap_clubs": [
+  "verified_on": "2026-12-10",
+  "scope": "Five target matches now have reviewed individual on-ball map samples. This queue does not certify remates, minutes, complete squads or full-season coverage.",
+  "gap_clubs": [],
+  "priority_matches": [
+    {
+      "id": "194648",
+      "date": "2026-10-25",
+      "home": "Churchill Brothers",
+      "away": "Punjab FC",
+      "source": "https://www.indiansuperleague.com/matchcentre/194648",
+      "official_match_verified": true,
+      "player_heatmap_imported": true,
+      "player_heatmap_availability": "verified_match_sample",
+      "player_ids_verified_for_spatial": true,
+      "source_access_note": "Official fixture, reviewed authenticated acquisition artifact and provider terms checked. Spatial player IDs and cells are structurally validated for this match only; no official-player crosswalk, minutes or remate coverage is inferred.",
+      "verified_score": [
+        2,
+        3
+      ],
+      "player_heatmap_path": "./data/verified/player-maps/isl-player-action-heatmaps-194648.json",
+      "pitchapi_match_id": "m_0WZxaO",
+      "reviewed_on": "2026-12-10"
+    },
+    {
+      "id": "194660",
+      "date": "2026-11-07",
+      "home": "Inter Kashi",
+      "away": "Sporting Club Delhi",
+      "source": "https://www.indiansuperleague.com/matchcentre/194660",
+      "official_match_verified": true,
+      "player_heatmap_imported": true,
+      "player_heatmap_availability": "verified_match_sample",
+      "player_ids_verified_for_spatial": true,
+      "source_access_note": "Official fixture, reviewed authenticated acquisition artifact and provider terms checked. Spatial player IDs and cells are structurally validated for this match only; no official-player crosswalk, minutes or remate coverage is inferred.",
+      "verified_score": [
+        0,
+        3
+      ],
+      "player_heatmap_path": "./data/verified/player-maps/isl-player-action-heatmaps-194660.json",
+      "pitchapi_match_id": "m_3hUnSj",
+      "reviewed_on": "2026-12-10"
+    },
+    {
+      "id": "194661",
+      "date": "2026-11-07",
+      "home": "Chennaiyin FC",
+      "away": "East Bengal FC",
+      "source": "https://www.indiansuperleague.com/matchcentre/194661",
+      "official_match_verified": true,
+      "player_heatmap_imported": true,
+      "player_heatmap_availability": "verified_match_sample",
+      "player_ids_verified_for_spatial": true,
+      "source_access_note": "Official fixture, reviewed authenticated acquisition artifact and provider terms checked. Spatial player IDs and cells are structurally validated for this match only; no official-player crosswalk, minutes or remate coverage is inferred.",
+      "verified_score": [
+        5,
+        3
+      ],
+      "player_heatmap_path": "./data/verified/player-maps/isl-player-action-heatmaps-194661.json",
+      "pitchapi_match_id": "m_2Rk4GQ",
+      "reviewed_on": "2026-12-10"
+    },
+    {
+      "id": "194663",
+      "date": "2026-11-20",
+      "home": "Bengaluru FC",
+      "away": "Mumbai City FC",
+      "source": "https://www.indiansuperleague.com/matchcentre/194663",
+      "official_match_verified": true,
+      "player_heatmap_imported": true,
+      "player_heatmap_availability": "verified_match_sample",
+      "player_ids_verified_for_spatial": true,
+      "source_access_note": "Official fixture, reviewed authenticated acquisition artifact and provider terms checked. Spatial player IDs and cells are structurally validated for this match only; no official-player crosswalk, minutes or remate coverage is inferred.",
+      "verified_score": [
+        2,
+        0
+      ],
+      "player_heatmap_path": "./data/verified/player-maps/isl-player-action-heatmaps-194663.json",
+      "pitchapi_match_id": "m_44Inzk",
+      "reviewed_on": "2026-12-10"
+    },
+    {
+      "id": "194672",
+      "date": "2026-11-30",
+      "home": "NorthEast United FC",
+      "away": "Punjab FC",
+      "source": "https://www.indiansuperleague.com/matchcentre/194672",
+      "official_match_verified": true,
+      "player_heatmap_imported": true,
+      "player_heatmap_availability": "verified_match_sample",
+      "player_ids_verified_for_spatial": true,
+      "source_access_note": "Official fixture, reviewed authenticated acquisition artifact and provider terms checked. Spatial player IDs and cells are structurally validated for this match only; no official-player crosswalk, minutes or remate coverage is inferred.",
+      "verified_score": [
+        3,
+        0
+      ],
+      "player_heatmap_path": "./data/verified/player-maps/isl-player-action-heatmaps-194672.json",
+      "pitchapi_match_id": "m_3bMF64",
+      "reviewed_on": "2026-12-10"
+    }
+  ],
+  "remaining_unknowns": [
+    "complete_current_squads",
+    "individual_minutes",
+    "shots_xg_and_event_sequences_for_five_samples",
+    "whole_season_spatial_coverage"
+  ],
+  "policy": "A reviewed individual map sample does not imply a complete roster, individual minutes, remates or a full match study. Original provider IDs and cells are preserved; review is traced to the acquisition artifact and current published terms.",
+  "status": "five_target_player_map_samples_imported__other_metrics_pending",
+  "initial_gap_clubs": [
     "Bengaluru FC",
     "NorthEast United FC",
     "Chennaiyin FC",
@@ -14,96 +120,5 @@
     "Churchill Brothers",
     "Mumbai City FC",
     "Inter Kashi"
-  ],
-  "priority_matches": [
-    {
-      "id": "194648",
-      "date": "2026-10-25",
-      "home": "Churchill Brothers",
-      "away": "Punjab FC",
-      "source": "https://www.indiansuperleague.com/matchcentre/194648",
-      "official_match_verified": true,
-      "player_heatmap_imported": false,
-      "player_heatmap_availability": "unverified",
-      "player_ids_verified_for_spatial": false,
-      "source_access_note": "Official match centre validates fixture and lineups, not availability or license of player spatial heatmaps.",
-      "verified_score": [
-        2,
-        3
-      ]
-    },
-    {
-      "id": "194660",
-      "date": "2026-11-07",
-      "home": "Inter Kashi",
-      "away": "Sporting Club Delhi",
-      "source": "https://www.indiansuperleague.com/matchcentre/194660",
-      "official_match_verified": true,
-      "player_heatmap_imported": false,
-      "player_heatmap_availability": "unverified",
-      "player_ids_verified_for_spatial": false,
-      "source_access_note": "Official match centre validates fixture and lineups, not availability or license of player spatial heatmaps.",
-      "verified_score": [
-        0,
-        3
-      ]
-    },
-    {
-      "id": "194661",
-      "date": "2026-11-07",
-      "home": "Chennaiyin FC",
-      "away": "East Bengal FC",
-      "source": "https://www.indiansuperleague.com/matchcentre/194661",
-      "official_match_verified": true,
-      "player_heatmap_imported": false,
-      "player_heatmap_availability": "unverified",
-      "player_ids_verified_for_spatial": false,
-      "source_access_note": "Official match centre validates fixture and lineups, not availability or license of player spatial heatmaps.",
-      "verified_score": [
-        5,
-        3
-      ]
-    },
-    {
-      "id": "194663",
-      "date": "2026-11-20",
-      "home": "Bengaluru FC",
-      "away": "Mumbai City FC",
-      "source": "https://www.indiansuperleague.com/matchcentre/194663",
-      "official_match_verified": true,
-      "player_heatmap_imported": false,
-      "player_heatmap_availability": "unverified",
-      "player_ids_verified_for_spatial": false,
-      "source_access_note": "Official match centre validates fixture and lineups, not availability or license of player spatial heatmaps.",
-      "verified_score": [
-        2,
-        0
-      ]
-    },
-    {
-      "id": "194672",
-      "date": "2026-11-30",
-      "home": "NorthEast United FC",
-      "away": "Punjab FC",
-      "source": "https://www.indiansuperleague.com/matchcentre/194672",
-      "official_match_verified": true,
-      "player_heatmap_imported": false,
-      "player_heatmap_availability": "unverified",
-      "player_ids_verified_for_spatial": false,
-      "source_access_note": "Official match centre validates fixture and lineups, not availability or license of player spatial heatmaps.",
-      "verified_score": [
-        3,
-        0
-      ]
-    }
-  ],
-  "remaining_unknowns": [
-    "provider_match_id",
-    "authorized_endpoint_and_key",
-    "provider_player_ids",
-    "event_grid_integrity",
-    "storage_and_republication_permission"
-  ],
-  "policy": "A verified official match does not imply player spatial grids exist. Do not mark coverage until player IDs and all 16x12 cells are validated per player.",
-  "status": "source_matches_verified__spatial_data_pending"
+  ]
 }

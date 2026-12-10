@@ -41,6 +41,8 @@ jobs:
             'fa360/team-study-context.js',
             'fa360/team-study-access-view.js',
             'assets/fa360-team-study-access.css',
+            'fa360/isl-player-map-catalog.js',
+            'data/verified/isl-player-map-catalog.json',
             'fa360/isl-current-rival-visuals.js',
             'fa360/isl-rival-shell.js',
             'liga-libia.html',
@@ -65,6 +67,8 @@ jobs:
           NODE
       - name: Generar el catálogo de estudios a partir de evidencia validada
         run: node pipeline/build-isl-study-catalog.mjs
+      - name: Validar muestras y cobertura de mapas individuales
+        run: node pipeline/isl-player-coverage.mjs --check
       - name: Validar el paquete y la separación de Liga Libia
         run: node --test tests/libya-league.test.mjs
       - name: Configurar GitHub Pages

@@ -33,7 +33,9 @@ test("El informe ISL abre jugador real, cambia de club y limpia datos previos",
   await wait('document.querySelector("#fa360PlayerHeatSelect").options.length===16 && document.querySelector("#fa360PlayerHeatSelect").value===""');
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
   await evaluate('document.querySelector("#team").value="Mumbai City FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
-  await wait('document.querySelector("#fa360PlayerHeatSelect").disabled');
+  await wait('!document.querySelector("#fa360PlayerHeatSelect").disabled && document.querySelector("#fa360PlayerHeatSelect").options.length===17 && document.querySelector("#fa360PlayerHeatSelect").dataset.matchId==="194663"');
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSelect").value'),"");
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
-  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/N\/D/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/194663/);
+  assert.match(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),/194663/);
  }));

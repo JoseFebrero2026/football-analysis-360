@@ -6,7 +6,7 @@ const fs=require("node:fs/promises"),path=require("node:path");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 const {fixture,status}=require("./fixtures/isl-current-results.cjs");
 const options={skip:!chrome&&"Requiere Chromium",timeout:120000};
-const ORIGIN_MODULE="/fa360/team-study-access-view.js?v=20261210-team-studies";
+const ORIGIN_MODULE="/fa360/team-study-access-view.js?v=20261210-player-map-coverage";
 const otherClubs=["Kerala Blasters FC","Punjab FC","Inter Kashi","NorthEast United FC","Mohun Bagan Super Giant","Bengaluru FC","Mumbai City FC","Chennaiyin FC","Churchill Brothers SC","Sporting Club Delhi","East Bengal FC"];
 
 function navigationFixture(){
@@ -123,7 +123,7 @@ test("Acceso por club: Rival Odisha conserva origen, datos propios y N/D; otro c
  await choose(evaluate,"team","Bengaluru FC");
  await wait('document.querySelector("#rivalTeamStudies").dataset.state==="unavailable"');
  assert.equal(await evaluate('document.querySelectorAll("#rivalTeamStudies .tsa-open").length'),0);
- assert.match(await evaluate('document.querySelector("#rivalTeamStudies").textContent'),/cobertura avanzada.*Bengaluru/);
+ assert.match(await evaluate('document.querySelector("#rivalTeamStudies").textContent'),/remates localizados.*Bengaluru/);
  await choose(evaluate,"team","Odisha FC");await wait(panelReady("rivalTeamStudies"));
  await evaluate('document.querySelector("#team").dataset.season="2021/22"');
  await wait('document.querySelector("#rivalTeamStudies").dataset.state==="not-supported"');

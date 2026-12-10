@@ -486,7 +486,7 @@ function render(){
  if(status)status.dataset.ready=parts.length?"true":"false";
  text("rivalVisualStatus",!cache.loaded?"Consultando datos espaciales del equipo…":
   !sourceOk.ok?"SIN DATOS ESPACIALES VERIFICADOS · "+sourceOk.reason:
-  !parts.length?"N/D · Sin eventos espaciales del equipo "+team+" para los campogramas colectivos de 2026/27.":
+  !parts.length?"N/D · Sin eventos espaciales del equipo "+team+" para los campogramas colectivos de 2026/27. El bloque de mapas individuales indica su propia cobertura por partido.":
   "Cobertura PARCIAL de "+team+": "+counted.size+" partido(s) documentados con "+parts.join(", ")+". No representan la temporada completa. Progresiones por carril: N/D."+(model.kind.shots.available?" Remates por zonas: disponibles.":""));
  const hasSpatial=parts.length>0;
  const grid=byId("currentHeat")?.closest(".rival-visual-grid");
@@ -497,7 +497,7 @@ function render(){
  const intro=byId("rivalVisualReport")?.querySelector(".rival-report-heading p");
  if(intro)intro.textContent=hasSpatial?
   "Visualizaciones basadas en partidos con eventos espaciales acreditados; cobertura parcial.":
-  "Análisis estadístico colectivo con datos reales. Los campogramas solo aparecen cuando hay coordenadas verificadas.";
+  "Análisis estadístico colectivo con datos reales. Cada campograma exige sus propios registros. Los mapas individuales conservan el partido y el alcance indicados en su bloque.";
  const source=byId("rivalVisualSource");if(source){
   source.replaceChildren();
   const t=global.document.createElement("span");t.textContent="Fuente espacial: "+(sourceOk.ok?(doc.provider||"No identificado"):"Sin cobertura acreditada")+" · Temporada "+SEASON;

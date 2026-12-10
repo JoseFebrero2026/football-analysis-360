@@ -45,7 +45,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - [x] PR #117 publicada como referencia de India del 10/12; su publicación no certifica reproducción.
 - [x] Revisión estática del recorrido público Inicio → ISL → Rival → Scouting → caso Goa–Kerala: páginas y destinos locales presentes, sin acceso privado obligatorio.
 - [x] CI verde y URLs públicas de los estudios reutilizables en PR #121, con el candidato y la integración indicados arriba.
-- [ ] Registrar en la PR de acceso por club la CI del nuevo candidato y comprobar Piloto → estudio → retorno y Rival → estudio → retorno publicados.
+- [x] Acceso por club publicado en PR #122, integración `797939511bc1574527063a77bc0f4637cb0cc3b8`: CI #538 con 723 pruebas sin fallos ni omisiones, Pages #50 y recorrido público Kerala → estudio con 12 remates → retorno a Kerala. La CI incluye también la ruta de Odisha desde Rival.
+- [ ] Registrar la CI y la comprobación publicada de la ampliación a siete muestras de mapas individuales; mantener separados los dos estudios con remates.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.
 - [ ] Prueba acotada de reproducción en ese Mac; registrar lo observado y mantener el estado pendiente si no llega a reproducirse. El diagnóstico del navegador cloud no equivale al resultado de Safari en el equipo del usuario.
 - [ ] Exportar el informe o estudio elegido a PDF desde el Mac y comprobar legibilidad, páginas y conservación de las etiquetas N/D.
@@ -70,6 +71,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 **10/12 — entrega al cuerpo técnico.** El informe comparativo público captura entre dos y cinco IDs oficiales de la colección de temporada. Los enlaces de ida y vuelta transportan únicamente selección, métrica y origen local permitido; el estudio conserva sus propios IDs de partido sin fusionarlos por nombre. Los datos estadísticos de India y Libia no se modifican. La revisión audiovisual permanece separada y pendiente para el 11/12.
 
 **10/12 — contingencias del catálogo.** La revisión reprodujo dos fallos: diario válido con selectores bloqueados al fallar el semanal, y enlace de respaldo de portada anulado por su actualización posterior. Las pruebas VM de `tests/csu14-public-fallbacks.test.mjs` comprueban recuperación, rechazo de un diario inválido, conservación del balance archivado como N/D y acceso por teclado al enlace de respaldo. Estas pruebas no sustituyen el ensayo en Mac.
+
+**10/12 — ampliación de mapas individuales.** La auditoría de la adquisición del 08/12 permite recuperar cinco muestras adicionales sin nuevas solicitudes a PitchAPI. El catálogo de mapas reúne siete partidos, muestras de los 13 clubes y 206 IDs de jugadores. En Rival, el acceso «Ver mapas individuales del equipo» lleva al selector de partido y jugador; Punjab exige elegir entre sus dos muestras. La procedencia, los límites y los hashes constan en `docs/qa/CSU14-COBERTURA-MAPAS-2026-12-10.md`. Esta cobertura no equivale al censo completo de la liga ni amplía por sí sola el catálogo de estudios con remates.
 
 Comprobación dirigida del parche:
 

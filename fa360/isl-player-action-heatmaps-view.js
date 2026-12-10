@@ -1,48 +1,27 @@
 /* FOOTBALL ANALYSIS 360 - ISL 2026/27 individual on-ball action maps.
- * Two audited match samples: Mohun Bagan - Odisha (194658) and Goa - Kerala (194669).
- * One match per club; never infer movements, passes or season totals from cells.
+ * Reviewed samples are discovered through a validated catalog. Every map and
+ * comparison belongs to one explicitly identified match, never a season total.
  */
 (function(w){
 "use strict";
 const d=w.document;
-const SAMPLES=Object.freeze([
- {id:"194658",url:"./data/verified/isl-player-action-heatmaps-194658.json"},
- {id:"194669",url:"./data/verified/isl-player-action-heatmaps-194669.json"}
-]);
-const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-let datasets=[],error="",teamName="",playerId="",comparisonPlayerId="";
-function valid(x){
- if(!x||x.schema!=="fa360.isl.player-action-heatmaps-v1"||x.season!=="2026/27"||
- x.competition!=="IND_1_super-league"||!SAMPLES.some(s=>s.id===String(x.isl_match_id))||
- x.source?.provider!=="PitchAPI"||x.measurement!=="documented_on_ball_actions"||
- x.coverage?.matches!==1||
- x.grid?.frame!=="acting_ltr"||x.grid?.columns!==16||x.grid?.rows!==12||
- !Array.isArray(x.teams)||x.teams.length!==2)return false;
- let globalCount=0,playerCount=0;
- for(const t of x.teams){
-  if(!Array.isArray(t.players)||t.players.length!==t.player_count)return false;
-  const ids=new Set(),field=Array(192).fill(0);
-  let count=0;
-  for(const p of t.players){
-   if(!p.pitchapi_player_id||ids.has(p.pitchapi_player_id)||!Array.isArray(p.cells))return false;
-   ids.add(p.pitchapi_player_id);let n=0;const cells=new Set();
-   for(const cell of p.cells){
-    if(!Array.isArray(cell)||cell.length!==3)return false;
-    const [cx,cy,v]=cell;
-    if(![cx,cy,v].every(Number.isSafeInteger)||cx<0||cx>=16||cy<0||cy>=12||v<0||cells.has(cx+":"+cy))return false;
-    cells.add(cx+":"+cy);n+=v;field[cy*16+cx]+=v;
-   }
-   if(n!==p.actions)return false;
-   count+=n;
-  }
-  if(count!==t.team_actions)return false;
-  playerCount+=t.players.length;globalCount+=count;
- }
- return globalCount===x.coverage?.documented_actions && playerCount===x.coverage?.players_with_grid;
+const CATALOG="./data/verified/isl-player-map-catalog.json";
+let contract=w.FA360PlayerMapCatalog||null,contractPending=null,catalog=null,catalogError="",catalogLoading=false,catalogVersion=0;
+let teamName="",matchId="",playerId="",comparisonPlayerId="",evidence=null,evidenceError="",evidenceLoading=false,evidenceVersion=0,controller=null;
+const cache=new Map();
+async function getContract(){
+ if(contract)return contract;
+ if(!contractPending)contractPending=import("./isl-player-map-catalog.js?v=20261210-player-map-coverage").then(module=>(contract=module)).catch(error=>{contractPending=null;throw error});
+ return contractPending;
+}
+// Without an entry this preserves the historical structural helper. The UI
+// always verifies the exact catalog entry and the original file's SHA256.
+function valid(doc,entry){
+ try{if(!contract)return false;entry?contract.validatePlayerMapEvidence(doc,entry):contract.validatePlayerMapStructure(doc);return true}catch{return false}
 }
 function byId(id){return d.getElementById(id)}
 function selectedTeam(){
- if(byId("competition")?.value!=="IND_1_super-league"||byId("team")?.dataset.season!=="2026/27")return "";
+ if(byId("competition")?.value!=="IND_1_super-league"||byId("competition")?.disabled||byId("team")?.dataset.season!=="2026/27"||byId("team")?.disabled)return "";
  return byId("team")?.value||"";
 }
 function maxCellCount(p){return Math.max(1,...p.cells.map(c=>c[2]))}
@@ -82,9 +61,10 @@ function renderComparison(doc,team,player){
   panel=byId("fa360PlayerHeatComparePanel"),msg=byId("fa360PlayerHeatCompareStatus"),
   pitch=byId("fa360PlayerHeatPitchB");
  if(!root||!sel||!panel||!pitch||!msg)return;
- root.hidden=!team||!player;panel.hidden=true;
- if(!team||!player){comparisonPlayerId="";pitch.replaceChildren();return;}
- sel.replaceChildren();
+ const table=byId("fa360PlayerHeatCompareTable");
+ root.hidden=!team||!player;panel.hidden=true;sel.disabled=!team||!player;
+ pitch.replaceChildren();if(table)table.replaceChildren();msg.textContent="";sel.replaceChildren();
+ if(!team||!player){comparisonPlayerId="";sel.value="";return;}
  const empty=d.createElement("option");empty.value="";empty.textContent="Selecciona segundo jugador";sel.add(empty);
  for(const p of team.players){
   if(p.pitchapi_player_id===player.pitchapi_player_id)continue;
@@ -98,7 +78,7 @@ function renderComparison(doc,team,player){
  paint(player,"fa360PlayerHeatPitch",sharedMaximum);
  paint(opponent,"fa360PlayerHeatPitchB",sharedMaximum);
  const first=actionZones(player),second=actionZones(opponent);
- const table=byId("fa360PlayerHeatCompareTable");table.replaceChildren();
+ table.replaceChildren();
  const caption=d.createElement("caption");
  caption.textContent=doc.isl_match_id+" · "+team.name+" · porcentajes dentro de las acciones de cada jugador";
  table.append(caption);
@@ -107,7 +87,7 @@ function renderComparison(doc,team,player){
  }table.append(head);
  for(let i=0;i<3;i++){
   const row=d.createElement("tr"),labels=["Banda izquierda","Carril central","Banda derecha"];
-  for(const value of [labels[i],first.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %",second.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %"]){
+  for(const value of [labels[i],first.total?first.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %":"N/D",second.total?second.percent[i].toLocaleString("es-ES",{maximumFractionDigits:1})+" %":"N/D"]){
    const cell=d.createElement("td");cell.textContent=value;row.append(cell);
   }table.append(row);
  }
@@ -117,74 +97,139 @@ function renderComparison(doc,team,player){
  }table.append(total);
  msg.textContent="Mismo partido "+doc.isl_match_id+". ESCALA COMÚN en ambos mapas: máxima intensidad de celda = "+sharedMaximum+" acciones con balón; mismo color significa el mismo número de acciones por celda. Distribuciones porcentuales por jugador en la tabla. Sin minutos individuales comparables ni equivalencia posicional acreditada: no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas.";
 }
+function addOption(select,value,label){const option=d.createElement("option");option.value=value;option.textContent=label;select.append(option)}
+const dateLabel=value=>value.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$3/$2/$1");
+const entryLabel=entry=>dateLabel(entry.date)+" · "+entry.home+"–"+entry.away+" · ISL "+entry.id;
+function resetEvidence(){
+ ++evidenceVersion;controller?.abort();controller=null;
+ evidence=null;evidenceError="";evidenceLoading=false;playerId="";comparisonPlayerId="";
+ const host=byId("fa360IndividualHeat");if(host)delete host.dataset.matchId;
+ const select=byId("fa360PlayerHeatSelect");
+ if(select){select.replaceChildren();addOption(select,"","Selecciona un jugador");select.value="";select.disabled=true;select.dataset.team=teamName;select.dataset.matchId=""}
+ byId("fa360PlayerHeatPitch")?.replaceChildren();renderComparison(null,null,null);
+ const source=byId("fa360PlayerHeatSource");if(source){source.hidden=true;source.removeAttribute("href");source.textContent=""}
+ const retry=byId("fa360PlayerHeatRetry");if(retry)retry.hidden=true;
+ const label=byId("fa360PlayerHeatLabel");if(label)label.textContent="JUGADOR · PARTIDO DOCUMENTADO";
+}
 function render(){
- const container=byId("fa360IndividualHeat"),sel=byId("fa360PlayerHeatSelect"),note=byId("fa360PlayerHeatStatus");
- if(!container||!sel||!note)return;
- teamName=selectedTeam();
- const located=datasets.map(doc=>({doc,team:doc.teams.find(t=>norm(t.name)===norm(teamName))})).find(x=>x.team);
- const team=located?.team,doc=located?.doc;
- // Clear stale player selection on a club OR match change, never inherit players.
- if(sel.dataset.team!==teamName||sel.dataset.matchId!==(doc?.isl_match_id||"")){
-  playerId="";comparisonPlayerId="";sel.dataset.team=teamName;sel.dataset.matchId=doc?.isl_match_id||"";
+ const container=byId("fa360IndividualHeat"),sel=byId("fa360PlayerHeatSelect"),note=byId("fa360PlayerHeatStatus"),matches=byId("fa360PlayerHeatMatchSelect"),sub=byId("fa360PlayerHeatSubtitle"),retry=byId("fa360PlayerHeatRetry");
+ if(!container||!sel||!note||!matches)return;
+ const selected=selectedTeam();
+ if(teamName!==selected){teamName=selected;matchId="";resetEvidence()}
+ const quick=byId("playerMapsQuickAccess");if(quick)quick.hidden=!teamName;
+ container.hidden=!teamName;retry.hidden=true;matches.replaceChildren();matches.disabled=true;
+ if(!teamName){
+  addOption(matches,"","Selecciona un equipo ISL 2026/27");
+  note.textContent="Mapa individual: N/D. Selecciona un equipo ISL 2026/27.";
+  sub.textContent="Un jugador y un partido por mapa. No son recorridos ni posiciones sin balón.";return;
  }
- sel.replaceChildren();
- const option=(value,label)=>{const o=d.createElement("option");o.value=value;o.textContent=label;sel.append(o)};
- option("","Selecciona un jugador");
- if(!team){
-  container.hidden=true;
-  sel.disabled=true;byId("fa360PlayerHeatPitch").replaceChildren();
-  note.textContent=!teamName?"Selecciona un equipo ISL 2026/27.":error||"Mapa individual: N/D. Los dos partidos documentados solo cubren Mohun Bagan, Odisha, FC Goa y Kerala Blasters.";
-  renderComparison(null,null,null);
+ if(!catalog){
+  addOption(matches,"","Catálogo de partidos no disponible");
+  note.textContent=catalogLoading?"Consultando los partidos con mapas individuales revisados…":"Mapa individual: N/D. "+(catalogError||"No se ha podido consultar el catálogo.");
+  sub.textContent="Cada mapa pertenece a un partido documentado. Minutos individuales: N/D.";
+  retry.hidden=!catalogError;return;
+ }
+ const entries=contract.playerMapEntriesForTeam(catalog,teamName);
+ if(matchId&&!entries.some(entry=>entry.id===matchId)){matchId="";resetEvidence()}
+ if(entries.length===1&&!matchId)matchId=entries[0].id;
+ if(entries.length!==1)addOption(matches,"",entries.length?"Selecciona un partido":"No hay muestra disponible");
+ for(const entry of entries)addOption(matches,entry.id,entryLabel(entry));
+ matches.value=matchId;matches.disabled=entries.length<=1;
+ if(!entries.length){
+  note.textContent="Mapa individual: N/D. No hay un archivo de partido validado para este equipo en el catálogo.";
+  sub.textContent="No se sustituyen los datos de este equipo por muestras de otros clubes.";return;
+ }
+ const entry=entries.find(item=>item.id===matchId);
+ if(!entry){
+  note.textContent=entries.length+" partidos documentados de este equipo. Elige un partido antes de seleccionar jugadores; sus acciones no se agregan.";
+  sub.textContent="Cada muestra conserva su fecha, rival y jugadores. Minutos individuales: N/D.";return;
+ }
+ sub.textContent="Muestra real del partido "+entry.home+"–"+entry.away+" ("+dateLabel(entry.date)+"). Un jugador y un partido; no son recorridos ni posiciones sin balón.";
+ if(!evidence){
+  if(evidenceError){note.textContent="Mapa individual: N/D. "+evidenceError;retry.hidden=false;return}
+  note.textContent="Comprobando los mapas del partido "+entry.id+" y sus identidades…";
+  if(!evidenceLoading)void loadEvidence(entry);
   return;
  }
- container.hidden=false;
- const date=String(doc.match_date||"").replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$3/$2/$1");
- const fixture=doc.teams.map(t=>t.name).join("–");
- const sub=byId("fa360PlayerHeatSubtitle");
- if(sub)sub.textContent="Muestra real del partido "+fixture+" ("+date+"). Un jugador y un partido; no son recorridos ni posiciones sin balón.";
- const fieldLabel=byId("fa360PlayerHeatLabel");
- if(fieldLabel)fieldLabel.textContent="JUGADOR · PARTIDO "+doc.isl_match_id;
- const sourceLink=byId("fa360PlayerHeatSource");
- if(sourceLink){sourceLink.href="https://www.indiansuperleague.com/matchcentre/"+doc.isl_match_id;
-  sourceLink.textContent="Fuente: Matchcentre ISL "+doc.isl_match_id+" · datos espaciales PitchAPI";}
- for(const p of team.players){option(p.pitchapi_player_id,(p.shirt_number??"—")+" · "+p.name)}
+ const identity=contract.playerMapTeam(entry,teamName),team=evidence.teams.find(item=>item.pitchapi_team_id===identity?.id),doc=evidence;
+ if(!team){resetEvidence();evidenceError="El equipo elegido no está vinculado por ID a la muestra.";render();return}
+ container.dataset.matchId=entry.id;sel.dataset.team=teamName;sel.dataset.matchId=entry.id;
+ sel.replaceChildren();addOption(sel,"","Selecciona un jugador");
+ for(const player of team.players)addOption(sel,player.pitchapi_player_id,(player.shirt_number??"—")+" · "+player.name);
  sel.disabled=false;
- if(!team.players.some(p=>p.pitchapi_player_id===playerId))playerId="";
+ if(!team.players.some(player=>player.pitchapi_player_id===playerId))playerId="";
  sel.value=playerId;
- const player=team.players.find(p=>p.pitchapi_player_id===playerId);
- if(!player){byId("fa360PlayerHeatPitch").replaceChildren();note.textContent=team.name+" · partido "+doc.isl_match_id+" · "+team.player_count+" jugadores disponibles. Elige un jugador para mostrar sus acciones.";renderComparison(doc,team,null);return}
+ byId("fa360PlayerHeatLabel").textContent="JUGADOR · PARTIDO "+entry.id;
+ const source=byId("fa360PlayerHeatSource");source.hidden=false;source.href=entry.provenance.sourceUrl;
+ source.textContent="Fuente: Matchcentre ISL "+entry.id+" · datos espaciales PitchAPI · revisión "+dateLabel(entry.provenance.reviewedOn);
+ const player=team.players.find(item=>item.pitchapi_player_id===playerId);
+ if(!player){
+  byId("fa360PlayerHeatPitch").replaceChildren();
+  note.textContent=identity.name+" · partido "+entry.id+" · "+team.player_count+" jugadores disponibles. Elige un jugador para mostrar sus acciones. Minutos individuales: N/D.";
+  renderComparison(doc,team,null);return;
+ }
  paint(player);
  note.textContent=player.name+" · dorsal "+(player.shirt_number??"N/D")+" · "+player.actions+
- " acciones con balón verificadas · "+fixture+", "+date+" · partido "+doc.isl_match_id+". NO representa desplazamientos sin balón ni totales de temporada.";
+  " acciones con balón verificadas · "+entry.home+"–"+entry.away+", "+dateLabel(entry.date)+" · partido "+entry.id+
+  ". Minutos individuales: N/D. NO representa desplazamientos sin balón ni totales de temporada.";
  renderComparison(doc,team,player);
 }
-async function load(){
- const outcome=await Promise.allSettled(SAMPLES.map(async sample=>{
-  const response=await w.fetch(sample.url+"?v=csu12-20261209",{cache:"no-store"});
-  if(!response.ok)throw Error("HTTP "+response.status+" "+sample.id);
-  const x=await response.json();
-  if(String(x.isl_match_id)!==sample.id||!valid(x))throw Error("Integridad de cuadrículas, IDs, temporada o totales sin verificar: "+sample.id);
-  return x;
- }));
- datasets=outcome.filter(r=>r.status==="fulfilled").map(r=>r.value);
- error=outcome.filter(r=>r.status==="rejected").map(r=>String(r.reason?.message||r.reason)).join(" · ");
- render();
+async function loadEvidence(entry){
+ const version=++evidenceVersion,key=entry.path+"#"+entry.sha256;
+ evidenceLoading=true;evidenceError="";
+ const localController=new AbortController();controller=localController;
+ try{
+  let doc=cache.get(key);
+  if(!doc){
+   const response=await w.fetch(entry.path,{cache:"no-store",signal:localController.signal});
+   if(!response.ok)throw Error("No se pudo consultar la fuente del partido "+entry.id+" (HTTP "+response.status+").");
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(!w.crypto?.subtle)throw Error("El navegador no permite comprobar la integridad del archivo.");
+   const digest=[...new Uint8Array(await w.crypto.subtle.digest("SHA-256",bytes))].map(value=>value.toString(16).padStart(2,"0")).join("");
+   if(digest!==entry.sha256)throw Error("La huella del archivo del partido "+entry.id+" no coincide con la muestra revisada.");
+   doc=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+   contract.validatePlayerMapEvidence(doc,entry);
+  }
+  if(version!==evidenceVersion||selectedTeam()!==teamName||matchId!==entry.id)return;
+  // A reused SHA still has to match the currently reviewed metadata.
+  contract.validatePlayerMapEvidence(doc,entry);cache.set(key,doc);evidence=doc;
+ }catch(error){
+  if(version!==evidenceVersion)return;
+  evidence=null;evidenceError=String(error?.message||error);
+ }finally{
+  if(version===evidenceVersion){evidenceLoading=false;controller=null;render()}
+ }
 }
+async function loadCatalog(){
+ const version=++catalogVersion;catalog=null;catalogError="";catalogLoading=true;resetEvidence();render();
+ try{
+  const api=await getContract(),response=await w.fetch(CATALOG,{cache:"no-store"});
+  if(!response.ok)throw Error("No se pudo consultar el catálogo (HTTP "+response.status+").");
+  const next=api.validatePlayerMapCatalog(await response.json());
+  if(version!==catalogVersion)return;
+  catalog=next;
+ }catch(error){if(version===catalogVersion)catalogError=String(error?.message||error)}
+ finally{if(version===catalogVersion){catalogLoading=false;render()}}
+}
+function refresh(){cache.clear();return loadCatalog()}
 function init(){
- const root=byId("rivalVisualReport");if(!root)return;
+ const root=byId("rivalVisualReport");if(!root||byId("fa360IndividualHeat"))return;
  const section=d.createElement("section");section.id="fa360IndividualHeat";section.className="fa360-individual-heat";section.hidden=true;
  const h=d.createElement("h3");h.textContent="Mapa individual de acciones con balón · ISL 2026/27";
  const sub=d.createElement("p");sub.id="fa360PlayerHeatSubtitle";
- sub.textContent="Dos partidos documentados de 2026/27: Mohun–Odisha y Goa–Kerala. Un jugador y un partido por mapa.";
+ sub.textContent="Muestras de partidos documentados de 2026/27. Un jugador y un partido por mapa.";
+ const matchLabel=d.createElement("label");matchLabel.id="fa360PlayerHeatMatchLabel";matchLabel.textContent="PARTIDO DOCUMENTADO";matchLabel.htmlFor="fa360PlayerHeatMatchSelect";
+ const matchSelect=d.createElement("select");matchSelect.id="fa360PlayerHeatMatchSelect";matchSelect.disabled=true;
  const label=d.createElement("label");label.id="fa360PlayerHeatLabel";label.textContent="JUGADOR · PARTIDO DOCUMENTADO";label.htmlFor="fa360PlayerHeatSelect";
  const select=d.createElement("select");select.id="fa360PlayerHeatSelect";select.disabled=true;
  const box=d.createElement("div");box.id="fa360PlayerHeatPitch";box.className="rival-pitch-box";
  const status=d.createElement("p");status.id="fa360PlayerHeatStatus";status.setAttribute("role","status");
- const link=d.createElement("a");link.id="fa360PlayerHeatSource";link.href="https://www.indiansuperleague.com/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fuente: Matchcentre ISL · datos espaciales PitchAPI";
+ const retry=d.createElement("button");retry.id="fa360PlayerHeatRetry";retry.type="button";retry.textContent="Volver a consultar mapas";retry.hidden=true;
+ const link=d.createElement("a");link.id="fa360PlayerHeatSource";link.hidden=true;link.target="_blank";link.rel="noopener noreferrer";
  const compare=d.createElement("section");compare.id="fa360PlayerHeatComparison";compare.className="fa360-player-compare";compare.hidden=true;
  const compareH=d.createElement("h4");compareH.textContent="Comparación espacial individual · mismo partido";
  const compareLabel=d.createElement("label");compareLabel.textContent="SEGUNDO JUGADOR · MISMO CLUB Y PARTIDO";compareLabel.htmlFor="fa360PlayerHeatCompareSelect";
- const compareSelect=d.createElement("select");compareSelect.id="fa360PlayerHeatCompareSelect";
+ const compareSelect=d.createElement("select");compareSelect.id="fa360PlayerHeatCompareSelect";compareSelect.disabled=true;
  const pairPanel=d.createElement("div");pairPanel.id="fa360PlayerHeatComparePanel";pairPanel.hidden=true;
  const pairTitle=d.createElement("p");pairTitle.textContent="Mapa del segundo jugador · distribución de acciones con balón";
  const pairBox=d.createElement("div");pairBox.id="fa360PlayerHeatPitchB";pairBox.className="rival-pitch-box";
@@ -192,15 +237,21 @@ function init(){
  const comparisonStatus=d.createElement("p");comparisonStatus.id="fa360PlayerHeatCompareStatus";comparisonStatus.setAttribute("role","status");
  pairPanel.append(pairTitle,pairBox,table);
  compare.append(compareH,compareLabel,compareSelect,pairPanel,comparisonStatus);
- section.append(h,sub,label,select,box,status,compare,link);
+ section.append(h,sub,matchLabel,matchSelect,label,select,box,status,retry,compare,link);
  const grid=root.querySelector(".rival-visual-grid");
  if(grid)grid.after(section);else root.append(section);
  select.addEventListener("change",()=>{playerId=select.value;comparisonPlayerId="";render()});
  compareSelect.addEventListener("change",()=>{comparisonPlayerId=compareSelect.value;render()});
+ matchSelect.addEventListener("change",()=>{matchId=matchSelect.value;resetEvidence();render()});
+ retry.addEventListener("click",()=>{if(catalogError||!catalog)void refresh();else{const entry=catalog.matches.find(item=>item.id===matchId);if(entry)cache.delete(entry.path+"#"+entry.sha256);resetEvidence();render()}});
  byId("team")?.addEventListener("change",render);
  byId("competition")?.addEventListener("change",render);
- load();
+ if(w.MutationObserver){
+  const observer=new w.MutationObserver(()=>render());
+  for(const id of ["team","competition"]){const control=byId(id);if(control)observer.observe(control,{attributes:true,attributeFilter:["data-season","disabled"],childList:true})}
+ }
+ void loadCatalog();
 }
-w.FA360PlayerHeatmaps=Object.freeze({render,valid,actionZones,maxCellCount});
+w.FA360PlayerHeatmaps=Object.freeze({render,valid,actionZones,maxCellCount,refresh});
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);
