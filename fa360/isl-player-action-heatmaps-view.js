@@ -8,6 +8,7 @@ const d=w.document;
 const CATALOG="./data/verified/isl-player-map-catalog.json";
 let contract=w.FA360PlayerMapCatalog||null,contractPending=null,catalog=null,catalogError="",catalogLoading=false,catalogVersion=0;
 let teamName="",matchId="",playerId="",comparisonPlayerId="",evidence=null,evidenceError="",evidenceLoading=false,evidenceVersion=0,controller=null;
+let reportModules=null,reportPending=false;
 const cache=new Map();
 async function getContract(){
  if(contract)return contract;
@@ -56,11 +57,52 @@ function actionZones(player){
  const total=counts.reduce((a,b)=>a+b,0);
  return {counts,total,percent:counts.map(v=>total?100*v/total:0)};
 }
+function currentReportInput(){
+ if(!catalog||!contract||catalogLoading||catalogError||!evidence||evidenceLoading||evidenceError||selectedTeam()!==teamName)return null;
+ const entry=catalog.matches.find(item=>item.id===matchId);
+ if(!entry||evidence.isl_match_id!==entry.id)return null;
+ const identity=contract.playerMapTeam(entry,teamName);
+ const team=evidence.teams.find(item=>item.pitchapi_team_id===identity?.id);
+ if(!team||!playerId||!comparisonPlayerId||playerId===comparisonPlayerId||![playerId,comparisonPlayerId].every(id=>team.players.some(player=>player.pitchapi_player_id===id)))return null;
+ return {catalog,evidence,team:teamName,playerIds:[playerId,comparisonPlayerId]};
+}
+function syncReportAction(){const button=byId("fa360PlayerHeatReport");if(button)button.disabled=reportPending||!currentReportInput()}
+function restoreReportFocus(){
+ syncReportAction();
+ const target=["fa360PlayerHeatReport","fa360PlayerHeatMatchSelect","fa360PlayerHeatSelect","team","competition"].map(byId).find(control=>control&&!control.disabled&&control.getClientRects().length);
+ target?.focus({preventScroll:true});
+}
+async function prepareReport(){
+ if(reportPending)return;
+ const status=byId("fa360PlayerHeatReportStatus");
+ const input=currentReportInput();if(!input){syncReportAction();return}
+ // Capture the selection before loading the report code. A later change of
+ // club or match must never alter the comparison the user asked to export.
+ let captured;
+ try{
+  const entry=input.catalog.matches.find(item=>item.id===matchId);
+  contract.validatePlayerMapEvidence(input.evidence,entry);
+  captured=JSON.parse(JSON.stringify({...input,generatedAt:new Date().toISOString()}));
+ }catch(error){if(status)status.textContent="Informe N/D. "+String(error?.message||error);return}
+ reportPending=true;syncReportAction();if(status)status.textContent="Preparando la vista previa de la comparación…";
+ try{
+  if(!reportModules)reportModules=Promise.all([
+   import("./isl-player-map-report.js?v=20261210-map-report"),
+   import("./isl-player-map-report-view.js?v=20261210-map-report")
+  ]).catch(error=>{reportModules=null;throw error});
+  const [model,view]=await reportModules;
+  view.openPlayerMapReport(model.buildPlayerMapReport(captured),{doc:d,onClose:restoreReportFocus});
+  if(status)status.textContent="";
+ }catch(error){if(status)status.textContent="No se pudo preparar el informe. "+String(error?.message||error)+". Puedes volver a intentarlo."}
+ finally{reportPending=false;syncReportAction()}
+}
 function renderComparison(doc,team,player){
  const root=byId("fa360PlayerHeatComparison"),sel=byId("fa360PlayerHeatCompareSelect"),
   panel=byId("fa360PlayerHeatComparePanel"),msg=byId("fa360PlayerHeatCompareStatus"),
   pitch=byId("fa360PlayerHeatPitchB");
  if(!root||!sel||!panel||!pitch||!msg)return;
+ const reportButton=byId("fa360PlayerHeatReport"),reportStatus=byId("fa360PlayerHeatReportStatus");
+ if(reportButton)reportButton.disabled=true;if(reportStatus&&!reportPending)reportStatus.textContent="";
  const table=byId("fa360PlayerHeatCompareTable");
  root.hidden=!team||!player;panel.hidden=true;sel.disabled=!team||!player;
  pitch.replaceChildren();if(table)table.replaceChildren();msg.textContent="";sel.replaceChildren();
@@ -96,6 +138,7 @@ function renderComparison(doc,team,player){
   const cell=d.createElement("td");cell.textContent=val;total.append(cell);
  }table.append(total);
  msg.textContent="Mismo partido "+doc.isl_match_id+". ESCALA COMÚN en ambos mapas: máxima intensidad de celda = "+sharedMaximum+" acciones con balón; mismo color significa el mismo número de acciones por celda. Distribuciones porcentuales por jugador en la tabla. Sin minutos individuales comparables ni equivalencia posicional acreditada: no constituyen ranking, valoración de rendimiento ni comparativa entre temporadas.";
+ syncReportAction();
 }
 function addOption(select,value,label){const option=d.createElement("option");option.value=value;option.textContent=label;select.append(option)}
 const dateLabel=value=>value.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$3/$2/$1");
@@ -235,14 +278,19 @@ function init(){
  const pairBox=d.createElement("div");pairBox.id="fa360PlayerHeatPitchB";pairBox.className="rival-pitch-box";
  const table=d.createElement("table");table.id="fa360PlayerHeatCompareTable";
  const comparisonStatus=d.createElement("p");comparisonStatus.id="fa360PlayerHeatCompareStatus";comparisonStatus.setAttribute("role","status");
+ const reportActions=d.createElement("div");reportActions.className="fa360-player-map-report-actions no-print";
+ const reportButton=d.createElement("button");reportButton.id="fa360PlayerHeatReport";reportButton.type="button";reportButton.disabled=true;reportButton.textContent="Preparar informe de esta comparación";
+ const reportStatus=d.createElement("p");reportStatus.id="fa360PlayerHeatReportStatus";reportStatus.setAttribute("role","status");
+ reportActions.append(reportButton,reportStatus);
  pairPanel.append(pairTitle,pairBox,table);
- compare.append(compareH,compareLabel,compareSelect,pairPanel,comparisonStatus);
+ compare.append(compareH,compareLabel,compareSelect,pairPanel,comparisonStatus,reportActions);
  section.append(h,sub,matchLabel,matchSelect,label,select,box,status,retry,compare,link);
  const grid=root.querySelector(".rival-visual-grid");
  if(grid)grid.after(section);else root.append(section);
  select.addEventListener("change",()=>{playerId=select.value;comparisonPlayerId="";render()});
  compareSelect.addEventListener("change",()=>{comparisonPlayerId=compareSelect.value;render()});
  matchSelect.addEventListener("change",()=>{matchId=matchSelect.value;resetEvidence();render()});
+ reportButton.addEventListener("click",()=>{void prepareReport()});
  retry.addEventListener("click",()=>{if(catalogError||!catalog)void refresh();else{const entry=catalog.matches.find(item=>item.id===matchId);if(entry)cache.delete(entry.path+"#"+entry.sha256);resetEvidence();render()}});
  byId("team")?.addEventListener("change",render);
  byId("competition")?.addEventListener("change",render);
