@@ -44,12 +44,16 @@ test("CSU10: desde LaLiga real cargar el almacén ISL al abrir Odisha, sin reuti
   await wait('!document.querySelector("#compareOpenA").disabled');
   await evaluate('document.querySelector("#compareOpenA").click()');
   await wait('window.FA360ActiveLeagueId==="IND_1_super-league" && document.querySelector("#team").value==="Odisha FC" && document.querySelector("#pane-rival").hidden===false');
-  await wait('document.querySelector("#results").children.length===5 && document.querySelector("#games").textContent==="5"');
-  assert.match(await evaluate('document.querySelector("#provenance").textContent'),/IND_1_super-league/);
+  await wait('state.league?.schema==="fa360.isl-current-results-v1" && document.querySelector("#results").children.length===Math.min(10,state.league.teams.find(t=>t.team==="Odisha FC").played) && document.querySelector("#games").textContent===String(state.league.teams.find(t=>t.team==="Odisha FC").played)');
+  assert.match(await evaluate('document.querySelector("#gamesScope").textContent'),/resultados hasta/);
+  assert.ok(await evaluate('[...document.querySelectorAll("#results tr")].every(r=>r.lastElementChild.querySelector("a")?.href.startsWith("https://"))'));
+  assert.match(await evaluate('document.querySelector("#provenance").textContent'),/ISL 2026\/27/);
  }));
 test("CSU10: Piloto ISL conserva club elegido en URL aun con LaLiga guardada",
  {skip:!chrome&&"Requiere Chromium",timeout:90000},async()=>withPage("demo-csu5.html?team=Odisha%20FC#rival",async({wait,evaluate})=>{
   await wait('window.FA360ActiveLeagueId==="IND_1_super-league" && document.querySelector("#team").value==="Odisha FC"');
-  await wait('document.querySelector("#results").children.length===5 && document.querySelector("#games").textContent==="5"');
+  await wait('state.league?.schema==="fa360.isl-current-results-v1" && document.querySelector("#results").children.length===Math.min(10,state.league.teams.find(t=>t.team==="Odisha FC").played) && document.querySelector("#games").textContent===String(state.league.teams.find(t=>t.team==="Odisha FC").played)');
+  assert.match(await evaluate('document.querySelector("#gamesScope").textContent'),/resultados hasta/);
+  assert.ok(await evaluate('[...document.querySelectorAll("#results tr")].every(r=>r.lastElementChild.querySelector("a")?.href.startsWith("https://"))'));
   assert.equal(await evaluate('document.querySelector("#competition").value'),"IND_1_super-league");
  },'localStorage.setItem("fa360-context","{\"league\":\"ESP_1_la-liga\",\"team\":\"Real Madrid\"}")'));

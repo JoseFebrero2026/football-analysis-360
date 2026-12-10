@@ -24,19 +24,21 @@ const six=[
  match("2026-11-29","FC GOA","Kerala Blasters FC",2,3)
 ];
 const league=arr=>({schema:"fa360.league-v1",competition:"IND_1_super-league",season:"2026/27",matches:arr,updated_at:"2026-12-05T19:32:45.560Z"});
-test("FC Goa se reconcilia a siete partidos: 11 puntos, 10-8 goles",()=>{
+test("La copia archivada de FC Goa al 06/12 conserva siete partidos: 11 puntos, 10-8 goles",()=>{
  const a=check(league(six),official);
  assert.equal(a.ok,true);assert.equal(a.records.length,7);
  assert.equal(a.verified.played,7);assert.equal(a.verified.points,11);
  assert.equal(a.verified.goals_for,10);assert.equal(a.verified.goals_against,8);
 });
-test("El módulo rival llama al mismo motor de auditoría que la portada",()=>{
- assert.match(html,/src="\.\/assets\/fa360-league-audit\.js\?v=20261206"/);
- assert.match(html,/FA360LeagueAudit\?\.audit\?\.\(doc,official,"FC GOA"\)/);
- assert.match(html,/function teamEvidence\(team\)/);
- assert.match(html,/source:"official-cut"/);
- assert.match(html,/state\.leagueAudit=check/);
- assert.match(html,/check\.archive\.played/);
+test("Rival y portada consumen el mismo motor diario y conservan el auditor histórico aparte",()=>{
+ const home=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-presentation.js"),"utf8");
+ for(const source of [html,home]){
+  assert.match(source,/isl-current-results-engine\.js/);
+  assert.match(source,/includeAdvanced:false/);
+  assert.doesNotMatch(source,/fc-goa-isl-2026-12-06/);
+ }
+ assert.match(html,/dailyEngine\?\.currentTeamEvidence/);
+ assert.match(html,/String\(m\.home_id\)===String\(club\.isl_club_id\)/);
 });
 test("No comparar una muestra parcial rival con resultados oficiales completos",()=>{
  assert.match(html,/a\.origin===b\.origin/);
@@ -48,9 +50,9 @@ test("No presentar estado sin verificaciones ni mezclar otras competiciones",()=
  assert.match(html,/doc\.competition!==slug/);
  assert.match(html,/m\.league===slug/);
  assert.match(html,/m\.season===doc\.season/);
- assert.match(html,/if\(!check\?\.ok\)return \{available:false/);
- assert.match(html,/Indian Super League 2026\/27 · 13 clubes con clasificación auditada/);
- assert.match(html,/Selecciona cualquier club para estudiar sus resultados/);
+ assert.match(html,/if\(!doc\)throw Error\(dailyEngine\.currentResultsContext/);
+ assert.match(html,/doc\.teams\.map\(dailyEngine\.currentSelectorName\)/);
+ assert.match(html,/resultados hasta/);
  assert.match(html,/data-audit-box/);
 });
 test("Los scripts inline siguen compilando (control regresión)",()=>{
