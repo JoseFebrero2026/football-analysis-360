@@ -1,4 +1,4 @@
-import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,nextFixtureForClub} from "./isl-current-goals-engine.js";
+import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,nextFixtureForClub} from "./isl-current-goals-engine.js?v=20261210-fixture";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/live/leagues/IND_1_super-league.json";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x};
 const link=(url,label)=>{const a=el("a","source-link",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
@@ -34,7 +34,7 @@ async function boot(){
     next.dataset.available="true";
    }else{
     next.dataset.available="false";
-    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · No hay próximo encuentro acreditado para "+selected+" en la fuente disponible.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."));
+    next.append(el("small","","PRÓXIMO PARTIDO · "+(selected||"SIN EQUIPO")),el("p","",selected?"N/D · La instantánea del "+snapshot.checkedOn+" no acredita el próximo encuentro pendiente de disputar de "+selected+". No se presupone que un partido siga pendiente si solo tenemos su fecha.":"Selecciona un equipo ISL para consultar su próximo partido acreditado."),link(snapshot.next.source,"Consultar calendario oficial actualizado"));
    }
    const s=selected?clubGoalSummary(snapshot,selected):null;
    details.replaceChildren();

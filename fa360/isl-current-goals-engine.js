@@ -32,7 +32,9 @@ export function nextFixtureForClub(snapshot,team,asOf){
  const s=validateOfficialGoals(snapshot);
  if(!name(team))return null;
  const current=day(asOf)?asOf:new Date().toISOString().slice(0,10);
- return s.next.date>=current && [club(s.next.home),club(s.next.away)].includes(club(team))?s.next:null;
+ // The snapshot has a date but no validated kickoff or live match status.
+  // On that same day we cannot claim the fixture is still upcoming; fail closed.
+  return s.next.date>current && [club(s.next.home),club(s.next.away)].includes(club(team))?s.next:null;
 }
 export function goalBin(g){return Math.min(5,Math.floor((g.minute-1)/15))}
 export function clubGoalSummary(snapshot,team){
