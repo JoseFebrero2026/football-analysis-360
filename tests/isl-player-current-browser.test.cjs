@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 const {fixture,manifest}=require("./fixtures/isl-player-current.cjs");
-const setup=()=>`window.__ipTest={data:${JSON.stringify(fixture())},manifest:${JSON.stringify(manifest())},offline:false};const originalFetch=window.fetch.bind(window);window.fetch=async(...args)=>{const u=String(args[0]);if(u.includes("isl-player-metrics-current.json")||u.includes("isl-player-metrics-2026-12-10.json")){return window.__ipTest.offline?new Response("Offline",{status:503}):new Response(JSON.stringify(u.includes("-current.json")?window.__ipTest.manifest:window.__ipTest.data),{status:200,headers:{"Content-Type":"application/json"}})}return originalFetch(...args)};`;
+const setup=(data=fixture())=>`window.__ipTest={data:${JSON.stringify(data)},manifest:${JSON.stringify(manifest())},offline:false};const originalFetch=window.fetch.bind(window);window.fetch=async(...args)=>{const u=String(args[0]);if(u.includes("isl-player-metrics-current.json")||u.includes("isl-player-metrics-2026-12-10.json")){return window.__ipTest.offline?new Response("Offline",{status:503}):new Response(JSON.stringify(u.includes("-current.json")?window.__ipTest.manifest:window.__ipTest.data),{status:200,headers:{"Content-Type":"application/json"}})}return originalFetch(...args)};`;
 test("Jugador actual: filtros y comparación de cinco con N/D explícito y copia conservada",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/isl-player-current.html",async({send,evaluate,wait})=>{
  await send("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:1,mobile:false});
  await wait('document.querySelector(".icp-status")?.textContent.includes("6 jugadores")');
@@ -19,7 +19,47 @@ test("Jugador actual: filtros y comparación de cinco con N/D explícito y copia
  assert.match(await evaluate('document.querySelector(".icp-comparison").textContent'),/N\/D/);
  assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-comparison tbody tr")[0].cells].map(x=>x.textContent)'),["Goles","3 · 8 PJ","2 · 7 PJ","N/D","0 · 5 PJ","1 · 4 PJ"]);
  assert.equal(await evaluate('document.querySelectorAll(".icp-bars .icp-bar-track").length'),4);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-reading-card").length'),2);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-reading-facts>li").length'),10);
+ assert.match(await evaluate('document.querySelector(".icp-reading-context").textContent'),/PJ publicados difieren/);
+ assert.match(await evaluate('document.querySelector(\'.icp-reading-card[data-focus="finishing"] li[data-player-id="1004"] [data-metric="goals"]\').textContent'),/Goles: 0 · 5 PJ/);
+ assert.match(await evaluate('document.querySelector(\'.icp-reading-card[data-focus="finishing"] li[data-player-id="1003"] [data-metric="goals"]\').textContent'),/Goles: N\/D/);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-reading-evidence,.icp-case-preset").length'),0);
  await evaluate('window.__ipTest.offline=true;document.querySelector(".icp-refresh").click()');await wait('!document.querySelector(".icp-refresh").disabled');
  assert.match(await evaluate('document.querySelector(".icp-status").textContent'),/conserva/);assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'),5);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-reading-facts>li").length'),10);
  assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
 },setup()));
+test("Lectura de entrenador: acceso por ID, sustitución de selección y enlace de un partido en iPad y móvil",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>{
+ const data=fixture();
+ // Synthetic statistics keep the official IDs only to exercise the explicit case association.
+ for(const [i,id,name] of [[0,"157105","Muhammed Nemil Valiyattil"],[1,"186472","Christian Borrego Isabel"]]){data.players[i].isl_player_id=id;data.players[i].name=name;data.players[i].profile_url="https://www.indiansuperleague.com/players/test-"+id+"-profile"}
+ await withPage("tests/fixtures/isl-player-current.html",async({send,evaluate,wait})=>{
+  await send("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:1,mobile:false});
+  await wait('document.querySelector(".icp-status")?.textContent.includes("6 jugadores")');
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading").length'),0);
+  await evaluate('document.querySelector(\'.icp-list button[data-player-id="1003"]\').click();document.querySelector(".icp-case-preset").click()');
+  assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'),2);
+  assert.deepEqual(await evaluate('[...document.querySelector(\'.icp-reading-card[data-focus="finishing"] .icp-reading-facts\').children].map(row=>row.dataset.playerId)'),["157105","186472"]);
+  assert.match(await evaluate('document.querySelector(".icp-reading").textContent'),/Christian Borrego Isabel/);
+  assert.doesNotMatch(await evaluate('document.querySelector(".icp-reading").textContent'),/Ciro Tres/);
+  assert.match(await evaluate('document.querySelector(".icp-reading-meta").textContent'),/2026\/27.*Recopilación:.*Corte de partidos: no declarado/);
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading-question,.icp-reading-application").length'),4);
+  assert.equal(await evaluate('document.querySelector(".icp-reading-evidence a").getAttribute("href")'),"./caso-goa-kerala.html");
+  assert.match(await evaluate('document.querySelector(".icp-reading-evidence").textContent'),/1 PARTIDO/);
+  assert.equal(await evaluate('document.querySelector(\'.icp-reading-card[data-focus="finishing"] .icp-reading-sources a\').href'),"https://www.indiansuperleague.com/stats/944-138-goals-player-statistics");
+  for(const width of [820,390]){
+   await send("Emulation.setDeviceMetricsOverride",{width,height:1180,deviceScaleFactor:1,mobile:false});
+   assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
+   assert.ok(await evaluate('[...document.querySelectorAll(".icp-reading-card")].every(card=>card.scrollWidth<=card.clientWidth+1)'));
+  }
+  await evaluate('document.querySelector(".icp-chip").click()');
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading").length'),0);
+  await evaluate('document.querySelector(\'.icp-list button[data-player-id="1003"]\').click()');
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading").length'),1);
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading-evidence").length'),0);
+  assert.deepEqual(await evaluate('[...document.querySelector(\'.icp-reading-card[data-focus="finishing"] .icp-reading-facts\').children].map(row=>row.dataset.playerId)'),["186472","1003"]);
+  await evaluate('document.querySelector(".icp-clear").click()');
+  assert.equal(await evaluate('document.querySelectorAll(".icp-reading,.icp-chip").length'),0);
+ },setup(data));
+});

@@ -13,6 +13,7 @@ export const PLAYER_METRIC_SOURCES=Object.freeze({
  shots:"https://www.indiansuperleague.com/stats/944-139-shots-player-statistics",
  chances_created:"https://www.indiansuperleague.com/stats/944-199-chances-created-player-statistics"
 });
+export const GOA_KERALA_COMPARISON_IDS=Object.freeze(["157105","186472"]);
 const SEASON_START="2026-07-01",SEASON_END="2027-06-30";
 const KEYS=PLAYER_METRICS.map(x=>x.key);
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
@@ -103,4 +104,51 @@ export function comparePlayerMetrics(doc,playerIds){
  const players=playerIds.map(x=>index.get(String(x)));
  if(players.some(p=>!p))throw Error("Jugador ausente de la colección documentada.");
  return {players,metrics:PLAYER_METRICS.map(m=>({...m,values:players.map(p=>metricOf(p,m.key)),source:doc.sources[m.key]||null})),minutesAvailable:false};
+}
+
+const COMPARISON_FOCUSES=Object.freeze([
+ {
+  key:"finishing",title:"Remate y finalización",metricKeys:["goals","shots"],
+  question:"¿Desde qué zonas remata cada jugador, con qué oposición y qué tipo de asistencia recibe?",
+  application:"Si necesitas más presencia en el área, confirma qué llegadas y tipos de remate puede repetir cada jugador antes de asignarle esa función."
+ },
+ {
+  key:"creation",title:"Creación y último pase",metricKeys:["chances_created","assists"],
+  question:"¿Desde dónde genera el último pase cada jugador, en qué fase del ataque y qué ventaja obtiene el compañero que remata?",
+  application:"Si el equipo necesita generar ocasiones, comprueba que esos pases aparecen en el tipo de ataque que quieres preparar antes de elegir a un jugador para esa tarea."
+ }
+]);
+
+// Descriptive totals open questions for observation. They do not establish a role,
+// finishing quality or a ranking, even when the published appearance counts agree.
+export function buildPlayerComparisonReading(doc,playerIds){
+ const comparison=comparePlayerMetrics(doc,playerIds),players=comparison.players;
+ const cards=COMPARISON_FOCUSES.map(focus=>{
+  const metrics=focus.metricKeys.map(key=>comparison.metrics.find(metric=>metric.key===key));
+  const facts=players.map((player,i)=>({
+   isl_player_id:player.isl_player_id,name:player.name,
+   metrics:metrics.map(metric=>({key:metric.key,label:metric.label,...metric.values[i]}))
+  }));
+  const available=facts.flatMap(fact=>fact.metrics).filter(metric=>metric.available);
+  return {
+   key:focus.key,title:focus.title,question:focus.question,application:focus.application,facts,
+   sources:metrics.map(metric=>({key:metric.key,label:metric.label,source:metric.source})),
+   coverage:available.length===0?"none":available.length===players.length*metrics.length?"complete":"partial",
+   appearancesDiffer:new Set(available.map(metric=>metric.appearances)).size>1
+  };
+ });
+ const appearances=cards.flatMap(card=>card.facts.flatMap(fact=>fact.metrics)).filter(metric=>metric.available).map(metric=>metric.appearances);
+ const selectedIds=new Set(players.map(player=>player.isl_player_id));
+ return {
+  season:doc.season,checked_at:doc.checked_at,results_cutoff:doc.results_cutoff??null,minutesAvailable:false,
+  playerCount:players.length,clubCount:new Set(players.map(player=>player.club_id)).size,
+  positions:[...new Set(players.map(positionOf).filter(Boolean))],
+  undocumentedPositions:players.filter(player=>!positionOf(player)).length,
+  appearancesDiffer:new Set(appearances).size>1,
+  cards,
+  evidence:GOA_KERALA_COMPARISON_IDS.every(id=>selectedIds.has(id))?{
+   href:"./caso-goa-kerala.html",title:"Chiki y Nemil · Goa–Kerala · 29/11/2026",scope:"1 partido",
+   description:"Contrasta sus zonas de remate y las preguntas de visionado en este encuentro. Esta evidencia tiene un alcance distinto a los totales de temporada."
+  }:null
+ };
 }

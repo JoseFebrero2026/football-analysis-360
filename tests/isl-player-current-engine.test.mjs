@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
-import {PLAYER_METRIC_SOURCES,validatePlayerMetrics,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics} from "../fa360/isl-player-current-engine.js";
+import {PLAYER_METRIC_SOURCES,GOA_KERALA_COMPARISON_IDS,validatePlayerMetrics,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "../fa360/isl-player-current-engine.js";
 const {fixture,manifest}=createRequire(import.meta.url)("./fixtures/isl-player-current.cjs");
 test("Admite una colección parcial de categorías con corte no publicado y posición fechada",()=>{
  const data=validatePlayerMetrics(fixture());assert.equal(data.results_cutoff,null);assert.equal(data.players.length,6);assert.deepEqual(availablePlayerMetrics(data).map(x=>x.key),["goals","assists"]);
@@ -54,4 +54,53 @@ test("La fecha de recopilación sigue el día de India y distingue el cambio de 
  assert.equal(validatePlayerMetricsPair(index,data,{now:"2026-12-10T00:00:00Z"}).snapshot_date,"2026-12-10");
  data.snapshot_date=index.snapshot_date="2026-12-09";index.path="./data/verified/isl-player-metrics-2026-12-09.json";
  assert.throws(()=>validatePlayerMetricsPair(index,data,{now:"2026-12-10T00:00:00Z"}),/Fechas/);
+});
+test("La lectura conserva identidad, ceros publicados y N/D en cada foco sin completar categorías ausentes",()=>{
+ const data=validatePlayerMetrics(fixture()),model=buildPlayerComparisonReading(data,["1004","1003","1001","1005"]);
+ const finishing=model.cards.find(card=>card.key==="finishing"),creation=model.cards.find(card=>card.key==="creation");
+ assert.deepEqual(finishing.facts.map(fact=>fact.isl_player_id),["1004","1003","1001","1005"]);
+ assert.equal(finishing.facts[0].metrics.find(metric=>metric.key==="goals").value,0);
+ assert.equal(finishing.facts[0].metrics.find(metric=>metric.key==="goals").available,true);
+ assert.equal(finishing.facts[1].metrics.find(metric=>metric.key==="goals").available,false);
+ assert.equal(finishing.facts[1].metrics.find(metric=>metric.key==="goals").value,null);
+ assert.ok(finishing.facts.every(fact=>fact.metrics.find(metric=>metric.key==="shots").available===false));
+ assert.equal(finishing.sources.find(metric=>metric.key==="shots").source,null);
+ assert.equal(creation.facts[3].metrics.find(metric=>metric.key==="assists").value,0);
+ assert.equal(finishing.coverage,"partial");assert.equal(creation.coverage,"partial");
+ assert.equal(model.playerCount,4);assert.equal(model.undocumentedPositions,1);assert.equal(model.appearancesDiffer,true);
+ assert.deepEqual(model.positions,["MID","FWD"]);
+});
+test("La lectura mantiene PJ propios incluso cuando dos categorías del mismo jugador tienen distinta cobertura",()=>{
+ const data=fixture(),checked=data.checked_at;
+ data.sources.shots={source_url:PLAYER_METRIC_SOURCES.shots,checked_at:checked,published_count:1,pagination_exhausted:false,coverage_note:"Una fila sintética de cobertura parcial."};
+ data.players[0].metrics.shots={value:7,appearances:6,source_url:PLAYER_METRIC_SOURCES.shots,checked_at:checked};
+ const model=buildPlayerComparisonReading(validatePlayerMetrics(data),["1001","1002"]),card=model.cards[0];
+ assert.deepEqual(card.facts[0].metrics.map(metric=>[metric.key,metric.value,metric.appearances]),[["goals",3,8],["shots",7,6]]);
+ assert.equal(card.facts[1].metrics[0].appearances,7);assert.equal(card.facts[1].metrics[1].appearances,null);
+ assert.equal(card.appearancesDiffer,true);assert.equal(model.appearancesDiffer,true);
+ assert.equal(card.sources.find(metric=>metric.key==="shots").source.pagination_exhausted,false);
+ assert.equal(model.minutesAvailable,false);
+});
+test("PJ iguales no acreditan minutos y un foco sin cifras sigue documentado como ausente",()=>{
+ const data=fixture();
+ for(const player of data.players.slice(0,2))for(const metric of Object.values(player.metrics))if(metric)metric.appearances=8;
+ const same=buildPlayerComparisonReading(validatePlayerMetrics(data),["1001","1002"]);
+ assert.equal(same.appearancesDiffer,false);assert.equal(same.minutesAvailable,false);
+ assert.equal(same.results_cutoff,null);assert.equal(same.checked_at,data.checked_at);
+ assert.equal(same.cards[0].sources[0].source.source_url,PLAYER_METRIC_SOURCES.goals);
+ assert.deepEqual(same.positions,["FWD","MID"]);
+ const absent=buildPlayerComparisonReading(data,["1001","1004"]).cards.find(card=>card.key==="creation");
+ assert.equal(absent.coverage,"none");assert.ok(absent.facts.every(fact=>fact.metrics.every(metric=>!metric.available)));
+});
+test("El enlace al caso requiere ambos IDs oficiales y no reconoce nombres parecidos ni una sola identidad",()=>{
+ const data=fixture();data.players[0].name="Nemil";data.players[1].name="Chiki";
+ assert.equal(buildPlayerComparisonReading(data,["1001","1002"]).evidence,null);
+ GOA_KERALA_COMPARISON_IDS.forEach((id,i)=>{data.players[i].isl_player_id=id;data.players[i].profile_url="https://www.indiansuperleague.com/players/test-"+id+"-profile"});
+ validatePlayerMetrics(data);
+ assert.equal(buildPlayerComparisonReading(data,[GOA_KERALA_COMPARISON_IDS[0],"1003"]).evidence,null);
+ const pair=buildPlayerComparisonReading(data,[...GOA_KERALA_COMPARISON_IDS]);
+ assert.equal(pair.evidence.scope,"1 partido");assert.equal(pair.evidence.href,"./caso-goa-kerala.html");
+ assert.deepEqual(buildPlayerComparisonReading(data,[...GOA_KERALA_COMPARISON_IDS].reverse()).evidence,pair.evidence);
+ assert.deepEqual(buildPlayerComparisonReading(data,[...GOA_KERALA_COMPARISON_IDS,"1003","1004","1005"]).evidence,pair.evidence);
+ for(const ids of [[GOA_KERALA_COMPARISON_IDS[0]],[GOA_KERALA_COMPARISON_IDS[0],GOA_KERALA_COMPARISON_IDS[0]],data.players.map(player=>player.isl_player_id)])assert.throws(()=>buildPlayerComparisonReading(data,ids));
 });

@@ -1,4 +1,4 @@
-import {PLAYER_METRICS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics} from "./isl-player-current-engine.js?v=20261210-players";
+import {PLAYER_METRICS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261210-context2";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";
@@ -34,16 +34,62 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const positions=[...new Set(data.players.map(positionOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   position.replaceChildren();option(position,"",positions.length?"Todas las posiciones":"N/D · sin posiciones acreditadas");positions.forEach(p=>option(position,p,positionLabel(p)));position.disabled=!positions.length;if([...position.options].some(o=>o.value===old.position))position.value=old.position;
  }
+ function renderReading(reading){
+  const section=make("section",undefined,"icp-reading");section.setAttribute("aria-label","Lectura para el cuerpo técnico");
+  section.append(make("small","DEL DATO A LA OBSERVACIÓN","icp-eyebrow"),make("h3","Lectura para el cuerpo técnico"));
+  section.append(make("p","Totales de temporada "+reading.season+" · Recopilación: "+stamp(reading.checked_at)+" · Corte de partidos: "+(reading.results_cutoff?date(reading.results_cutoff):"no declarado")+".","icp-reading-meta"));
+  const positions=reading.positions.map(positionLabel).join(" / ")||"N/D";
+  const positionContext="Puestos publicados: "+positions+(reading.undocumentedPositions?" · "+reading.undocumentedPositions+" sin acreditar":"")+". Son categorías generales; el rol táctico requiere observación.";
+  const exposure=reading.appearancesDiffer?"Los PJ publicados difieren; cada cifra conserva los suyos.":"Los PJ publicados coinciden; eso no acredita la misma cantidad de minutos.";
+  section.append(make("p",(reading.clubCount===1?"Mismo club. ":reading.clubCount+" clubes representados. ")+positionContext+" "+exposure+" Minutos de temporada: N/D.","icp-reading-context"));
+  const cards=make("div",undefined,"icp-reading-cards");
+  for(const card of reading.cards){
+   const article=make("article",undefined,"icp-reading-card");article.dataset.focus=card.key;article.dataset.coverage=card.coverage;
+   article.append(make("h4",card.title),make("small","DATOS PUBLICADOS","icp-reading-label"));
+   const facts=make("ul",undefined,"icp-reading-facts");
+   for(const fact of card.facts){
+    const row=make("li");row.dataset.playerId=fact.isl_player_id;row.append(make("strong",fact.name));
+    const values=make("div",undefined,"icp-reading-values");
+    for(const value of fact.metrics){
+     const item=make("span",value.label+": ","icp-reading-metric");item.dataset.metric=value.key;item.dataset.available=String(value.available);
+     item.append(make("b",value.available?value.value+" · "+value.appearances+" PJ":"N/D"));
+     if(value.available)item.title="Consulta "+stamp(value.checked_at);
+     values.append(item);
+    }
+    row.append(values);facts.append(row);
+   }
+   article.append(facts);
+   if(card.coverage!=="complete")article.append(make("p",card.coverage==="none"?"Sin cifras documentadas en esta colección para estos jugadores. La pregunta orienta qué documentar.":"Hay cifras N/D: la ausencia de una fila no equivale a cero.","icp-reading-coverage"));
+   const question=make("div",undefined,"icp-reading-question"),application=make("div",undefined,"icp-reading-application");
+   question.append(make("strong","Pregunta para el visionado"),make("p",card.question));
+   application.append(make("strong","Aplicación condicionada"),make("p",card.application));
+   article.append(question,application);
+   const sources=make("p",undefined,"icp-reading-sources");sources.append(doc.createTextNode("Fuentes ISL: "));
+   card.sources.forEach((metric,i)=>{if(i)sources.append(doc.createTextNode(" · "));if(metric.source){const sourceLink=link(metric.source.source_url,metric.label+(metric.source.pagination_exhausted?"":" (cobertura parcial)"));sourceLink.title="Consulta "+stamp(metric.source.checked_at);sources.append(sourceLink)}else sources.append(doc.createTextNode(metric.label+" N/D"))});
+   article.append(sources);cards.append(article);
+  }
+  section.append(cards);
+  if(reading.evidence){
+   const evidence=make("aside",undefined,"icp-reading-evidence"),a=make("a","Abrir el análisis de este partido");a.href=reading.evidence.href;
+   evidence.append(make("small","EVIDENCIA DE "+reading.evidence.scope.toUpperCase(),"icp-reading-label"),make("strong",reading.evidence.title),make("p",reading.evidence.description),a);section.append(evidence);
+  }
+  comparison.append(section);
+ }
  function renderComparison(){
   chosen.replaceChildren();comparison.replaceChildren();
   const data=state.data;
   chosen.append(make("strong","Comparación: "+state.selected.length+" / 5"));
+  if(GOA_KERALA_COMPARISON_IDS.every(id=>data.players.some(player=>player.isl_player_id===id))){
+   const preset=make("button","Comparar Nemil y Chiki","icp-case-preset");preset.type="button";
+   preset.addEventListener("click",()=>{state.selected=[...GOA_KERALA_COMPARISON_IDS];message.textContent="Selección cargada: Nemil y Chiki.";render()});chosen.append(preset);
+  }
   for(const id of state.selected){const p=data.players.find(x=>x.isl_player_id===id),b=make("button",p.name+" ×","icp-chip");b.type="button";b.setAttribute("aria-label","Quitar a "+p.name);b.addEventListener("click",()=>toggle(id));chosen.append(b)}
   if(state.selected.length){const clear=make("button","Vaciar selección","icp-clear");clear.type="button";clear.addEventListener("click",()=>{state.selected=[];message.textContent="";render()});chosen.append(clear)}
   if(state.selected.length<2){comparison.append(make("p","Añade al menos dos jugadores desde la tabla para comparar sus cifras publicadas.","icp-note"));return}
   const model=comparePlayerMetrics(data,state.selected),wrap=make("div",undefined,"icp-table-scroll"),table=make("table"),thead=make("thead"),header=make("tr"),tbody=make("tbody");
+  renderReading(buildPlayerComparisonReading(data,state.selected));
   header.append(make("th","Métrica / cobertura"));
-  for(const p of model.players){const th=make("th");th.scope="col";th.append(make("strong",p.name),make("small",p.club_name));header.append(th)}thead.append(header);
+  for(const p of model.players){const th=make("th");th.scope="col";th.append(make("strong",p.name),make("small",p.club_name+" · "+(positionOf(p)?positionLabel(positionOf(p)):"Posición N/D")));header.append(th)}thead.append(header);
   for(const m of model.metrics){const row=make("tr"),th=make("th",m.label);th.scope="row";row.append(th);for(const v of m.values){const td=make("td",v.available?v.value+" · "+v.appearances+" PJ":"N/D");if(v.available)td.title="Consulta "+stamp(v.checked_at);row.append(td)}tbody.append(row)}
   const minutes=make("tr");minutes.append(make("th","Minutos acreditados"));model.players.forEach(()=>minutes.append(make("td","N/D")));tbody.append(minutes);
   table.append(thead,tbody);wrap.append(table);comparison.append(make("h3","Comparación de la colección documentada"),wrap);
