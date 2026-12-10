@@ -33,6 +33,11 @@ jobs:
             'presentacion-csu14.html',
             'demo-csu5.html',
             'piloto-isl.html',
+            'estudio-partido.html',
+            'caso-goa-kerala.html',
+            'fa360/match-study-engine.js',
+            'fa360/match-study-view.js',
+            'fa360/match-study-catalog.js',
             'fa360/isl-current-rival-visuals.js',
             'fa360/isl-rival-shell.js',
             'liga-libia.html',
@@ -55,6 +60,8 @@ jobs:
           }
           console.log('OK evidencia ISL actual para cuatro clubes');
           NODE
+      - name: Generar el catálogo de estudios a partir de evidencia validada
+        run: node pipeline/build-isl-study-catalog.mjs
       - name: Validar el paquete y la separación de Liga Libia
         run: node --test tests/libya-league.test.mjs
       - name: Configurar GitHub Pages
@@ -89,7 +96,7 @@ jobs:
         env:
           URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          for page in presentacion-csu14.html demo-csu5.html piloto-isl.html liga-libia.html fa360/libya-league-view.js fa360/libya-league-engine.js data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do
+          for page in presentacion-csu14.html demo-csu5.html piloto-isl.html liga-libia.html estudio-partido.html caso-goa-kerala.html fa360/match-study-catalog.js data/verified/isl-match-study-catalog.json fa360/libya-league-view.js fa360/libya-league-engine.js data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do
             echo "Comprobando ${URL}${page}"
             curl --fail --location --retry 5 --retry-delay 4 --retry-all-errors --max-time 25 --silent --show-error --output /dev/null "${URL}${page}"
           done

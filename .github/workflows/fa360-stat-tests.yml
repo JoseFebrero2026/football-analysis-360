@@ -12,10 +12,14 @@ on:
       - "scouting.html"
       - "directorio-jugadores.html"
       - "caso-goa-kerala.html"
+      - "estudio-partido.html"
       - "demo-csu5.html"
       - "warehouse.html"
       - "assets/fa360-libya.css"
       - "assets/fa360-current-players.css"
+      - "assets/fa360-match-study.css"
+      - "data/verified/isl-*.json"
+      - "pipeline/build-isl-study-catalog.mjs"
       - "data/verified/libya-2026-27.json"
       - "data/templates/libya-player-batch.template.json"
       - "pipeline/import-libya-player-batch.mjs"
@@ -37,6 +41,8 @@ jobs:
         env:
           FA360_REQUIRE_BROWSER: "1"
         run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs
+      - name: Comprobar el catálogo publicado de estudios
+        run: node pipeline/build-isl-study-catalog.mjs --check
       - name: Guardar capturas e informes de la aplicación para control visual
         if: always()
         uses: actions/upload-artifact@v4
