@@ -25,7 +25,8 @@ function setup(mode="valid"){
     this.options=options;this.loads=[];this.cues=[];this.pauses=0;this.destroyed=false;this.t=0;this.state=2;
     this.node=document.createElement("div");this.node.textContent="Reproductor simulado";this.node.dataset.syntheticPlayer="true";
     element.replaceWith(this.node);window.__ytPlayers.push(this);
-    setTimeout(()=>options.events.onReady({target:this}),0);
+    this.ready=()=>options.events.onReady({target:this});
+    if(mode!=="delayed")setTimeout(this.ready,0);
    }
    loadVideoById(v){this.loads.push(v);this.t=v.startSeconds;this.state=1;this.options.events.onStateChange({data:1,target:this});}
    cueVideoById(v){this.cues.push(v);this.t=v.startSeconds;this.state=5;}
@@ -68,6 +69,20 @@ test("clips: linked actions enforce interval, replay and lifecycle using simulat
  assert.ok(await evaluate('[...document.querySelectorAll(".study-clip-open,.study-clip-close,.study-clip-replay")].filter(b=>b.getClientRects().length).every(b=>b.getBoundingClientRect().height>=44)'));
  assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
 },setup()));
+test("hiding the page while the player loads cancels delayed autoplay",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/match-study-clips.html",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll(".study-clip-open").length===4');
+ await evaluate('document.querySelector("[data-clip-id=synthetic-65]").click()');
+ await wait('window.__ytPlayers.length===1');
+ await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));window.__ytPlayers[0].ready()');
+ await wait('window.__ytPlayers[0].cues.length===1');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),0);
+ await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:false});document.dispatchEvent(new Event("visibilitychange"))');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),0);
+ await evaluate('document.querySelector(".study-clip-replay").click()');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:true});window.__ytPlayers[0].emit(1)');
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),2);
+},setup("delayed")));
 test("shared clip URL cues without autoplay or changing the requested URL",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/match-study-clips.html?clip=synthetic-67",async({evaluate,wait})=>{
  await wait('window.__ytPlayers[0]?.cues.length===1');
  assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),0);

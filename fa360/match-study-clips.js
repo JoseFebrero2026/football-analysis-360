@@ -42,7 +42,7 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
  status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
  review.before(status);
  let manifest = null, destroyed = false, generation = 0, player = null, playerReady = false;
- let selected = null, awaitingPlayback = false, atEnd = false, timer = null, lastFocus = null;
+ let selected = null, awaitingPlayback = false, atEnd = false, timer = null, lastFocus = null, autoplayCancelled = false;
  const controls = [];
  const dialog = make("dialog", undefined, "study-clip-dialog");
  dialog.setAttribute("aria-labelledby", "studyClipTitle");
@@ -87,7 +87,7 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
  }
  function startTimer() { stopTimer(); timer = w.setInterval(checkRange, 160); }
  function playSelected() {
-  if (!playerReady || !player || !selected || destroyed || !dialog.open) return false;
+  if (!playerReady || !player || !selected || destroyed || !dialog.open || d.hidden) return false;
   atEnd = false; awaitingPlayback = true; playbackStatus.textContent = "Reproduciendo la acción · " + durationLabel(selected.durationSeconds) + ".";
   try {
    player.loadVideoById({videoId:manifest.video.id, startSeconds:selected.startSeconds, endSeconds:selected.endSeconds});
@@ -107,7 +107,7 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
   if (!manifest || destroyed) return false;
   const clip = manifest.clips.find(c => c.id === id);
   if (!clip) return false;
-  generation++; const token = generation; clearPlayer(); selected = clip; atEnd = false;
+  generation++; const token = generation; clearPlayer(); selected = clip; atEnd = false; autoplayCancelled = false;
   replay.disabled = true; lastFocus = d.activeElement;
   heading.textContent = "Acción " + clip.matchMinute + "′ · " + durationLabel(clip.durationSeconds);
   caption.textContent = manifest.video.channel + " · FC Goa–Kerala · 29/11/2026 · reloj observado " + clip.verification.gameClock + ".";
@@ -132,7 +132,7 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
        replay.disabled = true; playerReady = false; pause();
        playbackStatus.textContent = "La duración de la grabación no permite reproducir estas marcas."; return;
       }
-      if (autoplay) playSelected();
+      if (autoplay && !autoplayCancelled && !d.hidden) playSelected();
       else {
        player.cueVideoById({videoId:manifest.video.id, startSeconds:selected.startSeconds, endSeconds:selected.endSeconds});
        playbackStatus.textContent = "Pulsa reproducir para ver la acción · " + durationLabel(selected.durationSeconds) + ".";
@@ -143,6 +143,7 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
       if (destroyed || token !== generation || !dialog.open) return;
       if (event.data === 1) {
        awaitingPlayback = false;
+       if (d.hidden) { autoplayCancelled = true; pause(); stopTimer(); return; }
        if (atEnd) { pause(); playbackStatus.textContent = "Acción finalizada. Pulsa «Repetir acción»."; return; }
        startTimer(); checkRange();
       } else if (event.data === 0 && selected && !awaitingPlayback) finishClip();
@@ -173,10 +174,10 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
  }
  const onHidden = () => {
   if (!d.hidden || !dialog.open) return;
-  pause(); stopTimer(); awaitingPlayback = false;
+  autoplayCancelled = true; pause(); stopTimer(); awaitingPlayback = false;
   playbackStatus.textContent = "Vídeo pausado al ocultar la página. Pulsa «Repetir acción» para retomarlo.";
  };
- const onPageHide = () => { pause(); stopTimer(); };
+ const onPageHide = () => { autoplayCancelled = true; pause(); stopTimer(); };
  closeButton.addEventListener("click", close);
  dialog.addEventListener("cancel", e => { e.preventDefault(); close(); });
  dialog.addEventListener("close", () => { if (selected) { generation++; clearPlayer(); selected = null; } });
