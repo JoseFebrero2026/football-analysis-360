@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-10T12:09:18.611Z",
-  "source_results_through": "2026-12-06",
-  "latest_result_date": "2026-12-09",
-  "match_count": 47,
+  "checked_at": "2026-12-10T20:23:55.275Z",
+  "source_results_through": "2026-12-10",
+  "latest_result_date": "2026-12-10",
+  "match_count": 48,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-10T12:09:18.611Z",
-        "results_through": "2026-12-06"
+        "checked_at": "2026-12-10T20:23:55.275Z",
+        "results_through": "2026-12-10"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1297,21 +1297,20 @@
       }
     },
     {
-      "id": "ISL_194679",
+      "id": "IND_1_super-league_3c25192725689cf2b39e",
       "date": "2026-12-09",
-      "time": null,
+      "time": "12:30",
       "home": "Odisha FC",
       "away": "FC Goa",
       "home_id": "1499",
       "away_id": "496",
       "source_home": "Odisha FC",
-      "source_away": "FC Goa",
+      "source_away": "FC GOA",
       "home_goals": 3,
       "away_goals": 5,
       "source_url": "https://www.indiansuperleague.com/matchcentre/194679",
       "sourceMatchId": "194679",
-      "verified_at": "2026-12-10T07:57:12Z",
-      "original_provider": "Indian Super League",
+      "original_provider": "espn",
       "stats": {
         "home_shots": null,
         "away_shots": null,
@@ -1323,12 +1322,17 @@
         "away_fouls": null,
         "home_yellow": null,
         "away_yellow": null
-      }
+      },
+      "verified_at": "2026-12-10T07:57:12Z",
+      "source_urls": [
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+        "https://www.indiansuperleague.com/matchcentre/194679"
+      ]
     },
     {
-      "id": "ISL_194680",
+      "id": "IND_1_super-league_c361ada9c37780d797c7",
       "date": "2026-12-09",
-      "time": null,
+      "time": "15:00",
       "home": "Mohun Bagan Super Giant",
       "away": "Bengaluru FC",
       "home_id": "1874",
@@ -1339,8 +1343,40 @@
       "away_goals": 1,
       "source_url": "https://www.indiansuperleague.com/matchcentre/194680",
       "sourceMatchId": "194680",
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
       "verified_at": "2026-12-10T07:57:12Z",
-      "original_provider": "Indian Super League",
+      "source_urls": [
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+        "https://www.indiansuperleague.com/matchcentre/194680"
+      ]
+    },
+    {
+      "id": "IND_1_super-league_6b16eaf982cde6ef2239",
+      "date": "2026-12-10",
+      "time": "12:30",
+      "home": "Kerala Blasters FC",
+      "away": "Sporting Club Delhi",
+      "home_id": "498",
+      "away_id": "3234",
+      "source_home": "Kerala Blasters FC",
+      "source_away": "Sporting Club Delhi",
+      "home_goals": 1,
+      "away_goals": 1,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
       "stats": {
         "home_shots": null,
         "away_shots": null,
@@ -1425,13 +1461,13 @@
     {
       "isl_club_id": "498",
       "team": "Kerala Blasters FC",
-      "played": 6,
+      "played": 7,
       "wins": 3,
-      "draws": 2,
+      "draws": 3,
       "losses": 1,
-      "goals_for": 10,
-      "goals_against": 7,
-      "points": 11
+      "goals_for": 11,
+      "goals_against": 8,
+      "points": 12
     },
     {
       "isl_club_id": "1874",
@@ -1491,13 +1527,13 @@
     {
       "isl_club_id": "3234",
       "team": "Sporting Club Delhi",
-      "played": 7,
+      "played": 8,
       "wins": 2,
-      "draws": 3,
+      "draws": 4,
       "losses": 2,
-      "goals_for": 13,
-      "goals_against": 11,
-      "points": 9
+      "goals_for": 14,
+      "goals_against": 12,
+      "points": 10
     }
   ]
 }
