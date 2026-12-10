@@ -81,6 +81,11 @@ function fillSelect(id,names,current){
  s.value=id==="currentClub"?"":(names.includes(current)?current:names[0]||"");
  s.disabled=!names.length;
 }
+function requestedClub(names,search){
+ if(typeof search!=="string"||!search.length||search.length>8192)return "";
+ const values=new URLSearchParams(search).getAll("team");
+ return values.length===1&&names.includes(values[0])?values[0]:"";
+}
 function setTheme(team){
  const theme=global.FA360ClubTheme?.identify?.(LEAGUE,team);
  global.FA360ClubTheme?.apply?.(LEAGUE,team);
@@ -317,6 +322,8 @@ async function boot(){
    for(const name of names){const opt=el("option","",name);opt.value=name;visual.append(opt)}
    visual.disabled=false;
   }
+  const requested=requestedClub(names,global.location?.search||"");
+  if(requested){$("currentClub").value=requested;if(visual)visual.value=requested}
  }
  const r=$("currentClub");setTheme("");if(r&&!r.disabled)renderCurrent();
  renderVideos();renderRoster();showSummary();
@@ -331,6 +338,9 @@ async function boot(){
   link.tabIndex=club?0:-1;
  }
  visual?.addEventListener("change",updateVisual);updateVisual();
+ // Notify the independent daily-results and study panels after a return link
+ // restores a club. No explicit, valid team means the neutral league view.
+ if(r?.value)r.dispatchEvent(new Event("change",{bubbles:true}));
 }
 
 global.FA360ISLPilot=Object.freeze({sampleForTeam,historicTeam,officialVideos,tally,historicalPlayerRanks});

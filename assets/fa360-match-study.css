@@ -63,3 +63,6 @@
   .study-method #studySources { gap:8px; margin:8px 0; }
   .study-method #studySources a { font-size:10px; }
 }
+
+/* Context links must respect hidden even with the toolbar display rule. */
+.study-tools [hidden]{display:none!important}

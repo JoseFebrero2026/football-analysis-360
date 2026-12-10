@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="./assets/fa360-isl-pilot.css?v=20261207-csu14-clubs-v2">
 <link rel="stylesheet" href="./assets/fa360-current-goals.css?v=20261206">
 <link rel="stylesheet" href="./assets/fa360-current-results.css?v=20261210-daily">
+<link rel="stylesheet" href="./assets/fa360-team-study-access.css?v=20261210-team-studies">
 <link rel="stylesheet" href="./assets/fa360-odisha-structure.css?v=20261206">
 <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
@@ -70,6 +71,7 @@
    <div><label>IDENTIDAD GRÁFICA DEL CLUB</label><div class="club-preview" id="selectedClubIdentity" aria-live="polite"><span>Selecciona un equipo para mostrar su escudo</span></div><div class="compact-note" id="themeEvidence">Sin equipo seleccionado</div></div>
   </div>
   <div id="islCurrentResults" aria-live="polite">Consultando estado de los resultados ISL…</div>
+  <section id="pilotTeamStudies" data-team-study-access="piloto-isl" aria-label="Estudios de partido del equipo seleccionado"><p>Selecciona un equipo para consultar sus estudios de partido.</p></section>
   <h3>Balance del corte de goles · 06/12/2026</h3>
   <div class="actions club-open-action"><a class="primary" id="openSelectedRival" href="#actual" aria-disabled="true" tabindex="-1">Selecciona un club para abrir sus mapas 2026/27</a></div>
   <div class="audit" id="currentStatus" data-warning="true" role="status" aria-live="polite">Selecciona un equipo para consultar sus indicadores documentados.</div>
@@ -174,10 +176,11 @@
 <script src="./assets/fa360-club-theme.js?v=20261207-csu14-clubs-v2"></script>
 <script src="./assets/fa360-league-audit.js"></script>
 <script src="./assets/fa360-three-lane-pitch.js"></script>
-<script src="./assets/fa360-isl-pilot.js?v=20261210-mac-context"></script>
+<script src="./assets/fa360-isl-pilot.js?v=20261210-team-studies"></script>
 <script type="module" src="./fa360/isl-current-goals-view.js?v=20261210-goals"></script>
 <script type="module" src="./fa360/isl-current-results-view.js?v=20261210-daily-context"></script>
 <script type="module" src="./fa360/isl-lineup-evidence-view.js"></script>
+<script type="module" src="./fa360/team-study-access-view.js?v=20261210-team-studies"></script>
 <script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body>
 </html>

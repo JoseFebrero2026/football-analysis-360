@@ -61,6 +61,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 </style>
 <link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu10-hero-dashboard">
 <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
+<link rel="stylesheet" href="./assets/fa360-team-study-access.css?v=20261210-team-studies">
 </head>
 <body>
 <header>
@@ -107,6 +108,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 <section class="panel"><h2>Lectura del rendimiento</h2><div class="bars" id="comparison">Selecciona un equipo.</div><p class="muted">Los indicadores ausentes se muestran como «Sin dato». No se estiman tiros, xG ni distribución espacial a partir de marcadores.</p></section>
 </div>
 <section class="panel"><h2>Datos avanzados · captura archivada</h2><p class="muted">Solo cuando existe una captura documentada del mismo club y competición. No equivale a una actualización semanal del proveedor original.</p><div id="advanced" class="mosaic">Consultando cobertura…</div><p class="muted" id="advancedSource"></p></section>
+<section id="rivalTeamStudies" data-team-study-access="rival" aria-label="Estudios de partido del equipo seleccionado"><p>Selecciona un equipo para consultar sus estudios de partido.</p></section>
 <section class="panel" id="rivalVisualReport" aria-label="Campogramas actuales de análisis del rival"></section>
 </section>
 <section id="pane-compare" class="pane" data-pane="compare" role="tabpanel" hidden>
@@ -682,5 +684,6 @@ if(!window.FA360LeagueProjectRedirecting){loadLive();loadHistoric();loadScouting
 <script src="./fa360/isl-team-compare.js?v=20261210-advanced"></script>
 <script type="module" src="./fa360/isl-team-goal-timeline.js?v=20261210-goals"></script>
 <script src="./fa360/isl-player-action-heatmaps-view.js?v=20261209-csu12-bandas"></script>
+<script type="module" src="./fa360/team-study-access-view.js?v=20261210-team-studies"></script>
 <script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body></html>
