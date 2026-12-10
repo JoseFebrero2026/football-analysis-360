@@ -1,0 +1,577 @@
+{
+  "schema": "fa360.isl.goalkeeper-candidates-v1",
+  "status": "candidate_not_integrated",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "season_id": "944",
+  "checked_at": "2026-12-10T23:08:32Z",
+  "checked_local_date_europe_madrid": "2026-12-11",
+  "results_cutoff": null,
+  "collection_method": "Lectura de tablas públicas mediante navegación web y verificación de los enlaces de cada jugador y club. No se han consultado endpoints internos ni empleado scraping.",
+  "source_sync_note": "La fuente no declara un corte global ni fecha de sincronización de estas tablas. Hora de consulta/contraste, no fecha del último partido.",
+  "sources": {
+    "saves": {
+      "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+      "metric": "saves",
+      "season": "2026/27",
+      "season_id": "944",
+      "checked_at": "2026-12-10T23:08:32Z",
+      "observed_document_title": "2026-27 - Club stats - Players in ISL with most saves",
+      "observed_page_heading": "Player Stats - saves",
+      "observed_season_filter": "2026-27",
+      "observed_legend": [
+        "GP - Games Played",
+        "SV - Saves"
+      ],
+      "observed_table_headers": [
+        "Rank",
+        "Player",
+        "Club",
+        "Games Played",
+        "Saves"
+      ],
+      "observed_row_count": 19,
+      "pagination_exhausted": null,
+      "more_control_observed_in_extracted_text": false,
+      "coverage_note": "19 filas visibles en el texto recuperado. No aparece More en ese texto; no se ha verificado interactivamente la paginación ni la población completa de porteros.",
+      "observed_category_filter_default": "Goals",
+      "category_filter_note": "El extractor muestra Goals en el selector genérico; la categoría se identifica por URL, título, encabezado y columna Saves."
+    },
+    "clean_sheets": {
+      "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+      "metric": "clean_sheets",
+      "season": "2026/27",
+      "season_id": "944",
+      "checked_at": "2026-12-10T23:08:32Z",
+      "observed_document_title": "2026-27 - Club stats - Players in ISL with most clean sheets",
+      "observed_page_heading": "Player Stats - clean sheets",
+      "observed_season_filter": "2026-27",
+      "observed_legend": [
+        "GP - Games Played",
+        "CS - Clean Sheets"
+      ],
+      "observed_table_headers": [
+        "Rank",
+        "Player",
+        "Club",
+        "Games Played",
+        "Clean Sheets"
+      ],
+      "observed_row_count": 13,
+      "pagination_exhausted": null,
+      "more_control_observed_in_extracted_text": false,
+      "coverage_note": "13 filas visibles en el texto recuperado. No aparece More en ese texto; la ausencia de otros porteros no prueba un cero. No se ha comprobado interactivamente la paginación.",
+      "observed_category_filter_default": "Goals",
+      "category_filter_note": "El extractor muestra Goals en el selector genérico; la categoría se identifica por URL, título, encabezado y columna Clean Sheets."
+    }
+  },
+  "players": [
+    {
+      "isl_player_id": "176157",
+      "name": "Nora Fernandes",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-176157-nora-fernandes-profile",
+      "club_id": "3234",
+      "club_name": "Sporting Club Delhi",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/3234-sporting-club-delhi-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 35,
+          "appearances": 7,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 7,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 1,
+      "clean_sheets_table_row": 13
+    },
+    {
+      "isl_player_id": "55664",
+      "name": "Gurmeet Singh",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-55664-gurmeet-singh-profile",
+      "club_id": "504",
+      "club_name": "NorthEast United FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/504-northeast-united-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 33,
+          "appearances": 9,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 9,
+          "value": 4,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 2,
+      "clean_sheets_table_row": 1
+    },
+    {
+      "isl_player_id": "26757",
+      "name": "Vishal Kaith",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-26757-vishal-kaith-profile",
+      "club_id": "1874",
+      "club_name": "Mohun Bagan Super Giant",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1874-mohun-bagan-super-giant-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 29,
+          "appearances": 9,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 9,
+          "value": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 3,
+      "clean_sheets_table_row": 6
+    },
+    {
+      "isl_player_id": "162980",
+      "name": "Bob Jackson Raj",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-162980-bob-jackson-raj-profile",
+      "club_id": "496",
+      "club_name": "FC Goa",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/496-fc-goa-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 26,
+          "appearances": 8,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 8,
+          "value": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 4,
+      "clean_sheets_table_row": 5
+    },
+    {
+      "isl_player_id": "13370",
+      "name": "Gurpreet Singh Sandhu",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-13370-gurpreet-singh-sandhu-profile",
+      "club_id": "656",
+      "club_name": "Bengaluru FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/656-bengaluru-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 24,
+          "appearances": 7,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 7,
+          "value": 3,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 5,
+      "clean_sheets_table_row": 2
+    },
+    {
+      "isl_player_id": "157109",
+      "name": "Hrithik Tiwari",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-157109-hrithik-tiwari-profile",
+      "club_id": "1499",
+      "club_name": "Odisha FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1499-odisha-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 22,
+          "appearances": 6,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 6,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 6,
+      "clean_sheets_table_row": 12
+    },
+    {
+      "isl_player_id": "55648",
+      "name": "Mohammad Nawaz",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-55648-mohammad-nawaz-profile",
+      "club_id": "505",
+      "club_name": "Chennaiyin FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/505-chennaiyin-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 22,
+          "appearances": 8,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 8,
+          "value": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 7,
+      "clean_sheets_table_row": 4
+    },
+    {
+      "isl_player_id": "19153",
+      "name": "Albino Giovanni Gomes",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-19153-albino-giovanni-gomes-profile",
+      "club_id": "2354",
+      "club_name": "Inter Kashi",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/2354-inter-kashi-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 18,
+          "appearances": 6,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 8,
+      "clean_sheets_table_row": null
+    },
+    {
+      "isl_player_id": "35236",
+      "name": "Arshdeep Singh Saini",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-35236-arshdeep-singh-saini-profile",
+      "club_id": "1252",
+      "club_name": "Punjab FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1252-punjab-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 17,
+          "appearances": 6,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 9,
+      "clean_sheets_table_row": null
+    },
+    {
+      "isl_player_id": "10682",
+      "name": "Rehenesh Thumbirumbu Paramba",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-10682-rehenesh-thumbirumbu-paramba-profile",
+      "club_id": "506",
+      "club_name": "Mumbai City FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/506-mumbai-city-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 16,
+          "appearances": 4,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 4,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 10,
+      "clean_sheets_table_row": 10
+    },
+    {
+      "isl_player_id": "3997",
+      "name": "Amrinder Ranjit Singh",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-3997-amrinder-ranjit-singh-profile",
+      "club_id": "498",
+      "club_name": "Kerala Blasters FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/498-kerala-blasters-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 15,
+          "appearances": 4,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 4,
+          "value": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 11,
+      "clean_sheets_table_row": 3
+    },
+    {
+      "isl_player_id": "162932",
+      "name": "Sayad Bin Abdul Kadir",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-162932-sayad-bin-abdul-kadir-profile",
+      "club_id": "1101",
+      "club_name": "Churchill Brothers SC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1101-churchill-brothers-sc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 12,
+          "appearances": 4,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 12,
+      "clean_sheets_table_row": null
+    },
+    {
+      "isl_player_id": "35200",
+      "name": "Phurba Tempa Lachenpa",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-35200-phurba-tempa-lachenpa-profile",
+      "club_id": "1102",
+      "club_name": "East Bengal FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1102-east-bengal-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 11,
+          "appearances": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 13,
+      "clean_sheets_table_row": null
+    },
+    {
+      "isl_player_id": "162826",
+      "name": "Ashish Sibi",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-162826-ashish-sibi-profile",
+      "club_id": "506",
+      "club_name": "Mumbai City FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/506-mumbai-city-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 11,
+          "appearances": 3,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 14,
+      "clean_sheets_table_row": null
+    },
+    {
+      "isl_player_id": "33958",
+      "name": "Prabhsukhan Singh Gill",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-33958-prabhsukhan-singh-gill-profile",
+      "club_id": "1102",
+      "club_name": "East Bengal FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1102-east-bengal-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 11,
+          "appearances": 4,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 4,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 15,
+      "clean_sheets_table_row": 11
+    },
+    {
+      "isl_player_id": "35066",
+      "name": "Anuj Kumar",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-35066-anuj-kumar-profile",
+      "club_id": "1101",
+      "club_name": "Churchill Brothers SC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1101-churchill-brothers-sc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 9,
+          "appearances": 3,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 3,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 16,
+      "clean_sheets_table_row": 9
+    },
+    {
+      "isl_player_id": "70538",
+      "name": "Arsh Anwer Shaikh",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-70538-arsh-anwer-shaikh-profile",
+      "club_id": "498",
+      "club_name": "Kerala Blasters FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/498-kerala-blasters-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 8,
+          "appearances": 2,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 2,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 17,
+      "clean_sheets_table_row": 8
+    },
+    {
+      "isl_player_id": "144516",
+      "name": "Muheet Shabir Khan",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-144516-muheet-shabir-khan-profile",
+      "club_id": "1252",
+      "club_name": "Punjab FC",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/1252-punjab-fc-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 3,
+          "appearances": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": {
+          "appearances": 1,
+          "value": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        }
+      },
+      "saves_table_row": 18,
+      "clean_sheets_table_row": 7
+    },
+    {
+      "isl_player_id": "68805",
+      "name": "Shubham Balasaheb Dhas",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-68805-shubham-balasaheb-dhas-profile",
+      "club_id": "2354",
+      "club_name": "Inter Kashi",
+      "club_profile_url": "https://www.indiansuperleague.com/clubs/2354-inter-kashi-profile",
+      "season": "2026/27",
+      "season_id": "944",
+      "minutes": null,
+      "metrics": {
+        "saves": {
+          "value": 3,
+          "appearances": 1,
+          "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+          "checked_at": "2026-12-10T23:08:32Z"
+        },
+        "clean_sheets": null
+      },
+      "saves_table_row": 19,
+      "clean_sheets_table_row": null
+    }
+  ],
+  "validation": {
+    "unique_players": 19,
+    "unique_clubs": 13,
+    "saves_rows": 19,
+    "clean_sheets_rows": 13,
+    "verified_profile_links": 19,
+    "clean_sheet_profile_ids_match_saves_ids": true,
+    "comparable_players_by_id": 13,
+    "appearances_mismatch_count": 0,
+    "appearances_mismatches": [],
+    "saves_total": 325,
+    "clean_sheets_total": 22,
+    "minutes_available": 0,
+    "pagination_interactively_verified": false
+  },
+  "integration_notes": [
+    "Candidato para revisión; no sustituye ninguna instantánea verificada existente.",
+    "Mantener null para las seis porterías a cero no observadas.",
+    "No calcular por 90 ni porcentaje de paradas: faltan minutos y tiros a puerta recibidos.",
+    "No interpretar volumen de paradas como calidad aislada; difieren partidos y exposición.",
+    "Confirmar paginación en navegador antes de marcar cobertura agotada."
+  ],
+  "snapshot_id": "gk-candidate-20261210T230832Z",
+  "snapshot_note": "Primera representación recuperada; sustituida como candidato activo al observar otra representación de las mismas URLs con valores distintos. No es prueba de cambio ocurrido entre consultas: puede intervenir la caché del buscador."
+}
