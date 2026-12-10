@@ -126,20 +126,24 @@ export function mountStudyClips({root = document, events, manifestUrl = "./data/
    // outside the selected interval must restart through the bounded control.
    if (t < selected.startSeconds - 2.1) { finishClip("Fuera del intervalo de la acción. Pulsa «Repetir acción»."); return; }
    const now = w.performance.now();
-   if (progressSample) {
+   if (!progressSample) progressSample = {time:t, at:now};
+   else {
     const delta = t - progressSample.time, elapsed = (now - progressSample.at) / 1000;
     const rate = Number(player.getPlaybackRate?.()) || 1;
+    const maxAdvance = Math.max(.5, elapsed * rate * 1.5 + .25);
     // A seek or the PLAYING event alone is not evidence of advancing playback.
-    if (delta > .01 && delta <= Math.max(.5, elapsed * rate * 1.5 + .25)) {
+    if (delta > .01 && delta <= maxAdvance) {
      watchPlayback(true);
      if (progressSteps < 2 && ++progressSteps === 2)
       playbackStatus.textContent = "Reproduciendo la acción · " + durationLabel(selected.durationSeconds) + ".";
-    } else if (delta < -.01 || delta > Math.max(.5, elapsed * rate * 1.5 + .25)) {
+    } else if (delta < -.01 || delta > maxAdvance) {
      progressSteps = 0;
      playbackStatus.textContent = "Esperando avance del vídeo…";
     }
+    // Keep elapsed time across unchanged samples; some players report their
+    // clock less frequently than the interval guard polls it.
+    if (Math.abs(delta) > .01) progressSample = {time:t, at:now};
    }
-   progressSample = {time:t, at:now};
   } catch (_) {}
  }
  function startTimer() { stopTimer(); timer = w.setInterval(checkRange, 160); }

@@ -51,7 +51,7 @@ function setup(mode="valid"){
    getDuration(){return this.duration;}
    getPlayerState(){return this.state;}
    destroy(){this.destroyed=true;this.pauseVideo();this.node.remove();}
-   startAdvancing(){clearInterval(this.advanceTimer);this.advanceTimer=setInterval(()=>{if(this.state===1)this.t+=.16;},160);}
+   startAdvancing(step=.16,ms=160){clearInterval(this.advanceTimer);this.advanceTimer=setInterval(()=>{if(this.state===1)this.t+=step;},ms);}
    emit(code){this.state=code;this.options.events.onStateChange({data:code,target:this});}
    error(code){this.options.events.onError({data:code,target:this});}
    blockAutoplay(){this.state=2;this.options.events.onAutoplayBlocked({target:this});}
@@ -150,7 +150,7 @@ test("PLAYING and a seek do not claim playback; clock progress confirms it and a
  assert.match(await evaluate('document.querySelector(".study-clip-playback-status").textContent'),/Iniciando/);
  await evaluate('window.__oldDeadline=window.__captureClipDeadline();window.__ytPlayers[0].t=20;new Promise(resolve=>setTimeout(resolve,350))');
  assert.doesNotMatch(await evaluate('document.querySelector(".study-clip-playback-status").textContent'),/Reproduciendo/);
- await evaluate('window.__ytPlayers[0].startAdvancing()');
+ await evaluate('window.__ytPlayers[0].startAdvancing(1,1000)');
  await wait('document.querySelector(".study-clip-playback-status").textContent.startsWith("Reproduciendo")');
  await evaluate('window.__oldDeadline()');
  assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
