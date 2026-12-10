@@ -18,6 +18,11 @@ test("otra temporada no se asocia aunque los equipos sean iguales; temporada aus
  assert.equal(build([video({title:"Highlights FC Goa vs Kerala Blasters FC ISL 2025-26"})]).matches[0].candidates.length,0);
  const c=build([video({title:"HIGHLIGHTS FCG vs KBFC"})]).matches[0].candidates[0];assert.equal(c.type,"highlights");assert.equal(c.association,"candidate");assert.deepEqual(c.titleSeasons,[]);assert.match(c.reason,/temporada.*pendientes/);
  assert.deepEqual(build([video({title:"Highlights FCG vs KBFC ISL 2026/2027"})]).matches[0].candidates[0].titleSeasons,["2026/27"]);
+ // The live official feed uses typographic season separators, e.g. 2026–27.
+ for(const separator of ["–","—","‑"]){
+  assert.deepEqual(build([video({title:"Highlights FCG vs KBFC ISL 2026"+separator+"27"})]).matches[0].candidates[0].titleSeasons,["2026/27"]);
+  assert.equal(build([video({title:"Highlights FCG vs KBFC ISL 2025"+separator+"26"})]).matches[0].candidates.length,0);
+ }
 });
 test("la publicación posterior no decide entre dos encuentros de la misma temporada",()=>{
  const rows=[...matches,{id:"return",date:"2027-01-30",home:"Kerala Blasters FC",away:"FC Goa",season:"2026/27"}];

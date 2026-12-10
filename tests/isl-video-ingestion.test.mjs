@@ -32,6 +32,19 @@ test("HTML, empty feeds, malformed XML and foreign channels cannot certify a ref
   feed([{},{}]),valid.replace("highlights","&unknown;")])assert.throws(()=>parseOfficialFeed(xml,NOW));
 });
 
+test("live feed root without UC identifies the same channel; every video keeps the full ID",()=>{
+ // Root identity observed in the public ISL Atom response on 2026-12-10.
+ // The video entry remains synthetic and is never published as production data.
+ const rootId=CHANNEL.slice(2),xml=feed([{}],{channel:rootId}).replace("<yt:channelId>","<id>yt:channel:"+rootId+"</id><yt:channelId>");
+ const rows=parseOfficialFeed(xml,NOW);
+ assert.equal(rows.length,1);assert.equal(rows[0].channel_id,CHANNEL);
+ for(const foreign of ["X"+rootId.slice(1),"UU"+rootId,rootId.slice(1)]){
+  assert.throws(()=>parseOfficialFeed(feed([{}],{channel:foreign}),NOW),/feed channel identity mismatch/);
+ }
+ assert.throws(()=>parseOfficialFeed(feed([{channel:rootId}],{channel:rootId}),NOW),/video channel identity mismatch/);
+ assert.throws(()=>parseOfficialFeed(feed([{channel:"foreign-channel"}],{channel:rootId}),NOW),/video channel identity mismatch/);
+});
+
 test("invalid IDs and calendar dates are rejected rather than silently omitted",()=>{
  for(const row of [{id:"short"},{id:"abcdefghij!"},{title:" "},{published:""},{published:"2026-02-30T00:00:00Z"},
   {published:"2026-12-09"},{published:"2026-12-09T24:00:00Z"},{published:"2026-12-09T12:61:00Z"},{published:"2026-12-09T12:00:00+25:00"}]){

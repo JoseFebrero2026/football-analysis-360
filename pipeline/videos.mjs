@@ -97,7 +97,8 @@ function videoEntry(id,title,published,now,source){
 export function parseOfficialFeed(xml,now){
  if(!validVideoTimestamp(now))fail("Invalid video metadata check timestamp");
  const root=atomDocument(xml),rootChannel=scalar(root,YT,"channelId",{optional:true});
- if(rootChannel!==null&&rootChannel!==OFFICIAL_CHANNEL_ID)fail("Official feed channel identity mismatch");
+ // The live channel feed omits UC at the root; every entry still requires the full ID.
+ if(rootChannel!==null&&rootChannel!==OFFICIAL_CHANNEL_ID&&rootChannel!==OFFICIAL_CHANNEL_ID.slice(2))fail("Official feed channel identity mismatch");
  const entries=children(root,ATOM,"entry"),ids=new Set();
  if(!entries.length)fail("Official feed returned no video entries; previous catalog retained");
  return entries.map(entry=>{

@@ -26,7 +26,7 @@ const season = value => {
  if (!match || Number(match[2].slice(-2)) !== (Number(match[1]) + 1) % 100) return null;
  return match[1] + "/" + match[2].slice(-2);
 };
-const seasonsIn = title => [...new Set([...String(title).matchAll(/\b(20\d{2})\s*[-/]\s*(20\d{2}|\d{2})\b/g)].map(m => season(m[1] + "/" + m[2])).filter(Boolean))];
+const seasonsIn = title => [...new Set([...String(title).replace(/[\u2010-\u2015\u2212]/g, "-").matchAll(/\b(20\d{2})\s*[-/]\s*(20\d{2}|\d{2})\b/g)].map(m => season(m[1] + "/" + m[2])).filter(Boolean))];
 const clubsIn = title => {
  const haystack = " " + norm(title) + " ";
  return aliases.filter(([, names]) => names.some(name => haystack.includes(" " + name + " "))).map(([name]) => name);
