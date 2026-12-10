@@ -1,0 +1,112 @@
+// FA360 · Estudio descriptivo de un partido documentado, sin valoración automática.
+// Los dos archivos se vinculan únicamente mediante IDs originales de PitchAPI.
+const COMPETITION="IND_1_super-league",SEASON="2026/27",MATCH_ID="194669";
+const PERIODS=Object.freeze({FirstHalf:"Primera parte",SecondHalf:"Segunda parte"});
+const SITUATIONS=Object.freeze({RegularPlay:"Juego regular",FastBreak:"Contraataque",FromCorner:"Tras córner",FreeKick:"Tiro libre",SetPiece:"Acción a balón parado",Penalty:"Penalti"});
+const text=v=>typeof v==="string"&&v.trim().length>0;
+const whole=v=>Number.isSafeInteger(v)&&v>=0;
+const finite=v=>typeof v==="number"&&Number.isFinite(v);
+const providerId=(v,prefix)=>typeof v==="string"&&new RegExp("^"+prefix+"_[A-Za-z0-9]+$").test(v);
+const day=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const instant=v=>typeof v==="string"&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+const fail=message=>{throw Error("Estudio de partido no disponible: "+message);};
+const requireValue=(condition,message)=>{if(!condition)fail(message);};
+const round=v=>Math.round((v+Number.EPSILON)*1e10)/1e10;
+
+// Clasificación geométrica, no etiqueta táctica del proveedor: campo 105 × 68 m,
+// ataque hacia x=100; área de 16,5 m de profundidad y 40,32 m de anchura.
+function insideArea(x,y){
+ return x>=100*(105-16.5)/105&&y>=100*(34-20.16)/68&&y<=100*(34+20.16)/68;
+}
+function gridField(cells,label){
+ requireValue(Array.isArray(cells),label+": faltan celdas.");
+ const field=Array(192).fill(0),seen=new Set();let total=0;
+ for(const cell of cells){
+  requireValue(Array.isArray(cell)&&cell.length===3&&cell.every(whole),label+": celda no válida.");
+  const [x,y,n]=cell,key=y*16+x;
+  requireValue(x<16&&y<12&&!seen.has(key),label+": coordenadas de celda inválidas o duplicadas.");
+  seen.add(key);field[key]=n;total+=n;
+  requireValue(Number.isSafeInteger(total),label+": total fuera de rango.");
+ }
+ return {field,total};
+}
+function summarize(events){
+ const shots=events.length,xg=events.some(e=>e.xg===null)?null:round(events.reduce((sum,e)=>sum+e.xg,0));
+ const inside=events.filter(e=>e.inside).length;
+ return {shots,goals:events.filter(e=>e.goal).length,xg,xgPerShot:shots&&xg!==null?round(xg/shots):null,inside,outside:shots-inside};
+}
+function groups(events,definitions,key,includeEmpty=false){
+ return Object.entries(definitions).flatMap(([id,label])=>{
+  const selected=events.filter(e=>e[key]===id);
+  if(!includeEmpty&&!selected.length)return [];
+  const summary=summarize(selected);return [{id,label,shots:summary.shots,xg:summary.xg}];
+ });
+}
+
+/** Build the bounded Goa–Kerala 29/11/2026 study. Throws on an unlinked ID or
+ * incompatible evidence; an unresolved identity is never replaced with zero.
+ * Shots are counts in summaries and individual observations in `events`.
+ * A missing xG propagates as null to every aggregate containing that shot.
+ */
+export function buildMatchStudy(spatial,grids,matchId=MATCH_ID){
+ requireValue(matchId===MATCH_ID,"solo está acreditado el caso ISL 194669.");
+ requireValue(spatial?.schema==="fa360.isl.pitchapi-spatial-v2"&&spatial.competition===COMPETITION&&spatial.season===SEASON&&spatial.provider==="PitchAPI"&&spatial.league_id==="l_1qpFVw"&&spatial.snapshot_type==="validated_original_library_export","origen, competición o temporada espacial incompatibles.");
+ requireValue(spatial.source?.permission==="verified"&&spatial.source.url==="https://pitchapi.dev/leagues/indian-super-league-india"&&spatial.source.permission_url==="https://pitchapi.dev/terms"&&day(spatial.source.terms_date)&&day(spatial.source.raw_export_checked)&&day(spatial.updated_at),"falta evidencia de procedencia, permiso o revisión.");
+ requireValue(Array.isArray(spatial.matches),"falta la colección de partidos.");
+ const candidates=spatial.matches.filter(m=>m?.isl_match_id===matchId);
+ requireValue(candidates.length===1,"partido ausente o duplicado.");
+ const m=candidates[0],officialUrl="https://www.indiansuperleague.com/matchcentre/"+matchId;
+ requireValue(m.id==="m_2FQjQr"&&m.competition===COMPETITION&&m.season===SEASON&&m.status==="final"&&m.date==="2026-11-29"&&m.source_url===officialUrl&&m.raw_source_type==="original_pitchapi_responses_saved_by_user"&&instant(m.raw_export_date),"identidad, fecha, fuente o cierre del partido no acreditados.");
+ requireValue(providerId(m.home_id,"t")&&providerId(m.away_id,"t")&&m.home_id!==m.away_id&&text(m.home)&&text(m.away)&&Array.isArray(m.score)&&m.score.length===2&&m.score.every(whole),"equipos o marcador inválidos.");
+ requireValue(m.coverage?.shots===true&&m.coverage.heatmaps===true&&Array.isArray(m.shots)&&m.heatmaps&&typeof m.heatmaps==="object","faltan remates o rejillas documentados.");
+ requireValue(grids?.schema==="fa360.isl.player-action-heatmaps-v1"&&grids.competition===COMPETITION&&grids.season===SEASON&&grids.isl_match_id===matchId&&grids.pitchapi_match_id===m.id&&grids.match_date===m.date&&grids.official_match_url===officialUrl&&grids.source?.provider==="PitchAPI"&&grids.source.endpoint_documentation==="https://pitchapi.dev/docs/matches"&&instant(grids.source.fetched_at)&&day(grids.source.verified_on_utc)&&grids.measurement==="documented_on_ball_actions","rejillas de otro partido, temporada, proveedor o alcance.");
+ requireValue(spatial.source.terms_date<=spatial.updated_at&&spatial.source.raw_export_checked<=spatial.updated_at&&m.raw_export_date.slice(0,10)>=m.date&&m.raw_export_date.slice(0,10)<=spatial.source.raw_export_checked&&grids.source.fetched_at.slice(0,10)>=m.date&&grids.source.fetched_at.slice(0,10)<=grids.source.verified_on_utc&&grids.source.verified_on_utc<=spatial.updated_at,"fechas de evidencia incompatibles.");
+ const geometry=grids.grid;
+ requireValue(geometry?.frame==="acting_ltr"&&geometry.columns===16&&geometry.rows===12&&geometry.field_length_m===105&&geometry.field_width_m===68&&geometry.index_origin===0&&JSON.stringify(geometry.cell_encoding)===JSON.stringify(["x_index","y_index","action_count"]),"marco geométrico no acreditado.");
+ requireValue(Array.isArray(grids.teams)&&grids.teams.length===2&&grids.coverage?.matches===1,"cobertura de rejillas incompatible.");
+ const ids=new Map(),teams=[];let totalActions=0,totalPlayers=0;
+ for(const [index,teamId] of [m.home_id,m.away_id].entries()){
+  const found=grids.teams.filter(t=>t?.pitchapi_team_id===teamId);
+  requireValue(found.length===1,"equipo sin vínculo único entre archivos.");
+  const t=found[0],name=index===0?m.home:m.away,hm=m.heatmaps[teamId];
+  requireValue(t.side===(index===0?"home":"away")&&t.name===name&&Array.isArray(t.players)&&whole(t.player_count)&&t.player_count>0&&t.players.length===t.player_count&&whole(t.team_actions),"identidad o cobertura de equipo incompatible.");
+  requireValue(hm?.frame==="acting_ltr"&&hm.cols===16&&hm.rows===12&&whole(hm.actions),"rejilla de equipo incompatible.");
+  const teamField=gridField(hm.cells,"Equipo "+teamId),individualField=Array(192).fill(0),players=[];let actions=0;
+  for(const p of t.players){
+   requireValue(providerId(p?.pitchapi_player_id,"p")&&!ids.has(p.pitchapi_player_id)&&text(p.name)&&whole(p.actions)&&(p.shirt_number==null||whole(p.shirt_number)),"identidad individual inválida o duplicada.");
+   const field=gridField(p.cells,"Jugador "+p.pitchapi_player_id);
+   requireValue(field.total===p.actions,"el total del jugador no coincide con sus celdas.");
+   field.field.forEach((v,i)=>{individualField[i]+=v;});actions+=field.total;
+   const player={id:p.pitchapi_player_id,name:p.name,shirtNumber:p.shirt_number??null,actions:p.actions,cells:p.cells.map(c=>[...c])};
+   ids.set(player.id,{teamId,player});players.push(player);
+  }
+  requireValue(Number.isSafeInteger(actions)&&actions===t.team_actions&&actions===hm.actions&&actions===teamField.total&&individualField.every((v,i)=>v===teamField.field[i]),"las rejillas individuales no reproducen la rejilla y total del equipo.");
+  totalActions+=actions;totalPlayers+=players.length;teams.push({id:teamId,name,actions,players});
+ }
+ requireValue(Object.keys(m.heatmaps).length===2&&totalActions===grids.coverage.documented_actions&&totalPlayers===grids.coverage.players_with_grid,"el recuento global de cobertura no coincide.");
+ const eventIds=new Set(),events=m.shots.map(s=>{
+  requireValue(providerId(s?.id,"s")&&!eventIds.has(s.id)&&s.match_id===m.id&&[m.home_id,m.away_id].includes(s.team_id),"remate duplicado, de otro partido o equipo.");
+  eventIds.add(s.id);const identity=ids.get(s.player_id);
+  requireValue(identity?.teamId===s.team_id,"remate sin vínculo exacto de jugador y equipo; no se imputan ceros.");
+  requireValue(finite(s.x)&&s.x>=0&&s.x<=100&&finite(s.y)&&s.y>=0&&s.y<=100,"coordenadas de remate fuera del campo.");
+  requireValue(Object.hasOwn(PERIODS,s.period)&&Object.hasOwn(SITUATIONS,s.situation)&&whole(s.minute)&&((s.period==="FirstHalf"&&s.minute<=45)||(s.period==="SecondHalf"&&s.minute>=46&&s.minute<=90))&&(s.added_minutes==null||whole(s.added_minutes))&&(!(s.added_minutes>0)||s.minute===45||s.minute===90),"periodo, situación o minuto de remate no acreditados.");
+  requireValue(typeof s.goal==="boolean"&&text(s.outcome)&&(s.outcome==="Goal")===s.goal,"resultado de remate contradictorio.");
+  requireValue(s.xg==null||(finite(s.xg)&&s.xg>=0&&s.xg<=1),"xG de remate inválido.");
+  return {id:s.id,teamId:s.team_id,playerId:s.player_id,playerName:identity.player.name,minute:s.minute,addedMinutes:s.added_minutes??null,minuteLabel:s.minute+(s.added_minutes>0?"+"+s.added_minutes:"")+"′",period:s.period,situation:s.situation,situationLabel:SITUATIONS[s.situation],x:s.x,y:s.y,goal:s.goal,outcome:s.outcome,xg:s.xg??null,inside:insideArea(s.x,s.y)};
+ });
+ for(const [index,team] of teams.entries()){
+  const observed=events.filter(e=>e.teamId===team.id),summary=summarize(observed);
+  requireValue(summary.goals===m.score[index],"los goles observados no coinciden con el marcador; revisar la evidencia.");
+  Object.assign(team,summary,{periods:groups(observed,PERIODS,"period",true),situations:groups(observed,SITUATIONS,"situation")});
+  team.players=team.players.map(p=>({...p,...summarize(observed.filter(e=>e.playerId===p.id))}));
+ }
+ return {match:{id:m.id,islId:m.isl_match_id,date:m.date,home:m.home,away:m.away,score:[...m.score],sourceUrl:m.source_url},provenance:{provider:spatial.provider,updatedAt:spatial.updated_at,sourceUrl:spatial.source.url,termsUrl:spatial.source.permission_url,coordinateDocumentation:"https://pitchapi.dev/docs/shots"},teams,events,limits:[
+  "Muestra de un único partido: FC Goa–Kerala Blasters, 29/11/2026. No describe la temporada ni acredita el rol habitual de un futbolista.",
+  "Los remates y las situaciones son observaciones y categorías del proveedor. No se deriva una clasificación adicional de tiros a puerta a partir de los indicadores brutos.",
+  "xG es la suma del modelo del proveedor; su calibración no está acreditada aquí. No expresa merecimiento ni predice el resultado. Si falta un xG, el agregado correspondiente es N/D.",
+  "Dentro del área es una clasificación geométrica sobre campo 105 × 68 m: x ≥ 100 × (105 − 16,5) / 105, e y entre 100 × (34 − 20,16) / 68 y 100 × (34 + 20,16) / 68. Las líneas se incluyen.",
+  "Las rejillas 16 × 12 cuentan acciones documentadas con balón; no muestran recorridos, tiempo en zona, posiciones sin balón ni esfuerzos físicos. Ambos equipos atacan hacia x=100; no se invierte al visitante.",
+  "Minutos individuales N/D: no se calculan tasas /90, rankings de rendimiento ni equivalencias de función táctica. Cero remates significa ninguna acción de remate en este registro íntegro vinculado por ID.",
+  "Los minutos son del partido, no tiempos de vídeo. No hay vídeo visionado ni clips sincronizados; cualquier interpretación y decisión requiere observación adicional."
+ ]};
+}
