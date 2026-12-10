@@ -259,7 +259,7 @@
       '<div class="fatw-toolbar"><label class="fatw-grow">Dossier activo<select id="fatw-dossier">' + state.dossiers.map(function (row) { return option(row.id, nameOf(row), d.id); }).join('') + '</select></label>' +
       button('new-dossier', '+ Nuevo dossier', 'fatw-primary') + button('backup', 'Respaldo JSON') + button('import', 'Importar y combinar') + button('load-odisha-agenda', 'Cargar agenda Odisha · 06/12') +
       '<input type="file" id="fatw-import-file" accept=".json,application/json" hidden>' + (recoveryRaw ? button('recovery', 'Descargar original no legible') : '') + '</div>' +
-      '<p class="fatw-small">Agenda Odisha: incorpora las referencias documentales del informe público, sin reemplazar tus dossiers ni crear marcas de vídeo ficticias. Guardado en este navegador.</p>' +
+      '<p class="fatw-small">Agenda Odisha: referencias documentales del corte 06/12 y búsqueda de publicaciones del canal oficial. Al cargarla se actualizan los candidatos de vídeo y se conserva tu análisis. Guardado en este navegador.</p>' +
       '<p id="fatw-storage" class="fatw-storage" role="status"></p><p id="fatw-notice" class="fatw-notice" role="status" hidden></p>' +
       '<details class="fatw-card fatw-meta"' + (!d.name ? ' open' : '') + '><summary>Ficha del dossier <span>Equipos, partido y referencias</span></summary><div class="fatw-grid fatw-meta-fields">' +
       input('Equipo propio', d.own, 'data-meta="own" maxlength="90"') + input('Rival', d.name, 'data-meta="name" maxlength="100"') +
@@ -307,6 +307,7 @@
   }
   function renderEvidence(content) {
     content.innerHTML = '<div class="fatw-panel-head"><div><h3>Evidencias del dossier</h3><p>Hecho, interpretación y aplicación se registran por separado.</p></div>' + button('new-action', '+ Nueva evidencia', 'fatw-primary') + '</div>' +
+      renderAgendaCatalog(dossier()) +
       '<div id="fatw-video-workspace"></div><div id="fatw-editor"></div>' +
       '<div class="fatw-filter"><label>Bloque<select data-filter="section">' + phaseOptions(filter.section, 'Todos los bloques') + option('unclassified', 'Sin clasificar', filter.section) + '</select></label>' +
       '<label>Revisión<select data-filter="review">' + reviewOptions(filter.review, true) + '</select></label>' +
@@ -315,6 +316,23 @@
       (referencePanel ? '<details class="fatw-card fatw-archive"><summary>Referencias anteriores <span>Fotografía documental · 03/12/2026</span></summary><p class="fatw-small">Contexto conservado de la plataforma anterior. Sus referencias no se incorporan automáticamente a las evidencias del dossier.</p><div id="fatw-archive-content"></div></details>' : '');
     mountVideoWorkspace(); renderActionEditor(); renderEvidenceList();
     if (referencePanel) host.querySelector('#fatw-archive-content').appendChild(referencePanel.cloneNode(true));
+  }
+  function renderAgendaCatalog(d) {
+    var catalog = d.agendaCatalog;
+    if (!catalog || catalog.schema !== 'fa360.isl-video-candidates-v1' || !Array.isArray(catalog.matches)) return '';
+    var rows = catalog.matches.filter(function (row) { return row && Array.isArray(row.candidates) && row.candidates.length; });
+    var freshness = catalog.freshness === 'ok' ? 'Última comprobación del catálogo: ' + (catalog.checkedAt || catalog.lastSuccessAt || 'sin fecha') : catalog.freshness === 'stale' ? 'Se conservan las publicaciones anteriores; la última actualización no se completó.' : catalog.freshness === 'unavailable' ? 'Catálogo no disponible en esta carga. Se conservan las referencias documentales.' : 'Fecha de actualización del catálogo sin confirmar.';
+    return '<details class="fatw-card fatw-meta" data-video-catalog' + (rows.length ? ' open' : '') + '><summary>Vídeos localizados automáticamente <span>' + rows.length + ' partidos con publicaciones</span></summary>' +
+      '<p class="fatw-small">Fuente localizada · acción pendiente de revisar. Los enlaces abren la publicación completa; los clips solo se muestran tras comprobar la acción.</p><p class="fatw-small">' + esc(freshness) + '</p>' +
+      rows.map(function (row) {
+        return '<section><h4>' + esc(row.home + ' – ' + row.away + ' · ' + row.date) + '</h4><ul>' + row.candidates.filter(function (candidate) {
+          return candidate && /^[A-Za-z0-9_-]{11}$/.test(candidate.videoId || '') && candidate.url === 'https://www.youtube.com/watch?v=' + candidate.videoId;
+        }).map(function (candidate) {
+          var stateLabel = candidate.association === 'documented' ? 'Enlace documentado · reproducción pendiente' : candidate.association === 'ambiguous' ? 'Asociación ambigua' : 'Partido pendiente de confirmar';
+          var checked = candidate.metadataRechecked ? '' : ' · Enlace conservado; metadatos: ' + String(candidate.metadataCheckedAt || 'sin fecha').slice(0, 10);
+          return '<li><a href="' + esc(candidate.url) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate.title) + '</a><p class="fatw-small">' + esc(candidate.typeLabel + ' · ' + stateLabel) + ' · Publicado: ' + esc(String(candidate.publishedAt || '').slice(0, 10)) + esc(checked) + '</p></li>';
+        }).join('') + '</ul></section>';
+      }).join('') + (!rows.length && catalog.available ? '<p class="fatw-small">Sin coincidencias nuevas para los encuentros de este corte.</p>' : '') + '</details>';
   }
   function renderEvidenceList() {
     var list = host.querySelector('#fatw-evidence-list');
@@ -488,13 +506,13 @@
     var control = host.querySelector('[data-do="load-odisha-agenda"]'); if (control) control.disabled = true;
     note('Comprobando evidencias de la agenda Odisha…');
     try {
-      var module = agendaModule || await import('../../fa360/isl-rival-video-agenda.js');
+      var module = agendaModule || await import('../../fa360/isl-rival-video-agenda.js?v=20261210-video-catalog');
       var incoming = await module.loadOdishaVideoAgenda(M);
       if (imageBusy || (videoWorkspaceHandle && videoWorkspaceHandle.isExporting())) throw new Error('Finaliza primero la operación del dossier.');
       var result = module.mergeVideoAgenda(state, incoming, M);
       agendaModule = module; state = result.workspace; tab = 'evidence'; editId = ''; pendingPlanAction = ''; filter = {section:'',text:'',review:''};
       var saved = persist(); buildShell();
-      note((result.created?'Agenda documental incorporada: ':'Dossier existente seleccionado, sin sobrescribir: ')+result.count+' referencias. '+(saved?'Guardado local.':'Guardado local no disponible; descarga Respaldo JSON.')+' Ninguna marca se ha calculado desde el minuto de partido.',saved?'ok':'warn');
+      note((result.created?'Agenda documental incorporada: ':'Agenda reabierta: ')+result.count+' referencias. '+(saved?'Guardado local.':'Guardado local no disponible; descarga Respaldo JSON.')+' Se conservan el análisis y las marcas de vídeo existentes.',saved?'ok':'warn');
     } catch (error) { note('No se pudo cargar la agenda: '+error.message+'. No se han reemplazado los dossiers.', 'error'); }
     finally { agendaLoading = false; var b = host.querySelector('[data-do="load-odisha-agenda"]'); if(b)b.disabled=false; }
   }
@@ -754,7 +772,7 @@
     if (cmd === 'recovery') { download(recoveryRaw, 'FA360_Almacenamiento_Original_Recuperacion.json'); return; }
     if (cmd === 'import') { host.querySelector('#fatw-import-file').click(); return; }
     if (cmd === 'load-odisha-agenda') { loadAgenda(); return; }
-    if (cmd === 'mark-agenda') { if (!agendaModule) { import('../../fa360/isl-rival-video-agenda.js').then(function(m){agendaModule=m;var row=actionById(control.dataset.id);if(row)markAgendaReference(row);}).catch(function(e){note('No se pudo cargar el adaptador: '+e.message,'error');}); } else markAgendaReference(actionById(control.dataset.id)); return; }
+    if (cmd === 'mark-agenda') { if (!agendaModule) { import('../../fa360/isl-rival-video-agenda.js?v=20261210-video-catalog').then(function(m){agendaModule=m;var row=actionById(control.dataset.id);if(row)markAgendaReference(row);}).catch(function(e){note('No se pudo cargar el adaptador: '+e.message,'error');}); } else markAgendaReference(actionById(control.dataset.id)); return; }
     if (cmd === 'new-action') { pendingAgendaReference='';newAction(); return; }
     if (cmd === 'edit-action') {
       editId = control.dataset.id;

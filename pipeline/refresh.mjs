@@ -172,7 +172,7 @@ async function main(){
  const [open,spatial,video,rosters,advanced]=await Promise.allSettled([
   ingestOpenFootball(),
   ingestSpatial(),
-  ingestVideoLinks({output,now,fetchText,readJson,writeJson,youtubeKey:process.env.YOUTUBE_API_KEY||""}),
+  ingestVideoLinks({output,now,fetchText,readJson,youtubeKey:process.env.YOUTUBE_API_KEY||""}),
   ingestRosters({output,now,fetchText,readJson,writeJson}),
   ingestAdvanced({output,now,fetchText,readJson,writeJson})
  ]);
