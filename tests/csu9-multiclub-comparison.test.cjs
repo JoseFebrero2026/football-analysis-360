@@ -12,6 +12,7 @@ const js=fs.readFileSync(path.join(root,"fa360/isl-team-compare.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"demo-csu5.html"),"utf8");
 const css=fs.readFileSync(path.join(root,"assets/fa360-current-rival.css"),"utf8");
 const sandbox={window:{document:{readyState:"loading",addEventListener(){}},addEventListener(){}}};
+sandbox.window.FA360ClubTotals=require("../fa360/isl-club-totals-engine.js");
 vm.runInNewContext(js,sandbox,{filename:"fa360/isl-team-compare.js"});
 const api=sandbox.window.FA360TeamCompare;
 test("Comparativa utiliza clasificación ISL 2026/27 de 13 clubes y corte único",()=>{

@@ -10,6 +10,7 @@ const js=fs.readFileSync(path.join(root,"fa360/isl-league-stats.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"estadisticas-isl.html"),"utf8");
 const home=fs.readFileSync(path.join(root,"presentacion-csu14.html"),"utf8");
 const w={document:{readyState:"loading",addEventListener(){}}};
+w.FA360ClubTotals=require("../fa360/isl-club-totals-engine.js");
 vm.runInNewContext(js,{window:w},{filename:"fa360/isl-league-stats.js"});
 const api=w.FA360LeagueStats;
 test("Las estadísticas de la liga respetan 13 equipos, temporada y fuentes declaradas",()=>{
@@ -51,5 +52,6 @@ test("Interfaz expone los cinco indicadores observados y no presenta xG fabricad
  assert.match(html,/La cifra total no acredita coordenadas/);
  assert.doesNotMatch(html,/ISL 2021\/22 · Rendimiento/);
  assert.match(html,/fa360\/isl-league-stats\.js/);
- assert.match(js,/Coherencia interna validada; contraste independiente de fuentes aún pendiente/);
+ assert.match(js,/FA360ClubTotals/);
+ assert.match(api.audit(snapshot).reason,/Coherencia interna validada/);
 });

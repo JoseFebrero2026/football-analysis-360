@@ -4,16 +4,13 @@
 (function(w){
 "use strict";
 const d=w.document, LEAGUE="IND_1_super-league", SEASON="2026/27";
-const TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
-let totals=null,spatial=null,ready=false,loadingError="";
+let totals=null,spatial=null,ready=false,loadingError="",totalsWarning="";
 const get=id=>d.getElementById(id);
 const normal=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const number=n=>typeof n==="number"&&Number.isFinite(n);
 function validTotals(doc){
- return !!doc&&doc.schema==="fa360.isl.club-totals-v1"&&doc.season===SEASON&&
- doc.competition===LEAGUE&&Array.isArray(doc.clubs)&&doc.clubs.length>0&&
- doc.clubs.every(x=>x.name&&number(x.played)&&x.played>=0&&number(x.points)&&x.points>=0);
+ return !!w.FA360ClubTotals?.audit(doc).ok;
 }
 function hasSpatial(team){
  if(!team||!spatial||spatial.schema!=="fa360.isl.pitchapi-spatial-v2"||
@@ -57,7 +54,7 @@ function render(){
  heading.append(coverage);board.append(heading);
  const metrics=tag("div","rival-aggregate-metrics");
  const validClubs=totals.clubs.filter(c=>number(c.played)&&c.played>0);
- const perMatch=(c,key)=>number(c?.[key])&&c.played>0?c[key]/c.played:null;
+ const perMatch=(c,key)=>w.FA360ClubTotals.perMatch(c,key);
  const leagueAvg=key=>{
   const clubs=validClubs.filter(c=>number(c[key]));
   return clubs.length?clubs.reduce((sum,c)=>sum+c[key],0)/clubs.reduce((sum,c)=>sum+c.played,0):null;
@@ -89,16 +86,18 @@ function render(){
   results.append(bar,label);
  }
  board.append(results);
+ if(totalsWarning)board.append(tag("p","rival-aggregate-note",totalsWarning));
  board.append(tag("p","rival-aggregate-note",
   "Sin coordenadas espaciales verificadas para "+entry.name+". Mapas reales de un partido: Odisha FC, Mohun Bagan Super Giant, FC Goa y Kerala Blasters FC."));
  if(loadingError){const note=tag("p","rival-aggregate-note","Aviso técnico: "+loadingError);board.append(note)}
 }
 async function load(){
- const outcomes=await Promise.allSettled([TOTALS,SPATIAL].map(async url=>{
-  const response=await w.fetch(url+"?v=csu10-visual-20261207",{cache:"no-store"});
-  if(!response.ok)throw Error(url+" HTTP "+response.status);return response.json();
- }));
- totals=outcomes[0].status==="fulfilled"?outcomes[0].value:null;
+ const outcomes=await Promise.allSettled([
+  w.FA360ClubTotals?w.FA360ClubTotals.loadCurrent():Promise.reject(Error("Contrato colectivo no disponible")),
+  (async()=>{const response=await w.fetch(SPATIAL+"?v=csu10-visual-20261207",{cache:"no-store"});if(!response.ok)throw Error("Eventos espaciales HTTP "+response.status);return response.json()})()
+ ]);
+ totals=outcomes[0].status==="fulfilled"?outcomes[0].value.snapshot:null;
+ totalsWarning=outcomes[0].status==="fulfilled"?(outcomes[0].value.warning||""):"";
  spatial=outcomes[1].status==="fulfilled"?outcomes[1].value:null;
  loadingError=outcomes.filter(x=>x.status==="rejected").map(x=>String(x.reason)).join(" · ");
  ready=true;render();

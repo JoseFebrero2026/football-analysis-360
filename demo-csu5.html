@@ -108,7 +108,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 </section>
 <section id="pane-compare" class="pane" data-pane="compare" role="tabpanel" hidden>
  <section class="panel" id="islComparator" aria-label="Comparativa entre dos clubes de la ISL 2026/27">
- <div class="section-eyebrow">INDIAN SUPER LEAGUE · TEMPORADA 2026/27 · CORTE 06/12/2026</div>
+ <div class="section-eyebrow" id="compareCutoff">INDIAN SUPER LEAGUE · TEMPORADA 2026/27 · CONSULTANDO CORTE</div>
  <h2>Comparativa de equipos</h2>
  <p class="muted">Elige dos clubes cualesquiera de la ISL. Comparación de estadísticas oficiales recopiladas con el mismo corte temporal. Se emplean valores por partido para evitar diferencias por encuentros disputados; no son mapas espaciales ni predicciones.</p>
  <div class="controls"><div><label for="compareClubA">EQUIPO A</label><select id="compareClubA" disabled><option value="">Cargando clubes…</option></select></div><div><label for="compareClubB">EQUIPO B</label><select id="compareClubB" disabled><option value="">Cargando clubes…</option></select></div><div><button id="comparePrint" class="no-print" type="button" disabled>Exportar comparativa PDF</button></div></div>
@@ -642,8 +642,9 @@ $("historic").addEventListener("change",renderHistoric);$("refresh").addEventLis
 <script src="./assets/fa360-spatial-lab.js"></script>
 <script src="./fa360/isl-rival-shell.js?v=20261207-csu9-49"></script>
 <script src="./fa360/isl-pass-pitch-engine.js?v=20261209-csu12-network"></script>
-<script src="./fa360/isl-current-rival-visuals.js?v=20261209-csu12-bandas"></script>
-<script src="./fa360/isl-team-compare.js?v=20261207-csu10-navigation"></script>
+<script src="./fa360/isl-club-totals-engine.js?v=20261210-advanced"></script>
+<script src="./fa360/isl-current-rival-visuals.js?v=20261210-advanced"></script>
+<script src="./fa360/isl-team-compare.js?v=20261210-advanced"></script>
 <script type="module" src="./fa360/isl-team-goal-timeline.js?v=20261210-goals"></script>
 <script src="./fa360/isl-player-action-heatmaps-view.js?v=20261209-csu12-bandas"></script>
 </body></html>

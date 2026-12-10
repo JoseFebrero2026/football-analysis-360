@@ -1,0 +1,339 @@
+{
+  "schema": "fa360.isl.club-totals-evidence-v1",
+  "checked_at": "2026-12-10T08:23:13Z",
+  "season": "2026/27",
+  "competition": "IND_1_super-league",
+  "method": "Public official HTML and live rendered tables. The bottom More button was clicked once in Shots and Chances Created to expose Inter Kashi, the thirteenth club. No authentication, private API or inferred metric used.",
+  "sources": {
+    "standings": "https://www.indiansuperleague.com/standings",
+    "shots": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+    "chances_created": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+  },
+  "source_receipts": [
+    {
+      "key": "chances",
+      "url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+      "status": 200,
+      "bytes": 579544,
+      "sha256": "3968dfb81969ba35cabb100bd56b273bef774d32e4ca1a1e0b9f3527c7f9daab",
+      "title": "2026-27 - Club stats - ISL most chances created ",
+      "tables": 0,
+      "inter_kashi": 2,
+      "scripts": 12
+    },
+    {
+      "key": "shots",
+      "url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+      "status": 200,
+      "bytes": 578222,
+      "sha256": "219c6bd92a30f60a18f6bea35ccba5c42cc45bbc0b2eeb8c0363c499cad4308f",
+      "title": "2026-27 - Club stats - ISL most shots ",
+      "tables": 0,
+      "inter_kashi": 2,
+      "scripts": 12
+    },
+    {
+      "key": "standings",
+      "url": "https://www.indiansuperleague.com/standings",
+      "status": 200,
+      "bytes": 1663770,
+      "sha256": "d41607667a44c4dea9bb3f7737452ab74c16a168d10ae5a906bf3be07ace4cd0",
+      "title": "ISL 2026-27 Standings and Points Table",
+      "tables": 0,
+      "inter_kashi": 6,
+      "scripts": 12
+    }
+  ],
+  "rows": [
+    {
+      "isl_club_id": "656",
+      "name": "Bengaluru FC",
+      "standings": {
+        "official_rank": 1,
+        "played": 7,
+        "won": 6,
+        "drawn": 1,
+        "lost": 0,
+        "gf": 13,
+        "ga": 5,
+        "points": 19
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 115
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 63
+      }
+    },
+    {
+      "isl_club_id": "1874",
+      "name": "Mohun Bagan Super Giant",
+      "standings": {
+        "official_rank": 2,
+        "played": 9,
+        "won": 6,
+        "drawn": 1,
+        "lost": 2,
+        "gf": 13,
+        "ga": 9,
+        "points": 19
+      },
+      "shots": {
+        "games_played": 9,
+        "value": 182
+      },
+      "chances_created": {
+        "games_played": 9,
+        "value": 113
+      }
+    },
+    {
+      "isl_club_id": "504",
+      "name": "NorthEast United FC",
+      "standings": {
+        "official_rank": 3,
+        "played": 9,
+        "won": 4,
+        "drawn": 3,
+        "lost": 2,
+        "gf": 13,
+        "ga": 7,
+        "points": 15
+      },
+      "shots": {
+        "games_played": 9,
+        "value": 139
+      },
+      "chances_created": {
+        "games_played": 9,
+        "value": 87
+      }
+    },
+    {
+      "isl_club_id": "496",
+      "name": "FC Goa",
+      "standings": {
+        "official_rank": 4,
+        "played": 8,
+        "won": 4,
+        "drawn": 2,
+        "lost": 2,
+        "gf": 15,
+        "ga": 11,
+        "points": 14
+      },
+      "shots": {
+        "games_played": 8,
+        "value": 125
+      },
+      "chances_created": {
+        "games_played": 8,
+        "value": 75
+      }
+    },
+    {
+      "isl_club_id": "505",
+      "name": "Chennaiyin FC",
+      "standings": {
+        "official_rank": 5,
+        "played": 8,
+        "won": 3,
+        "drawn": 3,
+        "lost": 2,
+        "gf": 12,
+        "ga": 9,
+        "points": 12
+      },
+      "shots": {
+        "games_played": 8,
+        "value": 152
+      },
+      "chances_created": {
+        "games_played": 8,
+        "value": 100
+      }
+    },
+    {
+      "isl_club_id": "498",
+      "name": "Kerala Blasters FC",
+      "standings": {
+        "official_rank": 6,
+        "played": 6,
+        "won": 3,
+        "drawn": 2,
+        "lost": 1,
+        "gf": 10,
+        "ga": 7,
+        "points": 11
+      },
+      "shots": {
+        "games_played": 6,
+        "value": 94
+      },
+      "chances_created": {
+        "games_played": 6,
+        "value": 63
+      }
+    },
+    {
+      "isl_club_id": "1252",
+      "name": "Punjab FC",
+      "standings": {
+        "official_rank": 7,
+        "played": 7,
+        "won": 3,
+        "drawn": 2,
+        "lost": 2,
+        "gf": 9,
+        "ga": 10,
+        "points": 11
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 108
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 67
+      }
+    },
+    {
+      "isl_club_id": "3234",
+      "name": "Sporting Club Delhi",
+      "standings": {
+        "official_rank": 8,
+        "played": 7,
+        "won": 2,
+        "drawn": 3,
+        "lost": 2,
+        "gf": 13,
+        "ga": 11,
+        "points": 9
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 103
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 62
+      }
+    },
+    {
+      "isl_club_id": "1102",
+      "name": "East Bengal FC",
+      "standings": {
+        "official_rank": 9,
+        "played": 6,
+        "won": 2,
+        "drawn": 1,
+        "lost": 3,
+        "gf": 14,
+        "ga": 10,
+        "points": 7
+      },
+      "shots": {
+        "games_played": 6,
+        "value": 133
+      },
+      "chances_created": {
+        "games_played": 6,
+        "value": 79
+      }
+    },
+    {
+      "isl_club_id": "1101",
+      "name": "Churchill Brothers SC",
+      "standings": {
+        "official_rank": 10,
+        "played": 7,
+        "won": 2,
+        "drawn": 0,
+        "lost": 5,
+        "gf": 7,
+        "ga": 16,
+        "points": 6
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 98
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 60
+      }
+    },
+    {
+      "isl_club_id": "1499",
+      "name": "Odisha FC",
+      "standings": {
+        "official_rank": 11,
+        "played": 6,
+        "won": 0,
+        "drawn": 2,
+        "lost": 4,
+        "gf": 8,
+        "ga": 13,
+        "points": 2
+      },
+      "shots": {
+        "games_played": 6,
+        "value": 81
+      },
+      "chances_created": {
+        "games_played": 6,
+        "value": 50
+      }
+    },
+    {
+      "isl_club_id": "506",
+      "name": "Mumbai City FC",
+      "standings": {
+        "official_rank": 12,
+        "played": 7,
+        "won": 0,
+        "drawn": 2,
+        "lost": 5,
+        "gf": 4,
+        "ga": 12,
+        "points": 2
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 91
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 54
+      }
+    },
+    {
+      "isl_club_id": "2354",
+      "name": "Inter Kashi",
+      "standings": {
+        "official_rank": 13,
+        "played": 7,
+        "won": 0,
+        "drawn": 2,
+        "lost": 5,
+        "gf": 5,
+        "ga": 16,
+        "points": 2
+      },
+      "shots": {
+        "games_played": 7,
+        "value": 53
+      },
+      "chances_created": {
+        "games_played": 7,
+        "value": 30
+      }
+    }
+  ],
+  "web_retrieval_note": "Search open could not retrieve Shots; the same exact public URL returned HTTP 200 and rendered correctly in the cloud browser. The browser displayed all 13 rows after More.",
+  "rights_scope": "A documented reading of public factual totals. No permission for scheduled extraction or bulk redistribution is asserted; no scraping schedule proposed.",
+  "independent_provider_verification": false,
+  "cutoff_basis": "Games played from each advanced table coincide with standings and the documented 47-result ledger through 09/12. Source update timestamp is absent."
+}

@@ -7,9 +7,9 @@ test("Portada -> estadísticas ISL: 13 equipos, tasas, orden y navegación sin i
   await wait('document.querySelectorAll(".core-module").length===5');
   await evaluate('document.querySelectorAll(".core-module")[2].click()');
   await wait('location.pathname.endsWith("/estadisticas-isl.html") && document.querySelectorAll("#statsRows tr").length===13');
-  assert.match(await evaluate('document.querySelector("#statsStatus").textContent'),/contraste independiente de fuentes aún pendiente/);
-  assert.match(await evaluate('document.querySelector("#statsCount").textContent'),/13 clubes/);
-  assert.equal(await evaluate('document.querySelector("#statsRows tr:first-child th a").textContent'),"Mohun Bagan Super Giant");
+  assert.match(await evaluate('document.querySelector("#statsStatus").textContent'),/Cobertura por métrica y balances validados/);
+  assert.match(await evaluate('document.querySelector("#statsCount").textContent'),/13 clubes.*2026-12-09/);
+  assert.equal(await evaluate('document.querySelector("#statsRows tr:first-child th a").textContent'),"Bengaluru FC");
   assert.match(await evaluate('document.querySelector("#statsRows tr:nth-child(3)").textContent'),/NorthEast United FC/);
   assert.match(await evaluate('document.querySelector("#statsRows tr:nth-child(3)").textContent'),/139/);
   await evaluate('document.querySelector("#metricSelect").value="shots";document.querySelector("#sortSelect").value="highest";document.querySelector("#sortSelect").dispatchEvent(new Event("change"))');
