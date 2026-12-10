@@ -117,7 +117,7 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     assert.equal(await evaluate("window.qaStudyPrintRequested"), true);
     const casePDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true, paperWidth:8.2677165354, paperHeight:11.6929133858})).data, "base64");
     await fs.writeFile(path.join(evidence, "estudio-goa-kerala.pdf"), casePDF);
-    const caseText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:casePDF, encoding:"utf8"}).normalize("NFC");
+    const caseText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:casePDF, encoding:"utf8"}).normalize("NFC").replace(/\s+/g, " ");
     for (const expected of ["FC Goa", "Kerala", "2026/27", "Muhammed Nemil", "Chiki", "Por detrás", "Segunda parte", "N/D", "PitchAPI", "0,33", "1,03", "hipótesis"]) assert.ok(caseText.includes(expected), "PDF del caso sin " + expected);
     assert.match(caseText, /Si el visionado confirma/);
     assert.doesNotMatch(caseText, /Imprimir estudio \/ guardar PDF|2021\/22|StatsBomb/);
@@ -153,7 +153,7 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     await evaluate('window.scrollTo(0,0)');
     await capture("07-informe-comparacion-nemil-chiki");
     const comparisonPDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
-    const comparisonText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:comparisonPDF, encoding:"utf8"}).normalize("NFC");
+    const comparisonText = execFileSync("pdftotext", ["-", "-"], {input:comparisonPDF, encoding:"utf8"}).normalize("NFC").replace(/\s+/g, " ");
     for (const expected of [...players.map(player => player.name), "FC Goa", "2026/27", "PJ", "N/D", "Remates", "indiansuperleague.com", "Si necesitas", "Si el equipo necesita"]) assert.ok(comparisonText.includes(expected), "PDF de comparación sin " + expected);
     assert.ok(!comparisonText.includes(unrelated.name));
     assert.doesNotMatch(comparisonText, /Añadir al menos|Vaciar selección|Estudio individual público|2021\/22|StatsBomb/);

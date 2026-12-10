@@ -18,7 +18,7 @@ function inspectPDF(pdf, expectedPages = 3) {
   const pages = Number(info.match(/Pages:\s+(\d+)/)?.[1]);
   assert.equal(pages, expectedPages, "El informe vacío tiene tres secciones, sin páginas adicionales ni en blanco");
   assert.match(info, /Page size:\s+84[01][.\d]* x 59[45][.\d]* pts/, "A4 apaisado");
-  const text = execFileSync("pdftotext", ["-layout", "-", "-"], {input:pdf, encoding:"utf8"}).normalize("NFC");
+  const text = execFileSync("pdftotext", ["-", "-"], {input:pdf, encoding:"utf8"}).normalize("NFC").replace(/\s+/g, " ");
   const boxes = execFileSync("pdftotext", ["-bbox", "-", "-"], {input:pdf, encoding:"utf8"});
   const pageBoxes = [...boxes.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)];
   assert.equal(pageBoxes.length, pages);
@@ -96,7 +96,8 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
       const pdf = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
       await fs.writeFile(path.join(directory, reportFile(count) + ".pdf"), pdf);
       const result = inspectPDF(pdf);
-      for (const expected of [...selected.map(player => player.name), "FOOTBALL ANALYSIS 360", "2026/27", "PJ", "N/D", "Remates", "Goles", "Asistencias", "Ocasiones creadas", "indiansuperleague.com", "Aplicación condicionada", "Si necesitas", "Si el equipo necesita", "Minutos acreditados", "Fuentes oficiales por métrica", "Sin valoración incorporada.", capture.version]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
+      assert.ok(result.text.replace(/\s/g, "").includes("FOOTBALLANALYSIS360"), "El PDF conserva la identidad FA360 incluso con espaciado tipográfico");
+      for (const expected of [...selected.map(player => player.name), "2026/27", "PJ", "N/D", "Remates", "Goles", "Asistencias", "Ocasiones creadas", "indiansuperleague.com", "Aplicación condicionada", "Si necesitas", "Si el equipo necesita", "Minutos acreditados", "Fuentes oficiales por métrica", "Sin valoración incorporada.", capture.version]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
       assert.ok(!result.text.includes(excluded.name));
       assert.doesNotMatch(result.text, /SYNTHETIC MUTATION|999999|2021\/22|StatsBomb|Vaciar selección|Imprimir \/ Guardar PDF/);
       for (const metric of keys) for (const player of selected) {
