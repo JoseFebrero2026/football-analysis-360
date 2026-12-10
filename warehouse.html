@@ -52,7 +52,8 @@ tr.current{background:#fff6e2}tr.selectable{cursor:pointer}.tiny{font-size:11px;
 @media(max-width:1170px){.shell{grid-template-columns:195px 1fr}.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.filters .submit{grid-column:span 2}}
 @media(max-width:850px){.shell{display:block}aside{height:auto;position:static;padding:11px 15px}.brand{border:0;padding:5px}.aside-link{display:inline-block;margin:4px;padding:7px 8px}.aside-foot{display:none}.grid2,.grid3{grid-template-columns:1fr}.inner{padding:19px 13px}.video-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.cards,.filters,.video-list{grid-template-columns:1fr}.filters .submit{grid-column:auto}.hero{padding:19px}.topbar{padding:10px 14px}.barline{grid-template-columns:105px 1fr 40px}}
-</style></head>
+</style><script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
+</head>
 <body><div class="shell">
 <aside><div class="brand">FOOTBALL<br>ANALYSIS <em>360°</em><small>Del análisis a la toma de decisiones</small></div>
 <a class="aside-link active" href="#competiciones">◈ Competiciones</a>
@@ -63,7 +64,9 @@ tr.current{background:#fff6e2}tr.selectable{cursor:pointer}.tiny{font-size:11px;
 <a class="aside-link" href="#fuentes">◆ Fuentes y cobertura</a>
 <div class="aside-foot">Proyecto CSU · diciembre 2026<br>Almacén renovable por GitHub Actions.<br>No se fabrican métricas ni imágenes.</div>
 </aside>
-<main><div class="topbar"><strong>FA360 / DATA INTELLIGENCE</strong><span class="tag warn" id="status">Conectando almacén…</span></div>
+<main>
+<section id="ligas-proyecto" class="fa360-project-switcher" aria-label="Ligas del proyecto" data-fa360-project-switcher data-current-league="" data-project-section="equipos"><a href="./piloto-isl.html">India · ISL</a> · <a href="./liga-libia.html#equipos">Libia · Premier League</a></section>
+<div class="topbar"><strong>FA360 / DATA INTELLIGENCE</strong><span class="tag warn" id="status">Conectando almacén…</span></div>
 <div class="inner">
 <div class="hero"><div class="eyebrow">BASE DE DATOS · FUENTES TRAZABLES · ACTUALIZACIÓN SEMANAL</div><h1>Inteligencia futbolística centralizada</h1>
 <p>Partidos, clasificaciones, equipos, jugadores, registros posicionales y enlaces al vídeo oficial. Una única plataforma, con la temporada y la procedencia claramente diferenciadas.</p></div>
@@ -118,21 +121,31 @@ function metric(label,n,sub){return '<div class="card"><div class="k">'+esc(labe
 function staleBadge(m){return m.status==="ok"?' <span class="tag ok">Actualizado</span>':m.status==="stale"?' <span class="tag warn">Copia anterior</span>':' <span class="tag warn">Sin datos</span>'}
 function leaguesFilter(){
  const search=$("leagueSearch").value.toLocaleLowerCase("es").trim();
- const items=(view.leagues?.competitions||[]).filter(l=>l.status!=="unavailable"&&l.id.toLocaleLowerCase("es").includes(search));
+ const catalog=window.FA360LeagueProjects?.withDedicatedLeagues(view.leagues?.competitions)||view.leagues?.competitions||[];
+ const items=catalog.filter(l=>l.status!=="unavailable"&&(l.id+" "+(l.name||"")).toLocaleLowerCase("es").includes(search));
  const old=$("league").value;
- $("league").innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id.replaceAll("_"," · ").replaceAll("-"," "))+(x.status==="stale"?" (copia anterior)":"")+'</option>').join("");
+ $("league").innerHTML=items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||x.id.replaceAll("_"," · ").replaceAll("-"," "))+(x.status==="stale"?" (copia anterior)":"")+'</option>').join("");
  $("league").disabled=!items.length;
  if(items.some(x=>x.id===old))$("league").value=old;
  else{
   const favorite=items.find(x=>x.id==="ESP_1_la-liga")||items.find(x=>x.id==="IND_1_super-league")||items[0];
   if(favorite)$("league").value=favorite.id;
  }
- loadLeague().catch(showError);
+ loadLeague({allowProjectNavigation:false}).catch(showError);
 }
 function showError(e){$("status").textContent="Error de consulta";$("status").className="tag warn";$("clubData").innerHTML='<div class="card empty">No se han podido cargar los datos: '+esc(e.message)+'. <button class="btn ghost" onclick="location.reload()">Reintentar</button></div>'}
-async function loadLeague(){
+async function loadLeague({allowProjectNavigation=true}={}){
  const id=$("league").value;
  if(!id)return;
+ if(window.FA360LeagueProjectRedirecting)return;
+ const project=window.FA360LeagueProjects?.get(id);
+ if(project?.dedicated){
+  view.current=null;view.roster=null;view.advanced=null;$("club").replaceChildren();$("club").disabled=true;
+  const href=window.FA360LeagueProjects.destination(id,{section:"equipos"});
+  $("clubData").innerHTML='<div class="card"><div class="eyebrow">LIGA DEL PROYECTO · '+esc(project.season)+'</div><h2>'+esc(project.label)+'</h2><p>Consulta equipos, jugadores, comparación, vídeo y fuentes en el módulo de esta competición.</p><a class="btn gold" href="'+esc(href)+'">Abrir '+esc(project.country)+' →</a></div>';
+  if(allowProjectNavigation)window.FA360LeagueProjects.redirectLeague(id,{section:"equipos"});
+  return;
+ }
  $("clubData").innerHTML='<div class="card">Consultando resultados de '+esc(id)+'…</div>';
  const r=await get("live/leagues/"+encodeURIComponent(id)+".json");view.current=r;
  const all=r.teams||[],clubs=$("club"),selected=clubs.value;
@@ -296,6 +309,7 @@ function health(){
  '<p class="tiny">Última actualización: '+date(view.manifest.generated_at)+'. GitHub Actions renueva los registros semanalmente y conserva la procedencia.</p>';
 }
 async function boot(){
+ if(window.FA360LeagueProjectRedirecting)return;
  $("status").textContent="Consultando base de datos";$("status").className="tag warn";
  try{
   const [m,l]=await Promise.all([get("manifest.json"),get("live/index.json")]);
@@ -329,4 +343,5 @@ $("historicMatch").addEventListener("change",loadHistory);
 $("historicTeam").addEventListener("change",renderSpatial);
 $("loadHistory").addEventListener("click",loadHistory);
 boot();
-</script></body></html>
+</script><script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
+</body></html>

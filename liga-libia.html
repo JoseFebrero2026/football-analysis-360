@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Liga Premier de Libia 2026/27 en FA360: clasificación por grupos, equipos, scouting de jugadores y recursos de vídeo con fuentes identificadas.">
+  <title>Liga Libia · FOOTBALL ANALYSIS 360°</title>
+  <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya1">
+  <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<aside class="libya-sidebar" aria-label="Navegación principal">
+  <a class="libya-brand" href="./presentacion-csu14.html"><span>FOOTBALL</span><strong>ANALYSIS <em>360°</em></strong><small>Del análisis a la toma de decisiones</small></a>
+  <p class="sidebar-label">Ligas proyecto</p>
+  <nav class="league-nav" aria-label="Competiciones"><a href="./piloto-isl.html">India <small>Indian Super League</small></a><a href="./liga-libia.html" aria-current="page">Libia <small>Premier League · 2026/27</small></a></nav>
+  <p class="sidebar-label">Liga libia</p>
+  <nav class="section-nav" aria-label="Secciones de Libia"><a href="#liga">Clasificación</a><a href="#equipos">Equipos e informe</a><a href="#jugadores">Scouting de jugadores</a><a href="#comparar">Comparar equipos</a><a href="#videos">Vídeos</a><a href="#fuentes">Fuentes y cobertura</a></nav>
+  <a class="back-home" href="./presentacion-csu14.html">← Volver a FA360</a>
+  <div class="sidebar-footer">Proyecto CSU Análisis aplicado al Fútbol<br>José Ángel Febrero</div>
+</aside>
+<main id="contenido">
+  <header class="libya-header"><div><span class="eyebrow">FA360 · LIGA PROYECTO</span><h1>Liga Premier de Libia</h1><p>Equipos, jugadores y datos para decidir.</p></div><div class="season-tag">Temporada <strong>2026/27</strong><span id="libyaDate">Consultando fecha…</span></div></header>
+  <div class="status-line" id="libyaStatus" role="status" aria-live="polite">Cargando los datos documentados de Libia…</div>
+  <noscript><p class="notice">Activa JavaScript para consultar las tablas. <a href="./data/verified/libya-2026-27.json">Abrir datos y fuentes</a>.</p></noscript>
+  <div id="libyaContent" hidden>
+  <section class="fa360-project-switcher" aria-label="Ligas del proyecto" data-fa360-project-switcher data-current-league="LBY_1_premier-league" data-project-section="equipos"><a href="./piloto-isl.html">India · ISL</a> · <a href="./liga-libia.html#equipos">Libia · Premier League</a></section>
+  <section class="kpis" id="libyaKPIs" aria-label="Cobertura incorporada"></section>
+  <section id="liga" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">01 · COMPETICIÓN</span><h2>Clasificación por grupos</h2></div><label class="compact-control">Mostrar grupo<select id="libyaGroup"><option value="">Los dos grupos</option></select></label></div>
+    <p class="section-note">Selecciona un equipo para consultar su balance y los jugadores documentados. Se respeta el orden y los ajustes de puntos de la clasificación publicada.</p>
+    <div id="libyaStandings" class="standings-grid"></div>
+    <p class="source-note" id="libyaStandingsSource"></p>
+  </section>
+  <section id="equipos" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">02 · EQUIPOS</span><h2>Ficha de equipo</h2></div><div class="actions"><label class="compact-control">Equipo<select id="libyaTeam" disabled><option>Cargando equipos…</option></select></label><button id="libyaPrintTeam" type="button">Imprimir ficha</button></div></div>
+    <div id="libyaTeamDetail"></div>
+  </section>
+  <section id="jugadores" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">03 · SCOUTING</span><h2>Jugadores y rendimiento</h2></div><button id="libyaExportPlayers" type="button">Exportar selección CSV</button></div>
+    <p id="libyaPlayerCoverage" class="section-note"></p>
+    <div class="player-filters">
+      <label>Conjunto<select id="libyaPlayerScope"><option value="stats">Métricas de liga publicadas</option><option value="rosters">Plantillas documentadas</option></select></label>
+      <label>Equipo<select id="libyaPlayerClub"><option value="">Todos los equipos</option></select></label>
+      <label>Jugador / nacionalidad<input type="search" id="libyaPlayerQuery" placeholder="Buscar por nombre" autocomplete="off"></label>
+      <label>Posición publicada<select id="libyaPlayerPosition"><option value="">Todas</option></select></label>
+      <label>Minutos mínimos<input type="number" id="libyaPlayerMinutes" min="0" step="1" placeholder="Sin filtro"></label>
+      <label>Ordenar<select id="libyaPlayerSort"><option value="goals">Goles</option><option value="assists">Asistencias</option><option value="minutes">Minutos</option><option value="appearances">Partidos</option><option value="goals_per90">Goles por 90′</option><option value="name">Nombre</option></select></label>
+    </div>
+    <div class="results-toolbar"><p id="libyaPlayerSummary" class="section-note" role="status" aria-live="polite"></p><button class="text-button" id="libyaPlayerReset" type="button">Restablecer filtros</button></div>
+    <div id="libyaPlayers" class="table-scroll"></div>
+    <div class="pager"><button id="libyaPlayerPrev" type="button">Anterior</button><span id="libyaPlayerPage"></span><button id="libyaPlayerNext" type="button">Siguiente</button></div>
+    <div id="libyaPlayerDetail" tabindex="-1" hidden></div>
+    <section class="player-comparison" id="libyaPlayerComparison" hidden><div class="section-heading"><h3>Comparación de jugadores</h3><button class="text-button" id="libyaClearPlayers" type="button">Vaciar comparación</button></div><p class="section-note">Selecciona hasta cuatro futbolistas en la tabla. Compara los minutos de exposición y la misma métrica antes de interpretar una diferencia.</p><div id="libyaPlayerCompareTable" class="table-scroll"></div></section>
+    <p class="source-note">N/D: dato no publicado o no acreditado. Goles/90′ es un cálculo sobre goles y minutos del mismo registro. La lista estadística es una muestra de los rankings publicados; no representa a todos los jugadores de la liga.</p>
+  </section>
+  <section id="comparar" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">04 · COMPARATIVA</span><h2>Comparar equipos</h2></div></div>
+    <div class="compare-selects"><label>Equipo A<select id="libyaCompareA"></select></label><label>Equipo B<select id="libyaCompareB"></select></label></div>
+    <div id="libyaComparison"></div>
+    <p class="source-note">Indicadores calculados sobre la misma captura de clasificación. Los equipos de grupos distintos no comparten necesariamente rivales. Los puntos por partido incluyen los ajustes publicados.</p>
+  </section>
+  <section id="videos" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">05 · VÍDEO</span><h2>Fuentes audiovisuales</h2></div></div>
+    <p class="section-note">Canales y publicaciones localizados para continuar el visionado. La cobertura de cada enlace indica si es un canal, una competición distinta o un archivo histórico.</p>
+    <div id="libyaVideos" class="resource-grid"></div>
+    <p class="source-note">Los resultados de liga de esta captura todavía no tienen grabaciones completas ni cortes sincronizados verificados.</p>
+  </section>
+  <section id="fuentes" class="panel">
+    <div class="section-heading"><div><span class="eyebrow">06 · DOCUMENTACIÓN</span><h2>Fuentes y cobertura</h2></div><a class="button secondary" href="./data/verified/libya-2026-27.json" download>Descargar datos con fuentes</a></div>
+    <div id="libyaCoverage" class="coverage-grid"></div>
+    <div id="libyaSources" class="resource-grid"></div>
+    <details class="audit"><summary>Diferencias entre fuentes y decisiones de integración</summary><div id="libyaConflicts"></div></details>
+  </section>
+  </div>
+  <footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><a href="./piloto-isl.html">Liga india</a> · <a href="./scouting.html">Centro de Scouting</a> · <a href="./presentacion-csu14.html">Inicio</a></footer>
+</main>
+<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya1"></script>
+<script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
+</body>
+</html>

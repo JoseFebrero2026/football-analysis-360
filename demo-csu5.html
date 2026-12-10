@@ -60,6 +60,7 @@ body.has-club-crest .club-watermark{opacity:.105}
 .data-audit-box{margin-top:10px;padding:12px 14px;border:1px solid #cae4d8;border-left:4px solid #21836c;border-radius:9px;background:#eff9f5;color:#1a6354;font-size:12px;line-height:1.55}.data-audit-box[data-warning="true"]{border-color:#e8c895;border-left-color:#d9932c;background:#fff8e9;color:#815315}.data-audit-link{font-size:11px;font-weight:800;display:inline-block;margin:8px 0;color:#14596c}.data-audit-link[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="./assets/fa360-current-rival.css?v=20261207-csu10-hero-dashboard">
+<script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
 <body>
 <header>
@@ -69,6 +70,8 @@ body.has-club-crest .club-watermark{opacity:.105}
 <nav><a href="./presentacion-csu14.html">Inicio FA360</a><a href="./scouting.html">Centro de scouting</a><a href="./presentacion-csu14.html#informes-fa360">Informes</a><a href="./index.html">Espacio privado</a><a href="./warehouse.html">Almacén estadístico</a><a href="./warehouse-season.html">Estudio histórico ISL</a><a href="https://github.com/JoseFebrero2026/football-analysis-360/issues/8" target="_blank" rel="noopener noreferrer">Trazabilidad</a></nav>
 </header>
 <main>
+<section id="ligas-proyecto" class="fa360-project-switcher" aria-label="Ligas del proyecto" data-fa360-project-switcher data-current-league="IND_1_super-league" data-project-section="equipos"><a href="./piloto-isl.html">India · ISL</a> · <a href="./liga-libia.html#equipos">Libia · Premier League</a></section>
+
 <div class="tabstrip no-print" role="tablist" aria-label="Módulos de análisis">
 <button type="button" role="tab" data-tab="rival" aria-controls="pane-rival" aria-selected="true">◈ Análisis del rival</button>
 <button type="button" role="tab" data-tab="compare" aria-controls="pane-compare" aria-selected="false">⇄ Comparativa de equipos</button>
@@ -432,6 +435,8 @@ renderRivalExtras();
 }
 async function loadLeague(){
  const slug=$("competition").value;if(!slug)return;
+ if(window.FA360LeagueProjectRedirecting)return;
+ if(window.FA360LeagueProjects?.redirectLeague(slug,{section:location.hash||"equipos"}))return;
  const seq=++leagueRequest,isISL=slug==="IND_1_super-league";
  const keepCurrent=isISL&&state.league?.schema==="fa360.isl-current-results-v1";
  const previousTeam=keepCurrent?$("team").value:null;
@@ -478,6 +483,7 @@ async function loadLeague(){
  }finally{if(seq===leagueRequest)$("refresh").disabled=false}
 }
 async function loadLive(){
+ if(window.FA360LeagueProjectRedirecting)return;
  show("Consultando catálogo de competiciones…");
  try{
   const index=await get("live/index.json");state.index=index;clear($("competition"));
@@ -486,6 +492,9 @@ async function loadLive(){
   clear($("competition"));show("Catálogo semanal no disponible; consultando el paquete diario ISL.");
  }
  if(![...$("competition").options].some(o=>o.value==="IND_1_super-league"))option($("competition"),"IND_1_super-league","Indian Super League · 2026/27");
+ for(const project of window.FA360LeagueProjects?.projects||[]){
+  if(project.dedicated&&![...$("competition").options].some(o=>o.value===project.id))option($("competition"),project.id,project.label+" · "+project.season);
+ }
  $("competition").disabled=false;$("competition").value="IND_1_super-league";
  if(savedContext?.league&&[...$("competition").options].some(o=>o.value===savedContext.league))$("competition").value=savedContext.league;
  if(new URLSearchParams(location.search).get("team")||window.FA360ComparePendingTeam)$("competition").value="IND_1_super-league";
@@ -660,7 +669,8 @@ $("scoutClub").addEventListener("change",loadRoster);
 $("scoutPosition").addEventListener("change",renderPlayers);
 
 $("historic").addEventListener("change",renderHistoric);$("refresh").addEventListener("click",()=>$("competition").value==="IND_1_super-league"?loadLeague():loadLive());
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("competition").value==="IND_1_super-league"&&!$("refresh").disabled&&Date.now()-lastDailyConsult>=15*60*1000)loadLeague()});loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("competition").value==="IND_1_super-league"&&!$("refresh").disabled&&Date.now()-lastDailyConsult>=15*60*1000)loadLeague()});
+if(!window.FA360LeagueProjectRedirecting){loadLive();loadHistoric();loadScoutingIndex();loadVideos();switchTab(location.hash.slice(1));}
 </script>
 <script src="./assets/fa360-club-theme.js?v=20261207-csu10-brandfix"></script>
 <script src="./assets/fa360-three-lane-pitch.js?v=flechas-simetricas-v4-20261205"></script>
@@ -672,4 +682,5 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 <script src="./fa360/isl-team-compare.js?v=20261210-advanced"></script>
 <script type="module" src="./fa360/isl-team-goal-timeline.js?v=20261210-goals"></script>
 <script src="./fa360/isl-player-action-heatmaps-view.js?v=20261209-csu12-bandas"></script>
+<script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body></html>
