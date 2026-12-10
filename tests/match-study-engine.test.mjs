@@ -9,7 +9,7 @@ const fixture=()=>[structuredClone(source),structuredClone(grids)];
 
 test("caso real: remates, xG, área y partes conservan los dos equipos y el marcador",()=>{
  const result=buildMatchStudy(source,grids);
- assert.deepEqual(result.match,{id:"m_2FQjQr",islId:"194669",date:"2026-11-29",home:"FC Goa",away:"Kerala Blasters FC",score:[2,3],sourceUrl:"https://www.indiansuperleague.com/matchcentre/194669"});
+ assert.deepEqual(result.match,{id:"m_2FQjQr",islId:"194669",competition:"IND_1_super-league",season:"2026/27",date:"2026-11-29",home:"FC Goa",away:"Kerala Blasters FC",score:[2,3],sourceUrl:"https://www.indiansuperleague.com/matchcentre/194669"});
  assert.deepEqual(result.teams.map(t=>[t.name,t.shots,t.goals,t.xg,t.inside,t.outside,t.actions]),[["FC Goa",18,2,1.36,11,7,661],["Kerala Blasters FC",12,3,.73,7,5,547]]);
  assert.deepEqual(result.teams.map(t=>t.periods.map(p=>[p.id,p.shots,p.xg])),[[["FirstHalf",9,.33],["SecondHalf",9,1.03]],[["FirstHalf",8,.44],["SecondHalf",4,.29]]]);
  assert.equal(result.events.length,30);assert.equal(result.events.filter(e=>e.goal).length,5);

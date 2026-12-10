@@ -1,4 +1,6 @@
-import {PLAYER_METRICS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261210-context2";
+import {PLAYER_METRICS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261210-public-report";
+import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261210-public-report";
+import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";
@@ -10,6 +12,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const make=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
  const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
  const state={data:null,selected:[],page:0,loading:false,error:null};
+ const view=doc.defaultView,originPage=view?.location?.pathname.endsWith("/directorio-jugadores.html")?"directorio-jugadores":"scouting";
  host.classList.add("fa360-current-players");host.replaceChildren();
  const head=make("div",undefined,"icp-heading"),intro=make("div"),refresh=make("button","Recargar datos","icp-refresh");refresh.type="button";
  intro.append(make("small","ISL 2026/27 · RENDIMIENTO INDIVIDUAL","icp-eyebrow"),make("h2","Jugadores · estadísticas publicadas"),make("p","Explora cifras de la temporada y compara entre dos y cinco jugadores con su cobertura visible.","icp-note"));
@@ -27,6 +30,18 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const resultCount=make("p",undefined,"icp-count"),list=make("div",undefined,"icp-list");host.append(resultCount,list);
  const pager=make("div",undefined,"icp-pager"),prev=make("button","Anterior"),next=make("button","Siguiente"),page=make("span");prev.type=next.type="button";prev.className="icp-prev";next.className="icp-next";pager.append(prev,page,next);host.append(pager);
  const limits=make("p","Esta colección reúne jugadores que aparecen en las categorías consultadas; no es el censo de futbolistas de la liga. Una cifra ausente significa N/D. Los PJ corresponden a cada métrica. Sin minutos acreditados no se calculan tasas por 90 minutos.","icp-limits");host.append(limits);
+ function syncComparisonContext(){
+  if(!state.data)return;
+  const query=comparisonQuery(state.selected,metric.value);
+  const caseHref=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage});
+  for(const anchor of doc.querySelectorAll("[data-current-comparison-case]"))anchor.setAttribute("href",caseHref);
+  if(!view?.location||!view.history)return;
+  const url=new URL(view.location.href),params=new URLSearchParams(query);
+  for(const key of ["compare","metric"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}
+  if(url.href===view.location.href)return;
+  try{view.history.replaceState(view.history.state,"",url.href)}
+  catch{message.textContent="La selección se conserva en esta página, pero no se pudo actualizar el enlace para recuperarla."}
+ }
  function populate(){
   const data=state.data,old={metric:metric.value,club:club.value,position:position.value};
   metric.replaceChildren();for(const m of availablePlayerMetrics(data))option(metric,m.key,m.label);if([...metric.options].some(o=>o.value===old.metric))metric.value=old.metric;
@@ -70,7 +85,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   }
   section.append(cards);
   if(reading.evidence){
-   const evidence=make("aside",undefined,"icp-reading-evidence"),a=make("a","Abrir el análisis de este partido");a.href=reading.evidence.href;
+   const evidence=make("aside",undefined,"icp-reading-evidence"),a=make("a","Abrir el análisis de este partido");a.href=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage});
    evidence.append(make("small","EVIDENCIA DE "+reading.evidence.scope.toUpperCase(),"icp-reading-label"),make("strong",reading.evidence.title),make("p",reading.evidence.description),a);section.append(evidence);
   }
   comparison.append(section);
@@ -81,11 +96,19 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   chosen.append(make("strong","Comparación: "+state.selected.length+" / 5"));
   if(GOA_KERALA_COMPARISON_IDS.every(id=>data.players.some(player=>player.isl_player_id===id))){
    const preset=make("button","Comparar Nemil y Chiki","icp-case-preset");preset.type="button";
-   preset.addEventListener("click",()=>{state.selected=[...GOA_KERALA_COMPARISON_IDS];message.textContent="Selección cargada: Nemil y Chiki.";render()});chosen.append(preset);
+   preset.addEventListener("click",()=>{state.selected=[...GOA_KERALA_COMPARISON_IDS];message.textContent="Selección cargada: Nemil y Chiki.";syncComparisonContext();render()});chosen.append(preset);
   }
   for(const id of state.selected){const p=data.players.find(x=>x.isl_player_id===id),b=make("button",p.name+" ×","icp-chip");b.type="button";b.setAttribute("aria-label","Quitar a "+p.name);b.addEventListener("click",()=>toggle(id));chosen.append(b)}
-  if(state.selected.length){const clear=make("button","Vaciar selección","icp-clear");clear.type="button";clear.addEventListener("click",()=>{state.selected=[];message.textContent="";render()});chosen.append(clear)}
+  if(state.selected.length){const clear=make("button","Vaciar selección","icp-clear");clear.type="button";clear.addEventListener("click",()=>{state.selected=[];message.textContent="";syncComparisonContext();render()});chosen.append(clear)}
   if(state.selected.length<2){comparison.append(make("p","Añade al menos dos jugadores desde la tabla para comparar sus cifras publicadas.","icp-note"));return}
+  const report=make("button","Preparar informe para el técnico","icp-report-open");report.type="button";
+  report.addEventListener("click",()=>{
+   try{
+    const model=buildCurrentPlayerComparisonReport(state.data,state.selected,{metric:metric.value,generatedAt:new Date().toISOString()});
+    openCurrentPlayerComparisonReport(model);
+    message.textContent="Vista previa preparada. Puedes añadir tu valoración e imprimir o guardar PDF.";
+   }catch(error){message.textContent="No se pudo preparar el informe. "+String(error.message||error)}
+  });chosen.append(report);
   const model=comparePlayerMetrics(data,state.selected),wrap=make("div",undefined,"icp-table-scroll"),table=make("table"),thead=make("thead"),header=make("tr"),tbody=make("tbody");
   renderReading(buildPlayerComparisonReading(data,state.selected));
   header.append(make("th","Métrica / cobertura"));
@@ -103,7 +126,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   if(state.selected.includes(id)){state.selected=state.selected.filter(x=>x!==id);message.textContent=""}
   else if(state.selected.length>=5){message.textContent="La comparación admite cinco jugadores. Quita uno para añadir otro.";return}
   else{state.selected.push(id);message.textContent=""}
-  render();
+  syncComparisonContext();render();
  }
  function render(){
   refresh.disabled=state.loading;refresh.textContent=state.loading?"Consultando…":"Recargar datos";
@@ -144,10 +167,12 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    const r=await fetcher(manifest.path,{cache:"no-store"});if(!r.ok)throw Error("Archivo HTTP "+r.status);
    const data=validatePlayerMetricsPair(manifest,await r.json());
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
-   state.data=data;state.error=null;state.selected=state.selected.filter(id=>data.players.some(p=>p.isl_player_id===id));populate();
+   const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value):(view?.location?.search||""),data);
+   state.data=data;state.error=null;state.selected=context.selected;populate();metric.value=context.metric;
+   message.textContent=context.notice||"";syncComparisonContext();
   }catch(e){state.error=String(e.message||e)}}).finally(()=>{state.loading=false;pending=null;render()});return pending;
  }
- for(const control of [metric,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";render()});query.addEventListener("input",()=>{state.page=0;render()});
+ for(const control of [metric,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});
  prev.addEventListener("click",()=>{state.page--;render()});next.addEventListener("click",()=>{state.page++;render()});refresh.addEventListener("click",reload);
  const api={state,refresh:reload};mounted.set(host,api);reload();return api;
 }

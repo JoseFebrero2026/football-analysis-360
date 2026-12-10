@@ -8,7 +8,7 @@ La referencia de India previa a Libia es **PR #117**, commit `7ee1c835c7b285d282
 
 La rama de demostración es `release/csu14-demo-2026-12-14`. El respaldo inicial `backup/csu11-stable-main-2026-12-08` corresponde a `f83fbbfe22274fa95ebc8654262a16a69c6964dc`; debe conservarse como referencia histórica, no confundirse con la versión publicada el 10/12.
 
-La revisión actual cubre navegación pública, recuperación del catálogo de clubes, claridad del guion y filtrado de remates por el marcador previo. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
+La revisión actual cubre navegación pública, recuperación del catálogo de clubes, claridad del guion, filtrado de remates por el marcador previo y preparación de un informe comparativo público con retorno a la selección. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
 
 **Prioridad del 10/12:** la incorporación de Libia no reduce la preparación del día 14. Su página, sus fuentes y su motor mantienen un ámbito propio; los cálculos y procesos diarios de India se conservan. Por indicación del usuario, el trabajo de vídeo y publicidad se retoma el 11/12. El piloto estadístico no depende de esa revisión audiovisual.
 
@@ -21,10 +21,11 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 | 3. Jugadores actuales | Abrir `scouting.html#islCurrentPlayers` y consultar cifras, club, posición documentada y fuente. | Totales publicados de cada categoría y sus PJ. La colección no es el censo completo de la liga; los minutos ausentes permanecen N/D. |
 | 4. Nemil y Chiki | Usar «Comparar Nemil y Chiki» y leer los datos y preguntas para el cuerpo técnico. | La comparación de temporada conserva exposición y fuentes. Las preguntas orientan el visionado; no son observaciones tácticas acreditadas. |
 | 5. Caso profesional | Abrir `caso-goa-kerala.html`: comparar las partes, filtrar remates por equipo, jugador, mitad y marcador previo, y consultar el contexto individual y la propuesta de trabajo. | Es un estudio de un partido identificado. Se distingue dato, estimación de xG e hipótesis; los totales no se ajustan por tiempo en cada marcador y la propuesta queda condicionada al visionado. |
+| 6. Entrega al técnico | Usar «Volver a la comparación de temporada» y «Preparar informe para el técnico». Revisar las cifras, la pregunta de observación y la aplicación condicionada; añadir valoración propia si procede e imprimir o guardar PDF. | Se recuperan los mismos jugadores y la métrica. La vista previa captura la colección validada, con PJ por categoría, fechas, fuentes y N/D. No calcula tasas por 90 sin minutos acreditados. |
 
 **Ampliación opcional:** comparador histórico, seguimiento y planificación privados. Solo entran en un ensayo ampliado cuando se hayan comprobado previamente la sesión autorizada, la cobertura y el guardado. No forman parte del recorrido público anterior.
 
-**Libia como ampliación opcional:** el selector «Ligas del proyecto» abre `liga-libia.html`. Su clasificación por grupos, muestra estadística de jugadores y registros de plantilla tienen coberturas distintas y visibles. No sustituye ninguno de los cinco pasos anteriores. La revisión de comparaciones y minutos figura en `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md`.
+**Libia como ampliación opcional:** el selector «Ligas del proyecto» abre `liga-libia.html`. Su clasificación por grupos, muestra estadística de jugadores y registros de plantilla tienen coberturas distintas y visibles. No sustituye el recorrido de India anterior. La revisión de comparaciones y minutos figura en `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md`.
 
 ## Contingencia de acceso y datos
 
@@ -32,6 +33,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - Si tampoco hay diario válido, los selectores permanecen deshabilitados y se indica la ausencia. No se fabrican clubes, balances ni ceros.
 - Si falla el catálogo de la portada, se conserva un enlace accesible al selector de Rival. No se exige elegir un club en un selector que ha quedado deshabilitado.
 - Las capturas y el PDF de `docs/qa/csu14-fiabilidad/` documentan el recorrido del **8 de diciembre**. Para usarlos como respaldo de la presentación actual hay que generar y revisar una nueva copia; no acreditan el caso profesional ni el comparador actual incorporados después.
+- La nueva aceptación de navegador genera respaldos actuales en el artefacto `fa360-visual-qa` de CI: estudio Goa–Kerala, comparación Nemil–Chiki y metadatos de fecha y versión. Antes de utilizarlos, exigir la ejecución verde del commit exacto y revisar visualmente los PDF. El procedimiento figura en `docs/qa/CSU14-INFORME-COMPARATIVO-PUBLICO-2026-12-10.md`.
+- La valoración escrita en la vista previa es temporal: debe guardarse con el PDF antes de cerrar esa ventana. La selección de jugadores y métrica sí puede recuperarse desde el enlace del comparador.
 
 ## Gates antes de dar por cerrado el ensayo
 
@@ -58,6 +61,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 **08/12 — registro histórico.** PR #78 integrada en `main`. PR #79 se fusionó únicamente en la rama de #77; la auditoría #81 dejó esa promoción condicionada al contraste de origen y derechos. Esa decisión no acredita una ampliación de permisos para muestras adicionales.
 
 **10/12 — recorrido público.** Los documentos `docs/qa/CSU14-COHERENCIA-RESULTADOS-2026-12-10.md`, `CSU14-JUGADORES-ACTUALES-2026-12-10.md`, `CSU14-LECTURA-COMPARADA-2026-12-10.md` y `CSU14-CONTEXTO-PROFESIONAL-2026-12-10.md` describen los resultados diarios, la comparación individual y el estudio de partido. Sus límites de cobertura siguen vigentes.
+
+**10/12 — entrega al cuerpo técnico.** El informe comparativo público captura entre dos y cinco IDs oficiales de la colección de temporada. Los enlaces de ida y vuelta transportan únicamente selección, métrica y origen local permitido; el estudio conserva sus propios IDs de partido sin fusionarlos por nombre. Los datos estadísticos de India y Libia no se modifican. La revisión audiovisual permanece separada y pendiente para el 11/12.
 
 **10/12 — contingencias del catálogo.** La revisión reprodujo dos fallos: diario válido con selectores bloqueados al fallar el semanal, y enlace de respaldo de portada anulado por su actualización posterior. Las pruebas VM de `tests/csu14-public-fallbacks.test.mjs` comprueban recuperación, rechazo de un diario inválido, conservación del balance archivado como N/D y acceso por teclado al enlace de respaldo. Estas pruebas no sustituyen el ensayo en Mac.
 

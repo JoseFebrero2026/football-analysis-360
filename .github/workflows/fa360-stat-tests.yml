@@ -11,9 +11,11 @@ on:
       - "piloto-isl.html"
       - "scouting.html"
       - "directorio-jugadores.html"
+      - "caso-goa-kerala.html"
       - "demo-csu5.html"
       - "warehouse.html"
       - "assets/fa360-libya.css"
+      - "assets/fa360-current-players.css"
       - "data/verified/libya-2026-27.json"
       - "data/templates/libya-player-batch.template.json"
       - "pipeline/import-libya-player-batch.mjs"
@@ -35,11 +37,15 @@ jobs:
         env:
           FA360_REQUIRE_BROWSER: "1"
         run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs
-      - name: Guardar capturas de la aplicación para control visual
+      - name: Guardar capturas e informes de la aplicación para control visual
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fa360-visual-qa
-          path: warehouse-qa/*.png
+          path: |
+            warehouse-qa/*.png
+            warehouse-qa/*.pdf
+            warehouse-qa/*.json
+            warehouse-qa/*.html
           if-no-files-found: ignore
           retention-days: 7

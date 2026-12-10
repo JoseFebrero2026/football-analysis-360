@@ -1,5 +1,6 @@
-import {buildMatchStudy, filterMatchStudyEvents} from "./match-study-engine.js?v=20261210-scorecontext";
+import {buildMatchStudy, filterMatchStudyEvents} from "./match-study-engine.js?v=20261210-public-report";
 import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-startup";
+import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
 
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
 const GRIDS="./data/verified/isl-player-action-heatmaps-194669.json";
@@ -13,11 +14,14 @@ const svgText=(x,y,text,attrs={})=>{const e=svg("text",{x,y,...attrs});e.textCon
 const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
 const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
 const state={model:null,selected:null,loading:false};
+const backComparison=byId("studyBackComparison");
+if(backComparison)backComparison.href=studyComparisonReturnLink(location.search);
 
 function fact(label,value){const e=make("div");e.append(make("strong",value),make("span",label));return e}
 function renderOverview(){
  const model=state.model,goa=model.teams[0];
- byId("studyMatchLabel").textContent=model.match.home+" "+model.match.score.join("–")+" "+model.match.away+" · 29 de noviembre de 2026";
+ const matchDate=new Intl.DateTimeFormat("es-ES",{dateStyle:"long",timeZone:"UTC"}).format(new Date(model.match.date+"T12:00:00Z"));
+ byId("studyMatchLabel").textContent=model.match.home+" "+model.match.score.join("–")+" "+model.match.away+" · "+matchDate+" · ISL "+model.match.season;
  const halves=byId("studyHalfComparison");halves.replaceChildren();
  for(const p of goa.periods){const card=make("article",undefined,"study-half-card"),xg=fact("xG del proveedor",number(p.xg));xg.className="half-xg";card.append(make("h3","FC Goa · "+p.label),fact("remates",number(p.shots,0)),xg);halves.append(card)}
  byId("studyFinding").textContent="Goa registró el mismo número de remates en cada mitad. La suma de xG pasó de "+number(goa.periods[0].xg)+" a "+number(goa.periods[1].xg)+". La pregunta para el analista es qué cambió en las situaciones que precedieron al remate.";
