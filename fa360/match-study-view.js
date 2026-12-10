@@ -3,6 +3,7 @@ import {validateMatchStudyCatalog, readStudyMatchSelection} from "./match-study-
 import {matchStudyEditorial} from "./match-study-editorial.js?v=20261210-selectable-study";
 import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-startup";
 import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
+import {canonicalStudyTeam,readTeamStudyContext} from "./team-study-context.js?v=20261210-team-studies";
 
 const CATALOG="./data/verified/isl-match-study-catalog.json";
 const SVG="http://www.w3.org/2000/svg";
@@ -14,9 +15,27 @@ const svg=(tag,attrs={})=>{const e=document.createElementNS(SVG,tag);for(const [
 const svgText=(x,y,text,attrs={})=>{const e=svg("text",{x,y,...attrs});e.textContent=text;return e};
 const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
 const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
-const state={model:null,selected:null,catalog:null,entry:null,editorial:null,version:0,controller:null,video:null};
+const state={model:null,selected:null,catalog:null,entry:null,editorial:null,context:null,focusTeam:null,version:0,controller:null,video:null};
 const backComparison=byId("studyBackComparison");
 if(backComparison)backComparison.href=studyComparisonReturnLink(location.search);
+
+function updateTeamContext(){
+ state.context=state.catalog?readTeamStudyContext(location.search,state.catalog):null;
+ const back=byId("studyBackTeam");back.hidden=!state.context;
+ if(state.context){back.href=state.context.href;back.textContent=state.context.label}
+ else back.removeAttribute("href");
+ if(backComparison){
+  backComparison.href=studyComparisonReturnLink(location.search);
+  backComparison.hidden=!!state.context&&!new URLSearchParams(location.search).has("compare");
+ }
+}
+function renderTeamContext(){
+ const note=byId("studyTeamContext");note.hidden=!state.context;
+ if(!state.context){note.textContent="";return}
+ note.textContent=state.focusTeam?
+  "Análisis de "+state.focusTeam.name+" · selección inicial de remates y jugadores de este equipo. El marcador y la cobertura corresponden al partido completo.":
+  "Este partido no incluye a "+state.context.team+". Se muestra el encuentro completo; puedes volver a su ficha con el enlace superior.";
+}
 
 function fact(label,value){const e=make("div");e.append(make("strong",value),make("span",label));return e}
 function dateLabel(value){return new Intl.DateTimeFormat("es-ES",{dateStyle:"long",timeZone:"UTC"}).format(new Date(value+"T12:00:00Z"))}
@@ -34,13 +53,13 @@ function renderCapabilities(){
  for(const [label,value,reason] of items){const item=make("div",undefined,"study-capability");item.append(make("dt",label),make("dd",value));if(reason)item.append(make("p",reason));host.append(item)}
 }
 function renderOverview(){
- const model=state.model,home=model.teams[0],away=model.teams[1],editorial=state.editorial;
+ const model=state.model,home=model.teams[0],away=model.teams[1],editorial=state.editorial,periodTeam=state.focusTeam||home;
  byId("studyMatchLabel").textContent=model.match.home+" "+model.match.score.join("–")+" "+model.match.away+" · "+dateLabel(model.match.date)+" · ISL "+model.match.season;
  document.title=model.match.home+"–"+model.match.away+" · Estudio de partido | FOOTBALL ANALYSIS 360°";
  byId("studyFactHeading").textContent=editorial?"El mismo volumen puede contener ocasiones diferentes":"Lo que documenta este partido";
  const halves=byId("studyHalfComparison");halves.replaceChildren();
  if(model.capabilities.periods.available){
-  for(const period of home.periods){const card=make("article",undefined,"study-half-card"),xg=fact("xG del proveedor",number(period.xg));xg.className="half-xg";card.append(make("h3",home.name+" · "+period.label),fact("remates",number(period.shots,0)),xg);halves.append(card)}
+  for(const period of periodTeam.periods){const card=make("article",undefined,"study-half-card"),xg=fact("xG del proveedor",number(period.xg));xg.className="half-xg";card.append(make("h3",periodTeam.name+" · "+period.label),fact("remates",number(period.shots,0)),xg);halves.append(card)}
  }else{
   const note=make("article",undefined,"study-coverage-gap");note.append(make("h3","Comparación por mitades · N/D"),make("p",model.capabilities.periods.reason));halves.append(note);
  }
@@ -66,7 +85,8 @@ function populatePlayers(){
 function populatePlayerComparison(){
  const players=state.model.teams.flatMap(team=>team.players.map(player=>({...player,teamName:team.name})));
  for(const id of ["studyComparePlayerA","studyComparePlayerB"]){const select=byId(id);select.replaceChildren();for(const player of players)option(select,player.id,player.name+" · "+player.teamName)}
- const defaults=state.editorial?.players||[players[0]?.id,players[1]?.id];
+ const focused=state.focusTeam?.players||[],initial=focused.length>=2?focused:players;
+ const defaults=state.editorial?.players||[initial[0]?.id,initial[1]?.id];
  byId("studyComparePlayerA").value=defaults[0]||"";byId("studyComparePlayerB").value=defaults[1]||"";
 }
 
@@ -173,7 +193,7 @@ function renderReview(){
   }
   byId("studyReviewHelp").textContent="Pulsa «Ver vídeo» para revisar las referencias disponibles dentro de la plataforma. «Ver registro» abre su detalle estadístico.";
  }else{
-  for(const team of state.model.teams){
+  for(const team of state.focusTeam?[state.focusTeam]:state.model.teams){
    const events=state.model.events.filter(e=>e.teamId===team.id);
    const chosen=[events.find(e=>e.inside),events.find(e=>!e.inside)].filter(Boolean);
    const card=make("article",undefined,"study-review-card"),buttons=make("div",undefined,"review-buttons");
@@ -182,12 +202,12 @@ function renderReview(){
    if(!chosen.length)card.append(make("p","No hay remates documentados de este equipo para seleccionar una secuencia."));
    card.append(buttons);host.append(card);
   }
-  const goals=state.model.events.filter(event=>event.goal),card=make("article",undefined,"study-review-card"),buttons=make("div",undefined,"review-buttons");
+  const goals=state.model.events.filter(event=>event.goal&&(!state.focusTeam||event.teamId===state.focusTeam.id)),card=make("article",undefined,"study-review-card"),buttons=make("div",undefined,"review-buttons");
   card.append(make("h3","Acciones con gol · confirmar la secuencia"),make("p","¿Cómo se alcanzó la posición de remate y qué alternativas tenía el poseedor antes del último pase? Cada enlace abre el registro; la explicación de los apoyos y movimientos requiere visionado."));
   for(const event of goals)buttons.append(recordButton(event,event.playerName+" · "+event.minuteLabel));
-  if(!goals.length)card.append(make("p","No hay goles documentados en este encuentro."));
+  if(!goals.length)card.append(make("p",state.focusTeam?"No hay goles documentados de este equipo en el encuentro.":"No hay goles documentados en este encuentro."));
   card.append(buttons);host.append(card);
-  byId("studyReviewHelp").textContent="«Ver registro» abre la acción documentada. Este encuentro todavía no tiene referencias de vídeo vinculadas en el estudio.";
+  byId("studyReviewHelp").textContent="«Ver registro» abre la acción documentada. No hay referencias de vídeo vinculadas a esta selección en el estudio.";
  }
 }
 function renderSources(){
@@ -199,7 +219,8 @@ function renderSources(){
 }
 function clearStudy(){
  state.controller?.abort();state.controller=null;state.video?.destroy();state.video=null;
- state.model=null;state.entry=null;state.editorial=null;state.selected=null;
+ state.model=null;state.entry=null;state.editorial=null;state.focusTeam=null;state.selected=null;
+ byId("studyTeamContext").textContent="";byId("studyTeamContext").hidden=true;
  const content=byId("studyContent");content.hidden=true;delete content.dataset.matchId;
  byId("studyPrint").disabled=true;byId("studyRetry").hidden=true;
  for(const id of ["studyCapabilities","studyHalfComparison","studyFinding","studyTeams","studyFilterContext","studyFilteredSummary","studyShotMap","studyEventDetail","studyEventList","studyPlayerMaps","studyHeatScale","studyPlayerTable","studyReviewCards","studyInterpretation","studySources","studyLimits"])byId(id).replaceChildren();
@@ -228,17 +249,22 @@ async function loadMatch(matchId,{updateUrl=false}={}){
  const version=++state.version;clearStudy();
  const entry=state.catalog?.matches.find(match=>match.id===matchId);
  byId("studyMatchSelect").value=entry?.id||"";
+ if(entry&&updateUrl)setMatchUrl(entry.id);
+ updateTeamContext();
  if(!entry){unavailable("Este partido no figura en el catálogo validado. Selecciona uno de los encuentros disponibles.");return}
- if(updateUrl)setMatchUrl(entry.id);
  const status=byId("studyStatus");status.dataset.error="false";status.textContent="Comprobando los datos de "+entry.home+"–"+entry.away+"…";
  const controller=new AbortController();state.controller=controller;
  try{
   const [spatial,grids]=await Promise.all([entry.sources.spatial,entry.sources.grids].map(url=>fetchJSON(url,controller.signal)));
   if(version!==state.version)return;
   const model=buildAvailableMatchStudy(spatial,grids,entry.id);verifyCatalogIdentity(model,entry);
-  state.model=model;state.entry=entry;state.editorial=matchStudyEditorial(model);
-  renderOverview();
-  const team=byId("studyTeam");option(team,"","Todos los equipos");for(const t of model.teams)option(team,t.id,t.name);team.value=state.editorial?model.teams[0].id:"";
+  state.model=model;state.entry=entry;
+  state.focusTeam=state.context?model.teams.find(team=>canonicalStudyTeam(team.name)===state.context.team)||null:null;
+  // The Goa coaching profile applies to Goa. A visitor's club route opens its
+  // own evidence and neutral questions, while direct demo links keep the case.
+  state.editorial=!state.context||state.focusTeam?.id===model.teams[0].id?matchStudyEditorial(model):null;
+  renderOverview();renderTeamContext();
+  const team=byId("studyTeam");option(team,"","Todos los equipos");for(const t of model.teams)option(team,t.id,t.name);team.value=state.focusTeam?.id||(state.editorial?model.teams[0].id:"");
   byId("studyPeriod").disabled=!model.capabilities.periods.available;
   byId("studyScoreState").disabled=!model.capabilities.scoreContext.available;
   byId("studyPeriod").title=model.capabilities.periods.reason||"";byId("studyScoreState").title=model.capabilities.scoreContext.reason||"";
@@ -260,13 +286,13 @@ async function initialize(){
  const status=byId("studyStatus");status.dataset.error="false";status.textContent="Consultando los partidos con evidencia disponible…";
  try{
   const catalog=validateMatchStudyCatalog(await fetchJSON(CATALOG));if(version!==state.version)return;
-  state.catalog=catalog;const select=byId("studyMatchSelect");select.replaceChildren();option(select,"","Elige un partido");
+  state.catalog=catalog;updateTeamContext();const select=byId("studyMatchSelect");select.replaceChildren();option(select,"","Elige un partido");
   for(const match of catalog.matches)option(select,match.id,match.home+" "+match.score.join("–")+" "+match.away+" · "+dateLabel(match.date)+(!match.capabilities.periods.available||!match.capabilities.playerLinks.available?" · cobertura parcial":""));
   select.disabled=false;
   const selected=readStudyMatchSelection(location.search,catalog);
   if(!selected.matchId){unavailable(selected.notice||"El partido solicitado no está disponible. Selecciona un encuentro del catálogo.");return}
   await loadMatch(selected.matchId);
- }catch(error){if(version!==state.version)return;state.catalog=null;unavailable("No se pudo consultar el catálogo. "+String(error.message||error),{retry:true})}
+ }catch(error){if(version!==state.version)return;state.catalog=null;updateTeamContext();unavailable("No se pudo consultar el catálogo. "+String(error.message||error),{retry:true})}
 }
 byId("studyMatchSelect").addEventListener("change",()=>{void loadMatch(byId("studyMatchSelect").value,{updateUrl:true})});
 byId("studyTeam").addEventListener("change",()=>{if(!state.model)return;populatePlayers();renderEvents()});

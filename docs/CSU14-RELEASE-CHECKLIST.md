@@ -6,6 +6,8 @@ Revisión: **10 de diciembre de 2026**. Presentación: **14 de diciembre de 2026
 
 La referencia de India previa a Libia es **PR #117**, commit `7ee1c835c7b285d2826987acf2915bae7cd62a30`, con 619 pruebas de CI superadas y Pages publicado. La **PR #118** añade el módulo único de Libia en `49a1d48b018c4c09373a07c2189c4e40c3261b6c`. Las revisiones posteriores registran en su PR el commit, CI y publicación. Publicar una página no acredita que el vídeo se haya reproducido ni que el recorrido se haya ensayado en el Mac del usuario.
 
+La referencia publicada de estudios reutilizables es **PR #121**, integración `2c0697ea7bd4d96ec7a018f547b0a5a892a25a7d`: candidato `f67a6d80666cdf411bbecc37cac38df3f9485519`, CI #536 con **708 pruebas superadas, ninguna omitida**, Pages #49 y comprobación de la selección pública Goa–Kerala / Mohun Bagan–Odisha. Los PDF de ese candidato fueron revisados visualmente: Goa, cinco páginas A4; Mohun–Odisha, cuatro. La revisión de acceso desde clubes debe añadir su propia CI y comprobación publicada, sin sustituir el ensayo físico en Mac.
+
 La rama de demostración es `release/csu14-demo-2026-12-14`. El respaldo inicial `backup/csu11-stable-main-2026-12-08` corresponde a `f83fbbfe22274fa95ebc8654262a16a69c6964dc`; debe conservarse como referencia histórica, no confundirse con la versión publicada el 10/12.
 
 La revisión actual cubre navegación pública, recuperación del catálogo de clubes, claridad del guion, filtrado de remates por el marcador previo y preparación de un informe comparativo público con retorno a la selección. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
@@ -22,6 +24,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 | 4. Nemil y Chiki | Usar «Comparar Nemil y Chiki» y leer los datos y preguntas para el cuerpo técnico. | La comparación de temporada conserva exposición y fuentes. Las preguntas orientan el visionado; no son observaciones tácticas acreditadas. |
 | 5. Caso profesional | Abrir `caso-goa-kerala.html`: comparar las partes, filtrar remates por equipo, jugador, mitad y marcador previo, y consultar el contexto individual y la propuesta de trabajo. | Es un estudio de un partido identificado. Se distingue dato, estimación de xG e hipótesis; los totales no se ajustan por tiempo en cada marcador y la propuesta queda condicionada al visionado. |
 | 6. Entrega al técnico | Usar «Volver a la comparación de temporada» y «Preparar informe para el técnico». Revisar las cifras, la pregunta de observación y la aplicación condicionada; añadir valoración propia si procede e imprimir o guardar PDF. | Se recuperan los mismos jugadores y la métrica. La vista previa captura la colección validada, con PJ por categoría, fechas, fuentes y N/D. No calcula tasas por 90 sin minutos acreditados. |
+
+**Recorrido contextual adicional:** elegir Kerala u Odisha en ISL Piloto o Rival, abrir su tarjeta «Estudios de partido» y regresar a la misma ficha. El estudio inicia el mapa de remates y la pareja de jugadores en el club elegido, también si es visitante. El marcador y los recuentos de cobertura siguen siendo del encuentro completo. Cambiar a un partido ajeno al club muestra el encuentro completo y conserva un retorno explícito a la ficha de origen. Un club sin estudios no hereda el caso Goa.
 
 **Ampliación opcional:** comparador histórico, seguimiento y planificación privados. Solo entran en un ensayo ampliado cuando se hayan comprobado previamente la sesión autorizada, la cobertura y el guardado. No forman parte del recorrido público anterior.
 
@@ -40,7 +44,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 
 - [x] PR #117 publicada como referencia de India del 10/12; su publicación no certifica reproducción.
 - [x] Revisión estática del recorrido público Inicio → ISL → Rival → Scouting → caso Goa–Kerala: páginas y destinos locales presentes, sin acceso privado obligatorio.
-- [ ] CI verde del commit exacto que incorpore estas correcciones y comprobación de sus URLs publicadas.
+- [x] CI verde y URLs públicas de los estudios reutilizables en PR #121, con el candidato y la integración indicados arriba.
+- [ ] Registrar en la PR de acceso por club la CI del nuevo candidato y comprobar Piloto → estudio → retorno y Rival → estudio → retorno publicados.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.
 - [ ] Prueba acotada de reproducción en ese Mac; registrar lo observado y mantener el estado pendiente si no llega a reproducirse. El diagnóstico del navegador cloud no equivale al resultado de Safari en el equipo del usuario.
 - [ ] Exportar el informe o estudio elegido a PDF desde el Mac y comprobar legibilidad, páginas y conservación de las etiquetas N/D.
