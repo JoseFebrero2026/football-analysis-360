@@ -1,6 +1,7 @@
 import {PLAYER_METRICS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261210-public-report";
 import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261210-public-report";
 import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
+import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261210-scouting-scatter";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";
@@ -25,6 +26,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
  option(order,"highest","Mayor total");option(order,"lowest","Menor total");option(order,"name","Nombre");
  const coverage=make("p",undefined,"icp-coverage");host.append(coverage);
+ const scatter=mountPlayerScatter(host,{onToggle:toggle});
  const chosen=make("div",undefined,"icp-chosen"),message=make("p",undefined,"icp-selection-status");message.setAttribute("role","status");message.setAttribute("aria-live","polite");host.append(chosen,message);
  const comparison=make("section",undefined,"icp-comparison");comparison.setAttribute("aria-label","Comparación de jugadores actuales");host.append(comparison);
  const resultCount=make("p",undefined,"icp-count"),list=make("div",undefined,"icp-list");host.append(resultCount,list);
@@ -141,6 +143,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const source=data.sources[metric.value],def=PLAYER_METRICS.find(m=>m.key===metric.value);
   coverage.replaceChildren();coverage.append(make("span",def.label+": "+source.published_count+" filas recogidas · "+(source.pagination_exhausted?"paginación revisada hasta su final":"muestra parcial de la categoría")+". Consulta: "+stamp(source.checked_at)+". "+source.coverage_note+" "),link(source.source_url,"Ver tabla oficial"));
   const rows=filterPlayerMetrics(data,{metric:metric.value,clubId:club.value,query:query.value,position:position.value,order:order.value});
+  scatter.update(data,rows,state.selected);
   const pages=Math.max(1,Math.ceil(rows.length/pageSize));state.page=Math.min(state.page,pages-1);
   resultCount.textContent=rows.length+" jugadores encontrados · "+rows.filter(p=>metricOf(p,metric.value).available).length+" con "+def.label.toLowerCase()+" publicados. Los demás figuran como N/D.";
   list.replaceChildren();
