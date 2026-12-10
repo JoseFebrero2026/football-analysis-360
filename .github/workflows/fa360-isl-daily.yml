@@ -1,0 +1,71 @@
+name: FA360 — Resultados ISL · comprobación diaria
+
+on:
+  schedule:
+    # 07:17 y 19:17 UTC; horarios de comprobación, no actualización en directo.
+    - cron: "17 7,19 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pipeline/refresh-isl-current.mjs"
+      - "pipeline/normalize.mjs"
+      - "tests/isl-daily-refresh.test.mjs"
+      - "data/verified/isl-current-results-supplement.json"
+      - ".github/workflows/fa360-isl-daily.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  # El almacén semanal y este flujo escriben en la misma rama.
+  group: fa360-data-weekly
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Código de ingesta
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: code
+      - name: Rama de datos
+        uses: actions/checkout@v4
+        with:
+          ref: data/weekly
+          path: storage
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validar actualización y conservación del último dato válido
+        run: node --test code/tests/isl-daily-refresh.test.mjs
+      - name: Comprobar resultados ISL publicados
+        id: refresh
+        continue-on-error: true
+        run: node code/pipeline/refresh-isl-current.mjs --output storage/warehouse
+      - name: Registrar datos o estado de la comprobación
+        working-directory: storage
+        run: |
+          git config user.name "FA360 Data Robot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add warehouse/current/isl-2026-27*.json
+          if git diff --cached --quiet; then
+            echo "Sin modificaciones"
+          else
+            git commit -m "data(FA360): comprobación diaria de resultados ISL"
+            git push origin HEAD:data/weekly
+          fi
+      - name: Guardar diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa360-isl-current-status
+          path: storage/warehouse/current/isl-2026-27-status.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Señalar fallo de fuente sin sustituir el último resultado válido
+        if: steps.refresh.outcome == 'failure'
+        run: exit 1

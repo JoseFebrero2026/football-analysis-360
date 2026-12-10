@@ -10,7 +10,8 @@ on:
       - main
     paths:
       - "pipeline/**"
-      - ".github/workflows/fa360-weekly-warehouse.yml"
+      # La revisión ligera de ISL tiene su propio flujo diario.
+      - "!pipeline/refresh-isl-current.mjs"
 
 permissions:
   contents: write

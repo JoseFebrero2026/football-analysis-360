@@ -8,6 +8,7 @@
 <title>Indian Super League · Liga piloto | FOOTBALL ANALYSIS 360°</title>
 <link rel="stylesheet" href="./assets/fa360-isl-pilot.css?v=20261207-csu14-clubs-v2">
 <link rel="stylesheet" href="./assets/fa360-current-goals.css?v=20261206">
+<link rel="stylesheet" href="./assets/fa360-current-results.css?v=20261210-daily">
 <link rel="stylesheet" href="./assets/fa360-odisha-structure.css?v=20261206">
 </head>
 <body>
@@ -43,7 +44,7 @@
    <a href="./demo-csu5.html#compare">Comparar dos clubes de la ISL</a>
  </div>
  <span class="tag green">Fuentes y temporadas separadas</span>
- <span class="tag">Versión de demostración · corte 06/12/2026</span>
+ <span class="tag">Resultados con fecha de consulta · análisis con corte propio</span>
 </section>
 <section class="section panel" id="cobertura">
  <h2>Cobertura disponible, sin mezclar temporadas</h2>
@@ -58,13 +59,15 @@
  <p class="compact-note" id="sourceErrors" role="status" aria-live="polite"></p>
 </section>
 <section class="section" id="actual">
- <h2>Competición actual · Indian Super League 2026/27</h2>
- <p class="lead">Selecciona cualquier equipo para consultar los resultados documentados de la ISL. FC Goa dispone de conciliación adicional con la clasificación oficial a 6 de diciembre; los demás clubes conservan el estado «muestra parcial» hasta contrastar sus cifras.</p>
+ <h2>Seguimiento de resultados · Indian Super League 2026/27</h2>
+ <p class="lead">Selecciona un equipo para consultar su balance de resultados disponible y la fecha del último partido incorporado. Los indicadores del análisis mantienen su propio corte documental.</p>
  <div class="panel">
   <div class="filters">
    <div><label for="currentClub">EQUIPO · ISL 2026/27</label><select id="currentClub" disabled><option>Consultando clubes de la liga…</option></select></div>
    <div><label>IDENTIDAD GRÁFICA DEL CLUB</label><div class="club-preview" id="selectedClubIdentity" aria-live="polite"><span>Selecciona un equipo para mostrar su escudo</span></div><div class="compact-note" id="themeEvidence">Sin equipo seleccionado</div></div>
   </div>
+  <div id="islCurrentResults" aria-live="polite">Consultando estado de los resultados ISL…</div>
+  <h3>Balance para el análisis · corte 06/12/2026</h3>
   <div class="actions club-open-action"><a class="primary" id="openSelectedRival" href="#actual" aria-disabled="true" tabindex="-1">Selecciona un club para abrir sus mapas 2026/27</a></div>
   <div class="audit" id="currentStatus" data-warning="true" role="status" aria-live="polite">Selecciona un equipo para consultar sus indicadores documentados.</div>
   <div class="stats">
@@ -77,7 +80,7 @@
  </div>
  <div class="split section">
   <article class="panel">
-   <h3>Resultados de la muestra verificada</h3>
+   <h3>Resultados del corte de análisis · 06/12/2026</h3>
    <p class="quiet" id="officialScope">Verificando alcance…</p>
    <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th><th>Origen</th></tr></thead><tbody id="resultRows"><tr><td colspan="4">Consultando resultados…</td></tr></tbody></table></div>
    <p class="compact-note"><a id="currentSource" class="source-link" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer">Abrir fuente de resultados</a></p>
@@ -95,8 +98,8 @@
  </div>
 </section>
 <section class="section" id="actualidad">
- <h2>Actualidad 2026/27 · partidos y goles por club</h2>
- <p class="lead">Fichas del Matchcentre actual con cronología de goles y enlace original. La plataforma no presupone un rival fijo: selecciona el club que quieras analizar.</p>
+ <h2>Goles documentados por club · corte 06/12/2026</h2>
+ <p class="lead">Fichas del Matchcentre con cronología de goles y enlace original, en el mismo corte que las estadísticas comparables. La cobertura puede ser completa o una muestra parcial; cada club indica los partidos documentados. Los resultados posteriores se muestran en el seguimiento de la competición.</p>
  <div class="actions"><a class="primary" href="#analisis-visual-actual">Seleccionar equipo y abrir Rival 2026/27</a></div>
  <article class="panel cg-evidence" id="currentGoalEvidence" aria-live="polite">Consultando evidencia oficial…</article>
  <article class="panel section" id="estructura-odisha"><h2>Caso documental específico · Odisha FC · alineaciones y cambios</h2><p class="lead">Evidencia por partido, con fuentes oficiales y secundarias diferenciadas. No se asigna un sistema táctico cuando existen discrepancias.</p><div id="odishaStructure" aria-live="polite">Consultando alineaciones…</div></article>
@@ -170,6 +173,7 @@
 <script src="./assets/fa360-three-lane-pitch.js"></script>
 <script src="./assets/fa360-isl-pilot.js?v=20261207-csu14-clubs-v2"></script>
 <script type="module" src="./fa360/isl-current-goals-view.js?v=20261210-goals"></script>
+<script type="module" src="./fa360/isl-current-results-view.js?v=20261210-daily"></script>
 <script type="module" src="./fa360/isl-lineup-evidence-view.js"></script>
 </body>
 </html>
