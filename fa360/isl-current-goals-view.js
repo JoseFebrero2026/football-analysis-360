@@ -1,4 +1,4 @@
-import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,nextFixtureForClub} from "./isl-current-goals-engine.js";
+import {validateOfficialGoals,clubGoalSummary,reconcileGoalArchive,referenceMatches,nextFixtureForClub} from "./isl-current-goals-engine.js?v=20261210-fixture";
 const ROOT="https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/live/leagues/IND_1_super-league.json";
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x};
 const link=(url,label)=>{const a=el("a","source-link",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
