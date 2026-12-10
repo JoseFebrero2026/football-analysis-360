@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Synthetic review player test — not match footage</title>
+<link rel="stylesheet" href="/assets/fa360-individual.css"><link rel="stylesheet" href="/assets/fa360-match-study.css">
+<link rel="stylesheet" href="/assets/fa360-match-review-player.css">
+</head><body style="margin:0;padding:16px"><main class="match-study">
+<h1>Revisión de vídeo: fixture sintético</h1><h2 id="studyReviewHeading">Preguntas para el visionado</h2>
+<section id="studyReviewCards"><button data-review-window="synthetic-67">Revisar jugador 67</button><button data-review-window="synthetic-94">Revisar jugador 90+4</button><button data-review-window="synthetic-tail">Revisar final de grabación</button></section>
+<p id="statisticalContent">El estudio estadístico sigue disponible.</p></main>
+<script type="module">
+import {createStudyReviewPlayer, REVIEW_WINDOW_SECONDS} from "/fa360/match-study-review-player.js";
+window.__createReviewPlayer=createStudyReviewPlayer;
+window.__reviewSeconds=REVIEW_WINDOW_SECONDS;
+window.__studyReview=createStudyReviewPlayer({document, ...window.__reviewData});
+for(const button of document.querySelectorAll("[data-review-window]")) button.addEventListener("click",()=>window.__studyReview.open(button.dataset.reviewWindow,{fromClick:true}));
+const requested=new URL(location.href).searchParams.get("review");
+if(requested) window.__studyReview.open(requested,{fromClick:false});
+</script></body></html>

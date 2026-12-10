@@ -17,8 +17,8 @@ test("referencias de narración: enlaces reales, dos eventos únicos, añadido y
  await wait('document.querySelector("#studyVideoReferences").dataset.status==="transcript-references-only"');
  assert.equal(await evaluate('document.querySelectorAll(".study-video-link").length'), 3);
  assert.equal(await evaluate('document.querySelectorAll("button[data-review-event]").length'), 4);
- assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'), /^Vídeo en YouTube2 acciones/);
- assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'), /narración.*imágenes pendientes.*30 segundos siguen pendientes/);
+ assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'), /^Visionado de acciones2 acciones/);
+ assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'), /ventana de revisión de 27 segundos.*narración.*acción completa/);
  assert.deepEqual(await evaluate('[...document.querySelectorAll(".study-video-link")].map(a=>a.href)'), [
   "https://www.youtube.com/watch?v=mqe2MK5Flw0&t=6044s",
   "https://www.youtube.com/watch?v=mqe2MK5Flw0&t=6044s",
