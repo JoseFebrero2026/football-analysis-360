@@ -45,7 +45,11 @@ test("Lectura de entrenador: acceso por ID, sustitución de selección y enlace 
   assert.doesNotMatch(await evaluate('document.querySelector(".icp-reading").textContent'),/Ciro Tres/);
   assert.match(await evaluate('document.querySelector(".icp-reading-meta").textContent'),/2026\/27.*Recopilación:.*Corte de partidos: no declarado/);
   assert.equal(await evaluate('document.querySelectorAll(".icp-reading-question,.icp-reading-application").length'),4);
-  assert.equal(await evaluate('document.querySelector(".icp-reading-evidence a").getAttribute("href")'),"./caso-goa-kerala.html");
+  const caseLink=new URL(await evaluate('document.querySelector(".icp-reading-evidence a").href'));
+  assert.equal(caseLink.pathname,"/caso-goa-kerala.html");
+  assert.equal(caseLink.searchParams.get("compare"),"157105,186472");
+  assert.equal(caseLink.searchParams.get("metric"),"goals");
+  assert.equal(caseLink.searchParams.get("from"),"scouting");
   assert.match(await evaluate('document.querySelector(".icp-reading-evidence").textContent'),/1 PARTIDO/);
   assert.equal(await evaluate('document.querySelector(\'.icp-reading-card[data-focus="finishing"] .icp-reading-sources a\').href'),"https://www.indiansuperleague.com/stats/944-138-goals-player-statistics");
   for(const width of [820,390]){

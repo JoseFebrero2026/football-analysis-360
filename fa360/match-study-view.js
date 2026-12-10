@@ -1,5 +1,6 @@
 import {buildMatchStudy, filterMatchStudyEvents} from "./match-study-engine.js?v=20261210-scorecontext";
 import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-startup";
+import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
 
 const SPATIAL="./data/verified/isl-current-spatial-evidence-2026-12-07.json";
 const GRIDS="./data/verified/isl-player-action-heatmaps-194669.json";
@@ -13,6 +14,8 @@ const svgText=(x,y,text,attrs={})=>{const e=svg("text",{x,y,...attrs});e.textCon
 const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
 const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
 const state={model:null,selected:null,loading:false};
+const backComparison=byId("studyBackComparison");
+if(backComparison)backComparison.href=studyComparisonReturnLink(location.search);
 
 function fact(label,value){const e=make("div");e.append(make("strong",value),make("span",label));return e}
 function renderOverview(){

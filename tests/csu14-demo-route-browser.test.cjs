@@ -5,16 +5,22 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {chrome, withPage} = require("./helpers/browser.cjs");
 
-test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
-  {skip: !chrome && "Requiere Chromium", timeout: 90000},
+test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informes verificables",
+  {skip: !chrome && "Requiere Chromium", timeout: 150000},
   async () => withPage("presentacion-csu14.html", async ({wait, evaluate, send}) => {
-    const evidence = process.env.FA360_DEMO_EVIDENCE;
-    if (evidence) await fs.mkdir(evidence, {recursive: true});
+    const evidence = process.env.FA360_DEMO_EVIDENCE || path.join(__dirname, "../warehouse-qa");
+    await fs.mkdir(evidence, {recursive: true});
+    const manifest = JSON.parse(await fs.readFile(path.join(__dirname, "../data/verified/isl-player-metrics-current.json"), "utf8"));
+    const actual = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
+    const ids = ["157105", "186472"], players = ids.map(id => actual.players.find(player => player.isl_player_id === id));
+    assert.ok(players.every(Boolean), "La pareja debe existir en la captura publicada");
+    const artifacts = [];
 
     async function capture(name) {
       if (!evidence) return;
       const {data} = await send("Page.captureScreenshot", {format: "png"});
       await fs.writeFile(path.join(evidence, name + ".png"), Buffer.from(data, "base64"));
+      artifacts.push(name + ".png");
     }
 
     async function click(selector) {
@@ -71,7 +77,8 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
     assert.doesNotMatch(text, /Resultados recientes/);
     assert.doesNotMatch(text, /Datos avanzados · captura archivada/);
     assert.match(text, /Radiografía estadística/);
-    if (evidence) await fs.writeFile(path.join(evidence, "informe-bengaluru.pdf"), pdf);
+    await fs.writeFile(path.join(evidence, "informe-bengaluru.pdf"), pdf);
+    artifacts.push("informe-bengaluru.pdf");
 
     await click('header nav a[href="./scouting.html"]');
     await wait('location.pathname.endsWith("/scouting.html") && document.querySelectorAll("#publicKpis .kpi").length === 5');
@@ -79,4 +86,87 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
     await capture("04-scouting");
     await click('main a[href="./estudio-individual.html"]');
     await wait('location.pathname.endsWith("/estudio-individual.html") && document.querySelector("#club")?.disabled === false');
+
+    // Keep the historical route above, then rehearse the current public route.
+    await click('header nav a[href="./presentacion-csu14.html"]');
+    await wait('location.pathname.endsWith("/presentacion-csu14.html")');
+    await click('header nav a[href="./scouting.html#islCurrentPlayers"]');
+    await wait('document.querySelector(".icp-case-preset") && !document.querySelector(".icp-refresh").disabled');
+    await evaluate('document.querySelector("#icp-metric").value="shots";document.querySelector("#icp-metric").dispatchEvent(new Event("change"))');
+    await click(".icp-case-preset");
+    await wait('document.querySelectorAll(".icp-chip").length===2 && !!document.querySelector(".icp-report-open")');
+    assert.match(await evaluate('document.querySelector(".icp-comparison").textContent'), /N\/D/);
+    const caseLink = new URL(await evaluate('document.querySelector(".icp-reading-evidence a").href'));
+    assert.deepEqual(caseLink.searchParams.get("compare").split(","), ids);
+    assert.equal(caseLink.searchParams.get("metric"), "shots");
+    assert.equal(caseLink.searchParams.get("from"), "scouting");
+    await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
+    await capture("05-comparacion-nemil-chiki");
+    await click(".icp-reading-evidence a");
+    await wait('location.pathname.endsWith("/caso-goa-kerala.html") && !document.querySelector("#studyPrint").disabled');
+    for (const [id, value] of [["studyTeam", "t_2KWKFi"], ["studyPlayer", "p_0irspC"], ["studyPeriod", "SecondHalf"], ["studyScoreState", "behind"]]) {
+      await evaluate(`{const control=document.getElementById(${JSON.stringify(id)});control.value=${JSON.stringify(value)};control.dispatchEvent(new Event("change"));}`);
+    }
+    await click('#studyEventList [data-event-id="s_1y72I1"]');
+    assert.match(await evaluate('document.querySelector("#studyFilterContext").textContent'), /Muhammed Nemil.*Segunda parte.*Por detrás/);
+    assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'), 4);
+    await evaluate('document.querySelector("#studyMapHeading").scrollIntoView({behavior:"instant"})');
+    await capture("06-estudio-goa-kerala");
+    await evaluate('window.print=()=>{window.qaStudyPrintRequested=true}');
+    await click("#studyPrint");
+    assert.equal(await evaluate("window.qaStudyPrintRequested"), true);
+    const casePDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true, paperWidth:8.2677165354, paperHeight:11.6929133858})).data, "base64");
+    const caseText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:casePDF, encoding:"utf8"}).normalize("NFC");
+    for (const expected of ["FC Goa", "Kerala", "2026/27", "Muhammed Nemil", "Chiki", "Por detrás", "Segunda parte", "N/D", "PitchAPI", "0,33", "1,03", "hipótesis"]) assert.ok(caseText.includes(expected), "PDF del caso sin " + expected);
+    assert.match(caseText, /Si el visionado confirma/);
+    assert.doesNotMatch(caseText, /Imprimir estudio \/ guardar PDF|2021\/22|StatsBomb/);
+    assert.match(caseText, /Fuentes, método y alcance|Acta oficial|Crónica oficial/);
+    const casePages = Number(execFileSync("pdfinfo", ["-"], {input:casePDF, encoding:"utf8"}).match(/Pages:\s+(\d+)/)?.[1]);
+    assert.ok(Number.isInteger(casePages) && casePages > 0);
+    await fs.writeFile(path.join(evidence, "estudio-goa-kerala.pdf"), casePDF);
+    artifacts.push("estudio-goa-kerala.pdf");
+
+    const returnLink = new URL(await evaluate('document.querySelector("#studyBackComparison").href'));
+    assert.ok(returnLink.pathname.endsWith("/scouting.html"));
+    assert.deepEqual(returnLink.searchParams.get("compare").split(","), ids);
+    assert.equal(returnLink.searchParams.get("metric"), "shots");
+    await click("#studyBackComparison");
+    await wait('location.pathname.endsWith("/scouting.html") && document.querySelectorAll(".icp-chip").length===2 && document.querySelector("#icp-metric")?.value==="shots"');
+    assert.deepEqual(await evaluate('[...document.querySelector(".icp-reading-facts").children].map(row=>row.dataset.playerId)'), ids);
+
+    // The single-target CDP helper cannot drive a second window. The substitute
+    // deliberately changes the source selection after build, before rendering.
+    // It verifies capture isolation, not real popup/Safari behaviour.
+    await evaluate(`window.open=()=>{window.qaPopupSubstitution=true;document.querySelector(".icp-chip").click();document.querySelector("#icp-metric").value="goals";document.querySelector("#icp-metric").dispatchEvent(new Event("change"));window.qaSourceSelectionAfterCapture=document.querySelectorAll(".icp-chip").length;return window;}`);
+    await click(".icp-report-open");
+    await wait('!!document.querySelector(".icr-report") && !!document.querySelector(".icr-print")');
+    await evaluate('document.fonts.ready');
+    await wait('[...document.images].every(image=>image.complete)');
+    assert.equal(await evaluate("window.qaSourceSelectionAfterCapture"), 1);
+    assert.equal(await evaluate('document.querySelector(".icr-chart[data-primary=true]").dataset.metric'), "shots");
+    const reportText = await evaluate('document.querySelector(".icr-report").textContent');
+    for (const player of players) assert.ok(reportText.includes(player.name));
+    const unrelated = actual.players.find(player => !ids.includes(player.isl_player_id));
+    assert.ok(!reportText.includes(unrelated.name), "El informe no debe arrastrar el directorio");
+    assert.equal(await evaluate('document.querySelectorAll(".icr-sheet").length'), 3);
+    await evaluate('window.scrollTo(0,0)');
+    await capture("07-informe-comparacion-nemil-chiki");
+    const comparisonPDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
+    const comparisonText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:comparisonPDF, encoding:"utf8"}).normalize("NFC");
+    for (const expected of [...players.map(player => player.name), "FC Goa", "2026/27", "PJ", "N/D", "Remates", "indiansuperleague.com", "Si necesitas", "Si el equipo necesita"]) assert.ok(comparisonText.includes(expected), "PDF de comparación sin " + expected);
+    assert.ok(!comparisonText.includes(unrelated.name));
+    assert.doesNotMatch(comparisonText, /Añadir al menos|Vaciar selección|Estudio individual público|2021\/22|StatsBomb/);
+    const comparisonInfo = execFileSync("pdfinfo", ["-"], {input:comparisonPDF, encoding:"utf8"});
+    assert.match(comparisonInfo, /Pages:\s+3\b/);
+    assert.match(comparisonInfo, /Page size:\s+84[01][.\d]* x 59[45][.\d]* pts/);
+    await fs.writeFile(path.join(evidence, "informe-comparacion-nemil-chiki.pdf"), comparisonPDF);
+    artifacts.push("informe-comparacion-nemil-chiki.pdf");
+    await fs.writeFile(path.join(evidence, "csu14-recorrido-metadata.json"), JSON.stringify({
+      schema:"fa360.csu14-public-route-evidence-v1", generated_at:new Date().toISOString(), commit:process.env.GITHUB_SHA || null,
+      version_status:process.env.GITHUB_SHA ? "ci-commit" : "local-working-tree-without-ci-sha", evidence:"real repository data; no synthetic player statistics",
+      browser:"Chromium via CDP", popup_mode:"same-document substitute; real popup and Safari require separate verification",
+      player_snapshot:manifest.path, snapshot_date:manifest.snapshot_date, checked_at:manifest.checked_at, selected_ids:ids, metric:"shots",
+      match:{isl_match_id:"194669", filters:{team:"t_2KWKFi", player:"p_0irspC", period:"SecondHalf", score_state:"behind"}, selected_event:"s_1y72I1", pdf_pages:casePages},
+      comparison_pdf_pages:3, selection_restored:true, report_kept_original_selection:true, artifacts
+    }, null, 2) + "\n");
   }));
