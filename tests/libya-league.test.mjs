@@ -5,12 +5,14 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import {parseCSV} from "../pipeline/normalize.mjs";
 import {
-  COMPETITION_ID, validateLeagueData, buildLeagueModel,
-  teamMetrics, playerRate, filterPlayers, playersCSV
+  COMPETITION_ID, SEASON, validateLeagueData, buildLeagueModel,
+  teamMetrics, playerRate, compareLeaguePlayers, filterPlayers, playersCSV
 } from "../fa360/libya-league-engine.js";
 
 const snapshot=JSON.parse(readFileSync(new URL("../data/verified/libya-2026-27.json",import.meta.url),"utf8"));
 const copy=()=>structuredClone(snapshot);
+// Reconciled examples below are synthetic tests, not evidence about real players.
+const reconciled = (overrides={}) => ({id:"synthetic-player-a",name:"Jugador sintético A",competition_id:COMPETITION_ID,season:SEASON,source_name:"Proveedor sintético",source_url:"https://statistics.example.test/libya",stats_source_url:"https://statistics.example.test/libya",retrieved_at:"2026-12-10T12:00:00Z",appearances:2,minutes:180,goals:2,assists:1,minutes_status:"reconciled",rates_allowed:true,minutes_note:"Minutos sintéticos conciliados para probar el guard.",minutes_source_urls:["https://statistics.example.test/libya"],...overrides});
 
 test("Libia: el paquete identificado conserva 28 clubes en dos grupos y procedencia por registro",()=>{
   assert.equal(COMPETITION_ID,"LBY_1_premier-league");
@@ -45,8 +47,14 @@ test("Libia: el modelo conserva grupos, identidades pendientes y originales al c
   }
   const houni=model.players.find(player=>player.id==="ly-player-hamdou-el-houni");
   assert.equal(houni.team_name,data.teams.find(team=>team.id===houni.team_id).name);
-  assert.equal(houni.goals_per90_calculated,5*90/299);
-  assert.equal(houni.assists_per90_calculated,2*90/299);
+  assert.equal(houni.minutes,299);
+  assert.equal(houni.minutes_status,"published-unreconciled");
+  assert.equal(houni.rates_allowed,false);
+  assert.equal(houni.goals_per90_calculated,null);
+  assert.equal(houni.assists_per90_calculated,null);
+  assert.equal(houni.position_label,"Extremo izquierdo");
+  assert.equal(model.players.find(player=>player.id==="ly-player-loren-zuniga").position_label,"Delantero centro");
+  assert.ok(model.players.every(player=>player.goals_per90_calculated===null&&player.assists_per90_calculated===null));
   const unassigned=model.players.find(player=>player.id==="ly-player-mohammed-al-tuhami");
   assert.equal(unassigned.team_id,null);
   assert.equal(unassigned.team_name,null);
@@ -101,16 +109,64 @@ test("Libia: los puntos publicados y sus ajustes se conservan sin rehacer la cla
   assert.deepEqual(teamMetrics(shabab),{played:0,points_per_match:null,goals_for_per_match:null,goals_against_per_match:null,win_percentage:null});
 });
 
-test("Libia: una tasa por 90 exige minutos positivos y métrica publicada, conservando el cero",()=>{
+test("Libia: una tasa por 90 exige minutos conciliados, permiso y ámbito, conservando el cero",()=>{
   assert.equal(playerRate({minutes:null,goals:6}),null);
   assert.equal(playerRate({minutes:0,goals:0}),null);
   assert.equal(playerRate({minutes:180,goals:null}),null);
-  assert.equal(playerRate({minutes:180,goals:0}),0);
-  assert.equal(playerRate({minutes:180,goals:2}),1);
-  assert.equal(playerRate({minutes:180,assists:1},"assists"),0.5);
+  assert.equal(playerRate({minutes:180,goals:2}),null,"Números publicados sin metadatos no acreditan conciliación");
+  assert.equal(playerRate(reconciled({goals:0})),0);
+  assert.equal(playerRate(reconciled()),1);
+  assert.equal(playerRate(reconciled(),"assists"),0.5);
+  assert.equal(playerRate(reconciled({goals:null})),null);
+  for(const overrides of [{minutes:0},{rates_allowed:false},{rates_allowed:undefined},{minutes_status:"published-unreconciled"},{minutes_status:undefined},{competition_id:"IND_1_super-league"},{season:"2025/26"}])assert.equal(playerRate(reconciled(overrides)),null);
+  assert.equal(playerRate(reconciled({age:25}),"age"),null);
   const missing=snapshot.player_stats.find(player=>player.id==="ly-player-anas-al-misrati");
   assert.equal(missing.minutes,null);
   assert.equal(playerRate(missing),null);
+});
+
+test("Libia: metadatos explícitos de minutos deben ser coherentes y los rosters siguen admitidos",()=>{
+  for(const mutate of [
+    p=>{p.minutes_status="verified-by-assumption"},
+    p=>{p.minutes_status="unavailable"},
+    p=>{p.minutes_status="reconciled";p.minutes=null},
+    p=>{p.rates_allowed=true},
+    p=>{p.rates_allowed="false"},
+    p=>{p.minutes_note=" "},
+    p=>{p.minutes_source_urls=["http://unsafe.example.test"]},
+    p=>{p.minutes_source_urls=[p.source_url,p.source_url]}
+  ]) {
+    const data=copy(),player=data.player_stats.find(p=>p.minutes!==null);mutate(player);assert.throws(()=>validateLeagueData(data));
+  }
+  const legacy=copy();for(const player of legacy.player_stats)for(const key of ["minutes_status","rates_allowed","minutes_note","minutes_source_urls"])delete player[key];
+  const model=buildLeagueModel(legacy);
+  assert.equal(model.players.length,25);assert.equal(model.rosterPlayers.length,356);
+  assert.ok(model.players.every(p=>p.goals_per90_calculated===null));
+  assert.ok(model.rosterPlayers.every(p=>p.minutes===null&&p.goals_per90_calculated===null));
+});
+
+test("Libia: comparación aplica un guard común, conserva N/D y no modifica las fichas",()=>{
+  const rows=[reconciled({aliases:["Alias sintético"]}),reconciled({id:"synthetic-player-b",name:"Jugador sintético B",goals:0,assists:null})];
+  const before=structuredClone(rows),available=compareLeaguePlayers(rows);
+  assert.equal(available.ratesAvailable,true);assert.equal(available.rows[0].goals_per90_calculated,1);assert.equal(available.rows[1].goals_per90_calculated,0);assert.equal(available.rows[1].assists_per90_calculated,null);
+  available.rows[0].aliases.push("changed");available.rows[0].minutes_source_urls.push("changed");assert.deepEqual(rows,before);
+  rows[1].minutes_status="published-unreconciled";rows[1].rates_allowed=false;
+  const blocked=compareLeaguePlayers(rows);assert.equal(blocked.ratesAvailable,false);
+  assert.ok(blocked.rows.every(p=>p.goals_per90_calculated===null&&p.assists_per90_calculated===null));
+  assert.equal(blocked.rows[0].minutes,180);assert.equal(blocked.rows[0].goals,2);
+  assert.ok(blocked.warnings.some(w=>w.includes("Tasas /90 bloqueadas")));
+  assert.ok(blocked.warnings.some(w=>w.includes("corte común")));
+  const real=compareLeaguePlayers(snapshot.player_stats.slice(0,5));assert.equal(real.ratesAvailable,false);assert.ok(real.rows.every(p=>p.goals_per90_calculated===null));
+  const roster=compareLeaguePlayers(snapshot.roster_players.slice(0,2));assert.equal(roster.ratesAvailable,false);assert.ok(roster.rows.every(p=>p.minutes===null));
+});
+
+test("Libia: comparación rechaza identidades, competiciones y proveedores incompatibles",()=>{
+  const first=reconciled(),second=reconciled({id:"synthetic-player-b"});
+  for(const rows of [[],[first],[first,first],[first,second,...Array.from({length:4},(_,i)=>reconciled({id:"synthetic-extra-"+i}))]])assert.throws(()=>compareLeaguePlayers(rows));
+  for(const overrides of [{competition_id:"IND_1_super-league"},{season:"2025/26"},{source_name:"Otro proveedor"},{stats_source_url:"https://different.example.test/stats"},{source_name:""}])assert.throws(()=>compareLeaguePlayers([first,{...second,...overrides}]));
+  const dates=compareLeaguePlayers([first,{...second,retrieved_at:"2026-12-09T12:00:00Z",appearances:3}]);
+  assert.ok(dates.warnings.some(w=>w.includes("momentos distintos")));assert.ok(dates.warnings.some(w=>w.includes("PJ publicados difieren")));
+  const maximum=Array.from({length:5},(_,i)=>reconciled({id:"synthetic-player-"+i}));assert.deepEqual(compareLeaguePlayers(maximum).rows.map(p=>p.id),maximum.map(p=>p.id));
 });
 
 test("Libia: filtros de club y minutos no asignan identidad ni exposición por inferencia",()=>{
@@ -144,8 +200,12 @@ test("Libia: el archivo de scouting conserva nombres, fuentes y ausencias sin em
   assert.equal(missing.goals_per90_calculated,"");
   assert.equal(missing.goals,"6");
   assert.equal(houni.minutes,"299");
-  assert.equal(Number(houni.goals_per90_calculated),5*90/299);
-  const escaped=parseCSV(playersCSV([{...selected[0],name:'=Nombre, "literal"',goals:0,minutes:90}]))[0];
+  assert.equal(houni.goals_per90_calculated,"");
+  assert.equal(houni.assists_per90_calculated,"");
+  assert.equal(houni.minutes_status,"published-unreconciled");
+  assert.equal(houni.rates_allowed,"false");
+  assert.ok(houni.minutes_note.length>0);assert.match(houni.minutes_source_urls,/https:\/\//);
+  const escaped=parseCSV(playersCSV([reconciled({name:'=Nombre, "literal"',goals:0,minutes:90})]))[0];
   assert.equal(escaped.name,'\'=Nombre, "literal"');
   assert.equal(escaped.goals_per90_calculated,"0");
 });

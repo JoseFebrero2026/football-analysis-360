@@ -49,7 +49,8 @@
     "video_timestamp_events": null,
     "roster_membership_records": 356,
     "teams_with_roster_records": 20,
-    "current_analysis_video_resources": 2
+    "current_analysis_video_resources": 2,
+    "players_with_reconciled_minutes": 0
   },
   "sources": [
     {
@@ -1985,7 +1986,13 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "unavailable",
+      "rates_allowed": false,
+      "minutes_note": "La fuente no publica minutos utilizables. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-hamdou-el-houni",
@@ -2001,11 +2008,11 @@
       "height_cm": null,
       "preferred_foot": "Right",
       "appearances": 4,
-      "starts": null,
+      "starts": 4,
       "minutes": 299,
       "goals": 5,
       "assists": 2,
-      "goals_per90": 1.51,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2022,8 +2029,21 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Solo liga: 4 partidos, 299 minutos, 5 goles, 2 asistencias. Excluidos agregados CAF/selección y radar propietario. Lectura actual consistente entre rankings.",
-      "bio_source_url": "https://gioscore.com/football/player/hamdou-el-houni/160314"
+      "observation": "Fila doméstica Premier League 26/27: 4 partidos, 299 minutos, 5 goles y 2 asistencias. Excluidos CAF, selección y radar propietario. Totales de liga coincidentes entre perfil y ranking; el criterio de minutos difiere de la página del partido ante Assabah y sigue sin conciliar.",
+      "bio_source_url": "https://gioscore.com/football/player/hamdou-el-houni/160314",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "La fila del perfil publica 90 minutos ante Assabah; la página del partido del proveedor muestra 96. El criterio de descuento está pendiente de conciliar. Se conservan 299 minutos publicados de liga y tasas por 90 N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/hamdou-el-houni/160314",
+        "https://gioscore.com/football/match/al-ahli-tripoli-assabah-sc/19677180"
+      ],
+      "provider_reported_goals_per90": 1.51,
+      "stats_review_source_urls": [
+        "https://gioscore.com/football/player/hamdou-el-houni/160314"
+      ],
+      "stats_reviewed_on": "2026-12-10"
     },
     {
       "id": "ly-player-abderrahman-hanchi",
@@ -2043,7 +2063,7 @@
       "minutes": 312,
       "goals": 3,
       "assists": 1,
-      "goals_per90": 0.87,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2059,7 +2079,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.87
     },
     {
       "id": "ly-player-loren-zuniga",
@@ -2068,18 +2095,18 @@
       "team_name": "Al Madina",
       "competition_id": "LBY_1_premier-league",
       "season": "2026/27",
-      "position": null,
+      "position": "Centre-Forward",
       "date_of_birth": null,
       "age": null,
       "nationality": null,
       "height_cm": null,
       "preferred_foot": null,
       "appearances": 5,
-      "starts": null,
+      "starts": 5,
       "minutes": 444,
       "goals": 3,
       "assists": 1,
-      "goals_per90": 0.61,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2095,7 +2122,20 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/loren-zuniga/37544531"
+      ],
+      "provider_reported_goals_per90": 0.61,
+      "stats_review_source_urls": [
+        "https://gioscore.com/football/player/loren-zuniga/37544531"
+      ],
+      "stats_reviewed_on": "2026-12-10",
+      "bio_source_url": "https://gioscore.com/football/player/loren-zuniga/37544531"
     },
     {
       "id": "ly-player-zakaria-mansouri",
@@ -2130,7 +2170,13 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "unavailable",
+      "rates_allowed": false,
+      "minutes_note": "La fuente no publica minutos utilizables. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-roy-ndoutoumo",
@@ -2165,7 +2211,13 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-amjad-ben-abdi",
@@ -2200,7 +2252,13 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-steven-mukwala",
@@ -2220,7 +2278,7 @@
       "minutes": 296,
       "goals": 3,
       "assists": null,
-      "goals_per90": 0.91,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2236,7 +2294,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.91
     },
     {
       "id": "ly-player-fiston-mayele",
@@ -2245,14 +2310,14 @@
       "team_name": "Al Ahli Tripoli",
       "competition_id": "LBY_1_premier-league",
       "season": "2026/27",
-      "position": null,
+      "position": "Centre-Forward",
       "date_of_birth": null,
       "age": null,
       "nationality": null,
       "height_cm": null,
       "preferred_foot": null,
       "appearances": 4,
-      "starts": null,
+      "starts": 3,
       "minutes": 175,
       "goals": 3,
       "assists": null,
@@ -2271,7 +2336,21 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica. Asistencias pendientes de conciliar: la tabla de liga está en blanco y la fila doméstica del perfil muestra 0. Se conserva N/D.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/fiston-mayele/37368045"
+      ],
+      "stats_review_source_urls": [
+        "https://gioscore.com/football/player/fiston-mayele/37368045"
+      ],
+      "stats_reviewed_on": "2026-12-10",
+      "bio_source_url": "https://gioscore.com/football/player/fiston-mayele/37368045",
+      "provider_reported_profile_assists": 0,
+      "provider_reported_ranking_assists": null
     },
     {
       "id": "ly-player-ezoo-el-maremi",
@@ -2280,14 +2359,14 @@
       "team_name": "Al Ahli Tripoli",
       "competition_id": "LBY_1_premier-league",
       "season": "2026/27",
-      "position": null,
+      "position": "Centre-Forward",
       "date_of_birth": null,
       "age": null,
       "nationality": null,
       "height_cm": null,
       "preferred_foot": null,
       "appearances": 4,
-      "starts": null,
+      "starts": 2,
       "minutes": 222,
       "goals": 3,
       "assists": null,
@@ -2306,7 +2385,21 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica. Asistencias pendientes de conciliar: la tabla de liga está en blanco y la fila doméstica del perfil muestra 0. Se conserva N/D.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/ezoo-el-maremi/37350103"
+      ],
+      "stats_review_source_urls": [
+        "https://gioscore.com/football/player/ezoo-el-maremi/37350103"
+      ],
+      "stats_reviewed_on": "2026-12-10",
+      "bio_source_url": "https://gioscore.com/football/player/ezoo-el-maremi/37350103",
+      "provider_reported_profile_assists": 0,
+      "provider_reported_ranking_assists": null
     },
     {
       "id": "ly-player-muaid-ellafi",
@@ -2322,7 +2415,7 @@
       "height_cm": null,
       "preferred_foot": "Right",
       "appearances": 4,
-      "starts": null,
+      "starts": 4,
       "minutes": 250,
       "goals": 2,
       "assists": 4,
@@ -2342,7 +2435,18 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
-      "bio_source_url": "https://gioscore.com/football/player/muaid-ellafi/27441533"
+      "bio_source_url": "https://gioscore.com/football/player/muaid-ellafi/27441533",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/muaid-ellafi/27441533"
+      ],
+      "stats_review_source_urls": [
+        "https://gioscore.com/football/player/muaid-ellafi/27441533"
+      ],
+      "stats_reviewed_on": "2026-12-10"
     },
     {
       "id": "ly-player-boua-kane",
@@ -2389,7 +2493,13 @@
           "assists": 4
         }
       ],
-      "bio_source_url": "https://footystats.org/players/mali/boua-kane"
+      "bio_source_url": "https://footystats.org/players/mali/boua-kane",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-omran-al-tawerghi",
@@ -2424,7 +2534,13 @@
       "team_source_url": "https://www.sofascore.com/football/team/al-ahli-tripoli/189124",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-moise-ngwisani",
@@ -2461,7 +2577,13 @@
       "video_url": null,
       "observation": "Club e identidad contrastados con YSscores; estadísticas conservadas de GioScore. YSscores muestra estadísticas incompletas/inconsistentes y no se importan.",
       "full_name": "Moise Ngwisani",
-      "bio_source_url": "https://www.ysscores.com/es/player/843984963/Moise-Ngwisani"
+      "bio_source_url": "https://www.ysscores.com/es/player/843984963/Moise-Ngwisani",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-mohammed-al-tuhami",
@@ -2497,7 +2619,13 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "La ficha GioScore denomina al club Al-Ittihad Benghazi; el ranking de asistencias no publica equipo. team_id null hasta resolver identidad.",
-      "unresolved_team_label": "Al-Ittihad Benghazi"
+      "unresolved_team_label": "Al-Ittihad Benghazi",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-alaa-al-gejdar",
@@ -2533,7 +2661,13 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
-      "bio_source_url": "https://www.sofascore.com/football/player/alaa-al-gejdar/1099399"
+      "bio_source_url": "https://www.sofascore.com/football/player/alaa-al-gejdar/1099399",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-suhaib-shafshuf",
@@ -2569,7 +2703,13 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "La cabecera GioScore conserva Al Ahli Benghazi/2024-25. BeSoccer publica fichaje por Al Hilal el 17/08/2026. Estadísticas del ranking liguero 2026/27.",
-      "team_verification": "current_transfer_report_vs_stale_profile"
+      "team_verification": "current_transfer_report_vs_stale_profile",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-naoufel-khacef",
@@ -2605,7 +2745,13 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
-      "bio_source_url": "https://gioscore.com/football/player/naoufel-khacef/464949"
+      "bio_source_url": "https://gioscore.com/football/player/naoufel-khacef/464949",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-mahdi-al-kout",
@@ -2641,7 +2787,13 @@
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
       "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
-      "bio_source_url": "https://www.sofascore.com/football/player/mahdi-al-kout/1123510"
+      "bio_source_url": "https://www.sofascore.com/football/player/mahdi-al-kout/1123510",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ]
     },
     {
       "id": "ly-player-mouad-eissa",
@@ -2661,7 +2813,7 @@
       "minutes": 429,
       "goals": 3,
       "assists": null,
-      "goals_per90": 0.63,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2676,7 +2828,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.63
     },
     {
       "id": "ly-player-ahmed-al-tash",
@@ -2696,7 +2855,7 @@
       "minutes": 311,
       "goals": 2,
       "assists": 1,
-      "goals_per90": 0.58,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2711,7 +2870,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.58
     },
     {
       "id": "ly-player-al-gozoli-nooh",
@@ -2731,7 +2897,7 @@
       "minutes": 435,
       "goals": 2,
       "assists": 1,
-      "goals_per90": 0.41,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2746,7 +2912,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.41
     },
     {
       "id": "ly-player-ali-salama",
@@ -2766,7 +2939,7 @@
       "minutes": 436,
       "goals": 2,
       "assists": null,
-      "goals_per90": 0.41,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2781,7 +2954,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.41
     },
     {
       "id": "ly-player-jean-jacques-ngita",
@@ -2801,7 +2981,7 @@
       "minutes": 450,
       "goals": 2,
       "assists": null,
-      "goals_per90": 0.4,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2816,7 +2996,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.4
     },
     {
       "id": "ly-player-adama-wade",
@@ -2836,7 +3023,7 @@
       "minutes": 450,
       "goals": 2,
       "assists": null,
-      "goals_per90": 0.4,
+      "goals_per90": null,
       "rating": null,
       "xg": null,
       "xa": null,
@@ -2851,7 +3038,14 @@
       "team_source_url": "https://gioscore.com/football/tournament/libya/premier-league/851",
       "retrieved_at": "2026-12-10T16:12:33Z",
       "video_url": null,
-      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica."
+      "observation": "Subconjunto de rankings públicos, no plantilla completa. Ausencias conservadas como null; cero solo cuando la fuente lo publica.",
+      "minutes_status": "published-unreconciled",
+      "rates_allowed": false,
+      "minutes_note": "Minutos publicados en la fuente; criterio de cómputo pendiente de conciliar. Las tasas por 90 quedan N/D.",
+      "minutes_source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851"
+      ],
+      "provider_reported_goals_per90": 0.4
     }
   ],
   "matches": [
@@ -3297,17 +3491,52 @@
         "https://gioscore.com/football/player/mohammed-al-tuhami/37553595"
       ],
       "observation": "Etiqueta Al-Ittihad Benghazi no asignada automáticamente a Military Union ni Al Ittihad Tripoli."
+    },
+    {
+      "id": "hamdou-profile-match-minutes",
+      "severity": "warning",
+      "fields": [
+        "minutes",
+        "goals_per90"
+      ],
+      "player_ids": [
+        "ly-player-hamdou-el-houni"
+      ],
+      "source_urls": [
+        "https://gioscore.com/football/player/hamdou-el-houni/160314",
+        "https://gioscore.com/football/match/al-ahli-tripoli-assabah-sc/19677180"
+      ],
+      "observation": "Hamdou: el perfil publica 90 minutos ante Assabah el 09/12 y la página del partido del proveedor muestra 96. No se ha conciliado el criterio de descuento. Se conservan los minutos publicados, pero no se calculan tasas por 90."
+    },
+    {
+      "id": "fiston-ezoo-assists-blank-zero",
+      "severity": "warning",
+      "fields": [
+        "assists"
+      ],
+      "player_ids": [
+        "ly-player-fiston-mayele",
+        "ly-player-ezoo-el-maremi"
+      ],
+      "source_urls": [
+        "https://gioscore.com/football/tournament/libya/premier-league/851",
+        "https://gioscore.com/football/player/fiston-mayele/37368045",
+        "https://gioscore.com/football/player/ezoo-el-maremi/37350103"
+      ],
+      "observation": "Las asistencias de Fiston Mayele y Ezoo El Maremi figuran en blanco en el ranking y como 0 en sus perfiles domésticos. El dato canónico conserva null hasta aclarar la diferencia."
     }
   ],
   "rules": {
     "missing_values": "null",
-    "zero_values": "Solo valores explícitos publicados por la fuente; nunca imputación por ausencia.",
+    "zero_values": "Un cero explícito conserva su valor cuando no tiene una discrepancia pendiente. Ausencias o discrepancias no resueltas se representan como null; nunca se imputa cero por ausencia.",
     "internal_ids": "Prefijos ly- y ly-player- creados para enlazar datos del proyecto; provider IDs se separan.",
     "derived_fields": [
       "goal_difference = goals_for - goals_against",
       "points_adjustment = points - (3*won + drawn)"
     ],
-    "legal_access": "Consulta pública normal. No se han usado endpoints privados, sesiones ajenas ni extracción tras barreras."
+    "legal_access": "Consulta pública normal. No se han usado endpoints privados, sesiones ajenas ni extracción tras barreras.",
+    "per90": "Tasas de comparación solo con minutes_status=reconciled, rates_allowed=true, minutos positivos y ámbito compatible. Si falta conciliación en un seleccionado, se bloquean las tasas de todos.",
+    "reported_rates": "provider_reported_goals_per90 conserva una observación del proveedor para auditoría; no es una tasa aprobada ni se usa en tabla, ordenación, comparación o CSV."
   },
   "schema": "fa360.libya-project-v1",
   "resources": [
@@ -14701,5 +14930,29 @@
     "distinct_verified_gsa_profile_ids": 355,
     "age_count": 347,
     "position_count": 350
+  },
+  "comparison_review": {
+    "reviewed_on": "2026-12-10",
+    "scope": "Conciliación de minutos y comparación; los sellos originales de consulta de otras fuentes se conservan.",
+    "profile_ids_reviewed": [
+      "ly-player-ezoo-el-maremi",
+      "ly-player-fiston-mayele",
+      "ly-player-hamdou-el-houni",
+      "ly-player-loren-zuniga",
+      "ly-player-muaid-ellafi"
+    ],
+    "observed_minutes_discrepancy": {
+      "player_id": "ly-player-hamdou-el-houni",
+      "match_date": "2026-12-09",
+      "profile_minutes": 90,
+      "match_page_minutes": 96,
+      "source_urls": [
+        "https://gioscore.com/football/player/hamdou-el-houni/160314",
+        "https://gioscore.com/football/match/al-ahli-tripoli-assabah-sc/19677180"
+      ]
+    },
+    "status": "published_minutes_not_reconciled",
+    "published_rate_observations_preserved": 10,
+    "automatic_refresh": false
   }
 }

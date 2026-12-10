@@ -33,6 +33,18 @@ const observe=`
 async function change(evaluate,id,value,event="change") {
   await evaluate(`document.getElementById(${JSON.stringify(id)}).value=${JSON.stringify(value)};document.getElementById(${JSON.stringify(id)}).dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}))`);
 }
+function csvRows(text) {
+  const rows=[];let row=[],value="",quoted=false;
+  for(let i=0;i<text.length;i++) {
+    const c=text[i];
+    if(c==='"') {if(quoted&&text[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}
+    else if(c===","&&!quoted){row.push(value);value="";}
+    else if(c==="\n"&&!quoted){row.push(value);rows.push(row);row=[];value="";}
+    else if(c!=="\r"||quoted)value+=c;
+  }
+  if(value||row.length){row.push(value);rows.push(row);}
+  return rows;
+}
 async function screenshot(send,name) {
   const image=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
   const dir=path.resolve(__dirname,"../warehouse-qa");mkdirSync(dir,{recursive:true});
@@ -61,8 +73,12 @@ test("Libia: carga los dos grupos sin heredar India; selecciona y compara clubes
   await change(evaluate,"libyaCompareB","ly-shabab-al-ghar");
   assert.equal(await evaluate('document.querySelectorAll("#libyaComparison .compare-row").length'),4);
   assert.equal(await evaluate('[...document.querySelectorAll("#libyaComparison .bar-row:nth-child(2) .bar-value")].every(node=>node.textContent==="N/D")'),true);
+  assert.equal(await evaluate('document.querySelectorAll("#libyaComparison .bar-row:nth-child(2) .bar-track").length'),0,"Una tasa N/D no se dibuja como un cero");
   assert.match(await evaluate('document.querySelector("#libyaComparison").textContent'),/Al Watan/);
   assert.match(await evaluate('document.querySelector("#libyaComparison").textContent'),/Shabab/);
+  assert.match(await evaluate('document.querySelector("#libyaComparison .comparison-reading").textContent'),/puntos en .* PJ.*puntos por partido/);
+  assert.match(await evaluate('document.querySelector("#libyaComparison .comparison-reading").textContent'),/cantidades distintas de partidos/);
+  assert.equal(await evaluate('document.querySelectorAll("#libyaComparison .comparison-reading a").length'),2);
   assert.doesNotMatch(await evaluate('document.querySelector("#libyaContent").textContent'),/NaN|undefined|\[object Object\]/);
   await change(evaluate,"libyaGroup",snapshot.competition.groups[0].id);
   assert.equal(await evaluate('document.querySelectorAll("#libyaStandings tbody tr").length'),14);
@@ -98,11 +114,20 @@ test("Libia: buscar y filtrar jugadores conserva vacíos, abre ficha y exporta l
   await change(evaluate,"libyaPlayerQuery","Hamdou El Houni","input");
   await change(evaluate,"libyaPlayerClub","ly-al-ahli-tripoli");
   assert.equal(await evaluate('document.querySelectorAll("#libyaPlayers tbody tr").length'),1);
-  assert.equal(await evaluate('document.querySelector("#libyaPlayers tbody tr").cells[5].textContent'),"299");
-  assert.equal(await evaluate('document.querySelector("#libyaPlayers tbody tr").cells[8].textContent'),"1,51");
+  assert.match(await evaluate('document.querySelector("#libyaPlayers tbody tr").cells[5].textContent'),/^299.*Pendiente de conciliar/);
+  assert.equal(await evaluate('document.querySelector("#libyaPlayers tbody tr").cells[8].textContent'),"N/D");
+  await evaluate('document.querySelector("#libyaPlayers .player-link").click()');
+  assert.match(await evaluate('document.querySelector("#libyaPlayerDetail .minutes-notice").textContent'),/conciliación pendiente/);
+  assert.equal(await evaluate('document.querySelector("#libyaPlayerDetail .minutes-notice").dataset.minutesStatus'),"published-unreconciled");
+  assert.equal(await evaluate('[...document.querySelectorAll("#libyaPlayerDetail dl>div")].find(n=>n.querySelector("dt")?.textContent==="Goles / 90′").querySelector("dd").textContent'),"N/D");
   await evaluate('document.querySelector("#libyaExportPlayers").click()');
   const csv=await evaluate('window.__libyaExportText');
   assert.match(csv,/Hamdou El Houni/);assert.doesNotMatch(csv,/Anas Al-Misrati/);
+  const [headers,values]=csvRows(csv.replace(/^\ufeff/,""));
+  assert.equal(values[headers.indexOf("minutes_status")],"published-unreconciled");
+  assert.equal(values[headers.indexOf("rates_allowed")],"false");
+  assert.equal(values[headers.indexOf("goals_per90_calculated")],"");
+  assert.equal(values[headers.indexOf("assists_per90_calculated")],"");
   assert.match(await evaluate('window.__libyaExportName'),/^FA360_Libia_2026-27_stats_/);
   await change(evaluate,"libyaPlayerMinutes","-1","input");
   assert.match(await evaluate('document.querySelector("#libyaPlayerSummary").textContent'),/inválidos/);
@@ -118,6 +143,38 @@ test("Libia: buscar y filtrar jugadores conserva vacíos, abre ficha y exporta l
     assert.match(await evaluate('document.querySelector("#libyaPlayerCoverage").textContent'),/plantillas consultadas/);
     assert.ok(await evaluate('document.querySelectorAll("#libyaPlayers tbody tr").length>0'));
   }
+  assert.deepEqual(await evaluate('window.__libyaErrors'),[]);
+},observe));
+
+test("Libia: compara cinco jugadores, rechaza el sexto y distingue cero, N/D y minutos sin conciliar",options,async()=>withPage("liga-libia.html#jugadores",async({wait,evaluate,send})=>{
+  await wait(ready);
+  const ids=["ly-player-fiston-mayele","ly-player-boua-kane","ly-player-hamdou-el-houni","ly-player-loren-zuniga","ly-player-anas-al-misrati","ly-player-ezoo-el-maremi"];
+  for(const id of ids.slice(0,5)) {
+    const p=snapshot.player_stats.find(row=>row.id===id);assert.ok(p);
+    await change(evaluate,"libyaPlayerQuery",p.name,"input");
+    await evaluate(`document.querySelector('input[data-player-id="${id}"]').click()`);
+  }
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCompareTable thead th").length'),6);
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCompareBars .compare-row").length'),3);
+  assert.match(await evaluate('document.querySelector("#libyaPlayerCompareNotes").textContent'),/N\/D para toda la comparación/);
+  assert.equal(await evaluate('[...document.querySelectorAll("#libyaPlayerCompareTable tbody tr")].filter(r=>r.cells[0].textContent.includes("/ 90′")).every(r=>[...r.cells].slice(1).every(c=>c.textContent==="N/D"))'),true);
+  const sixth=snapshot.player_stats.find(row=>row.id===ids[5]);
+  await change(evaluate,"libyaPlayerQuery",sixth.name,"input");
+  await evaluate(`document.querySelector('input[data-player-id="${sixth.id}"]').click()`);
+  assert.equal(await evaluate(`document.querySelector('input[data-player-id="${sixth.id}"]').checked`),false);
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCompareTable thead th").length'),6);
+  assert.match(await evaluate('document.querySelector("#libyaPlayerSummary").textContent'),/hasta cinco jugadores/);
+  assert.equal(await evaluate('document.querySelector(\'#libyaPlayerCompareBars [data-metric="assists"] [data-player-id="ly-player-fiston-mayele"] .bar-value\').textContent'),"N/D");
+  assert.equal(await evaluate('document.querySelectorAll(\'#libyaPlayerCompareBars [data-metric="assists"] [data-player-id="ly-player-fiston-mayele"] .bar-track\').length'),0);
+  assert.equal(await evaluate('document.querySelector(\'#libyaPlayerCompareBars [data-metric="goals"] [data-player-id="ly-player-boua-kane"] .bar-value\').textContent'),"0");
+  assert.equal(await evaluate('document.querySelector(\'#libyaPlayerCompareBars [data-metric="goals"] [data-player-id="ly-player-boua-kane"] .bar-fill\').style.width'),"0%");
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth+1'),true,"Cinco jugadores permanecen dentro del desplazamiento de su tabla");
+  await change(evaluate,"libyaPlayerScope","rosters");
+  assert.equal(await evaluate('document.querySelector("#libyaPlayerComparison").hidden'),true);
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCompareTable table,#libyaPlayerCompareBars .compare-row").length'),0);
+  await change(evaluate,"libyaPlayerScope","stats");
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayers input:checked").length'),0);
   assert.deepEqual(await evaluate('window.__libyaErrors'),[]);
 },observe));
 

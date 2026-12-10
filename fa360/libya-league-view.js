@@ -1,4 +1,4 @@
-import {COMPETITION_ID, POSITION_LABELS, buildLeagueModel, filterPlayers, teamMetrics, playerRate, playersCSV, sourceURL} from "./libya-league-engine.js";
+import {COMPETITION_ID, POSITION_LABELS, buildLeagueModel, filterPlayers, teamMetrics, playerRate, compareLeaguePlayers, playersCSV, sourceURL} from "./libya-league-engine.js?v=20261210-libya-audit";
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => {const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e;};
@@ -6,6 +6,21 @@ const fmt = (v, digits = 0) => typeof v === "number" && Number.isFinite(v) ? v.t
 const day = value => /^\d{4}-\d{2}-\d{2}/.test(value || "") ? value.slice(0,10).split("-").reverse().join("/") : "Fecha no publicada";
 const state = {model: null, filtered: [], page: 0, selected: new Set(), scope: "stats"};
 const PAGE_SIZE = 20;
+
+function minutesLabel(p) {
+  if (typeof p.minutes !== "number" || !Number.isFinite(p.minutes)) return "N/D · minutos no acreditados";
+  return p.minutes_status === "reconciled" ? "Minutos conciliados" : "Publicados · conciliación pendiente";
+}
+function minutesNote(p) {
+  if(p.minutes_status==="reconciled"&&!p.minutes_note)return "La ficha declara minutos conciliados; las tasas dependen de la compatibilidad de los datos.";
+  return p.minutes_note || (typeof p.minutes === "number" ? "La cifra publicada se conserva; falta acreditar su conciliación antes de utilizar tasas por 90 minutos." : "No hay minutos acreditados para calcular tasas por 90 minutos.");
+}
+function minutesEvidence(parent,p) {
+  const urls=[...new Set(Array.isArray(p.minutes_source_urls)?p.minutes_source_urls:[])];
+  if (!urls.length) return;
+  const links=node("div",undefined,"metric-links minutes-evidence");
+  urls.forEach((url,i)=>links.append(link(url,"Evidencia de minutos"+(urls.length>1?" · "+(i+1):""))));parent.append(links);
+}
 
 function link(url, label, cls) {
   const safe = sourceURL(url);
@@ -169,14 +184,14 @@ function renderPlayers() {
   const unknownMinutes = pool().filter(p => p.minutes === null).length;
   $("libyaPlayerSummary").textContent = rows.length + " registros de " + pool().length + (state.scope === "stats" ? " con métricas publicadas" : " de plantillas documentadas") +
     ($("libyaPlayerMinutes").value !== "" ? " · " + unknownMinutes + " registros con minutos N/D no cumplen un mínimo verificable." : ".");
-  $("libyaPlayerCoverage").textContent = state.scope === "stats" ? state.model.counts.players + " jugadores recogidos en los rankings públicos de GioScore. " + state.model.counts.playersWithMinutes + " disponen de minutos publicados. Los ceros se muestran únicamente cuando la fuente los publica." :
+  $("libyaPlayerCoverage").textContent = state.scope === "stats" ? state.model.counts.players + " jugadores recogidos en los rankings públicos de GioScore. " + state.model.counts.playersWithMinutes + " disponen de minutos publicados; su conciliación se indica por separado. Los ceros se muestran únicamente cuando la fuente los publica." :
     state.model.rosterPlayers.length + " registros de plantillas consultadas. Los datos biográficos se separan de los rankings estadísticos; coincidencias de nombre entre proveedores no se fusionan automáticamente.";
-  const t = table([["Comparar"], ["Jugador",true], ["Club publicado",true], ["Posición",true], ["PJ"], ["Min"], ["G"], ["A"], ["G/90′"]]);
+  const t = table([["Comparar"], ["Jugador",true], ["Club publicado",true], ["Posición",true], ["PJ"], ["Min publicados"], ["G"], ["A"], ["G/90′"]]);
   for (const p of rows.slice(state.page*PAGE_SIZE, (state.page+1)*PAGE_SIZE)) {
-    const tr = t.body.insertRow(), check = node("input"); check.type = "checkbox"; check.checked = state.selected.has(p.id);
+    const tr = t.body.insertRow(), check = node("input"); tr.dataset.playerId=p.id;check.type = "checkbox"; check.checked = state.selected.has(p.id);
     check.setAttribute("aria-label", "Comparar " + p.name); check.dataset.playerId = p.id;
     check.addEventListener("change", () => {
-      if (check.checked && state.selected.size >= 4) {check.checked = false; $("libyaPlayerSummary").textContent = "Puedes comparar hasta cuatro jugadores. Desmarca uno para añadir otro."; return;}
+      if (check.checked && state.selected.size >= 5) {check.checked = false; $("libyaPlayerSummary").textContent = "Puedes comparar hasta cinco jugadores. Desmarca uno para añadir otro."; return;}
       if (check.checked) state.selected.add(p.id); else state.selected.delete(p.id); renderPlayerComparison();
     });
     cell(tr, check, "check-cell");
@@ -185,8 +200,14 @@ function renderPlayers() {
     const clubCell=cell(tr, p.team_name || "Club N/D", "left");
     if(playerConflicts(p).length)clubCell.append(node("small","Consultar diferencias en ficha","player-sub"));
     cell(tr, p.position_label || p.position || "N/D", "left");
-    for (const key of ["appearances", "minutes", "goals", "assists"]) cell(tr, fmt(p[key]));
-    cell(tr, fmt(playerRate(p),2));
+    for (const key of ["appearances", "minutes", "goals", "assists"]) {
+      const metricCell=cell(tr,fmt(p[key]));metricCell.dataset.metric=key;
+      if(key==="minutes"&&typeof p.minutes==="number"&&p.minutes_status!=="reconciled") {
+        const label=node("small","Pendiente de conciliar","minutes-state");label.title=minutesNote(p);metricCell.append(label);
+      }
+    }
+    const rateCell=cell(tr, fmt(playerRate(p),2));rateCell.dataset.metric="goals_per90";
+    if(playerRate(p)===null)rateCell.title="N/D · faltan goles o minutos conciliados para esta tasa.";
   }
   if (rows.length) root.append(t.table); else root.append(empty(state.scope === "rosters" && !pool().length ? "Las plantillas todavía no están incorporadas. Cada ficha de equipo enlaza a su perfil en la fuente." : "No hay jugadores que cumplan estos filtros en la muestra disponible."));
   $("libyaPlayerPrev").disabled = state.page === 0; $("libyaPlayerNext").disabled = state.page >= pages-1;
@@ -203,6 +224,7 @@ function showPlayer(p) {
     const div = node("div"); div.append(node("dt",label), node("dd",value)); dl.append(div);
   }
   root.append(dl);
+  const minuteState=node("p",minutesLabel(p)+". "+minutesNote(p),"notice minutes-notice");minuteState.dataset.minutesStatus=p.minutes_status||"unavailable";root.append(minuteState);minutesEvidence(root,p);
   const links = node("div", undefined, "metric-links"); links.append(link(p.source_url, "Fuente · " + p.source_name));
   if (p.profile_url && p.profile_url !== p.source_url) links.append(link(p.profile_url,"Ficha del jugador"));
   if (p.team_source_url && p.team_source_url !== p.source_url) links.append(link(p.team_source_url,"Evidencia del club")); root.append(links);
@@ -211,16 +233,42 @@ function showPlayer(p) {
   queryUpdate({player:p.id,team:p.team_id},"jugadores"); root.focus({preventScroll:true});
 }
 function renderPlayerComparison() {
-  const box = $("libyaPlayerComparison"), root = $("libyaPlayerCompareTable"); root.replaceChildren();
-  const rows = pool().filter(p => state.selected.has(p.id)); box.hidden = !rows.length;
-  if (!rows.length) return;
-  if (rows.length < 2) {root.append(empty("Marca un segundo jugador para ver la comparación.")); return;}
+  const box = $("libyaPlayerComparison"), root = $("libyaPlayerCompareTable"), bars=$("libyaPlayerCompareBars"), notes=$("libyaPlayerCompareNotes");
+  root.replaceChildren();bars.replaceChildren();notes.replaceChildren();
+  const selected = pool().filter(p => state.selected.has(p.id)); box.hidden = !selected.length;
+  if (!selected.length) return;
+  if (selected.length < 2) {root.append(empty("Marca un segundo jugador para ver la comparación.")); return;}
+  let comparison;
+  try {comparison=compareLeaguePlayers(selected);}
+  catch(error) {notes.append(node("p","No se puede construir esta comparación: "+error.message,"notice"));return;}
+  const rows=comparison.rows;
+  notes.append(node("p",comparison.ratesAvailable ? "Tasas por 90 disponibles: todos los seleccionados tienen minutos positivos con un criterio de cómputo conciliado y un ámbito compatible." : "Goles y asistencias /90: N/D para toda la comparación. Algún jugador carece de minutos positivos con un criterio de cómputo conciliado.",comparison.ratesAvailable?"section-note":"notice"));
+  if(comparison.warnings.length) {
+    const scope=node("details",undefined,"comparison-minutes-audit"),list=node("ul",undefined,"comparison-warnings");scope.append(node("summary","Alcance de la comparación"));comparison.warnings.forEach(w=>list.append(node("li",w)));scope.append(list);notes.append(scope);
+  }
+  const detail=node("details",undefined,"comparison-minutes-audit"),list=node("ul");detail.append(node("summary","Estado y evidencia de minutos"));
+  for(const p of rows) {const item=node("li");item.append(node("strong",p.name+": "),document.createTextNode(minutesLabel(p)+". "+minutesNote(p)));minutesEvidence(item,p);list.append(item);}
+  detail.append(list);notes.append(detail);
   const t = table([["Indicador",true], ...rows.map(p => [p.name])]);
   const specs = [["Club",p=>p.team_name||"N/D"],["Posición",p=>p.position_label||p.position||"N/D"],["Edad publicada",p=>fmt(p.age)],["Partidos",p=>fmt(p.appearances)],["Minutos",p=>fmt(p.minutes)],
-    ["Goles",p=>fmt(p.goals)],["Asistencias",p=>fmt(p.assists)],["Goles / 90′",p=>fmt(playerRate(p),2)],["Asistencias / 90′",p=>fmt(playerRate(p,"assists"),2)],
+    ["Estado de minutos",p=>minutesLabel(p)],["Goles",p=>fmt(p.goals)],["Asistencias",p=>fmt(p.assists)],["Goles / 90′",p=>fmt(p.goals_per90_calculated,2)],["Asistencias / 90′",p=>fmt(p.assists_per90_calculated,2)],
     ["Consulta",p=>day(p.retrieved_at)],["Fuente",p=>link(p.source_url,p.source_name)]];
   for (const [label,read] of specs) {const tr=t.body.insertRow(); cell(tr,label,"left"); for (const p of rows) cell(tr,read(p));}
   root.append(t.table);
+  for(const [key,label] of [["appearances","Partidos publicados"],["goals","Goles publicados"],["assists","Asistencias publicadas"]]) {
+    const card=node("section",undefined,"compare-row");card.dataset.metric=key;card.append(node("h4",label,"compare-label"));
+    const values=rows.map(p=>p[key]).filter(value=>typeof value==="number"&&Number.isFinite(value));
+    if(!values.length) {card.append(node("p","N/D · no hay cifras acreditadas para esta métrica.","source-note"));bars.append(card);continue;}
+    const scale=Math.max(...values)||1,lines=node("div",undefined,"bars");
+    rows.forEach((p,index)=>{
+      const item=node("div",undefined,"player-bar-item"),value=p[key],line=node("div",undefined,"bar-row");item.dataset.playerId=p.id;item.append(node("span",p.name,"player-bar-name"));
+      if(typeof value==="number"&&Number.isFinite(value)) {
+        const track=node("div",undefined,"bar-track"),fill=node("div",undefined,"bar-fill player-color-"+index);fill.style.width=(100*value/scale).toFixed(2)+"%";track.setAttribute("aria-hidden","true");track.append(fill);line.append(track);
+      }else line.classList.add("is-missing");
+      line.append(node("span",fmt(value),"bar-value"));item.append(line);lines.append(item);
+    });
+    card.append(lines);bars.append(card);
+  }
 }
 function renderComparison() {
   const root = $("libyaComparison"); root.replaceChildren();
@@ -230,13 +278,21 @@ function renderComparison() {
   const ma=teamMetrics(a.standing),mb=teamMetrics(b.standing),legend=node("div",undefined,"compare-legend");
   for(const [t,color] of [[a,""],[b,"gold"]]) {const s=node("span");s.append(node("i",undefined,"dot "+color),document.createTextNode(t.name+" · "+groupLabel(t.group)+" · "+t.standing.played+" PJ"));legend.append(s);}
   root.append(legend);
+  const reading=node("section",undefined,"comparison-reading");reading.append(node("h3","Lectura del balance"));
+  reading.append(node("p",[[a,ma],[b,mb]].map(([t,m])=>t.name+": "+fmt(t.standing.points)+" puntos en "+fmt(t.standing.played)+" PJ · "+fmt(m.points_per_match,2)+" puntos por partido.").join(" ")));
+  const exposure=a.standing.played!==b.standing.played?"Los acumulados corresponden a cantidades distintas de partidos. Lee la tasa por partido junto a esa exposición.":"Ambos balances tienen el mismo número de PJ; la muestra de rivales sigue siendo relevante.";
+  reading.append(node("p",exposure+(a.group!==b.group?" Son grupos distintos y no comparten necesariamente rivales.":" Comparten grupo, pero pueden haber afrontado rivales diferentes.")+" Estas cifras describen resultados y no acreditan superioridad táctica."));
+  if(a.standing.points_adjustment||b.standing.points_adjustment)reading.append(node("p","Los puntos y sus tasas incluyen los ajustes publicados; no equivalen únicamente a puntos obtenidos en el campo.","source-note"));
+  for(const t of [a,b])sourceLine(reading,t.standing.source_url,t.name+" · "+t.standing.source_name,t.standing.retrieved_at);
+  root.append(reading);
   for (const [key,label,digits] of [["points_per_match","Puntos / partido",2],["goals_for_per_match","Goles a favor / partido",2],["goals_against_per_match","Goles en contra / partido",2],["win_percentage","Victorias (%)",1]]) {
     const row=node("div",undefined,"compare-row"),bars=node("div",undefined,"bars"); row.append(node("span",label,"compare-label"));
     const max=Math.max(ma[key]||0,mb[key]||0,1);
     for (const [value,color,t] of [[ma[key],"",a],[mb[key],"gold",b]]) {
-      const line=node("div",undefined,"bar-row"),track=node("div",undefined,"bar-track"),fill=node("div",undefined,"bar-fill "+color);
-      fill.style.width=value===null?"0%":Math.max(0,value/max*100)+"%";track.append(fill); track.setAttribute("aria-hidden","true");
-      const num=node("span",fmt(value,digits),"bar-value"); num.setAttribute("aria-label",t.name+": "+fmt(value,digits));line.append(track,num);bars.append(line);
+      const line=node("div",undefined,"bar-row");
+      if(value!==null) {const track=node("div",undefined,"bar-track"),fill=node("div",undefined,"bar-fill "+color);fill.style.width=Math.max(0,value/max*100)+"%";track.append(fill);track.setAttribute("aria-hidden","true");line.append(track);}
+      else line.classList.add("is-missing");
+      const num=node("span",fmt(value,digits),"bar-value"); num.setAttribute("aria-label",t.name+": "+fmt(value,digits));line.append(num);bars.append(line);
     }
     row.append(bars);root.append(row);
   }
@@ -283,7 +339,7 @@ function wire() {
 }
 async function init() {
   try {
-    const response=await fetch("./data/verified/libya-2026-27.json",{cache:"no-cache"});
+    const response=await fetch("./data/verified/libya-2026-27.json?v=20261210-libya-audit",{cache:"no-store"});
     if(!response.ok)throw Error("No se pudo leer el archivo de liga (HTTP "+response.status+").");
     state.model=buildLeagueModel(await response.json());
     const m=state.model,params=new URLSearchParams(location.search),requested=params.get("team");

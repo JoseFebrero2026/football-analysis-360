@@ -11,13 +11,15 @@ La Premier League de Libia, temporada **2026/27**, es una segunda liga del proye
 - 13 resultados documentados de GSA, conservados como muestra; no se recalcula la clasificación a partir de esos 13 partidos.
 - Recursos de vídeo y contexto: canal, archivo de Copa 2025, programas de análisis 2026/27 y crónicas con vídeo anunciado. Ninguno acredita la reproducción íntegra de los partidos actuales ni la sincronización de eventos.
 
-Cada registro conserva temporada, fuente y fecha. Los vacíos son `null`, mostrados como N/D. Un cero exige una cifra publicada. Los eventos espaciales, xG, redes de pases y carriles permanecen N/D; no se derivan de goles o resultados.
+Cada registro conserva temporada, fuente y fecha. Los vacíos y las discrepancias pendientes son `null`, mostrados como N/D. Un cero exige una cifra publicada sin discrepancia pendiente. Los eventos espaciales, xG, redes de pases y carriles permanecen N/D; no se derivan de goles o resultados.
+
+**Revisión de comparaciones del 10/12.** Los 23 registros con minutos quedan identificados como publicados, pendientes de conciliar; los otros dos carecen de minutos. Por tanto, las tasas por 90 de esta entrega son N/D en tabla, ficha, ordenación, comparación y CSV. Se exige conciliación explícita y un ámbito compatible antes de habilitarlas. Los diez valores /90 que publicaba la fuente se conservan por separado como observaciones de auditoría, sin usarlos como tasas aprobadas. La incidencia concreta de Hamdou (90 minutos en su perfil y 96 en la página del partido) y la diferencia de asistencias de Fiston/Ezoo (ranking vacío, perfil 0) quedan documentadas.
 
 ## Recorrido del usuario
 
 El selector «Ligas del proyecto» conecta portada, espacio de trabajo, piloto ISL, Scouting, directorio, análisis y almacén. Elegir Libia abre su módulo con contexto propio; el cambio de liga no arrastra el club anterior. Los enlaces explícitos con `?league=LBY_1_premier-league&team=...` conservan únicamente un equipo del catálogo libio.
 
-La página incluye clasificación por grupos, ficha imprimible de equipo, resultados documentados, búsqueda y filtros de jugadores, fichas individuales, comparación de hasta cuatro jugadores, exportación CSV de la selección visible, comparación de equipos y fuentes audiovisuales. La tabla de plantillas y la de métricas son conjuntos distintos y lo declaran en pantalla.
+La página incluye clasificación por grupos, ficha imprimible de equipo, resultados documentados, búsqueda y filtros de jugadores, fichas individuales, comparación de dos a cinco jugadores, exportación CSV de la selección visible, comparación de equipos y fuentes audiovisuales. La tabla de plantillas y la de métricas son conjuntos distintos y lo declaran en pantalla. El comparador conserva los tamaños de muestra y presenta barras descriptivas; una diferencia de totales no acredita superioridad táctica.
 
 ## Datos y actualización
 
@@ -34,3 +36,5 @@ node --test tests/libya-league.test.mjs tests/libya-league-browser.test.cjs
 La primera suite valida identidades, grupos, balances, sanciones, tasas por 90, filtros, CSV, ausencias y separación de ligas. La suite de navegador verifica filtros, fichas, comparación, móvil y navegación sin heredar datos ISL. En CI se exige un navegador ejecutable mediante `FA360_REQUIRE_BROWSER=1`. El despliegue de Pages valida el paquete antes de subir y comprueba sus rutas públicas.
 
 Los datos originales y motores ISL permanecen en sus rutas previas. La ampliación no modifica el visor de vídeo de Goa–Kerala ni las revisiones en curso del CSU.
+
+El registro `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md` detalla la revisión de fuentes, el control de tasas y la decisión de mantener una única página de Libia tras integrar el trabajo de «Fuentes de scouting».

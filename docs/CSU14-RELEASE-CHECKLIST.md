@@ -4,11 +4,13 @@ Revisión: **10 de diciembre de 2026**. Presentación: **14 de diciembre de 2026
 
 ## Referencia de partida y alcance de esta revisión
 
-Esta entrega parte de **PR #115**, commit de `main` `4577192d7db9a68f0903df5cb1075a0593217260`. La PR que incorpore estas correcciones registra su commit, CI y publicación. Publicar la página no acredita que el vídeo se haya reproducido ni que el recorrido se haya ensayado en el Mac del usuario.
+La referencia de India previa a Libia es **PR #117**, commit `7ee1c835c7b285d2826987acf2915bae7cd62a30`, con 619 pruebas de CI superadas y Pages publicado. La **PR #118** añade el módulo único de Libia en `49a1d48b018c4c09373a07c2189c4e40c3261b6c`. Las revisiones posteriores registran en su PR el commit, CI y publicación. Publicar una página no acredita que el vídeo se haya reproducido ni que el recorrido se haya ensayado en el Mac del usuario.
 
 La rama de demostración es `release/csu14-demo-2026-12-14`. El respaldo inicial `backup/csu11-stable-main-2026-12-08` corresponde a `f83fbbfe22274fa95ebc8654262a16a69c6964dc`; debe conservarse como referencia histórica, no confundirse con la versión publicada el 10/12.
 
 La revisión actual cubre navegación pública, recuperación del catálogo de clubes, claridad del guion y filtrado de remates por el marcador previo. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
+
+**Prioridad del 10/12:** la incorporación de Libia no reduce la preparación del día 14. Su página, sus fuentes y su motor mantienen un ámbito propio; los cálculos y procesos diarios de India se conservan. Por indicación del usuario, el trabajo de vídeo y publicidad se retoma el 11/12. El piloto estadístico no depende de esa revisión audiovisual.
 
 ## Itinerario público prioritario — 10 a 12 minutos
 
@@ -22,6 +24,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 
 **Ampliación opcional:** comparador histórico, seguimiento y planificación privados. Solo entran en un ensayo ampliado cuando se hayan comprobado previamente la sesión autorizada, la cobertura y el guardado. No forman parte del recorrido público anterior.
 
+**Libia como ampliación opcional:** el selector «Ligas del proyecto» abre `liga-libia.html`. Su clasificación por grupos, muestra estadística de jugadores y registros de plantilla tienen coberturas distintas y visibles. No sustituye ninguno de los cinco pasos anteriores. La revisión de comparaciones y minutos figura en `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md`.
+
 ## Contingencia de acceso y datos
 
 - El Piloto recupera los nombres de los clubes desde el diario validado si la copia semanal falla o no ofrece un catálogo utilizable. Ese respaldo habilita la elección y el acceso a Rival; no sustituye los balances archivados ni cambia el corte de goles del 06/12.
@@ -31,7 +35,7 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 
 ## Gates antes de dar por cerrado el ensayo
 
-- [x] PR #115 publicada como referencia del 10/12; su publicación no certifica reproducción.
+- [x] PR #117 publicada como referencia de India del 10/12; su publicación no certifica reproducción.
 - [x] Revisión estática del recorrido público Inicio → ISL → Rival → Scouting → caso Goa–Kerala: páginas y destinos locales presentes, sin acceso privado obligatorio.
 - [ ] CI verde del commit exacto que incorpore estas correcciones y comprobación de sus URLs publicadas.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.

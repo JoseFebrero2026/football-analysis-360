@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Liga Premier de Libia 2026/27 en FA360: clasificación por grupos, equipos, scouting de jugadores y recursos de vídeo con fuentes identificadas.">
   <title>Liga Libia · FOOTBALL ANALYSIS 360°</title>
-  <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya1">
+  <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya-audit">
   <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
 <body>
@@ -43,15 +43,15 @@
       <label>Equipo<select id="libyaPlayerClub"><option value="">Todos los equipos</option></select></label>
       <label>Jugador / nacionalidad<input type="search" id="libyaPlayerQuery" placeholder="Buscar por nombre" autocomplete="off"></label>
       <label>Posición publicada<select id="libyaPlayerPosition"><option value="">Todas</option></select></label>
-      <label>Minutos mínimos<input type="number" id="libyaPlayerMinutes" min="0" step="1" placeholder="Sin filtro"></label>
-      <label>Ordenar<select id="libyaPlayerSort"><option value="goals">Goles</option><option value="assists">Asistencias</option><option value="minutes">Minutos</option><option value="appearances">Partidos</option><option value="goals_per90">Goles por 90′</option><option value="name">Nombre</option></select></label>
+      <label>Minutos publicados mínimos<input type="number" id="libyaPlayerMinutes" min="0" step="1" placeholder="Sin filtro"></label>
+      <label>Ordenar<select id="libyaPlayerSort"><option value="goals">Goles</option><option value="assists">Asistencias</option><option value="minutes">Minutos publicados</option><option value="appearances">Partidos</option><option value="goals_per90">Goles por 90′ · conciliados</option><option value="name">Nombre</option></select></label>
     </div>
     <div class="results-toolbar"><p id="libyaPlayerSummary" class="section-note" role="status" aria-live="polite"></p><button class="text-button" id="libyaPlayerReset" type="button">Restablecer filtros</button></div>
     <div id="libyaPlayers" class="table-scroll"></div>
     <div class="pager"><button id="libyaPlayerPrev" type="button">Anterior</button><span id="libyaPlayerPage"></span><button id="libyaPlayerNext" type="button">Siguiente</button></div>
     <div id="libyaPlayerDetail" tabindex="-1" hidden></div>
-    <section class="player-comparison" id="libyaPlayerComparison" hidden><div class="section-heading"><h3>Comparación de jugadores</h3><button class="text-button" id="libyaClearPlayers" type="button">Vaciar comparación</button></div><p class="section-note">Selecciona hasta cuatro futbolistas en la tabla. Compara los minutos de exposición y la misma métrica antes de interpretar una diferencia.</p><div id="libyaPlayerCompareTable" class="table-scroll"></div></section>
-    <p class="source-note">N/D: dato no publicado o no acreditado. Goles/90′ es un cálculo sobre goles y minutos del mismo registro. La lista estadística es una muestra de los rankings publicados; no representa a todos los jugadores de la liga.</p>
+    <section class="player-comparison" id="libyaPlayerComparison" hidden><div class="section-heading"><h3>Comparación de jugadores</h3><button class="text-button" id="libyaClearPlayers" type="button">Vaciar comparación</button></div><p class="section-note">Selecciona entre dos y cinco futbolistas en la tabla. Compara la misma métrica y revisa sus PJ y minutos de exposición antes de interpretar una diferencia. Las barras describen los totales publicados.</p><div id="libyaPlayerCompareNotes"></div><div id="libyaPlayerCompareBars" class="player-comparison-bars"></div><div id="libyaPlayerCompareTable" class="table-scroll"></div></section>
+    <p class="source-note">N/D: dato ausente, evidencia insuficiente o tasa pendiente de conciliación. Los ceros acreditados conservan su valor. Las tasas por 90′ requieren minutos positivos con un criterio de cómputo conciliado; en la comparación, todos los seleccionados deben cumplirlo dentro de un mismo ámbito. La lista estadística es una muestra de los rankings publicados; no representa a todos los jugadores de la liga.</p>
   </section>
   <section id="comparar" class="panel">
     <div class="section-heading"><div><span class="eyebrow">04 · COMPARATIVA</span><h2>Comparar equipos</h2></div></div>
@@ -74,7 +74,7 @@
   </div>
   <footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><a href="./piloto-isl.html">Liga india</a> · <a href="./scouting.html">Centro de Scouting</a> · <a href="./presentacion-csu14.html">Inicio</a></footer>
 </main>
-<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya1"></script>
+<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya-audit"></script>
 <script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body>
 </html>
