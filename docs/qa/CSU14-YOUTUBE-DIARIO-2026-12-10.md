@@ -32,6 +32,16 @@ La agenda consulta la rama de datos publicada, con un máximo de ocho segundos p
 
 Pendiente de registrar en la PR el commit definitivo, su validación integral y la primera ejecución real del refresco. No se presenta la configuración como actualización ejecutada hasta comprobar sus salidas.
 
+## Primera ejecución real y corrección de compatibilidad
+
+La implementación inicial se incorporó mediante la [PR #110](https://github.com/JoseFebrero2026/football-analysis-360/pull/110), tras 572 pruebas correctas (0 fallos, 0 omitidas) en `f7db89170b695ac7eba0b3edc624710ce4346f05`. GitHub Pages publicó correctamente el árbol probado.
+
+La primera [comprobación diaria real](https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48541587489) encontró `Official feed channel identity mismatch`. El mecanismo conservó exactamente el catálogo de 49 enlaces y publicó un diagnóstico `stale`; no presentó datos antiguos como recién comprobados.
+
+La lectura directa del feed público de YouTube confirmó el origen del error: el `yt:channelId` de la raíz es `Jk-aQ7NZtqYtpcqKDt_vZg`, mientras las quince entradas contienen el ID completo `UCJk-aQ7NZtqYtpcqKDt_vZg`. El título de canal es MG Indian Super League. La validación inicial suponía que ambos campos tenían el prefijo `UC`.
+
+La corrección admite en la raíz únicamente el ID esperado completo o su forma sin ese prefijo. Todas las entradas siguen exigiendo el ID completo del canal oficial. No se aceptan otros canales ni se infiere identidad por el título. Se añade una prueba del formato observado y se mantiene el rechazo de una raíz ajena. La validación integral de la corrección y el siguiente refresco real se registrarán en su PR.
+
 ## Referencias primarias
 
 - [Notificaciones Atom por canal de YouTube](https://developers.google.com/youtube/data/guides/push_notifications): identificación mediante `yt:videoId` y `yt:channelId`. El mecanismo push requeriría un servidor callback; esta implementación reutiliza las consultas programadas existentes.
