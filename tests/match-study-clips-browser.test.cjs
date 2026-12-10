@@ -81,7 +81,7 @@ test("shared clip URL cues without autoplay or changing the requested URL",{skip
  assert.equal(await evaluate('document.querySelector("dialog")'),null);
 },setup()));
 test("unavailable clip manifest leaves documentary study intact and no active video buttons",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/match-study-clips.html",async({evaluate,wait})=>{
- await wait('document.querySelector(".study-clip-status").textContent==="Clips pendientes de verificación."');
+ await wait('document.querySelector(".study-clip-status")?.textContent==="Clips pendientes de verificación."');
  assert.equal(await evaluate('document.querySelectorAll(".study-clip-open").length'),0);
  assert.equal(await evaluate('document.querySelectorAll("button[data-review-event]").length'),4);
  assert.match(await evaluate('document.querySelector("#statisticalContent").textContent'),/sigue disponible/);
