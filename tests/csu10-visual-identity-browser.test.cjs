@@ -20,7 +20,14 @@ test("Bengaluru uses its club palette/crest; unavailable shots never occupy a wh
   assert.match(await evaluate('document.querySelector("#rivalAggregateDashboard").textContent'),/Remates \/ partido/);
   assert.ok(await evaluate('document.querySelector("#rivalReportClubBadge img").getBoundingClientRect().height >= 120'));
   assert.ok(await evaluate('document.querySelector("#rivalVisualReport .rival-report-actions").getBoundingClientRect().left > document.querySelector("#rivalVisualReport .rival-report-heading>div:not(.rival-report-club-badge):not(.rival-report-actions)").getBoundingClientRect().left+250'),"Exportar PDF debe quedar separado del titulo en escritorio");
-  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
+  // Individual action grids now cover this club; collective families above
+  // still require their own evidence and retain the five unavailable panels.
+  await wait('document.querySelector("#fa360IndividualHeat")?.dataset.matchId==="194663" && document.querySelector("#fa360PlayerHeatSelect")?.disabled===false');
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),false);
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSelect").value'),"");
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").value'),"");
+  assert.equal(await evaluate('document.querySelectorAll("#fa360PlayerHeatPitch svg,#fa360PlayerHeatPitchB svg").length'),0);
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),"https://www.indiansuperleague.com/matchcentre/194663");
  }));
 test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
  {skip:!chrome&&"Requires Chromium",timeout:90000},
@@ -30,5 +37,12 @@ test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
   await evaluate('document.querySelector("#team").value="Mumbai City FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
   await wait('document.querySelector("#rivalReportClubBadge img")?.getAttribute("src")==="./assets/isl-crests/Mumbai_City_FC.svg"');
   assert.equal(await evaluate('getComputedStyle(document.documentElement).getPropertyValue("--club-primary").trim()'),"#00285E");
-  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),true);
+  // Individual action grids now cover this club; collective families above
+  // still require their own evidence and retain the five unavailable panels.
+  await wait('document.querySelector("#fa360IndividualHeat")?.dataset.matchId==="194663" && document.querySelector("#fa360PlayerHeatSelect")?.disabled===false');
+  assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").hidden'),false);
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSelect").value'),"");
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").value'),"");
+  assert.equal(await evaluate('document.querySelectorAll("#fa360PlayerHeatPitch svg,#fa360PlayerHeatPitchB svg").length'),0);
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),"https://www.indiansuperleague.com/matchcentre/194663");
  }));

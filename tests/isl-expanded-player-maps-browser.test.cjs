@@ -1,5 +1,6 @@
-/* Real archived player maps in real Rival UI. Only daily-results navigation is
- * synthetic; local catalog/source bytes are untouched and verified by SHA256. */
+/* Real archived player maps in real Rival UI. Daily-results navigation is
+ * synthetic. Local files stay unchanged; targeted in-browser source faults
+ * exercise fetch recovery and rejection of altered response bytes by SHA256. */
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs/promises"),syncFs=require("node:fs"),path=require("node:path");
 const {createHash}=require("node:crypto");
@@ -16,7 +17,7 @@ function setup(){
  return `(()=>{
   const original=window.fetch.bind(window),daily=${JSON.stringify(navigationFixture())},dailyStatus=${JSON.stringify(status())};
   const json=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}}));
-  window.__expandedMapQA={navigationFixture:true,failPath:null,failedRequests:0,blockedWeekly:0};
+  window.__expandedMapQA={navigationFixture:true,failPath:null,failedRequests:0,blockedWeekly:0,tamperPath:null,tamperedRequests:0,tamperedJSONEqual:false,tamperedMatchId:null};
   window.fetch=(input,init)=>{
    const url=new URL(typeof input==="string"?input:input.url||String(input),location.href),qa=window.__expandedMapQA;
    if(url.origin==="https://raw.githubusercontent.com"&&url.pathname.startsWith("/JoseFebrero2026/football-analysis-360/data/weekly/")){
@@ -26,6 +27,16 @@ function setup(){
     qa.blockedWeekly++;return Promise.resolve(new Response("Weekly unavailable in navigation fixture",{status:503}));
    }
    if(url.origin===location.origin&&qa.failPath===url.pathname){qa.failedRequests++;return Promise.resolve(new Response("Player source deliberately unavailable in acceptance test",{status:503}));}
+   if(url.origin===location.origin&&qa.tamperPath===url.pathname)return original(input,init).then(async response=>{
+    if(!response.ok)return response;
+    // Adding one whitespace byte preserves every JSON field and cell count.
+    // Only the HTTP response changes; the real source file is never rewritten.
+    const originalText=await response.text(),alteredText=" "+originalText;
+    const originalJSON=JSON.parse(originalText),alteredJSON=JSON.parse(alteredText);
+    qa.tamperedJSONEqual=JSON.stringify(originalJSON)===JSON.stringify(alteredJSON);
+    qa.tamperedMatchId=alteredJSON.isl_match_id;qa.tamperedRequests++;
+    return new Response(alteredText,{status:200,headers:{"Content-Type":"application/json"}});
+   });
    return original(input,init);
   };
  })();`;
@@ -145,5 +156,34 @@ test("Mapas ampliados: una fuente inaccesible retira el mapa previo y reintentar
  await evaluate('window.__expandedMapQA.failPath=null;document.querySelector("#fa360PlayerHeatRetry").click()');
  await wait(ready(sample.entry.id,"Mumbai City FC"));await assertClear(evaluate);await assertPlayers(evaluate,sample);
  await selectAndCheckMap(evaluate,wait,sample,sample.team.players[1]);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatRetry").hidden'),true);
+},setup()));
+
+
+test("Mapas ampliados: rechaza bytes alterados aunque el JSON sea idéntico y recupera la muestra original tras reintentar",options,async()=>withPage("demo-csu5.html?team=Bengaluru%20FC#rival",async({evaluate,wait})=>{
+ const sample=realSample("194663","Bengaluru FC"),sourcePath=new URL(sample.entry.path,"http://localhost/").pathname;
+ await wait(ready(sample.entry.id,"Bengaluru FC"));
+ await selectAndCheckMap(evaluate,wait,sample,sample.team.players[0]);
+ await choose(evaluate,"fa360PlayerHeatCompareSelect",sample.team.players[1].pitchapi_player_id);
+ await wait('!!document.querySelector("#fa360PlayerHeatPitchB svg") && document.querySelector("#fa360PlayerHeatComparePanel").hidden===false');
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),sample.doc.official_match_url);
+ await evaluate('window.__expandedMapQA.tamperPath='+JSON.stringify(sourcePath)+';void window.FA360PlayerHeatmaps.refresh()');
+ await wait('window.__expandedMapQA.tamperedRequests>0 && document.querySelector("#fa360PlayerHeatRetry")?.hidden===false');
+ assert.equal(await evaluate('window.__expandedMapQA.tamperedJSONEqual'),true,"La respuesta alterada debe seguir siendo el mismo JSON válido; falla su huella, no sus datos");
+ assert.equal(await evaluate('window.__expandedMapQA.tamperedMatchId'),sample.entry.id);
+ assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/N\/D.*huella.*no coincide/);
+ await assertClear(evaluate);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSelect").disabled'),true);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").disabled'),true);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareTable").childElementCount'),0);
+ assert.equal(await evaluate('document.querySelector("#fa360IndividualHeat").dataset.matchId??null'),null);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").hidden'),true);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").hasAttribute("href")'),false);
+ await evaluate('window.__expandedMapQA.tamperPath=null;document.querySelector("#fa360PlayerHeatRetry").click()');
+ await wait(ready(sample.entry.id,"Bengaluru FC"));
+ await assertClear(evaluate);await assertPlayers(evaluate,sample);
+ await selectAndCheckMap(evaluate,wait,sample,sample.team.players[1]);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatMatchSelect").value'),sample.entry.id);
+ assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").hidden'),false);
  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatRetry").hidden'),true);
 },setup()));
