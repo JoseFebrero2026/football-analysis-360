@@ -5,6 +5,7 @@
   <meta name="description" content="Liga Premier de Libia 2026/27 en FA360: clasificación por grupos, equipos, scouting de jugadores y recursos de vídeo con fuentes identificadas.">
   <title>Liga Libia · FOOTBALL ANALYSIS 360°</title>
   <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya-coverage">
+  <link rel="stylesheet" href="./assets/fa360-libya-team-report.css?v=20261210-comparison-delivery">
   <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
 <body>
@@ -36,7 +37,7 @@
     <div id="libyaTeamDetail"></div>
   </section>
   <section id="jugadores" class="panel">
-    <div class="section-heading"><div><span class="eyebrow">03 · SCOUTING</span><h2>Jugadores y rendimiento</h2></div><button id="libyaExportPlayers" type="button">Exportar selección CSV</button></div>
+    <div class="section-heading"><div><span class="eyebrow">03 · SCOUTING</span><h2>Jugadores y rendimiento</h2></div><button id="libyaExportPlayers" type="button">Exportar resultados filtrados CSV</button></div>
     <p id="libyaPlayerCoverage" class="section-note"></p>
     <div class="player-filters">
       <label>Conjunto<select id="libyaPlayerScope"><option value="stats">Métricas de liga publicadas</option><option value="rosters">Plantillas documentadas</option></select></label>
@@ -56,6 +57,8 @@
   <section id="comparar" class="panel">
     <div class="section-heading"><div><span class="eyebrow">04 · COMPARATIVA</span><h2>Comparar equipos</h2></div></div>
     <div class="compare-selects"><label>Equipo A<select id="libyaCompareA"></select></label><label>Equipo B<select id="libyaCompareB"></select></label></div>
+    <div class="actions libya-comparison-delivery"><button id="libyaPrepareTeamReport" type="button" disabled>Preparar informe de esta comparación</button><a id="libyaTeamComparisonLink" class="text-button" hidden>Enlace a esta comparación</a></div>
+    <p id="libyaTeamReportStatus" class="source-note" role="status" aria-live="polite"></p>
     <div id="libyaComparison"></div>
     <p class="source-note">Indicadores calculados sobre la misma captura de clasificación. Los equipos de grupos distintos no comparten necesariamente rivales. Los puntos por partido incluyen los ajustes publicados.</p>
   </section>
@@ -83,7 +86,7 @@
   </div>
   <footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><a href="./piloto-isl.html">Liga india</a> · <a href="./scouting.html">Centro de Scouting</a> · <a href="./presentacion-csu14.html">Inicio</a></footer>
 </main>
-<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya-coverage"></script>
+<script type="module" src="./fa360/libya-league-view.js?v=20261210-comparison-delivery"></script>
 <script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body>
 </html>

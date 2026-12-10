@@ -1,0 +1,133 @@
+/* Informe de dos equipos de Libia: estilos aislados del módulo de trabajo. */
+body.fa360-libya-team-report-open{overflow:hidden}
+#libyaTeamReport{--ltr-petrol:#124b59;--ltr-ink:#102f40;--ltr-gold:#b88719;--ltr-muted:#526775;--ltr-line:#cbdcdf;--ltr-soft:#edf4f4;box-sizing:border-box;width:min(1140px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #b7cdd3;border-radius:12px;background:#e9f0f1;color:var(--ltr-ink);box-shadow:0 20px 70px #001c3a55;font:13px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:auto;overscroll-behavior:contain;color-scheme:light}
+#libyaTeamReport::backdrop{background:#061a2acc}
+#libyaTeamReport *{box-sizing:border-box}
+#libyaTeamReport h1,#libyaTeamReport h2,#libyaTeamReport h3,#libyaTeamReport p{margin:0}
+#libyaTeamReport a{color:var(--ltr-petrol);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+#libyaTeamReport .ltr-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;background:var(--ltr-petrol);color:#fff;border-bottom:1px solid #fff3}
+#libyaTeamReport .ltr-preview-status{flex:1;min-width:240px;font-size:12px;line-height:1.45;color:#fff}
+#libyaTeamReport .ltr-toolbar-actions{display:flex;gap:9px;flex-wrap:wrap}
+#libyaTeamReport .ltr-toolbar button{min-height:44px;padding:10px 14px;border:1px solid #fff;border-radius:7px;background:#fff;color:var(--ltr-petrol);font:inherit;font-weight:750;cursor:pointer}
+#libyaTeamReport .ltr-toolbar .ltr-close{background:transparent;color:#fff}
+#libyaTeamReport button:focus-visible,#libyaTeamReport a:focus-visible{outline:3px solid #f6cf73;outline-offset:3px}
+#libyaTeamReport .ltr-sheet{background:#fff;margin:18px;padding:24px 28px;border:1px solid var(--ltr-line);box-shadow:0 3px 14px #143b5012}
+#libyaTeamReport .ltr-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:0 0 16px;padding:0 0 12px;background:#fff;color:var(--ltr-ink);border:0;border-bottom:3px solid var(--ltr-petrol);box-shadow:none}
+#libyaTeamReport .ltr-brand{font-size:11px;font-weight:850;letter-spacing:1.2px;color:var(--ltr-petrol);margin-bottom:5px}
+#libyaTeamReport h1{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
+#libyaTeamReport .ltr-subtitle{font-size:13px;font-weight:700;color:var(--ltr-muted);margin-top:7px}
+#libyaTeamReport .ltr-capture{flex:none;padding:7px 10px;border:1px solid var(--ltr-line);background:var(--ltr-soft);color:var(--ltr-petrol);font-size:9px;font-weight:800;letter-spacing:.5px;line-height:1.5;text-align:right;white-space:pre-line}
+#libyaTeamReport .ltr-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:16px}
+#libyaTeamReport .ltr-color-0{--ltr-team-color:#124b59}
+#libyaTeamReport .ltr-color-1{--ltr-team-color:#b88719}
+#libyaTeamReport .ltr-team{min-width:0;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--ltr-line);border-left:4px solid var(--ltr-team-color);border-radius:8px;background:#f9fbfb;break-inside:avoid}
+#libyaTeamReport .ltr-team-marker{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ltr-team-color);color:#fff;font-size:16px;font-weight:800}
+#libyaTeamReport .ltr-team-identity{min-width:0}
+#libyaTeamReport .ltr-team h2{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+#libyaTeamReport .ltr-team p{font-size:11px;line-height:1.35;color:var(--ltr-muted);margin-top:5px}
+#libyaTeamReport .ltr-analysis{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+#libyaTeamReport .ltr-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#libyaTeamReport .ltr-metric{min-width:0;padding:16px 13px;background:#f5f8f8;border:1px solid var(--ltr-line);border-radius:8px;break-inside:avoid}
+#libyaTeamReport .ltr-metric h3{font-size:12px;line-height:1.3;margin-bottom:17px;font-weight:750}
+#libyaTeamReport .ltr-bar-row{display:flex;align-items:center;gap:9px;min-height:29px}
+#libyaTeamReport .ltr-bar-row+.ltr-bar-row{margin-top:10px}
+#libyaTeamReport .ltr-bar-marker{flex:none;width:15px;text-align:left;color:var(--ltr-team-color);font-size:11px;font-weight:850}
+#libyaTeamReport .ltr-bar-track{position:relative;flex:1;min-width:12px;height:12px;background:#e1e9e9;border-radius:3px}
+#libyaTeamReport .ltr-bar-fill{position:absolute;top:0;bottom:0;background:var(--ltr-team-color);border-radius:3px}
+#libyaTeamReport .ltr-bar-zero{position:absolute;top:-3px;bottom:-3px;width:1px;background:#718992;transform:translateX(-50%)}
+#libyaTeamReport .ltr-bar-value{flex:none;min-width:48px;text-align:right;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ltr-ink);line-height:1.2}
+#libyaTeamReport .ltr-bar-unavailable{flex:1;font-size:9px;line-height:1.3;color:var(--ltr-muted)}
+#libyaTeamReport .ltr-negative-note{font-size:9px;color:var(--ltr-muted);line-height:1.35;margin-top:8px}
+#libyaTeamReport .ltr-balance{min-width:0}
+#libyaTeamReport .ltr-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:12px;margin:0}
+#libyaTeamReport .ltr-table caption{margin:0 0 8px;text-align:left;font-size:12px;font-weight:750;color:var(--ltr-ink)}
+#libyaTeamReport .ltr-table th,#libyaTeamReport .ltr-table td{position:static;padding:8px 7px;border-bottom:1px solid var(--ltr-line);text-align:right;font-size:inherit;line-height:1.3;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;min-width:0;max-width:none}
+#libyaTeamReport .ltr-table th:first-child{width:38%;text-align:left}
+#libyaTeamReport .ltr-table thead th{background:var(--ltr-petrol);color:#fff;font-size:11px;font-weight:750;vertical-align:top}
+#libyaTeamReport .ltr-table tbody th{font-weight:600;background:#f5f8f8;color:var(--ltr-ink)}
+#libyaTeamReport .ltr-table td{font-variant-numeric:tabular-nums}
+#libyaTeamReport .ltr-table .ltr-total th,#libyaTeamReport .ltr-table .ltr-total td{font-weight:800;background:var(--ltr-soft);color:var(--ltr-petrol)}
+#libyaTeamReport .ltr-balance-note{font-size:10px;line-height:1.4;color:var(--ltr-muted);margin-top:8px}
+#libyaTeamReport .ltr-scale{font-size:10px;color:var(--ltr-muted);line-height:1.4;margin:13px 0 16px}
+#libyaTeamReport .ltr-details{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-bottom:14px}
+#libyaTeamReport .ltr-details>section{min-width:0;border-top:2px solid var(--ltr-line);padding-top:9px}
+#libyaTeamReport .ltr-details h2{font-size:12px;margin:0 0 6px}
+#libyaTeamReport .ltr-warnings{padding:0 0 0 15px;margin:0;font-size:10px;line-height:1.5;color:var(--ltr-ink)}
+#libyaTeamReport .ltr-warnings li+li{margin-top:4px}
+#libyaTeamReport .ltr-source-line,#libyaTeamReport .ltr-source-links,#libyaTeamReport .ltr-source-note{font-size:10px;line-height:1.5}
+#libyaTeamReport .ltr-source-line+.ltr-source-line{margin-top:5px}
+#libyaTeamReport .ltr-source-line span{color:var(--ltr-muted)}
+#libyaTeamReport .ltr-source-links{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:6px}
+#libyaTeamReport .ltr-source-note{margin-top:6px;color:var(--ltr-muted)}
+#libyaTeamReport .ltr-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;padding:9px 0 0;border-top:1px solid var(--ltr-line);color:var(--ltr-muted);font-size:9px;line-height:1.35;text-align:left}
+@media(max-width:780px){
+ #libyaTeamReport{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:9px}
+ #libyaTeamReport .ltr-toolbar{padding:12px}
+ #libyaTeamReport .ltr-toolbar-actions{width:100%}
+ #libyaTeamReport .ltr-toolbar button{flex:1}
+ #libyaTeamReport .ltr-sheet{margin:10px;padding:16px}
+ #libyaTeamReport h1{font-size:23px}
+ #libyaTeamReport .ltr-header{gap:10px}
+ #libyaTeamReport .ltr-capture{font-size:8px;padding:5px}
+ #libyaTeamReport .ltr-analysis,#libyaTeamReport .ltr-details{grid-template-columns:1fr;gap:16px}
+ #libyaTeamReport .ltr-teams{gap:10px}
+ #libyaTeamReport .ltr-team{padding:10px;gap:8px}
+ #libyaTeamReport .ltr-team h2{font-size:15px}
+ #libyaTeamReport .ltr-team-marker{width:25px;height:25px;font-size:12px}
+ #libyaTeamReport .ltr-team p{font-size:10px}
+}
+@media(max-width:480px){
+ #libyaTeamReport .ltr-teams,#libyaTeamReport .ltr-charts{grid-template-columns:1fr}
+ #libyaTeamReport .ltr-capture{max-width:100px;white-space:normal}
+ #libyaTeamReport .ltr-table{font-size:11px}
+ #libyaTeamReport .ltr-table th,#libyaTeamReport .ltr-table td{padding:7px 5px}
+}
+@page fa360-libya-teams{size:A4 landscape;margin:10mm}
+@media print{
+ body.fa360-print-libya-teams{page:fa360-libya-teams;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ body.fa360-print-libya-teams::before,body.fa360-print-libya-teams::after{display:none!important}
+ body.fa360-print-libya-teams>:not(#libyaTeamReport){display:none!important}
+ body.fa360-print-libya-teams #libyaTeamReport{display:block!important;position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow:visible!important;page:fa360-libya-teams;font-size:10px}
+ body.fa360-print-libya-teams #libyaTeamReport::backdrop{display:none!important;background:transparent!important}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-toolbar{display:none!important}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-sheet{margin:0;padding:0;border:0;box-shadow:none;break-inside:avoid}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-header{display:flex!important;gap:8mm;margin:0 0 4mm;padding:0 0 3mm!important;border-bottom:2px solid #124b59;background:#fff!important;color:#102f40!important}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-brand{font-size:9px;margin-bottom:1mm}
+ body.fa360-print-libya-teams #libyaTeamReport h1{font-size:22px;line-height:1.1}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-subtitle{font-size:11px;margin-top:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-capture{padding:2mm 3mm;font-size:9px;max-width:none;white-space:pre-line}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:5mm;margin-bottom:4mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-team{padding:3mm 4mm;gap:3mm;border-radius:2mm;min-height:17mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-team-marker{width:8mm;height:8mm;font-size:13px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-team h2{font-size:16px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-team p{font-size:10px;margin-top:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-analysis{grid-template-columns:1.25fr 1fr;gap:6mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-metric{padding:4mm 3.5mm;border-radius:2mm;min-height:32mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-metric h3{font-size:11px;margin-bottom:4mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-row{gap:2mm;min-height:5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-row+.ltr-bar-row{margin-top:3mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-marker{width:3.5mm;font-size:10px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-track{height:3mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-value{font-size:14px;min-width:12mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-bar-unavailable{font-size:8px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-negative-note{font-size:8px;margin-top:2mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-table{font-size:10px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-table caption{font-size:11px;margin-bottom:2mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-table th,body.fa360-print-libya-teams #libyaTeamReport .ltr-table td{padding:2mm 2mm;line-height:1.25}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-table thead th{font-size:9px}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-table tr{break-inside:avoid}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-balance-note{font-size:8.5px;line-height:1.4;margin-top:2mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-scale{font-size:9px;margin:3mm 0 4mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-details{grid-template-columns:1.35fr 1fr;gap:6mm;margin-bottom:4mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-details>section{padding-top:2mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-details h2{font-size:10px;margin-bottom:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-warnings{font-size:9px;line-height:1.4;padding-left:4mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-warnings li+li{margin-top:1mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-source-line,body.fa360-print-libya-teams #libyaTeamReport .ltr-source-links,body.fa360-print-libya-teams #libyaTeamReport .ltr-source-note{font-size:9px;line-height:1.4}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-source-line+.ltr-source-line{margin-top:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-source-links{gap:1mm;margin-top:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-source-note{margin-top:1.5mm}
+ body.fa360-print-libya-teams #libyaTeamReport .ltr-footer{display:flex!important;gap:3mm;padding:2mm 0 0!important;font-size:8px;color:#526775!important;line-height:1.35;text-align:left}
+ body.fa360-print-libya-teams #libyaTeamReport *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

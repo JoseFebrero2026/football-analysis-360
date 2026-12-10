@@ -8,7 +8,61 @@ const d=w.document, LEAGUE="IND_1_super-league", SEASON="2026/27";
 const el=id=>d.getElementById(id);
 const normal=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
-let snapshot=null,loadState=null;
+let snapshot=null,loadState=null,contextInitialized=false,contextError="",contextWarning="";
+const CONTEXT_FIELDS=Object.freeze(["compareTeams","compareCompetition","compareSeason"]);
+function contextPair(data,ids){
+ if(!audit(data)||!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1]||
+  ids.some(id=>typeof id!=="string"||!/^[1-9]\d{0,8}$/.test(id)))return null;
+ const pair=ids.map(id=>data.clubs.find(club=>String(club.isl_club_id)===id));
+ return pair.every(Boolean)?pair:null;
+}
+function readComparisonContext(search,data){
+ if(typeof search!=="string"||search.length>4096)return {ids:[],invalid:true};
+ const params=new URLSearchParams(search);
+ if(!CONTEXT_FIELDS.some(key=>params.has(key)))return {ids:[],invalid:false};
+ if(CONTEXT_FIELDS.some(key=>params.getAll(key).length!==1)||
+  params.get("compareCompetition")!==LEAGUE||params.get("compareSeason")!==SEASON)return {ids:[],invalid:true};
+ const ids=params.get("compareTeams").split(",");
+ return contextPair(data,ids)?{ids,invalid:false}:{ids:[],invalid:true};
+}
+function comparisonContextUrl(href,data,ids,{team,clearTeam=false}={}){
+ const url=new URL(href);
+ if(!["http:","https:"].includes(url.protocol))throw Error("URL de comparación incompatible.");
+ if(!Array.isArray(ids)||(ids.length&&!contextPair(data,ids)))throw Error("La pareja requiere dos IDs oficiales distintos de la ISL 2026/27.");
+ for(const key of CONTEXT_FIELDS)url.searchParams.delete(key);
+ if(ids.length){url.searchParams.set("compareTeams",ids.join(","));url.searchParams.set("compareCompetition",LEAGUE);url.searchParams.set("compareSeason",SEASON)}
+ if(clearTeam)url.searchParams.delete("team");
+ else if(team!==undefined){
+  if(!audit(data)||!data.clubs.some(club=>club.name===team))throw Error("Equipo de análisis no documentado en esta colección.");
+  url.searchParams.set("team",team);
+ }
+ return url.href;
+}
+function selectedIds(){return [el("compareClubA")?.value||"",el("compareClubB")?.value||""]}
+function syncComparisonContext(options={}){
+ if(!w.location?.href||!w.history)return;
+ const ids=selectedIds();
+ try{
+  const href=comparisonContextUrl(w.location.href,snapshot,contextPair(snapshot,ids)?ids:[],options);
+  if(href!==w.location.href)w.history.replaceState(w.history.state,"",href);
+  contextWarning="";
+ }catch{
+  contextWarning="La selección sigue disponible en esta página, pero no se pudo actualizar su enlace.";
+ }
+}
+function resetComparisonContext(){
+ if(el("competition")?.value===LEAGUE)return;
+ contextInitialized=true;contextError="";w.FA360ComparePendingTeam=null;
+ for(const id of ["compareClubA","compareClubB"]){const select=el(id);if(select)select.value=""}
+ syncComparisonContext({clearTeam:true});render();
+}
+function syncRivalTeamContext(){
+ const team=el("team");
+ if(!snapshot||!team||team.disabled||el("competition")?.value!==LEAGUE||
+  w.FA360ActiveLeagueId!==LEAGUE||team.dataset.season!==SEASON)return;
+ const club=snapshot.clubs.find(item=>normal(item.name)===normal(team.value));
+ syncComparisonContext(club?{team:club.name}:{clearTeam:true});
+}
 function audit(data){
  return !!w.FA360ClubTotals?.audit(data).ok;
 }
@@ -20,6 +74,11 @@ function setStatus(msg,ready=false){
  const elStatus=el("compareStatus");if(elStatus){elStatus.textContent=msg;elStatus.dataset.ready=String(ready)}
 }
 function populate(){
+ const previous=selectedIds();
+ const requested=contextInitialized?null:readComparisonContext(w.location?.search||"",snapshot);
+ const restored=requested?requested.ids:previous;
+ contextInitialized=true;
+ if(requested?.invalid)contextError="El enlace no contiene una pareja válida de esta competición y temporada. ";
  for(const id of ["compareClubA","compareClubB"]){
   const select=el(id);if(!select)return;
   clear(select);
@@ -27,7 +86,9 @@ function populate(){
   for(const club of [...snapshot.clubs].sort((a,b)=>a.name.localeCompare(b.name,"es"))){
    const opt=tag("option",club.name);opt.value=String(club.isl_club_id);select.append(opt);
   }
-  select.disabled=false;select.value="";
+  select.disabled=false;
+  const value=restored[id==="compareClubA"?0:1]||"";
+  select.value=snapshot.clubs.some(club=>String(club.isl_club_id)===value)?value:"";
  }
 }
 function summary(root,club,label){
@@ -157,19 +218,21 @@ function render(){
  const first=byId(el("compareClubA")?.value),second=byId(el("compareClubB")?.value);
  const s=el("compareSummary"),b=el("compareBars");
  clear(s);clear(b);
- renderRadar(first,second);interpretation(first,second);
+ renderRadar(first,second);interpretation(first,second);w.FA360TeamGoals?.render?.();
  for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=true}
  if(!snapshot){setStatus("Todavía no se ha validado la clasificación de los 13 clubes.",false);return}
- if(!first||!second){setStatus("Selecciona dos clubes distintos de la ISL para comparar sus cifras de 2026/27.",false);return}
+ if(!first||!second){setStatus(contextError+"Selecciona dos clubes distintos de la ISL para comparar sus cifras de 2026/27."+(contextWarning?" "+contextWarning:""),false);return}
  if(first.isl_club_id===second.isl_club_id){setStatus("Selecciona dos equipos distintos. La comparación no puede hacerse contra el mismo club.",false);return}
  summary(s,first,"EQUIPO A");summary(s,second,"EQUIPO B");bars(b,first,second);
  for(const id of ["compareOpenA","compareOpenB","comparePrint"]){const button=el(id);if(button)button.disabled=false}
- setStatus("ISL 2026/27 · corte colectivo "+w.FA360ClubTotals.formatDay(snapshot.results_cutoff)+" · "+first.name+" frente a "+second.name+". Mismo alcance y métricas por partido."+(loadState?.warning?" "+loadState.warning:""),true);
+ setStatus("ISL 2026/27 · corte colectivo "+w.FA360ClubTotals.formatDay(snapshot.results_cutoff)+" · "+first.name+" frente a "+second.name+". Mismo alcance y métricas por partido."+(loadState?.warning?" "+loadState.warning:"")+(contextWarning?" "+contextWarning:""),true);
 }
 function openAnalysis(side){
  const club=byId(el(side==="a"?"compareClubA":"compareClubB")?.value);
  const current=el("team"),competition=el("competition");
  if(!club||!current||!competition)return;
+ // Update the explicit club before any asynchronous league load reads it.
+ syncComparisonContext({team:club.name});
  // El nombre visible no certifica que el almacen corresponda a ISL:
  // contrastar competencia realmente cargada y temporada.
  const option=[...current.options].find(opt=>normal(opt.value)===normal(club.name));
@@ -195,7 +258,7 @@ async function load(){
   loadState=await w.FA360ClubTotals.loadCurrent();
   const d=loadState.snapshot;
   if(!audit(d))throw Error("Temporada, cobertura o totales incompatibles");
-  snapshot=d;populate();render();
+  snapshot=d;populate();syncComparisonContext();syncRivalTeamContext();render();
   const heading=el("compareCutoff");if(heading)heading.textContent="INDIAN SUPER LEAGUE · TEMPORADA "+SEASON+" · CORTE COLECTIVO "+w.FA360ClubTotals.formatDay(d.results_cutoff);
   const link=el("compareSource");if(link){
    link.replaceChildren();
@@ -205,13 +268,15 @@ async function load(){
  }catch(err){setStatus("Comparativa no disponible: "+err.message+"; no se mostrarán métricas de muestra parcial.",false)}
 }
 function init(){
- ["compareClubA","compareClubB"].forEach(id=>el(id)?.addEventListener("change",render));
+ ["compareClubA","compareClubB"].forEach(id=>el(id)?.addEventListener("change",()=>{contextError="";syncComparisonContext();render()}));
+ el("competition")?.addEventListener("change",resetComparisonContext);
+ el("team")?.addEventListener("change",syncRivalTeamContext);
  el("compareOpenA")?.addEventListener("click",()=>openAnalysis("a"));
  el("compareOpenB")?.addEventListener("click",()=>openAnalysis("b"));
  el("comparePrint")?.addEventListener("click",()=>{d.body.classList.add("fa360-print-comparison");w.print()});
  w.addEventListener("afterprint",()=>d.body.classList.remove("fa360-print-comparison"));
  load();
 }
-w.FA360TeamCompare={audit,metric,radarValues,render,load};
+w.FA360TeamCompare={audit,metric,radarValues,readComparisonContext,comparisonContextUrl,render,load};
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init();
 })(window);

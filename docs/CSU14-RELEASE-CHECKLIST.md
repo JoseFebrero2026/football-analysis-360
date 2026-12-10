@@ -33,6 +33,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 
 **Libia como ampliación opcional:** el selector «Ligas del proyecto» abre `liga-libia.html`. Su clasificación por grupos, muestra estadística de jugadores y registros de plantilla tienen coberturas distintas y visibles. No sustituye el recorrido de India anterior. La revisión de comparaciones y minutos figura en `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md`.
 
+**Entrega de comparación de equipos de Libia:** desde la portada, «Del análisis al informe» permite elegir dos clubes de Libia y preparar su informe de una página. Conserva grupos, PJ, balance, tasas por partido, ajustes y fuentes. La pareja puede recuperarse desde el enlace del PDF. El nuevo recorrido y la corrección del contexto colectivo de India se documentan en `docs/qa/CSU14-ENTREGA-COMPARACIONES-2026-12-10.md`; su aceptación del candidato se registra en la PR, sin sustituir el ensayo físico en Mac.
+
 ## Contingencia de acceso y datos
 
 - El Piloto recupera los nombres de los clubes desde el diario validado si la copia semanal falla o no ofrece un catálogo utilizable. Ese respaldo habilita la elección y el acceso a Rival; no sustituye los balances archivados ni cambia el corte de goles del 06/12.
@@ -49,6 +51,7 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - [x] CI verde y URLs públicas de los estudios reutilizables en PR #121, con el candidato y la integración indicados arriba.
 - [x] Acceso por club publicado en PR #122, integración `797939511bc1574527063a77bc0f4637cb0cc3b8`: CI #538 con 723 pruebas sin fallos ni omisiones, Pages #50 y recorrido público Kerala → estudio con 12 remates → retorno a Kerala. La CI incluye también la ruta de Odisha desde Rival.
 - [x] Ampliación de mapas publicada en PR #123, integración `830eb3921ad7f2e2c190e91dc52356b7f7fe30ea`: candidato `18e6459256686eb98b416a5ae82f5ad7394c4985`, CI #542 con 743 pruebas aprobadas sin omisiones, validación posterior #543 y Pages #51 con éxito. Comprobados en la web Bengaluru y sus dos mapas, elección explícita de los dos partidos de Punjab y limpieza al cambiar de muestra. Se mantienen separados los dos estudios con remates.
+- [x] Informe de mapas publicado en PR #124, integración `4aa864893f904276d4c124dffbe6e4f6e75ea2d6`: candidato `ea34d2c38af1f0e8c624a502fba7c4a1ba879e02`, CI #544 con 756 pruebas aprobadas sin omisiones y Pages #52 correcto. Tres PDF reales revisados; en la web publicada se comprobó Bengaluru, apertura de la comparación, dos mapas, cierre conservando la selección y reapertura.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.
 - [ ] Prueba acotada de reproducción en ese Mac; registrar lo observado y mantener el estado pendiente si no llega a reproducirse. El diagnóstico del navegador cloud no equivale al resultado de Safari en el equipo del usuario.
 - [ ] Exportar el informe o estudio elegido a PDF desde el Mac y comprobar legibilidad, páginas y conservación de las etiquetas N/D.

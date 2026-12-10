@@ -1,4 +1,5 @@
 import {COMPETITION_ID, POSITION_LABELS, buildLeagueModel, buildPlayerCoverage, filterPlayers, teamMetrics, playerRate, compareLeaguePlayers, playersCSV, sourceURL} from "./libya-league-engine.js?v=20261210-libya-coverage";
+import {buildLibyaTeamReport, readLibyaTeamComparison} from "./libya-team-report.js?v=20261210-comparison-delivery";
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => {const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e;};
@@ -6,6 +7,38 @@ const fmt = (v, digits = 0) => typeof v === "number" && Number.isFinite(v) ? v.t
 const day = value => /^\d{4}-\d{2}-\d{2}/.test(value || "") ? value.slice(0,10).split("-").reverse().join("/") : "Fecha no publicada";
 const state = {model: null, playerCoverage: null, filtered: [], page: 0, selected: new Set(), scope: "stats"};
 const PAGE_SIZE = 20;
+let teamReportModule = null, teamReportPending = false;
+
+function selectedTeamPair() {
+  if (!state.model) return null;
+  const ids = [$("libyaCompareA")?.value, $("libyaCompareB")?.value];
+  return ids[0] !== ids[1] && ids.every(id => state.model.teams.some(t => t.id === id)) ? ids : null;
+}
+function syncTeamReportAction() {
+  $("libyaPrepareTeamReport").disabled = teamReportPending || !selectedTeamPair();
+}
+function restoreTeamReportFocus() {
+  syncTeamReportAction();
+  const control = $("libyaPrepareTeamReport").disabled ? $("libyaCompareA") : $("libyaPrepareTeamReport");
+  control.focus({preventScroll:true});
+}
+async function prepareTeamReport() {
+  if (teamReportPending) return;
+  const teamIds = selectedTeamPair(), status = $("libyaTeamReportStatus");
+  if (!teamIds) {syncTeamReportAction(); return;}
+  let report;
+  try {report = buildLibyaTeamReport({data:state.model.data, teamIds, generatedAt:new Date().toISOString()});}
+  catch (error) {status.textContent = "Informe N/D. " + error.message; return;}
+  teamReportPending = true; syncTeamReportAction();
+  status.textContent = "Preparando la vista previa de la comparación…";
+  try {
+    if (!teamReportModule) teamReportModule = import("./libya-team-report-view.js?v=20261210-comparison-delivery").catch(error => {teamReportModule = null; throw error;});
+    const view = await teamReportModule;
+    view.openLibyaTeamReport(report, {doc:document, onClose:restoreTeamReportFocus});
+    status.textContent = "";
+  } catch (error) {status.textContent = "No se pudo preparar el informe. " + error.message + " Puedes volver a intentarlo.";}
+  finally {teamReportPending = false; syncTeamReportAction();}
+}
 
 function minutesLabel(p) {
   if (typeof p.minutes !== "number" || !Number.isFinite(p.minutes)) return "N/D · minutos no acreditados";
@@ -287,6 +320,12 @@ function renderPlayerComparison() {
   }
 }
 function renderComparison() {
+  syncTeamReportAction();
+  const share = $("libyaTeamComparisonLink"), selected = selectedTeamPair();
+  share.hidden = !selected;
+  if (selected) share.href = "./liga-libia.html?" + new URLSearchParams({compareA:selected[0],compareB:selected[1]}) + "#comparar";
+  else share.removeAttribute("href");
+  if (!teamReportPending) $("libyaTeamReportStatus").textContent = "";
   const root = $("libyaComparison"); root.replaceChildren();
   const a=team($("libyaCompareA").value), b=team($("libyaCompareB").value);
   if (!a || !b) {root.append(empty("Selecciona dos clubes para comparar su rendimiento en la clasificación.")); return;}
@@ -391,7 +430,12 @@ function wire() {
   $("libyaPlayerPrev").addEventListener("click",()=>{state.page--;renderPlayers();});
   $("libyaPlayerNext").addEventListener("click",()=>{state.page++;renderPlayers();});
   $("libyaClearPlayers").addEventListener("click",()=>{state.selected.clear();renderPlayerComparison();renderPlayers();});
-  for(const id of ["libyaCompareA","libyaCompareB"]) $(id).addEventListener("change",renderComparison);
+  for(const id of ["libyaCompareA","libyaCompareB"]) $(id).addEventListener("change",()=>{
+    const ids = selectedTeamPair();
+    queryUpdate({compareA:ids?.[0] || null,compareB:ids?.[1] || null,player:null},"comparar");
+    renderComparison();
+  });
+  $("libyaPrepareTeamReport").addEventListener("click",()=>{void prepareTeamReport();});
   $("libyaPrintTeam").addEventListener("click",()=>{document.body.classList.add("print-team");window.print();});
   window.addEventListener("afterprint",()=>document.body.classList.remove("print-team"));
   $("libyaExportPlayers").addEventListener("click",()=>{
@@ -416,12 +460,15 @@ async function init() {
     for(const g of m.groups)$("libyaGroup").append(new Option(g.name,g.id));
     setTeamOptions($("libyaTeam"),"Selecciona un equipo",initial);
     setTeamOptions($("libyaPlayerClub"),"Todos los equipos",location.hash==="#jugadores"?initial:"");$("libyaPlayerClub").append(new Option("Club pendiente de verificar","unknown"));
-    setTeamOptions($("libyaCompareA"),"Selecciona el equipo A",initial);setTeamOptions($("libyaCompareB"),"Selecciona el equipo B");
+    const comparisonContext = readLibyaTeamComparison(location.search,m.data);
+    setTeamOptions($("libyaCompareA"),"Selecciona el equipo A",comparisonContext.present ? comparisonContext.teamIds[0] || "" : initial);
+    setTeamOptions($("libyaCompareB"),"Selecciona el equipo B",comparisonContext.teamIds[1] || "");
     $("libyaStandingsSource").append(link(m.data.competition.source_url,"Global Sports Archive"),document.createTextNode(" · consulta "+day(m.asOf)+". * Ajuste de −2 puntos publicado para Al Watan y Shabab Al Ghar, corroborado en "),link("https://www.sofascore.com/football/tournament/libya/premier-league/16641","Sofascore"),document.createTextNode(". Las diferencias con GioScore se documentan al pie."));
     wire();renderStandings();renderTeam();updatePositions();applyPlayers();renderComparison();renderSources();renderPlayerCoverage();
+    if (comparisonContext.reason) $("libyaTeamReportStatus").textContent = comparisonContext.reason;
     $("libyaContent").hidden=false;
     const requestedPlayer=params.get("player"),player=[...m.players,...m.rosterPlayers].find(p=>p.id===requestedPlayer);
-    if(player) {if(m.rosterPlayers.some(p=>p.id===player.id)){$("libyaPlayerScope").value="rosters";changeScope();}showPlayer(player);}
+    if(player && !(comparisonContext.present && location.hash === "#comparar")) {if(m.rosterPlayers.some(p=>p.id===player.id)){$("libyaPlayerScope").value="rosters";changeScope();}showPlayer(player);}
     if(requested&&!initial)$("libyaStatus").textContent+=" El equipo del enlace no pertenece al catálogo de Libia; selecciona uno de sus clubes.";
     if(location.hash && document.getElementById(location.hash.slice(1))) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
   } catch(e) {
