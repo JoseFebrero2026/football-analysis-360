@@ -1,0 +1,384 @@
+{
+  "schema": "fa360.libya-results-delta-v1",
+  "status": "candidate_not_imported",
+  "competition_id": "LBY_1_premier-league",
+  "season": "2026/27",
+  "round": 6,
+  "retrieved_date": "2026-12-10",
+  "baseline": {
+    "dataset_id": "fa360-libya-public-snapshot-2026-12-10",
+    "blob_sha": "f0a6c87a86bed834ea4bfc756ef13ab49d99960f",
+    "matches": 13
+  },
+  "checks": {
+    "mergeable_candidates": 12,
+    "held": 1,
+    "reported_fixtures_cross_checked": 13,
+    "potential_sample_after_review": 25,
+    "scope": "Not a complete fixture register. No recomputation of group standings from this partial sample; elimination of duplicate or reversed date/pair entries is required before integration."
+  },
+  "results": [
+    {
+      "id": "ly-2026-12-02-al-ittihad-misrata-al-bashaer",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-1",
+      "date": "2026-12-02",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-ittihad-misrata",
+      "away_team_id": "ly-al-bashaer",
+      "home_goals": 1,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371303&lang=ar",
+      "source_ids": {
+        "jdwel": "266975"
+      },
+      "sources": [
+        "https://jdwel.com/match/266975",
+        "https://lana.gov.ly/post.php?id=371303&lang=ar",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-03-al-taawon-al-tahaddy",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-03",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-taawon",
+      "away_team_id": "ly-al-tahaddy",
+      "home_goals": 0,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://alwasat.ly/news/487259",
+      "source_ids": {
+        "jdwel": "266974"
+      },
+      "sources": [
+        "https://jdwel.com/match/266974",
+        "https://alwasat.ly/news/487259"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-03-al-malaab-al-libi-al-madina",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-1",
+      "date": "2026-12-03",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-malaab-al-libi",
+      "away_team_id": "ly-al-madina",
+      "home_goals": 0,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371420&lang=ar",
+      "source_ids": {
+        "jdwel": "266977"
+      },
+      "sources": [
+        "https://jdwel.com/match/266977",
+        "https://lana.gov.ly/post.php?id=371420&lang=ar",
+        "https://www.sofascore.com/football/match/libyan-stadium-al-madina-tripoli-sc/taadsePld",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-03-al-ittihad-tripoli-asswehly",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-1",
+      "date": "2026-12-03",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-ittihad-tripoli",
+      "away_team_id": "ly-asswehly",
+      "home_goals": 1,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://jdwel.com/match/266978",
+      "source_ids": {
+        "jdwel": "266978"
+      },
+      "sources": [
+        "https://jdwel.com/match/266978",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-04-al-batnan-al-afreky",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-04",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-batnan",
+      "away_team_id": "ly-al-afreky",
+      "home_goals": 0,
+      "away_goals": 0,
+      "status": "finished",
+      "source_url": "https://jdwel.com/match/266979",
+      "source_ids": {
+        "jdwel": "266979"
+      },
+      "sources": [
+        "https://jdwel.com/match/266979",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-04-darnes-al-sharara",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-04",
+      "kickoff_utc": null,
+      "home_team_id": "ly-darnes",
+      "away_team_id": "ly-al-sharara",
+      "home_goals": 2,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://jdwel.com/match/266980",
+      "source_ids": {
+        "jdwel": "266980"
+      },
+      "sources": [
+        "https://jdwel.com/match/266980",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-04-al-watan-assabah",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-1",
+      "date": "2026-12-04",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-watan",
+      "away_team_id": "ly-assabah",
+      "home_goals": 1,
+      "away_goals": 0,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371434&lang=ar",
+      "source_ids": {
+        "jdwel": "266981"
+      },
+      "sources": [
+        "https://jdwel.com/match/266981",
+        "https://lana.gov.ly/post.php?id=371434&lang=ar",
+        "https://jdwel.com/competition/libyan-premier-league/",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-04-al-shomooa-olympic-azzawiya",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-1",
+      "date": "2026-12-04",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-shomooa",
+      "away_team_id": "ly-olympic-azzawiya",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371434&lang=ar",
+      "source_ids": {
+        "jdwel": "266982"
+      },
+      "sources": [
+        "https://jdwel.com/match/266982",
+        "https://lana.gov.ly/post.php?id=371434&lang=ar",
+        "https://jdwel.com/competition/libyan-premier-league/",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-05-al-akhdar-new-benghazi",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-05",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-akhdar",
+      "away_team_id": "ly-new-benghazi",
+      "home_goals": 1,
+      "away_goals": 0,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371537&lang=ar",
+      "source_ids": {
+        "jdwel": "266983"
+      },
+      "sources": [
+        "https://jdwel.com/match/266983",
+        "https://lana.gov.ly/post.php?id=371537&lang=ar",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-05-khaleej-sirte-al-hilal-benghazi",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-05",
+      "kickoff_utc": null,
+      "home_team_id": "ly-khaleej-sirte",
+      "away_team_id": "ly-al-hilal-benghazi",
+      "home_goals": 0,
+      "away_goals": 1,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371537&lang=ar",
+      "source_ids": {
+        "jdwel": "266984"
+      },
+      "sources": [
+        "https://jdwel.com/match/266984",
+        "https://lana.gov.ly/post.php?id=371537&lang=ar",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-05-military-union-al-sadaqa",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-05",
+      "kickoff_utc": null,
+      "home_team_id": "ly-military-union",
+      "away_team_id": "ly-al-sadaqa",
+      "home_goals": 2,
+      "away_goals": 0,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371537&lang=ar",
+      "source_ids": {
+        "jdwel": "266985"
+      },
+      "sources": [
+        "https://jdwel.com/match/266985",
+        "https://lana.gov.ly/post.php?id=371537&lang=ar",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    },
+    {
+      "id": "ly-2026-12-06-al-nasr-benghazi-al-ahli-benghazi",
+      "competition_id": "LBY_1_premier-league",
+      "season": "2026/27",
+      "round": 6,
+      "group": "group-2",
+      "date": "2026-12-06",
+      "kickoff_utc": null,
+      "home_team_id": "ly-al-nasr-benghazi",
+      "away_team_id": "ly-al-ahli-benghazi",
+      "home_goals": 0,
+      "away_goals": 0,
+      "status": "finished",
+      "source_url": "https://lana.gov.ly/post.php?id=371622&lang=ar",
+      "source_ids": {
+        "jdwel": "266986"
+      },
+      "sources": [
+        "https://jdwel.com/match/266986",
+        "https://lana.gov.ly/post.php?id=371622&lang=ar",
+        "https://lana.gov.ly/post.php?id=371540&lang=ar",
+        "https://alwasat.ly/news/487872"
+      ],
+      "retrieved_date": "2026-12-10",
+      "verification": "crosschecked_candidate_not_imported",
+      "video_url": null
+    }
+  ],
+  "held": [
+    {
+      "date": "2026-12-03",
+      "team_ids": [
+        "ly-al-majd",
+        "ly-al-khums"
+      ],
+      "home_team_id": null,
+      "away_team_id": null,
+      "score_candidate_by_team": {
+        "ly-al-majd": 3,
+        "ly-al-khums": 1
+      },
+      "reason": "The LANA report calls Al Khums the host, while Sofascore and other match pages list Al Majd first. A separate Al Wasat same-day report prints 2–1 in its text; its round summary and LANA say 3–1. Hold the full row until a fixture/official record resolves discrepancies.",
+      "sources": [
+        "https://lana.gov.ly/post.php?id=371423&lang=ar",
+        "https://alwasat.ly/news/487872",
+        "https://alwasat.ly/news/487259",
+        "https://www.sofascore.com/ar/football/match/al-majd-tripoli-scs-al-khums-sc/uaadsROld"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "match_id": "ly-2026-12-03-al-malaab-al-libi-al-madina",
+      "player_id": "ly-player-loren-zuniga",
+      "type": "goal",
+      "period": "first_half",
+      "minute": null,
+      "assist": null,
+      "video_start_seconds": null,
+      "video_end_seconds": null,
+      "source_observations": [
+        {
+          "reported_minute": 15,
+          "url": "https://lana.gov.ly/post.php?id=371420&lang=ar"
+        },
+        {
+          "reported_minute": 17,
+          "url": "https://www.sofascore.com/football/match/libyan-stadium-al-madina-tripoli-sc/taadsePld"
+        }
+      ]
+    }
+  ],
+  "coverage_notes": [
+    "The summary with twelve fixtures omits Al Ta'awon 0–1 Al Tahaddy; direct Jdwel page and the separate Al Wasat recap place it in Matchweek 6.",
+    "Assabah 1–2 Al Ahli Tripoli on 9 December is a postponed Matchweek 5 fixture, already present.",
+    "Darbah's 3–3 between Military Union and Al Sadaqa and 0–0 between Al Shomooa and Olympic are contradicted by the linked sources.",
+    "No bookmaker data, scraped feeds, player metrics, kickoffs or video marks copied from these pages."
+  ]
+}
