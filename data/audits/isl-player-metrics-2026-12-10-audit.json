@@ -1,0 +1,483 @@
+{
+  "schema": "fa360.isl.player-metrics-audit-v1",
+  "checked_at": "2026-12-10T08:30:55Z",
+  "candidate": "isl-player-metrics-2026-12-10.json",
+  "candidate_sha256": "5e484ce8af392468cd39b0a8425bb1bc90c940cc5ebafc6d748dd53c81a527bc",
+  "source_method": "Lectura de tablas públicas en navegador; filas de nombre/perfil y club/GP/valor emparejadas solo tras verificar igual longitud. La paginación More se agotó únicamente cuando se declara true.",
+  "categories": {
+    "goals": {
+      "rows": 71,
+      "unique_player_ids": 71,
+      "represented_clubs": 13,
+      "sum_by_club": {
+        "1101": 7,
+        "1102": 14,
+        "1252": 9,
+        "1499": 7,
+        "1874": 13,
+        "2354": 3,
+        "3234": 12,
+        "496": 15,
+        "498": 10,
+        "504": 13,
+        "505": 11,
+        "506": 4,
+        "656": 12
+      },
+      "roster_id_unmatched": [],
+      "pagination_exhausted": true
+    },
+    "assists": {
+      "rows": 70,
+      "unique_player_ids": 70,
+      "represented_clubs": 13,
+      "sum_by_club": {
+        "1101": 3,
+        "1102": 10,
+        "1252": 5,
+        "1499": 3,
+        "1874": 12,
+        "2354": 2,
+        "3234": 7,
+        "496": 13,
+        "498": 9,
+        "504": 11,
+        "505": 10,
+        "506": 2,
+        "656": 10
+      },
+      "roster_id_unmatched": [],
+      "pagination_exhausted": true
+    },
+    "shots": {
+      "rows": 215,
+      "unique_player_ids": 215,
+      "represented_clubs": 13,
+      "sum_by_club": {
+        "1101": 98,
+        "1102": 133,
+        "1252": 108,
+        "1499": 80,
+        "1874": 182,
+        "2354": 51,
+        "3234": 102,
+        "496": 125,
+        "498": 94,
+        "504": 139,
+        "505": 151,
+        "506": 91,
+        "656": 114
+      },
+      "roster_id_unmatched": [
+        {
+          "isl_player_id": "233514",
+          "club_id": "1101"
+        }
+      ],
+      "pagination_exhausted": true
+    },
+    "chances_created": {
+      "rows": 205,
+      "unique_player_ids": 205,
+      "represented_clubs": 13,
+      "sum_by_club": {
+        "1101": 60,
+        "1102": 79,
+        "1252": 67,
+        "1499": 50,
+        "1874": 113,
+        "2354": 30,
+        "3234": 62,
+        "496": 75,
+        "498": 63,
+        "504": 87,
+        "505": 100,
+        "506": 54,
+        "656": 63
+      },
+      "roster_id_unmatched": [
+        {
+          "isl_player_id": "233514",
+          "club_id": "1101"
+        }
+      ],
+      "pagination_exhausted": true
+    }
+  },
+  "player_union_count": 239,
+  "minutes_null_count": 239,
+  "position_available_count": 238,
+  "cross_category_appearance_conflicts": [],
+  "rights_review": {
+    "access": "public_no_login_no_payment",
+    "open_reuse_license_verified": false,
+    "site_footer": "© 2026 Indian Super League - All Rights Reserved.",
+    "assessment": "La consulta pública gratuita no acredita una licencia abierta de redistribución, una API autorizada ni un SLA de actualización. Este candidato conserva datos factuales y enlaces de atribución, sin escudos, retratos ni textos de perfiles. No se ha contactado al titular ni asumido derechos comerciales.",
+    "official_contact_url": "https://www.indiansuperleague.com/contact-us"
+  },
+  "limitations": [
+    "La tabla de cada categoría es un ranking publicado, no un registro completo de todos los futbolistas.",
+    "Los perfiles individuales consultados no permiten atribuir minutos con rigor a 2026/27: Chiki ofrece ALL y el perfil de Isak ofrece 2024-25 sin opción 2026/27.",
+    "Las posiciones proceden del directorio previamente revisado, vinculado por temporada, club e ID oficial, con su fecha individual de consulta; no se vuelca el archivo original.",
+    "No se utilizan APIs privadas, cabeceras de autenticación ni proveedores bloqueados."
+  ],
+  "club_reconciliation": {
+    "reference_candidate": "isl-club-totals-2026-12-10.json",
+    "reference_checked_at": "2026-12-10T08:23:13Z",
+    "rows": [
+      {
+        "isl_club_id": "656",
+        "club_name": "Bengaluru FC",
+        "metric": "goals",
+        "published_player_sum": 12,
+        "club_total": 13,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "656",
+        "club_name": "Bengaluru FC",
+        "metric": "shots",
+        "published_player_sum": 114,
+        "club_total": 115,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "656",
+        "club_name": "Bengaluru FC",
+        "metric": "chances_created",
+        "published_player_sum": 63,
+        "club_total": 63,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1874",
+        "club_name": "Mohun Bagan Super Giant",
+        "metric": "goals",
+        "published_player_sum": 13,
+        "club_total": 13,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1874",
+        "club_name": "Mohun Bagan Super Giant",
+        "metric": "shots",
+        "published_player_sum": 182,
+        "club_total": 182,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1874",
+        "club_name": "Mohun Bagan Super Giant",
+        "metric": "chances_created",
+        "published_player_sum": 113,
+        "club_total": 113,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "504",
+        "club_name": "NorthEast United FC",
+        "metric": "goals",
+        "published_player_sum": 13,
+        "club_total": 13,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "504",
+        "club_name": "NorthEast United FC",
+        "metric": "shots",
+        "published_player_sum": 139,
+        "club_total": 139,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "504",
+        "club_name": "NorthEast United FC",
+        "metric": "chances_created",
+        "published_player_sum": 87,
+        "club_total": 87,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "496",
+        "club_name": "FC GOA",
+        "metric": "goals",
+        "published_player_sum": 15,
+        "club_total": 15,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "496",
+        "club_name": "FC GOA",
+        "metric": "shots",
+        "published_player_sum": 125,
+        "club_total": 125,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "496",
+        "club_name": "FC GOA",
+        "metric": "chances_created",
+        "published_player_sum": 75,
+        "club_total": 75,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "505",
+        "club_name": "Chennaiyin FC",
+        "metric": "goals",
+        "published_player_sum": 11,
+        "club_total": 12,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "505",
+        "club_name": "Chennaiyin FC",
+        "metric": "shots",
+        "published_player_sum": 151,
+        "club_total": 152,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "505",
+        "club_name": "Chennaiyin FC",
+        "metric": "chances_created",
+        "published_player_sum": 100,
+        "club_total": 100,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "498",
+        "club_name": "Kerala Blasters FC",
+        "metric": "goals",
+        "published_player_sum": 10,
+        "club_total": 10,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "498",
+        "club_name": "Kerala Blasters FC",
+        "metric": "shots",
+        "published_player_sum": 94,
+        "club_total": 94,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "498",
+        "club_name": "Kerala Blasters FC",
+        "metric": "chances_created",
+        "published_player_sum": 63,
+        "club_total": 63,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1252",
+        "club_name": "Punjab FC",
+        "metric": "goals",
+        "published_player_sum": 9,
+        "club_total": 9,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1252",
+        "club_name": "Punjab FC",
+        "metric": "shots",
+        "published_player_sum": 108,
+        "club_total": 108,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1252",
+        "club_name": "Punjab FC",
+        "metric": "chances_created",
+        "published_player_sum": 67,
+        "club_total": 67,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "3234",
+        "club_name": "Sporting Club Delhi",
+        "metric": "goals",
+        "published_player_sum": 12,
+        "club_total": 13,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "3234",
+        "club_name": "Sporting Club Delhi",
+        "metric": "shots",
+        "published_player_sum": 102,
+        "club_total": 103,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "3234",
+        "club_name": "Sporting Club Delhi",
+        "metric": "chances_created",
+        "published_player_sum": 62,
+        "club_total": 62,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1102",
+        "club_name": "East Bengal FC",
+        "metric": "goals",
+        "published_player_sum": 14,
+        "club_total": 14,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1102",
+        "club_name": "East Bengal FC",
+        "metric": "shots",
+        "published_player_sum": 133,
+        "club_total": 133,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1102",
+        "club_name": "East Bengal FC",
+        "metric": "chances_created",
+        "published_player_sum": 79,
+        "club_total": 79,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1101",
+        "club_name": "Churchill Brothers",
+        "metric": "goals",
+        "published_player_sum": 7,
+        "club_total": 7,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1101",
+        "club_name": "Churchill Brothers",
+        "metric": "shots",
+        "published_player_sum": 98,
+        "club_total": 98,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1101",
+        "club_name": "Churchill Brothers",
+        "metric": "chances_created",
+        "published_player_sum": 60,
+        "club_total": 60,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "1499",
+        "club_name": "Odisha FC",
+        "metric": "goals",
+        "published_player_sum": 7,
+        "club_total": 8,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "1499",
+        "club_name": "Odisha FC",
+        "metric": "shots",
+        "published_player_sum": 80,
+        "club_total": 81,
+        "difference_club_minus_players": 1,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "1499",
+        "club_name": "Odisha FC",
+        "metric": "chances_created",
+        "published_player_sum": 50,
+        "club_total": 50,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "506",
+        "club_name": "Mumbai City FC",
+        "metric": "goals",
+        "published_player_sum": 4,
+        "club_total": 4,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "506",
+        "club_name": "Mumbai City FC",
+        "metric": "shots",
+        "published_player_sum": 91,
+        "club_total": 91,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "506",
+        "club_name": "Mumbai City FC",
+        "metric": "chances_created",
+        "published_player_sum": 54,
+        "club_total": 54,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      },
+      {
+        "isl_club_id": "2354",
+        "club_name": "Inter Kashi",
+        "metric": "goals",
+        "published_player_sum": 3,
+        "club_total": 5,
+        "difference_club_minus_players": 2,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "2354",
+        "club_name": "Inter Kashi",
+        "metric": "shots",
+        "published_player_sum": 51,
+        "club_total": 53,
+        "difference_club_minus_players": 2,
+        "status": "source_totals_differ"
+      },
+      {
+        "isl_club_id": "2354",
+        "club_name": "Inter Kashi",
+        "metric": "chances_created",
+        "published_player_sum": 30,
+        "club_total": 30,
+        "difference_club_minus_players": 0,
+        "status": "equal"
+      }
+    ],
+    "unexplained_difference_count": 10,
+    "handling": "Se conservan los valores originales de cada fuente. No se atribuye la diferencia a autogoles o errores sin evidencia adicional, ni se rellenan jugadores ausentes para cuadrar totales."
+  }
+}
