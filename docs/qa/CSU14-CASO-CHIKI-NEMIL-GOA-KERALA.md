@@ -26,3 +26,9 @@ Dar a Isak dos líneas de pase: **una llegada corta y otra a diferente altura**.
 - Aislar el contexto **un partido** de cualquier total o clasificación 2026/27. El cruce interno de minutos sirve para validar este encuentro; no son minutos de temporada ni se usarán para calcular por 90. No adjuntar ni publicar el fichero de origen de terceros.
 - Si no existe material verificado para el jugador o partido seleccionado, mostrar «No hay evidencia de partido para esta lectura». Los mapas de acciones con balón no prueban movimientos sin balón.
 - Para búsquedas, probar `Chiki`, `Chiki Borrego`, `Christian Borrego Isabel` y `186472` como alias del mismo ID, sin añadir otra fila; `157105` para Nemil. Este documento no modifica la interfaz.
+
+## Continuación del caso publicado en #108 · una sola pasada de vídeo
+
+En la [repetición horizontal oficial](https://www.youtube.com/watch?v=mqe2MK5Flw0), localizar el doble cambio del 64′ y seguir hasta el 75′. El acta sitúa los remates a puerta de Nemil en el 65′ y 75′ y su gol en el 67′. Antes de los dos primeros disparos Goa va 0–2 y ya están Isak y Sitroy: comparar qué alternativas de pase se ven en el primero y cómo llega al área en el segundo. Incluir el remate sin gol del 75′ para no estudiar solo aciertos. Si una opción está fuera de plano, no puntuarla como inexistente. No afirmar que los cambios causaron la mejora. Nemil sale al 86′: en el gol de Chiki al 90+4′ **no está en campo**. El ejercicio de las dos llegadas es una hipótesis, no un movimiento coordinado verificado en esos dos goles.
+
+La ficha de YouTube identifica al canal oficial y la repetición horizontal (2:11:25). En la comprobación del 10/12 el reproductor no entregó imagen; Sony LIV redirigió a su portada sin abrir el partido. Segundos de inicio/fin, fotogramas y mecanismo previo al tiro quedan pendientes; no enlazar al 65′ de vídeo por el minuto 65′ de juego.
