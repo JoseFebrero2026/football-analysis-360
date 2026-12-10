@@ -14,7 +14,7 @@ function setup(mode = "immediate") {
 }
 
 test("referencias de narración: enlaces reales, dos eventos únicos, añadido y registros conservados", {skip:!chrome&&"Requiere Chromium",timeout:60000}, async () => withPage("tests/fixtures/study-video-references.html", async ({send,evaluate,wait}) => {
- await wait('document.querySelector("#studyVideoReferences").dataset.status==="transcript-references-only"');
+ await wait('document.querySelector("#studyVideoReferences")?.dataset.status==="transcript-references-only"');
  assert.equal(await evaluate('document.querySelectorAll(".study-video-link").length'), 3);
  assert.equal(await evaluate('document.querySelectorAll("button[data-review-event]").length'), 4);
  assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'), /^Visionado de acciones2 acciones/);
