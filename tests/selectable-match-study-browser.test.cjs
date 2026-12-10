@@ -79,7 +79,7 @@ test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registro
 }));
 
 test("Estudios reutilizables: un ID desconocido no abre Goa y permite seleccionar un partido válido", opts, async () => withPage("estudio-partido.html?match=999999", async ({evaluate,wait}) => {
-  await wait('document.querySelector("#studyStatus").dataset.error==="true"');
+  await wait('document.querySelector("#studyStatus")?.dataset.error==="true"');
   assert.equal(await evaluate('document.querySelector("#studyContent").hidden'), true);
   assert.equal(await evaluate('document.querySelector("#studyPrint").disabled'), true);
   assert.equal(await evaluate('document.querySelectorAll("#studyShotMap [data-event-id]").length'), 0);

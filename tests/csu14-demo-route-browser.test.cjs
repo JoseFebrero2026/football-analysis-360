@@ -103,7 +103,7 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
     await capture("05-comparacion-nemil-chiki");
     await click(".icp-reading-evidence a");
-    await wait('location.pathname.endsWith("/caso-goa-kerala.html") && !document.querySelector("#studyPrint").disabled');
+    await wait('location.pathname.endsWith("/caso-goa-kerala.html") && document.querySelector("#studyPrint")?.disabled === false');
     for (const [id, value] of [["studyTeam", "t_2KWKFi"], ["studyPlayer", "p_0irspC"], ["studyPeriod", "SecondHalf"], ["studyScoreState", "behind"]]) {
       await evaluate(`{const control=document.getElementById(${JSON.stringify(id)});control.value=${JSON.stringify(value)};control.dispatchEvent(new Event("change"));}`);
     }
