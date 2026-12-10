@@ -10,7 +10,7 @@ const source=fs.readFileSync(path.resolve(__dirname,"../assets/fa360-presentatio
 const app={};
 vm.runInNewContext(source,{window:app,document:{readyState:"loading",addEventListener(){}},console},{filename:"fa360-presentation.js"});
 const compute=app.FA360Presentation.teamStats;
-test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
+test("La portada usa identidad FA360 y conserva fuentes verificables",()=>{
  assert.match(html,/id="homeWatermark"/);
  assert.match(html,/id="navCrest"/);
  assert.match(html,/class="league-emblem"/);
@@ -18,7 +18,8 @@ test("La portada usa identidad FA360 y mantiene auditoria de liga",()=>{
  assert.match(html,/id="liveGames">—<\/strong><small>Partidos de FC Goa<\/small>/);
  assert.match(html,/fa360-club-theme\.js/);
  assert.doesNotMatch(html,/fa360-three-lane-pitch\.js/);
- assert.match(html,/fa360-league-audit\.js/);
+ assert.doesNotMatch(html,/fa360-league-audit\.js/);
+ assert.match(source,/isl-current-results-engine\.js/);
  assert.match(html,/fa360-presentation\.js/);
  assert.match(css,/\.club-watermark img/);
  assert.match(css,/\.page-shell\{position:relative;z-index:1/);
@@ -38,10 +39,11 @@ test("La portada no crea marcadores: el calculo auxiliar usa resultados disponib
  const r=compute(data,"FC GOA");
  assert.equal(r.played,3);assert.equal(r.wins,1);assert.equal(r.draws,1);assert.equal(r.losses,1);
 });
-test("No se presentan los seis partidos incompletos como temporada oficial",()=>{
- assert.match(source,/FA360LeagueAudit\?\.audit/);
- assert.match(source,/No se puede confirmar la clasificación oficial/);
- assert.match(source,/Contraste|Verificación cruzada/);
+test("El balance de portada usa el paquete diario sin atribuirse posición oficial",()=>{
+ assert.match(source,/currentEngine\.createCurrentResultsStore/);
+ assert.match(source,/includeAdvanced:false/);
+ assert.match(source,/Balance calculado de estos marcadores, no posición oficial de liga/);
+ assert.doesNotMatch(source,/fc-goa-isl-2026-12-06/);
  assert.match(html,/Ver clasificación oficial ISL/);
  assert.match(html,/No se mostrarán contadores de liga hasta verificar/);
  assert.doesNotMatch(html,/id="visual"/);

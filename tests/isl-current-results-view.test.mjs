@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {validateCurrentResults,validateCurrentStatus,currentTeam,latestCurrentMatches,createCurrentResultsStore,CURRENT_RESULTS_URLS} from "../fa360/isl-current-results-view.js";
 import {fixture,status,advanced,advancedManifest} from "./fixtures/isl-current-results.cjs";
+import {currentResultsContext,currentSelectorName,currentTeamEvidence} from "../fa360/isl-current-results-engine.js";
 function responses(payloads){return async url=>{const key=Object.keys(CURRENT_RESULTS_URLS).find(k=>CURRENT_RESULTS_URLS[k]===url);const value=url===payloads.advanced?.path?payloads.advancedSnapshot:payloads[key];if(value instanceof Error)throw value;return{ok:true,json:async()=>structuredClone(value)}}}
 
 test("Acepta partidos y balances conciliados, conserva separado el corte avanzado",async()=>{
@@ -50,4 +51,30 @@ test("Estado de comprobación inválido no borra datos; ausencia inicial no se c
  const store=createCurrentResultsStore({fetcher:responses(payloads)});await store.refresh();
  assert.equal(store.state.data,null);assert.equal(store.state.status,null);assert.equal(store.state.advanced,null);assert.equal(store.state.dataError,true);
  assert.throws(()=>validateCurrentStatus(payloads.status));
+});
+
+test("El modo de balance diario consulta solo resultados y estado, sin métricas avanzadas",async()=>{
+ const payloads={data:fixture(),status:status()},calls=[],read=responses(payloads);
+ const store=createCurrentResultsStore({includeAdvanced:false,fetcher:async url=>{calls.push(url);return read(url)}});
+ await store.refresh();
+ assert.deepEqual(calls,[CURRENT_RESULTS_URLS.data,CURRENT_RESULTS_URLS.status]);
+ assert.equal(store.state.advanced,null);assert.equal(currentResultsContext(store.state).warning,false);
+});
+test("Selector y evidencias conservan alias de enlaces y no asignan toda la liga a un club ajeno",()=>{
+ const data=fixture();data.teams[2].team="Churchill Brothers SC";data.teams[3].team="Inter Kashi";
+ for(const [selected,id] of [["FC GOA","1"],["Churchill Brothers","3"],["Inter Kashi FC","4"]]){
+  const club=currentTeam(data,selected);assert.equal(club.isl_club_id,id);
+  assert.equal(currentTeam(data,currentSelectorName(club)),club);
+ }
+ assert.equal(currentSelectorName("Churchill Brothers SC"),"Churchill Brothers");
+ assert.equal(latestCurrentMatches(data,"").length,1);assert.deepEqual(latestCurrentMatches(data,"Club ajeno"),[]);
+ assert.equal(currentTeamEvidence({data,status:status()},"Club ajeno").available,false);
+ const evidence=currentTeamEvidence({data,status:status()},"FC GOA");
+ assert.equal(evidence.rows.length,1);assert.equal(evidence.team.isl_club_id,"1");assert.match(evidence.reason,/09\/12\/2026/);
+});
+test("Un estado de consulta discordante no cambia el corte de los resultados mostrados",()=>{
+ const data=fixture(),state={data,status:{...status(),latest_result_date:"2026-12-10",match_count:2}};
+ const context=currentResultsContext(state);
+ assert.equal(context.cut,"2026-12-09");assert.equal(context.checkedAt,data.checked_at);assert.equal(context.warning,true);
+ assert.match(context.message,/momentos distintos/);assert.match(currentTeamEvidence(state,"FC GOA").reason,/09\/12\/2026/);
 });

@@ -22,7 +22,7 @@ test("CSU14: portada, Piloto ISL, Rival, PDF y Scouting enlazan en Chromium",
       await evaluate(`void document.querySelector(${JSON.stringify(selector)}).click()`);
     }
 
-    await wait('document.querySelector("#navCrest")?.naturalWidth > 0 && !document.querySelector("#liveCoverage")?.textContent.includes("Contrastando")');
+    await wait('document.querySelector("#navCrest")?.naturalWidth > 0 && document.querySelector("#homeResultsRefresh")?.disabled === false && document.querySelector("#liveGames")?.textContent !== "—"');
     await capture("01-portada");
     await click('header nav a[href="./piloto-isl.html"]');
     await wait('location.pathname.endsWith("/piloto-isl.html") && document.querySelector("#currentClub")?.disabled === false');
