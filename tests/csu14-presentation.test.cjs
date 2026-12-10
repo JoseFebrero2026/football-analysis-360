@@ -123,3 +123,16 @@ test("La portada prioriza exactamente cinco funciones y conserva las herramienta
  assert.match(css,/\.core-priorities\{display:grid/);
  assert.match(css,/@media\(max-width:650px\)\{\.core-priorities\{grid-template-columns:1fr/);
 });
+
+
+test("El guion del 14 sigue el recorrido público y declara cobertura espacial por partido",()=>{
+ const route=html.match(/<h3>Recorrido de la presentación · 14 diciembre<\/h3>\s*<ul class="small-list">([\s\S]*?)<\/ul>/)?.[1];
+ assert.ok(route,"Guion público visible");
+ const steps=["resultados actuales","Rival","Scouting","Nemil y Chiki","Goa–Kerala"].map(label=>route.indexOf(label));
+ assert.ok(steps.every((at,i)=>at>=0&&(i===0||at>steps[i-1])),"Orden de resultados a caso profesional");
+ assert.doesNotMatch(route,/privad|planificador/i);
+ assert.match(html,/href="\.\/piloto-isl\.html#actual">Comenzar por los resultados actuales/);
+ assert.match(html,/ampliación pendiente de comprobar con sesión autorizada/);
+ assert.match(html,/cobertura espacial actual se limita a partidos identificados/);
+ assert.doesNotMatch(html,/No existe confirmación de eventos de pase/);
+});

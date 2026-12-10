@@ -1,5 +1,6 @@
 /* FOOTBALL ANALYSIS 360° — Liga piloto: ISL. 
- * Corte factual 06/12/2026, datos actuales vs. histórico 2021/22.
+ * Balance archivado al 06/12/2026; catálogo de clubes recuperable desde el diario.
+ * Los resultados diarios, los goles y el histórico mantienen sus cortes propios.
  * No usa datos sintéticos ni infiere información de eventos ausentes.
  */
 (function(global){
@@ -292,14 +293,29 @@ async function boot(){
   state[name]=r.status==="fulfilled"?r.value:null;
   if(r.status!=="fulfilled")put("sourceErrors","Hay fuentes inaccesibles. Se omiten los campos afectados sin sustituirlos por datos simulados.");
  }
- if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT){
-  const names=[...new Set(state.live.matches.flatMap(x=>[x.home,x.away]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ let names=[];
+ if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT&&Array.isArray(state.live.matches))
+  names=[...new Set(state.live.matches.flatMap(x=>[x?.home,x?.away]).filter(x=>typeof x==="string"&&x.trim()))].sort((a,b)=>a.localeCompare(b,"es"));
+ if(!names.length){
+  // Un archivo sin catálogo utilizable tampoco acredita el balance archivado.
+  state.live=null;
+  try{
+   const daily=await import("../fa360/isl-current-results-engine.js?v=20261210-daily-context");
+   const snapshot=daily.validateCurrentResults(await get(daily.CURRENT_RESULTS_URLS.data));
+   names=snapshot.teams.map(daily.currentSelectorName).sort((a,b)=>a.localeCompare(b,"es"));
+   put("sourceErrors","Catálogo de clubes recuperado de los resultados diarios, con partidos incluidos hasta "+daily.formatCurrentDay(snapshot.latest_result_date)+
+    ". No hay una copia semanal válida: el balance archivado del 06/12 conserva su estado N/D.");
+  }catch(e){
+   put("sourceErrors","No se ha podido obtener un catálogo de clubes válido. Los selectores siguen deshabilitados. Vuelve a cargar la página para consultar de nuevo los clubes.");
+  }
+ }
+ if(names.length){
   fillSelect("currentClub",names,"");
   const visual=$("visualCurrentClub");
   if(visual){
    clear(visual);const empty=el("option","","Seleccionar equipo de la ISL…");empty.value="";visual.append(empty);
    for(const name of names){const opt=el("option","",name);opt.value=name;visual.append(opt)}
-   visual.disabled=!names.length;
+   visual.disabled=false;
   }
  }
  const r=$("currentClub");setTheme("");if(r&&!r.disabled)renderCurrent();

@@ -4,6 +4,7 @@
 const d=w.document;
 const catalogue="./data/verified/isl-club-totals-2026-12-07.json";
 const by=id=>d.getElementById(id);
+let catalogueReady=false;
 function initialize(items){
  const names=items.filter(c=>c&&typeof c.name==="string"&&c.name.trim()&&c.isl_club_id)
   .map(c=>c.name).sort((a,b)=>a.localeCompare(b,"es"));
@@ -14,8 +15,10 @@ function initialize(items){
   for(const name of names)sel.add(new Option(name,name));
   sel.disabled=false;
  }
+ catalogueReady=true;
 }
 function refresh(){
+ if(!catalogueReady)return;
  const club=by("homeRivalClub")?.value||"";
  const a=by("homeRivalOpen");if(a){
   a.href=club?"./demo-csu5.html?team="+encodeURIComponent(club)+"#rival":"./demo-csu5.html#rival";
@@ -42,12 +45,14 @@ async function load(){
    throw Error("Fuente incompatible");
   initialize(c.clubs);
  }catch(e){
+  catalogueReady=false;
   for(const id of ["homeRivalClub","homePrivateClub"]){
    const el=by(id);if(!el)continue;el.replaceChildren(new Option("Catálogo ISL no disponible",""));el.disabled=true;
   }
   for(const id of ["homeRivalOpen","homePrivateOpen"]){
-   const a=by(id);if(a){a.textContent="Catálogo no disponible · usar selector en el módulo ›";a.href=id==="homeRivalOpen"?"./demo-csu5.html#rival":"./index.html#5/5";a.removeAttribute("aria-disabled");a.removeAttribute("tabindex")}
+   const a=by(id);if(a){a.textContent="Catálogo no disponible · usar selector en el módulo ›";a.href=id==="homeRivalOpen"?"./demo-csu5.html#rival":"./index.html#5/5";a.removeAttribute("aria-disabled");a.tabIndex=0}
   }
+  return;
  }
  refresh();
 }
