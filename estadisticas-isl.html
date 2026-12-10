@@ -32,7 +32,9 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 @media(max-width:850px){.nd{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.nd{grid-template-columns:1fr}.stats-bar-row{grid-template-columns:minmax(90px,130px) minmax(60px,1fr) 50px;gap:6px;font-size:10px}.panel{padding:15px}}
 @media print{header nav,.controls,#statsBars{display:none!important}.panel{box-shadow:none;break-inside:avoid}body{background:white}main{padding:8px}table{font-size:10px}thead th{background:#12384b!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding:5px}}
-</style></head>
+</style>
+<link rel="stylesheet" href="./assets/fa360-current-results.css?v=20261210-daily">
+</head>
 <body>
 <header><div class="inner"><div><strong>FOOTBALL ANALYSIS 360°</strong><small>Del análisis a la toma de decisiones</small></div>
 <nav aria-label="Navegación principal"><a href="./presentacion-csu14.html">Inicio</a><a href="./piloto-isl.html">Competiciones</a><a href="./demo-csu5.html#compare">Comparar equipos</a><a href="./scouting.html">Jugadores</a></nav></div></header>
@@ -42,7 +44,8 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 <p class="lead">Todos los equipos de la misma competición, temporada y corte documental. Compara los totales y tasas por partido de goles, remates, ocasiones y puntos. Los valores provienen de un archivo documentado en el proyecto; no equivalen a eventos espaciales ni sustituyen una auditoría independiente del proveedor.</p>
 <div id="statsStatus" class="notice" role="status" aria-live="polite">Comprobando identidad de competición, consistencia y procedencia…</div>
 </section>
-<section class="panel" aria-labelledby="leagueTableTitle"><h2 id="leagueTableTitle">Clasificación y estadísticas disponibles</h2>
+<section class="panel" id="islCurrentResults" aria-live="polite">Consultando estado de los resultados ISL…</section>
+<section class="panel" aria-labelledby="leagueTableTitle"><h2 id="leagueTableTitle">Clasificación y estadísticas del corte de análisis</h2>
 <div class="controls"><div><label for="metricSelect">Métrica para la comparación visual</label>
 <select id="metricSelect"><option value="shots">Remates por partido</option><option value="chances_created">Ocasiones creadas por partido</option><option value="gf">Goles a favor por partido</option><option value="ga">Goles encajados por partido</option><option value="points">Puntos por partido</option></select></div>
 <div><label for="sortSelect">Orden de la tabla</label><select id="sortSelect"><option value="rank">Clasificación documentada</option><option value="highest">Mayor valor por partido</option><option value="lowest">Menor valor por partido</option></select></div></div>
@@ -62,4 +65,5 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 <p class="small">Los datos ausentes se presentan como N/D. Nunca como cero, muestras inventadas o mapas de otra temporada.</p></section>
 </main><footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · Fuente documental con corte 06/12/2026</footer>
 <script src="./fa360/isl-league-stats.js?v=20261209-csu12"></script>
+<script type="module" src="./fa360/isl-current-results-view.js?v=20261210-daily"></script>
 </body></html>
