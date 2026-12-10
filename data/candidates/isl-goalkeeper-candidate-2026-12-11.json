@@ -31,13 +31,24 @@
         "Saves"
       ],
       "observed_row_count": 19,
-      "pagination_exhausted": null,
+      "pagination_exhausted": true,
       "more_control_observed_in_extracted_text": false,
-      "coverage_note": "19 filas visibles en el texto recuperado. No aparece More en ese texto; no se ha verificado interactivamente la paginación ni la población completa de porteros.",
+      "coverage_note": "19 filas contrastadas en la tabla interactiva, con club ALL, temporada 2026-27 y categoría SAVES. Sin control de cargar más al pie; More abre filtros. No equivale al censo completo de porteros.",
       "observed_category_filter_default": "Goals",
-      "category_filter_note": "El extractor muestra Goals en el selector genérico; la categoría se identifica por URL, título, encabezado y columna Saves.",
+      "category_filter_note": "El extractor textual muestra Goals; la interfaz interactiva confirma SAVES. Se conservan ambas observaciones.",
       "source_extraction_crawled": "today",
-      "capture_batch": "Both source URLs requested together at 2026-12-10T23:08:55Z"
+      "capture_batch": "Both source URLs requested together at 2026-12-10T23:08:55Z",
+      "browser_verification": {
+        "verified_at": "2026-12-10T23:13:00Z",
+        "club_filter": "ALL",
+        "season_filter": "2026-27",
+        "category_filter": "SAVES",
+        "row_count": 19,
+        "numbers_match_candidate": true,
+        "pagination_control_visible": false,
+        "more_control_function": "opens_filters",
+        "last_row_followed_by_site_footer": true
+      }
     },
     "clean_sheets": {
       "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
@@ -60,13 +71,24 @@
         "Clean Sheets"
       ],
       "observed_row_count": 13,
-      "pagination_exhausted": null,
+      "pagination_exhausted": true,
       "more_control_observed_in_extracted_text": false,
-      "coverage_note": "13 filas visibles en el texto recuperado. No aparece More en ese texto; la ausencia de otros porteros no prueba un cero. No se ha comprobado interactivamente la paginación.",
+      "coverage_note": "13 filas contrastadas en la tabla interactiva, con club ALL, temporada 2026-27 y categoría CLEAN SHEETS. Sin control de cargar más al pie; More abre filtros. No equivale al censo completo de porteros.",
       "observed_category_filter_default": "Goals",
-      "category_filter_note": "El extractor muestra Goals en el selector genérico; la categoría se identifica por URL, título, encabezado y columna Clean Sheets.",
+      "category_filter_note": "El extractor textual muestra Goals; la interfaz interactiva confirma CLEAN SHEETS. Se conservan ambas observaciones.",
       "source_extraction_crawled": "today",
-      "capture_batch": "Both source URLs requested together at 2026-12-10T23:08:55Z"
+      "capture_batch": "Both source URLs requested together at 2026-12-10T23:08:55Z",
+      "browser_verification": {
+        "verified_at": "2026-12-10T23:13:00Z",
+        "club_filter": "ALL",
+        "season_filter": "2026-27",
+        "category_filter": "CLEAN SHEETS",
+        "row_count": 13,
+        "numbers_match_candidate": true,
+        "pagination_control_visible": false,
+        "more_control_function": "opens_filters",
+        "last_row_followed_by_site_footer": true
+      }
     }
   },
   "players": [
@@ -567,15 +589,16 @@
     "saves_total": 340,
     "clean_sheets_total": 23,
     "minutes_available": 0,
-    "pagination_interactively_verified": false
+    "pagination_interactively_verified": true,
+    "browser_verified_at": "2026-12-10T23:13:00Z"
   },
   "integration_notes": [
     "Candidato para revisión; no sustituye ninguna instantánea verificada existente.",
     "Mantener null para las seis porterías a cero no observadas.",
     "No calcular por 90 ni porcentaje de paradas: faltan minutos y tiros a puerta recibidos.",
     "No interpretar volumen de paradas como calidad aislada; difieren partidos y exposición.",
-    "Confirmar paginación en navegador antes de marcar cobertura agotada.",
-    "No mezclar esta nueva representación con las cuatro métricas de campo de la instantánea del 10 de diciembre sin comprobar una captura y corte compatibles."
+    "No mezclar esta nueva representación con las cuatro métricas de campo de la instantánea del 10 de diciembre sin comprobar una captura y corte compatibles.",
+    "Tabla interactiva contrastada: mismos IDs, clubes, PJ y valores; no hay control de cargar más. La cobertura sigue limitada a las filas publicadas."
   ],
   "snapshot_id": "gk-candidate-20261210T230855Z",
   "previous_snapshot_id": "gk-candidate-20261210T230832Z",
