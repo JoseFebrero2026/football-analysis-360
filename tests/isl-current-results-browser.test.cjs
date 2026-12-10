@@ -14,9 +14,9 @@ function setup(){
  return new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}});};`;
 }
 async function mount(evaluate,external=false){
- await evaluate(`document.body.replaceChildren();${external?'const selected=document.createElement("select");selected.id="currentClub";selected.innerHTML=\'<option value="">Club…</option><option value="FC GOA">FC GOA</option><option value="Odisha FC">Odisha FC</option>\';document.body.append(selected);':""}
+ await evaluate(`(async()=>{document.body.replaceChildren();${external?'const selected=document.createElement("select");selected.id="currentClub";selected.innerHTML=\'<option value="">Club…</option><option value="FC GOA">FC GOA</option><option value="Odisha FC">Odisha FC</option>\';document.body.append(selected);':""}
  const host=document.createElement("section");host.id="islCurrentResults";document.body.append(host);
- window.__icrModule=await import("/fa360/isl-current-results-view.js");window.__icrMounted=window.__icrModule.mountCurrentResults(host);`);
+ window.__icrModule=await import("/fa360/isl-current-results-view.js");window.__icrMounted=window.__icrModule.mountCurrentResults(host);})()`);
 }
 test("Panel usa cortes separados, selector propio y conserva resultados al fallar la recarga",
  {skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/isl-current-results.html",async({wait,evaluate})=>{
