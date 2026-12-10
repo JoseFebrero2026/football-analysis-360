@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Liga Premier de Libia 2026/27 en FA360: clasificación por grupos, equipos, scouting de jugadores y recursos de vídeo con fuentes identificadas.">
   <title>Liga Libia · FOOTBALL ANALYSIS 360°</title>
-  <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya-audit">
+  <link rel="stylesheet" href="./assets/fa360-libya.css?v=20261210-libya-coverage">
   <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
 <main id="contenido">
   <header class="libya-header"><div><span class="eyebrow">FA360 · LIGA PROYECTO</span><h1>Liga Premier de Libia</h1><p>Equipos, jugadores y datos para decidir.</p></div><div class="season-tag">Temporada <strong>2026/27</strong><span id="libyaDate">Consultando fecha…</span></div></header>
   <div class="status-line" id="libyaStatus" role="status" aria-live="polite">Cargando los datos documentados de Libia…</div>
-  <noscript><p class="notice">Activa JavaScript para consultar las tablas. <a href="./data/verified/libya-2026-27.json">Abrir datos y fuentes</a>.</p></noscript>
+  <noscript><p class="notice">Activa JavaScript para consultar las tablas. <a href="./data/verified/libya-2026-27.json?v=20261210-libya-coverage">Abrir datos y fuentes</a>.</p></noscript>
   <div id="libyaContent" hidden>
   <section class="fa360-project-switcher" aria-label="Ligas del proyecto" data-fa360-project-switcher data-current-league="LBY_1_premier-league" data-project-section="equipos"><a href="./piloto-isl.html">India · ISL</a> · <a href="./liga-libia.html#equipos">Libia · Premier League</a></section>
   <section class="kpis" id="libyaKPIs" aria-label="Cobertura incorporada"></section>
@@ -51,7 +51,7 @@
     <div class="pager"><button id="libyaPlayerPrev" type="button">Anterior</button><span id="libyaPlayerPage"></span><button id="libyaPlayerNext" type="button">Siguiente</button></div>
     <div id="libyaPlayerDetail" tabindex="-1" hidden></div>
     <section class="player-comparison" id="libyaPlayerComparison" hidden><div class="section-heading"><h3>Comparación de jugadores</h3><button class="text-button" id="libyaClearPlayers" type="button">Vaciar comparación</button></div><p class="section-note">Selecciona entre dos y cinco futbolistas en la tabla. Compara la misma métrica y revisa sus PJ y minutos de exposición antes de interpretar una diferencia. Las barras describen los totales publicados.</p><div id="libyaPlayerCompareNotes"></div><div id="libyaPlayerCompareBars" class="player-comparison-bars"></div><div id="libyaPlayerCompareTable" class="table-scroll"></div></section>
-    <p class="source-note">N/D: dato ausente, evidencia insuficiente o tasa pendiente de conciliación. Los ceros acreditados conservan su valor. Las tasas por 90′ requieren minutos positivos con un criterio de cómputo conciliado; en la comparación, todos los seleccionados deben cumplirlo dentro de un mismo ámbito. La lista estadística es una muestra de los rankings publicados; no representa a todos los jugadores de la liga.</p>
+    <p class="source-note">N/D: dato ausente, evidencia insuficiente o tasa pendiente de conciliación. Los ceros acreditados conservan su valor. Las tasas por 90′ requieren minutos positivos con un criterio de cómputo conciliado; en la comparación, todos los seleccionados deben cumplirlo dentro de un mismo ámbito. La cobertura estadística es parcial y no reúne a todos los jugadores de la liga. Cada ficha conserva su fuente.</p>
   </section>
   <section id="comparar" class="panel">
     <div class="section-heading"><div><span class="eyebrow">04 · COMPARATIVA</span><h2>Comparar equipos</h2></div></div>
@@ -66,15 +66,24 @@
     <p class="source-note">Los resultados de liga de esta captura todavía no tienen grabaciones completas ni cortes sincronizados verificados.</p>
   </section>
   <section id="fuentes" class="panel">
-    <div class="section-heading"><div><span class="eyebrow">06 · DOCUMENTACIÓN</span><h2>Fuentes y cobertura</h2></div><a class="button secondary" href="./data/verified/libya-2026-27.json" download>Descargar datos con fuentes</a></div>
+    <div class="section-heading"><div><span class="eyebrow">06 · DOCUMENTACIÓN</span><h2>Fuentes y cobertura</h2></div><a class="button secondary" href="./data/verified/libya-2026-27.json?v=20261210-libya-coverage" download>Descargar datos con fuentes</a></div>
     <div id="libyaCoverage" class="coverage-grid"></div>
+    <details id="libyaPlayerCoverageDetails" class="audit player-coverage">
+      <summary>Cobertura de jugadores por equipo <span id="libyaCoverageTeamsSummary"></span></summary>
+      <p id="libyaCoverageTotals" class="section-note"></p>
+      <p id="libyaCoverageRankings" class="section-note"></p>
+      <p id="libyaCoverageCountNote" class="source-note">Las columnas cuentan fichas incorporadas, no suman minutos. Un 0 indica que no hay registros de esa categoría; no describe el rendimiento del equipo. Las fichas de plantilla y las estadísticas pueden corresponder a las mismas personas y no se suman como jugadores únicos.</p>
+      <div class="coverage-toolbar"><p id="libyaCoverageRowsSummary" class="section-note" role="status" aria-live="polite"></p><label class="coverage-filter"><input type="checkbox" id="libyaCoverageMissing">Equipos sin estadísticas</label></div>
+      <div id="libyaPlayerCoverageTable" class="table-scroll" tabindex="0" role="region" aria-label="Cobertura de jugadores de los clubes de Libia"></div>
+      <p id="libyaCoverageUnassigned" class="source-note"></p>
+    </details>
     <div id="libyaSources" class="resource-grid"></div>
     <details class="audit"><summary>Diferencias entre fuentes y decisiones de integración</summary><div id="libyaConflicts"></div></details>
   </section>
   </div>
   <footer>FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><a href="./piloto-isl.html">Liga india</a> · <a href="./scouting.html">Centro de Scouting</a> · <a href="./presentacion-csu14.html">Inicio</a></footer>
 </main>
-<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya-audit"></script>
+<script type="module" src="./fa360/libya-league-view.js?v=20261210-libya-coverage"></script>
 <script src="./fa360/league-project-switcher.js?v=20261210-libya"></script>
 </body>
 </html>

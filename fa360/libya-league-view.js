@@ -1,10 +1,10 @@
-import {COMPETITION_ID, POSITION_LABELS, buildLeagueModel, filterPlayers, teamMetrics, playerRate, compareLeaguePlayers, playersCSV, sourceURL} from "./libya-league-engine.js?v=20261210-libya-audit";
+import {COMPETITION_ID, POSITION_LABELS, buildLeagueModel, buildPlayerCoverage, filterPlayers, teamMetrics, playerRate, compareLeaguePlayers, playersCSV, sourceURL} from "./libya-league-engine.js?v=20261210-libya-coverage";
 
 const $ = id => document.getElementById(id);
 const node = (tag, text, cls) => {const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e;};
 const fmt = (v, digits = 0) => typeof v === "number" && Number.isFinite(v) ? v.toLocaleString("es-ES", {maximumFractionDigits: digits}) : "N/D";
 const day = value => /^\d{4}-\d{2}-\d{2}/.test(value || "") ? value.slice(0,10).split("-").reverse().join("/") : "Fecha no publicada";
-const state = {model: null, filtered: [], page: 0, selected: new Set(), scope: "stats"};
+const state = {model: null, playerCoverage: null, filtered: [], page: 0, selected: new Set(), scope: "stats"};
 const PAGE_SIZE = 20;
 
 function minutesLabel(p) {
@@ -35,6 +35,19 @@ function teamName(id) { return team(id)?.name || "Club pendiente de verificar"; 
 function playerConflicts(p) {
   const d=state.model.data;
   return [...d.conflicts,...(d.roster_conflicts||[]),...(d.potential_alias_conflicts||[])].filter(c=>c.player_ids?.includes(p.id)||c.roster_player_id===p.id||c.stat_record_id===p.id);
+}
+function sourceSummary(rows) {
+  const counts=new Map();
+  for(const p of rows) {const name=typeof p.source_name==="string"&&p.source_name.trim()?p.source_name.trim():"Fuente no identificada";counts.set(name,(counts.get(name)||0)+1);}
+  return [...counts].sort(([a],[b])=>a.localeCompare(b,"es")).map(([name,count])=>name+" ("+count+")").join(", ");
+}
+function statisticsProvenance(rows) {
+  const hasRanking=p=>Array.isArray(p.ranking_memberships)&&p.ranking_memberships.length>0;
+  const ranked=rows.filter(hasRanking),other=rows.filter(p=>!hasRanking(p));
+  const notes=[];
+  if(ranked.length)notes.push("Rankings públicos: "+ranked.length+" registros · "+sourceSummary(ranked)+".");
+  if(other.length)notes.push("Otros registros estadísticos incorporados: "+other.length+" · "+sourceSummary(other)+".");
+  return {ranked,other,summary:notes.join(" ")||"No hay registros estadísticos incorporados."};
 }
 function sourceLine(parent, url, text, retrieved) {
   const p = node("p", undefined, "source-note"); p.append(link(url, text));
@@ -139,7 +152,7 @@ function renderTeam() {
       row.append(node("small", fmt(p.minutes) + " min"), button(p.name, () => {goPlayers(t.id); showPlayer(p);}, "text-button"), node("b", fmt(p.goals) + " G")); list.append(row);
     }
     people.append(list);
-  } else people.append(empty("Este club no tiene jugadores en la muestra de rankings importada. No significa que carezca de plantilla o estadísticas en otras fuentes."));
+  } else people.append(empty("Este club no tiene registros estadísticos incorporados. No significa que carezca de plantilla o estadísticas en otras fuentes."));
   const actions = node("div", undefined, "actions");
   actions.append(button("Ver métricas · " + players.length, () => goPlayers(t.id), "secondary"));
   actions.append(button("Ver plantilla · " + roster.length, () => goPlayers(t.id, "rosters"), "secondary")); people.append(actions);
@@ -184,8 +197,11 @@ function renderPlayers() {
   const unknownMinutes = pool().filter(p => p.minutes === null).length;
   $("libyaPlayerSummary").textContent = rows.length + " registros de " + pool().length + (state.scope === "stats" ? " con métricas publicadas" : " de plantillas documentadas") +
     ($("libyaPlayerMinutes").value !== "" ? " · " + unknownMinutes + " registros con minutos N/D no cumplen un mínimo verificable." : ".");
-  $("libyaPlayerCoverage").textContent = state.scope === "stats" ? state.model.counts.players + " jugadores recogidos en los rankings públicos de GioScore. " + state.model.counts.playersWithMinutes + " disponen de minutos publicados; su conciliación se indica por separado. Los ceros se muestran únicamente cuando la fuente los publica." :
-    state.model.rosterPlayers.length + " registros de plantillas consultadas. Los datos biográficos se separan de los rankings estadísticos; coincidencias de nombre entre proveedores no se fusionan automáticamente.";
+  $("libyaPlayerCoverage").textContent = state.scope === "stats" ? statisticsProvenance(state.model.players).summary+" "+state.model.counts.playersWithMinutes+" fichas disponen de minutos publicados; su conciliación se indica por separado. Las fichas de proveedores distintos se conservan separadas, aunque coincida el nombre." :
+    state.model.rosterPlayers.length + " registros de plantillas consultadas. Los datos biográficos se separan de las fichas estadísticas; coincidencias de nombre entre proveedores no se fusionan automáticamente.";
+  const coverageLink=node("a","Ver cobertura por equipo");coverageLink.href="#libyaPlayerCoverageDetails";
+  coverageLink.addEventListener("click",()=>{$("libyaPlayerCoverageDetails").open=true;});
+  $("libyaPlayerCoverage").append(document.createTextNode(" "),coverageLink);
   const t = table([["Comparar"], ["Jugador",true], ["Club publicado",true], ["Posición",true], ["PJ"], ["Min publicados"], ["G"], ["A"], ["G/90′"]]);
   for (const p of rows.slice(state.page*PAGE_SIZE, (state.page+1)*PAGE_SIZE)) {
     const tr = t.body.insertRow(), check = node("input"); tr.dataset.playerId=p.id;check.type = "checkbox"; check.checked = state.selected.has(p.id);
@@ -305,12 +321,57 @@ function renderComparison() {
 function resource(title, kind, description, url, label = "Abrir fuente ↗") {
   const item=node("article",undefined,"resource");item.append(node("span",kind,"tag"),node("h3",title),node("p",description),link(url,label));return item;
 }
+function renderPlayerCoverage() {
+  const coverage=state.playerCoverage,totals=coverage.totals;
+  const onlyMissing=$("libyaCoverageMissing").checked;
+  const rows=coverage.teams.filter(t=>!onlyMissing||t.stat_records===0).slice().sort((a,b)=>a.name.localeCompare(b.name,"es"));
+  $("libyaCoverageTeamsSummary").textContent=totals.teams_with_stats+" de "+totals.teams+" clubes con estadísticas";
+  const summary=$("libyaCoverageTotals");summary.replaceChildren();
+  const items=[["stat_records","registros con estadísticas"],["published_minutes","con minutos publicados"],["reconciled_minutes","con minutos conciliados"]];
+  for(const [index,[key,label]] of items.entries()) {
+    if(index)summary.append(document.createTextNode(" · "));
+    const value=node("strong",fmt(totals[key]));value.dataset.coverageTotal=key;summary.append(value,document.createTextNode(" "+label));
+  }
+  const provenance=statisticsProvenance(state.model.players);
+  const ranks=[["goals","goleadores"],["assists","asistentes"],["goals_per90","goles por 90′"]].map(([key,label])=>({count:provenance.ranked.filter(p=>p.ranking_memberships.includes(key)).length,label})).filter(row=>row.count>0).map(row=>row.count+" de "+row.label);
+  $("libyaCoverageRankings").textContent=provenance.summary+(ranks.length?" Entradas en los rankings: "+ranks.join(", ")+". Un mismo jugador puede aparecer en varias listas.":"")+" Los registros de distintos proveedores no se suman como personas únicas. Las tasas por 90′ permanecen N/D cuando falta conciliar los minutos.";
+  $("libyaCoverageRowsSummary").textContent=rows.length+" de "+totals.teams+" clubes"+(onlyMissing?" · sin estadísticas incorporadas":" · "+totals.teams_with_roster+" con registros de plantilla");
+  const result=table([["Equipo",true],["Fichas de plantilla"],["Con estadísticas"],["Con minutos publicados"],["Estado de cobertura",true],["Fuentes y consulta",true]]);
+  result.table.className="player-coverage-table";result.table.setAttribute("aria-describedby","libyaCoverageCountNote libyaCoverageUnassigned");
+  for(const t of rows) {
+    const tr=result.body.insertRow();tr.dataset.teamId=t.team_id;
+    cell(tr,t.name,"left");
+    for(const key of ["roster_records","stat_records","published_minutes"]) {const td=cell(tr,fmt(t[key]));td.dataset.coverageCount=key;}
+    const status=cell(tr,node("span",t.stats_status==="partial"?"Estadísticas: muestra parcial":"Estadísticas: no incorporadas","coverage-status"),"left");
+    status.append(node("span",t.roster_status==="partial"?"Plantilla: parcial":"Plantilla: no incorporada","coverage-status"));
+    const evidence=node("details",undefined,"coverage-evidence");evidence.append(node("summary","Consultar fuentes"));
+    evidence.append(node("p",t.retrieved_at?"Última consulta: "+day(t.retrieved_at):"Fecha de consulta no publicada"));
+    if(t.roster_note)evidence.append(node("p",t.roster_note));
+    const urls=t.source_urls||[];
+    if(urls.length) {
+      const links=node("ul");
+      for(const url of urls) {const item=node("li");let label="Fuente";try{label=new URL(url).hostname.replace(/^www\./,"");}catch{}item.append(link(url,label));links.append(item);}
+      evidence.append(links);
+    } else evidence.append(node("p","No hay un enlace de cobertura documentado para este equipo."));
+    cell(tr,evidence,"left");
+  }
+  const footer=result.table.createTFoot().insertRow();cell(footer,"Total de clubes mostrados","left");
+  for(const key of ["roster_records","stat_records","published_minutes"]) {const td=cell(footer,fmt(rows.reduce((sum,t)=>sum+t[key],0)));td.dataset.coverageCount=key;}
+  cell(footer,"","left");cell(footer,"","left");
+  $("libyaPlayerCoverageTable").replaceChildren(result.table);
+  const count=totals.stats_without_team;
+  const notes=[count?count+" registro"+(count===1?" estadístico tiene":"s estadísticos tienen")+" el club pendiente de verificar: "+(count===1?"está incluido":"están incluidos")+" en el total general, pero fuera de las filas por equipo.":"Todos los registros estadísticos están asignados a un club."];
+  const rosterCount=totals.rosters_without_team||0;
+  if(rosterCount)notes.push(rosterCount+" ficha"+(rosterCount===1?" de plantilla tiene":"s de plantilla tienen")+" el club pendiente de verificar: "+(rosterCount===1?"está incluida":"están incluidas")+" en el total de plantillas, pero fuera de las filas por equipo.");
+  notes.push("La fecha de consulta no equivale al último partido incluido.");
+  $("libyaCoverageUnassigned").textContent=notes.join(" ");
+}
 function renderSources() {
   const d=state.model.data;
   $("libyaVideos").replaceChildren();
   for(const v of d.video_resources) $("libyaVideos").append(resource(v.name,(v.season? v.season+" · ":"") + ({broadcaster_channel:"CANAL",official_channel:"CANAL OFICIAL",highlights_aggregator:"VÍDEOS PUBLICADOS",historical_match:"ARCHIVO HISTÓRICO",historical_match_broadcast:"ARCHIVO HISTÓRICO",analysis_program:"ANÁLISIS DE JORNADA",publisher_video_article:"CRÓNICA CON VÍDEO ANUNCIADO",match_highlights:"RESUMEN",full_match:"PUBLICACIÓN DE PARTIDO"}[v.type]||"RECURSO DE VÍDEO"),v.observation,v.url,"Abrir vídeo o canal ↗"));
   const coverage = [["Clasificación",state.model.counts.teams+" equipos · "+state.model.counts.groups+" grupos","Incorporada"],
-    ["Resultados",state.model.counts.matches+" encuentros documentados","Muestra parcial"],["Métricas individuales",state.model.counts.players+" jugadores de rankings","Muestra parcial"],
+    ["Resultados",state.model.counts.matches+" encuentros documentados","Muestra parcial"],["Métricas individuales",state.model.counts.players+" registros con métricas","Muestra parcial"],
     ["Plantillas",state.model.rosterPlayers.length+" registros documentados","Cobertura por equipo"],["Eventos espaciales","Pases, remates, mapas y carriles","N/D"],["Vídeo por partido","Sin sincronización verificada","N/D"]];
   $("libyaCoverage").replaceChildren();for(const [name,note,status] of coverage) {const c=node("div",undefined,"coverage-item");c.append(node("strong",name),node("span",note),node("b",status,status==="N/D"?"unavailable":""));$("libyaCoverage").append(c);}
   const sources=$("libyaSources");sources.replaceChildren();
@@ -320,6 +381,7 @@ function renderSources() {
   for(const c of [...d.conflicts,...(d.roster_conflicts||[]),...(d.potential_alias_conflicts||[])]) {const a=node("article");a.append(node("p",(c.player_name?c.player_name+": ":"")+c.observation));for(const url of c.source_urls||[]) {let label="Fuente";try{label=new URL(url).hostname.replace(/^www\./,"");}catch{}a.append(link(url,label));}conflicts.append(a);}
 }
 function wire() {
+  $("libyaCoverageMissing").addEventListener("change",renderPlayerCoverage);
   $("libyaGroup").addEventListener("change",renderStandings);
   $("libyaTeam").addEventListener("change",()=>{queryUpdate({team:$("libyaTeam").value,player:null},"equipos");renderTeam();renderStandings();});
   $("libyaPlayerScope").addEventListener("change",changeScope);
@@ -339,22 +401,24 @@ function wire() {
 }
 async function init() {
   try {
-    const response=await fetch("./data/verified/libya-2026-27.json?v=20261210-libya-audit",{cache:"no-store"});
+    const response=await fetch("./data/verified/libya-2026-27.json?v=20261210-libya-coverage",{cache:"no-store"});
     if(!response.ok)throw Error("No se pudo leer el archivo de liga (HTTP "+response.status+").");
     state.model=buildLeagueModel(await response.json());
+    state.playerCoverage=buildPlayerCoverage(state.model.data);
     const m=state.model,params=new URLSearchParams(location.search),requested=params.get("team");
     const initial=m.teams.find(t=>t.id===requested||t.name===requested||t.aliases?.includes(requested))?.id||"";
     $("libyaDate").textContent="Consulta "+day(m.asOf);
-    $("libyaStatus").textContent="Captura documentada · "+day(m.asOf)+" · clasificación GSA, contraste Sofascore y métricas GioScore. Actualización mediante nuevas capturas verificadas.";
-    const rosterTeams=new Set(m.rosterPlayers.map(p=>p.team_id).filter(Boolean)).size;
-    const kpis=metrics([["Equipos",String(m.counts.teams),m.counts.groups+" grupos de competición"],["Jugadores con métricas",String(m.counts.players),m.counts.playersWithMinutes+" con minutos publicados"],["Registros de plantilla",String(m.counts.rosterPlayers),rosterTeams+" de "+m.counts.teams+" equipos · parcial"],["Resultados incorporados",String(m.counts.matches),"Muestra con fuente y fecha"]],"kpis");
+    $("libyaStatus").textContent="Captura documentada · "+day(m.asOf)+" · clasificación GSA, contraste Sofascore. Estadísticas incorporadas: "+(sourceSummary(m.players)||"sin registros")+". Actualización mediante nuevas capturas documentadas.";
+    const coverage=state.playerCoverage.totals;
+    const statsNote=coverage.teams_with_stats+" de "+coverage.teams+" clubes"+(coverage.stats_without_team?" · "+coverage.stats_without_team+" con club pendiente":"");
+    const kpis=metrics([["Equipos",String(m.counts.teams),m.counts.groups+" grupos de competición"],["Registros con métricas",String(coverage.stat_records),statsNote],["Registros de plantilla",String(coverage.roster_records),coverage.teams_with_roster+" de "+coverage.teams+" equipos · parcial"],["Resultados incorporados",String(m.counts.matches),"Muestra con fuente y fecha"]],"kpis");
     $("libyaKPIs").replaceChildren(...kpis.childNodes);
     for(const g of m.groups)$("libyaGroup").append(new Option(g.name,g.id));
     setTeamOptions($("libyaTeam"),"Selecciona un equipo",initial);
     setTeamOptions($("libyaPlayerClub"),"Todos los equipos",location.hash==="#jugadores"?initial:"");$("libyaPlayerClub").append(new Option("Club pendiente de verificar","unknown"));
     setTeamOptions($("libyaCompareA"),"Selecciona el equipo A",initial);setTeamOptions($("libyaCompareB"),"Selecciona el equipo B");
     $("libyaStandingsSource").append(link(m.data.competition.source_url,"Global Sports Archive"),document.createTextNode(" · consulta "+day(m.asOf)+". * Ajuste de −2 puntos publicado para Al Watan y Shabab Al Ghar, corroborado en "),link("https://www.sofascore.com/football/tournament/libya/premier-league/16641","Sofascore"),document.createTextNode(". Las diferencias con GioScore se documentan al pie."));
-    wire();renderStandings();renderTeam();updatePositions();applyPlayers();renderComparison();renderSources();
+    wire();renderStandings();renderTeam();updatePositions();applyPlayers();renderComparison();renderSources();renderPlayerCoverage();
     $("libyaContent").hidden=false;
     const requestedPlayer=params.get("player"),player=[...m.players,...m.rosterPlayers].find(p=>p.id===requestedPlayer);
     if(player) {if(m.rosterPlayers.some(p=>p.id===player.id)){$("libyaPlayerScope").value="rosters";changeScope();}showPlayer(player);}
