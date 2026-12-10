@@ -123,6 +123,39 @@ export function compareLeaguePlayers(rows) {
   if (rows.some(row => ["appearances", "minutes", "goals", "assists"].some(key => row[key] === null))) warnings.push("N/D indica un dato ausente o pendiente de conciliar; no equivale a cero.");
   return {rows:rows.map(row => ({...structuredClone(row), goals_per90_calculated:ratesAvailable ? playerRate(row) : null, assists_per90_calculated:ratesAvailable ? playerRate(row, "assists") : null})), ratesAvailable, warnings};
 }
+/** Coverage counts source records, not unique people or registered squad sizes.
+ * Roster and statistical IDs remain separate until identity is evidenced.
+ * A retrieval date is never interpreted as a common cutoff of matches. */
+export function buildPlayerCoverage(data) {
+  validateLeagueData(data);
+  const statistics = data.player_stats, rosters = data.roster_players || [];
+  const latest = rows => rows.map(row => row?.retrieved_at).filter(value => typeof value === "string" && Number.isFinite(Date.parse(value))).sort((a,b) => Date.parse(b)-Date.parse(a))[0] || null;
+  const hasMinutes = player => isNumber(player.minutes);
+  const hasReconciledMinutes = player => hasMinutes(player) && player.minutes_status === "reconciled";
+  const teams = data.teams.map(team => {
+    const stats = statistics.filter(player => player.team_id === team.id);
+    const roster = rosters.filter(player => player.team_id === team.id);
+    const observation = (data.roster_coverage || []).find(row => row.team_id === team.id);
+    const evidence = [...stats, ...roster, ...(observation ? [observation] : [])];
+    return {team_id:team.id, name:team.name, group:team.group,
+      roster_records:roster.length, stat_records:stats.length,
+      published_minutes:stats.filter(hasMinutes).length,
+      reconciled_minutes:stats.filter(hasReconciledMinutes).length,
+      roster_status:roster.length ? "partial" : "no_records",
+      stats_status:stats.length ? "partial" : "no_records",
+      roster_note:observation?.observation || null,
+      source_urls:[...new Set(evidence.map(row => sourceURL(row.source_url)).filter(Boolean))],
+      retrieved_at:latest(evidence)};
+  }).sort((a,b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name, "es"));
+  return {teams, totals:{teams:teams.length,
+    teams_with_roster:teams.filter(team => team.roster_records > 0).length,
+    teams_with_stats:teams.filter(team => team.stat_records > 0).length,
+    roster_records:rosters.length, stat_records:statistics.length,
+    stats_without_team:statistics.filter(player => player.team_id === null).length,
+    rosters_without_team:rosters.filter(player => player.team_id === null).length,
+    published_minutes:statistics.filter(hasMinutes).length,
+    reconciled_minutes:statistics.filter(hasReconciledMinutes).length}};
+}
 export function buildLeagueModel(data) {
   validateLeagueData(data);
   const standings = data.standings.slice().sort((a,b) => a.group.localeCompare(b.group) || a.rank-b.rank);

@@ -91,6 +91,81 @@ test("Libia: carga los dos grupos sin heredar India; selecciona y compara clubes
   assert.deepEqual(await evaluate('window.__libyaErrors'),[]);
 },observe));
 
+test("Libia: la cobertura distingue 28 clubes, registros sin club y ceros de incorporación",options,async()=>withPage("liga-libia.html#jugadores",async({wait,evaluate,send})=>{
+  await wait(ready);
+  assert.equal(await evaluate('document.querySelector("#libyaPlayerCoverageDetails").open'),false,"La matriz de cobertura no desplaza el recorrido inicial");
+  const kpi=await evaluate('document.querySelectorAll("#libyaKPIs .kpi")[1].textContent');
+  assert.match(kpi,/25.*12 de 28 clubes.*1 con club pendiente/);
+  await evaluate('document.querySelector("#libyaPlayerCoverage a").click()');
+  await wait('document.querySelector("#libyaPlayerCoverageDetails").open');
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCoverageTable tbody tr").length'),28);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#libyaPlayerCoverageTable tbody tr")].map(row=>row.dataset.teamId).sort()'),snapshot.teams.map(t=>t.id).sort());
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#libyaCoverageTotals [data-coverage-total]")].map(node=>[node.dataset.coverageTotal,node.textContent])'),[["stat_records","25"],["published_minutes","23"],["reconciled_minutes","0"]]);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#libyaPlayerCoverageTable tfoot [data-coverage-count]")].map(node=>node.textContent)'),["356","24","22"],"La ficha sin club cuenta en el total general y no se asigna a un club arbitrario");
+  assert.match(await evaluate('document.querySelector("#libyaCoverageUnassigned").textContent'),/1 registro estadístico tiene el club pendiente.*total general.*fuera de las filas/);
+  assert.match(await evaluate('document.querySelector("#libyaCoverageRankings").textContent'),/10 de goleadores, 10 de asistentes, 10 de goles por 90′/);
+  assert.match(await evaluate('document.querySelector("#libyaCoverageCountNote").textContent'),/no se suman como jugadores únicos/);
+  const ith=await evaluate('[...document.querySelectorAll(\'#libyaPlayerCoverageTable tr[data-team-id="ly-al-ittihad-tripoli"] [data-coverage-count]\')].map(node=>node.textContent)');
+  assert.deepEqual(ith,["35","0","0"],"Cero estadísticas incorporadas se muestra como 0 y no como N/D");
+  const bashaer=await evaluate('[...document.querySelectorAll(\'#libyaPlayerCoverageTable tr[data-team-id="ly-al-bashaer"] [data-coverage-count]\')].map(node=>node.textContent)');
+  assert.deepEqual(bashaer,["0","1","1"]);
+  const bashaerState=await evaluate('document.querySelector(\'#libyaPlayerCoverageTable tr[data-team-id="ly-al-bashaer"]\').textContent');
+  assert.match(bashaerState,/Estadísticas: muestra parcial/);assert.match(bashaerState,/Plantilla: no incorporada/);
+  assert.equal(await evaluate('[...document.querySelectorAll("#libyaPlayerCoverageTable tbody [data-coverage-count]")].every(node=>/^\\d+$/.test(node.textContent))'),true);
+  assert.ok(await evaluate('document.querySelectorAll("#libyaPlayerCoverageTable .coverage-evidence a").length>0'));
+  assert.equal(await evaluate('[...document.querySelectorAll("#libyaPlayerCoverageTable .coverage-evidence a")].every(a=>a.protocol==="https:"&&a.rel.includes("noopener"))'),true);
+  await evaluate('document.querySelector("#libyaCoverageMissing").click()');
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCoverageTable tbody tr").length'),16);
+  assert.equal(await evaluate('[...document.querySelectorAll(\'#libyaPlayerCoverageTable tbody [data-coverage-count="stat_records"]\')].every(node=>node.textContent==="0")'),true);
+  assert.equal(await evaluate('!!document.querySelector(\'#libyaPlayerCoverageTable tr[data-team-id="ly-al-bashaer"]\')'),false);
+  assert.match(await evaluate('document.querySelector("#libyaCoverageRowsSummary").textContent'),/16 de 28 clubes.*sin estadísticas incorporadas/);
+  await evaluate('document.querySelector("#libyaCoverageMissing").click()');
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayerCoverageTable tbody tr").length'),28);
+  await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth+1'),true,"La matriz abierta mantiene el desplazamiento dentro de la tabla en móvil");
+  const requests=await evaluate('JSON.parse(sessionStorage.getItem("libya-qa-fetches")||"[]")');
+  assert.ok(requests.some(url=>url.includes("libya-2026-27.json?v=20261210-libya-coverage")));
+  assert.deepEqual(await evaluate('window.__libyaErrors'),[]);
+},observe));
+
+test("Libia: una segunda fuente conserva su procedencia y no se presenta como un ranking ni fusiona identidades",options,async()=>withPage("liga-libia.html#jugadores",async({wait,evaluate})=>{
+  await wait(ready);
+  assert.match(await evaluate('document.querySelectorAll("#libyaKPIs .kpi")[1].textContent'),/26Registros con métricas/);
+  const status=await evaluate('document.querySelector("#libyaStatus").textContent');
+  assert.match(status,/GioScore \(25\)/);assert.match(status,/Proveedor de prueba \(1\)/);
+  for(const id of ["libyaPlayerCoverage","libyaCoverageRankings"]) {
+    const text=await evaluate(`document.getElementById(${JSON.stringify(id)}).textContent`);
+    assert.match(text,/Rankings públicos: 25 registros.*GioScore \(25\)/);
+    assert.match(text,/Otros registros estadísticos incorporados: 1.*Proveedor de prueba \(1\)/);
+    assert.doesNotMatch(text,/26 jugadores.*rankings|26 registros.*GioScore/);
+  }
+  assert.match(await evaluate('document.querySelector("#libyaCoverageRankings").textContent'),/10 de goleadores, 10 de asistentes, 10 de goles por 90′/);
+  assert.match(await evaluate('document.querySelector("#libyaCoverage").textContent'),/26 registros con métricas/);
+  assert.match(await evaluate('document.querySelector("#libyaCoverageUnassigned").textContent'),/1 ficha de plantilla tiene el club pendiente.*total de plantillas.*fuera de las filas/);
+  assert.match(await evaluate('document.querySelectorAll("#libyaKPIs .kpi")[2].textContent'),/357Registros de plantilla/);
+  assert.equal(await evaluate('document.querySelector(\'#libyaPlayerCoverageTable tfoot [data-coverage-count="roster_records"]\').textContent'),"356","La ficha de plantilla sin club no se asigna a una de las 28 filas");
+  await change(evaluate,"libyaPlayerQuery","Hamdou El Houni","input");
+  assert.equal(await evaluate('document.querySelectorAll("#libyaPlayers tbody tr").length'),2,"El mismo nombre de dos proveedores conserva dos fichas, sin identidad fusionada");
+  await evaluate('document.querySelector(\'#libyaPlayers tr[data-player-id="coverage-test-other-source"] .player-link\').click()');
+  assert.match(await evaluate('document.querySelector("#libyaPlayerDetail").textContent'),/Fuente · Proveedor de prueba/);
+  assert.equal(await evaluate('[...document.querySelectorAll("#libyaPlayerDetail a")].find(a=>a.textContent==="Fuente · Proveedor de prueba")?.href'),"https://statistics.example.test/libya");
+  assert.deepEqual(await evaluate('window.__libyaErrors'),[]);
+},observe+`
+  const coverageFetch=window.fetch;
+  window.fetch=async function(input,options){
+    const response=await coverageFetch.call(this,input,options);
+    if(String(input).includes("libya-2026-27.json")){
+      const data=await response.json();
+      const base=data.player_stats.find(row=>row.id==="ly-player-hamdou-el-houni");
+      // Synthetic browser-only record exercises provenance and duplicate names; production data is unchanged.
+      data.player_stats.push({...base,id:"coverage-test-other-source",source_name:"Proveedor de prueba",source_url:"https://statistics.example.test/libya",stats_source_url:"https://statistics.example.test/libya",profile_url:null,team_source_url:null,minutes_source_urls:["https://statistics.example.test/libya"],ranking_memberships:[],observation:"Ficha sintética exclusiva de la prueba de procedencia."});
+      data.roster_players.push({...data.roster_players[0],id:"coverage-test-unassigned-roster",name:"Ficha de plantilla sintética",team_id:null,team_name:null,gsa_id:null,source_name:"Proveedor de plantilla de prueba",source_url:"https://statistics.example.test/roster",profile_url:null,observation:"Ficha sintética sin club exclusiva de la prueba de cobertura."});
+      return new Response(JSON.stringify(data),{status:200,headers:{"Content-Type":"application/json"}});
+    }
+    return response;
+  };
+`));
+
 test("Libia: buscar y filtrar jugadores conserva vacíos, abre ficha y exporta la selección visible",options,async()=>withPage("liga-libia.html#jugadores",async({wait,evaluate})=>{
   await wait(ready);
   await evaluate(`
