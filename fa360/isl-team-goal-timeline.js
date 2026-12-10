@@ -1,5 +1,5 @@
 /* FOOTBALL ANALYSIS 360° — Franjas de gol ISL 2026/27.
-   Solo nueve fichas de evento oficiales; nunca convertir muestras en totales de temporada. */
+   Solo fichas de evento oficiales; nunca convertir muestras en totales de temporada. */
 import {BINS,clubGoalSummary,validateOfficialGoals} from "./isl-current-goals-engine.js";
 
 const COMPETITION="IND_1_super-league",SEASON="2026/27";
@@ -31,14 +31,14 @@ const create=(name,txt,className)=>{
 };
 const state={goals:null,totals:null,error:null};
 
-function teamCard(evidence){
+function teamCard(evidence,maximum){
  const card=create("article",undefined,"compare-goal-team");
  card.append(create("h4",evidence.club.name));
  const covered=evidence.games+"/"+evidence.played+" partidos con cronología oficial de goles";
  const coverage=create("p",covered,"compare-goal-coverage");
  card.append(coverage);
  if(!evidence.summary){
-  card.append(create("p","N/D · No hay partidos con minutos de gol documentados para este equipo en las nueve fichas disponibles. No significa que no haya marcado o recibido goles.","compare-goal-empty"));
+  card.append(create("p","N/D · No hay partidos con minutos de gol documentados para este equipo en las fichas disponibles. No significa que no haya marcado o recibido goles.","compare-goal-empty"));
   return card;
  }
  const status=evidence.complete
@@ -48,7 +48,6 @@ function teamCard(evidence){
  const legend=create("div","A favor · En contra","compare-goal-legend");
  card.append(legend);
  const bins=create("div",undefined,"compare-goal-bins");
- const maximum=Math.max(1,...evidence.summary.bins.flatMap(x=>[x.for,x.against]));
  for(const group of evidence.summary.bins){
   const row=create("div",undefined,"compare-goal-bin");
   row.append(create("strong",group.label));
@@ -88,10 +87,12 @@ function render(){
   const x=goalEvidenceForClub(state.goals,state.totals,a);
   const y=goalEvidenceForClub(state.goals,state.totals,b);
   if(!x||!y)throw Error("El club seleccionado no existe en el corte documentado.");
-  const heading=create("p", "Fuente: nueve partidos con ficha oficial de gol · corte "+x.cut+". NO es una cronología completa de la liga; cada gráfico declara su cobertura.","compare-goal-note");
+  const heading=create("p", "Fuente: "+state.goals.matches.length+" partidos con ficha oficial de gol · corte "+x.cut+". NO es una cronología completa de la liga; cada gráfico declara su cobertura.","compare-goal-note");
   host.append(heading);
+  const maximum=Math.max(1,...[x,y].flatMap(evidence=>evidence.summary?.bins.flatMap(group=>[group.for,group.against])||[]));
+  host.append(create("p","Escala común para ambos equipos y para los goles a favor y en contra: el mismo ancho representa el mismo número de goles observados.","compare-goal-note"));
   const grid=create("div",undefined,"compare-goal-grid");
-  grid.append(teamCard(x),teamCard(y));host.append(grid);
+  grid.append(teamCard(x,maximum),teamCard(y,maximum));host.append(grid);
   const bothComplete=x.complete&&y.complete;
   host.append(create("p",bothComplete
     ?"Ambos conjuntos disponen de la cronología completa en el corte documental; las franjas se pueden comparar con ese alcance."

@@ -24,7 +24,7 @@ async function boot(){
   const mainSelect=document.getElementById("currentClub");
   const scopeLabel=el("p","compact-note","Goles oficiales del equipo seleccionado en ISL Piloto. La muestra puede ser parcial; se mantiene separada de los datos espaciales.");
   host.append(scopeLabel);
-  const details=el("div");host.append(details);
+  const details=el("div","cg-club-evidence");host.append(details);
   function render(){
    const selected=mainSelect?.value||"";
    next.replaceChildren();
@@ -42,10 +42,11 @@ async function boot(){
     details.append(el("p","audit",selected?"Cronología de goles oficiales N/D para "+selected+" en esta muestra. No se asignan goles de Odisha ni de otro club.":"Selecciona un equipo en el selector principal ISL para consultar los goles oficiales documentados."));
     return;
    }
-   const full=referenceMatches(s,snapshot.reference);
+   const reference=(snapshot.references||[snapshot.reference]).find(r=>r?.club===s.team&&r.checkedOn===snapshot.checkedOn);
+   const full=referenceMatches(s,reference);
    details.append(el("h3","",s.team+" · "+(full?"balance conciliado con clasificación":"muestra de partidos documentados")),stats([["Partidos",s.matches.length],["Puntos en muestra",s.points],["Goles a favor",s.gf],["Goles en contra",s.ga]]));
    details.append(el("p","compact-note",s.wins+" V · "+s.draws+" E · "+s.losses+" D · "+(full?"Coinciden PJ, V/E/D, GF/GC y puntos de la clasificación consultada el 06/12.":"No acredita cobertura de temporada completa.")));
-   if(full)details.append(link(snapshot.reference.source,"Ver clasificación oficial"));
+   if(full)details.append(link(reference.source,"Ver clasificación oficial"));
    details.append(el("h3","","Goles por franjas de 15 minutos"),bars(s),el("p","compact-note","El descuento de la primera parte se incluye en 31–45+ y el de la segunda en 76–90+. Los goles en propia puerta cuentan para el equipo beneficiario, no para sus goleadores."));
    details.append(el("p","audit","Primer gol marcado: "+s.firstScored+" · Primer gol encajado: "+s.firstConceded+" · 0–0: "+s.noGoals+" · "+(s.ga?"Encajados al inicio o al final: "+(s.bins[0].against+s.bins[5].against)+"/"+s.ga+".":"Sin goles recibidos en la muestra.")+" Descripción estadística, no explicación táctica."));
    details.append(el("h3","","Goleadores del equipo en la muestra"),table(["Nombre registrado","Goles"],[...s.scorers.map(p=>[p.name,p.goals]),...(s.ownGoals?[["En propia puerta del rival",s.ownGoals]]:[])]));

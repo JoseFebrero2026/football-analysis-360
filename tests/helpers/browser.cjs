@@ -73,7 +73,10 @@ async function withPage(route, run, initScript) {
       if(value.exceptionDetails)throw Error(value.exceptionDetails.exception?.description || value.exceptionDetails.text);
       return value.result.value;
     }
-    if(initScript)await send("Page.addScriptToEvaluateOnNewDocument",{source:initScript});
+    if(initScript){
+      await send("Page.enable");
+      await send("Page.addScriptToEvaluateOnNewDocument",{source:initScript});
+    }
     const nav=await send("Page.navigate",{url:"http://127.0.0.1:"+server.address().port+"/"+route});
     if(nav.errorText)throw Error(nav.errorText);
     await run({send,evaluate,wait:expression=>until(()=>evaluate(expression),expression)});
