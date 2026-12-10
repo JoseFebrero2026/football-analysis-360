@@ -5,6 +5,16 @@ on:
       - "fa360/**"
       - "tests/**"
       - "demo-ipad/assets/**"
+      - "liga-libia.html"
+      - "index.html"
+      - "presentacion-csu14.html"
+      - "piloto-isl.html"
+      - "scouting.html"
+      - "directorio-jugadores.html"
+      - "demo-csu5.html"
+      - "warehouse.html"
+      - "assets/fa360-libya.css"
+      - "data/verified/libya-2026-27.json"
       - ".github/workflows/fa360-stat-tests.yml"
   workflow_dispatch:
 jobs:
@@ -20,6 +30,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg poppler-utils
       - name: Ejecutar pruebas de regresión
+        env:
+          FA360_REQUIRE_BROWSER: "1"
         run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs
       - name: Guardar capturas de la aplicación para control visual
         if: always()

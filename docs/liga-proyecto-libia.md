@@ -1,0 +1,36 @@
+# Liga Libia en FOOTBALL ANALYSIS 360°
+
+## Alcance incorporado
+
+La Premier League de Libia, temporada **2026/27**, es una segunda liga del proyecto junto a India. Su identificador es `LBY_1_premier-league` y su entrada pública es `liga-libia.html`. La consulta del conjunto de fuentes se realizó el **10/12/2026**.
+
+- 28 clubes en dos grupos; clasificación publicada por Global Sports Archive y contraste del grupo 1 con Sofascore. Se conserva el orden de la fuente y el ajuste de −2 puntos de Al Watan y Shabab Al Ghar.
+- 25 registros individuales de los rankings públicos de GioScore; 23 con minutos publicados. No constituyen un censo estadístico de la competición.
+- 356 registros de pertenencia a plantillas publicadas de 20 clubes. Se mantienen como registros de temporada, no como prueba de inscripción actual. No se fusionan identidades entre GSA y GioScore por coincidencia de nombre.
+- En las fichas de plantilla hay 355 enlaces de perfil GSA, 347 edades publicadas, 350 posiciones, 59 alturas y 13 registros de pie preferido. Se conservan las discrepancias detectadas de club y edad; cuatro diferencias de club entre GSA y GioScore y tres posibles variantes de nombre requieren confirmación de identidad o pertenencia.
+- 13 resultados documentados de GSA, conservados como muestra; no se recalcula la clasificación a partir de esos 13 partidos.
+- Recursos de vídeo y contexto: canal, archivo de Copa 2025, programas de análisis 2026/27 y crónicas con vídeo anunciado. Ninguno acredita la reproducción íntegra de los partidos actuales ni la sincronización de eventos.
+
+Cada registro conserva temporada, fuente y fecha. Los vacíos son `null`, mostrados como N/D. Un cero exige una cifra publicada. Los eventos espaciales, xG, redes de pases y carriles permanecen N/D; no se derivan de goles o resultados.
+
+## Recorrido del usuario
+
+El selector «Ligas del proyecto» conecta portada, espacio de trabajo, piloto ISL, Scouting, directorio, análisis y almacén. Elegir Libia abre su módulo con contexto propio; el cambio de liga no arrastra el club anterior. Los enlaces explícitos con `?league=LBY_1_premier-league&team=...` conservan únicamente un equipo del catálogo libio.
+
+La página incluye clasificación por grupos, ficha imprimible de equipo, resultados documentados, búsqueda y filtros de jugadores, fichas individuales, comparación de hasta cuatro jugadores, exportación CSV de la selección visible, comparación de equipos y fuentes audiovisuales. La tabla de plantillas y la de métricas son conjuntos distintos y lo declaran en pantalla.
+
+## Datos y actualización
+
+`data/verified/libya-2026-27.json` es un corte versionado. No se anuncia como directo ni como una actualización automática del proveedor. Contiene `teams`, `standings`, `player_stats`, `roster_players`, `roster_coverage`, `matches`, `video_resources`, fuentes y conflictos documentados.
+
+Para actualizar, se incorpora una captura nueva de la misma competición y temporada, se revisan procedencia y contradicciones y se ejecuta la validación antes de publicar. Las clasificaciones alternativas no se combinan con la elegida. Una fuente histórica no se introduce como cobertura actual. No es necesario alterar la rama `data/weekly` ni los procesos diarios de India.
+
+## Validación
+
+```bash
+node --test tests/libya-league.test.mjs tests/libya-league-browser.test.cjs
+```
+
+La primera suite valida identidades, grupos, balances, sanciones, tasas por 90, filtros, CSV, ausencias y separación de ligas. La suite de navegador verifica filtros, fichas, comparación, móvil y navegación sin heredar datos ISL. En CI se exige un navegador ejecutable mediante `FA360_REQUIRE_BROWSER=1`. El despliegue de Pages valida el paquete antes de subir y comprueba sus rutas públicas.
+
+Los datos originales y motores ISL permanecen en sus rutas previas. La ampliación no modifica el visor de vídeo de Goa–Kerala ni las revisiones en curso del CSU.
