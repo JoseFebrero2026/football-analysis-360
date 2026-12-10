@@ -1,4 +1,4 @@
-name: FA360 — Resultados ISL · comprobación diaria
+name: FA360 — Resultados y vídeos oficiales ISL · comprobación diaria
 
 on:
   schedule:
@@ -10,7 +10,12 @@ on:
     paths:
       - "pipeline/refresh-isl-current.mjs"
       - "pipeline/normalize.mjs"
+      - "pipeline/videos.mjs"
+      - "pipeline/refresh-isl-videos.mjs"
       - "tests/isl-daily-refresh.test.mjs"
+      - "tests/isl-video-ingestion.test.mjs"
+      - "tests/isl-video-refresh.test.mjs"
+      - "tests/fixtures/isl-video-feed.mjs"
       - "data/verified/isl-current-results-supplement.json"
       - ".github/workflows/fa360-isl-daily.yml"
 
@@ -41,31 +46,40 @@ jobs:
         with:
           node-version: "22"
       - name: Validar actualización y conservación del último dato válido
-        run: node --test code/tests/isl-daily-refresh.test.mjs
+        run: node --test code/tests/isl-daily-refresh.test.mjs code/tests/isl-video-ingestion.test.mjs code/tests/isl-video-refresh.test.mjs
       - name: Comprobar resultados ISL publicados
         id: refresh
         continue-on-error: true
         run: node code/pipeline/refresh-isl-current.mjs --output storage/warehouse
+      - name: Comprobar metadatos del canal oficial ISL sin clave
+        id: videos
+        # Los resultados y el catálogo son comprobaciones independientes.
+        continue-on-error: true
+        run: node code/pipeline/refresh-isl-videos.mjs --output storage/warehouse
       - name: Registrar datos o estado de la comprobación
         working-directory: storage
         run: |
           git config user.name "FA360 Data Robot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add warehouse/current/isl-2026-27*.json
+          for file in warehouse/current/isl-2026-27*.json warehouse/videos/isl-*.json; do
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
           if git diff --cached --quiet; then
             echo "Sin modificaciones"
           else
-            git commit -m "data(FA360): comprobación diaria de resultados ISL"
+            git commit -m "data(FA360): comprobación diaria de resultados y vídeos ISL"
             git push origin HEAD:data/weekly
           fi
       - name: Guardar diagnóstico
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fa360-isl-current-status
-          path: storage/warehouse/current/isl-2026-27-status.json
+          name: fa360-isl-daily-status
+          path: |
+            storage/warehouse/current/isl-2026-27-status.json
+            storage/warehouse/videos/isl-status.json
           if-no-files-found: warn
           retention-days: 14
       - name: Señalar fallo de fuente sin sustituir el último resultado válido
-        if: steps.refresh.outcome == 'failure'
+        if: steps.refresh.outcome == 'failure' || steps.videos.outcome == 'failure'
         run: exit 1

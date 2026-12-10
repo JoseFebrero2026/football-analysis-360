@@ -60,7 +60,7 @@ test("Spatial event processor calculates true lane shares and pass network",()=>
  assert.equal(d.season,"2021/22","Historical events never presented as current-season stats");
 });
 test("YouTube Atom feed stores official link metadata without video media",()=>{
- const xml='<feed><entry><yt:videoId>Ay1gYmJoFMk</yt:videoId>'+
+ const xml='<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><yt:videoId>Ay1gYmJoFMk</yt:videoId><yt:channelId>UCJk-aQ7NZtqYtpcqKDt_vZg</yt:channelId>'+
  '<title>FC Goa vs Mumbai &amp; replay</title><published>2026-12-01T10:00:00Z</published>'+
  '</entry></feed>';
  const rows=parseOfficialFeed(xml,"2026-12-05T11:00:00Z");
