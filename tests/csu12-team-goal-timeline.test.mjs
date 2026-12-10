@@ -18,13 +18,19 @@ test("Odisha tiene cinco actas oficiales y todos sus goles al corte",()=>{
  assert.deepEqual(r.summary.bins.map(b=>b.for),[2,0,0,2,0,1]);
  assert.deepEqual(r.summary.bins.map(b=>b.against),[3,0,0,1,1,3]);
 });
-test("NorthEast NO confunde dos cronologías con sus nueve partidos",()=>{
+test("NorthEast NO confunde tres cronologías con sus nueve partidos",()=>{
  const r=goalEvidenceForClub(goals,totals,"504");
  assert.equal(r.played,9);
- assert.equal(r.games,2);
+ assert.equal(r.games,3);
  assert.equal(r.complete,false);
  assert.equal(r.summary.gf,1);
- assert.equal(r.summary.ga,3);
+ assert.equal(r.summary.ga,4);
+});
+test("Goa completa siete partidos al mismo corte que Odisha",()=>{
+ const r=goalEvidenceForClub(goals,totals,"496");
+ assert.deepEqual([r.games,r.played,r.complete,r.summary.gf,r.summary.ga],[7,7,true,10,8]);
+ assert.deepEqual(r.summary.bins.map(b=>b.for),[1,1,1,0,3,4]);
+ assert.deepEqual(r.summary.bins.map(b=>b.against),[1,0,1,3,1,2]);
 });
 test("Club sin actas presenta ausencia, nunca cero goles",()=>{
  const east=goalEvidenceForClub(goals,totals,"1102");
