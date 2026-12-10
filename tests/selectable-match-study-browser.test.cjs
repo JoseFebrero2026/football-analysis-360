@@ -56,7 +56,10 @@ test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registro
   const shot = await send("Page.captureScreenshot", {format:"png"});
   await fs.writeFile(path.join(out, "estudio-mohun-odisha.png"), Buffer.from(shot.data, "base64"));
   await evaluate('document.querySelector("#studyMethod").open=true');
-  const pdfResult = await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true});
+  await send("Emulation.setEmulatedMedia", {media:"print"});
+  assert.ok(await evaluate('document.querySelector("#studyPlayerTable table").scrollWidth <= document.querySelector("#studyPlayerTable").clientWidth + 1'), "Los encabezados de jugadores deben caber completos en impresión");
+  assert.ok(await evaluate('(()=>{const table=document.querySelector("#studyPlayerTable table"), edge=table.getBoundingClientRect().right;return [...table.querySelectorAll("th,td")].every(cell=>cell.getBoundingClientRect().right<=edge+1)})()'));
+  const pdfResult = await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true, paperWidth:8.2677165354, paperHeight:11.6929133858});
   const pdf = Buffer.from(pdfResult.data, "base64");
   const printed = execFileSync("pdftotext", ["-", "-"], {input:pdf,encoding:"utf8"}).normalize("NFC").replace(/\s+/g," ");
   assert.match(printed, /Mohun Bagan Super Giant/);
@@ -65,6 +68,7 @@ test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registro
   assert.doesNotMatch(printed, /Nemil|Chiki|Vallejo|Goa–Kerala/);
   await fs.writeFile(path.join(out, "estudio-mohun-odisha.pdf"), pdf);
   await fs.writeFile(path.join(out, "estudios-seleccionables.json"), JSON.stringify({commit:process.env.GITHUB_SHA||null, matches:["194669","194658"], mohun:{shots:45,players:30,linkedShots:42,missingPeriodShots:45,unlinkedShots:3}}, null, 2));
+  await send("Emulation.setEmulatedMedia", {media:""});
   await choose(evaluate, "studyMatchSelect", "194669");
   await wait(ready("194669"));
   assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'), 18);
