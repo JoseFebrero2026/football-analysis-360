@@ -121,8 +121,12 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   const timeout = w.setTimeout(() => {
    if (token !== generation || playbackTimeout !== timeout) return;
    playbackTimeout = null;
-   if (!destroyed && dialog.open && !d.hidden && !atEnd)
-    recoverPlayback("El vídeo no ha comenzado a reproducirse o su reproducción se ha interrumpido.");
+   if (!destroyed && dialog.open && !d.hidden && !atEnd && playerReady) {
+    // Slow loading is not a source error. Keep this iframe and its interval
+    // guard alive so native playback or later clock progress can recover.
+    resetProgress(); replay.disabled = false; replay.textContent = "Reintentar revisión";
+    playbackStatus.textContent = "YouTube está tardando en cargar el vídeo. Puedes esperar, pulsar reproducir dentro del vídeo o reintentar la revisión.";
+   }
   }, PLAYBACK_TIMEOUT_MS);
   playbackTimeout = timeout;
  }
@@ -159,8 +163,10 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
     // A seek or the PLAYING event alone is not evidence of advancing playback.
     if (delta > .01 && delta <= maxAdvance) {
      watchPlayback(true);
-     if (progressSteps < 2 && ++progressSteps === 2)
+     if (progressSteps < 2 && ++progressSteps === 2) {
+      replay.textContent = "Repetir revisión";
       playbackStatus.textContent = "Reproduciendo la ventana de revisión · " + durationLabel(selected.durationSeconds) + ".";
+     }
     } else if (delta < -.01 || delta > maxAdvance) {
      progressSteps = 0;
      playbackStatus.textContent = "Esperando avance del vídeo…";
