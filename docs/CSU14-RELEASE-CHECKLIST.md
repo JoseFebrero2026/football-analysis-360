@@ -27,6 +27,8 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 
 **Recorrido contextual adicional:** elegir Kerala u Odisha en ISL Piloto o Rival, abrir su tarjeta «Estudios de partido» y regresar a la misma ficha. El estudio inicia el mapa de remates y la pareja de jugadores en el club elegido, también si es visitante. El marcador y los recuentos de cobertura siguen siendo del encuentro completo. Cambiar a un partido ajeno al club muestra el encuentro completo y conserva un retorno explícito a la ficha de origen. Un club sin estudios no hereda el caso Goa.
 
+**Entrega de mapas individuales:** en Rival, abrir «Ver mapas individuales del equipo», elegir un partido y dos jugadores y pulsar «Preparar informe de esta comparación». La vista previa conserva la pareja y el encuentro con dos mapas a escala común, distribución por franjas, fuente y límites. No equivale al informe de estadísticas de temporada. La aceptación y la revisión del PDF se documentan en `docs/qa/CSU14-INFORME-MAPAS-2026-12-10.md` y en la PR correspondiente.
+
 **Ampliación opcional:** comparador histórico, seguimiento y planificación privados. Solo entran en un ensayo ampliado cuando se hayan comprobado previamente la sesión autorizada, la cobertura y el guardado. No forman parte del recorrido público anterior.
 
 **Libia como ampliación opcional:** el selector «Ligas del proyecto» abre `liga-libia.html`. Su clasificación por grupos, muestra estadística de jugadores y registros de plantilla tienen coberturas distintas y visibles. No sustituye el recorrido de India anterior. La revisión de comparaciones y minutos figura en `docs/qa/CSU14-LIBIA-COMPARACIONES-2026-12-10.md`.
@@ -46,7 +48,7 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - [x] Revisión estática del recorrido público Inicio → ISL → Rival → Scouting → caso Goa–Kerala: páginas y destinos locales presentes, sin acceso privado obligatorio.
 - [x] CI verde y URLs públicas de los estudios reutilizables en PR #121, con el candidato y la integración indicados arriba.
 - [x] Acceso por club publicado en PR #122, integración `797939511bc1574527063a77bc0f4637cb0cc3b8`: CI #538 con 723 pruebas sin fallos ni omisiones, Pages #50 y recorrido público Kerala → estudio con 12 remates → retorno a Kerala. La CI incluye también la ruta de Odisha desde Rival.
-- [ ] Registrar la CI y la comprobación publicada de la ampliación a siete muestras de mapas individuales; mantener separados los dos estudios con remates.
+- [x] Ampliación de mapas publicada en PR #123, integración `830eb3921ad7f2e2c190e91dc52356b7f7fe30ea`: candidato `18e6459256686eb98b416a5ae82f5ad7394c4985`, CI #542 con 743 pruebas aprobadas sin omisiones, validación posterior #543 y Pages #51 con éxito. Comprobados en la web Bengaluru y sus dos mapas, elección explícita de los dos partidos de Punjab y limpieza al cambiar de muestra. Se mantienen separados los dos estudios con remates.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.
 - [ ] Prueba acotada de reproducción en ese Mac; registrar lo observado y mantener el estado pendiente si no llega a reproducirse. El diagnóstico del navegador cloud no equivale al resultado de Safari en el equipo del usuario.
 - [ ] Exportar el informe o estudio elegido a PDF desde el Mac y comprobar legibilidad, páginas y conservación de las etiquetas N/D.
