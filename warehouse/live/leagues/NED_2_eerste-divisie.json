@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "NED_2_eerste-divisie",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 177,
-    "fixtures": 203,
+    "matches": 178,
+    "fixtures": 202,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -4796,9 +4796,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "NED_2_eerste-divisie_685721ae566d8d132bac",
       "league": "NED_2_eerste-divisie",
@@ -4807,8 +4805,27 @@
       "time": "18:45",
       "round": "19",
       "home": "VVV-Venlo",
-      "away": "RKC Waalwijk"
-    },
+      "away": "RKC Waalwijk",
+      "home_goals": 0,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "NED_2_eerste-divisie_a553726ca4eea146f9ee",
       "league": "NED_2_eerste-divisie",
@@ -6871,12 +6888,12 @@
       "team": "VVV-Venlo",
       "league": "NED_2_eerste-divisie",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 10,
       "draws": 2,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 41,
-      "goals_against": 27,
+      "goals_against": 30,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6920,6 +6937,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 28
+    },
+    {
+      "team": "RKC Waalwijk",
+      "league": "NED_2_eerste-divisie",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 6,
+      "draws": 8,
+      "losses": 4,
+      "goals_for": 36,
+      "goals_against": 23,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 26
     },
     {
       "team": "MVV Maastricht",
@@ -7010,24 +7045,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 24
-    },
-    {
-      "team": "RKC Waalwijk",
-      "league": "NED_2_eerste-divisie",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 5,
-      "draws": 8,
-      "losses": 4,
-      "goals_for": 33,
-      "goals_against": 23,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 23
     },
     {
       "team": "TOP Oss",

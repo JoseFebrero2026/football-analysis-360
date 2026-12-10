@@ -1,0 +1,25 @@
+{
+  "schema": "fa360.isl-video-status-v1",
+  "source": "Official ISL YouTube channel",
+  "channel_id": "UCJk-aQ7NZtqYtpcqKDt_vZg",
+  "status": "stale",
+  "checked_at": "2026-12-10T12:03:27.514Z",
+  "last_attempt_at": "2026-12-10T12:03:27.514Z",
+  "last_success_at": "2026-12-08T15:18:38.665Z",
+  "method": "official-channel-feed",
+  "video_links": 49,
+  "metadata_rechecked": 0,
+  "retained": 49,
+  "metadata_only": true,
+  "playback_verified": false,
+  "coverage": null,
+  "attempts": [
+    {
+      "method": "official-channel-feed",
+      "status": "unavailable",
+      "error": "Official feed channel identity mismatch"
+    }
+  ],
+  "fallback_used": false,
+  "error": "official-channel-feed: Official feed channel identity mismatch"
+}

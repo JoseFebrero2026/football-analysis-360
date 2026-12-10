@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "POR_2_liga-portugal-2",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 105,
-    "fixtures": 110,
+    "matches": 106,
+    "fixtures": 118,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2852,9 +2852,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "POR_2_liga-portugal-2_b61877b745effb99359c",
       "league": "POR_2_liga-portugal-2",
@@ -2863,8 +2861,27 @@
       "time": "15:00",
       "round": "13",
       "home": "Amarante",
-      "away": "AFS"
-    },
+      "away": "AFS",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "POR_2_liga-portugal-2_fc61f8d02e50efd266d5",
       "league": "POR_2_liga-portugal-2",
@@ -3954,6 +3971,96 @@
       "round": "25",
       "home": "Vizela",
       "away": "Chaves"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_2c08436a7fd5a1046d1c",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "AFS",
+      "away": "Leiria"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_f757f7517e69fafe9061",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Academica",
+      "away": "Vizela"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_a8134d556aec72586823",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Chaves",
+      "away": "Benfica B"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_e1e502dcf696348f2e6f",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "FC Porto B",
+      "away": "Amarante"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_9a990a6540b16176cee4",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Feirense",
+      "away": "Penafiel"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_fe04426baa0d89869fe6",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Felgueiras",
+      "away": "Tondela"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_9f3bd957ae78ab18bd36",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "SC Farense",
+      "away": "Lusitania FC"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_f4c88b281084024bd99a",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Sporting CP B",
+      "away": "Leixoes"
+    },
+    {
+      "id": "POR_2_liga-portugal-2_e85a5f519aec42c1be7c",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "date": "2027-03-14",
+      "time": "17:00",
+      "round": "26",
+      "home": "Torreense",
+      "away": "Portimonense"
     }
   ],
   "teams": [
@@ -4102,6 +4209,24 @@
       "points": 16
     },
     {
+      "team": "AFS",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "played": 12,
+      "wins": 3,
+      "draws": 6,
+      "losses": 3,
+      "goals_for": 17,
+      "goals_against": 17,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 15
+    },
+    {
       "team": "Academica",
       "league": "POR_2_liga-portugal-2",
       "season": "2026/27",
@@ -4136,24 +4261,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 15
-    },
-    {
-      "team": "AFS",
-      "league": "POR_2_liga-portugal-2",
-      "season": "2026/27",
-      "played": 11,
-      "wins": 3,
-      "draws": 5,
-      "losses": 3,
-      "goals_for": 16,
-      "goals_against": 16,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 14
     },
     {
       "team": "Torreense",
@@ -4210,6 +4317,24 @@
       "points": 12
     },
     {
+      "team": "Amarante",
+      "league": "POR_2_liga-portugal-2",
+      "season": "2026/27",
+      "played": 12,
+      "wins": 2,
+      "draws": 5,
+      "losses": 5,
+      "goals_for": 11,
+      "goals_against": 15,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 11
+    },
+    {
       "team": "Felgueiras",
       "league": "POR_2_liga-portugal-2",
       "season": "2026/27",
@@ -4219,24 +4344,6 @@
       "losses": 4,
       "goals_for": 16,
       "goals_against": 19,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 10
-    },
-    {
-      "team": "Amarante",
-      "league": "POR_2_liga-portugal-2",
-      "season": "2026/27",
-      "played": 11,
-      "wins": 2,
-      "draws": 4,
-      "losses": 5,
-      "goals_for": 10,
-      "goals_against": 14,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_7_northern-premier-league",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 118,
-    "fixtures": 120,
+    "matches": 119,
+    "fixtures": 119,
     "teams": 22,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3203,9 +3203,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_7_northern-premier-league_cc2cfc5b13c756a7cea8",
       "league": "ENG_7_northern-premier-league",
@@ -3214,8 +3212,27 @@
       "time": "20:45",
       "round": "19",
       "home": "Hyde",
-      "away": "Workington"
-    },
+      "away": "Workington",
+      "home_goals": 3,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_7_northern-premier-league_11630bcf5553e237328f",
       "league": "ENG_7_northern-premier-league",
@@ -4679,15 +4696,33 @@
       "points": 12
     },
     {
+      "team": "Hyde",
+      "league": "ENG_7_northern-premier-league",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 3,
+      "draws": 2,
+      "losses": 6,
+      "goals_for": 15,
+      "goals_against": 20,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 11
+    },
+    {
       "team": "Workington",
       "league": "ENG_7_northern-premier-league",
       "season": "2026/27",
-      "played": 10,
+      "played": 11,
       "wins": 3,
       "draws": 1,
-      "losses": 6,
-      "goals_for": 13,
-      "goals_against": 21,
+      "losses": 7,
+      "goals_for": 14,
+      "goals_against": 24,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4695,24 +4730,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 10
-    },
-    {
-      "team": "Hyde",
-      "league": "ENG_7_northern-premier-league",
-      "season": "2026/27",
-      "played": 10,
-      "wins": 2,
-      "draws": 2,
-      "losses": 6,
-      "goals_for": 12,
-      "goals_against": 19,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 8
     },
     {
       "team": "Lancaster",

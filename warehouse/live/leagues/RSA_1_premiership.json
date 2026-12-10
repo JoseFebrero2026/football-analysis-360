@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "RSA_1_premiership",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 86,
-    "fixtures": 154,
+    "matches": 87,
+    "fixtures": 153,
     "teams": 16,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2339,6 +2339,33 @@
         "away_yellow": null
       },
       "original_provider": "espn"
+    },
+    {
+      "id": "RSA_1_premiership_5588974b0e9079608313",
+      "league": "RSA_1_premiership",
+      "season": "2026/27",
+      "date": "2026-12-08",
+      "time": "18:30",
+      "round": "13",
+      "home": "Siwelele",
+      "away": "Durban City",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     }
   ],
   "fixtures": [
@@ -2421,16 +2448,6 @@
       "round": "13",
       "home": "Orlando Pirates",
       "away": "Stellenbosch"
-    },
-    {
-      "id": "RSA_1_premiership_5588974b0e9079608313",
-      "league": "RSA_1_premiership",
-      "season": "2026/27",
-      "date": "2026-12-08",
-      "time": "18:30",
-      "round": "13",
-      "home": "Siwelele",
-      "away": "Durban City"
     },
     {
       "id": "RSA_1_premiership_0634664b2c4f195b65af",
@@ -4050,12 +4067,30 @@
       "team": "Durban City",
       "league": "RSA_1_premiership",
       "season": "2026/27",
-      "played": 10,
+      "played": 11,
       "wins": 2,
       "draws": 4,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 9,
-      "goals_against": 12,
+      "goals_against": 14,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 10
+    },
+    {
+      "team": "Siwelele",
+      "league": "RSA_1_premiership",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 2,
+      "draws": 4,
+      "losses": 5,
+      "goals_for": 11,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4135,24 +4170,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 8
-    },
-    {
-      "team": "Siwelele",
-      "league": "RSA_1_premiership",
-      "season": "2026/27",
-      "played": 10,
-      "wins": 1,
-      "draws": 4,
-      "losses": 5,
-      "goals_for": 9,
-      "goals_against": 16,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 7
     },
     {
       "team": "Richards Bay FC",

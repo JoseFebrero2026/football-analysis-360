@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "EGY_1_premier-league",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 90,
-    "fixtures": 100,
+    "matches": 94,
+    "fixtures": 96,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2447,9 +2447,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "EGY_1_premier-league_1e1892b376985438cc92",
       "league": "EGY_1_premier-league",
@@ -2458,7 +2456,24 @@
       "time": "16:00",
       "round": "10",
       "home": "El Gaish",
-      "away": "Wadi Degla"
+      "away": "Wadi Degla",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "EGY_1_premier-league_ae65bc4e0021940b175e",
@@ -2468,7 +2483,24 @@
       "time": "16:00",
       "round": "10",
       "home": "National Bank Egypt",
-      "away": "El Gouna"
+      "away": "El Gouna",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "EGY_1_premier-league_bf4d780652d5e40b5d5c",
@@ -2478,7 +2510,24 @@
       "time": "19:00",
       "round": "10",
       "home": "Al Ittihad",
-      "away": "Enppi"
+      "away": "Enppi",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "EGY_1_premier-league_f62995fd6beb27b9941b",
@@ -2488,8 +2537,27 @@
       "time": "19:00",
       "round": "10",
       "home": "Ceramica Cleopatra",
-      "away": "Arab Contractors"
-    },
+      "away": "Arab Contractors",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "EGY_1_premier-league_718c983047d63b360919",
       "league": "EGY_1_premier-league",
@@ -2671,16 +2739,6 @@
       "away": "Enppi"
     },
     {
-      "id": "EGY_1_premier-league_fe01b12806f3df6fa5d1",
-      "league": "EGY_1_premier-league",
-      "season": "2026/27",
-      "date": "2026-12-22",
-      "time": "16:00",
-      "round": "12",
-      "home": "National Bank Egypt",
-      "away": "Al Qanah"
-    },
-    {
       "id": "EGY_1_premier-league_57350c31ff1572d42176",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
@@ -2689,6 +2747,16 @@
       "round": "12",
       "home": "Ghazl El Mahallah",
       "away": "Arab Contractors"
+    },
+    {
+      "id": "EGY_1_premier-league_fe01b12806f3df6fa5d1",
+      "league": "EGY_1_premier-league",
+      "season": "2026/27",
+      "date": "2026-12-22",
+      "time": "19:00",
+      "round": "12",
+      "home": "National Bank Egypt",
+      "away": "Al Qanah"
     },
     {
       "id": "EGY_1_premier-league_d426f9c33a78ab510305",
@@ -3510,9 +3578,9 @@
       "team": "Ceramica Cleopatra",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 6,
-      "draws": 0,
+      "draws": 1,
       "losses": 3,
       "goals_for": 15,
       "goals_against": 9,
@@ -3522,33 +3590,33 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 18
+      "points": 19
     },
     {
       "team": "Al Ittihad",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 4,
-      "draws": 3,
+      "draws": 4,
       "losses": 2,
-      "goals_for": 10,
-      "goals_against": 7,
+      "goals_for": 12,
+      "goals_against": 9,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 15
+      "points": 16
     },
     {
       "team": "Arab Contractors",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 4,
-      "draws": 2,
+      "draws": 3,
       "losses": 3,
       "goals_for": 13,
       "goals_against": 9,
@@ -3558,7 +3626,25 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 14
+      "points": 15
+    },
+    {
+      "team": "National Bank Egypt",
+      "league": "EGY_1_premier-league",
+      "season": "2026/27",
+      "played": 10,
+      "wins": 4,
+      "draws": 3,
+      "losses": 3,
+      "goals_for": 13,
+      "goals_against": 10,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 15
     },
     {
       "team": "Modern Sport",
@@ -3577,24 +3663,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 14
-    },
-    {
-      "team": "National Bank Egypt",
-      "league": "EGY_1_premier-league",
-      "season": "2026/27",
-      "played": 9,
-      "wins": 3,
-      "draws": 3,
-      "losses": 3,
-      "goals_for": 10,
-      "goals_against": 10,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 12
     },
     {
       "team": "Al Masry",
@@ -3654,19 +3722,19 @@
       "team": "Enppi",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 3,
-      "draws": 1,
+      "draws": 2,
       "losses": 5,
-      "goals_for": 12,
-      "goals_against": 16,
+      "goals_for": 14,
+      "goals_against": 18,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 10
+      "points": 11
     },
     {
       "team": "Ghazl El Mahallah",
@@ -3687,6 +3755,42 @@
       "points": 10
     },
     {
+      "team": "El Gaish",
+      "league": "EGY_1_premier-league",
+      "season": "2026/27",
+      "played": 10,
+      "wins": 2,
+      "draws": 4,
+      "losses": 4,
+      "goals_for": 7,
+      "goals_against": 13,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 10
+    },
+    {
+      "team": "Wadi Degla",
+      "league": "EGY_1_premier-league",
+      "season": "2026/27",
+      "played": 10,
+      "wins": 1,
+      "draws": 6,
+      "losses": 3,
+      "goals_for": 10,
+      "goals_against": 12,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 9
+    },
+    {
       "team": "Petrojet",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
@@ -3703,42 +3807,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 9
-    },
-    {
-      "team": "El Gaish",
-      "league": "EGY_1_premier-league",
-      "season": "2026/27",
-      "played": 9,
-      "wins": 2,
-      "draws": 3,
-      "losses": 4,
-      "goals_for": 6,
-      "goals_against": 12,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 9
-    },
-    {
-      "team": "Wadi Degla",
-      "league": "EGY_1_premier-league",
-      "season": "2026/27",
-      "played": 9,
-      "wins": 1,
-      "draws": 5,
-      "losses": 3,
-      "goals_for": 9,
-      "goals_against": 11,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 8
     },
     {
       "team": "Al Qanah",
@@ -3798,12 +3866,12 @@
       "team": "El Gouna",
       "league": "EGY_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 0,
       "draws": 3,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 6,
-      "goals_against": 13,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

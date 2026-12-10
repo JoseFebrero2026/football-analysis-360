@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "COL_1_primera-a",
   "season": "2026/27",
-  "updated_at": "2026-12-08T15:18:38.665Z",
+  "updated_at": "2026-12-10T12:03:27.514Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 412,
-    "fixtures": 4,
+    "matches": 414,
+    "fixtures": 2,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -11141,9 +11141,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "COL_1_primera-a_d349c048c20e365e809d",
       "league": "COL_1_primera-a",
@@ -11152,7 +11150,24 @@
       "time": "02:15",
       "round": "42",
       "home": "América de Cali",
-      "away": "Atlético Bucaramanga"
+      "away": "Atlético Bucaramanga",
+      "home_goals": 1,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "COL_1_primera-a_d4013f52e542d3f15272",
@@ -11162,8 +11177,27 @@
       "time": "02:15",
       "round": "42",
       "home": "Millonarios",
-      "away": "Deportivo Cali"
-    },
+      "away": "Deportivo Cali",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "COL_1_primera-a_1cae4031ac6d298b5444",
       "league": "COL_1_primera-a",
@@ -11208,12 +11242,12 @@
       "team": "América de Cali",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 45,
+      "played": 46,
       "wins": 22,
       "draws": 13,
-      "losses": 10,
-      "goals_for": 65,
-      "goals_against": 38,
+      "losses": 11,
+      "goals_for": 66,
+      "goals_against": 40,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -11259,6 +11293,24 @@
       "points": 67
     },
     {
+      "team": "Deportivo Cali",
+      "league": "COL_1_primera-a",
+      "season": "2026/27",
+      "played": 44,
+      "wins": 16,
+      "draws": 18,
+      "losses": 10,
+      "goals_for": 55,
+      "goals_against": 39,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 66
+    },
+    {
       "team": "Atlético Junior",
       "league": "COL_1_primera-a",
       "season": "2026/27",
@@ -11295,15 +11347,15 @@
       "points": 66
     },
     {
-      "team": "Deportivo Cali",
+      "team": "Millonarios",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 43,
+      "played": 44,
       "wins": 16,
       "draws": 17,
-      "losses": 10,
-      "goals_for": 53,
-      "goals_against": 37,
+      "losses": 11,
+      "goals_for": 65,
+      "goals_against": 43,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -11311,24 +11363,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 65
-    },
-    {
-      "team": "Millonarios",
-      "league": "COL_1_primera-a",
-      "season": "2026/27",
-      "played": 43,
-      "wins": 16,
-      "draws": 16,
-      "losses": 11,
-      "goals_for": 63,
-      "goals_against": 41,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 64
     },
     {
       "team": "Deportes Tolima",
@@ -11352,19 +11386,19 @@
       "team": "Atlético Bucaramanga",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 41,
-      "wins": 14,
+      "played": 42,
+      "wins": 15,
       "draws": 18,
       "losses": 9,
-      "goals_for": 61,
-      "goals_against": 43,
+      "goals_for": 63,
+      "goals_against": 44,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 60
+      "points": 63
     },
     {
       "team": "Águilas Doradas",
