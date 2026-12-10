@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {buildMatchStudy} from "../fa360/match-study-engine.js";
+import {buildMatchStudy,scoreStateBeforeShot,filterMatchStudyEvents} from "../fa360/match-study-engine.js";
 const read=name=>JSON.parse(readFileSync(new URL("../data/verified/"+name,import.meta.url),"utf8"));
 const source=read("isl-current-spatial-evidence-2026-12-07.json"),grids=read("isl-player-action-heatmaps-194669.json");
 const selected=spatial=>spatial.matches.find(m=>m.isl_match_id==="194669");
@@ -156,4 +156,64 @@ test("el estudio no modifica ni expone por referencia las evidencias recibidas",
  const event=result.events.find(e=>e.id==="s_1y72I1");event.scoreContext.after[0]++;
  assert.deepEqual(event.scoreContext.before,[0,2]);
  assert.equal(JSON.stringify([source,grids]),before);
+});
+
+test("el estado de un gol usa el marcador previo y la perspectiva del equipo que remata",()=>{
+ const model=buildMatchStudy(source,grids),[home,away]=model.teams;
+ const classify=event=>scoreStateBeforeShot(event,home.id,away.id);
+ assert.deepEqual(model.events.filter(event=>event.goal).map(event=>[event.id,classify(event)]),[
+  ["s_2PeLTy","level"],["s_4ZmiU8","ahead"],["s_1y72I1","behind"],["s_1qINQa","ahead"],["s_0r5BuC","behind"]
+ ]);
+ const opener=model.events.find(event=>event.id==="s_2PeLTy");
+ assert.deepEqual(opener.scoreContext.before,[0,0]);assert.deepEqual(opener.scoreContext.after,[0,1]);
+ assert.equal(classify({...opener,scoreContext:{...opener.scoreContext,after:[9,0]}}),"level");
+ assert.equal(classify({...opener,teamId:home.id,scoreContext:{status:"known",before:[1,0],after:[1,0]}}),"ahead");
+});
+
+test("el filtro real conserva los recuentos, el xG y las localizaciones por estado de marcador",()=>{
+ const model=buildMatchStudy(source,grids),[home,away]=model.teams;
+ const expected=[
+  [home.id,{level:[7,.26,4,3],ahead:[0,0,0,0],behind:[11,1.10,7,4],unknown:[0,0,0,0]}],
+  [away.id,{level:[4,.18,1,3],ahead:[7,.45,5,2],behind:[0,0,0,0],unknown:[1,.10,1,0]}]
+ ];
+ for(const [teamId,states] of expected){
+  const grouped=[];
+  for(const [scoreState,values] of Object.entries(states)){
+   const events=filterMatchStudyEvents(model,{teamId,scoreState});grouped.push(...events);
+   assert.ok(events.every(event=>event.xg!==null));
+   const xg=Number(events.reduce((total,event)=>total+event.xg,0).toFixed(2)),inside=events.filter(event=>event.inside).length;
+   assert.deepEqual([events.length,xg,inside,events.length-inside],values,teamId+" · "+scoreState);
+  }
+  assert.deepEqual(grouped.map(event=>event.id).sort(),model.events.filter(event=>event.teamId===teamId).map(event=>event.id).sort());
+ }
+});
+
+test("el remate incierto de Sanan al 37′ permanece separado del empate y de la ventaja",()=>{
+ const model=buildMatchStudy(source,grids),[home,away]=model.teams,sanan=model.events.find(event=>event.id==="s_3kqtRE");
+ assert.equal(scoreStateBeforeShot(sanan,home.id,away.id),"unknown");
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:away.id,scoreState:"unknown"}).map(event=>event.id),[sanan.id]);
+ for(const scoreState of ["level","ahead","behind"])assert.ok(!filterMatchStudyEvents(model,{teamId:away.id,scoreState}).some(event=>event.id===sanan.id));
+ assert.equal(scoreStateBeforeShot({...sanan,scoreContext:{status:"unresolved",before:[0,0],after:[0,1]}},home.id,away.id),"unknown");
+ assert.equal(scoreStateBeforeShot({...sanan,scoreContext:{status:"known",before:null,after:[0,1]}},home.id,away.id),"unknown");
+ assert.equal(scoreStateBeforeShot({...sanan,teamId:"t_other",scoreContext:{status:"known",before:[0,0]}},home.id,away.id),"unknown");
+ assert.equal(scoreStateBeforeShot(sanan,home.id,home.id),"unknown");
+});
+
+test("equipo, jugador, mitad y marcador se combinan sin ampliar la selección ni modificar el estudio",()=>{
+ const model=buildMatchStudy(source,grids),[home,away]=model.teams,before=JSON.stringify(model);
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:home.id,playerId:"p_3DlFFr",period:"SecondHalf",scoreState:"behind"}).map(event=>event.id),["s_0r5BuC"]);
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:home.id,playerId:"p_3DlFFr",period:"FirstHalf",scoreState:"behind"}).map(event=>event.id),["s_05Hdb1"]);
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:home.id,playerId:"p_0irspC",period:"SecondHalf",scoreState:"behind"}).map(event=>event.id),["s_1qDTKy","s_4WoYe7","s_1y72I1","s_1zKU3m"]);
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:home.id,period:"SecondHalf",scoreState:"level"}),[]);
+ assert.deepEqual(filterMatchStudyEvents(model,{teamId:away.id,playerId:"p_3DlFFr",scoreState:"behind"}),[]);
+ assert.deepEqual(filterMatchStudyEvents(model,{period:"FirstHalf",scoreState:"unknown"}).map(event=>event.id),["s_3kqtRE"]);
+ const all=filterMatchStudyEvents(model);assert.deepEqual(all,model.events);assert.notEqual(all,model.events);all.pop();
+ assert.equal(JSON.stringify(model),before);
+});
+
+test("el filtro rechaza opciones desconocidas y modelos sin identidad local/visitante",()=>{
+ const model=buildMatchStudy(source,grids);
+ for(const options of [{scoreState:"winning"},{scoreState:null},{period:"ThirdHalf"},{teamId:1},{playerId:1}])assert.throws(()=>filterMatchStudyEvents(model,options),/filtro/);
+ assert.throws(()=>filterMatchStudyEvents({...model,teams:[model.teams[0]]}),/identidades/);
+ assert.throws(()=>filterMatchStudyEvents({...model,events:null}),/eventos/);
 });

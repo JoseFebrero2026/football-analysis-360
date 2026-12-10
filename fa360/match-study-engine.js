@@ -68,6 +68,28 @@ function scoreContext(event,goals,homeId){
  return {status:"known",before,after,reason:null};
 }
 
+/** State immediately before the shot, from its team's perspective. An unresolved
+ * score stays unknown; the final score, minute and score after the shot are not used.
+ */
+export function scoreStateBeforeShot(event,homeTeamId,awayTeamId){
+ const before=event?.scoreContext?.before;
+ if(!text(homeTeamId)||!text(awayTeamId)||homeTeamId===awayTeamId||event?.scoreContext?.status!=="known"||!Array.isArray(before)||before.length!==2||!whole(before[0])||!whole(before[1]))return "unknown";
+ const side=event.teamId===homeTeamId?0:event.teamId===awayTeamId?1:-1;
+ if(side<0)return "unknown";
+ const difference=before[side]-before[1-side];
+ return difference===0?"level":difference>0?"ahead":"behind";
+}
+
+/** Filter an already built study. Empty strings leave that dimension open.
+ * This selection does not imply equal time spent in the different score states.
+ */
+export function filterMatchStudyEvents(model,{teamId="",playerId="",period="",scoreState=""}={}){
+ requireValue(Array.isArray(model?.events)&&Array.isArray(model.teams)&&model.teams.length===2&&text(model.teams[0]?.id)&&text(model.teams[1]?.id)&&model.teams[0].id!==model.teams[1].id,"faltan los eventos o las identidades local y visitante para filtrar.");
+ requireValue(typeof teamId==="string"&&typeof playerId==="string"&&(period===""||Object.hasOwn(PERIODS,period))&&["","level","ahead","behind","unknown"].includes(scoreState),"filtro de equipo, jugador, mitad o marcador no válido.");
+ const [home,away]=model.teams;
+ return model.events.filter(event=>(!teamId||event.teamId===teamId)&&(!playerId||event.playerId===playerId)&&(!period||event.period===period)&&(!scoreState||scoreStateBeforeShot(event,home.id,away.id)===scoreState));
+}
+
 /** Build the bounded Goa–Kerala 29/11/2026 study. Throws on an unlinked ID or
  * incompatible evidence; an unresolved identity is never replaced with zero.
  * Shots are counts in summaries and individual observations in `events`.

@@ -46,6 +46,53 @@ test("Estudio Goa–Kerala: evidencia por mitad, jugador y selección de secuenc
  assert.ok(await evaluate('[...document.querySelectorAll("button")].filter(b=>b.getClientRects().length).every(b=>b.getBoundingClientRect().height>=44)'));
 }));
 
+test("Marcador previo: filtra mapa y registros, conserva la incertidumbre y permite abrir una acción desde otra selección",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("caso-goa-kerala.html",async({send,evaluate,wait})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:1,mobile:false});
+ await wait('!document.querySelector("#studyContent").hidden');
+ const choose=async(id,value)=>evaluate('{const control=document.getElementById('+JSON.stringify(id)+');control.value='+JSON.stringify(value)+';control.dispatchEvent(new Event("change"));}');
+ const count=()=>evaluate('document.querySelectorAll("#studyEventList button").length');
+ const maps=await evaluate('document.querySelector("#studyPlayerMaps").innerHTML');
+ await choose("studyScoreState","level");
+ assert.equal(await count(),7);
+ assert.equal(await evaluate('document.querySelectorAll("#studyShotMap [data-event-id]").length'),7);
+ assert.match(await evaluate('document.querySelector("#studyFilteredSummary").textContent'),/7 remates · 0,26 xG/);
+ assert.match(await evaluate('document.querySelector("#studyFilterContext").textContent'),/FC Goa.*Marcador previo: Empatando/);
+ await choose("studyScoreState","behind");
+ assert.equal(await count(),11);
+ assert.match(await evaluate('document.querySelector("#studyFilteredSummary").textContent'),/11 remates · 1,10 xG/);
+ await choose("studyPeriod","FirstHalf");
+ assert.equal(await count(),2);
+ await choose("studyPeriod","");
+ await choose("studyPlayer","p_0irspC");
+ assert.equal(await count(),5);
+ await choose("studyScoreState","ahead");
+ assert.equal(await count(),0);
+ assert.equal(await evaluate('document.querySelectorAll("#studyShotMap [data-event-id]").length'),0);
+ assert.match(await evaluate('document.querySelector("#studyFilteredSummary").textContent'),/0 remates · N\/D xG/);
+ assert.match(await evaluate('document.querySelector("#studyEventList").textContent'),/no permite valorar el rendimiento/);
+ await choose("studyScoreState","unknown");
+ await choose("studyTeam","t_2DvCDD");
+ assert.equal(await count(),1);
+ assert.equal(await evaluate('document.querySelector("#studyEventDetail").dataset.eventId'),"s_3kqtRE");
+ assert.deepEqual(await evaluate('[...document.querySelectorAll("#studyEventDetail dl dd")].slice(0,2).map(e=>e.textContent)'),["N/D","N/D"]);
+ assert.match(await evaluate('document.querySelector("#studyFilterContext").textContent'),/Kerala.*Sin contexto acreditado/);
+ await choose("studyScoreState","level");
+ assert.equal(await count(),4);
+ await evaluate('document.querySelector("[data-review-comparison=nemil-chiki] [data-review-event=s_1y72I1]").click()');
+ assert.equal(await evaluate('document.querySelector("#studyScoreState").value'),"");
+ assert.equal(await evaluate('document.querySelector("#studyPeriod").value'),"");
+ assert.equal(await evaluate('document.querySelector("#studyTeam").value'),"t_2KWKFi");
+ assert.equal(await evaluate('document.querySelector("#studyEventDetail").dataset.eventId'),"s_1y72I1");
+ assert.equal(await count(),7);
+ assert.equal(await evaluate('document.querySelector("#studyPlayerMaps").innerHTML'),maps);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
+ await choose("studyScoreState","behind");
+ await send("Emulation.setEmulatedMedia",{media:"print"});
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".study-filters")).display'),"none");
+ assert.notEqual(await evaluate('getComputedStyle(document.querySelector("#studyFilterContext")).display'),"none");
+ assert.match(await evaluate('document.querySelector("#studyFilterContext").textContent'),/Muhammed Nemil.*Marcador previo: Por detrás/);
+}));
+
 test("Estudio de partido: una fuente inaccesible deja N/D y no expone cifras simuladas",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("caso-goa-kerala.html",async({evaluate,wait})=>{
  await wait('document.querySelector("#studyStatus").dataset.error==="true"');
  assert.match(await evaluate('document.querySelector("#studyStatus").textContent'),/N\/D/);
