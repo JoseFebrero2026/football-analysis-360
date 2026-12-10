@@ -30,22 +30,25 @@ function setup(mode="valid"){
   window.__ytPlayers=[];
   window.YT={Player:class {
    constructor(element,options){
-    this.options=options;this.loads=[];this.cues=[];this.pauses=0;this.destroyed=false;this.t=0;this.state=2;
-    this.duration=mode==="late-duration"?0:300;this.advanceTimer=null;
+    this.options=options;this.loads=[];this.cues=[];this.seeks=[];this.pauses=0;this.destroyed=false;this.t=0;this.state=2;
+    this.duration=mode==="late-duration"?0:mode==="short-duration"?20:300;this.advanceTimer=null;
+    this.clockReads=0;this.durationReads=0;
     this.node=document.createElement("iframe");this.node.src="about:blank";this.node.dataset.syntheticPlayer="true";
     element.replaceWith(this.node);window.__ytPlayers.push(this);
     this.ready=()=>options.events.onReady({target:this});
     if(mode!=="delayed")setTimeout(this.ready,0);
    }
-   loadVideoById(v){this.loads.push(v);this.t=v.startSeconds;this.emit(mode==="buffering"?3:1);}
+   loadVideoById(v){this.loads.push(v);this.t=mode==="startup-zero"?0:v.startSeconds;this.emit(mode==="buffering"?3:1);}
    cueVideoById(v){this.cues.push(v);this.t=v.startSeconds;this.state=5;}
+   seekTo(time){this.seeks.push(time);this.t=time;}
    pauseVideo(){this.pauses++;this.state=2;clearInterval(this.advanceTimer);this.advanceTimer=null;}
-   getCurrentTime(){return this.t;}
-   getDuration(){return this.duration;}
+   getCurrentTime(){this.clockReads++;return this.t;}
+   getDuration(){this.durationReads++;return this.duration;}
    getIframe(){return this.node;}
    getPlayerState(){return this.state;}
    destroy(){this.destroyed=true;this.pauseVideo();this.node.remove();}
    startAdvancing(step=.16,ms=160){clearInterval(this.advanceTimer);this.advanceTimer=setInterval(()=>{if(this.state===1)this.t+=step;},ms);}
+   stopAdvancing(){clearInterval(this.advanceTimer);this.advanceTimer=null;}
    emit(code){this.state=code;this.options.events.onStateChange({data:code,target:this});}
    error(code){this.options.events.onError({data:code,target:this});}
    blockAutoplay(){this.state=2;this.options.events.onAutoplayBlocked({target:this});}
@@ -251,17 +254,165 @@ test("review source diagnostics distinguish referrer failure from embedding proh
  assert.match(await evaluate('document.querySelector("#statisticalContent").textContent'),/sigue disponible/);
 },setup()));
 
-test("late recording duration cannot permit a review beyond the real source",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+test("startup at zero with source duration and an early ENDED keeps the same frame available for native playback",options,async()=>withPage(fixture,async({evaluate,wait})=>{
  await openFirst({evaluate,wait});
- assert.equal(await evaluate('window.__ytPlayers[0].getDuration()'),0);
- await evaluate('window.__ytPlayers[0].duration=20');
- await wait('document.querySelector(".study-review-playback-status").textContent.includes("duración de la grabación")');
- assert.equal(await evaluate('window.__ytPlayers[0].state'),2);
- assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),true);
- assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),true);
- assert.equal(await evaluate('document.querySelector(".study-review-player").childElementCount'),0);
- assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
+ await evaluate('window.__startupFrame=window.__ytPlayers[0].getIframe()');
+ await wait('window.__ytPlayers[0].clockReads>=2');
+ assert.equal(await evaluate('window.__ytPlayers[0].duration'),300);
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),1);
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo|finalizada|Fuera de la ventana/i);
+ await evaluate('window.__ytPlayers[0].emit(0)');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.doesNotMatch(await evaluate(status),/finalizada/i);
+ await evaluate('window.__clockBefore=window.__ytPlayers[0].clockReads;window.__ytPlayers[0].emit(1)');
+ await wait('window.__ytPlayers[0].clockReads>=window.__clockBefore+2');
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),1);
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ await evaluate('window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1)');
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo/);
+ await evaluate('window.__clockBefore=window.__ytPlayers[0].clockReads;window.__ytPlayers[0].t=10.16');
+ await wait('window.__ytPlayers[0].clockReads>=window.__clockBefore+1');
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo/);
+ await evaluate('window.__ytPlayers[0].t=10.32');
+ await wait('document.querySelector(".study-review-playback-status").textContent.startsWith("Reproduciendo")');
+ assert.equal(await evaluate('window.__ytPlayers[0].getIframe()===window.__startupFrame && window.__startupFrame.isConnected'),true);
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+ await evaluate('window.__ytPlayers[0].t=37.1');
+ await wait('window.__ytPlayers[0].state===2');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+},setup("startup-zero")));
+
+test("zero and short temporary durations at the anchor remain preparation until compatible content metadata arrives",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ assert.equal(await evaluate('window.__ytPlayers[0].duration'),0);
+ await evaluate('window.__durationBefore=window.__ytPlayers[0].durationReads;window.__ytPlayers[0].duration=20;window.__ytPlayers[0].startAdvancing()');
+ await wait('window.__ytPlayers[0].durationReads>=window.__durationBefore+2 && window.__ytPlayers[0].t>10.4');
+ await evaluate('window.__ytPlayers[0].stopAdvancing()');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),false);
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo|finalizada|no permite reproducir estas marcas/i);
+ // This duration contains the interval but differs from the documentary source.
+ await evaluate('window.__durationBefore=window.__ytPlayers[0].durationReads;window.__ytPlayers[0].duration=302;window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1);window.__ytPlayers[0].startAdvancing()');
+ await wait('window.__ytPlayers[0].durationReads>=window.__durationBefore+2 && window.__ytPlayers[0].t>10.4');
+ await evaluate('window.__ytPlayers[0].stopAdvancing()');
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo|finalizada/i);
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ // Compatible rounding and the keyframe pre-roll locate the bounded interval.
+ await evaluate('window.__ytPlayers[0].duration=299.5;window.__ytPlayers[0].t=7.95;window.__ytPlayers[0].emit(1)');
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),1);
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo/);
+ await evaluate('window.__ytPlayers[0].t=5');
+ await wait('window.__ytPlayers[0].state===2');
+ assert.match(await evaluate(status),/Fuera de la ventana/);
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
 },setup("late-duration")));
+
+test("short positive duration on readiness does not destroy a frame whose clock then advances near the requested anchor",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ assert.equal(await evaluate('window.__ytPlayers[0].duration'),20);
+ await evaluate('window.__ytPlayers[0].startAdvancing()');
+ await wait('window.__ytPlayers[0].t>10.4');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ assert.doesNotMatch(await evaluate(status),/Reproduciendo|finalizada/i);
+ await evaluate('window.__ytPlayers[0].stopAdvancing();window.__ytPlayers[0].emit(0)');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.doesNotMatch(await evaluate(status),/finalizada/i);
+ await evaluate('window.__ytPlayers[0].duration=300;window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1);window.__ytPlayers[0].startAdvancing()');
+ await wait('document.querySelector(".study-review-playback-status").textContent.startsWith("Reproduciendo")');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+},setup("short-duration")));
+
+test("incompatible metadata suspends a located window until its clock returns without automatic reload or seeking",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ await evaluate('window.__locatedFrame=window.__ytPlayers[0].getIframe();window.__ytPlayers[0].duration=20;window.__ytPlayers[0].t=0;window.__ytPlayers[0].emit(1);window.__durationBefore=window.__ytPlayers[0].durationReads');
+ await wait('window.__ytPlayers[0].durationReads>=window.__durationBefore+2');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ await evaluate('window.__ytPlayers[0].emit(0)');
+ assert.doesNotMatch(await evaluate(status),/finalizada/i);
+ await evaluate('window.__ytPlayers[0].duration=300;window.__ytPlayers[0].emit(1);window.__clockBefore=window.__ytPlayers[0].clockReads');
+ await wait('window.__ytPlayers[0].clockReads>=window.__clockBefore+2');
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),1);
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ await evaluate('window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1);window.__ytPlayers[0].startAdvancing()');
+ await wait('document.querySelector(".study-review-playback-status").textContent.startsWith("Reproduciendo")');
+ assert.equal(await evaluate('window.__ytPlayers[0].getIframe()===window.__locatedFrame && window.__locatedFrame.isConnected'),true);
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+ await evaluate('window.__ytPlayers[0].t=37.1');
+ await wait('window.__ytPlayers[0].state===2');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+},setup()));
+
+test("a previously located window still stops beyond its end after incompatible metadata without re-entering the interval",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ await evaluate('window.__boundedFrame=window.__ytPlayers[0].getIframe();window.__ytPlayers[0].duration=20;window.__ytPlayers[0].t=0;window.__ytPlayers[0].emit(1)');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses'),0);
+ await evaluate('window.__ytPlayers[0].duration=300;window.__ytPlayers[0].t=37.1;window.__ytPlayers[0].emit(1)');
+ await wait('window.__ytPlayers[0].state===2');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ await evaluate('document.querySelector(".study-review-replay").click()');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),2);
+ assert.equal(await evaluate('window.__ytPlayers[0].getIframe()===window.__boundedFrame'),true);
+ await evaluate('window.__ytPlayers[0].duration=20;window.__ytPlayers[0].t=0;window.__ytPlayers[0].emit(1)');
+ await evaluate('window.__ytPlayers[0].duration=300;window.__ytPlayers[0].t=37.1;window.__ytPlayers[0].emit(0)');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),2);
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),2);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+},setup()));
+
+test("ENDED before the requested boundary is recoverable while a located compatible end completes the review",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ await evaluate('window.__endedFrame=window.__ytPlayers[0].getIframe();window.__ytPlayers[0].t=12;window.__ytPlayers[0].emit(0)');
+ assert.doesNotMatch(await evaluate(status),/finalizada/i);
+ assert.match(await evaluate('document.querySelector(".study-review-replay").textContent'),/Reintentar/i);
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),false);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),false);
+ await evaluate('window.__ytPlayers[0].emit(1);window.__ytPlayers[0].startAdvancing()');
+ await wait('document.querySelector(".study-review-playback-status").textContent.startsWith("Reproduciendo")');
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].seeks'),[]);
+ assert.equal(await evaluate('window.__ytPlayers[0].getIframe()===window.__endedFrame'),true);
+ await evaluate('window.__ytPlayers[0].stopAdvancing();window.__ytPlayers[0].t=36.95;window.__ytPlayers[0].emit(0)');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+ await evaluate('window.__ytPlayers[0].emit(1)');
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),2);
+},setup()));
+
+test("replay and another reference reset localization before a new zero clock without inheriting the completed window",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ await evaluate('window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1);window.__ytPlayers[0].t=37.1');
+ await wait('window.__ytPlayers[0].state===2');
+ await evaluate('window.__pauseBeforeReplay=window.__ytPlayers[0].pauses;window.__replayedFrame=window.__ytPlayers[0].getIframe();document.querySelector(".study-review-replay").click();window.__clockBefore=window.__ytPlayers[0].clockReads');
+ await wait('window.__ytPlayers[0].clockReads>=window.__clockBefore+2');
+ assert.equal(await evaluate('window.__ytPlayers[0].pauses===window.__pauseBeforeReplay'),true);
+ assert.equal(await evaluate('window.__ytPlayers[0].state'),1);
+ assert.equal(await evaluate('window.__ytPlayers[0].getIframe()===window.__replayedFrame'),true);
+ assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),2);
+ assert.deepEqual(await evaluate('window.__ytPlayers[0].loads[1]'),{videoId:"abcdefghijk",startSeconds:10,endSeconds:37});
+ assert.doesNotMatch(await evaluate(status),/finalizada|Fuera de la ventana/i);
+ await evaluate('window.__ytPlayers[0].t=10;window.__ytPlayers[0].emit(1);window.__studyReview.open("synthetic-94",{fromClick:true})');
+ await wait('window.__ytPlayers[1]?.loads.length===1 && window.__ytPlayers[1].clockReads>=2');
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),true);
+ assert.equal(await evaluate('window.__ytPlayers[1].pauses'),0);
+ assert.equal(await evaluate('window.__ytPlayers[1].state'),1);
+ assert.deepEqual(await evaluate('window.__ytPlayers[1].loads[0]'),{videoId:"abcdefghijk",startSeconds:50,endSeconds:77});
+ assert.doesNotMatch(await evaluate(status),/finalizada|Fuera de la ventana/i);
+ await evaluate('window.__ytPlayers[1].t=50;window.__ytPlayers[1].emit(1);window.__ytPlayers[1].t=77.1');
+ await wait('window.__ytPlayers[1].state===2');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+ assert.deepEqual(await evaluate('window.__ytPlayers[1].seeks'),[]);
+},setup("startup-zero")));
 
 test("review input cannot claim verified status, injected end marks or an unrelated source",options,async()=>withPage(fixture,async({evaluate,wait})=>{
  await wait('Boolean(window.__studyReview)');

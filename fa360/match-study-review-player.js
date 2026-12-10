@@ -43,7 +43,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   video.url !== "https://www.youtube.com/watch?v=" + video.id || video.playbackVerified !== false ||
   !Number.isSafeInteger(video.durationSeconds) || video.durationSeconds <= 0 || video.durationSeconds > 86400 ||
   !Array.isArray(references) || !references.length) throw Error("Falta la fuente documental de revisión.");
- const source = {id: video.id, url: video.url};
+ const source = {id: video.id, url: video.url, durationSeconds: video.durationSeconds};
  const windows = new Map();
  for (const reference of references) {
   if (!reference || typeof reference.eventId !== "string" || !reference.eventId || windows.has(reference.eventId) ||
@@ -60,8 +60,9 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  }
  const make = (tag, text, cls) => { const e = d.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
  let destroyed = false, generation = 0, player = null, playerReady = false;
- let selected = null, awaitingPlayback = false, atEnd = false, timer = null, lastFocus = null, autoplayCancelled = false;
+ let selected = null, atEnd = false, timer = null, lastFocus = null, autoplayCancelled = false;
  let readyTimeout = null, playbackTimeout = null, progressSample = null, progressSteps = 0;
+ let windowLocated = false, windowWasLocated = false;
  const dialog = make("dialog", undefined, "study-review-dialog");
  const heading = make("h2", "Revisión del vídeo"); heading.id = "studyReviewTitle-" + (++playerSequence);
  dialog.setAttribute("aria-labelledby", heading.id);
@@ -96,7 +97,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   } catch (_) {}
  }
  function clearPlayer() {
-  stopMonitoring(); playerReady = false; awaitingPlayback = false; pause();
+  stopMonitoring(); playerReady = false; windowLocated = false; windowWasLocated = false; pause();
   try { player?.destroy?.(); } catch (_) {}
   player = null; playerHost.replaceChildren();
  }
@@ -130,26 +131,38 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   }, PLAYBACK_TIMEOUT_MS);
   playbackTimeout = timeout;
  }
- function checkDuration() {
+ function recordingDurationReady() {
   let actual;
-  try { actual = Number(player.getDuration()); } catch (_) { return true; }
-  // onReady can arrive before metadata: repeat this check during playback.
-  if (!Number.isFinite(actual) || actual <= 0 || selected.endSeconds <= actual + .05) return true;
-  generation++; clearPlayer(); replay.disabled = true;
-  playbackStatus.textContent = "La duración de la grabación no permite reproducir estas marcas.";
-  return false;
+  try { actual = Number(player.getDuration()); } catch (_) { return false; }
+  // Metadata and the clock can be provisional during startup or a media
+  // transition. Their incompatibility is not a terminal YouTube error and
+  // cannot identify an advertisement. Wait for the documented recording.
+  return Number.isFinite(actual) && actual > 0 && selected.endSeconds <= actual + .05 &&
+   Math.abs(actual - source.durationSeconds) <= 1;
  }
  function finishWindow(message) {
   if (!selected || atEnd) return;
-  atEnd = true; awaitingPlayback = false; stopMonitoring(); pause();
+  atEnd = true; stopMonitoring(); pause();
   playbackStatus.textContent = message || "Ventana de revisión finalizada. Puedes repetirla.";
  }
  function checkRange() {
   if (destroyed || !dialog.open || d.hidden || !playerReady || !selected) return;
   try {
-   if (!checkDuration()) return;
    const t = Number(player.getCurrentTime()), playing = player.getPlayerState() === 1;
    if (!Number.isFinite(t) || !playing) return;
+   if (!recordingDurationReady()) {
+    if (windowLocated) playbackStatus.textContent = "Esperando a que continúe la grabación en la marca seleccionada…";
+    windowLocated = false; resetProgress(); return;
+   }
+   if (!windowLocated) {
+    // A temporary transition must not erase the upper bound of a recording
+    // interval that was already located during this same playback request.
+    if (windowWasLocated && t >= selected.endSeconds - .015) { finishWindow(); return; }
+    // PLAYING at zero (or at another provisional position) must not trip the
+    // lower bound before the selected recording interval has been located.
+    if (t < selected.startSeconds - 2.1 || t >= selected.endSeconds) { resetProgress(); return; }
+    windowLocated = true; windowWasLocated = true;
+   }
    if (atEnd || t >= selected.endSeconds - .015) { finishWindow(); if (atEnd) pause(); return; }
    // Allow the small documented keyframe pre-roll; a user seeking further
    // outside the selected interval must restart through the bounded control.
@@ -180,7 +193,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  function startTimer() { stopTimer(); timer = w.setInterval(checkRange, 160); }
  function playSelected() {
   if (!playerReady || !player || !selected || destroyed || !dialog.open || d.hidden) return false;
-  atEnd = false; awaitingPlayback = true; resetProgress();
+  atEnd = false; windowLocated = false; windowWasLocated = false; resetProgress();
   replay.textContent = "Repetir revisión"; playbackStatus.textContent = "Iniciando la revisión…";
   try {
    watchPlayback(true);
@@ -223,7 +236,6 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
      onReady(event) {
       if (destroyed || token !== generation || !dialog.open) { try { event.target.destroy(); } catch (_) {} return; }
       stopReadyTimeout(); player = event.target; configureFrame(player); playerReady = true; replay.disabled = false;
-      if (!checkDuration()) return;
       if (fromClick && !autoplayCancelled && !d.hidden) playSelected();
       else {
        player.cueVideoById({videoId:source.id, startSeconds:selected.startSeconds, endSeconds:selected.endSeconds});
@@ -236,25 +248,37 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
      onStateChange(event) {
       if (destroyed || token !== generation || !dialog.open || !playerReady) return;
       if (d.hidden) {
-       autoplayCancelled = true; awaitingPlayback = false; stopMonitoring();
+       autoplayCancelled = true; stopMonitoring();
        if (event.data === 1 || event.data === 3) pause();
        return;
       }
       if (event.data === 1) {
-       awaitingPlayback = false;
        if (atEnd) { pause(); playbackStatus.textContent = "Ventana finalizada. Pulsa «Repetir revisión»."; return; }
        resetProgress(); watchPlayback(); startTimer(); checkRange();
       } else if (event.data === 3 && !atEnd) {
        resetProgress(); watchPlayback(); startTimer();
        playbackStatus.textContent = "Cargando la revisión del vídeo…";
       } else if (event.data === 2 && !atEnd) {
-       awaitingPlayback = false; stopTimer(); stopPlaybackTimeout(); resetProgress();
+       stopTimer(); stopPlaybackTimeout(); resetProgress();
        playbackStatus.textContent = "Vídeo pausado. Pulsa reproducir para continuar la revisión.";
-      } else if (event.data === 0 && selected && !awaitingPlayback) finishWindow();
+      } else if (event.data === 0 && selected && !atEnd) {
+       let t = NaN; try { t = Number(player.getCurrentTime()); } catch (_) {}
+       if (windowWasLocated && recordingDurationReady() && Number.isFinite(t) && t >= selected.endSeconds - .1) finishWindow();
+       else {
+        // ENDED can precede the requested content. It must not latch atEnd
+        // and make the next native Play immediately pause the recording.
+        const interrupted = windowLocated;
+        windowLocated = false; resetProgress();
+        if (interrupted) {
+         stopTimer(); stopPlaybackTimeout(); replay.disabled = false; replay.textContent = "Reintentar revisión";
+         playbackStatus.textContent = "La revisión se detuvo antes de completar el intervalo. Puedes pulsar reproducir o reintentar la revisión.";
+        } else playbackStatus.textContent = "Esperando el inicio de la grabación en la marca seleccionada…";
+       }
+      }
      },
      onAutoplayBlocked() {
       if (destroyed || token !== generation || !dialog.open) return;
-      awaitingPlayback = false; stopTimer(); stopPlaybackTimeout(); resetProgress();
+      stopTimer(); stopPlaybackTimeout(); resetProgress();
       playbackStatus.textContent = "Pulsa reproducir dentro del vídeo para iniciar la revisión.";
      },
      onError(event) {
@@ -279,12 +303,12 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  }
  const onHidden = () => {
   if (!d.hidden || !dialog.open) return;
-  autoplayCancelled = true; awaitingPlayback = false; stopMonitoring(); pause();
+  autoplayCancelled = true; stopMonitoring(); pause();
   replay.disabled = false;
   replay.textContent = playerReady ? "Repetir revisión" : "Reintentar revisión";
   playbackStatus.textContent = "Vídeo pausado al ocultar la página. Pulsa «" + replay.textContent + "» para retomarlo.";
  };
- const onPageHide = () => { autoplayCancelled = true; awaitingPlayback = false; stopMonitoring(); pause(); };
+ const onPageHide = () => { autoplayCancelled = true; stopMonitoring(); pause(); };
  closeButton.addEventListener("click", close);
  dialog.addEventListener("cancel", e => { e.preventDefault(); close(); });
  dialog.addEventListener("close", () => {
