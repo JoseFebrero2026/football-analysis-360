@@ -74,7 +74,7 @@ export function mountTeamStudyAccess(host,{origin=host?.dataset.teamStudyAccess,
   if(state.loading){setStatus("loading","Consultando los estudios disponibles para "+context.team+"…");return}
   if(!state.catalog){setStatus("error","No se pudo consultar el catálogo de estudios. Puedes reintentarlo; los resultados del equipo mantienen su propia consulta.");retry.hidden=false;return}
   const selection=selectTeamStudies(state.catalog,context);host.dataset.team=selection.team||"";
-  if(!selection.matches.length){setStatus("unavailable",selection.team?"N/D · No hay estudios con cobertura avanzada validada para "+selection.team+" en este catálogo.":selection.reason||"Selecciona un equipo reconocido de la ISL.");return}
+  if(!selection.matches.length){setStatus("unavailable",selection.team?"N/D · No hay estudios con remates localizados para "+selection.team+" en este catálogo. Los mapas individuales tienen su propia cobertura en el análisis del equipo.":selection.reason||"Selecciona un equipo reconocido de la ISL.");return}
   setStatus("ready",selection.matches.length+(selection.matches.length===1?" estudio disponible de ":" estudios disponibles de ")+selection.team+" · ISL 2026/27.");
   for(const entry of selection.matches)cards.append(card(entry,selection.team));
   scope.textContent="Los recuentos de cada tarjeta incluyen a ambos equipos del encuentro. Estas muestras conservan la fecha indicada; no equivalen a toda la temporada ni necesariamente al último partido del club. Catálogo revisado el "+formatDay(state.catalog.updatedAt)+".";

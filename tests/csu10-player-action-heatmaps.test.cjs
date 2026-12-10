@@ -9,9 +9,13 @@ const doc=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-ac
 const goaKerala=JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-194669.json"),"utf8"));
 const source=fs.readFileSync(path.join(root,"fa360/isl-player-action-heatmaps-view.js"),"utf8");
 const html=fs.readFileSync(path.join(root,"demo-csu5.html"),"utf8");
-const ctx={window:{document:{readyState:"loading",addEventListener(){}},addEventListener(){}}};
-vm.runInNewContext(source,ctx,{filename:"fa360/isl-player-action-heatmaps-view.js"});
-const api=ctx.window.FA360PlayerHeatmaps;
+let api;
+test.before(async()=>{
+ const contract=await import("../fa360/isl-player-map-catalog.js");
+ const ctx={window:{FA360PlayerMapCatalog:contract,document:{readyState:"loading",addEventListener(){}},addEventListener(){}}};
+ vm.runInNewContext(source,ctx,{filename:"fa360/isl-player-action-heatmaps-view.js"});
+ api=ctx.window.FA360PlayerHeatmaps;
+});
 test("30 mapas y 1382 acciones validadas para un partido ISL 2026/27",()=>{
  assert.ok(api.valid(doc));
  assert.equal(doc.teams.length,2);

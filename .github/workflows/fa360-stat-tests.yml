@@ -21,7 +21,11 @@ on:
       - "assets/fa360-team-study-access.css"
       - "assets/fa360-isl-pilot.js"
       - "data/verified/isl-*.json"
+      - "data/verified/player-maps/**"
+      - "data/coverage/isl-player-*.json"
+      - "data/audits/isl-player-map-coverage-*.json"
       - "pipeline/build-isl-study-catalog.mjs"
+      - "pipeline/isl-player-coverage.mjs"
       - "data/verified/libya-2026-27.json"
       - "data/templates/libya-player-batch.template.json"
       - "pipeline/import-libya-player-batch.mjs"
@@ -45,6 +49,8 @@ jobs:
         run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs
       - name: Comprobar el catálogo publicado de estudios
         run: node pipeline/build-isl-study-catalog.mjs --check
+      - name: Comprobar archivos y cobertura de mapas individuales
+        run: node pipeline/isl-player-coverage.mjs --check
       - name: Guardar capturas e informes de la aplicación para control visual
         if: always()
         uses: actions/upload-artifact@v4

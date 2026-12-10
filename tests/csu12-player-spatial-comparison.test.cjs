@@ -6,9 +6,13 @@ const path=require("node:path");
 const vm=require("node:vm");
 const root=path.resolve(__dirname,"..");
 const code=fs.readFileSync(path.join(root,"fa360/isl-player-action-heatmaps-view.js"),"utf8");
-const ctx={window:{document:{readyState:"loading",addEventListener(){}}}};
-vm.runInNewContext(code,ctx);
-const api=ctx.window.FA360PlayerHeatmaps;
+let api;
+test.before(async()=>{
+ const contract=await import("../fa360/isl-player-map-catalog.js");
+ const ctx={window:{FA360PlayerMapCatalog:contract,document:{readyState:"loading",addEventListener(){}}}};
+ vm.runInNewContext(code,ctx);
+ api=ctx.window.FA360PlayerHeatmaps;
+});
 const get=id=>JSON.parse(fs.readFileSync(path.join(root,"data/verified/isl-player-action-heatmaps-"+id+".json"),"utf8"));
 test("Las dos muestras verificadas tienen mapas individuales válidos",()=>{
  assert.equal(api.valid(get("194658")),true);

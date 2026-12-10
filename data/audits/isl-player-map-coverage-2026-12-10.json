@@ -1,0 +1,329 @@
+{
+  "schema": "fa360.isl.player-map-coverage-review-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "reviewedOn": "2026-12-10",
+  "scope": "Muestras individuales de acciones con balón por partido. Disponer de una muestra de los 13 clubes no acredita plantillas completas, minutos, remates ni cobertura de temporada.",
+  "sourceForm": "Five authenticated workflow-normalized exports and two previously published project exports. The new artifact does not retain original provider JSON responses.",
+  "workflow": {
+    "id": 48091875187,
+    "job_id": 147567399075,
+    "url": "https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48091875187",
+    "head_sha": "dc02b5123a3f97557a300cce16f36b8b72c7f5ab",
+    "created_at": "2026-12-08T15:18:15Z",
+    "completed_at": "2026-12-08T15:18:29Z",
+    "producer_unchanged_in_checked_head": true
+  },
+  "artifact": {
+    "id": 16181882759,
+    "name": "fa360-isl-player-acquisition-review",
+    "created_at": "2026-12-08T15:18:24Z",
+    "expires_at": "2026-12-15T15:18:23Z",
+    "sha256": "36abc1ba49e5cd21f054d48bf3f9acba96ae60446276702192ea920b826e25d1",
+    "hash_verified": true,
+    "raw_provider_responses_in_archive": false
+  },
+  "acquisitionReport": {
+    "sha256": "f1e709431cdc1f3d4bf37a81114c4bb6e2b119f2bbaa7d4c961fcc652d8c7871",
+    "originalFileName": "acquisition-report.json",
+    "rawJsonText": "{\n  \"schema\": \"fa360.isl.player-acquisition-result-v1\",\n  \"checked_at\": \"2026-12-08T15:18:22.696Z\",\n  \"provider\": \"PitchAPI\",\n  \"season\": \"2026/27\",\n  \"targets\": [\n    {\n      \"official_match_id\": \"194648\",\n      \"status\": \"mapped\",\n      \"pitchapi_match_id\": \"m_0WZxaO\",\n      \"date\": \"2026-10-25\",\n      \"home\": \"Churchill Brothers\",\n      \"away\": \"Punjab FC\",\n      \"home_id\": \"t_3ZGFQS\",\n      \"away_id\": \"t_1LbDuV\",\n      \"score\": [\n        2,\n        3\n      ]\n    },\n    {\n      \"official_match_id\": \"194660\",\n      \"status\": \"mapped\",\n      \"pitchapi_match_id\": \"m_3hUnSj\",\n      \"date\": \"2026-11-07\",\n      \"home\": \"Inter Kashi\",\n      \"away\": \"SC Delhi\",\n      \"home_id\": \"t_1ZNrIo\",\n      \"away_id\": \"t_2YlYYn\",\n      \"score\": [\n        0,\n        3\n      ]\n    },\n    {\n      \"official_match_id\": \"194661\",\n      \"status\": \"mapped\",\n      \"pitchapi_match_id\": \"m_2Rk4GQ\",\n      \"date\": \"2026-11-07\",\n      \"home\": \"Chennaiyin FC\",\n      \"away\": \"East Bengal FC\",\n      \"home_id\": \"t_1951NX\",\n      \"away_id\": \"t_1VMgwm\",\n      \"score\": [\n        5,\n        3\n      ]\n    },\n    {\n      \"official_match_id\": \"194663\",\n      \"status\": \"mapped\",\n      \"pitchapi_match_id\": \"m_44Inzk\",\n      \"date\": \"2026-11-20\",\n      \"home\": \"Bengaluru FC\",\n      \"away\": \"Mumbai City FC\",\n      \"home_id\": \"t_0J0C1F\",\n      \"away_id\": \"t_1JhxSx\",\n      \"score\": [\n        2,\n        0\n      ]\n    },\n    {\n      \"official_match_id\": \"194672\",\n      \"status\": \"mapped\",\n      \"pitchapi_match_id\": \"m_3bMF64\",\n      \"date\": \"2026-11-30\",\n      \"home\": \"Northeast United FC\",\n      \"away\": \"Punjab FC\",\n      \"home_id\": \"t_115a7W\",\n      \"away_id\": \"t_1LbDuV\",\n      \"score\": [\n        3,\n        0\n      ]\n    }\n  ],\n  \"results\": [\n    {\n      \"id\": \"194648\",\n      \"status\": \"verified_match_heatmaps\",\n      \"heatmap_file\": \"isl-player-action-heatmaps-194648.json\",\n      \"player_stats_file\": \"isl-player-stats-194648.json\",\n      \"teams\": [\n        {\n          \"name\": \"Churchill Brothers\",\n          \"players\": 14,\n          \"actions\": 535\n        },\n        {\n          \"name\": \"Punjab FC\",\n          \"players\": 16,\n          \"actions\": 692\n        }\n      ],\n      \"unique_players\": 30,\n      \"actions\": 1227\n    },\n    {\n      \"id\": \"194660\",\n      \"status\": \"verified_match_heatmaps\",\n      \"heatmap_file\": \"isl-player-action-heatmaps-194660.json\",\n      \"player_stats_file\": \"isl-player-stats-194660.json\",\n      \"teams\": [\n        {\n          \"name\": \"Inter Kashi\",\n          \"players\": 16,\n          \"actions\": 770\n        },\n        {\n          \"name\": \"SC Delhi\",\n          \"players\": 16,\n          \"actions\": 583\n        }\n      ],\n      \"unique_players\": 32,\n      \"actions\": 1353\n    },\n    {\n      \"id\": \"194661\",\n      \"status\": \"verified_match_heatmaps\",\n      \"heatmap_file\": \"isl-player-action-heatmaps-194661.json\",\n      \"player_stats_file\": \"isl-player-stats-194661.json\",\n      \"teams\": [\n        {\n          \"name\": \"Chennaiyin FC\",\n          \"players\": 16,\n          \"actions\": 642\n        },\n        {\n          \"name\": \"East Bengal FC\",\n          \"players\": 16,\n          \"actions\": 717\n        }\n      ],\n      \"unique_players\": 32,\n      \"actions\": 1359\n    },\n    {\n      \"id\": \"194663\",\n      \"status\": \"verified_match_heatmaps\",\n      \"heatmap_file\": \"isl-player-action-heatmaps-194663.json\",\n      \"player_stats_file\": \"isl-player-stats-194663.json\",\n      \"teams\": [\n        {\n          \"name\": \"Bengaluru FC\",\n          \"players\": 16,\n          \"actions\": 706\n        },\n        {\n          \"name\": \"Mumbai City FC\",\n          \"players\": 16,\n          \"actions\": 745\n        }\n      ],\n      \"unique_players\": 32,\n      \"actions\": 1451\n    },\n    {\n      \"id\": \"194672\",\n      \"status\": \"verified_match_heatmaps\",\n      \"heatmap_file\": \"isl-player-action-heatmaps-194672.json\",\n      \"player_stats_file\": \"isl-player-stats-194672.json\",\n      \"teams\": [\n        {\n          \"name\": \"Northeast United FC\",\n          \"players\": 15,\n          \"actions\": 675\n        },\n        {\n          \"name\": \"Punjab FC\",\n          \"players\": 16,\n          \"actions\": 720\n        }\n      ],\n      \"unique_players\": 31,\n      \"actions\": 1395\n    }\n  ],\n  \"note\": \"Per-match data only. Unavailable or schema-unrecognized responses never count as coverage.\"\n}\n"
+  },
+  "providerTerms": {
+    "url": "https://pitchapi.dev/terms",
+    "document_date": "2026-11-29",
+    "checked_on_utc": "2026-12-10",
+    "primary_source_read": true,
+    "allowed_returned_data_uses": [
+      "commercial products",
+      "internal tools",
+      "research",
+      "publishing",
+      "redistribution",
+      "derivative works"
+    ],
+    "attribution_required": false,
+    "limits": "Do not bypass keys or rate limits. Provider claims no ownership of third-party competition data and grants no exclusive rights. This review covers returned metrics/geometries, not crests or broadcasts.",
+    "stale_pending_flag_note": "Producer omits player statistics payload pending review, but current published provider terms permit reuse of returned data. No statistics payload exists in this archive."
+  },
+  "capturedTimes": {
+    "sourceExportedAt": "Preserved exactly from source.source_exported_at; new files record normalization completion inside the authenticated run.",
+    "fetchedAt": "Preserved only if the original document has source.fetched_at; otherwise null. No exact HTTP response receipt time is invented.",
+    "reviewedOn": "Date of structural and provenance review; not a new provider fetch."
+  },
+  "aliases": [
+    {
+      "providerId": "t_3ZGFQS",
+      "officialId": "1101",
+      "providerName": "Churchill Brothers",
+      "officialName": "Churchill Brothers SC",
+      "sampleMatchId": "194648",
+      "basis": "Exact provider team ID in reviewed match identity report and official fixture; no player-name linking."
+    },
+    {
+      "providerId": "t_2YlYYn",
+      "officialId": "3234",
+      "providerName": "SC Delhi",
+      "officialName": "Sporting Club Delhi",
+      "sampleMatchId": "194660",
+      "basis": "Exact provider team ID in reviewed match identity report and official fixture; no player-name linking."
+    },
+    {
+      "providerId": "t_115a7W",
+      "officialId": "504",
+      "providerName": "Northeast United FC",
+      "officialName": "NorthEast United FC",
+      "sampleMatchId": "194672",
+      "basis": "Exact provider team ID in reviewed match identity report and official fixture; no player-name linking."
+    }
+  ],
+  "delhiIdentity": {
+    "provider_team_id": "t_2YlYYn",
+    "provider_name": "SC Delhi",
+    "official_club_id": "3234",
+    "official_name": "Sporting Club Delhi",
+    "previous_evidence": "data/audits/isl-2026-27-issue-50-audit-2026-12-07.json",
+    "official_fixture_checked": "https://www.indiansuperleague.com/matchcentre/194660",
+    "match_date": "2026-11-07",
+    "score": [
+      0,
+      3
+    ],
+    "home": "Inter Kashi",
+    "away": "Sporting Club Delhi"
+  },
+  "files": [
+    {
+      "matchId": "194672",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194672.json",
+      "sha256": "61856efa84e6703731265ce7aac5f895ac09c3760cf14a7cc5c7b192f971ab2b",
+      "sourceForm": "reviewed_workflow_normalized_export",
+      "sourceExportedAt": "2026-12-08T15:18:23.617Z",
+      "fetchedAt": null
+    },
+    {
+      "matchId": "194669",
+      "path": "./data/verified/isl-player-action-heatmaps-194669.json",
+      "sha256": "539c596f2211ba21bde2e7778854287b0a13f799898e7f840226b058625861db",
+      "sourceForm": "reviewed_original_project_export",
+      "sourceExportedAt": null,
+      "fetchedAt": "2026-11-30T22:39:25.114Z"
+    },
+    {
+      "matchId": "194663",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194663.json",
+      "sha256": "b0002e922db180e7bf101433c2a333ff8765d8d8153e125d42a232f8fc32f200",
+      "sourceForm": "reviewed_workflow_normalized_export",
+      "sourceExportedAt": "2026-12-08T15:18:23.416Z",
+      "fetchedAt": null
+    },
+    {
+      "matchId": "194661",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194661.json",
+      "sha256": "ace1d6c84afeb355b14db73b644aa435a54f9aa8ca1e4c0797ff6e5b236835fc",
+      "sourceForm": "reviewed_workflow_normalized_export",
+      "sourceExportedAt": "2026-12-08T15:18:23.254Z",
+      "fetchedAt": null
+    },
+    {
+      "matchId": "194660",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194660.json",
+      "sha256": "eb5e3051f6d0192b8cf670dd15b214c110caa7ba83b86366800cef31f5a640e3",
+      "sourceForm": "reviewed_workflow_normalized_export",
+      "sourceExportedAt": "2026-12-08T15:18:23.082Z",
+      "fetchedAt": null
+    },
+    {
+      "matchId": "194658",
+      "path": "./data/verified/isl-player-action-heatmaps-194658.json",
+      "sha256": "f163d61c4eda4b57c8bb75225c99b90fc77b58327622aeb81e9228152f24db01",
+      "sourceForm": "reviewed_original_project_export",
+      "sourceExportedAt": "2026-12-06T12:33:09.464Z",
+      "fetchedAt": "2026-11-30T23:37:35.153+00:00"
+    },
+    {
+      "matchId": "194648",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194648.json",
+      "sha256": "ec380a0b7515fce1baeb41709dc6e3f7876ab00546366d2b1ab548568bf3be21",
+      "sourceForm": "reviewed_workflow_normalized_export",
+      "sourceExportedAt": "2026-12-08T15:18:22.895Z",
+      "fetchedAt": null
+    }
+  ],
+  "coverage": {
+    "matches": 7,
+    "clubs": 13,
+    "playerMatchRecords": 217,
+    "uniquePlayers": 206,
+    "documentedActions": 9375
+  },
+  "clubCoverage": [
+    {
+      "id": "1874",
+      "name": "Mohun Bagan Super Giant",
+      "providerId": "t_3p0lpu",
+      "matches": [
+        "194658"
+      ],
+      "records": 14,
+      "actions": 762,
+      "uniquePlayers": 14
+    },
+    {
+      "id": "1499",
+      "name": "Odisha FC",
+      "providerId": "t_31fJv8",
+      "matches": [
+        "194658"
+      ],
+      "records": 16,
+      "actions": 620,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "496",
+      "name": "FC Goa",
+      "providerId": "t_2KWKFi",
+      "matches": [
+        "194669"
+      ],
+      "records": 15,
+      "actions": 661,
+      "uniquePlayers": 15
+    },
+    {
+      "id": "498",
+      "name": "Kerala Blasters FC",
+      "providerId": "t_2DvCDD",
+      "matches": [
+        "194669"
+      ],
+      "records": 15,
+      "actions": 547,
+      "uniquePlayers": 15
+    },
+    {
+      "id": "1101",
+      "name": "Churchill Brothers SC",
+      "providerId": "t_3ZGFQS",
+      "matches": [
+        "194648"
+      ],
+      "records": 14,
+      "actions": 535,
+      "uniquePlayers": 14
+    },
+    {
+      "id": "1252",
+      "name": "Punjab FC",
+      "providerId": "t_1LbDuV",
+      "matches": [
+        "194648",
+        "194672"
+      ],
+      "records": 32,
+      "actions": 1412,
+      "uniquePlayers": 21
+    },
+    {
+      "id": "2354",
+      "name": "Inter Kashi",
+      "providerId": "t_1ZNrIo",
+      "matches": [
+        "194660"
+      ],
+      "records": 16,
+      "actions": 770,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "3234",
+      "name": "Sporting Club Delhi",
+      "providerId": "t_2YlYYn",
+      "matches": [
+        "194660"
+      ],
+      "records": 16,
+      "actions": 583,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "505",
+      "name": "Chennaiyin FC",
+      "providerId": "t_1951NX",
+      "matches": [
+        "194661"
+      ],
+      "records": 16,
+      "actions": 642,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "1102",
+      "name": "East Bengal FC",
+      "providerId": "t_1VMgwm",
+      "matches": [
+        "194661"
+      ],
+      "records": 16,
+      "actions": 717,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "656",
+      "name": "Bengaluru FC",
+      "providerId": "t_0J0C1F",
+      "matches": [
+        "194663"
+      ],
+      "records": 16,
+      "actions": 706,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "506",
+      "name": "Mumbai City FC",
+      "providerId": "t_1JhxSx",
+      "matches": [
+        "194663"
+      ],
+      "records": 16,
+      "actions": 745,
+      "uniquePlayers": 16
+    },
+    {
+      "id": "504",
+      "name": "NorthEast United FC",
+      "providerId": "t_115a7W",
+      "matches": [
+        "194672"
+      ],
+      "records": 15,
+      "actions": 675,
+      "uniquePlayers": 15
+    }
+  ],
+  "validation": {
+    "individualCells": "Integer 16 x 12 acting_ltr cells, no duplicates, nonnegative counts; each player total equals sum of its cells.",
+    "teamAndGlobalTotals": "Sum of players equals each team total; sum of teams equals documented_actions; player counts reconcile.",
+    "identities": "Original provider match/team/player IDs retained. Club presentation aliases resolved through documented IDs, not player-name similarity.",
+    "scopeLimit": "Structural validation of acquired records does not certify complete squads, minutes, full-season coverage or each action against video."
+  },
+  "notImported": {
+    "playerStatsMetadataFiles": [
+      "isl-player-stats-194648.json",
+      "isl-player-stats-194660.json",
+      "isl-player-stats-194661.json",
+      "isl-player-stats-194663.json",
+      "isl-player-stats-194672.json"
+    ],
+    "reason": "These five files only say endpoint_available and contain no individual statistics payload. They do not become zero statistics or player-comparison evidence.",
+    "newShots": false,
+    "newXg": false,
+    "newPassNetworks": false,
+    "newMinutes": false,
+    "fullMatchStudiesUnchanged": [
+      "194669",
+      "194658"
+    ]
+  }
+}
