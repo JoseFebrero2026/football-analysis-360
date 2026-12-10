@@ -149,7 +149,7 @@ export function buildMatchStudy(spatial,grids,matchId=MATCH_ID){
  }
  const goals=events.filter(e=>e.goal);
  for(const event of events)event.scoreContext=scoreContext(event,goals,m.home_id);
- return {match:{id:m.id,islId:m.isl_match_id,date:m.date,home:m.home,away:m.away,score:[...m.score],sourceUrl:m.source_url},provenance:{provider:spatial.provider,updatedAt:spatial.updated_at,sourceUrl:spatial.source.url,termsUrl:spatial.source.permission_url,coordinateDocumentation:"https://pitchapi.dev/docs/shots"},teams,events,limits:[
+ return {match:{id:m.id,islId:m.isl_match_id,competition:m.competition,season:m.season,date:m.date,home:m.home,away:m.away,score:[...m.score],sourceUrl:m.source_url},provenance:{provider:spatial.provider,updatedAt:spatial.updated_at,sourceUrl:spatial.source.url,termsUrl:spatial.source.permission_url,coordinateDocumentation:"https://pitchapi.dev/docs/shots"},teams,events,limits:[
   "Muestra de un único partido: FC Goa–Kerala Blasters, 29/11/2026. No describe la temporada ni acredita el rol habitual de un futbolista.",
   "Los remates y las situaciones son observaciones y categorías del proveedor. No se deriva una clasificación adicional de tiros a puerta a partir de los indicadores brutos.",
   "xG es la suma del modelo del proveedor; su calibración no está acreditada aquí. No expresa merecimiento ni predice el resultado. Si falta un xG, el agregado correspondiente es N/D.",

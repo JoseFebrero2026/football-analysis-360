@@ -45,7 +45,7 @@ test("Lectura de entrenador: acceso por ID, sustitución de selección y enlace 
   assert.doesNotMatch(await evaluate('document.querySelector(".icp-reading").textContent'),/Ciro Tres/);
   assert.match(await evaluate('document.querySelector(".icp-reading-meta").textContent'),/2026\/27.*Recopilación:.*Corte de partidos: no declarado/);
   assert.equal(await evaluate('document.querySelectorAll(".icp-reading-question,.icp-reading-application").length'),4);
-  const caseLink=new URL(await evaluate('document.querySelector(".icp-reading-evidence a").href'));
+  const caseLink=new URL(await evaluate('document.querySelector(".icp-reading-evidence a").getAttribute("href")'),"https://fa360.example/");
   assert.equal(caseLink.pathname,"/caso-goa-kerala.html");
   assert.equal(caseLink.searchParams.get("compare"),"157105,186472");
   assert.equal(caseLink.searchParams.get("metric"),"goals");

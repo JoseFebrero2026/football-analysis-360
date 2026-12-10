@@ -116,6 +116,7 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     await click("#studyPrint");
     assert.equal(await evaluate("window.qaStudyPrintRequested"), true);
     const casePDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true, paperWidth:8.2677165354, paperHeight:11.6929133858})).data, "base64");
+    await fs.writeFile(path.join(evidence, "estudio-goa-kerala.pdf"), casePDF);
     const caseText = execFileSync("pdftotext", ["-layout", "-", "-"], {input:casePDF, encoding:"utf8"}).normalize("NFC");
     for (const expected of ["FC Goa", "Kerala", "2026/27", "Muhammed Nemil", "Chiki", "Por detrás", "Segunda parte", "N/D", "PitchAPI", "0,33", "1,03", "hipótesis"]) assert.ok(caseText.includes(expected), "PDF del caso sin " + expected);
     assert.match(caseText, /Si el visionado confirma/);

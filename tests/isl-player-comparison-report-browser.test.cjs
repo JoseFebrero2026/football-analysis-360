@@ -42,7 +42,7 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
     const selected = ids.map(id => data.players.find(player => player.isl_player_id === id));
     const excluded = data.players.find(player => !ids.includes(player.isl_player_id));
     assert.ok(selected.every(Boolean));
-    await withPage("tests/fixtures/isl-player-current.html", async ({send, evaluate, wait}) => {
+    await withPage("scouting.html", async ({send, evaluate, wait}) => {
       await send("Emulation.setDeviceMetricsOverride", {width:820, height:1180, deviceScaleFactor:1, mobile:false});
       await wait('!!document.querySelector(".icp-case-preset")');
       const capture = await evaluate(`(async()=>{
@@ -94,6 +94,7 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
       assert.ok(await evaluate('[...document.querySelectorAll(".icr-printed-note")].every(note=>getComputedStyle(note).display!=="none")'));
       assert.ok(await evaluate('[...document.querySelectorAll(".icr-sheet,.icr-chart,.icr-table-wrap")].every(element=>element.scrollWidth<=element.clientWidth+1)'));
       const pdf = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
+      await fs.writeFile(path.join(directory, reportFile(count) + ".pdf"), pdf);
       const result = inspectPDF(pdf);
       for (const expected of [...selected.map(player => player.name), "FOOTBALL ANALYSIS 360", "2026/27", "PJ", "N/D", "Remates", "Goles", "Asistencias", "Ocasiones creadas", "indiansuperleague.com", "Aplicación condicionada", "Si necesitas", "Si el equipo necesita", "Minutos acreditados", "Fuentes oficiales por métrica", "Sin valoración incorporada.", capture.version]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
       assert.ok(!result.text.includes(excluded.name));
