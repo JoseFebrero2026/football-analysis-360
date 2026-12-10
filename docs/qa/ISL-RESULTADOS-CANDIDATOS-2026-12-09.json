@@ -1,0 +1,209 @@
+{
+  "schema": "fa360.isl.result-delta-v1",
+  "status": "candidate_not_imported",
+  "season": "2026/27",
+  "competition": "IND_1_super-league",
+  "results_through": "2026-12-09",
+  "analytical_snapshot_through": "2026-12-06",
+  "baseline": {
+    "branch": "data/weekly",
+    "path": "warehouse/live/leagues/IND_1_super-league.json",
+    "sha": "ba0c53a1dfe11b3befe3e203e7b8d4fd2809a5b8",
+    "finals": 45
+  },
+  "sources": {
+    "fixtures": "https://www.indiansuperleague.com/schedule-fixtures",
+    "standings": "https://www.indiansuperleague.com/standings",
+    "chances": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+  },
+  "results": [
+    {
+      "isl_match_id": 194679,
+      "warehouse_id": "IND_1_super-league_3c25192725689cf2b39e",
+      "home_id": 1499,
+      "away_id": 496,
+      "home": "Odisha FC",
+      "away": "FC GOA",
+      "kickoff_utc": "2026-12-09T11:30:00Z",
+      "status": "FT",
+      "home_goals": 3,
+      "away_goals": 5,
+      "source": "https://www.indiansuperleague.com/matchcentre/194679"
+    },
+    {
+      "isl_match_id": 194680,
+      "warehouse_id": "IND_1_super-league_c361ada9c37780d797c7",
+      "home_id": 1874,
+      "away_id": 656,
+      "home": "Mohun Bagan Super Giant",
+      "away": "Bengaluru FC",
+      "kickoff_utc": "2026-12-09T14:00:00Z",
+      "status": "FT",
+      "home_goals": 0,
+      "away_goals": 1,
+      "source": "https://www.indiansuperleague.com/matchcentre/194680"
+    }
+  ],
+  "acceptance": {
+    "totals": {
+      "finals": 47,
+      "gf": 136,
+      "ga": 136,
+      "played": 94,
+      "wins": 35,
+      "draws": 24,
+      "losses": 35,
+      "points": 129
+    },
+    "team_totals_from_scores": {
+      "FC GOA": {
+        "gf": 15,
+        "ga": 11,
+        "played": 8,
+        "wins": 4,
+        "draws": 2,
+        "losses": 2,
+        "points": 14
+      },
+      "Chennaiyin FC": {
+        "gf": 12,
+        "ga": 9,
+        "played": 8,
+        "wins": 3,
+        "draws": 3,
+        "losses": 2,
+        "points": 12
+      },
+      "Bengaluru FC": {
+        "gf": 13,
+        "ga": 5,
+        "played": 7,
+        "wins": 6,
+        "draws": 1,
+        "losses": 0,
+        "points": 19
+      },
+      "Sporting Club Delhi": {
+        "gf": 13,
+        "ga": 11,
+        "played": 7,
+        "wins": 2,
+        "draws": 3,
+        "losses": 2,
+        "points": 9
+      },
+      "Churchill Brothers": {
+        "gf": 7,
+        "ga": 16,
+        "played": 7,
+        "wins": 2,
+        "draws": 0,
+        "losses": 5,
+        "points": 6
+      },
+      "Mumbai City FC": {
+        "gf": 4,
+        "ga": 12,
+        "played": 7,
+        "wins": 0,
+        "draws": 2,
+        "losses": 5,
+        "points": 2
+      },
+      "Inter Kashi": {
+        "gf": 5,
+        "ga": 16,
+        "played": 7,
+        "wins": 0,
+        "draws": 2,
+        "losses": 5,
+        "points": 2
+      },
+      "Kerala Blasters FC": {
+        "gf": 10,
+        "ga": 7,
+        "played": 6,
+        "wins": 3,
+        "draws": 2,
+        "losses": 1,
+        "points": 11
+      },
+      "NorthEast United FC": {
+        "gf": 13,
+        "ga": 7,
+        "played": 9,
+        "wins": 4,
+        "draws": 3,
+        "losses": 2,
+        "points": 15
+      },
+      "Mohun Bagan Super Giant": {
+        "gf": 13,
+        "ga": 9,
+        "played": 9,
+        "wins": 6,
+        "draws": 1,
+        "losses": 2,
+        "points": 19
+      },
+      "Punjab FC": {
+        "gf": 9,
+        "ga": 10,
+        "played": 7,
+        "wins": 3,
+        "draws": 2,
+        "losses": 2,
+        "points": 11
+      },
+      "Odisha FC": {
+        "gf": 8,
+        "ga": 13,
+        "played": 6,
+        "wins": 0,
+        "draws": 2,
+        "losses": 4,
+        "points": 2
+      },
+      "East Bengal FC": {
+        "gf": 14,
+        "ga": 10,
+        "played": 6,
+        "wins": 2,
+        "draws": 1,
+        "losses": 3,
+        "points": 7
+      }
+    },
+    "result_idempotency": "Applying the same delta twice leaves 47 unique finals",
+    "official_order_check": {
+      "Bengaluru": 1,
+      "Mohun": 2,
+      "Goa": 4
+    },
+    "chances_mixed_coverage": [
+      {
+        "isl_club_id": 1874,
+        "chances": 108,
+        "games_provider": 8,
+        "games_table": 9,
+        "current_rate": null
+      }
+    ],
+    "fixtures": [
+      {
+        "isl_match_id": 194681,
+        "kickoff_utc": "2026-12-10T11:30:00Z",
+        "home": "Kerala Blasters FC",
+        "away": "Sporting Club Delhi"
+      },
+      {
+        "isl_match_id": null,
+        "kickoff_utc": "2026-12-10T14:00:00Z",
+        "home": "Chennaiyin FC",
+        "away": "Churchill Brothers SC"
+      }
+    ]
+  },
+  "integration": "Use existing warehouse ID to resolve FT and suppress next-fixture entry. Keep last verified snapshot on missing source. Render explicit local timezone from UTC. Results only; do not copy this delta to the frozen demo or update sports metrics by changing their denominator.",
+  "checked_on": "2026-12-10"
+}
