@@ -1,7 +1,7 @@
 import {PLAYER_METRICS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261210-public-report";
 import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261210-public-report";
 import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261210-public-report";
-import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261210-scouting-scatter";
+import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-scouting-crests";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";

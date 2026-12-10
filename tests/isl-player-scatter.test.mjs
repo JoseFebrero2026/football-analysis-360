@@ -3,9 +3,17 @@ import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
 import {validatePlayerMetrics,filterPlayerMetrics} from "../fa360/isl-player-current-engine.js";
-import {buildPlayerScatter} from "../fa360/isl-player-scatter.js";
+import {buildPlayerScatter,scatterClubCrest} from "../fa360/isl-player-scatter.js";
 const {fixture}=createRequire(import.meta.url)("./fixtures/isl-player-current.cjs");
 const validated=()=>validatePlayerMetrics(fixture(),{now:"2026-12-10T12:00:00Z"});
+test("Dispersión: los trece clubes reutilizan sus escudos y los IDs desconocidos no tienen recurso",()=>{
+ assert.match(scatterClubCrest("496"),/^data:image\/png;base64,/);
+ assert.match(scatterClubCrest("1499"),/\/assets\/isl-crests\/Odisha_FC\.svg$/);
+ assert.match(scatterClubCrest("504"),/\/assets\/isl-crests\/NorthEast_United_FC\.svg$/);
+ for(const id of ["1101","3234"])assert.equal(scatterClubCrest(id),"https://www.indiansuperleague.com/static-assets/images/club/"+id+".png");
+ for(const id of ["496","656","505","1102","2354","498","1101","3234","1874","506","504","1499","1252"])assert.ok(scatterClubCrest(id));
+ for(const id of ["999","toString","__proto__","../496",null])assert.equal(scatterClubCrest(id),null);
+});
 test("Dispersión: solo pares publicados, cero explícito y misma exposición entre ejes",()=>{
  const d=validated(),m=buildPlayerScatter(d,d.players,"goals","assists");
  assert.deepEqual(m.points.map(p=>[p.id,p.x,p.y]),[["1002",2,4],["1005",1,0]]);
