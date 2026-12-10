@@ -48,3 +48,13 @@ Pruebas unitarias locales: **17/17**, sobre balances, alias, calendario, fechas,
 Comprobación de contenido con el CSV real recuperado y las dos actas: 47 resultados, 13 clubes y los balances de la tabla. El transporte utilizado para esa comprobación fue simulado con el cuerpo real recuperado; no se presenta como una ejecución programada.
 
 Las pruebas de navegador cubren selección, fechas independientes, N/D, conservación de copia, escucha única del selector y recarga al regresar a la pestaña. Antes de publicar se exige CI del commit propuesto. Después de publicar se comprueba la primera ejecución real del nuevo workflow y la disponibilidad de ambos JSON. Safari del iPad físico requiere la revisión del usuario; las pruebas Chromium no se presentan como pruebas de Safari.
+
+## Verificación posterior a la publicación
+
+- PR #103 integrada en `b337778e806c2eb6e2defca8e45bd7bd2f18a5f0`. El árbol coincide con el HEAD probado `0222b73feac8a1298065386a66901809084ca915`.
+- [CI 48501505542](https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48501505542): **505 pruebas aprobadas, 0 fallos, 0 omitidas**, incluidos los dos casos de navegador del seguimiento diario.
+- [Primera ejecución real 48501867315](https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48501867315): descarga, validación y publicación correctas; commit de datos `89cd092669132e313dcbb10d93e8b035ba7cf785`.
+- JSON públicos comprobados después de esa ejecución: `status: ok`, 47 partidos y 13 clubes; consulta **10/12/2026 09:08:57 Madrid**, último resultado incluido 09/12 y CSV base hasta 06/12. Coinciden los cuatro balances de la tabla anterior.
+- [Despliegue Pages 48501867355](https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48501867355): completado correctamente.
+- Interfaz pública revisada en Chromium: Piloto cambia entre Goa y Odisha y conserva el club al pulsar «Recargar datos»; Estadísticas usa su selector propio y muestra el mismo balance de Goa. Las tres fechas se muestran separadas.
+- En esa revisión se detectó que el marcador inicial del selector, sin atributo `value`, podía aparecer como nombre de club en la cronología antes de elegir equipo. Se asigna `value=""` a esa opción de carga para mantener la vista neutral. No altera datos, fuentes ni filtros.
