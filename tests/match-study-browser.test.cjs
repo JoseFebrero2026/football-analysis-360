@@ -27,7 +27,9 @@ test("Estudio Goa–Kerala: evidencia por mitad, jugador y selección de secuenc
  assert.equal(await evaluate('document.querySelector("#studyTeam").value'),"t_2KWKFi");
  assert.equal(await evaluate('document.querySelector("#studyPlayer").value'),"p_19elqT");
  assert.equal(await evaluate('document.querySelector("#studyEventDetail").dataset.eventId'),"s_0MVU5p");
- assert.equal(await evaluate('document.querySelectorAll("[data-review-comparison=nemil-chiki] button").length'),2);
+ await wait('document.querySelector("#studyVideoReferences").dataset.status==="transcript-references-only"');
+ assert.equal(await evaluate('document.querySelectorAll("[data-review-comparison=nemil-chiki] button[data-review-event]").length'),2);
+ assert.deepEqual(await evaluate('[...document.querySelectorAll("[data-review-comparison=nemil-chiki] button[data-review-window]")].map(b=>b.dataset.reviewWindow)'),["s_1y72I1","s_0r5BuC"]);
  assert.match(await evaluate('document.querySelector("[data-review-comparison=nemil-chiki]").textContent'),/Hipótesis de trabajo · pendiente de visionado/);
  assert.match(await evaluate('document.querySelector("[data-review-comparison=nemil-chiki]").textContent'),/Si el visionado confirma/);
  assert.ok(await evaluate('[...document.querySelectorAll("[data-review-event]")].every(e=>e.textContent.startsWith("Ver registro"))'));
