@@ -1,7 +1,7 @@
 {
   "schema": "fa360.warehouse-manifest-v1",
-  "generated_at": "2026-12-10T12:03:27.514Z",
-  "run_started_at": "2026-12-10T12:03:27.514Z",
+  "generated_at": "2026-12-10T12:09:35.904Z",
+  "run_started_at": "2026-12-10T12:09:35.904Z",
   "storage": "GitHub branch data/weekly (separate from site main)",
   "public_only": true,
   "academic_use": true,
@@ -17,7 +17,7 @@
   "historical_spatial_events": 344667,
   "historical_spatial_clubs": 11,
   "historical_player_records": 293,
-  "recent_official_video_links": 49,
+  "recent_official_video_links": 61,
   "sources": [
     {
       "source": "open-matchday",
@@ -45,26 +45,38 @@
       "schema": "fa360.isl-video-status-v1",
       "source": "Official ISL YouTube channel",
       "channel_id": "UCJk-aQ7NZtqYtpcqKDt_vZg",
-      "status": "stale",
-      "checked_at": "2026-12-10T12:03:27.514Z",
-      "last_attempt_at": "2026-12-10T12:03:27.514Z",
-      "last_success_at": "2026-12-08T15:18:38.665Z",
+      "status": "ok",
+      "checked_at": "2026-12-10T12:09:35.904Z",
+      "last_attempt_at": "2026-12-10T12:09:35.904Z",
+      "last_success_at": "2026-12-10T12:09:35.904Z",
       "method": "official-channel-feed",
-      "video_links": 49,
-      "metadata_rechecked": 0,
-      "retained": 49,
+      "video_links": 61,
+      "metadata_rechecked": 15,
+      "retained": 46,
       "metadata_only": true,
       "playback_verified": false,
-      "coverage": null,
+      "coverage": {
+        "scope": "recent-feed",
+        "complete": false,
+        "publication_from": null,
+        "pages": 1,
+        "truncated": null,
+        "stopped_reason": "recent-feed-window",
+        "upload_playlist_exhausted": false,
+        "all_match_broadcasts_verified": false,
+        "source_items": 15,
+        "indexed_items": 61,
+        "retained_items": 46
+      },
       "attempts": [
         {
           "method": "official-channel-feed",
-          "status": "unavailable",
-          "error": "Official feed channel identity mismatch"
+          "status": "ok",
+          "metadata_items": 15
         }
       ],
       "fallback_used": false,
-      "error": "official-channel-feed: Official feed channel identity mismatch"
+      "error": null
     },
     {
       "source": "FA360 archived public squad snapshots",
