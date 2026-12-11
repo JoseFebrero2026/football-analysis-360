@@ -14,6 +14,25 @@ const generatedAt = "2026-12-10T18:00:00Z";
 const options = {generatedAt};
 const build = (data = fixture(), ids = ["1001", "1002"], extra = {}) => buildCurrentPlayerComparisonReport(data, ids, {...options, ...extra});
 
+// Synthetic regression data only: explicit zero saves, absent clean sheets and distinct source dates.
+function goalkeeperFixture() {
+  const data = fixture(), checked = "2026-12-11T01:00:00Z", savesChecked = "2026-12-11T00:50:00Z", cleanChecked = data.checked_at;
+  data.snapshot_date = "2026-12-11"; data.checked_at = checked;
+  for (const [key, count, sourceDate] of [["saves", 2, savesChecked], ["clean_sheets", 1, cleanChecked]]) data.sources[key] = {
+    source_url: PLAYER_METRIC_SOURCES[key], checked_at: sourceDate, published_count: count,
+    pagination_exhausted: true, coverage_note: "Filas sintéticas de porteros para probar el informe."
+  };
+  for (const [id, name, saves, cleanSheets] of [["2001", "Portero Uno", 24, 2], ["2002", "Portero Dos", 0, null]]) data.players.push({
+    isl_player_id: id, name, club_id: "496", club_name: "FC Goa", profile_url: "https://www.indiansuperleague.com/players/test-" + id + "-profile", minutes: null,
+    position: {value: "GK", season: "2026/27", source_url: "https://www.indiansuperleague.com/clubs/496-fc-goa-profile/squad", checked_at: "2026-12-07"},
+    metrics: {goals: null, assists: null, shots: null, chances_created: null,
+      saves: {value: saves, appearances: 7, source_url: PLAYER_METRIC_SOURCES.saves, checked_at: savesChecked},
+      clean_sheets: cleanSheets == null ? null : {value: cleanSheets, appearances: 6, source_url: PLAYER_METRIC_SOURCES.clean_sheets, checked_at: cleanChecked}}
+  });
+  return data;
+}
+const goalkeeperOptions = {generatedAt: "2026-12-11T02:00:00Z"};
+
 // Small DOM double: creation and text assignment only. Any HTML interpolation fails the test.
 class TestElement {
   constructor(tag, ownerDocument) {
@@ -105,7 +124,89 @@ test("La selección real de Nemil y Chiki conserva fuentes oficiales sin incorpo
   assert.equal(model.players.length, 2); assert.equal(model.metrics.length, 4); assert.equal(model.sources.length, 4);
   assert.equal(model.reading.evidence, null); assert.equal(model.resultsCutoff, null);
   assert.ok(model.metrics.every(metric => metric.values.every(value => !value.available || value.source_url === PLAYER_METRIC_SOURCES[metric.key])));
-  assert.equal(model.version, "csu14-public-comparison-20261210");
+  assert.equal(model.version, "csu14-public-comparison-20261211-goalkeepers");
+});
+
+test("Informe de porteros: dos métricas, un foco y fechas propias; cero y ausencia conservados", () => {
+  const model = build(goalkeeperFixture(), ["2001", "2002"], goalkeeperOptions), doc = documentDouble();
+  assert.deepEqual(model.metrics.map(metric => metric.key), ["saves", "clean_sheets"]);
+  assert.deepEqual(model.reading.cards.map(card => card.key), ["goalkeeping"]);
+  assert.equal(model.primaryMetric, "saves", "Un filtro de campo no impone un foco ajeno a la selección de porteros");
+  assert.equal(model.sourceDatesDiffer, true); assert.equal(model.resultsCutoff, null);
+  assert.equal(model.metrics[0].values[1].value, 0); assert.equal(model.metrics[0].values[1].barRatio, 0);
+  assert.equal(model.metrics[1].values[1].available, false); assert.equal(model.metrics[1].values[1].value, null); assert.equal(model.metrics[1].values[1].barRatio, null);
+  assert.equal(model.sources.find(source => source.key === "saves").checkedAt, "2026-12-11T00:50:00Z");
+  assert.equal(model.sources.find(source => source.key === "clean_sheets").checkedAt, "2026-12-10T08:30:00Z");
+  assert.ok(model.players.every(player => player.minutes === null && player.per90 === null));
+  assert.doesNotMatch(JSON.stringify(model), /save_percentage|saves_pct|porcentaje de paradas|tasa de paradas/i);
+  const root = renderCurrentPlayerComparisonReport(doc, model);
+  assert.equal(byClass(root, "icr-chart").length, 2); assert.equal(byClass(root, "icr-reading").length, 1);
+  assert.match(root.textContent, /Paradas/); assert.match(root.textContent, /Porterías a cero/);
+  assert.match(root.textContent, /fechas u horas distintas/); assert.match(root.textContent, /Corte común de partidos: no acreditado/);
+  const dates = byClass(root, "icr-metric-date"); assert.equal(dates.length, 2);
+  assert.match(dates[0].textContent, /11\/12\/26/); assert.match(dates[1].textContent, /10\/12\/26/);
+  const clean = nodeWith(root, node => node.className === "icr-chart" && node.dataset.metric === "clean_sheets");
+  const absent = nodeWith(clean, node => node.className === "icr-bar-row" && node.dataset.playerId === "2002");
+  assert.equal(byClass(absent, "icr-bar-value")[0].textContent, "N/D"); assert.equal(byClass(absent, "icr-bar-track").length, 0);
+});
+
+test("Informe mixto muestra ambas familias y el legado mantiene cuatro métricas y dos focos", () => {
+  const data = goalkeeperFixture(), mixed = build(data, ["2001", "1001"], {...goalkeeperOptions, metric: "clean_sheets"});
+  assert.deepEqual(mixed.metrics.map(metric => metric.key), ["goals", "assists", "shots", "chances_created", "saves", "clean_sheets"]);
+  assert.deepEqual(mixed.reading.cards.map(card => card.key), ["finishing", "creation", "goalkeeping"]);
+  assert.equal(mixed.primaryMetric, "clean_sheets");
+  const mixedRoot = renderCurrentPlayerComparisonReport(documentDouble(), mixed);
+  assert.equal(byClass(mixedRoot, "icr-chart").length, 6); assert.equal(byClass(mixedRoot, "icr-reading").length, 3);
+  const field = build(data, ["1001", "1002"], goalkeeperOptions);
+  assert.equal(field.metrics.length, 4); assert.equal(field.reading.cards.length, 2); assert.equal(field.sourceDatesDiffer, false);
+  const legacy = fixture(); legacy.players[0].position.value = "GK";
+  const old = build(legacy); assert.equal(old.metrics.length, 4); assert.equal(old.reading.cards.length, 2);
+  renderCurrentPlayerComparisonReport(documentDouble(), old);
+});
+
+test("Los seis porteros sin fila de porterías a cero siguen como N/D en los informes reales", () => {
+  const data = JSON.parse(readFileSync(new URL("../data/verified/isl-player-metrics-2026-12-11.json", import.meta.url), "utf8"));
+  const keepers = data.players.filter(player => player.metrics.saves != null), absent = keepers.filter(player => player.metrics.clean_sheets == null);
+  assert.equal(keepers.length, 19); assert.equal(absent.length, 6);
+  const documented = keepers.find(player => player.metrics.clean_sheets != null);
+  for (const keeper of absent) {
+    const model = build(data, [keeper.isl_player_id, documented.isl_player_id], {generatedAt: new Date(Date.parse(data.checked_at) + 1000).toISOString(), metric: "clean_sheets"});
+    const value = model.metrics.find(metric => metric.key === "clean_sheets").values[0];
+    assert.equal(value.available, false); assert.equal(value.value, null); assert.equal(value.appearances, null); assert.equal(value.barRatio, null);
+    renderCurrentPlayerComparisonReport(documentDouble(), model);
+  }
+});
+
+test("La creación publicada de Gurmeet y Vishal conserva el foco del informe y sus cifras originales", () => {
+  const data = JSON.parse(readFileSync(new URL("../data/verified/isl-player-metrics-2026-12-11.json", import.meta.url), "utf8"));
+  const ids = ["55664", "26757"], generatedAt = new Date(Date.parse(data.checked_at) + 1000).toISOString();
+  const model = build(data, ids, {metric: "chances_created", generatedAt});
+  assert.equal(model.primaryMetric, "chances_created"); assert.equal(model.metrics.length, 6);
+  assert.deepEqual(model.reading.cards.map(card => card.key), ["finishing", "creation", "goalkeeping"]);
+  const chances = model.metrics.find(metric => metric.key === "chances_created");
+  assert.deepEqual(chances.values.map(value => [value.value, value.appearances]), [[1, 9], [2, 9]]);
+  ids.forEach((id, index) => {
+    const original = data.players.find(player => player.isl_player_id === id).metrics.chances_created;
+    for (const key of ["value", "appearances", "source_url", "checked_at"]) assert.equal(chances.values[index][key], original[key]);
+  });
+  const root = renderCurrentPlayerComparisonReport(documentDouble(), model);
+  const highlighted = nodeWith(root, node => node.className === "icr-chart" && node.dataset.primary === "true");
+  assert.equal(highlighted.dataset.metric, "chances_created");
+  assert.match(highlighted.textContent, /Ocasiones creadas · foco seleccionado/);
+  const withoutObservation = build(data, ids, {metric: "shots", generatedAt});
+  assert.equal(withoutObservation.primaryMetric, "saves"); assert.equal(withoutObservation.metrics.length, 2);
+  assert.deepEqual(withoutObservation.reading.cards.map(card => card.key), ["goalkeeping"]);
+  renderCurrentPlayerComparisonReport(documentDouble(), withoutObservation);
+});
+
+test("El informe rechaza fechas alteradas y cifras de porteros ajenas a la captura", () => {
+  const model = build(goalkeeperFixture(), ["2001", "2002"], goalkeeperOptions);
+  const wrongDate = structuredClone(model); wrongDate.metrics[0].source.checked_at = "2026-12-10T08:30:00Z";
+  assert.throws(() => renderCurrentPlayerComparisonReport(documentDouble(), wrongDate), /evidencia|Fuente/);
+  const hiddenDates = structuredClone(model); hiddenDates.sourceDatesDiffer = false;
+  assert.throws(() => renderCurrentPlayerComparisonReport(documentDouble(), hiddenDates), /fechas de consulta/);
+  const replacedValue = structuredClone(model); replacedValue.players[0].metrics.saves.value = 25;
+  assert.throws(() => renderCurrentPlayerComparisonReport(documentDouble(), replacedValue), /captura del jugador/);
 });
 
 test("La vista crea tres hojas, cuatro barras descriptivas y tabla con PJ y N/D", () => {
