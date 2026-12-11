@@ -67,3 +67,35 @@ test("Lectura de entrenador: acceso por ID, sustitución de selección y enlace 
   assert.equal(await evaluate('document.querySelectorAll(".icp-reading,.icp-chip").length'),0);
  },setup(data));
 });
+
+test("Dispersión individual: ejes, cero publicado, filtros y selección en móvil",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/isl-player-current.html",async({send,evaluate,wait})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:390,height:900,deviceScaleFactor:1,mobile:false});
+ await wait('document.querySelector(".icp-status")?.textContent.includes("6 jugadores")');
+ await evaluate('document.querySelector(".icp-scatter summary").click()');
+ await wait('document.querySelectorAll(".icp-scatter-point").length===2');
+ assert.match(await evaluate('document.querySelector(".icp-scatter-status").textContent'),/2 de 6/);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-crest").length'),2);
+ assert.match(await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="1,0"] image\').getAttribute("href")'),/^data:image\/png;base64,/);
+ assert.match(await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="2,4"] image\').getAttribute("href")'),/Odisha_FC\.svg$/);
+ await evaluate('document.querySelector("[data-marker-style]").value="dots";document.querySelector("[data-marker-style]").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-crest").length'),0);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-point").length'),2);
+ await evaluate('document.querySelector("[data-marker-style]").value="crests";document.querySelector("[data-marker-style]").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-crest").length'),2);
+ await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="2,4"] image\').dispatchEvent(new Event("error"))');
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-crest").length'),1);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-point").length'),2);
+ assert.equal(await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="2,4"] .icp-scatter-dot\').getAttribute("r")'),"4.8");
+ await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="1,0"]\').dispatchEvent(new MouseEvent("click",{bubbles:true}))');
+ assert.match(await evaluate('document.querySelector(".icp-scatter-detail").textContent'),/Eva Cinco/);
+ await evaluate('document.querySelector(\'[data-scatter-player-id="1005"]\').focus();document.querySelector(\'[data-scatter-player-id="1005"]\').click()');
+ assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'),1);
+ assert.equal(await evaluate('document.activeElement.dataset.scatterPlayerId'),"1005");
+ assert.equal(await evaluate('document.querySelector(\'.icp-scatter-point[data-coordinate="1,0"]\').dataset.selected'),"true");
+ await evaluate('document.querySelector(\'[data-axis="x"]\').value="assists";document.querySelector(\'[data-axis="x"]\').dispatchEvent(new Event("change"))');
+ assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-scatter-controls select[data-axis]")].map(x=>x.value)'),["assists","goals"]);
+ await evaluate('document.querySelector("#icp-club").value="496";document.querySelector("#icp-club").dispatchEvent(new Event("change"))');
+ assert.match(await evaluate('document.querySelector(".icp-scatter-status").textContent'),/1 de 3/);
+ assert.equal(await evaluate('document.querySelectorAll(".icp-scatter-point").length'),1);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
+},setup()));
