@@ -456,7 +456,7 @@ test("La red de pases mantiene el campo y N/D al cambiar selección, sin líneas
  await choose(evaluate,"analysisMode","all");
  await wait(ready({selectionCount:4,heatMatches:2,heatActions:1412}));
  assert.match(await evaluate('document.querySelector("#analysisPassing svg").textContent'),/4 partidos elegidos/);
- assert.equal(await evaluate('document.querySelectorAll('#analysisPassing line[stroke="#ffd46c"]').length'),0);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing line[data-pass-link]").length'),0);
  await choose(evaluate,"analysisCompetition","IND_cup_super-cup");
  await assertNoSpatial(evaluate);
  assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
