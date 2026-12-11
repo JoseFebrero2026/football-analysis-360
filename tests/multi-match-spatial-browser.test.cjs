@@ -66,6 +66,15 @@ async function saveEvidence(send,evaluate,name,details={}){
  },null,2));
 }
 
+async function saveSeasonControls(send,evaluate,name){
+ await evaluate('document.fonts.ready.then(()=>window.scrollTo({top:0,behavior:"instant"}))');
+ await frame(evaluate);
+ const out=path.join(__dirname,"../warehouse-qa");await fs.mkdir(out,{recursive:true});
+ await fs.writeFile(path.join(out,name+".png"),Buffer.from((await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false})).data,"base64"));
+ const live=await evaluate('({route:location.pathname+location.search,viewport:{width:innerWidth,height:innerHeight},competition:document.querySelector("#analysisCompetition")?.value||"IND_1_super-league",team:document.querySelector("#analysisTeam")?.value||document.querySelector("#club")?.value||"",season:document.querySelector("#analysisSeason").value,options:[...document.querySelector("#analysisSeason").options].map(option=>({value:option.value,label:option.textContent})),scopeNote:document.querySelector("#analysisScopeNote")?.textContent||document.querySelector("#coverage")?.textContent,status:document.querySelector("#analysisStatus")?.textContent||document.querySelector("#status")?.textContent})');
+ await fs.writeFile(path.join(out,name+".metadata.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,screenshot:name+".png",scope:"Season and competition selector acceptance: current synthetic calendar with unchanged verified maps; historical data, if shown, come unchanged from the published StatsBomb summary; cup and continental scopes contain no imported evidence",...live},null,2));
+}
+
 test("Campogramas: un partido, varios y todos recalculan celdas; la media usa solo mapas disponibles",options,async()=>withPage(punjabRoute(comparison),async({send,evaluate,wait})=>{
  const one=expectedHeat(["194648"]),two=expectedHeat(PUNJAB_IDS);
  assert.equal(one.actions,692);assert.equal(two.actions,1412);
@@ -132,6 +141,9 @@ test("Campogramas: toda la competición cuenta cada remate una vez y Libia limpi
  await wait(ready({selectionCount:9,heatMatches:7,heatActions:9375,shotMatches:2,shotsFor:75,shotsAgainst:0}));
  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"");
  assert.equal(await evaluate('document.querySelector("#analysisMode").value'),"all");
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2026/27");
+ assert.deepEqual(await evaluate('[...document.querySelector("#analysisSeason").options].map(option=>option.value)'),["2026/27","2021/22"]);
+ assert.match(await evaluate('document.querySelector("#analysisScopeNote").textContent'),/2026\/27/);
  await assertHeat(evaluate,expectedHeat(mapCatalog.matches.map(match=>match.id),""));
  const points=await evaluate('[...document.querySelectorAll("#analysisShotsFor [data-event-id]")].map(node=>({id:node.dataset.eventId,match:node.dataset.matchId}))');
  assert.equal(points.length,75);assert.equal(new Set(points.map(point=>point.id)).size,75);
@@ -150,6 +162,7 @@ test("Campogramas: toda la competición cuenta cada remate una vez y Libia limpi
  assert.equal(await evaluate('document.querySelector("#analysisStatus").dataset.state'),"unavailable");
  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"");
  assert.equal(await evaluate('document.querySelector("#analysisTeam").disabled'),true);
+ assert.deepEqual(await evaluate('[...document.querySelector("#analysisSeason").options].map(option=>option.value)'),["2026/27"],"Libia no ofrece el archivo de India");
  assert.match(await evaluate('document.querySelector("#analysisStatus").textContent'),/Libia.*N\/D/);
  assert.doesNotMatch(await evaluate('document.querySelector("#analysisStatus").textContent'),/FC Goa|Punjab FC|9375/);
  await saveEvidence(send,evaluate,"multi-match-spatial-libya",{sourceIds:[],expected:{selectionCount:0,heatMatches:0,heatActions:0},interpretation:"No incorporated spatial coverage for Libya; zeros in metadata describe coverage, not observed football actions"});
@@ -206,12 +219,15 @@ test("Campogramas: URL, comparación y recarga conservan la selección y sus tas
  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"Punjab FC");
  assert.equal(await evaluate('document.querySelector("#analysisMode").value'),"selected");
  assert.equal(await evaluate('document.querySelector("#analysisBasis").value'),"per_match");
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2026/27");
  await assertHeat(evaluate,expectedHeat(PUNJAB_IDS),"per_match");
  const query=await assertComparison(evaluate);
  assert.equal(query.get("league"),"IND_1_super-league");assert.equal(query.get("season"),"2026/27");assert.equal(query.get("team"),"Punjab FC");
  assert.deepEqual(new Set(query.get("matches").split(",")),new Set(PUNJAB_IDS));assert.equal(query.get("mapBasis"),"per_match");
  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),"La vista no desborda horizontalmente a 390px");
  assert.ok(await evaluate('[...document.querySelectorAll("#analysisHeat svg,#analysisMatchList")].every(node=>{const r=node.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1})'),"Lista y campo caben en la pantalla");
+ assert.ok(await evaluate('[...document.querySelectorAll(".analysis-filter-grid select")].every(node=>{const r=node.getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&r.height>=44})'),"Los cinco controles, incluida temporada, caben y siguen siendo utilizables a 390px");
+ await saveSeasonControls(send,evaluate,"multi-match-season-selector-mobile");
  await saveEvidence(send,evaluate,"multi-match-spatial-mobile",{expected:{selectionCount:2,heatMatches:2,heatActions:1412,meanActions:706}});
 },multiMatchSetup()));
 
@@ -247,3 +263,183 @@ test("Campogramas: un hash de mapa discrepante no se elude mediante el fallback 
  assert.equal(await evaluate('document.querySelector("#analysisRetry").hidden'),false);
  assert.equal(await evaluate('window.__multiMatchQA.requests.filter(url=>url.endsWith("/isl-player-action-heatmaps-194669.json")).length'),1,"El estudio no vuelve a pedir la misma rejilla omitiendo su hash");
 },multiMatchSetup({corruptMaps:["194669"]})));
+
+test("Temporadas: un enlace desconocido o duplicado no consulta ni muestra datos actuales, incluso tras recarga",options,async()=>{
+ for(const query of ["season=2025%2F26&mode=all","season=2026%2F27&season=2021%2F22&mode=all"]){
+  await withPage("analisis-partidos.html?"+query,async({send,evaluate,wait})=>{
+   await wait('document.querySelector("#analysisStatus")?.dataset.state==="error"');
+   await assertNoSpatial(evaluate);
+   assert.equal(await evaluate('document.querySelector("#analysisTeam").disabled'),true);
+   assert.equal(await evaluate('document.querySelectorAll("#analysisMatchList input").length'),0);
+   assert.match(await evaluate('document.querySelector("#analysisStatus").textContent'),/temporada|selección/i);
+   assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[],"Un ámbito inválido no descarga el calendario ni los catálogos de 2026/27");
+   const before=await evaluate("location.search");
+   await send("Page.reload",{ignoreCache:true});
+   await wait('document.querySelector("#analysisStatus")?.dataset.state==="error"');
+   await assertNoSpatial(evaluate);
+   assert.equal(await evaluate("location.search"),before,"La recarga no sustituye silenciosamente la temporada del enlace");
+   assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[]);
+   await choose(evaluate,"analysisSeason","2026/27");
+   await wait(ready({selectionCount:9,heatMatches:7,heatActions:9375}));
+   assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2026/27");
+   assert.deepEqual(await evaluate('new URL(location.href).searchParams.getAll("season")'),["2026/27"],"Elegir temporada repara el ámbito de forma explícita");
+  },multiMatchSetup());
+ }
+});
+
+test("Temporadas: una respuesta tardía no repinta mapas al entrar por historial en otra temporada",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({evaluate,wait})=>{
+ await wait('window.__multiMatchQA.held.some(item=>item.id==="194672") && document.querySelector("#analysisOutput").dataset.heatActions==="692"');
+ await evaluate('history.pushState(null,"",location.pathname+"?league=IND_1_super-league&season=2025%2F26&mode=all");dispatchEvent(new PopStateEvent("popstate"))');
+ await wait('document.querySelector("#analysisStatus").dataset.state==="error"');
+ await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2025/26");
+ assert.equal(await evaluate('document.querySelectorAll("#analysisMatchList input").length'),0);
+ await evaluate('window.__multiMatchQA.releaseHeld("194672")');
+ await wait("window.__multiMatchQA.heldReads===1");
+ await frame(evaluate);
+ await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelector("#analysisStatus").dataset.state'),"error");
+ assert.equal(await evaluate('new URL(location.href).searchParams.get("season")'),"2025/26");
+},multiMatchSetup({holdMaps:["194672"]})));
+
+test("Temporadas: el selector abre el archivo 2021/22 sin equipo preseleccionado y vuelve a la competición actual",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({send,evaluate,wait})=>{
+ await wait(ready({selectionCount:2,heatMatches:2,heatActions:1412}));
+ await choose(evaluate,"analysisSeason","2021/22");
+ await wait('location.pathname.endsWith("/warehouse-season.html") && document.querySelector("#status")?.dataset.state==="empty"');
+ let query=new URL(await evaluate("location.href")).searchParams;
+ assert.equal(query.get("season"),"2021/22");assert.equal(query.get("from"),"season-selector");
+ assert.equal(query.has("matches"),false);assert.equal(query.has("team"),false,"El equipo actual no se confunde con su identidad histórica");
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2021/22");
+ assert.equal(await evaluate('document.querySelector("#club").value'),"");
+ assert.equal(await evaluate('document.querySelectorAll("#spatial svg").length'),0);
+ assert.equal(await evaluate('document.querySelector("#metrics").children.length'),0);
+ await choose(evaluate,"club","Goa");
+ await wait('document.querySelector("#status").dataset.state==="ready"');
+ assert.match(await evaluate('document.querySelector("#coverage").textContent'),/2021\/22/);
+ const stats=await evaluate('[...document.querySelectorAll("#metrics .stat strong")].map(node=>Number(node.textContent.replace(/[^0-9]/g,"")))');
+ assert.equal(stats[1],30153,"El total histórico de Goa procede del resumen real publicado de StatsBomb");
+ assert.equal(await evaluate('document.querySelectorAll("#spatial svg").length'),3);
+ const actions=await evaluate('[...document.querySelector("#spatial svg").querySelectorAll("rect title")].reduce((sum,node)=>sum+Number(node.textContent.match(/^[0-9]+/)?.[0]||0),0)');
+ assert.equal(actions,30153,"La rejilla histórica contiene sus propias acciones, no las 1.412 de Punjab actual");
+ await saveSeasonControls(send,evaluate,"multi-match-season-selector-history");
+ await choose(evaluate,"analysisSeason","2026/27");
+ await wait('location.pathname.endsWith("/analisis-partidos.html") && '+ready({selectionCount:9,heatMatches:7,heatActions:9375}));
+ query=new URL(await evaluate("location.href")).searchParams;
+ assert.equal(query.get("season"),"2026/27");assert.equal(query.get("league"),"IND_1_super-league");assert.equal(query.get("mode"),"all");
+ assert.equal(query.has("team"),false);assert.equal(query.has("matches"),false);
+ assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"");
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2026/27");
+ await assertHeat(evaluate,expectedHeat(mapCatalog.matches.map(match=>match.id),""));
+},multiMatchSetup({keepSeasonRequests:true})));
+
+test("Temporadas: el enlace directo de 2021/22 abre el archivo sin consultar fuentes actuales",options,async()=>withPage(punjabRoute({season:"2021/22"}),async({evaluate,wait})=>{
+ await wait('location.pathname.endsWith("/warehouse-season.html") && document.querySelector("#status")?.dataset.state==="empty"');
+ assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2021/22");
+ assert.equal(await evaluate('document.querySelector("#club").value'),"");
+ assert.equal(await evaluate('document.querySelectorAll("#spatial svg").length'),0);
+ const requests=await evaluate("window.__multiMatchQA.sessionRequests");
+ assert.equal(requests.filter(url=>url.endsWith("/historic/isl-2021-22/teams.json")).length,1);
+ assert.ok(requests.every(url=>url.endsWith("/historic/isl-2021-22/teams.json")),"La ruta histórica no consulta catálogos, resultados ni rejillas actuales antes de navegar");
+ assert.equal(await evaluate('new URL(location.href).searchParams.has("matches")'),false);
+},multiMatchSetup({keepSeasonRequests:true})));
+
+test("Temporadas: el archivo rechaza una cabecera o un equipo de otra temporada sin dibujar campogramas",options,async()=>{
+ for(const invalidHistoricSeason of [true,"team"]){
+  await withPage("warehouse-season.html?season=2021%2F22&from=season-selector",async({evaluate,wait})=>{
+   await wait('document.querySelector("#status")?.dataset.state==="error"');
+   assert.match(await evaluate('document.querySelector("#status").textContent'),/temporada 2021\/22/);
+   assert.equal(await evaluate('document.querySelector("#club").disabled'),true);
+   assert.equal(await evaluate('document.querySelectorAll("#spatial svg").length'),0);
+   assert.equal(await evaluate('document.querySelector("#metrics").children.length'),0);
+  },multiMatchSetup({invalidHistoricSeason}));
+ }
+ await withPage("warehouse-season.html?season=2026%2F27",async({evaluate,wait})=>{
+  await wait('document.querySelector("#status")?.dataset.state==="error"');
+  assert.equal(await evaluate('document.querySelectorAll("#spatial svg").length'),0);
+  assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[],"Una ruta del archivo con otra temporada no consulta el resumen histórico");
+ },multiMatchSetup());
+});
+
+const tournamentIds=["IND_cup_super-cup","AFC_2_champions-league-two","AFC_3_challenge-league"];
+
+test("Competiciones: Goa conserva su equipo al cambiar entre liga, copa y torneos AFC sin mezclar mapas",options,async()=>withPage(goaRoute,async({send,evaluate,wait})=>{
+ await wait(ready({selectionCount:1,heatMatches:1,heatActions:661,shotMatches:1,shotsFor:18,shotsAgainst:12}));
+ for(const competition of tournamentIds){
+  const requestsBefore=await evaluate("window.__multiMatchQA.requests.length");
+  await choose(evaluate,"analysisCompetition",competition);
+  await wait('document.querySelector("#analysisStatus").dataset.state==="unavailable"');
+  await assertNoSpatial(evaluate);
+  assert.equal(await evaluate('document.querySelector("#analysisCompetition").value'),competition);
+  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa","El mismo equipo se conserva al estudiar otro torneo");
+  assert.equal(await evaluate('document.querySelector("#analysisTeam").disabled'),false);
+  assert.equal(await evaluate('document.querySelector("#analysisMode").value'),"all");
+  assert.equal(await evaluate('document.querySelectorAll("#analysisMatchList input").length'),0);
+  assert.deepEqual(await evaluate('[...document.querySelector("#analysisSeason").options].map(option=>option.value)'),["2026/27"]);
+  assert.match(await evaluate('document.querySelector("#analysisStatus").textContent'),/N\/D/);
+  assert.equal(await evaluate('document.querySelector("#analysisCompetitionSource").hidden'),false);
+  const source=new URL(await evaluate('document.querySelector("#analysisCompetitionSource").href'));
+  assert.equal(source.protocol,"https:");
+  assert.ok(["the-aiff.com","www.the-aiff.com","the-afc.com","www.the-afc.com"].includes(source.hostname),"La referencia del torneo utiliza una fuente oficial");
+  assert.equal(await evaluate("window.__multiMatchQA.requests.length"),requestsBefore,"El ámbito sin evidencia no descarga ni reutiliza nuevas fuentes de la ISL");
+  const query=new URL(await evaluate("location.href")).searchParams;
+  assert.equal(query.get("league"),competition);assert.equal(query.get("season"),"2026/27");assert.equal(query.get("team"),"FC Goa");
+  assert.equal(query.has("matches"),false,"Se eliminan los IDs de partidos del torneo anterior");
+  if(competition==="AFC_2_champions-league-two")await saveSeasonControls(send,evaluate,"multi-match-competition-selector-afc");
+  await choose(evaluate,"analysisCompetition","IND_1_super-league");
+  await wait(ready({selectionCount:1,heatMatches:1,heatActions:661,shotMatches:1,shotsFor:18,shotsAgainst:12}));
+  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa");
+  await assertHeat(evaluate,expectedHeat(["194669"],"FC Goa"));
+ }
+},multiMatchSetup()));
+
+test("Competiciones: una respuesta tardía de liga no repinta tras pasar el mismo equipo a copa",options,async()=>withPage(goaRoute,async({evaluate,wait})=>{
+ await wait('window.__multiMatchQA.held.some(item=>item.id==="194669")');
+ await choose(evaluate,"analysisCompetition","IND_cup_super-cup");
+ await wait('document.querySelector("#analysisStatus").dataset.state==="unavailable"');
+ await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa");
+ await evaluate('window.__multiMatchQA.releaseHeld("194669")');
+ await wait("window.__multiMatchQA.heldReads===1");
+ await frame(evaluate);
+ await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelector("#analysisCompetition").value'),"IND_cup_super-cup");
+ assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa");
+ assert.equal(await evaluate('document.querySelector("#analysisStatus").dataset.state'),"unavailable");
+},multiMatchSetup({holdMaps:["194669"]})));
+
+test("Competiciones: los enlaces directos de copa y AFC conservan temporada y club sin consultar datos ISL",options,async()=>{
+ for(const competition of tournamentIds){
+  const route="analisis-partidos.html?"+new URLSearchParams({league:competition,season:"2026/27",team:"FC Goa",mode:"all"});
+  await withPage(route,async({send,evaluate,wait})=>{
+   await wait('document.querySelector("#analysisStatus")?.dataset.state==="unavailable"');
+   await assertNoSpatial(evaluate);
+   assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa");
+   assert.equal(await evaluate('document.querySelector("#analysisTeam").disabled'),false);
+   assert.equal(await evaluate('document.querySelectorAll("#analysisTeam option").length'),14,"Se puede elegir un equipo de estudio del proyecto; no es una lista de participantes acreditados");
+   assert.match(await evaluate('document.querySelector("label[for=analysisTeam]").textContent'),/Equipo de estudio/);
+   assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[],"El acceso directo a otro torneo no carga fuentes ISL");
+   const before=await evaluate("location.search");
+   await send("Page.reload",{ignoreCache:true});
+   await wait('document.querySelector("#analysisStatus")?.dataset.state==="unavailable"');
+   await assertNoSpatial(evaluate);
+   assert.equal(await evaluate("location.search"),before);
+   assert.equal(await evaluate('document.querySelector("#analysisCompetition").value'),competition);
+   assert.equal(await evaluate('document.querySelector("#analysisSeason").value'),"2026/27");
+   assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"FC Goa");
+   assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[]);
+  },multiMatchSetup());
+ }
+});
+
+test("Competiciones: un ID de partido ISL no se admite como encuentro de copa o AFC",options,async()=>{
+ for(const competition of tournamentIds){
+  const route="analisis-partidos.html?"+new URLSearchParams({league:competition,season:"2026/27",team:"FC Goa",mode:"single",matches:"194669"});
+  await withPage(route,async({evaluate,wait})=>{
+   await wait('document.querySelector("#analysisStatus")?.dataset.state==="error"');
+   await assertNoSpatial(evaluate);
+   assert.equal(await evaluate('document.querySelector("#analysisCompetition").value'),competition);
+   assert.deepEqual(await evaluate('window.__multiMatchQA.requests'),[]);
+   assert.equal(await evaluate('document.querySelectorAll("#analysisMatch option").length'),1);
+  },multiMatchSetup());
+ }
+});

@@ -49,7 +49,9 @@ jobs:
             'estudio-partido.html',
             'caso-goa-kerala.html',
             'analisis-partidos.html',
+            'warehouse-season.html',
             'fa360/multi-match-spatial-engine.js',
+            'fa360/analysis-competition-catalog.js',
             'fa360/multi-match-spatial-view.js',
             'assets/fa360-multi-match.css',
             'fa360/match-study-engine.js',
@@ -143,8 +145,8 @@ jobs:
             fa360/isl-player-comparison-context.js fa360/isl-player-scatter.js \
             fa360/isl-player-comparison-report.js assets/fa360-current-players.css \
             data/verified/isl-player-metrics-current.json "${PLAYER_SNAPSHOT}" \
-            liga-libia.html estudio-partido.html caso-goa-kerala.html analisis-partidos.html \
-            fa360/multi-match-spatial-engine.js fa360/multi-match-spatial-view.js assets/fa360-multi-match.css \
+            liga-libia.html estudio-partido.html caso-goa-kerala.html analisis-partidos.html warehouse-season.html \
+            fa360/multi-match-spatial-engine.js fa360/multi-match-spatial-view.js fa360/analysis-competition-catalog.js assets/fa360-multi-match.css \
             fa360/match-study-catalog.js fa360/match-study-fixtures.js data/verified/isl-match-study-catalog.json \
             fa360/libya-league-view.js fa360/libya-league-engine.js \
             data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do

@@ -52,17 +52,24 @@ function expectedHeat(matchIds,teamName="Punjab FC"){
  return {cells,actions:cells.reduce((sum,value)=>sum+value,0),matches:sources.length,sources};
 }
 
-function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false}={}){
+function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false,invalidHistoricSeason=false,keepSeasonRequests=false}={}){
  return `(${function(payload,settings){
   const original=window.fetch.bind(window),base="/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
   const qa=window.__multiMatchQA={syntheticCalendar:true,...settings,requests:[],held:[],heldReads:0};
+  const historyKey="fa360-season-qa-requests";
+  qa.sessionRequests=qa.keepSeasonRequests?JSON.parse(sessionStorage.getItem(historyKey)||"[]"):[];
   window.__multiMatchCalendar=payload;
   const json=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}}));
   const unavailable=label=>Promise.resolve(new Response("Multi-match test fixture: "+label,{status:503}));
   qa.releaseHeld=id=>Promise.all(qa.held.filter(item=>!item.released&&(!id||item.id===id)).map(item=>{item.released=true;return item.release()}));
   window.fetch=(input,init)=>{
    const url=new URL(typeof input==="string"?input:input.url||String(input),location.href);qa.requests.push(url.pathname);
+   if(qa.keepSeasonRequests){qa.sessionRequests.push(url.pathname);sessionStorage.setItem(historyKey,JSON.stringify(qa.sessionRequests))}
    if(url.origin==="https://raw.githubusercontent.com"&&url.pathname.startsWith(base)){
+    // Historical success uses the real published StatsBomb summary unchanged.
+    // This deliberately invalid metadata fixture carries no sporting records.
+    if(url.pathname===base+"historic/isl-2021-22/teams.json")return qa.invalidHistoricSeason?
+     json({schema:"fa360.spatial-season-summary-v1",season:qa.invalidHistoricSeason==="team"?"2021/22":"2026/27",teams:[{team:"QA invalid metadata only",season:qa.invalidHistoricSeason==="team"?"2026/27":"2021/22"}]}):original(input,init);
     if(url.pathname===base+"current/isl-2026-27.json")return qa.failDaily?unavailable("daily unavailable"):json(payload.daily);
     if(url.pathname===base+"current/isl-2026-27-status.json")return qa.failStatus?unavailable("status unavailable"):json(payload.status);
     if(url.pathname===base+"live/leagues/IND_1_super-league.json")return qa.failSchedule?unavailable("calendar unavailable"):json(payload.schedule);
@@ -86,7 +93,7 @@ function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=
    }
    return original(input,init);
   };
- }.toString()})(${JSON.stringify(multiMatchFixture())},${JSON.stringify({failMaps,holdMaps,corruptMaps,failMapCatalog,invalidSpatial,failDaily,failStatus,failSchedule})});`;
+ }.toString()})(${JSON.stringify(multiMatchFixture())},${JSON.stringify({failMaps,holdMaps,corruptMaps,failMapCatalog,invalidSpatial,failDaily,failStatus,failSchedule,invalidHistoricSeason,keepSeasonRequests})});`;
 }
 
 module.exports={mapCatalog,studyCatalog,PUNJAB_IDS,NO_MAP_KEY,PENDING_KEY,multiMatchFixture,multiMatchSetup,expectedHeat};

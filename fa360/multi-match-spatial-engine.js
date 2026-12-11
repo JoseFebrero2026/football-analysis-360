@@ -4,8 +4,9 @@ import {buildStudyFixtureIndex} from "./match-study-fixtures.js";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js";
 import {validateMatchStudyCatalog} from "./match-study-catalog.js";
 import {buildAvailableMatchStudy} from "./match-study-engine.js";
+import {getAnalysisCompetition} from "./analysis-competition-catalog.js";
 
-const INDIA = "IND_1_super-league", LIBYA = "LBY_1_premier-league", SEASON = "2026/27";
+const INDIA = "IND_1_super-league", SEASON = "2026/27";
 const INDEX_SCHEMA = "fa360.spatial-selection-index-v1", SELECTION_SCHEMA = "fa360.spatial-selection-v1";
 const CLUB_NAMES = new Map(buildStudyFixtureIndex().teams.map(team => [team.id, team.name]));
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -17,6 +18,10 @@ const identityKey = row => JSON.stringify([row.date, row.homeId, row.awayId]);
 const sameScore = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === 2 && b.length === 2 && a.every((value, i) => value === b[i]);
 const round = value => Math.round((value + Number.EPSILON) * 1e10) / 1e10;
 const mapIdentity = entry => ({date: entry.date, homeId: entry.teams[0].islClubId, awayId: entry.teams[1].islClubId});
+const seasonDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  value >= "2026-07-01" && value <= "2027-06-30" && Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value;
+const currentRow = row => record(row) && row.competition === INDIA && row.season === SEASON && seasonDay(row.date);
 
 function officialIdentity(raw) {
   let urlId = null;
@@ -32,7 +37,9 @@ function officialIdentity(raw) {
 function checkCatalogAgreement(mapCatalog, studyCatalog) {
   const studies = studyCatalog?.matches || [];
   for (const map of mapCatalog?.matches || []) {
-    requireValue(map.date >= "2026-07-01" && map.date <= "2027-06-30", "mapa fuera de las fechas de la temporada.");
+    requireValue(seasonDay(map.date) && (map.competition === undefined || map.competition === INDIA) &&
+      (map.league === undefined || map.league === INDIA) && (map.season === undefined || map.season === SEASON),
+    "mapa fuera de la competición o temporada seleccionada.");
     const related = studies.filter(study => study.id === map.id || study.providerMatchId === map.providerMatchId ||
       study.date === map.date && [study.home, study.away].every(name => [map.home, map.away].includes(name)));
     for (const study of related) requireValue(study.id === map.id && study.providerMatchId === map.providerMatchId &&
@@ -43,7 +50,7 @@ function checkCatalogAgreement(mapCatalog, studyCatalog) {
 
 function mapCatalogRow(entry, updatedAt, fixtureId = null) {
   return {key: entry.id, mapId: entry.id, map: entry, studyId: null, study: null, fixtureId,
-    kind: "played", date: entry.date, home: entry.home, away: entry.away,
+    competition: INDIA, season: SEASON, kind: "played", date: entry.date, home: entry.home, away: entry.away,
     homeId: entry.teams[0].islClubId, awayId: entry.teams[1].islClubId, score: [...entry.score],
     sourceUrl: entry.provenance.sourceUrl, checkedAt: updatedAt, checkedAtPrecision: "day",
     origin: "player-map-catalog", identityBasis: "map-catalog-only", conflictReason: null};
@@ -59,7 +66,8 @@ export function buildSpatialSelectionIndex({mapCatalog = null, studyCatalog = nu
   if (studyCatalog !== null) validateMatchStudyCatalog(studyCatalog);
   checkCatalogAgreement(mapCatalog, studyCatalog);
   const base = buildStudyFixtureIndex({catalog: studyCatalog, results, schedule});
-  const matches = base.matches.map(row => ({...row, score: row.score ? [...row.score] : null, mapId: null, map: null}));
+  const matches = base.matches.map(row => ({...row, competition: INDIA, season: SEASON,
+    score: row.score ? [...row.score] : null, mapId: null, map: null}));
   const notices = [...base.notices], byId = new Map(), byPair = new Map(), represented = new Set();
   for (const entry of mapCatalog?.matches || []) {
     const pair = pairKey(mapIdentity(entry));
@@ -117,25 +125,30 @@ export function buildSpatialSelectionIndex({mapCatalog = null, studyCatalog = nu
 
 /** Empty explicit selection stays empty. "all" is a separate, explicit mode.
  * The team argument is an official club ID or an exact canonical index name.
- * Libya is an admitted empty scope; Indian matches never leak into that scope.
+ * Cup and continental scopes retain the club under study, without asserting
+ * participation. Contexts without incorporated evidence never reuse ISL rows.
  */
 export function selectSpatialMatches(index, {competition = INDIA, season = SEASON, team = null, mode = "single", matchKeys = []} = {}) {
   requireValue(index?.schema === INDEX_SCHEMA && index.competition === INDIA && index.season === SEASON &&
     Array.isArray(index.matches) && Array.isArray(index.teams), "índice espacial inválido.");
-  requireValue([INDIA, LIBYA].includes(competition) && season === SEASON, "competición o temporada no admitida.");
+  requireValue(index.matches.every(currentRow), "el índice contiene partidos de otra competición o temporada.");
+  const competitionInfo = getAnalysisCompetition(competition);
+  requireValue(competitionInfo && season === SEASON, "competición o temporada no admitida.");
   requireValue(["single", "selected", "all"].includes(mode) && Array.isArray(matchKeys) &&
     matchKeys.every(key => typeof key === "string" && key.length > 0 && key.length <= 200) &&
     new Set(matchKeys).size === matchKeys.length && (mode !== "single" || matchKeys.length <= 1) &&
     (mode !== "all" || matchKeys.length === 0), "modo, claves repetidas o selección de partidos incompatible.");
   const noTeam = team === null || team === undefined || team === "";
-  if (competition === LIBYA) {
-    requireValue(noTeam && matchKeys.length === 0, "no hay equipos o encuentros espaciales de Libia publicados en este índice.");
-    return {schema: SELECTION_SCHEMA, competition, season, teamId: null, teamName: null, mode,
-      matchKeys: [], matches: [], count: 0, playedCount: 0, scheduledCount: 0, eligibleCount: 0,
-      notices: ["Libia 2026/27: no hay mapas ni remates geolocalizados publicados para este ámbito."]};
-  }
   const selectedTeam = noTeam ? null : index.teams.find(item => item.id === team || item.name === team);
-  requireValue(noTeam || selectedTeam, "equipo ajeno al índice de la competición.");
+  requireValue(noTeam || selectedTeam && CLUB_NAMES.get(selectedTeam.id) === selectedTeam.name, "equipo ajeno al registro del proyecto.");
+  if (competition !== INDIA) {
+    requireValue(matchKeys.length === 0, "no hay partidos incorporados de esta competición; no se pueden reutilizar los de la liga.");
+    requireValue(competitionInfo.project === "india" || noTeam, "no hay equipos de este proyecto disponibles para este ámbito.");
+    return {schema: SELECTION_SCHEMA, competition, season, teamId: selectedTeam?.id ?? null, teamName: selectedTeam?.name ?? null, mode,
+      matchKeys: [], matches: [], count: 0, playedCount: 0, scheduledCount: 0, eligibleCount: 0,
+      notices: [competitionInfo.name + " · " + season + ": no hay calendario ni evidencia espacial incorporados en este visor." +
+        (selectedTeam ? " El equipo se conserva como objeto de estudio; no acredita participación en esta competición." : "")]};
+  }
   const eligible = index.matches.filter(row => !selectedTeam || row.homeId === selectedTeam.id || row.awayId === selectedTeam.id);
   const allowed = new Map(eligible.map(row => [row.key, row]));
   requireValue(matchKeys.every(key => allowed.has(key)), "partido desconocido o ajeno al equipo seleccionado.");
@@ -148,22 +161,26 @@ export function selectSpatialMatches(index, {competition = INDIA, season = SEASO
 }
 
 function validateSelection(selection) {
-  requireValue(selection?.schema === SELECTION_SCHEMA && [INDIA, LIBYA].includes(selection.competition) &&
+  const competitionInfo = getAnalysisCompetition(selection?.competition);
+  requireValue(selection?.schema === SELECTION_SCHEMA && competitionInfo &&
     selection.season === SEASON && ["single", "selected", "all"].includes(selection.mode) &&
     Array.isArray(selection.matches) && Array.isArray(selection.matchKeys) &&
     selection.count === selection.matches.length && selection.matchKeys.length === selection.count &&
     new Set(selection.matchKeys).size === selection.count && (selection.mode !== "single" || selection.count <= 1),
   "selección modificada o fuera del ámbito acreditado.");
   requireValue(selection.teamId === null || typeof selection.teamId === "string" && /^[1-9]\d*$/.test(selection.teamId), "ID del equipo inválido.");
+  requireValue(selection.teamId === null ? selection.teamName === null : CLUB_NAMES.get(selection.teamId) === selection.teamName,
+    "equipo fuera del registro del proyecto o identidad contradictoria.");
   requireValue(selection.playedCount === selection.matches.filter(row => row.kind === "played").length &&
     selection.scheduledCount === selection.count - selection.playedCount &&
-    selection.matches.every((row, i) => record(row) && row.key === selection.matchKeys[i] &&
+    selection.matches.every((row, i) => currentRow(row) && row.key === selection.matchKeys[i] &&
       ["played", "scheduled"].includes(row.kind) && typeof row.homeId === "string" && typeof row.awayId === "string" &&
       row.homeId !== row.awayId && CLUB_NAMES.get(row.homeId) === row.home && CLUB_NAMES.get(row.awayId) === row.away &&
       (!selection.teamId || [row.homeId, row.awayId].includes(selection.teamId)) &&
-      (!row.conflictReason || row.mapId === null && row.studyId === null)), "cobertura o identidades de la selección incompatibles.");
+      (!row.conflictReason || row.mapId === null && row.studyId === null)), "temporada, cobertura o identidades de la selección incompatibles.");
   requireValue(new Set(selection.matches.map(pairKey)).size === selection.count, "partido repetido en la selección.");
-  if (selection.competition === LIBYA) requireValue(selection.count === 0 && selection.teamId === null, "Libia no tiene evidencia espacial publicada.");
+  if (selection.competition !== INDIA) requireValue(selection.count === 0 &&
+    (competitionInfo.project === "india" || selection.teamId === null), "esta competición no tiene partidos ni evidencia espacial incorporados.");
 }
 
 function verifyMapRow(row, entry) {
