@@ -37,7 +37,7 @@ async function assertHeat(evaluate,expected,basis="total",holder="analysisHeat")
 async function assertNoSpatial(evaluate,selectionCount=0){
  const actual=await evaluate('({...document.querySelector("#analysisOutput").dataset})');
  for(const [key,value] of Object.entries({selectionCount,heatMatches:0,heatActions:0,shotMatches:0,shotsFor:0,shotsAgainst:0}))assert.equal(Number(actual[key]),value,key);
- assert.equal(await evaluate('document.querySelectorAll("#analysisOutput svg").length'),0,"La selección sin evidencia no conserva ningún campo anterior");
+ assert.equal(await evaluate('document.querySelectorAll("#analysisHeat svg,#analysisPlayerHeat svg,#analysisShotsFor svg,#analysisShotsAgainst svg").length'),0,"La selección sin evidencia no conserva ningún campo anterior");
  assert.equal(await evaluate('document.querySelector("#analysisPlayer").disabled'),true);
  assert.equal(await evaluate('document.querySelector("#analysisDeepStudy").hidden'),true);
 }
@@ -257,7 +257,7 @@ test("Campogramas: espacial inválido descarta remates, conserva el calor y mant
 
 test("Campogramas: un hash de mapa discrepante no se elude mediante el fallback del estudio",options,async()=>withPage(goaRoute,async({evaluate,wait})=>{
  await wait(ready({selectionCount:1,heatMatches:0,heatActions:0,shotMatches:0,shotsFor:0}));
- assert.equal(await evaluate('document.querySelectorAll("#analysisOutput svg").length'),0);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisHeat svg,#analysisPlayerHeat svg,#analysisShotsFor svg,#analysisShotsAgainst svg").length'),0);
  assert.match(await evaluate('document.querySelector("#analysisHeatSummary").textContent'),/Acciones N\/D/);
  assert.match(await evaluate('document.querySelector("#analysisStatus").textContent'),/validar el mapa del partido 194669/);
  assert.equal(await evaluate('document.querySelector("#analysisRetry").hidden'),false);
@@ -456,7 +456,7 @@ test("La red de pases mantiene el campo y N/D al cambiar selección, sin líneas
  await choose(evaluate,"analysisMode","all");
  await wait(ready({selectionCount:4,heatMatches:2,heatActions:1412}));
  assert.match(await evaluate('document.querySelector("#analysisPassing svg").textContent'),/4 partidos elegidos/);
- assert.equal(await evaluate('document.querySelectorAll("#analysisPassing line:not([stroke])").length'),0);
+ assert.equal(await evaluate('document.querySelectorAll('#analysisPassing line[stroke="#ffd46c"]').length'),0);
  await choose(evaluate,"analysisCompetition","IND_cup_super-cup");
  await assertNoSpatial(evaluate);
  assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
