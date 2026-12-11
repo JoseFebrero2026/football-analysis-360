@@ -66,3 +66,6 @@
 
 /* Context links must respect hidden even with the toolbar display rule. */
 .study-tools [hidden]{display:none!important}
+
+/* Club calendar and result-only records share the study entry point. */
+.study-selector-grid{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,2fr);gap:16px;align-items:end}.study-selector-grid>div{min-width:0}.study-selector-grid select{min-width:0;max-width:100%}.study-selector #studyCalendarRetry{margin-top:12px;min-height:44px}.study-fixture{margin:18px 0;padding:22px;border:1px solid #b5cdd1;border-radius:12px;background:#fff;overflow-wrap:anywhere}.study-fixture h2{color:#124b59;font-size:23px;margin-top:0}.study-fixture p{line-height:1.55}.study-fixture a{display:inline-flex;align-items:center;min-height:44px;color:#124b59;font-weight:750}.study-selector select:focus-visible{outline:3px solid #bc8120;outline-offset:3px}@media(max-width:600px){.study-selector-grid{grid-template-columns:minmax(0,1fr)}.study-fixture{padding:16px}.study-fixture h2{font-size:20px}}

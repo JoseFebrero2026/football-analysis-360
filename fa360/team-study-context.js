@@ -73,6 +73,37 @@ export function buildTeamStudyLink(entry,team,origin){
  return "./estudio-partido.html?"+query.toString();
 }
 
+/** All documented team fixtures remain accessible without an advanced study. */
+export function buildTeamMatchListLink(team,origin){
+ const canonical=canonicalStudyTeam(team);
+ requireValue(canonical,"selecciona un club reconocido de la ISL.");
+ requireValue(originDefinition(origin),"origen no permitido.");
+ return "./estudio-partido.html?"+new URLSearchParams({studyTeam:canonical,studyFrom:origin}).toString();
+}
+
+function teamReturnContext(team,origin){
+ const definition=originDefinition(origin),selectorName=SELECTOR_NAMES.get(team)||team;
+ const returnQuery=new URLSearchParams({team:selectorName});
+ return {team,origin,href:definition.page+"?"+returnQuery.toString()+"#"+definition.hash,label:definition.label+" · "+team};
+}
+
+/** The team filter and its optional return route are independent of match
+ * selection and advanced-data coverage. The match UI validates its own ID. */
+export function readStudyTeamRoute(search){
+ const empty={team:null,returnContext:null,invalid:false,notice:null};
+ const invalid=()=>({...empty,invalid:true,notice:"El contexto de equipo del enlace no es válido. Puedes elegir un club de la ISL."});
+ if(typeof search!=="string"||search.length>4096||/[\u0000-\u001f\u007f]/.test(search)||/%(?![0-9a-f]{2})/i.test(search))return invalid();
+ try{
+  decodeURIComponent(search.replace(/\+/g," "));
+  const query=new URLSearchParams(search),teams=query.getAll("studyTeam"),origins=query.getAll("studyFrom");
+  if(!teams.length&&!origins.length)return empty;
+  if(teams.length!==1||origins.length>1)return invalid();
+  const team=canonicalStudyTeam(teams[0]);
+  if(!team||origins.length&&!originDefinition(origins[0]))return invalid();
+  return {...empty,team,returnContext:origins.length?teamReturnContext(team,origins[0]):null};
+ }catch{return invalid();}
+}
+
 function parse(search){
  if(typeof search!=="string"||search.length>4096||/[\u0000-\u001f\u007f]/.test(search)||/%(?![0-9a-f]{2})/i.test(search))return null;
  try{
@@ -99,7 +130,5 @@ export function readTeamStudyContext(search,catalog){
  if(!match||!participants(match))return null;
  const team=canonicalStudyTeam(query.studyTeam);
  if(!catalog.matches.some(entry=>hasTeam(entry,team)))return null;
- const origin=query.studyFrom,definition=originDefinition(origin),selectorName=SELECTOR_NAMES.get(team)||team;
- const returnQuery=new URLSearchParams({team:selectorName});
- return {team,origin,href:definition.page+"?"+returnQuery.toString()+"#"+definition.hash,label:definition.label+" · "+team};
+ return teamReturnContext(team,query.studyFrom);
 }

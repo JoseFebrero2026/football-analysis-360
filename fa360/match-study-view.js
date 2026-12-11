@@ -1,9 +1,11 @@
 import {buildAvailableMatchStudy, filterMatchStudyEvents} from "./match-study-engine.js?v=20261210-selectable-study";
-import {validateMatchStudyCatalog, readStudyMatchSelection} from "./match-study-catalog.js?v=20261210-selectable-study";
+import {validateMatchStudyCatalog} from "./match-study-catalog.js?v=20261210-selectable-study";
 import {matchStudyEditorial} from "./match-study-editorial.js?v=20261210-selectable-study";
 import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261211-video-retry";
 import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
-import {canonicalStudyTeam,readTeamStudyContext} from "./team-study-context.js?v=20261210-team-studies";
+import {canonicalStudyTeam,readStudyTeamRoute} from "./team-study-context.js?v=20261211-team-fixtures";
+import {createCurrentResultsStore,currentResultsContext,formatCurrentStamp} from "./isl-current-results-engine.js";
+import {STUDY_SCHEDULE_URL,validateStudySchedule,buildStudyFixtureIndex} from "./match-study-fixtures.js?v=20261211-team-fixtures";
 
 const CATALOG="./data/verified/isl-match-study-catalog.json";
 const SVG="http://www.w3.org/2000/svg";
@@ -15,12 +17,14 @@ const svg=(tag,attrs={})=>{const e=document.createElementNS(SVG,tag);for(const [
 const svgText=(x,y,text,attrs={})=>{const e=svg("text",{x,y,...attrs});e.textContent=text;return e};
 const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
 const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
-const state={model:null,selected:null,catalog:null,entry:null,editorial:null,context:null,focusTeam:null,version:0,controller:null,video:null};
+const state={model:null,selected:null,catalog:null,entry:null,editorial:null,context:null,focusTeam:null,version:0,controller:null,video:null,
+ index:null,fixture:null,activeKey:null,pendingKey:null,club:"",loadedClub:null,schedule:null,results:null,sourcesVersion:0,sourcesLoading:false,catalogError:false,scheduleError:false};
+const resultsStore=createCurrentResultsStore({includeAdvanced:false,fetcher:boundedFetch});
 const backComparison=byId("studyBackComparison");
 if(backComparison)backComparison.href=studyComparisonReturnLink(location.search);
 
 function updateTeamContext(){
- state.context=state.catalog?readTeamStudyContext(location.search,state.catalog):null;
+ state.context=readStudyTeamRoute(location.search).returnContext;
  const back=byId("studyBackTeam");back.hidden=!state.context;
  if(state.context){back.href=state.context.href;back.textContent=state.context.label}
  else back.removeAttribute("href");
@@ -34,11 +38,98 @@ function renderTeamContext(){
  if(!state.context){note.textContent="";return}
  note.textContent=state.focusTeam?
   "Análisis de "+state.focusTeam.name+" · selección inicial de remates y jugadores de este equipo. El marcador y la cobertura corresponden al partido completo.":
-  "Este partido no incluye a "+state.context.team+". Se muestra el encuentro completo; puedes volver a su ficha con el enlace superior.";
+  "Partidos de "+state.context.team+" · ISL 2026/27. El enlace superior regresa a la ficha de este equipo.";
 }
 
 function fact(label,value){const e=make("div");e.append(make("strong",value),make("span",label));return e}
 function dateLabel(value){return new Intl.DateTimeFormat("es-ES",{dateStyle:"long",timeZone:"UTC"}).format(new Date(value+"T12:00:00Z"))}
+async function boundedFetch(url,options={}){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timeout)}
+}
+function visibleFixtures(){return (state.index?.matches||[]).filter(row=>!state.club||row.home===state.club||row.away===state.club)}
+function fixtureLabel(row){
+ const shortDate=row.date.slice(8,10)+"/"+row.date.slice(5,7)+"/"+row.date.slice(2,4);
+ return row.home+" "+(row.score?scoreLabel(row.score):"–")+" "+row.away+" · "+shortDate+
+  (row.study?" · análisis disponible":row.kind==="scheduled"?" · sin resultado registrado":" · resultado disponible");
+}
+function renderFixtureSelectors(){
+ const club=byId("studyClubSelect"),select=byId("studyMatchSelect"),rows=visibleFixtures();
+ club.replaceChildren();option(club,"","Todos los equipos");
+ for(const team of state.index?.teams||[])option(club,team.name,team.name);
+ club.value=state.club;club.disabled=state.sourcesLoading||!state.index?.teams.length;
+ select.replaceChildren();option(select,"",state.sourcesLoading?"Consultando el calendario…":"Elige un partido");
+ for(const [kind,label] of [["played","Con resultado"],["scheduled","Sin resultado registrado"]]){
+  const entries=rows.filter(row=>row.kind===kind).sort((a,b)=>kind==="played"?b.date.localeCompare(a.date)||a.key.localeCompare(b.key):a.date.localeCompare(b.date)||a.key.localeCompare(b.key));
+  if(!entries.length)continue;
+  const group=make("optgroup");group.label=label+" ("+entries.length+")";
+  for(const row of entries)option(group,row.key,fixtureLabel(row));select.append(group);
+ }
+ select.value=rows.some(row=>row.key===state.activeKey)?state.activeKey:"";
+ select.disabled=state.sourcesLoading||!rows.length;
+ renderCalendarStatus();
+}
+function renderCalendarStatus(){
+ const host=byId("studyCalendarStatus"),retry=byId("studyCalendarRetry");
+ const rows=visibleFixtures(),played=rows.filter(row=>row.kind==="played").length,scheduled=rows.length-played;
+ const current=currentResultsContext(state.results||{});
+ if(state.sourcesLoading){host.dataset.state="loading";host.textContent="Consultando todos los partidos de la temporada. Los análisis ya disponibles conservan su propio contenido.";retry.hidden=true;return}
+ const complete=state.index?.resultsAvailable&&state.index?.scheduleAvailable&&!current.warning&&!state.catalogError&&!state.scheduleError;
+ host.dataset.state=complete?"ready":rows.length?"partial":"unavailable";
+ const parts=[(state.club||"ISL 2026/27")+" · "+played+" con resultado · "+scheduled+" sin resultado registrado · "+rows.filter(row=>row.study).length+" con análisis avanzado."];
+ if(current.available)parts.push("Resultados consultados: "+formatCurrentStamp(current.checkedAt)+".");
+ else parts.push("Listado de resultados: N/D. Se conservan los encuentros acreditados por las otras fuentes disponibles.");
+ if(state.index?.scheduleAvailable)parts.push("Calendario consultado: "+formatCurrentStamp(state.schedule.updated_at)+".");
+ else parts.push("Calendario pendiente de resultado: N/D; no se ha podido consultar.");
+ if(current.available&&current.warning)parts.push(current.message);
+ if(state.scheduleError&&state.schedule)parts.push("No se pudo renovar el calendario; se conserva la última copia válida.");
+ if(state.catalogError)parts.push("No se pudo renovar el catálogo de análisis avanzados.");
+ if(state.index?.notices?.length)parts.push(...state.index.notices);
+ parts.push("Cobertura de los archivos consultados; cada partido indica sus datos disponibles.");
+ host.textContent=parts.join(" ");retry.hidden=complete;retry.disabled=false;
+}
+function renderFixtureSummary(row){
+ const host=byId("studyFixtureContent");host.replaceChildren();host.hidden=false;host.dataset.fixtureKey=row.key;
+ const title=make("h2",row.home+" "+(row.score?scoreLabel(row.score):"–")+" "+row.away);
+ host.append(title,make("p",dateLabel(row.date)+" · ISL 2026/27"));
+ host.append(make("p",row.score?"Resultado registrado: "+scoreLabel(row.score)+".":"Resultado: N/D · Este encuentro figura en el calendario y todavía no tiene un resultado registrado."));
+ host.append(make("p",row.conflictReason?"Análisis avanzado: N/D · "+row.conflictReason:"Análisis avanzado: N/D · No hay un estudio validado de remates y mapas individuales para este encuentro."));
+ host.append(make("p","Selecciona otro partido del equipo para consultar el análisis cuando esté disponible."));
+ if(row.sourceUrl)host.append(link(row.sourceUrl,"Consultar la fuente de este encuentro"));
+ if(row.checkedAt)host.append(make("p","Consulta de esta fuente: "+(row.checkedAtPrecision==="day"?dateLabel(row.checkedAt):formatCurrentStamp(row.checkedAt))+".","muted"));
+ byId("studyMatchLabel").textContent=title.textContent+" · "+dateLabel(row.date);
+ document.title=row.home+"–"+row.away+" | Estudio de partido | FOOTBALL ANALYSIS 360°";
+ renderTeamContext();
+}
+function selectedRequest(){
+ const query=new URLSearchParams(location.search),route=readStudyTeamRoute(location.search),values=query.getAll("match");
+ state.club=route.team||(!query.has("studyTeam")&&!values.length&&location.pathname.endsWith("/caso-goa-kerala.html")?"FC Goa":"");
+ updateTeamContext();
+ if(route.invalid)return {key:null,notice:route.notice};
+ if(values.length>1||values.length===1&&(!values[0]||values[0].length>200))return {key:null,notice:"El enlace no contiene un partido válido. Elige un encuentro del selector."};
+ let key=values[0]||null;
+ if(!values.length&&location.pathname.endsWith("/caso-goa-kerala.html")){
+  const candidate=state.index?.matches.find(row=>row.key==="194669");
+  if(candidate&&(!state.club||candidate.home===state.club||candidate.away===state.club))key=candidate.key;
+ }
+ if(!key)return {key:null,notice:null};
+ const row=state.index?.matches.find(entry=>entry.key===key||key.startsWith("fixture:")&&entry.fixtureId===key.slice(8));
+ if(!row)return {key:null,notice:"El partido del enlace no está disponible en los archivos consultados. Selecciona un encuentro del equipo."};
+ if(state.club&&row.home!==state.club&&row.away!==state.club)return {key:null,notice:"El partido del enlace no pertenece a "+state.club+". Elige uno de sus encuentros."};
+ return {key:row.key,notice:null};
+}
+async function applyRequestedSelection({early=false}={}){
+ const selected=selectedRequest();renderFixtureSelectors();
+ if(selected.key){
+  const row=state.index.matches.find(entry=>entry.key===selected.key);
+  if(state.activeKey===selected.key&&state.loadedClub===state.club&&((state.model&&row.studyId===state.model.match.islId)||(row.study&&state.pendingKey===selected.key)||(!state.model&&state.fixture===row)))return;
+  await loadMatch(selected.key);return;
+ }
+ if(early)return;
+ ++state.version;clearStudy();renderFixtureSelectors();renderTeamContext();
+ if(selected.notice)unavailable(selected.notice);
+ else{const status=byId("studyStatus");status.dataset.error="false";status.textContent=state.club?"Selecciona uno de los partidos de "+state.club+".":"Elige un equipo y un partido para consultar sus datos.";}
+}
 function renderCapabilities(){
  const {coverage:c,capabilities:k}=state.model,host=byId("studyCapabilities");
  host.replaceChildren();
@@ -219,7 +310,8 @@ function renderSources(){
 }
 function clearStudy(){
  state.controller?.abort();state.controller=null;state.video?.destroy();state.video=null;
- state.model=null;state.entry=null;state.editorial=null;state.focusTeam=null;state.selected=null;
+ state.model=null;state.entry=null;state.editorial=null;state.focusTeam=null;state.selected=null;state.fixture=null;state.activeKey=null;state.pendingKey=null;state.loadedClub=null;
+ const fixture=byId("studyFixtureContent");fixture.hidden=true;fixture.replaceChildren();delete fixture.dataset.fixtureKey;
  byId("studyTeamContext").textContent="";byId("studyTeamContext").hidden=true;
  const content=byId("studyContent");content.hidden=true;delete content.dataset.matchId;
  byId("studyPrint").disabled=true;byId("studyRetry").hidden=true;
@@ -228,7 +320,7 @@ function clearStudy(){
  for(const id of ["studyTeam","studyPlayer","studyComparePlayerA","studyComparePlayerB"])byId(id).replaceChildren();
  for(const id of ["studyPeriod","studyScoreState"]){byId(id).value="";byId(id).disabled=true}
  const previous=byId("studyVideoReferences"),next=previous.cloneNode(false);delete next.dataset.status;previous.replaceWith(next);
- byId("studyMatchLabel").textContent="Elige un partido con evidencia disponible.";
+ byId("studyMatchLabel").textContent="Elige un equipo y uno de sus partidos de la temporada.";
  byId("studyPlayersHeading").textContent="Comparar acciones de dos jugadores del partido";
  document.title="Estudio de partido | FOOTBALL ANALYSIS 360°";
 }
@@ -236,7 +328,7 @@ function unavailable(message,{retry=false}={}){
  const status=byId("studyStatus");status.dataset.error="true";status.textContent="N/D · "+message;byId("studyRetry").hidden=!retry;
 }
 function setMatchUrl(matchId){
- const url=new URL(location.href);url.searchParams.set("match",matchId);url.searchParams.delete("review");history.replaceState(null,"",url);
+ const url=new URL(location.href);if(matchId)url.searchParams.set("match",matchId);else url.searchParams.delete("match");if(state.club)url.searchParams.set("studyTeam",state.club);url.searchParams.delete("review");history.replaceState(null,"",url);
 }
 function verifyCatalogIdentity(model,entry){
  const m=model.match;
@@ -244,25 +336,38 @@ function verifyCatalogIdentity(model,entry){
  for(const key of ["shots","totalPlayers","documentedActions","linkedShots","unlinkedShots"])if(model.coverage[key]!==entry.coverage[key])throw Error("La cobertura de la evidencia ha cambiado; es necesario actualizar el catálogo.");
  for(const key of ["periods","scoreContext","playerLinks"])if(model.capabilities[key].available!==entry.capabilities[key].available)throw Error("Las capacidades del partido no coinciden con el catálogo.");
 }
-async function fetchJSON(url,signal){const response=await fetch(url,{cache:"no-store",signal});if(!response.ok)throw Error("Archivo no disponible (HTTP "+response.status+").");return response.json()}
+async function fetchJSON(url,signal){
+ const controller=new AbortController(),abort=()=>controller.abort(),timeout=setTimeout(abort,12000);
+ if(signal?.aborted)abort();else signal?.addEventListener("abort",abort,{once:true});
+ try{const response=await fetch(url,{cache:"no-store",signal:controller.signal});if(!response.ok)throw Error("Archivo no disponible (HTTP "+response.status+").");return await response.json()}
+ finally{clearTimeout(timeout);signal?.removeEventListener("abort",abort)}
+}
 async function loadMatch(matchId,{updateUrl=false}={}){
  const version=++state.version;clearStudy();
- const entry=state.catalog?.matches.find(match=>match.id===matchId);
- byId("studyMatchSelect").value=entry?.id||"";
- if(entry&&updateUrl)setMatchUrl(entry.id);
+ const row=visibleFixtures().find(match=>match.key===matchId),entry=row?.study||null;
+ byId("studyMatchSelect").value=row?.key||"";
+ if(updateUrl)setMatchUrl(row?.key||"");
  updateTeamContext();
- if(!entry){unavailable("Este partido no figura en el catálogo validado. Selecciona uno de los encuentros disponibles.");return}
+ if(!row){unavailable("Selecciona uno de los partidos disponibles para este equipo.");return}
+ state.fixture=row;state.activeKey=row.key;state.loadedClub=state.club;
+ if(!entry){
+  renderFixtureSummary(row);
+  const status=byId("studyStatus");status.dataset.error="false";
+  status.textContent=row.kind==="played"?"Resultado disponible. Análisis avanzado de este encuentro: N/D.":"Partido del calendario sin resultado registrado. Análisis avanzado: N/D.";
+  return;
+ }
  const status=byId("studyStatus");status.dataset.error="false";status.textContent="Comprobando los datos de "+entry.home+"–"+entry.away+"…";
+ state.pendingKey=row.key;
  const controller=new AbortController();state.controller=controller;
  try{
   const [spatial,grids]=await Promise.all([entry.sources.spatial,entry.sources.grids].map(url=>fetchJSON(url,controller.signal)));
   if(version!==state.version)return;
   const model=buildAvailableMatchStudy(spatial,grids,entry.id);verifyCatalogIdentity(model,entry);
   state.model=model;state.entry=entry;
-  state.focusTeam=state.context?model.teams.find(team=>canonicalStudyTeam(team.name)===state.context.team)||null:null;
+  state.focusTeam=state.club?model.teams.find(team=>canonicalStudyTeam(team.name)===state.club)||null:null;
   // The Goa coaching profile applies to Goa. A visitor's club route opens its
   // own evidence and neutral questions, while direct demo links keep the case.
-  state.editorial=!state.context||state.focusTeam?.id===model.teams[0].id?matchStudyEditorial(model):null;
+  state.editorial=!state.club||state.focusTeam?.id===model.teams[0].id?matchStudyEditorial(model):null;
   renderOverview();renderTeamContext();
   const team=byId("studyTeam");option(team,"","Todos los equipos");for(const t of model.teams)option(team,t.id,t.name);team.value=state.focusTeam?.id||(state.editorial?model.teams[0].id:"");
   byId("studyPeriod").disabled=!model.capabilities.periods.available;
@@ -277,29 +382,61 @@ async function loadMatch(matchId,{updateUrl=false}={}){
   }else{const host=byId("studyVideoReferences");host.dataset.status="unavailable";host.append(make("p","Vídeo vinculado: N/D. Puedes examinar los registros de remate y los mapas individuales.","study-video-status"))}
  }catch(error){
   if(version!==state.version)return;
-  clearStudy();byId("studyMatchSelect").value=entry.id;
+  clearStudy();byId("studyMatchSelect").value=row.key;
   unavailable("No se pudo cargar un estudio verificable. "+String(error.message||error),{retry:true});
- }
+ }finally{if(version===state.version)state.pendingKey=null}
 }
 async function initialize(){
- const version=++state.version;clearStudy();byId("studyMatchSelect").disabled=true;
- const status=byId("studyStatus");status.dataset.error="false";status.textContent="Consultando los partidos con evidencia disponible…";
+ const sourceVersion=++state.sourcesVersion;++state.version;clearStudy();state.sourcesLoading=true;
+ byId("studyMatchSelect").disabled=true;byId("studyClubSelect").disabled=true;
+ const status=byId("studyStatus");status.dataset.error="false";status.textContent="Consultando los partidos de la temporada…";
+ renderCalendarStatus();
+ const read=async url=>{const response=await boundedFetch(url,{cache:"no-store"});if(!response.ok)throw Error("Archivo no disponible (HTTP "+response.status+").");return response.json()};
+ const catalogRequest=read(CATALOG).then(validateMatchStudyCatalog);
+ const complete=Promise.allSettled([catalogRequest,resultsStore.refresh(),read(STUDY_SCHEDULE_URL).then(validateStudySchedule)]);
+ // The local analysis can open while independent calendar sources are loading.
  try{
-  const catalog=validateMatchStudyCatalog(await fetchJSON(CATALOG));if(version!==state.version)return;
-  state.catalog=catalog;updateTeamContext();const select=byId("studyMatchSelect");select.replaceChildren();option(select,"","Elige un partido");
-  for(const match of catalog.matches)option(select,match.id,match.home+" "+match.score.join("–")+" "+match.away+" · "+dateLabel(match.date)+(!match.capabilities.periods.available||!match.capabilities.playerLinks.available?" · cobertura parcial":""));
-  select.disabled=false;
-  const selected=readStudyMatchSelection(location.search,catalog);
-  if(!selected.matchId){unavailable(selected.notice||"El partido solicitado no está disponible. Selecciona un encuentro del catálogo.");return}
-  await loadMatch(selected.matchId);
- }catch(error){if(version!==state.version)return;state.catalog=null;updateTeamContext();unavailable("No se pudo consultar el catálogo. "+String(error.message||error),{retry:true})}
+  const catalog=await catalogRequest;if(sourceVersion!==state.sourcesVersion)return;
+  state.catalog=catalog;state.catalogError=false;
+  state.index=buildStudyFixtureIndex({catalog});
+  void applyRequestedSelection({early:true});
+ }catch(_){if(sourceVersion!==state.sourcesVersion)return;state.catalogError=true}
+ const sources=await complete;if(sourceVersion!==state.sourcesVersion)return;
+ state.catalogError=sources[0].status!=="fulfilled";
+ if(sources[0].status==="fulfilled")state.catalog=sources[0].value;
+ state.results=resultsStore.state;
+ state.scheduleError=sources[2].status!=="fulfilled";
+ if(sources[2].status==="fulfilled"){
+  const next=sources[2].value;
+  if(state.schedule&&Date.parse(next.updated_at)<Date.parse(state.schedule.updated_at))state.scheduleError=true;
+  else state.schedule=next;
+ }
+ state.sourcesLoading=false;
+ try{
+  state.index=buildStudyFixtureIndex({catalog:state.catalog,results:state.results.data,schedule:state.schedule});
+  await applyRequestedSelection();
+ }catch(error){
+  ++state.version;clearStudy();state.index=null;renderFixtureSelectors();
+  unavailable("No se pudo construir una lista verificable de partidos. "+String(error.message||error));
+  byId("studyCalendarRetry").hidden=false;
+ }
 }
+byId("studyClubSelect").addEventListener("change",()=>{
+ state.club=byId("studyClubSelect").value;const url=new URL(location.href);
+ if(url.pathname.endsWith("/caso-goa-kerala.html"))url.pathname=url.pathname.replace(/caso-goa-kerala\.html$/,"estudio-partido.html");
+ const origins=url.searchParams.getAll("studyFrom");if(origins.length!==1||!["piloto-isl","rival"].includes(origins[0]))url.searchParams.delete("studyFrom");
+ if(state.club)url.searchParams.set("studyTeam",state.club);else{url.searchParams.delete("studyTeam");url.searchParams.delete("studyFrom")}
+ url.searchParams.delete("match");url.searchParams.delete("review");history.replaceState(null,"",url);
+ ++state.version;clearStudy();updateTeamContext();renderFixtureSelectors();renderTeamContext();
+ const status=byId("studyStatus");status.dataset.error="false";status.textContent=state.club?"Selecciona uno de los partidos de "+state.club+".":"Selecciona un partido de la temporada.";
+});
+byId("studyCalendarRetry").addEventListener("click",()=>{void initialize()});
 byId("studyMatchSelect").addEventListener("change",()=>{void loadMatch(byId("studyMatchSelect").value,{updateUrl:true})});
 byId("studyTeam").addEventListener("change",()=>{if(!state.model)return;populatePlayers();renderEvents()});
 for(const id of ["studyPlayer","studyPeriod","studyScoreState"])byId(id).addEventListener("change",()=>{if(state.model)renderEvents()});
 for(const id of ["studyComparePlayerA","studyComparePlayerB"])byId(id).addEventListener("change",()=>{if(state.model)renderPlayers()});
-byId("studyRetry").addEventListener("click",()=>{if(state.catalog)void loadMatch(byId("studyMatchSelect").value);else void initialize()});
+byId("studyRetry").addEventListener("click",()=>{if(state.index)void loadMatch(byId("studyMatchSelect").value);else void initialize()});
 byId("studyPrint").addEventListener("click",()=>{if(state.model)window.print()});
-window.addEventListener("popstate",()=>{if(!state.catalog)return;const selection=readStudyMatchSelection(location.search,state.catalog);void loadMatch(selection.matchId)});
+window.addEventListener("popstate",()=>{if(state.index)void applyRequestedSelection()});
 let methodWasOpen=false;window.addEventListener("beforeprint",()=>{methodWasOpen=byId("studyMethod").open;byId("studyMethod").open=true});window.addEventListener("afterprint",()=>{byId("studyMethod").open=methodWasOpen});
 void initialize();
