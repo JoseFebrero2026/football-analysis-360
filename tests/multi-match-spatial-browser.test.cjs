@@ -443,3 +443,21 @@ test("Competiciones: un ID de partido ISL no se admite como encuentro de copa o 
   },multiMatchSetup());
  }
 });
+
+
+test("La red de pases mantiene el campo y N/D al cambiar selección, sin líneas falsas",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({evaluate,wait})=>{
+ await wait(ready({selectionCount:2,heatMatches:2,heatActions:1412}));
+ const pitch=await evaluate('document.querySelector("#analysisPassing svg")?.outerHTML||""');
+ assert.match(pitch,/Red de pases N\\/D/);
+ assert.match(pitch,/viewBox="0 0 640 400"/);
+ assert.equal(await evaluate('document.querySelector("#analysisPassing svg").dataset.edges'),"0");
+ assert.equal(await evaluate('document.querySelector("#analysisOutput").dataset.passMatches'),"0");
+ assert.match(await evaluate('document.querySelector("#analysisPassingSummary").textContent'),/0 de 2/);
+ await choose(evaluate,"analysisMode","all");
+ await wait(ready({selectionCount:4,heatMatches:2,heatActions:1412}));
+ assert.match(await evaluate('document.querySelector("#analysisPassing svg").textContent'),/4 partidos elegidos/);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing line:not([stroke])").length'),0);
+ await choose(evaluate,"analysisCompetition","IND_cup_super-cup");
+ await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
+},multiMatchSetup()));

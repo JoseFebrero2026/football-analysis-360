@@ -123,11 +123,11 @@ function updateLinks(selection){
 
 function clearOutput(){
  state.model=null;state.selection=null;
- for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
- for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote"])byId(id).textContent="";
+ for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisPassing","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
+ for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote","analysisPassingSummary"])byId(id).textContent="";
  byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
  const player=byId("analysisPlayer");player.replaceChildren();option(player,"","Elige un jugador");player.disabled=true;
- Object.assign(byId("analysisOutput").dataset,{season:state.season,competition:state.league,selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0"});
+ Object.assign(byId("analysisOutput").dataset,{season:state.season,competition:state.league,selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0",passMatches:"0"});
 }
 
 function openArchive({replace=false}={}){
@@ -176,6 +176,34 @@ function paintShots(holder,data,label,received=false){
  }
  fieldLines(root,true);const legend=svg("text",{x:320,y:492,"text-anchor":"middle",fill:"#dceae9","font-size":14});legend.textContent="Portería arriba · un punto por remate";root.append(legend);holder.replaceChildren(root);return outside;
 }
+function paintPassing(holder,passing,selectedCount){
+ // A football field remains visible even when the underlying directed pass edges are missing.
+ // Do not infer pass edges or player locations from heat-map cells or player action counts.
+ const field=pitch("Red de pases del equipo seleccionado");
+ field.dataset.passMatches=String(passing.matchIds.length);
+ field.dataset.edges=String(passing.links.length);
+ fieldLines(field);
+ if(passing.available){
+  const nodes=new Map(passing.nodes.map(node=>[node.id,node]));
+  const max=Math.max(1,...passing.links.map(link=>link.count));
+  for(const link of passing.links){
+   const from=nodes.get(link.from),to=nodes.get(link.to);
+   if(!from||!to)continue;
+   const line=svg("line",{x1:18+from.x*604/100,y1:18+from.y*364/100,x2:18+to.x*604/100,y2:18+to.y*364/100,stroke:"#ffd46c","stroke-width":(1+7*link.count/max).toFixed(2),"stroke-linecap":"round",opacity:".8"});
+   const desc=svg("title");desc.textContent=from.name+" → "+to.name+": "+link.count+" pases";line.append(desc);field.append(line);
+  }
+  for(const node of passing.nodes){
+   const x=18+node.x*604/100,y=18+node.y*364/100,circle=svg("circle",{cx:x,cy:y,r:12,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
+   field.append(circle);const label=svg("text",{x,y:y-17,fill:"#ffffff","font-size":11,"text-anchor":"middle"});label.textContent=node.name;field.append(label);
+  }
+ }else{
+  const shade=svg("rect",{x:105,y:152,width:430,height:100,rx:14,fill:"#06222c",opacity:".93"});
+  const heading=svg("text",{x:320,y:194,fill:"#ffffff","font-size":25,"font-weight":700,"text-anchor":"middle"});heading.textContent="Red de pases N/D";
+  const caption=svg("text",{x:320,y:224,fill:"#dceae9","font-size":13,"text-anchor":"middle"});caption.textContent=selectedCount+" partidos elegidos · "+passing.matchIds.length+" con red validada";
+  field.append(shade,heading,caption);
+ }
+ holder.replaceChildren(field);
+}
 function denominatorLabel(count){return count+" partido"+(count===1?"":"s")+" con datos"}
 function renderLanes(heat){
  const root=byId("analysisLanes");root.replaceChildren();
@@ -196,11 +224,11 @@ function renderSources(selection,model){
  const root=byId("analysisSources");root.replaceChildren();
  const note=make("p","Temporada "+selection.season+". "+(state.results?"Resultados consultados: "+formatCurrentStamp(state.results.checked_at)+". Mapas revisados: "+day(state.mapCatalog?.updatedAt)+".":"Lista de muestras locales. No se ha podido confirmar el calendario completo."),"muted");root.append(note);
  const table=make("table"),head=make("thead"),hr=make("tr");
- for(const text of ["Encuentro seleccionado","Mapas utilizados","Remates utilizados","Fuente"])hr.append(make("th",text));head.append(hr);table.append(head);
+ for(const text of ["Encuentro seleccionado","Mapas utilizados","Remates utilizados","Red de pases","Fuente"])hr.append(make("th",text));head.append(hr);table.append(head);
  const body=make("tbody"),heatIds=new Set(model?.heat.matchIds||[]),shotIds=new Set(model?.shotsFor.matchIds||[]);
  for(const row of selection.matches){
   const tr=make("tr"),match=make("td",row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away);match.append(make("small",day(row.date)+" · "+(row.kind==="played"?"Con resultado":"Sin resultado registrado")));
-  tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",row.studyId&&shotIds.has(row.studyId)?"Sí":"N/D"));
+  tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",row.studyId&&shotIds.has(row.studyId)?"Sí":"N/D"),make("td",model?.passing.matchIds.includes(row.key)?"Sí":"N/D"));
   const source=make("td"),a=make("a","Consultar");a.href=row.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";source.append(a);
   if(row.mapId&&row.map?.provenance?.sourceUrl&&row.map.provenance.sourceUrl!==row.sourceUrl){const maps=make("a","Fuente del mapa");maps.href=row.map.provenance.sourceUrl;maps.target="_blank";maps.rel="noopener noreferrer";source.append(make("br"),maps)}
   tr.append(source);body.append(tr);
@@ -211,13 +239,13 @@ function renderSources(selection,model){
 }
 function renderCoverage(selection,model){
  const node=byId("analysisCoverage");node.replaceChildren();
- for(const [value,title,detail] of [[selection.count,"Partidos de "+getAnalysisCompetition(selection.competition).shortName+" · "+selection.season,selection.playedCount+" con resultado · "+selection.scheduledCount+" sin resultado"],[model.heat.matchIds.length+" / "+selection.count,"Con mapa de acciones",model.heat.available?number(model.heat.actions)+" acciones documentadas":"Acciones N/D"],[model.shotsFor.matchIds.length+" / "+selection.count,"Con remates localizados",model.shotsFor.available?number(model.shotsFor.events.length)+" remates documentados":"Remates N/D"]]){
+ for(const [value,title,detail] of [[selection.count,"Partidos de "+getAnalysisCompetition(selection.competition).shortName+" · "+selection.season,selection.playedCount+" con resultado · "+selection.scheduledCount+" sin resultado"],[model.heat.matchIds.length+" / "+selection.count,"Con mapa de acciones",model.heat.available?number(model.heat.actions)+" acciones documentadas":"Acciones N/D"],[model.shotsFor.matchIds.length+" / "+selection.count,"Con remates localizados",model.shotsFor.available?number(model.shotsFor.events.length)+" remates documentados":"Remates N/D"],[model.passing.matchIds.length+" / "+selection.count,"Con red de pases",model.passing.available?number(model.passing.links.length)+" conexiones documentadas":"Pases entre jugadores N/D"]]){
   const card=make("article");card.append(make("strong",value),make("span",title),make("small",detail));node.append(card);
  }
 }
 function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  state.model=model;const selection=state.selection,heat=model.heat,forShots=model.shotsFor,against=model.shotsAgainst;
- Object.assign(byId("analysisOutput").dataset,{season:selection.season,competition:selection.competition,selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length)});
+ Object.assign(byId("analysisOutput").dataset,{season:selection.season,competition:selection.competition,selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length),passMatches:String(model.passing.matchIds.length)});
  renderCoverage(selection,model);renderSources(selection,model);byId("analysisCharts").hidden=!selection.count;
  const name=selection.teamName||"La competición",divisor=state.basis==="per_match"?heat.matchIds.length:1;
  byId("analysisHeatTitle").textContent=selection.teamName?"Mapa colectivo · "+name:"Mapa de la muestra de competición";
@@ -238,6 +266,8 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
   byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
   byId(holder+"Note").textContent=data.available?"Cada punto representa un remate registrado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
+ paintPassing(byId("analysisPassing"),model.passing,selection.count);
+ byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones documentadas.":"Red de pases N/D · 0 de "+selection.count+" partidos con registros de pases entre jugadores. El campo se conserva sin conexiones ficticias.";
  renderLanes(heat);
  const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count;
  const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];

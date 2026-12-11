@@ -370,3 +370,15 @@ test("cambiar la etiqueta de competición en una selección no convierte sus dat
     assert.throws(() => aggregate(data, empty), /identidad/);
   }
 });
+
+
+test("la red de pases es un indicador espacial independiente: sin pases verificables no inventa líneas ni nodos",()=>{
+ const data=input(),selection=selectSpatialMatches(buildSpatialSelectionIndex(data),{team:"496",mode:"all"});
+ const model=aggregate(data,selection);
+ assert.equal(model.passing.available,false);
+ assert.deepEqual(model.passing.matchIds,[]);assert.deepEqual(model.passing.links,[]);assert.deepEqual(model.passing.nodes,[]);
+ assert.match(model.passing.reason,/pases dirigidos/);
+ assert.ok(model.heat.actions>0,"Disponer de un mapa de acciones no autoriza a inventar la red de pases");
+ const blank=aggregate(data,selectSpatialMatches(buildSpatialSelectionIndex(data),{mode:"selected",matchKeys:[]}));
+ assert.equal(blank.passing.available,false);assert.equal(blank.passing.links.length,0);
+});
