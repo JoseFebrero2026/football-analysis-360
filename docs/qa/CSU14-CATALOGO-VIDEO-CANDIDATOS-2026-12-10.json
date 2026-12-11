@@ -1,0 +1,116 @@
+{
+  "schema": "fa360.qa-video-catalog-backfill-v1",
+  "competition": "ISL",
+  "season": "2026/27",
+  "checked_date": "2026-12-10",
+  "from_snapshot": {
+    "url": "https://github.com/JoseFebrero2026/football-analysis-360/blob/958ec515a535a197731af8dbb03046edef451e32/warehouse/videos/isl-catalog.json",
+    "updated_at": "2026-12-10T12:09:35.904Z",
+    "rows": 61
+  },
+  "scope": "Documentary QA only. No playback, visible action boundaries, downloads or permissions inferred. Links do not qualify as clips. Do not copy offsets between video IDs.",
+  "matches": [
+    {
+      "match_id": "194669",
+      "match_date": "2026-11-29",
+      "home": "FC Goa",
+      "away": "Kerala Blasters FC",
+      "fixture_source": "https://www.indiansuperleague.com/matchcentre/194669",
+      "missing_source_candidates": [
+        {
+          "id": "mqe2MK5Flw0",
+          "url": "https://www.youtube.com/watch?v=mqe2MK5Flw0",
+          "kind": "full_replay",
+          "language": "en",
+          "evidence": "Official match 36 listing and FA360 main transcript manifest; actual frames not reproduced.",
+          "playback_verified": false
+        },
+        {
+          "id": "pr6t6RYv8Ik",
+          "url": "https://www.youtube.com/watch?v=pr6t6RYv8Ik",
+          "kind": "vertical_replay",
+          "language": null,
+          "evidence": "Official vertical replay listing and observed transcript; actual frames not reproduced.",
+          "playback_verified": false
+        },
+        {
+          "id": "u_JEmTLUBng",
+          "url": "https://www.youtube.com/watch?v=u_JEmTLUBng",
+          "kind": "highlights",
+          "language": "en",
+          "evidence": "Official match 36 English highlights listing and chapters; actual frames not reproduced.",
+          "playback_verified": false
+        }
+      ]
+    },
+    {
+      "match_id": "194679",
+      "match_date": "2026-12-09",
+      "home": "Odisha FC",
+      "away": "FC Goa",
+      "fixture_source": "https://www.indiansuperleague.com/matchcentre/194679",
+      "missing_source_candidates": [
+        {
+          "id": "JTWVWk4gnXU",
+          "url": "https://www.youtube.com/watch?v=JTWVWk4gnXU",
+          "kind": "full_replay",
+          "language": "en",
+          "evidence": "Official channel link traced from the republished match-specific entry.",
+          "playback_verified": false
+        },
+        {
+          "id": "Fp03xDLay20",
+          "url": "https://www.youtube.com/watch?v=Fp03xDLay20",
+          "kind": "full_replay",
+          "language": "hi",
+          "evidence": "Official channel link traced from a related match-specific republished entry.",
+          "playback_verified": false
+        },
+        {
+          "id": "s2FUHxyppeo",
+          "url": "https://www.youtube.com/watch?v=s2FUHxyppeo",
+          "kind": "vertical_replay",
+          "language": null,
+          "evidence": "Official channel link reported by the related-entry audit; verify metadata before adding.",
+          "playback_verified": false
+        },
+        {
+          "id": "EptUjYOQcK4",
+          "url": "https://www.youtube.com/watch?v=EptUjYOQcK4",
+          "kind": "highlights",
+          "language": "en",
+          "evidence": "Official English highlights listing; actual frames not reproduced.",
+          "playback_verified": false
+        }
+      ]
+    }
+  ],
+  "additional_sources": [
+    "https://github.com/JoseFebrero2026/football-analysis-360/blob/main/data/media/goa-kerala-video-references.json",
+    "https://www.newslocker.com/en-in/sport/football/full-replay-english-odisha-fc-vs-fc-goa-3-5-mg-isl-2026-27/"
+  ],
+  "fixture_binding_candidate": {
+    "match_id": "194685",
+    "match_date": "2026-12-13",
+    "home": "Churchill Brothers SC",
+    "away": "FC Goa",
+    "fixture_source": "https://www.indiansuperleague.com/matchcentre/194685",
+    "missing_source_candidates": [],
+    "match_number": 52,
+    "kickoff_utc": "2026-12-13T14:00:00Z",
+    "source": {
+      "id": "qg-2RG0C8Ck",
+      "url": "https://www.youtube.com/watch?v=qg-2RG0C8Ck",
+      "kind": "live",
+      "language": "en",
+      "evidence": "Title in official channel feed; documented stream description and match centre agree on Match 52. Publication date is not match date.",
+      "playback_verified": false
+    },
+    "reject_for": {
+      "match_date": "2027-02-21",
+      "home": "FC Goa",
+      "away": "Churchill Brothers SC",
+      "fixture_source": "https://www.indiansuperleague.com/schedule-fixtures"
+    }
+  }
+}

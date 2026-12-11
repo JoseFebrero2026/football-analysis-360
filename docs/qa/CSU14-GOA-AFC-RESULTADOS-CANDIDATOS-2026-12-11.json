@@ -1,0 +1,156 @@
+{
+  "schema": "fa360.csu14.qa.continental-result-candidates.v1",
+  "checked_on": "2026-12-11",
+  "status": "review_only_not_consumed_by_application",
+  "scope": "Four official FC Goa continental results. No match events from league or previous season. No AFC IDs, kickoff hour, kick or pass coordinates, lineups, video cuts, or network inferred.",
+  "matches": [
+    {
+      "candidate_key": "fa360:AFC_2_champions-league-two:2026-27:2026-08-12:goa",
+      "competition": "AFC_2_champions-league-two",
+      "season": "2026/27",
+      "date": "2026-08-12",
+      "stage": "preliminary",
+      "matchday": null,
+      "home": "FC Arkadag",
+      "away": "FC Goa",
+      "home_goals": 3,
+      "away_goals": 0,
+      "status": "FT",
+      "club_reference": {
+        "isl_club_id": "496",
+        "meaning": "FA360 FC Goa identity; not an AFC participant ID"
+      },
+      "afc_match_id": null,
+      "source_urls": [
+        "https://www.the-aiff.com/article/fc-goa-go-down-to-arkadag-in-acl-two-preliminary-stage",
+        "https://www.the-afc.com/en/club/afc_champions_league_two.html/news/ps-fc-arkadag-tkm-3-0-fc-goa-ind"
+      ],
+      "goa_goals_from_reports": [],
+      "spatial_data": null,
+      "passing_network": null
+    },
+    {
+      "candidate_key": "fa360:AFC_3_challenge-league:2026-27:2026-10-17:goa",
+      "competition": "AFC_3_challenge-league",
+      "season": "2026/27",
+      "date": "2026-10-17",
+      "stage": "group-c",
+      "matchday": 1,
+      "home": "FC Goa",
+      "away": "FC Regar-TadAZ",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "FT",
+      "club_reference": {
+        "isl_club_id": "496",
+        "meaning": "FA360 FC Goa identity; not an AFC participant ID"
+      },
+      "afc_match_id": null,
+      "source_urls": [
+        "https://www.the-aiff.com/article/fc-goa-suffer-late-defeat-to-regar-tadaz-in-afc-challenge-league-opener"
+      ],
+      "goa_goals_from_reports": [
+        {
+          "player": "Chiki Borrego",
+          "match_clock_minute": "8",
+          "note": "AIFF scoreline; prose says after seven minutes",
+          "video_offset_seconds": null
+        }
+      ],
+      "spatial_data": null,
+      "passing_network": null
+    },
+    {
+      "candidate_key": "fa360:AFC_3_challenge-league:2026-27:2026-10-20:goa",
+      "competition": "AFC_3_challenge-league",
+      "season": "2026/27",
+      "date": "2026-10-20",
+      "stage": "group-c",
+      "matchday": 2,
+      "home": "Fortis FC",
+      "away": "FC Goa",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "FT",
+      "club_reference": {
+        "isl_club_id": "496",
+        "meaning": "FA360 FC Goa identity; not an AFC participant ID"
+      },
+      "afc_match_id": null,
+      "source_urls": [
+        "https://www.the-aiff.com/index.php/article/fc-goa-stay-alive-in-afc-challenge-league-with-victory-over-fortis"
+      ],
+      "goa_goals_from_reports": [
+        {
+          "player": "Jorge Ortiz",
+          "match_clock_minute": "6",
+          "note": null,
+          "video_offset_seconds": null
+        },
+        {
+          "player": "Chiki Borrego",
+          "match_clock_minute": "85",
+          "note": null,
+          "video_offset_seconds": null
+        }
+      ],
+      "spatial_data": null,
+      "passing_network": null
+    },
+    {
+      "candidate_key": "fa360:AFC_3_challenge-league:2026-27:2026-10-23:goa",
+      "competition": "AFC_3_challenge-league",
+      "season": "2026/27",
+      "date": "2026-10-23",
+      "stage": "group-c",
+      "matchday": 3,
+      "home": "FC Goa",
+      "away": "Qadsia SC",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "FT",
+      "club_reference": {
+        "isl_club_id": "496",
+        "meaning": "FA360 FC Goa identity; not an AFC participant ID"
+      },
+      "afc_match_id": null,
+      "source_urls": [
+        "https://www.the-aiff.com/article/fc-goa-bow-out-of-afc-challenge-league-after-defeat-to-qadsia",
+        "https://www.the-afc.com/en/club/afc_challenge_league.html/news/group-c-fc-goa-ind-1-2-qadsia-sc-kuw"
+      ],
+      "goa_goals_from_reports": [
+        {
+          "player": "Chiki Borrego",
+          "match_clock_minute": "21",
+          "note": null,
+          "video_offset_seconds": null
+        }
+      ],
+      "spatial_data": null,
+      "passing_network": null
+    }
+  ],
+  "acceptance": {
+    "ACL_Two": {
+      "matches": 1,
+      "gf": 0,
+      "ga": 3,
+      "pts": 0
+    },
+    "Challenge_League": {
+      "matches": 3,
+      "gf": 4,
+      "ga": 5,
+      "pts": 3,
+      "chiki_goals": 3
+    },
+    "spatial_matches": 0,
+    "display_missing_spatial": "N/D; not 0 shots or passes",
+    "negative_controls": [
+      "Changing competition retains FC Goa but clears previous match, player, and spatial data.",
+      "AFC Challenge League 2025/26 and AIFF Super Cup 2026/27 must not include these fixtures.",
+      "Returning to ISL must restore the ISL data at the same dataset pin; the number of league fixtures can advance with official updates.",
+      "Do not import by names alone or reuse candidate keys as official AFC IDs."
+    ]
+  }
+}

@@ -1,0 +1,499 @@
+{
+  "schema": "fa360.isl.spatial-coverage-audit.v1",
+  "season": "2026/27",
+  "checked_utc_date": "2026-12-09",
+  "official_cutoff_date": "2026-12-06",
+  "unit": "club_match",
+  "note": "Matriz de auditoría, no fuente de eventos ni autorización. N/D significa no acreditado en esta revisión; no equivale a cero eventos. La fecha de corte no incluye los partidos del 9 de diciembre.",
+  "source_urls": {
+    "league_standings": "https://www.indiansuperleague.com/standings",
+    "league_snapshot": "https://github.com/JoseFebrero2026/football-analysis-360/blob/2270594bd01fc0e8917e12afd4804cc7521d6889/data/verified/isl-club-totals-2026-12-07.json",
+    "technical_matrix": "https://github.com/JoseFebrero2026/football-analysis-360/pull/81",
+    "candidate": "https://github.com/JoseFebrero2026/football-analysis-360/pull/77",
+    "provider_terms": "https://pitchapi.dev/terms",
+    "provider_network": "https://pitchapi.dev/docs/metrics#pass-network"
+  },
+  "rights": {
+    "provider_output_terms": "Permiso declarado en sus términos, sujeto a datos de terceros.",
+    "underlying_competition_feed": "not_documented",
+    "publish_new_provider_data": false
+  },
+  "levels": {
+    "A": "Cotejo técnico con el original, no equivale a permiso.",
+    "B": "Acta e integridad interna revisadas; falta cuerpo original e igualdad celda a celda con cuadrícula independiente."
+  },
+  "clubs": [
+    {
+      "isl_club_id": "496",
+      "name": "FC Goa",
+      "pitchapi_team_id": "t_2KWKFi",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194669",
+          "level": "A"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "498",
+      "name": "Kerala Blasters FC",
+      "pitchapi_team_id": "t_2DvCDD",
+      "official_played_at_cutoff": 6,
+      "audited_matches": [
+        {
+          "isl_match_id": "194669",
+          "level": "A"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "504",
+      "name": "NorthEast United FC",
+      "pitchapi_team_id": "t_115a7W",
+      "official_played_at_cutoff": 9,
+      "audited_matches": [
+        {
+          "isl_match_id": "194672",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "505",
+      "name": "Chennaiyin FC",
+      "pitchapi_team_id": "t_1951NX",
+      "official_played_at_cutoff": 8,
+      "audited_matches": [
+        {
+          "isl_match_id": "194661",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "506",
+      "name": "Mumbai City FC",
+      "pitchapi_team_id": "t_1JhxSx",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194663",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "656",
+      "name": "Bengaluru FC",
+      "pitchapi_team_id": "t_0J0C1F",
+      "official_played_at_cutoff": 6,
+      "audited_matches": [
+        {
+          "isl_match_id": "194663",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "1101",
+      "name": "Churchill Brothers",
+      "pitchapi_team_id": "t_3ZGFQS",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194648",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "1102",
+      "name": "East Bengal FC",
+      "pitchapi_team_id": "t_1VMgwm",
+      "official_played_at_cutoff": 6,
+      "audited_matches": [
+        {
+          "isl_match_id": "194661",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "1252",
+      "name": "Punjab FC",
+      "pitchapi_team_id": "t_1LbDuV",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194648",
+          "level": "B"
+        },
+        {
+          "isl_match_id": "194672",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "1499",
+      "name": "Odisha FC",
+      "pitchapi_team_id": "t_31fJv8",
+      "official_played_at_cutoff": 5,
+      "audited_matches": [
+        {
+          "isl_match_id": "194658",
+          "level": "A"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "1874",
+      "name": "Mohun Bagan Super Giant",
+      "pitchapi_team_id": "t_3p0lpu",
+      "official_played_at_cutoff": 8,
+      "audited_matches": [
+        {
+          "isl_match_id": "194658",
+          "level": "A"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "2354",
+      "name": "Inter Kashi",
+      "pitchapi_team_id": "t_1ZNrIo",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194660",
+          "level": "B"
+        }
+      ]
+    },
+    {
+      "isl_club_id": "3234",
+      "name": "Sporting Club Delhi",
+      "pitchapi_team_id": "t_2YlYYn",
+      "official_played_at_cutoff": 7,
+      "audited_matches": [
+        {
+          "isl_match_id": "194660",
+          "level": "B"
+        }
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "isl_match_id": "194648",
+      "match_date": "2026-10-25",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194648",
+      "pitchapi_match_id": "m_0WZxaO",
+      "level": "B",
+      "priority": null,
+      "official_score": [
+        2,
+        3
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "1101",
+          "pitchapi_team_id": "t_3ZGFQS",
+          "individual_action_grids": 14,
+          "documented_on_ball_actions": 535,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "1252",
+          "pitchapi_team_id": "t_1LbDuV",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 692,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194658",
+      "match_date": "2026-11-05",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194658",
+      "pitchapi_match_id": "m_2yiD4P",
+      "level": "A",
+      "priority": null,
+      "official_score": [
+        3,
+        2
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "1874",
+          "pitchapi_team_id": "t_3p0lpu",
+          "individual_action_grids": 14,
+          "documented_on_ball_actions": 762,
+          "team_heat_original_conciliated": true,
+          "geolocated_shots": "verified_sample",
+          "pass_network": {
+            "window_seconds": 4031,
+            "nodes": 11,
+            "raw_directed_rows": 82,
+            "raw_count": 287,
+            "distinct_player_directed_pairs": 80,
+            "distinct_player_count": 285,
+            "receivers": "inferred",
+            "individual_pass_trajectories": "not_verified",
+            "original_node_coordinate_frame": "not_certified",
+            "whole_match_action_centroid_join": "verified_for_11_nodes"
+          },
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "1499",
+          "pitchapi_team_id": "t_31fJv8",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 620,
+          "team_heat_original_conciliated": true,
+          "geolocated_shots": "verified_sample",
+          "pass_network": {
+            "window_seconds": 3605,
+            "nodes": 11,
+            "raw_directed_rows": 72,
+            "raw_count": 176,
+            "distinct_player_directed_pairs": 72,
+            "distinct_player_count": 176,
+            "receivers": "inferred",
+            "individual_pass_trajectories": "not_verified",
+            "original_node_coordinate_frame": "not_certified",
+            "whole_match_action_centroid_join": "verified_for_11_nodes"
+          },
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194660",
+      "match_date": "2026-11-07",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194660",
+      "pitchapi_match_id": "m_3hUnSj",
+      "level": "B",
+      "priority": null,
+      "official_score": [
+        0,
+        3
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "2354",
+          "pitchapi_team_id": "t_1ZNrIo",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 770,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "3234",
+          "pitchapi_team_id": "t_2YlYYn",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 583,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194661",
+      "match_date": "2026-11-07",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194661",
+      "pitchapi_match_id": "m_2Rk4GQ",
+      "level": "B",
+      "priority": null,
+      "official_score": [
+        5,
+        3
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "505",
+          "pitchapi_team_id": "t_1951NX",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 642,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "1102",
+          "pitchapi_team_id": "t_1VMgwm",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 717,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194663",
+      "match_date": "2026-11-20",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194663",
+      "pitchapi_match_id": "m_44Inzk",
+      "level": "B",
+      "priority": "verify_first",
+      "official_score": [
+        2,
+        0
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "656",
+          "pitchapi_team_id": "t_0J0C1F",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 706,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "506",
+          "pitchapi_team_id": "t_1JhxSx",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 745,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194669",
+      "match_date": "2026-11-29",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194669",
+      "pitchapi_match_id": "m_2FQjQr",
+      "level": "A",
+      "priority": null,
+      "official_score": [
+        2,
+        3
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "496",
+          "pitchapi_team_id": "t_2KWKFi",
+          "individual_action_grids": 15,
+          "documented_on_ball_actions": 661,
+          "team_heat_original_conciliated": true,
+          "geolocated_shots": "verified_sample",
+          "pass_network": {
+            "window_seconds": 3796,
+            "nodes": 11,
+            "raw_directed_rows": 76,
+            "raw_count": 206,
+            "distinct_player_directed_pairs": 76,
+            "distinct_player_count": 206,
+            "receivers": "inferred",
+            "individual_pass_trajectories": "not_verified",
+            "original_node_coordinate_frame": "not_certified",
+            "whole_match_action_centroid_join": "verified_for_11_nodes"
+          },
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "498",
+          "pitchapi_team_id": "t_2DvCDD",
+          "individual_action_grids": 15,
+          "documented_on_ball_actions": 547,
+          "team_heat_original_conciliated": true,
+          "geolocated_shots": "verified_sample",
+          "pass_network": {
+            "window_seconds": 3686,
+            "nodes": 11,
+            "raw_directed_rows": 66,
+            "raw_count": 138,
+            "distinct_player_directed_pairs": 66,
+            "distinct_player_count": 138,
+            "receivers": "inferred",
+            "individual_pass_trajectories": "not_verified",
+            "original_node_coordinate_frame": "not_certified",
+            "whole_match_action_centroid_join": "verified_for_11_nodes"
+          },
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    },
+    {
+      "isl_match_id": "194672",
+      "match_date": "2026-11-30",
+      "source_url": "https://www.indiansuperleague.com/matchcentre/194672",
+      "pitchapi_match_id": "m_3bMF64",
+      "level": "B",
+      "priority": "verify_first",
+      "official_score": [
+        3,
+        0
+      ],
+      "sides": [
+        {
+          "side": "home",
+          "isl_club_id": "504",
+          "pitchapi_team_id": "t_115a7W",
+          "individual_action_grids": 15,
+          "documented_on_ball_actions": 675,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        },
+        {
+          "side": "away",
+          "isl_club_id": "1252",
+          "pitchapi_team_id": "t_1LbDuV",
+          "individual_action_grids": 16,
+          "documented_on_ball_actions": 720,
+          "team_heat_original_conciliated": false,
+          "geolocated_shots": "not_verified",
+          "pass_network": null,
+          "average_positions": "not_verified",
+          "attack_lane_progressions": "not_verified"
+        }
+      ]
+    }
+  ]
+}
