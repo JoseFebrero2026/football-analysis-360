@@ -1,48 +1,17 @@
 /* Navigation fixtures only: real pages, real study catalog, real shot/grid files.
- * Synthetic daily balances exercise the existing selectors when weekly data is
- * unavailable. They are never published or used as match-study evidence. */
+ * Synthetic daily balances/calendar exercise selection, source failure and
+ * recovery. They are never published or used as advanced match evidence. */
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs/promises"),path=require("node:path");
 const {chrome,withPage}=require("./helpers/browser.cjs");
-const {fixture,status}=require("./fixtures/isl-current-results.cjs");
+const {studyFixtureSetup}=require("./fixtures/match-study-fixtures.cjs");
 const options={skip:!chrome&&"Requiere Chromium",timeout:120000};
-const ORIGIN_MODULE="/fa360/team-study-access-view.js?v=20261210-player-map-coverage";
-const otherClubs=["Kerala Blasters FC","Punjab FC","Inter Kashi","NorthEast United FC","Mohun Bagan Super Giant","Bengaluru FC","Mumbai City FC","Chennaiyin FC","Churchill Brothers SC","Sporting Club Delhi","East Bengal FC"];
-
-function navigationFixture(){
- const data=fixture();
- // Keep the fixture's FC Goa/Odisha IDs, match and reconciled balances unchanged.
- // Only the eleven unused selector labels are replaced with known current clubs.
- otherClubs.forEach((name,index)=>{data.teams[index+2].team=name});
- return data;
-}
 function setup({holdCatalog=false}={}){
- return `(()=>{
-  const original=window.fetch.bind(window);
-  window.__teamStudyQA={navigationFixture:true,holdCatalog:${JSON.stringify(holdCatalog)},failCatalog:false,catalogRequests:0,blockedWeekly:0,catalogResponseFinished:false,releaseCatalog:null};
-  const daily=${JSON.stringify(navigationFixture())},dailyStatus=${JSON.stringify(status())};
-  const json=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}}));
-  window.fetch=(input,init)=>{
-   const url=new URL(typeof input==="string"?input:input.url||String(input),location.href),qa=window.__teamStudyQA;
-   if(url.origin==="https://raw.githubusercontent.com"&&url.pathname.startsWith("/JoseFebrero2026/football-analysis-360/data/weekly/")){
-    if(url.pathname.endsWith("/current/isl-2026-27.json"))return json(daily);
-    if(url.pathname.endsWith("/current/isl-2026-27-status.json"))return json(dailyStatus);
-    if(url.pathname.endsWith("/live/index.json"))return json({competitions:[{id:"IND_1_super-league",status:"available"},{id:"ESP_1_la-liga",status:"available"}]});
-    qa.blockedWeekly++;return Promise.resolve(new Response("Weekly source deliberately unavailable in navigation fixture",{status:503}));
-   }
-   if(url.origin===location.origin&&url.pathname.endsWith("/data/verified/isl-match-study-catalog.json")){
-    qa.catalogRequests++;
-    if(qa.failCatalog)return Promise.resolve(new Response("Catalog deliberately unavailable in navigation fixture",{status:503}));
-    if(qa.holdCatalog)return new Promise((resolve,reject)=>{
-     qa.releaseCatalog=()=>{qa.holdCatalog=false;return original(input,init).then(response=>{qa.catalogResponseFinished=true;resolve(response);return true},reject)};
-    });
-   }
-   return original(input,init);
-  };
- })();`;
+ return studyFixtureSetup({holdCatalog,failSchedule:true});
 }
 const panelReady=id=>'document.getElementById('+JSON.stringify(id)+')?.dataset.state==="ready"';
 const studyReady=id=>'location.pathname.endsWith("/estudio-partido.html") && document.querySelector("#studyContent")?.dataset.matchId==='+JSON.stringify(id)+' && document.querySelector("#studyPrint")?.disabled===false';
+const calendarReady='["ready","partial","unavailable"].includes(document.querySelector("#studyCalendarStatus")?.dataset.state) && !document.querySelector("#studyMatchSelect").disabled';
 async function choose(evaluate,id,value){
  await evaluate('(()=>{const selector=document.getElementById('+JSON.stringify(id)+');selector.value='+JSON.stringify(value)+';selector.dispatchEvent(new Event("change",{bubbles:true}));})()');
 }
@@ -64,7 +33,12 @@ test("Acceso por club: Piloto restaura Kerala con fuente semanal caída y regres
  assert.match(await evaluate('document.querySelector("#pilotTeamStudies").textContent'),/Partido completo · ambos equipos/);
  const href=new URL(await evaluate('document.querySelector("#pilotTeamStudies .tsa-open").href'));
  assert.equal(href.searchParams.get("match"),"194669");assert.equal(href.searchParams.get("studyTeam"),"Kerala Blasters FC");assert.equal(href.searchParams.get("studyFrom"),"piloto-isl");
+ const allMatches=new URL(await evaluate('document.querySelector("#pilotTeamStudies .tsa-all-matches").href'));
+ assert.equal(allMatches.searchParams.get("studyTeam"),"Kerala Blasters FC");assert.equal(allMatches.searchParams.get("studyFrom"),"piloto-isl");assert.equal(allMatches.searchParams.has("match"),false);
  await click(evaluate,"#pilotTeamStudies .tsa-open");await wait(studyReady("194669"));
+ await wait(calendarReady);
+ assert.equal(await evaluate('document.querySelector("#studyClubSelect").value'),"Kerala Blasters FC");
+ assert.equal(await evaluate('[...document.querySelector("#studyMatchSelect").options].some(o=>o.value==="194658")'),false);
  assert.equal(await evaluate('document.querySelector("#studyTeam").value'),"t_2DvCDD");
  assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'),12);
  assert.equal(await evaluate('document.querySelectorAll("#studyShotMap [data-event-id]").length'),12);
@@ -101,20 +75,25 @@ test("Acceso por club: Rival Odisha conserva origen, datos propios y N/D; otro c
  const out=path.resolve(__dirname,"../warehouse-qa");await fs.mkdir(out,{recursive:true});
  const shot=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip});
  await fs.writeFile(path.join(out,"team-studies-rival-fixture.png"),Buffer.from(shot.data,"base64"));
- await fs.writeFile(path.join(out,"team-studies-navigation-fixture.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,scope:"Browser acceptance with a synthetic daily-results navigation fixture; not a live-provider verification",navigationFixture:{source:"tests/fixtures/isl-current-results.cjs",changes:"Eleven unused Club de prueba names replaced with current official club labels. FC Goa/Odisha fixture balances and IDs unchanged. Other weekly fetches return HTTP503."},studyEvidence:{catalog:"data/verified/isl-match-study-catalog.json",spatial:"data/verified/isl-current-spatial-evidence-2026-12-07.json",grids:"data/verified/isl-player-action-heatmaps-194658.json",modified:false},screenshot:"team-studies-rival-fixture.png",screenshotContent:"Real Odisha contextual study card, cropped to panel; contains no synthetic result balance"},null,2));
+  await fs.writeFile(path.join(out,"team-studies-navigation-fixture.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,scope:"Browser acceptance with synthetic results; not a live-provider verification",navigationFixture:{source:"tests/fixtures/match-study-fixtures.cjs",scope:"13 clubs and 13 results, including the two real study identities. All other dates/scores are synthetic. Weekly source deliberately fails in this navigation case."},studyEvidence:{catalog:"data/verified/isl-match-study-catalog.json",spatial:"data/verified/isl-current-spatial-evidence-2026-12-07.json",grids:"data/verified/isl-player-action-heatmaps-194658.json",modified:false},screenshot:"team-studies-rival-fixture.png",screenshotContent:"Real Odisha contextual study card, cropped to panel; contains no synthetic result balance"},null,2));
 
  await click(evaluate,"#rivalTeamStudies .tsa-open");await wait(studyReady("194658"));
+ await wait(calendarReady);
+ assert.equal(await evaluate('document.querySelector("#studyClubSelect").value'),"Odisha FC");
  assert.equal(await evaluate('document.querySelector("#studyTeam").value'),"t_31fJv8");
  assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'),16);
  await assertFocusedPlayers(evaluate,"Odisha FC");
  assert.equal(await evaluate('document.querySelector("#studyPeriod").disabled'),true);
  assert.match(await evaluate('document.querySelector("#studyHalfComparison").textContent'),/N\/D/);
- await choose(evaluate,"studyMatchSelect","194669");await wait(studyReady("194669"));
- assert.equal(await evaluate('document.querySelector("#studyTeam").value'),"");
- assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'),30);
+ assert.equal(await evaluate('[...document.querySelector("#studyMatchSelect").options].some(o=>o.value==="194669")'),false,"Odisha no ofrece Goa–Kerala como partido propio");
+ await choose(evaluate,"studyMatchSelect","fixture:qa-goa-result-01");
+ await wait('document.querySelector("#studyFixtureContent")?.hidden===false');
+ assert.equal(await evaluate('document.querySelector("#studyContent").hidden'),true);
+ assert.equal(await evaluate('document.querySelector("#studyPrint").disabled'),true);
+ assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'),0);
  assert.equal(await evaluate('document.querySelectorAll("[data-review-comparison=nemil-chiki]").length'),0);
  assert.equal(await evaluate('document.querySelectorAll("[data-review-window],[data-video-event]").length'),0);
- assert.match(await evaluate('document.querySelector("#studyTeamContext").textContent'),/no incluye a Odisha FC/);
+ assert.match(await evaluate('document.querySelector("#studyFixtureContent").textContent'),/Odisha FC/);
  const back=new URL(await evaluate('document.querySelector("#studyBackTeam").href'));
  assert.equal(back.pathname,"/demo-csu5.html");assert.equal(back.searchParams.get("team"),"Odisha FC");assert.equal(back.hash,"#rival");
  await click(evaluate,"#studyBackTeam");
@@ -124,10 +103,13 @@ test("Acceso por club: Rival Odisha conserva origen, datos propios y N/D; otro c
  await wait('document.querySelector("#rivalTeamStudies").dataset.state==="unavailable"');
  assert.equal(await evaluate('document.querySelectorAll("#rivalTeamStudies .tsa-open").length'),0);
  assert.match(await evaluate('document.querySelector("#rivalTeamStudies").textContent'),/remates localizados.*Bengaluru/);
+ const allBengaluru=new URL(await evaluate('document.querySelector("#rivalTeamStudies .tsa-all-matches").href'));
+ assert.equal(allBengaluru.searchParams.get("studyTeam"),"Bengaluru FC");assert.equal(allBengaluru.searchParams.get("studyFrom"),"rival");assert.equal(allBengaluru.searchParams.has("match"),false);
  await choose(evaluate,"team","Odisha FC");await wait(panelReady("rivalTeamStudies"));
  await evaluate('document.querySelector("#team").dataset.season="2021/22"');
  await wait('document.querySelector("#rivalTeamStudies").dataset.state==="not-supported"');
  assert.equal(await evaluate('document.querySelectorAll("#rivalTeamStudies .tsa-open").length'),0);
+ assert.equal(await evaluate('document.querySelector("#rivalTeamStudies .tsa-all-matches").hidden'),true);
  await evaluate('document.querySelector("#team").dataset.season="2026/27"');await wait(panelReady("rivalTeamStudies"));
  await choose(evaluate,"competition","ESP_1_la-liga");
  await wait('document.querySelector("#rivalTeamStudies").dataset.state==="not-supported"');
@@ -147,13 +129,13 @@ test("Acceso por club: una respuesta tardía usa la selección actual; un fallo 
  await choose(evaluate,"currentClub","FC GOA");await wait(panelReady("pilotTeamStudies"));
  assert.equal(await evaluate('document.querySelector("#pilotTeamStudies [data-study-match]").dataset.studyMatch'),"194669");
  await wait('document.querySelector("#islCurrentResults .icr-refresh")?.disabled===false');
- await evaluate('(async()=>{const module=await import('+JSON.stringify(ORIGIN_MODULE)+');window.__teamAccessMounted=module.mountTeamStudyAccess(document.querySelector("#pilotTeamStudies"));})()');
+ await evaluate('(async()=>{const source=[...document.scripts].find(script=>script.src.includes("team-study-access-view.js")).src;const module=await import(source);window.__teamAccessMounted=module.mountTeamStudyAccess(document.querySelector("#pilotTeamStudies"));})()');
  await evaluate('window.__teamStudyQA.failCatalog=true;void window.__teamAccessMounted.refresh()');
  assert.equal(await evaluate('document.querySelectorAll("#pilotTeamStudies .tsa-open").length'),0);
  await wait('document.querySelector("#pilotTeamStudies").dataset.state==="error"');
  assert.equal(await evaluate('document.querySelector("#pilotTeamStudies .tsa-retry").hidden'),false);
  assert.match(await evaluate('document.querySelector("#islCurrentResults .icr-balance").textContent'),/FC Goa/);
- assert.equal(await evaluate('document.querySelectorAll("#islCurrentResults .icr-matches tbody tr").length'),1);
+ assert.equal(await evaluate('document.querySelectorAll("#islCurrentResults .icr-matches tbody tr").length'),8);
  await evaluate('window.__teamStudyQA.failCatalog=false');
  await click(evaluate,"#pilotTeamStudies .tsa-retry");await wait(panelReady("pilotTeamStudies"));
  assert.equal(await evaluate('document.querySelector("#pilotTeamStudies [data-study-match]").dataset.studyMatch'),"194669");
@@ -169,6 +151,7 @@ test("Acceso por club: parámetros team duplicados o desconocidos mantienen Pilo
    assert.equal(await evaluate('document.querySelector("#pilotTeamStudies").dataset.state'),"select-team");
    assert.equal(await evaluate('document.querySelectorAll("#pilotTeamStudies .tsa-open").length'),0);
    assert.equal(await evaluate('document.querySelectorAll("#pilotTeamStudies [data-study-match]").length'),0);
+    assert.equal(await evaluate('document.querySelector("#pilotTeamStudies .tsa-all-matches").hidden'),true);
    assert.match(await evaluate('document.querySelector("#pilotTeamStudies").textContent'),/Selecciona un equipo/);
    assert.doesNotMatch(await evaluate('document.querySelector("#pilotTeamStudies").textContent'),/FC Goa|194669/);
   },setup());

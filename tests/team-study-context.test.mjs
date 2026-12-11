@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {canonicalStudyTeam,selectTeamStudies,buildTeamStudyLink,readTeamStudyContext} from "../fa360/team-study-context.js";
+import {canonicalStudyTeam,selectTeamStudies,buildTeamStudyLink,readTeamStudyContext,readStudyTeamRoute,buildTeamMatchListLink} from "../fa360/team-study-context.js";
 
 const catalog=JSON.parse(readFileSync(new URL("../data/verified/isl-match-study-catalog.json",import.meta.url),"utf8"));
 const scope={competition:"IND_1_super-league",season:"2026/27"};
@@ -9,10 +9,10 @@ const selected=team=>selectTeamStudies(catalog,{...scope,team});
 const goa=catalog.matches.find(entry=>entry.id==="194669"),mohun=catalog.matches.find(entry=>entry.id==="194658");
 const url=href=>new URL(href,"https://example.test/football-analysis-360/");
 const search=(team="FC Goa",origin="piloto-isl",match="194669")=>"?"+new URLSearchParams({match,studyTeam:team,studyFrom:origin});
+const names=["FC Goa","Kerala Blasters FC","Odisha FC","Punjab FC","Inter Kashi","NorthEast United FC",
+ "Mohun Bagan Super Giant","Bengaluru FC","Mumbai City FC","Chennaiyin FC","Churchill Brothers SC","Sporting Club Delhi","East Bengal FC"];
 
 test("the current 13-club vocabulary accepts exact canonical names and only explicit UI aliases",()=>{
- const names=["FC Goa","Kerala Blasters FC","Odisha FC","Punjab FC","Inter Kashi","NorthEast United FC",
-  "Mohun Bagan Super Giant","Bengaluru FC","Mumbai City FC","Chennaiyin FC","Churchill Brothers SC","Sporting Club Delhi","East Bengal FC"];
  assert.equal(new Set(names.map(canonicalStudyTeam)).size,13);
  for(const name of names)assert.equal(canonicalStudyTeam(name),name);
  for(const [alias,canonical] of [["FC GOA","FC Goa"],["Churchill Brothers","Churchill Brothers SC"],["Inter Kashi FC","Inter Kashi"]])assert.equal(canonicalStudyTeam(alias),canonical);
@@ -139,4 +139,75 @@ test("selection, link creation and context reading leave the shared catalog unch
  const before=JSON.stringify(catalog),result=selected("FC GOA");result.matches.pop();
  buildTeamStudyLink(goa,"FC GOA","rival");readTeamStudyContext(search("Odisha FC","rival","194658"),catalog);
  assert.equal(JSON.stringify(catalog),before);
+});
+
+test("all-team match links work for the 13 clubs and aliases without an advanced match or catalog",()=>{
+ const selectors=new Map([["FC Goa","FC GOA"],["Churchill Brothers SC","Churchill Brothers"]]);
+ for(const team of [...names,"FC GOA","Churchill Brothers","Inter Kashi FC"]){
+  for(const origin of ["piloto-isl","rival"]){
+   const link=url(buildTeamMatchListLink(team,origin)),canonical=canonicalStudyTeam(team);
+   assert.equal(link.origin,"https://example.test");assert.equal(link.pathname,"/football-analysis-360/estudio-partido.html");
+   assert.deepEqual([...link.searchParams.keys()],["studyTeam","studyFrom"]);
+   assert.equal(link.searchParams.get("studyTeam"),canonical);assert.equal(link.searchParams.get("studyFrom"),origin);
+   const route=readStudyTeamRoute(link.search);
+   assert.equal(route.team,canonical);assert.equal(route.invalid,false);assert.equal(route.notice,null);
+   assert.equal(route.returnContext.team,canonical);assert.equal(route.returnContext.origin,origin);
+   const back=url(route.returnContext.href);
+   assert.equal(back.pathname,origin==="piloto-isl"?"/football-analysis-360/piloto-isl.html":"/football-analysis-360/demo-csu5.html");
+   assert.equal(back.searchParams.get("team"),selectors.get(canonical)||canonical);
+   assert.deepEqual([...back.searchParams.keys()],["team"]);assert.equal(back.hash,origin==="piloto-isl"?"#actual":"#rival");
+  }
+ }
+ assert.deepEqual(selected("Bengaluru FC").matches,[]);
+ assert.equal(readStudyTeamRoute(url(buildTeamMatchListLink("Bengaluru FC","rival")).search).returnContext.team,"Bengaluru FC");
+});
+
+test("an explicit studyTeam filters without inventing a club return route or reading player context",()=>{
+ const empty={team:null,returnContext:null,invalid:false,notice:null};
+ for(const query of ["","?","?match=194669","?match=unknown&match=194658","?team=FC+Goa&from=rival&compare=157105%2C186472&basis=per_appearance"]){
+  assert.deepEqual(readStudyTeamRoute(query),empty);
+ }
+ for(const team of names){
+  const query="?"+new URLSearchParams({studyTeam:team,from:"scouting",compare:"157105,186472",metric:"shots",basis:"per_appearance"});
+  assert.deepEqual(readStudyTeamRoute(query),{...empty,team});
+ }
+ assert.deepEqual(readStudyTeamRoute("?studyTeam=FC+GOA"),{...empty,team:"FC Goa"});
+});
+
+test("team routing is independent of a missing, different, duplicated or unknown match selection",()=>{
+ const base=url(buildTeamMatchListLink("Mumbai City FC","rival")).search,expected=readStudyTeamRoute(base);
+ assert.ok(expected.returnContext);assert.equal(expected.invalid,false);
+ for(const suffix of ["&match=194669","&match=194658","&match=999999","&match=bad/id","&match=194669&match=194658"]){
+  assert.deepEqual(readStudyTeamRoute(base+suffix),expected);
+ }
+ // The original catalog-dependent contract remains strict for its callers.
+ assert.equal(readTeamStudyContext(base,catalog),null);
+ assert.equal(readTeamStudyContext(base+"&match=194669",catalog),null);
+});
+
+test("invalid or ambiguous namespaced team routes report the problem without a filter or return link",()=>{
+ const base=url(buildTeamMatchListLink("FC Goa","piloto-isl")).search;
+ const invalid=[null,undefined,123,{},[],"?studyFrom=rival","?studyFrom=","?studyTeam=","?studyTeam=Unknown+FC",
+  "?studyTeam=Al+Ahli+Tripoli","?studyTeam=FC+Goa&studyFrom=","?studyTeam=FC+Goa&studyFrom=scouting",
+  base+"&studyTeam=FC+Goa",base+"&%73tudyTeam=FC+Goa",base+"&studyTeam=Mumbai+City+FC",
+  base+"&studyFrom=piloto-isl",base+"&studyFrom=rival",base+"&%73tudyFrom=rival",
+  "?studyTeam=FC+Goa&studyFrom=https%3A%2F%2Fevil.example%2F","?studyTeam=FC+Goa&studyFrom=constructor",
+  "?studyTeam=__proto__",base+"&bad=%",base+"&bad=%GG",base+"&bad=%C3%28",base+"&bad=%FF",base+"\u0000",base+"&long="+"a".repeat(4096)];
+ for(const query of invalid){
+  const route=readStudyTeamRoute(query);
+  assert.equal(route.team,null,String(query));assert.equal(route.returnContext,null,String(query));assert.equal(route.invalid,true,String(query));
+  assert.match(route.notice,/contexto de equipo.*no es válido/);
+ }
+});
+
+test("all-match builders and returns cannot create foreign redirects or inherit comparison origins",()=>{
+ for(const team of [null,undefined,"",{},"Goa","fc goa","FC Goa ","Jamshedpur FC","Al Ahli Tripoli"]){
+  assert.throws(()=>buildTeamMatchListLink(team,"rival"),/club reconocido/);
+ }
+ for(const origin of [null,undefined,{},"","scouting","directorio-jugadores","https://evil.example/","//evil.example","constructor","__proto__"]){
+  assert.throws(()=>buildTeamMatchListLink("FC Goa",origin),/origen/);
+ }
+ const base=url(buildTeamMatchListLink("Churchill Brothers","piloto-isl")).search;
+ const unrelated=new URLSearchParams({from:"https://evil.example/",href:"//evil.example/",returnTo:"https://evil.example/",team:"Al Ahli Tripoli",compare:"157105,186472<script>",metric:"javascript:alert(1)",basis:"per_appearance"});
+ assert.deepEqual(readStudyTeamRoute(base+"&"+unrelated),readStudyTeamRoute(base));
 });

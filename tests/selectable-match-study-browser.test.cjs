@@ -4,14 +4,19 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {execFileSync} = require("node:child_process");
 const {chrome, withPage} = require("./helpers/browser.cjs");
+const {studyFixtureSetup} = require("./fixtures/match-study-fixtures.cjs");
 const opts = {skip: !chrome && "Requiere Chromium", timeout: 90000};
 const ready = id => 'document.querySelector("#studyContent")?.dataset.matchId===' + JSON.stringify(id) + ' && !document.querySelector("#studyPrint").disabled';
+const calendarReady='["ready","partial","unavailable"].includes(document.querySelector("#studyCalendarStatus")?.dataset.state) && !document.querySelector("#studyMatchSelect").disabled';
 const choose = (evaluate, id, value) => evaluate('(()=>{const s=document.getElementById(' + JSON.stringify(id) + ');s.value=' + JSON.stringify(value) + ';s.dispatchEvent(new Event("change",{bubbles:true}));})()');
 
-test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registros propios, límites y retorno", opts, async () => withPage("estudio-partido.html?compare=157105%2C186472&metric=shots&from=directorio-jugadores", async ({evaluate, wait, send}) => {
+test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registros propios, límites y retorno", opts, async () => withPage("estudio-partido.html?match=194669&compare=157105%2C186472&metric=shots&from=directorio-jugadores", async ({evaluate, wait, send}) => {
   await send("Emulation.setDeviceMetricsOverride", {width:820, height:1180, deviceScaleFactor:1, mobile:false});
   await wait(ready("194669"));
-  assert.deepEqual(await evaluate('[...document.querySelector("#studyMatchSelect").options].filter(o=>o.value).map(o=>o.value)'), ["194669", "194658"]);
+  await wait(calendarReady);
+  const choices=await evaluate('[...document.querySelector("#studyMatchSelect").options].filter(o=>o.value).map(o=>o.value)');
+  assert.ok(choices.includes("194669")&&choices.includes("194658"));
+  assert.ok(choices.some(value=>value.startsWith("fixture:")),"El selector también ofrece partidos sin estudio avanzado");
   await wait('document.querySelector("#studyVideoReferences").dataset.status==="transcript-references-only"');
   assert.equal(await evaluate('document.querySelectorAll("dialog.study-review-dialog").length'), 1);
   await choose(evaluate, "studyPlayer", "p_0irspC");
@@ -76,20 +81,22 @@ test("Estudios reutilizables: cambiar de Goa a Mohun conserva todos los registro
   assert.equal(await evaluate('document.querySelector("#studyScoreState").disabled'), false);
   assert.match(await evaluate('document.querySelector("#studyReviewCards").textContent'), /Nemil/);
   assert.doesNotMatch(await evaluate('document.querySelector("#studyMatchLabel").textContent'), /Mohun|Odisha/);
-}));
+},studyFixtureSetup()));
 
 test("Estudios reutilizables: un ID desconocido no abre Goa y permite seleccionar un partido válido", opts, async () => withPage("estudio-partido.html?match=999999", async ({evaluate,wait}) => {
   await wait('document.querySelector("#studyStatus")?.dataset.error==="true"');
+  await wait(calendarReady);
   assert.equal(await evaluate('document.querySelector("#studyContent").hidden'), true);
   assert.equal(await evaluate('document.querySelector("#studyPrint").disabled'), true);
   assert.equal(await evaluate('document.querySelectorAll("#studyShotMap [data-event-id]").length'), 0);
   await choose(evaluate, "studyMatchSelect", "194658");
   await wait(ready("194658"));
   assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'),45);
-}));
+},studyFixtureSetup()));
 
-test("Estudios reutilizables: una carga tardía y un error de otra fuente no recuperan datos del partido anterior", opts, async () => withPage("estudio-partido.html", async ({evaluate,wait}) => {
+test("Estudios reutilizables: una carga tardía y un error de otra fuente no recuperan datos del partido anterior", opts, async () => withPage("estudio-partido.html?match=194669", async ({evaluate,wait}) => {
   await wait(ready("194669"));
+  await wait(calendarReady);
   await evaluate(`window.qaHold=true;
     const original=window.fetch.bind(window);
     window.fetch=(url,options)=>String(url).includes("isl-player-action-heatmaps-194658")&&window.qaHold
@@ -122,7 +129,7 @@ test("Estudios reutilizables: una carga tardía y un error de otra fuente no rec
   await evaluate('window.qaFail=false;document.querySelector("#studyRetry").click()');
   await wait(ready("194658"));
   assert.equal(await evaluate('document.querySelectorAll("#studyEventList button").length'), 45);
-}));
+},studyFixtureSetup()));
 
 test("Estudios reutilizables: un remate válido en campo propio queda visible con representación de campo completo", opts, async () => withPage("estudio-partido.html?match=194658", async ({evaluate,wait}) => {
   await wait(ready("194658"));
@@ -132,7 +139,7 @@ test("Estudios reutilizables: un remate válido en campo propio queda visible co
     const point=svg.querySelector('[data-event-id="s_2fLEzZ"] circle:last-child');
     return point && Number(point.getAttribute("cy"))>535 && Number(point.getAttribute("cy"))<box.height && Number(point.getAttribute("cx"))>=0 && Number(point.getAttribute("cx"))<=box.width;
   })()`));
-}, `const originalFetch=window.fetch.bind(window);
+}, studyFixtureSetup()+`\nconst originalFetch=window.fetch.bind(window);
 window.fetch=async(url,options)=>{
   const response=await originalFetch(url,options);
   if(!String(url).includes("isl-current-spatial-evidence"))return response;

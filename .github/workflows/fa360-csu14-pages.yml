@@ -51,6 +51,7 @@ jobs:
             'fa360/match-study-engine.js',
             'fa360/match-study-view.js',
             'fa360/match-study-catalog.js',
+            'fa360/match-study-fixtures.js',
             'fa360/team-study-context.js',
             'fa360/team-study-access-view.js',
             'assets/fa360-team-study-access.css',
@@ -139,7 +140,7 @@ jobs:
             fa360/isl-player-comparison-report.js assets/fa360-current-players.css \
             data/verified/isl-player-metrics-current.json "${PLAYER_SNAPSHOT}" \
             liga-libia.html estudio-partido.html caso-goa-kerala.html \
-            fa360/match-study-catalog.js data/verified/isl-match-study-catalog.json \
+            fa360/match-study-catalog.js fa360/match-study-fixtures.js data/verified/isl-match-study-catalog.json \
             fa360/libya-league-view.js fa360/libya-league-engine.js \
             data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do
             echo "Comprobando ${URL}${page}"

@@ -3,10 +3,12 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs/promises"),path=require("node:path");
 const {readFileSync}=require("node:fs");
 const {chrome,withPage}=require("./helpers/browser.cjs");
+const {studyFixtureSetup}=require("./fixtures/match-study-fixtures.cjs");
 const snapshot=JSON.parse(readFileSync(path.join(__dirname,"../data/verified/isl-player-metrics-2026-12-11.json"),"utf8"));
 const manifest={schema:"fa360.isl.player-metrics-manifest-v1",competition:snapshot.competition,season:snapshot.season,path:"./data/verified/isl-player-metrics-2026-12-11.json",snapshot_date:snapshot.snapshot_date,checked_at:snapshot.checked_at,results_cutoff:snapshot.results_cutoff};
-const setup=`const sourceFetch=window.fetch.bind(window);window.fetch=(...args)=>String(args[0]).includes("isl-player-metrics-current.json")?Promise.resolve(new Response(${JSON.stringify(JSON.stringify(manifest))},{status:200,headers:{"Content-Type":"application/json"}})):sourceFetch(...args);`;
+const setup=studyFixtureSetup()+`\nconst sourceFetch=window.fetch.bind(window);window.fetch=(...args)=>String(args[0]).includes("isl-player-metrics-current.json")?Promise.resolve(new Response(${JSON.stringify(JSON.stringify(manifest))},{status:200,headers:{"Content-Type":"application/json"}})):sourceFetch(...args);`;
 const select=(key,value)=>`document.querySelector("#icp-${key}").value=${JSON.stringify(value)};document.querySelector("#icp-${key}").dispatchEvent(new Event("change"))`;
+const calendarReady='["ready","partial","unavailable"].includes(document.querySelector("#studyCalendarStatus")?.dataset.state) && !document.querySelector("#studyMatchSelect").disabled';
 
 test("Por PJ: cifras, barras, enlace de partido, regreso y recarga conservan la misma base",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("scouting.html?compare=157105%2C186472&metric=shots&basis=per_appearance",async({send,evaluate,wait})=>{
  await send("Emulation.setDeviceMetricsOverride",{width:820,height:1100,deviceScaleFactor:1,mobile:false});
@@ -47,12 +49,22 @@ for(const origin of ["scouting","directorio-jugadores"]){
   await send("Emulation.setDeviceMetricsOverride",{width:origin==="scouting"?1440:390,height:1100,deviceScaleFactor:1,mobile:false});
   await wait('document.querySelectorAll(".icp-chip").length===2&&document.querySelector("#icp-metric")?.value==="shots"');
   await evaluate(select("basis","per_appearance"));
+  await evaluate(select("club",String(snapshot.players.find(player=>player.isl_player_id==="157105").club_id)));
   const outbound=new URL(await evaluate('document.querySelector("[data-current-comparison-study]").href'));
   assert.ok(outbound.pathname.endsWith("/estudio-partido.html"));
+  assert.equal(outbound.searchParams.get("studyTeam"),"FC Goa","El club elegido viaja al calendario sin inferirse de la comparación");
   const expected={compare:"157105,186472",metric:"shots",basis:"per_appearance",from:origin};
   for(const [key,value] of Object.entries(expected))assert.equal(outbound.searchParams.get(key),value,key);
   await evaluate('document.querySelector("[data-current-comparison-study]").click()');
-  await wait('location.pathname.endsWith("/estudio-partido.html")&&document.querySelector("#studyContent")?.dataset.matchId==="194669"&&!document.querySelector("#studyPrint").disabled');
+  await wait('location.pathname.endsWith("/estudio-partido.html")&&'+calendarReady);
+  assert.equal(await evaluate('document.querySelector("#studyClubSelect").value'),"FC Goa");
+  assert.equal(await evaluate('document.querySelector("#studyContent").hidden'),true,"El enlace genérico espera una elección de partido");
+  assert.equal(await evaluate('document.querySelector("#studyPrint").disabled'),true);
+  assert.equal(await evaluate('[...document.querySelector("#studyMatchSelect").options].some(o=>o.value==="194658")'),false);
+  await evaluate('document.querySelector("#studyClubSelect").value="";document.querySelector("#studyClubSelect").dispatchEvent(new Event("change"))');
+  const allClubs=new URL(await evaluate('location.href'));
+  assert.equal(allClubs.searchParams.has("match"),false);
+  for(const [key,value] of Object.entries(expected))assert.equal(allClubs.searchParams.get(key),value,key+" tras cambiar el club");
   for(const matchId of ["194658","194669"]){
    await evaluate(`{const control=document.querySelector("#studyMatchSelect");control.value=${JSON.stringify(matchId)};control.dispatchEvent(new Event("change"));}`);
    await wait(`document.querySelector("#studyContent")?.dataset.matchId===${JSON.stringify(matchId)}&&!document.querySelector("#studyPrint").disabled`);

@@ -2,6 +2,7 @@ import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validate
 import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-per-appearance";
 import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
 import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-per-appearance";
+import {canonicalStudyTeam} from "./team-study-context.js?v=20261211-team-fixtures";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";
@@ -13,6 +14,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const make=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
  const link=(url,label)=>{const a=make("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a};
  const state={data:null,selected:[],group:"all",page:0,loading:false,error:null};
+ const clubNames=new Map();
  const view=doc.defaultView,originPage=view?.location?.pathname.endsWith("/directorio-jugadores.html")?"directorio-jugadores":"scouting";
  host.classList.add("fa360-current-players");host.replaceChildren();
  const head=make("div",undefined,"icp-heading"),intro=make("div"),refresh=make("button","Recargar datos","icp-refresh");refresh.type="button";
@@ -43,7 +45,8 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const query=comparisonQuery(state.selected,metric.value,basis.value);
   const caseHref=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage,basis:basis.value});
   for(const anchor of doc.querySelectorAll("[data-current-comparison-case]"))anchor.setAttribute("href",caseHref);
-  const studyHref=buildComparisonLink("estudio-partido",state.selected,metric.value,{from:originPage,basis:basis.value});
+  const studyTeam=club.value?canonicalStudyTeam(clubNames.get(club.value)):null;
+  const studyHref=buildComparisonLink("estudio-partido",state.selected,metric.value,{from:originPage,basis:basis.value})+(studyTeam?"&studyTeam="+encodeURIComponent(studyTeam):"");
   for(const anchor of doc.querySelectorAll("[data-current-comparison-study]"))anchor.setAttribute("href",studyHref);
   if(!view?.location||!view.history)return;
   const url=new URL(view.location.href),params=new URLSearchParams(query);
@@ -66,7 +69,8 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  function populate(){
   const data=state.data,old={metric:metric.value,club:club.value,position:position.value};
   populateMetrics(old.metric);
-  club.replaceChildren();option(club,"","Todos los clubes publicados");for(const [id,name] of [...new Map(data.players.map(p=>[p.club_id,p.club_name])).entries()].sort((a,b)=>a[1].localeCompare(b[1],"es")))option(club,id,name);if([...club.options].some(o=>o.value===old.club))club.value=old.club;
+  clubNames.clear();for(const player of data.players)clubNames.set(player.club_id,player.club_name);
+  club.replaceChildren();option(club,"","Todos los clubes publicados");for(const [id,name] of [...clubNames.entries()].sort((a,b)=>a[1].localeCompare(b[1],"es")))option(club,id,name);if([...club.options].some(o=>o.value===old.club))club.value=old.club;
   const positions=[...new Set(data.players.map(positionOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   position.replaceChildren();option(position,"",positions.length?"Todas las posiciones":"N/D · sin posiciones acreditadas");positions.forEach(p=>option(position,p,positionLabel(p)));position.disabled=!positions.length;if([...position.options].some(o=>o.value===old.position))position.value=old.position;
  }
@@ -203,7 +207,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    message.textContent=context.notice||"";syncComparisonContext();
   }catch(e){state.error=String(e.message||e)}}).finally(()=>{state.loading=false;pending=null;render()});return pending;
  }
- for(const control of [metric,basis,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics()}if(control===metric||control===basis)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});
+ for(const control of [metric,basis,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics()}if(control===metric||control===basis||control===club)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});
  allMode.addEventListener("click",()=>setGroup("all"));keepersMode.addEventListener("click",()=>setGroup("goalkeepers"));
  prev.addEventListener("click",()=>{state.page--;render()});next.addEventListener("click",()=>{state.page++;render()});refresh.addEventListener("click",reload);
  const api={state,refresh:reload};mounted.set(host,api);reload();return api;
