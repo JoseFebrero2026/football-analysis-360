@@ -1,0 +1,328 @@
+{
+  "schema": "fa360.isl-official-goals-candidate-additions-v1",
+  "status": "candidate_not_integrated",
+  "season": "2026/27",
+  "competition": "IND_1_super-league",
+  "results_cutoff": "2026-12-06",
+  "checked_on": "2026-12-09",
+  "target": "data/verified/isl-goal-events-2026-12-06.json",
+  "base_blob_sha": "944572f3bed2eacda228e71ccdc6adb2703ebe9e",
+  "warehouse_source": "https://github.com/JoseFebrero2026/football-analysis-360/blob/data/weekly/warehouse/live/leagues/IND_1_super-league.json",
+  "match_clock_note": "Minutos de partido, no segundos ni cortes del reproductor; no incluye coordenadas, fotogramas, tracking ni mediciones de carriles.",
+  "source_notes": {
+    "194651": "Peña 51′ según cronología; 52′ en la crónica de liga.",
+    "194656": "Franchu 34′ según cronología; 32′ en la crónica de liga.",
+    "194665": {
+      "note": "La crónica documenta a Nemil a los 34 segundos de partido, representado como 1′; el acta acredita marcador y localía, no expone el detalle del gol.",
+      "official_recap": "https://www.indiansuperleague.com/news/nemil-strike-hands-fc-goa-1-0-win-over-wasteful-northeast-united-fc"
+    },
+    "194675": "No se modifica: se mantienen Chiki 77′ y Nemil 90+3′ según cronología oficial."
+  },
+  "integration": {
+    "planned_match_count": 15,
+    "checks": {
+      "archived": 45,
+      "matched": 15,
+      "conflicts": 0,
+      "unmatched": 0
+    },
+    "coverage": {
+      "goa": "7/7",
+      "odisha": "5/5",
+      "northeast": "3/9",
+      "sporting_delhi": "1/7",
+      "east_bengal": "0/6 · N/D"
+    },
+    "bins": [
+      "1–15",
+      "16–30",
+      "31–45+",
+      "46–60",
+      "61–75",
+      "76–90+"
+    ],
+    "summary": {
+      "FC Goa": {
+        "matches": 7,
+        "points": 11,
+        "gf": 10,
+        "ga": 8,
+        "for": [
+          1,
+          1,
+          1,
+          0,
+          3,
+          4
+        ],
+        "against": [
+          1,
+          0,
+          1,
+          3,
+          1,
+          2
+        ]
+      },
+      "Odisha FC": {
+        "matches": 5,
+        "points": 2,
+        "gf": 5,
+        "ga": 8,
+        "for": [
+          2,
+          0,
+          0,
+          2,
+          0,
+          1
+        ],
+        "against": [
+          3,
+          0,
+          0,
+          1,
+          1,
+          3
+        ]
+      },
+      "NorthEast United FC": {
+        "matches": 3,
+        "points": 1,
+        "gf": 1,
+        "ga": 4,
+        "for": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "against": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "Sporting Club Delhi": {
+        "matches": 1,
+        "points": 1,
+        "gf": 1,
+        "ga": 1,
+        "for": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "against": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "East Bengal FC": null
+    },
+    "pending": [
+      "Contador de fichas derivado de datos, no texto fijo.",
+      "Una sola escala de barras para los dos clubes del comparador; declarar tamaños de muestra diferentes.",
+      "Pruebas con par completo, parcial y sin fichas, además de Piloto.",
+      "Mantener fuera del corte todos los partidos posteriores al 06/12."
+    ]
+  },
+  "matches": [
+    {
+      "id": "194635",
+      "date": "2026-10-10",
+      "home": "FC Goa",
+      "away": "Chennaiyin FC",
+      "homeGoals": 1,
+      "awayGoals": 1,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194635",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 63,
+          "added": 0,
+          "scorer": "Irfan Yadwad",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 75,
+          "added": 0,
+          "scorer": "Chiki",
+          "ownGoal": false
+        }
+      ]
+    },
+    {
+      "id": "194651",
+      "date": "2026-10-28",
+      "home": "FC Goa",
+      "away": "Sporting Club Delhi",
+      "homeGoals": 1,
+      "awayGoals": 1,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194651",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 51,
+          "added": 0,
+          "scorer": "Juan Sebastián Peña",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 90,
+          "added": 5,
+          "scorer": "Álex Vallejo",
+          "ownGoal": false
+        }
+      ]
+    },
+    {
+      "id": "194656",
+      "date": "2026-11-01",
+      "home": "Inter Kashi",
+      "away": "FC Goa",
+      "homeGoals": 1,
+      "awayGoals": 2,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194656",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 34,
+          "added": 0,
+          "scorer": "Franchu",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 51,
+          "added": 0,
+          "scorer": "Sumeet Passi",
+          "ownGoal": false
+        },
+        {
+          "side": "away",
+          "minute": 66,
+          "added": 0,
+          "scorer": "Chiki",
+          "ownGoal": false
+        }
+      ]
+    },
+    {
+      "id": "194659",
+      "date": "2026-11-06",
+      "home": "FC Goa",
+      "away": "Bengaluru FC",
+      "homeGoals": 1,
+      "awayGoals": 2,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194659",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 12,
+          "added": 0,
+          "scorer": "Borja Martínez",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 17,
+          "added": 0,
+          "scorer": "Franchu",
+          "ownGoal": false
+        },
+        {
+          "side": "away",
+          "minute": 90,
+          "added": 3,
+          "scorer": "Soham Varshneya",
+          "ownGoal": false
+        }
+      ]
+    },
+    {
+      "id": "194665",
+      "date": "2026-11-21",
+      "home": "NorthEast United FC",
+      "away": "FC Goa",
+      "homeGoals": 0,
+      "awayGoals": 1,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194665",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 1,
+          "added": 0,
+          "scorer": "Muhammed Nemil",
+          "ownGoal": false
+        }
+      ]
+    },
+    {
+      "id": "194669",
+      "date": "2026-11-29",
+      "home": "FC Goa",
+      "away": "Kerala Blasters FC",
+      "homeGoals": 2,
+      "awayGoals": 3,
+      "status": "FT",
+      "source": "https://www.indiansuperleague.com/matchcentre/194669",
+      "goals": [
+        {
+          "side": "away",
+          "minute": 37,
+          "added": 0,
+          "scorer": "Freddy Lallawmawma",
+          "ownGoal": false
+        },
+        {
+          "side": "away",
+          "minute": 46,
+          "added": 0,
+          "scorer": "Nebojša Kosović",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 67,
+          "added": 0,
+          "scorer": "Muhammed Nemil",
+          "ownGoal": false
+        },
+        {
+          "side": "away",
+          "minute": 80,
+          "added": 0,
+          "scorer": "Amey Ranawade",
+          "ownGoal": false
+        },
+        {
+          "side": "home",
+          "minute": 90,
+          "added": 4,
+          "scorer": "Chiki",
+          "ownGoal": false
+        }
+      ]
+    }
+  ]
+}
