@@ -49,7 +49,8 @@ async function boundedFetch(url,options={}){
 }
 function visibleFixtures(){return (state.index?.matches||[]).filter(row=>!state.club||row.home===state.club||row.away===state.club)}
 function fixtureLabel(row){
- return dateLabel(row.date)+" · "+row.home+" "+(row.score?scoreLabel(row.score):"–")+" "+row.away+
+ const shortDate=row.date.slice(8,10)+"/"+row.date.slice(5,7)+"/"+row.date.slice(2,4);
+ return row.home+" "+(row.score?scoreLabel(row.score):"–")+" "+row.away+" · "+shortDate+
   (row.study?" · análisis disponible":row.kind==="scheduled"?" · sin resultado registrado":" · resultado disponible");
 }
 function renderFixtureSelectors(){
