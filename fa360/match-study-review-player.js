@@ -60,7 +60,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  }
  const make = (tag, text, cls) => { const e = d.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
  let destroyed = false, generation = 0, player = null, playerReady = false;
- let selected = null, atEnd = false, timer = null, lastFocus = null, autoplayCancelled = false;
+ let selected = null, atEnd = false, timer = null, lastFocus = null, autoplayCancelled = false, terminalFailure = false;
  let readyTimeout = null, playbackTimeout = null, progressSample = null, progressSteps = 0;
  let windowLocated = false, windowWasLocated = false;
  const dialog = make("dialog", undefined, "study-review-dialog");
@@ -205,7 +205,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   }
  }
  function close() {
-  generation++; clearPlayer(); selected = null; replay.disabled = true;
+  generation++; clearPlayer(); selected = null; terminalFailure = false; replay.disabled = true;
   if (dialog.open) dialog.close();
   try { lastFocus?.focus?.(); } catch (_) {}
  }
@@ -213,7 +213,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
   if (destroyed) return false;
   const next = windows.get(eventId);
   if (!next) return false;
-  generation++; const token = generation; clearPlayer(); selected = next; atEnd = false; autoplayCancelled = false;
+  generation++; const token = generation; clearPlayer(); selected = next; atEnd = false; autoplayCancelled = false; terminalFailure = false;
   replay.disabled = true; replay.textContent = "Repetir revisión";
   if (!dialog.open) lastFocus = d.activeElement;
   heading.textContent = next.playerName + " · " + next.minuteLabel + " · revisión de " + durationLabel(next.durationSeconds);
@@ -283,9 +283,15 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
      },
      onError(event) {
       if (destroyed || token !== generation || !dialog.open) return;
+      if (event.data === 5) {
+       player = event.target || player;
+       recoverPlayback("YouTube no puede reproducir este vídeo en el navegador.");
+       return;
+      }
+      terminalFailure = true;
       generation++; player = event.target || player; clearPlayer(); replay.disabled = true;
       const message = {
-       2:"YouTube no reconoce la grabación.", 5:"YouTube no puede reproducir este vídeo en el navegador.",
+       2:"YouTube no reconoce la grabación.",
        100:"La grabación no está disponible o es privada.",
        101:"El propietario no permite insertar este vídeo.", 150:"El propietario no permite insertar este vídeo.",
        153:"YouTube no ha recibido la identificación de esta página (error 153)."
@@ -304,6 +310,7 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  const onHidden = () => {
   if (!d.hidden || !dialog.open) return;
   autoplayCancelled = true; stopMonitoring(); pause();
+  if (terminalFailure) return;
   replay.disabled = false;
   replay.textContent = playerReady ? "Repetir revisión" : "Reintentar revisión";
   playbackStatus.textContent = "Vídeo pausado al ocultar la página. Pulsa «" + replay.textContent + "» para retomarlo.";
@@ -312,10 +319,10 @@ export function createStudyReviewPlayer({document: d = globalThis.document, vide
  closeButton.addEventListener("click", close);
  dialog.addEventListener("cancel", e => { e.preventDefault(); close(); });
  dialog.addEventListener("close", () => {
-  if (!dialog.open && selected) { generation++; clearPlayer(); selected = null; try { lastFocus?.focus?.(); } catch (_) {} }
+  if (!dialog.open && selected) { generation++; clearPlayer(); selected = null; terminalFailure = false; try { lastFocus?.focus?.(); } catch (_) {} }
  });
  replay.addEventListener("click", () => {
-  if (!selected || destroyed || d.hidden) return;
+  if (!selected || destroyed || d.hidden || terminalFailure) return;
   if (!playerReady || !player) open(selected.eventId, {fromClick:true});
   else playSelected();
  });

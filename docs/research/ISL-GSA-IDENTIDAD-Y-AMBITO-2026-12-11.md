@@ -1,5 +1,7 @@
 # GSA: identidad y ámbito de los candidatos de minutos
 
+Ampliación posterior del 11/12: [auditoría de los ocho partidos de Goa y definiciones públicas del proveedor](ISL-GSA-GOA-AMBITO-2026-12-11.md). Este documento conserva el estado de la investigación inicial; la ampliación distingue las tasas descriptivas propias de GSA de su integración en la aplicación.
+
 Consulta pública: 11/12/2026, 07:55:31–07:57:05 UTC. Expediente previo leído: `data/candidates/isl-minutes-research-2026-12-11.json`. Este expediente se conserva como investigación versionada. No modifica el expediente previo, los manifiestos ni los datos publicados de FA360.
 
 ## Resultado
