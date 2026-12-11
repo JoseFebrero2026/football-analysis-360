@@ -448,7 +448,7 @@ test("Competiciones: un ID de partido ISL no se admite como encuentro de copa o 
 test("La red de pases mantiene el campo y N/D al cambiar selección, sin líneas falsas",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({evaluate,wait})=>{
  await wait(ready({selectionCount:2,heatMatches:2,heatActions:1412}));
  const pitch=await evaluate('document.querySelector("#analysisPassing svg")?.outerHTML||""');
- assert.match(pitch,/Red de pases N\\/D/);
+ assert.ok(pitch.includes('Red de pases N/D'));
  assert.match(pitch,/viewBox="0 0 640 400"/);
  assert.equal(await evaluate('document.querySelector("#analysisPassing svg").dataset.edges'),"0");
  assert.equal(await evaluate('document.querySelector("#analysisOutput").dataset.passMatches'),"0");
