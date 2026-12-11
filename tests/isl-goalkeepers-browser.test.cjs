@@ -12,8 +12,15 @@ const pinnedManifest={schema:"fa360.isl.player-metrics-manifest-v1",competition:
 const setup=`const originalFetch=window.fetch.bind(window);window.fetch=(...args)=>String(args[0]).includes("isl-player-metrics-current.json")?Promise.resolve(new Response(${JSON.stringify(JSON.stringify(pinnedManifest))},{status:200,headers:{"Content-Type":"application/json"}})):originalFetch(...args);`;
 
 async function saveEvidence(send,evaluate,label,width,route){
- await evaluate('document.querySelector(".icp-scatter").scrollIntoView({block:"start"})');
- const clip=await evaluate('(()=>{const a=document.querySelector(".icp-scatter").getBoundingClientRect(),b=document.querySelector(".icp-comparison").getBoundingClientRect();return {x:Math.max(0,a.left+scrollX),y:Math.max(0,a.top+scrollY),width:Math.ceil(a.width),height:Math.ceil(b.bottom-a.top),scale:1}})()');
+ // Full-page CDP captures hide the viewport scrollbar. Apply that state before
+ // measuring, otherwise the wider layout can reflow text underneath an old clip.
+ await send("Emulation.setScrollbarsHidden",{hidden:true});
+ try{
+ await evaluate('(async()=>{await document.fonts.ready;document.querySelector(".icp-scatter").scrollIntoView({block:"start"});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))})()');
+ const union=await evaluate('(()=>{const rects=[".icp-scatter",".icp-comparison"].map(selector=>document.querySelector(selector).getBoundingClientRect());return {left:Math.floor(Math.min(...rects.map(rect=>rect.left))+scrollX),top:Math.floor(Math.min(...rects.map(rect=>rect.top))+scrollY),right:Math.ceil(Math.max(...rects.map(rect=>rect.right))+scrollX),bottom:Math.ceil(Math.max(...rects.map(rect=>rect.bottom))+scrollY)}})()');
+ const layout=await send("Page.getLayoutMetrics"),bounds=layout.cssContentSize||layout.contentSize;
+ const x=Math.max(bounds.x,union.left),y=Math.max(bounds.y,union.top);
+ const clip={x,y,width:Math.min(bounds.x+bounds.width,union.right)-x,height:Math.min(bounds.y+bounds.height,union.bottom)-y,scale:1};
  const directory=process.env.FA360_DEMO_EVIDENCE||path.join(__dirname,"../warehouse-qa"),name="isl-goalkeepers-"+label;
  await fs.mkdir(directory,{recursive:true});
  await fs.writeFile(path.join(directory,name+".png"),Buffer.from((await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip})).data,"base64"));
@@ -24,10 +31,15 @@ async function saveEvidence(send,evaluate,label,width,route){
   acquisition_checked_at:snapshot.checked_at,results_cutoff:snapshot.results_cutoff,
   category_checked_at:Object.fromEntries(["saves","clean_sheets"].map(key=>[key,snapshot.sources[key].checked_at])),
   route,viewport:{width,height:1100},browser:"Chromium via CDP",selected_ids:ids,
+  screenshot_clip:clip,capture_scrollbars_hidden:true,
   chart:{x:"saves",y:"clean_sheets",published_pairs:13,goalkeepers_with_either_metric:19,missing_pairs:6},
   assertions:{missing_clean_sheets_remain_ND:true,source_dates_visible:true,selection_preserved_when_filtered:true,page_has_no_horizontal_overflow:true},
   artifacts:[name+".png"]
  },null,2)+"\n");
+ }finally{
+  await send("Emulation.setScrollbarsHidden",{hidden:false});
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+ }
 }
 
 for(const [width,label,route] of [[1440,"desktop","scouting.html"],[390,"mobile","directorio-jugadores.html?metric=saves&compare="+ids.join("%2C")]]){

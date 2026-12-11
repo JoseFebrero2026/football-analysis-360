@@ -17,7 +17,8 @@ test("Jugador actual: filtros y comparación de cinco con N/D explícito y copia
  await evaluate('document.querySelector(\'.icp-list button[data-player-id="1006"]\').click()');
  assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'),5);assert.match(await evaluate('document.querySelector(".icp-selection-status").textContent'),/cinco jugadores/);
  assert.match(await evaluate('document.querySelector(".icp-comparison").textContent'),/N\/D/);
- assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-comparison tbody tr")[0].cells].map(x=>x.textContent)'),["Goles","3 · 8 PJ","2 · 7 PJ","N/D","0 · 5 PJ","1 · 4 PJ"]);
+ assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-comparison tbody tr")[0].cells].map((x,i)=>i?x.textContent:x.firstChild.textContent)'),["Goles","3 · 8 PJ","2 · 7 PJ","N/D","0 · 5 PJ","1 · 4 PJ"]);
+ assert.match(await evaluate('document.querySelector(".icp-comparison tbody tr:first-child th small").textContent'),/Consulta 10\/12\/2026, 09:30 · Madrid/);
  assert.equal(await evaluate('document.querySelectorAll(".icp-bars .icp-bar-track").length'),4);
  assert.equal(await evaluate('document.querySelectorAll(".icp-reading-card").length'),2);
  assert.equal(await evaluate('document.querySelectorAll(".icp-reading-facts>li").length'),10);
@@ -43,7 +44,7 @@ test("Lectura de entrenador: acceso por ID, sustitución de selección y enlace 
   assert.deepEqual(await evaluate('[...document.querySelector(\'.icp-reading-card[data-focus="finishing"] .icp-reading-facts\').children].map(row=>row.dataset.playerId)'),["157105","186472"]);
   assert.match(await evaluate('document.querySelector(".icp-reading").textContent'),/Christian Borrego Isabel/);
   assert.doesNotMatch(await evaluate('document.querySelector(".icp-reading").textContent'),/Ciro Tres/);
-  assert.match(await evaluate('document.querySelector(".icp-reading-meta").textContent'),/2026\/27.*Recopilación:.*Corte de partidos: no declarado/);
+  assert.match(await evaluate('document.querySelector(".icp-reading-meta").textContent'),/2026\/27.*Última consulta incluida:.*Corte de partidos: no declarado/);
   assert.equal(await evaluate('document.querySelectorAll(".icp-reading-question,.icp-reading-application").length'),4);
   const caseLink=new URL(await evaluate('document.querySelector(".icp-reading-evidence a").getAttribute("href")'),"https://fa360.example/");
   assert.equal(caseLink.pathname,"/caso-goa-kerala.html");

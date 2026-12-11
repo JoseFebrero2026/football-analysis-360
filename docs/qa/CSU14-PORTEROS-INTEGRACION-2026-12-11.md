@@ -41,6 +41,8 @@ Las sumas de control verifican la transcripción. La población de filas publica
 
 La última adquisición sucede el **11/12 en Madrid e India**. Por eso la colección usa `snapshot_date: 2026-12-11`, mientras que `checked_at` conserva `2026-12-10T23:08:55Z`. La comprobación posterior se registra en `browser_verification.verified_at` y `browser_verified_at`; no sustituye la hora de adquisición. Cada métrica mantiene su fecha propia. **`results_cutoff` continúa en `null`**: la fuente no declara un corte global y no se presume sincronización entre categorías.
 
+La nota agregada `results_cutoff_note` describe ahora ese alcance común, para que cualquier selección de jugadores reciba un contexto pertinente. La referencia específica a Odisha–Goa, Chiki y Nemil permanece íntegra en la instantánea del 10/12. Es una corrección de la nota de contexto de la colección ampliada, no una actualización de cifras, fuentes ni fechas.
+
 Fuentes oficiales de la ampliación:
 
 - [Paradas · temporada 944 / 2026-27](https://www.indiansuperleague.com/stats/944-140-saves-player-statistics).
@@ -77,3 +79,5 @@ El validador rechaza porterías a cero superiores a los PJ publicados. La lectur
 ## Validación de la implementación
 
 Las 47 pruebas locales de motor, contexto, dispersión, informe e integración de porteros pasan sin fallos. Las nuevas comprobaciones de navegador cubren Scouting a 1440 px, directorio a 390 px, recuperación desde URL, N/D seleccionable, fechas visibles y ausencia de desbordamiento de la página. El informe incorpora comprobaciones de PDF para dos porteros y cinco jugadores de selección mixta. La ejecución y revisión visual en Chromium quedan sujetas al resultado del control de integración del commit; no se atribuye esta preparación local a una prueba de Safari físico.
+
+El primer control completo, [CI #553](https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/48732253878), ejecutó 800 comprobaciones: 796 correctas y cuatro incidencias. Las vistas de porteros y sus selecciones funcionaron en escritorio y móvil. Dos incidencias correspondían a aserciones antiguas de las etiquetas de fecha; las otras dos detectaron una cuarta página en los informes de cinco jugadores. Se conservan las comprobaciones de tres páginas y de contenido íntegro mientras se ajusta la distribución de los límites junto a las fuentes. La evidencia móvil también se estabiliza antes de medir el área de captura, para evitar que la barra de desplazamiento altere el recorte. Estas correcciones requieren una nueva ejecución completa.
