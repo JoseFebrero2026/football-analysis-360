@@ -1,0 +1,339 @@
+import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261211-multi-scope";
+import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261210-player-map-coverage";
+import {validateMatchStudyCatalog} from "./match-study-catalog.js?v=20261210-selectable-study";
+import {CURRENT_RESULTS_URLS, validateCurrentResults, validateCurrentStatus, currentResultsContext, formatCurrentStamp} from "./isl-current-results-engine.js";
+import {STUDY_SCHEDULE_URL, validateStudySchedule} from "./match-study-fixtures.js?v=20261211-team-fixtures";
+import {canonicalStudyTeam, readStudyTeamRoute} from "./team-study-context.js?v=20261211-multi-scope";
+
+const INDIA="IND_1_super-league", LIBYA="LBY_1_premier-league", SEASON="2026/27";
+const MAP_CATALOG="./data/verified/isl-player-map-catalog.json", STUDY_CATALOG="./data/verified/isl-match-study-catalog.json";
+const NS="http://www.w3.org/2000/svg", byId=id=>document.getElementById(id);
+const make=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;return node};
+const svg=(tag,attrs={})=>{const node=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));return node};
+const number=(value,places=0)=>Number.isFinite(value)?value.toLocaleString("es-ES",{maximumFractionDigits:places}):"N/D";
+const day=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.slice(8)+"/"+value.slice(5,7)+"/"+value.slice(2,4):"Fecha N/D";
+const option=(select,value,label)=>{const node=make("option",label);node.value=value;select.append(node)};
+const state={...readRoute(),index:null,mapCatalog:null,studyCatalog:null,results:null,schedule:null,resultStatus:null,baseWarnings:[],baseLoading:false,
+ selection:null,model:null,playerKey:"",evidenceFailures:[],evidenceVersion:0,baseVersion:0,controller:null,baseController:null,mapCache:new Map(),spatialCache:new Map()};
+
+function readRoute(){
+ const params=new URLSearchParams(location.search), keys=["league","season","team","mode","matches","mapBasis"];
+ let routeError=location.search.length>8192||keys.some(key=>params.getAll(key).length>1)?"El enlace contiene una selección duplicada o no válida.":null;
+ const league=params.get("league")||INDIA, season=params.get("season")||SEASON, mode=params.get("mode")||"all";
+ const requestedTeam=params.get("team")||"", team=requestedTeam?canonicalStudyTeam(requestedTeam):"";
+ const matchKeys=params.has("matches")&&params.get("matches")!==""?params.get("matches").split(","):[];
+ const basis=params.get("mapBasis")||"total";
+ if(![INDIA,LIBYA].includes(league)||season!==SEASON||!["single","selected","all"].includes(mode)||!["total","per_match"].includes(basis)||requestedTeam&&!team||matchKeys.some(key=>!/^[A-Za-z0-9][A-Za-z0-9_:.-]{0,170}$/.test(key)))routeError="El enlace no corresponde a una competición, temporada o selección disponible. Elige un nuevo ámbito en los controles.";
+ return {league,season,team:team||"",mode,matchKeys,basis,routeError};
+}
+
+async function readFile(url,{signal,bytes=false}={}){
+ const controller=new AbortController(),abort=()=>controller.abort();
+ if(signal?.aborted)controller.abort();else signal?.addEventListener("abort",abort,{once:true});
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch(url,{cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw Error("No se pudo consultar la fuente.");
+  return bytes?new Uint8Array(await response.arrayBuffer()):await response.json();
+ }finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
+}
+
+function scopedRows(){
+ if(!state.index||state.league!==INDIA)return [];
+ return state.index.matches.filter(row=>!state.team||row.home===state.team||row.away===state.team);
+}
+function rowLabel(row){return row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away+" · "+day(row.date)}
+function availability(row){return [row.mapId?"mapa disponible":"mapa N/D",row.studyId?"remates disponibles":"remates N/D"].join(" · ")}
+function setStatus(kind,text){const node=byId("analysisStatus");node.dataset.state=kind;node.textContent=text}
+
+function renderControls(){
+ const matchList=byId("analysisMatchList"),listScroll=matchList.scrollTop;
+ const focusedMatch=document.activeElement?.matches?.("#analysisMatchList input[data-match-key]")?document.activeElement.value:null;
+ const competition=byId("analysisCompetition");
+ if(![...competition.options].some(item=>item.value===state.league))option(competition,state.league,"Competición del enlace no disponible");
+ competition.value=state.league;
+ byId("analysisMode").value=["single","selected","all"].includes(state.mode)?state.mode:"all";
+ byId("analysisBasis").value=state.basis==="per_match"?"per_match":"total";
+ const team=byId("analysisTeam");team.replaceChildren();option(team,"","Toda la competición");
+ if(state.league===INDIA)for(const item of state.index?.teams||[])option(team,item.name,item.name);
+ team.value=state.team;team.disabled=state.baseLoading||state.league!==INDIA||!state.index;
+ const rows=scopedRows(),single=byId("analysisMatch");single.replaceChildren();option(single,"","Elige un partido");
+ const played=make("optgroup"),pending=make("optgroup");played.label="Con resultado";pending.label="Sin resultado registrado";
+ for(const row of rows)option(row.kind==="played"?played:pending,row.key,rowLabel(row)+" · "+availability(row));
+ if(played.children.length)single.append(played);if(pending.children.length)single.append(pending);
+ single.value=state.matchKeys.length===1?state.matchKeys[0]:"";single.disabled=state.baseLoading||!rows.length;
+ byId("analysisSingleControl").hidden=state.mode!=="single";
+ byId("analysisMultipleControl").hidden=state.mode!=="selected";
+ const list=matchList;list.replaceChildren();
+ if(state.mode==="selected")for(const row of rows){
+  const label=make("label"),check=make("input"),text=make("span");check.type="checkbox";check.value=row.key;check.dataset.matchKey=row.key;check.checked=state.matchKeys.includes(row.key);
+  text.append(make("strong",rowLabel(row)),make("small",availability(row)));label.append(check,text);list.append(label);
+ }
+ if(state.mode==="selected"){
+  if(focusedMatch)[...list.querySelectorAll("input")].find(input=>input.value===focusedMatch)?.focus({preventScroll:true});
+  list.scrollTop=listScroll;
+ }
+ byId("analysisSelectedCount").textContent=state.matchKeys.length+" de "+rows.length+" marcados";
+ for(const id of ["analysisAllMatches","analysisClearMatches","analysisWithMaps"])byId(id).disabled=state.baseLoading||!rows.length;
+ const scope=state.team||"Toda la competición";
+ byId("analysisScopeNote").textContent=state.league===LIBYA?"Libia · 2026/27. El módulo de equipos ofrece sus resultados; los campogramas actuales no tienen evidencia espacial incorporada.":scope+" · ISL 2026/27 · "+rows.length+" encuentros registrados. "+(state.mode==="all"?"Se incluyen los encuentros sin resultado; cada gráfico declara su propia cobertura.":"La selección se aplica al cambiar un encuentro.");
+ byId("analysisLeagueLink").hidden=state.league!==LIBYA;
+}
+
+function updateURL(){
+ const url=new URL(location.href),query=url.searchParams;
+ query.set("league",state.league);query.set("season",state.season);query.set("mode",state.mode);
+ if(state.team)query.set("team",state.team);else query.delete("team");
+ if(state.mode!=="all"&&state.matchKeys.length)query.set("matches",state.matchKeys.join(","));else query.delete("matches");
+ if(state.basis!=="total")query.set("mapBasis",state.basis);else query.delete("mapBasis");
+ if(state.league!==INDIA){query.delete("studyTeam");query.delete("studyFrom")}
+ history.replaceState(null,"",url.pathname+url.search+url.hash);
+}
+
+function updateLinks(selection){
+ const deep=byId("analysisDeepStudy"),back=byId("analysisBackTeam"),original=new URLSearchParams(location.search);
+ deep.hidden=true;deep.removeAttribute("href");back.hidden=true;back.removeAttribute("href");
+ if(state.league!==INDIA)return;
+ if(state.team&&["piloto-isl","rival"].includes(original.get("studyFrom"))){
+  const route=readStudyTeamRoute("?"+new URLSearchParams({studyTeam:state.team,studyFrom:original.get("studyFrom")}));
+  if(route.returnContext){back.href=route.returnContext.href;back.textContent=route.returnContext.label;back.hidden=false}
+ }
+ if(selection?.matches.length!==1||!selection.matches[0].studyId)return;
+ const query=new URLSearchParams({match:selection.matches[0].studyId});
+ for(const key of ["compare","metric","basis","from"])if(original.getAll(key).length===1)query.set(key,original.get(key));
+ if(state.team)query.set("studyTeam",state.team);
+ if(state.team&&["piloto-isl","rival"].includes(original.get("studyFrom")))query.set("studyFrom",original.get("studyFrom"));
+ deep.href="./estudio-partido.html?"+query;deep.hidden=false;
+}
+
+function clearOutput(){
+ state.model=null;
+ for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
+ for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote"])byId(id).textContent="";
+ byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
+ const player=byId("analysisPlayer");player.replaceChildren();option(player,"","Elige un jugador");player.disabled=true;
+ Object.assign(byId("analysisOutput").dataset,{selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0"});
+}
+function empty(holder,label){holder.replaceChildren();const box=make("div",undefined,"analysis-empty");box.append(make("strong","N/D"),make("p",label));holder.append(box)}
+function pitch(label,half=false){
+ const root=svg("svg",{viewBox:half?"0 0 640 520":"0 0 640 400",role:"img","aria-label":label});
+ root.append(svg("rect",{x:5,y:5,width:630,height:half?510:390,rx:12,fill:"#0b3541"}));
+ return root;
+}
+function fieldLines(root,half=false){
+ const lines=svg("g",{fill:"none",stroke:"#dceae9","stroke-width":1.8});
+ if(half){
+  for(const [tag,attrs] of [["rect",{x:46,y:31,width:548,height:424}],["rect",{x:157.4,y:31,width:325.2,height:133}],["rect",{x:246.2,y:31,width:147.6,height:44.3}],["circle",{cx:320,cy:119.7,r:2.7}],["path",{d:"M 260.5 164 Q 320 226 379.5 164"}],["path",{d:"M 246.4 455 A 73.6 73.6 0 0 1 393.6 455"}],["rect",{x:285,y:23,width:70,height:8}]])lines.append(svg(tag,attrs));
+ }else{
+  for(const [tag,attrs] of [["rect",{x:18,y:18,width:604,height:364}],["line",{x1:320,y1:18,x2:320,y2:382}],["circle",{cx:320,cy:200,r:52}],["rect",{x:18,y:120,width:104,height:160}],["rect",{x:518,y:120,width:104,height:160}],["rect",{x:18,y:160,width:32,height:80}],["rect",{x:590,y:160,width:32,height:80}]])lines.append(svg(tag,attrs));
+ }
+ root.append(lines);
+}
+function paintHeat(holder,field,matches,label){
+ const divisor=state.basis==="per_match"?matches:1,values=field.map(value=>value/divisor),maximum=Math.max(0,...values);
+ const root=pitch(label);root.dataset.matches=String(matches);root.dataset.basis=state.basis;
+ field.forEach((count,index)=>{
+  if(!count)return;
+  const cell=svg("rect",{x:18+(index%16)*604/16,y:18+Math.floor(index/16)*364/12,width:604/16+.2,height:364/12+.2,fill:"#ffd46c",opacity:(.15+.8*values[index]/maximum).toFixed(3),"data-cell-index":index,"data-count":count,"data-value":values[index]});
+  const title=svg("title");title.textContent=number(values[index],state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" por partido con datos":"")+" · "+count+" en la selección";cell.append(title);root.append(cell);
+ });
+ fieldLines(root);holder.replaceChildren(root);return maximum;
+}
+function paintShots(holder,data,label,received=false){
+ if(!data.available){empty(holder,"No hay remates localizados para los partidos seleccionados.");return 0}
+ const root=pitch(label,true);let outside=0;
+ for(const event of data.events){
+  // Both source teams act towards x=100. A received shot is rotated only for
+  // this view; the original event coordinates and identity remain untouched.
+  const x=received?100-event.x:event.x,y=received?100-event.y:event.y,depth=received?x:100-x;
+  if(depth>50){outside++;continue}
+  const point=svg("circle",{cx:46+548*y/100,cy:31+424*Math.max(0,depth)/50,r:event.goal?8:5,fill:event.goal?"#ffd46c":"#e5f4f4",stroke:"#e6a543","stroke-width":1.5,"data-match-id":event.matchId,"data-event-id":event.id});
+  const title=svg("title");title.textContent=(event.playerName||"Jugador N/D")+" · "+(event.minuteLabel||"Minuto N/D")+" · partido "+event.matchId+(event.goal?" · Gol":"");point.append(title);root.append(point);
+ }
+ fieldLines(root,true);const legend=svg("text",{x:320,y:492,"text-anchor":"middle",fill:"#dceae9","font-size":14});legend.textContent="Portería arriba · un punto por remate";root.append(legend);holder.replaceChildren(root);return outside;
+}
+function denominatorLabel(count){return count+" partido"+(count===1?"":"s")+" con datos"}
+function renderLanes(heat){
+ const root=byId("analysisLanes");root.replaceChildren();
+ if(!heat.available){root.append(make("p","Distribución N/D: la selección no tiene mapas de acciones con balón."));return}
+ const counts=[0,0,0];heat.field.forEach((value,index)=>{counts[Math.min(2,Math.floor(Math.floor(index/16)/4))]+=value});
+ for(const [i,label] of ["Banda izquierda","Carril central","Banda derecha"].entries()){
+  const card=make("article",undefined,"analysis-lane");card.append(make("span",label),make("strong",heat.actions?number(100*counts[i]/heat.actions,1)+" %":"N/D"),make("small",number(counts[i])+" acciones"));root.append(card);
+ }
+}
+function renderPlayer(){
+ const player=state.model?.players.find(item=>item.key===state.playerKey),holder=byId("analysisPlayerHeat");
+ if(!player){byId("analysisPlayerSummary").textContent="Selecciona un jugador de los partidos con mapa.";empty(holder,"El mapa individual se calcula sobre los mismos partidos seleccionados.");return}
+ const count=player.matchIds.length,divisor=state.basis==="per_match"?count:1;
+ const maximum=paintHeat(holder,player.field,count,"Acciones con balón de "+player.name+" · "+denominatorLabel(count));
+ byId("analysisPlayerSummary").textContent=player.name+" · "+player.teamName+" · "+number(player.actions/divisor,state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" / partido con registro":"")+" · "+count+" de "+state.selection.count+" partidos seleccionados con registro de este jugador. Intensidad máxima: "+number(maximum,2)+" acciones/celda.";
+}
+function renderSources(selection,model){
+ const root=byId("analysisSources");root.replaceChildren();
+ const note=make("p",state.results?"Resultados consultados: "+formatCurrentStamp(state.results.checked_at)+". Mapas revisados: "+day(state.mapCatalog?.updatedAt)+".":"Lista de muestras locales. No se ha podido confirmar el calendario completo.","muted");root.append(note);
+ const table=make("table"),head=make("thead"),hr=make("tr");
+ for(const text of ["Encuentro seleccionado","Mapas utilizados","Remates utilizados","Fuente"])hr.append(make("th",text));head.append(hr);table.append(head);
+ const body=make("tbody"),heatIds=new Set(model?.heat.matchIds||[]),shotIds=new Set(model?.shotsFor.matchIds||[]);
+ for(const row of selection.matches){
+  const tr=make("tr"),match=make("td",row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away);match.append(make("small",day(row.date)+" · "+(row.kind==="played"?"Con resultado":"Sin resultado registrado")));
+  tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",row.studyId&&shotIds.has(row.studyId)?"Sí":"N/D"));
+  const source=make("td"),a=make("a","Consultar");a.href=row.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";source.append(a);
+  if(row.mapId&&row.map?.provenance?.sourceUrl&&row.map.provenance.sourceUrl!==row.sourceUrl){const maps=make("a","Fuente del mapa");maps.href=row.map.provenance.sourceUrl;maps.target="_blank";maps.rel="noopener noreferrer";source.append(make("br"),maps)}
+  tr.append(source);body.append(tr);
+ }
+ table.append(body);root.append(table);
+ if(model?.limitations.length){const limits=make("ul");for(const text of model.limitations)limits.append(make("li",text));root.append(limits)}
+ byId("analysisEvidence").hidden=!selection.count;
+}
+function renderCoverage(selection,model){
+ const node=byId("analysisCoverage");node.replaceChildren();
+ for(const [value,title,detail] of [[selection.count,"Partidos seleccionados",selection.playedCount+" con resultado · "+selection.scheduledCount+" sin resultado"],[model.heat.matchIds.length+" / "+selection.count,"Con mapa de acciones",model.heat.available?number(model.heat.actions)+" acciones documentadas":"Acciones N/D"],[model.shotsFor.matchIds.length+" / "+selection.count,"Con remates localizados",model.shotsFor.available?number(model.shotsFor.events.length)+" remates documentados":"Remates N/D"]]){
+  const card=make("article");card.append(make("strong",value),make("span",title),make("small",detail));node.append(card);
+ }
+}
+function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
+ state.model=model;const selection=state.selection,heat=model.heat,forShots=model.shotsFor,against=model.shotsAgainst;
+ Object.assign(byId("analysisOutput").dataset,{selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length)});
+ renderCoverage(selection,model);renderSources(selection,model);byId("analysisCharts").hidden=!selection.count;
+ const name=selection.teamName||"La competición",divisor=state.basis==="per_match"?heat.matchIds.length:1;
+ byId("analysisHeatTitle").textContent=selection.teamName?"Mapa colectivo · "+name:"Mapa de la muestra de competición";
+ if(heat.available){
+  const maximum=paintHeat(byId("analysisHeat"),heat.field,heat.matchIds.length,"Acciones con balón de "+name);
+  byId("analysisHeatSummary").textContent=number(heat.actions/divisor,state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" / partido con mapa":" en la muestra")+" · "+heat.matchIds.length+" de "+selection.count+" partidos seleccionados.";
+  byId("analysisHeatNote").textContent="Ataque hacia la derecha. Intensidad máxima: "+number(maximum,2)+" acciones por celda"+(state.basis==="per_match"?" y partido con mapa":"")+". No representa recorridos ni tiempo en zona.";
+ }else{empty(byId("analysisHeat"),"No hay mapa acreditado en los partidos seleccionados.");byId("analysisHeatSummary").textContent="Acciones N/D · 0 de "+selection.count+" partidos con mapa.";byId("analysisHeatNote").textContent=""}
+ const playerSelect=byId("analysisPlayer");playerSelect.replaceChildren();option(playerSelect,"","Elige un jugador");
+ for(const player of model.players)option(playerSelect,player.key,player.name+" · "+player.teamName+" · "+player.matchIds.length+" partido(s)");
+ if(!loading&&!model.players.some(player=>player.key===state.playerKey))state.playerKey="";
+ playerSelect.value=state.playerKey;playerSelect.disabled=!model.players.length;renderPlayer();
+ byId("analysisShotsForTitle").textContent=selection.teamName?"Remates a favor · "+selection.teamName:"Remates de la muestra de competición";
+ byId("analysisShotsAgainstCard").hidden=!selection.teamName;
+ for(const [data,holder,title,received] of [[forShots,"analysisShotsFor","Remates a favor",false],[against,"analysisShotsAgainst","Remates recibidos",true]]){
+  if(received&&!selection.teamName){byId(holder).replaceChildren();continue}
+  const count=data.matchIds.length,den=state.basis==="per_match"?count:1,outside=paintShots(byId(holder),data,title,received);
+  byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
+  byId(holder+"Note").textContent=data.available?"Cada punto representa un remate registrado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
+ }
+ renderLanes(heat);
+ const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count;
+ const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];
+ byId("analysisRetry").hidden=loading||(!failures.length&&!state.baseWarnings.length);
+ const message=scope+" · "+selection.count+" partidos seleccionados. Mapas: "+heat.matchIds.length+" de "+selection.count+". Remates: "+forShots.matchIds.length+" de "+selection.count+". "+(loading?"Comprobando las muestras restantes…":missing?"La cobertura es parcial; las medias solo usan los partidos con datos de cada indicador.":"Los campogramas corresponden a esta selección.");
+ setStatus(loading?"loading":warnings.length||missing?"partial":"ready",message+(warnings.length?" "+[...new Set(warnings)].join(" "):""));
+}
+
+async function loadSelection({write=true}={}){
+ const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];clearOutput();
+ if(write)updateURL();renderControls();updateLinks(null);
+ if(state.routeError){setStatus("error",state.routeError);return}
+ if(state.baseLoading||!state.index){setStatus("loading","Consultando partidos y cobertura…");return}
+ try{state.selection=selectSpatialMatches(state.index,{competition:state.league,season:state.season,team:state.team,mode:state.mode,matchKeys:state.mode==="all"?[]:state.matchKeys})}
+ catch(error){setStatus("error",String(error.message||error));return}
+ const selection=state.selection;updateLinks(selection);
+ if(!selection.count){
+  setStatus(state.league===LIBYA?"unavailable":"empty",state.league===LIBYA?"Libia · 2026/27. Campogramas N/D: no hay coordenadas de acciones ni remates incorporadas para esta competición. Puedes consultar sus resultados y equipos en el enlace superior.":"Selecciona al menos un partido para recalcular los campogramas.");
+  byId("analysisRetry").hidden=!state.baseWarnings.length;return;
+ }
+ const controller=new AbortController();state.controller=controller;
+ const mapEvidence=Object.create(null),failures=[];state.evidenceFailures=failures;let spatial=null;
+ const mapIds=[...new Set(selection.matches.flatMap(row=>row.mapId?[row.mapId]:[]))];
+ const spatialPaths=[...new Set(selection.matches.flatMap(row=>row.studyId?state.studyCatalog?.matches.filter(entry=>entry.id===row.studyId).map(entry=>entry.sources.spatial)||[]:[]))];
+ const aggregate=()=>aggregateSpatialSelection({selection,mapCatalog:state.mapCatalog,studyCatalog:state.studyCatalog,mapEvidence,spatial});
+ const current=()=>version===state.evidenceVersion&&!controller.signal.aborted;
+ const repaint=loading=>{
+  if(!current())return;
+  try{
+   let model;
+   try{model=aggregate()}
+   catch(error){
+    if(spatial===null)throw error;
+    // A corrupt shot file must not erase separately validated action maps.
+    // Reject this source as a whole; never retain its partially read events.
+    spatial=null;for(const path of spatialPaths)state.spatialCache.delete(path);
+    const warning="No se han podido validar los remates localizados; sus campogramas quedan N/D.";
+    if(!failures.includes(warning))failures.push(warning);
+    model=aggregate();
+   }
+   renderModel(model,{failures,loading});
+  }catch(error){clearOutput();setStatus("error",String(error.message||error));byId("analysisRetry").hidden=false}
+ };
+ repaint(true);
+ const requests=mapIds.map(async id=>{
+  const entry=state.mapCatalog?.matches.find(item=>item.id===id);if(!entry)return;
+  try{
+   const key=entry.path+"#"+entry.sha256;let doc=state.mapCache.get(key);
+   if(!doc){
+    const bytes=await readFile(entry.path,{signal:controller.signal,bytes:true});
+    if(!crypto?.subtle)throw Error("No se puede comprobar la muestra en este navegador.");
+    const digest=[...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(value=>value.toString(16).padStart(2,"0")).join("");
+    if(digest!==entry.sha256)throw Error("La muestra no coincide con su revisión.");
+    doc=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));validatePlayerMapEvidence(doc,entry);
+    if(current())state.mapCache.set(key,doc);
+   }
+   validatePlayerMapEvidence(doc,entry);if(current())mapEvidence[id]=doc;
+  }catch{if(current())failures.push("No se ha podido validar el mapa del partido "+id+".")}
+  repaint(true);
+ });
+ // A missing map catalog cannot accredit its additional samples. A complete
+ // study still validates its own grids independently against its spatial file.
+ // Never use this fallback to bypass a mismatching hash in a present catalog.
+ if(!state.mapCatalog)for(const row of selection.matches.filter(item=>item.studyId))requests.push((async()=>{
+  const entry=state.studyCatalog?.matches.find(item=>item.id===row.studyId);if(!entry)return;
+  try{const doc=await readFile(entry.sources.grids,{signal:controller.signal});if(current())mapEvidence[entry.id]=doc}
+  catch{if(current())failures.push("No se han podido consultar las rejillas del estudio "+entry.id+".")}
+  repaint(true);
+ })());
+ for(const path of spatialPaths)requests.push((async()=>{
+  try{const doc=state.spatialCache.get(path)||await readFile(path,{signal:controller.signal});if(current()){spatial=doc;state.spatialCache.set(path,doc)}}
+  catch{if(current())failures.push("No se han podido consultar los remates localizados.")}
+  repaint(true);
+ })());
+ await Promise.allSettled(requests);
+ if(current()){state.controller=null;repaint(false)}
+}
+
+async function loadBase(){
+ const version=++state.baseVersion;state.baseController?.abort();state.controller?.abort();++state.evidenceVersion;
+ state.baseLoading=true;state.baseWarnings=[];clearOutput();renderControls();setStatus("loading","Consultando partidos y cobertura…");byId("analysisRetry").hidden=true;
+ const controller=new AbortController();state.baseController=controller;
+ const jobs=[
+  ["mapCatalog",MAP_CATALOG,validatePlayerMapCatalog,"No se pudo consultar el catálogo de mapas."],
+  ["studyCatalog",STUDY_CATALOG,validateMatchStudyCatalog,"No se pudo consultar el catálogo de estudios."],
+  ["results",CURRENT_RESULTS_URLS.data,validateCurrentResults,"Resultados diarios N/D; el listado puede ser incompleto."],
+  ["resultStatus",CURRENT_RESULTS_URLS.status,validateCurrentStatus,"No se pudo comprobar el estado de actualización de los resultados."],
+  ["schedule",STUDY_SCHEDULE_URL,validateStudySchedule,"Calendario sin resultado N/D; el listado puede ser incompleto."]
+ ];
+ const loaded=await Promise.allSettled(jobs.map(async([,url,validate])=>validate(await readFile(url,{signal:controller.signal}))));
+ if(version!==state.baseVersion)return;
+ loaded.forEach((result,index)=>{state[jobs[index][0]]=result.status==="fulfilled"?result.value:null;if(result.status!=="fulfilled")state.baseWarnings.push(jobs[index][3])});
+ const context=currentResultsContext({data:state.results,status:state.resultStatus,dataError:!state.results,statusError:!state.resultStatus});
+ if(context.warning&&context.message)state.baseWarnings.push(context.message);
+ try{
+  state.index=buildSpatialSelectionIndex({mapCatalog:state.mapCatalog,studyCatalog:state.studyCatalog,results:state.results,schedule:state.schedule});
+  // Resolve a calendar link after the same fixture acquires a reviewed map.
+  state.matchKeys=state.matchKeys.map(key=>state.index.matches.find(row=>row.key===key||row.fixtureId&&"fixture:"+row.fixtureId===key)?.key||key);
+ }catch(error){state.index=null;state.baseWarnings.push(String(error.message||error))}
+ state.baseLoading=false;state.baseController=null;
+ if(!state.index){renderControls();setStatus("error",state.baseWarnings.join(" "));byId("analysisRetry").hidden=false;return}
+ await loadSelection({write:false});
+}
+
+byId("analysisCompetition").addEventListener("change",()=>{state.league=byId("analysisCompetition").value;state.season=SEASON;state.team="";state.matchKeys=[];state.playerKey="";state.routeError=null;void loadSelection()});
+byId("analysisTeam").addEventListener("change",()=>{state.team=byId("analysisTeam").value;state.matchKeys=[];state.playerKey="";state.routeError=null;void loadSelection()});
+byId("analysisMode").addEventListener("change",()=>{
+ const previous=state.mode;state.mode=byId("analysisMode").value;
+ if(state.mode==="selected"&&previous==="all")state.matchKeys=scopedRows().map(row=>row.key);
+ if(state.mode==="single"&&state.matchKeys.length!==1)state.matchKeys=[];
+ state.routeError=null;void loadSelection();
+});
+byId("analysisMatch").addEventListener("change",()=>{const key=byId("analysisMatch").value;state.matchKeys=key?[key]:[];state.routeError=null;void loadSelection()});
+byId("analysisMatchList").addEventListener("change",event=>{
+ if(!event.target.matches("input[data-match-key]"))return;
+ state.matchKeys=[...byId("analysisMatchList").querySelectorAll("input:checked")].map(input=>input.value);state.routeError=null;void loadSelection();
+});
+for(const [id,predicate] of [["analysisAllMatches",()=>true],["analysisWithMaps",row=>!!row.mapId],["analysisClearMatches",()=>false]])byId(id).addEventListener("click",()=>{state.mode="selected";state.matchKeys=scopedRows().filter(predicate).map(row=>row.key);state.routeError=null;void loadSelection()});
+byId("analysisBasis").addEventListener("change",()=>{state.basis=byId("analysisBasis").value;updateURL();if(state.model)renderModel(state.model,{loading:!!state.controller})});
+byId("analysisPlayer").addEventListener("change",()=>{state.playerKey=byId("analysisPlayer").value;renderPlayer()});
+byId("analysisRetry").addEventListener("click",()=>{state.mapCache.clear();state.spatialCache.clear();void loadBase()});
+window.addEventListener("popstate",()=>{Object.assign(state,readRoute());state.playerKey="";void loadSelection({write:false})});
+renderControls();void loadBase();

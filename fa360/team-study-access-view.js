@@ -31,7 +31,9 @@ export function mountTeamStudyAccess(host,{origin=host?.dataset.teamStudyAccess,
  title.append(make("span","DEL PARTIDO AL ANÁLISIS","tsa-eyebrow"),make("h2","Estudios de partido"),make("p","Remates, mapas individuales y preguntas de análisis de los encuentros con evidencia avanzada.","tsa-intro"));
  heading.append(title);host.append(heading);
  const status=make("p","Selecciona un equipo para consultar sus estudios.","tsa-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");host.append(status);
- const allMatches=make("a",undefined,"tsa-all-matches");allMatches.hidden=true;host.append(allMatches);
+ const matchActions=make("div",undefined,"tsa-match-actions");host.append(matchActions);
+ const allMatches=make("a",undefined,"tsa-all-matches");allMatches.hidden=true;matchActions.append(allMatches);
+ const multiAnalysis=make("a","Analizar uno o varios partidos","tsa-multi-analysis");multiAnalysis.hidden=true;matchActions.append(multiAnalysis);
  const retry=make("button","Volver a consultar estudios","tsa-retry");retry.type="button";retry.hidden=true;host.append(retry);
  const cards=make("div",undefined,"tsa-cards"),scope=make("p",undefined,"tsa-catalog-scope");host.append(cards,scope);
  function setStatus(kind,message){host.dataset.state=kind;status.textContent=message}
@@ -67,6 +69,7 @@ export function mountTeamStudyAccess(host,{origin=host?.dataset.teamStudyAccess,
   // Rebuild from the current controls even if a catalog response arrives late.
   cards.replaceChildren();scope.textContent="";retry.hidden=true;retry.disabled=state.loading;
   allMatches.hidden=true;allMatches.textContent="";allMatches.removeAttribute("href");delete allMatches.dataset.allTeamMatches;
+  multiAnalysis.hidden=true;multiAnalysis.removeAttribute("href");delete multiAnalysis.dataset.teamMultiAnalysis;
   host.setAttribute("aria-busy",String(state.loading));delete host.dataset.team;
   if(context.competition!=="IND_1_super-league"||context.season!=="2026/27"){
    setStatus("not-supported","N/D · Los estudios de este catálogo corresponden a la ISL 2026/27. Elige esa competición y temporada para consultarlos.");return;
@@ -75,6 +78,8 @@ export function mountTeamStudyAccess(host,{origin=host?.dataset.teamStudyAccess,
   if(team){
    allMatches.textContent="Ver todos los partidos de "+team;allMatches.href=buildTeamMatchListLink(team,origin);
    allMatches.dataset.allTeamMatches=team;allMatches.hidden=false;host.dataset.team=team;
+   multiAnalysis.href="./analisis-partidos.html?"+new URLSearchParams({league:"IND_1_super-league",season:"2026/27",team,mode:"all",studyTeam:team,studyFrom:origin});
+   multiAnalysis.dataset.teamMultiAnalysis=team;multiAnalysis.hidden=false;
   }
   if(state.error){setStatus("error",(context.team?"":"Selecciona un equipo para consultar sus estudios. ")+"No se pudo consultar el catálogo de estudios. Puedes reintentarlo; los resultados del equipo mantienen su propia consulta.");retry.hidden=false;return}
   if(!context.team){setStatus("select-team","Selecciona un equipo para consultar sus estudios de partido.");return}

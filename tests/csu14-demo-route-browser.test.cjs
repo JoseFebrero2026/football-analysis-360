@@ -5,7 +5,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {chrome, withPage} = require("./helpers/browser.cjs");
 
-test("CSU14: recorrido público por PJ, Goa–Kerala y dos informes verificables",
+test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detallado e informes verificables",
   {skip: !chrome && "Requiere Chromium", timeout: 150000},
   async () => withPage("presentacion-csu14.html", async ({wait, evaluate, send}) => {
     const evidence = process.env.FA360_DEMO_EVIDENCE || path.join(__dirname, "../warehouse-qa");
@@ -45,6 +45,21 @@ test("CSU14: recorrido público por PJ, Goa–Kerala y dos informes verificables
     assert.equal(exampleLink.searchParams.get("metric"), "shots");
     assert.equal(exampleLink.searchParams.get("basis"), basis);
     assert.equal(exampleLink.hash, "#islCurrentPlayers");
+    const analysisLink = new URL(await evaluate('document.querySelector("#demoMultiAnalysis").href'));
+    assert.ok(analysisLink.pathname.endsWith("/analisis-partidos.html"));
+    for (const [key, value] of Object.entries({league:"IND_1_super-league",season:"2026/27",team:"FC Goa",mode:"single",matches:"194669",metric:"shots",basis,from:"scouting"})) assert.equal(analysisLink.searchParams.get(key), value);
+    assert.deepEqual(analysisLink.searchParams.get("compare").split(","), ids);
+    const homeAnalysis = new URL(await evaluate('document.querySelector("#homeMultiAnalysis").href'));
+    assert.equal(homeAnalysis.pathname, analysisLink.pathname);
+    for (const key of ["league","season"]) assert.equal(homeAnalysis.searchParams.get(key), analysisLink.searchParams.get(key));
+    assert.equal(homeAnalysis.searchParams.get("mode"), "all");
+    assert.equal(homeAnalysis.searchParams.has("team"), false);
+    assert.equal(homeAnalysis.searchParams.has("matches"), false);
+    const punjabLink = new URL(await evaluate('document.querySelector("#demoPunjabAnalysis").href'));
+    assert.equal(punjabLink.pathname, analysisLink.pathname);
+    assert.equal(punjabLink.searchParams.get("team"), "Punjab FC");
+    assert.equal(punjabLink.searchParams.get("mode"), "selected");
+    assert.deepEqual(punjabLink.searchParams.get("matches").split(","), ["194648","194672"]);
     await capture("01b-guion-demo");
     await click('header nav a[href="./piloto-isl.html"]');
     await wait('location.pathname.endsWith("/piloto-isl.html") && document.querySelector("#currentClub")?.disabled === false');
@@ -122,8 +137,19 @@ test("CSU14: recorrido público por PJ, Goa–Kerala y dos informes verificables
     assert.equal(caseLink.searchParams.get("from"), "scouting");
     await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
     await capture("05-comparacion-nemil-chiki");
-    await click(".icp-reading-evidence a");
-    await wait('location.pathname.endsWith("/caso-goa-kerala.html") && document.querySelector("#studyPrint")?.disabled === false');
+    await click('header nav a[href="./presentacion-csu14.html"]');
+    await wait('location.pathname.endsWith("/presentacion-csu14.html") && !!document.querySelector("#demoMultiAnalysis")');
+    await click("#demoMultiAnalysis");
+    await wait('location.pathname.endsWith("/analisis-partidos.html") && ["ready","partial"].includes(document.querySelector("#analysisStatus")?.dataset.state) && document.querySelector("#analysisDeepStudy")?.hidden === false && document.querySelector("#analysisDeepStudy").getClientRects().length > 0');
+    const deepLink = new URL(await evaluate('document.querySelector("#analysisDeepStudy").href'));
+    assert.match(deepLink.pathname, /\/(?:estudio-partido|caso-goa-kerala)\.html$/);
+    assert.equal(deepLink.searchParams.get("match"), "194669");
+    assert.equal(deepLink.searchParams.get("studyTeam"), "FC Goa");
+    assert.deepEqual(deepLink.searchParams.get("compare").split(","), ids);
+    for (const [key, value] of Object.entries({metric:"shots",basis,from:"scouting"})) assert.equal(deepLink.searchParams.get(key), value);
+    await capture("05b-campogramas-goa");
+    await click("#analysisDeepStudy");
+    await wait('document.querySelector("#studyContent")?.dataset.matchId === "194669" && document.querySelector("#studyPrint")?.disabled === false');
     for (const [id, value] of [["studyTeam", "t_2KWKFi"], ["studyPlayer", "p_0irspC"], ["studyPeriod", "SecondHalf"], ["studyScoreState", "behind"]]) {
       await evaluate(`{const control=document.getElementById(${JSON.stringify(id)});control.value=${JSON.stringify(value)};control.dispatchEvent(new Event("change"));}`);
     }
@@ -194,6 +220,7 @@ test("CSU14: recorrido público por PJ, Goa–Kerala y dos informes verificables
       version_status:process.env.GITHUB_SHA ? "ci-commit" : "local-working-tree-without-ci-sha", evidence:"real repository data; no synthetic player statistics",
       browser:"Chromium via CDP", popup_mode:"same-document substitute; real popup and Safari require separate verification",
       player_snapshot:manifest.path, snapshot_date:manifest.snapshot_date, checked_at:manifest.checked_at, selected_ids:ids, metric:"shots", basis,
+      analysis_route:{page:"analisis-partidos.html",league:"IND_1_super-league",season:"2026/27",team:"FC Goa",mode:"single",matches:["194669"],deep_study_context_preserved:true},
       match:{isl_match_id:"194669", filters:{team:"t_2KWKFi", player:"p_0irspC", period:"SecondHalf", score_state:"behind"}, selected_event:"s_1y72I1", pdf_pages:casePages},
       comparison_pdf_pages:3, selection_restored:true, basis_restored:true, report_kept_original_selection:true, report_kept_original_basis:true, artifacts
     }, null, 2) + "\n");

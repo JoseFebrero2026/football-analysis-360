@@ -13,7 +13,7 @@
 <main class="wrap match-study">
   <section class="hero"><span class="eyebrow">ESTUDIO DE UN PARTIDO · ISL 2026/27</span><h1>¿Qué explica la calidad de las ocasiones?</h1><p id="studyMatchLabel">Elige un partido con evidencia disponible.</p><p class="study-intro">Una pregunta del cuerpo técnico, acciones localizadas y una propuesta de revisión.</p></section>
   <section class="study-selector" aria-label="Elegir equipo y partido"><div class="study-selector-grid"><div><label for="studyClubSelect">Equipo</label><select id="studyClubSelect" disabled><option value="">Consultando equipos…</option></select></div><div><label for="studyMatchSelect">Partido para estudiar</label><select id="studyMatchSelect" disabled><option value="">Consultando partidos…</option></select></div></div><p id="studyCalendarStatus" role="status" aria-live="polite" data-state="loading">Consultando el calendario de la temporada…</p><button type="button" id="studyCalendarRetry" hidden>Volver a consultar el calendario</button></section>
-  <div class="study-tools"><a id="studyBackTeam" hidden></a><a id="studyBackComparison" href="./scouting.html#islCurrentPlayers">← Volver a la comparación de temporada</a><button type="button" id="studyPrint" disabled>Imprimir estudio / guardar PDF</button></div>
+  <div class="study-tools"><a id="studyBackTeam" hidden></a><a id="studyBackComparison" href="./scouting.html#islCurrentPlayers">← Volver a la comparación de temporada</a><a id="studyMultiAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;mode=all">Analizar uno o varios partidos</a><button type="button" id="studyPrint" disabled>Imprimir estudio / guardar PDF</button></div>
   <p id="studyTeamContext" class="study-context-note" hidden></p>
   <p id="studyStatus" role="status" aria-live="polite">Cargando la evidencia del partido…</p><button type="button" id="studyRetry" hidden>Volver a consultar</button>
   <section id="studyFixtureContent" class="study-fixture panel" aria-label="Datos del partido seleccionado" hidden></section>
@@ -28,6 +28,6 @@
   </div>
 </main>
 <footer class="wrap">FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · por José Ángel Febrero</footer>
-<script type="module" src="./fa360/match-study-view.js?v=20261211-team-fixtures"></script>
+<script type="module" src="./fa360/match-study-view.js?v=20261211-multi-scope"></script>
 </body>
 </html>

@@ -23,6 +23,20 @@ const resultsStore=createCurrentResultsStore({includeAdvanced:false,fetcher:boun
 const backComparison=byId("studyBackComparison");
 if(backComparison)backComparison.href=studyComparisonReturnLink(location.search);
 
+function updateMultiAnalysisLink(matchId=state.activeKey){
+ const anchor=byId("studyMultiAnalysis");if(!anchor)return;
+ const query=new URLSearchParams({league:"IND_1_super-league",season:"2026/27",mode:matchId?"single":"all"});
+ if(state.club)query.set("team",state.club);
+ if(matchId)query.set("matches",matchId);
+ const original=new URLSearchParams(location.search);
+ if(["compare","metric","basis","from"].some(key=>original.has(key))){
+  const comparison=new URL(studyComparisonReturnLink(location.search),location.href);
+  for(const [key,value] of comparison.searchParams)query.set(key,value);
+  query.set("from",comparison.pathname.endsWith("/directorio-jugadores.html")?"directorio-jugadores":"scouting");
+ }
+ if(state.context){query.set("studyTeam",state.context.team);query.set("studyFrom",state.context.origin)}
+ anchor.href="./analisis-partidos.html?"+query;
+}
 function updateTeamContext(){
  state.context=readStudyTeamRoute(location.search).returnContext;
  const back=byId("studyBackTeam");back.hidden=!state.context;
@@ -32,6 +46,7 @@ function updateTeamContext(){
   backComparison.href=studyComparisonReturnLink(location.search);
   backComparison.hidden=!!state.context&&!new URLSearchParams(location.search).has("compare");
  }
+ updateMultiAnalysisLink();
 }
 function renderTeamContext(){
  const note=byId("studyTeamContext");note.hidden=!state.context;
@@ -323,6 +338,7 @@ function clearStudy(){
  byId("studyMatchLabel").textContent="Elige un equipo y uno de sus partidos de la temporada.";
  byId("studyPlayersHeading").textContent="Comparar acciones de dos jugadores del partido";
  document.title="Estudio de partido | FOOTBALL ANALYSIS 360°";
+ updateMultiAnalysisLink();
 }
 function unavailable(message,{retry=false}={}){
  const status=byId("studyStatus");status.dataset.error="true";status.textContent="N/D · "+message;byId("studyRetry").hidden=!retry;
@@ -350,6 +366,7 @@ async function loadMatch(matchId,{updateUrl=false}={}){
  updateTeamContext();
  if(!row){unavailable("Selecciona uno de los partidos disponibles para este equipo.");return}
  state.fixture=row;state.activeKey=row.key;state.loadedClub=state.club;
+ updateMultiAnalysisLink();
  if(!entry){
   renderFixtureSummary(row);
   const status=byId("studyStatus");status.dataset.error="false";
@@ -382,7 +399,7 @@ async function loadMatch(matchId,{updateUrl=false}={}){
   }else{const host=byId("studyVideoReferences");host.dataset.status="unavailable";host.append(make("p","Vídeo vinculado: N/D. Puedes examinar los registros de remate y los mapas individuales.","study-video-status"))}
  }catch(error){
   if(version!==state.version)return;
-  clearStudy();byId("studyMatchSelect").value=row.key;
+  clearStudy();byId("studyMatchSelect").value=row.key;updateMultiAnalysisLink(row.key);
   unavailable("No se pudo cargar un estudio verificable. "+String(error.message||error),{retry:true});
  }finally{if(version===state.version)state.pendingKey=null}
 }
