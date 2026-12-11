@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Campogramas de un partido, una selección o todos los encuentros, con cobertura y fuentes por indicador.">
+  <meta name="description" content="Selecciona competición, temporada y partidos. Campogramas con cobertura y fuentes por indicador, sin mezclar temporadas.">
   <title>Análisis de partidos | FOOTBALL ANALYSIS 360°</title>
   <link rel="stylesheet" href="./assets/fa360-individual.css?v=20261206">
-  <link rel="stylesheet" href="./assets/fa360-multi-match.css?v=20261211-multi-scope">
+  <link rel="stylesheet" href="./assets/fa360-multi-match.css?v=20261211-season-scope">
 </head>
 <body>
 <header><div class="wrap head"><div><strong>FOOTBALL ANALYSIS <em>360°</em></strong><small>Del análisis a la toma de decisiones</small></div><nav aria-label="Navegación principal"><a href="./presentacion-csu14.html#guion-demo">Recorrido de la demo</a><a href="./piloto-isl.html">ISL Piloto</a><a href="./scouting.html#islCurrentPlayers">Scouting</a></nav></div></header>
 <main class="wrap multi-analysis">
-  <section class="hero"><span class="eyebrow">ANÁLISIS POR PARTIDOS · TEMPORADA 2026/27</span><h1>Elige la muestra.<br>Explora el juego.</h1><p>Un encuentro, varios partidos o toda la competición. Los campogramas se recalculan con la evidencia de tu selección.</p></section>
+  <section class="hero"><span id="analysisSeasonHeading" class="eyebrow">ANÁLISIS POR PARTIDOS · TEMPORADA 2026/27</span><h1>Elige la muestra.<br>Explora el juego.</h1><p>Elige competición y temporada; después, un encuentro, varios partidos o todos los del equipo en esa competición. Los campogramas se recalculan con esa selección.</p></section>
   <section class="panel analysis-controls" aria-labelledby="analysisControlsTitle">
     <h2 id="analysisControlsTitle">Qué quieres analizar</h2>
     <div class="analysis-filter-grid">
-      <label for="analysisCompetition">Competición<select id="analysisCompetition"><option value="IND_1_super-league">India · Indian Super League</option><option value="LBY_1_premier-league">Libia · Premier League</option></select></label>
-      <label for="analysisTeam">Equipo<select id="analysisTeam" disabled><option value="">Toda la competición</option></select></label>
-      <label for="analysisMode">Partidos<select id="analysisMode"><option value="single">Un partido</option><option value="selected">Seleccionar varios</option><option value="all" selected>Todos los partidos</option></select></label>
+      <label for="analysisCompetition">Competición<select id="analysisCompetition" aria-describedby="analysisCompetitionNote"><option value="IND_1_super-league">Indian Super League · Liga</option><option value="IND_cup_super-cup">AIFF Super Cup · Sin datos incorporados</option><option value="AFC_2_champions-league-two">AFC Champions League Two · Sin datos incorporados</option><option value="AFC_3_challenge-league">AFC Challenge League · Sin datos incorporados</option><option value="LBY_1_premier-league">Libia · Premier League</option></select></label>
+      <label for="analysisSeason">Temporada<select id="analysisSeason" aria-describedby="analysisSeasonNote"><option value="2026/27">2026/27 · Actual</option><option value="2021/22">2021/22 · Archivo histórico</option></select></label>
+      <label for="analysisTeam">Equipo de estudio<select id="analysisTeam" disabled><option value="">Toda la competición</option></select></label>
+      <label for="analysisMode">Partidos<select id="analysisMode"><option value="single">Un partido</option><option value="selected">Seleccionar varios</option><option value="all" selected>Todos los partidos de esta competición</option></select></label>
       <label for="analysisBasis">Mostrar cifras<select id="analysisBasis"><option value="total">Totales de la muestra</option><option value="per_match">Por partido con datos</option></select></label>
     </div>
+    <p id="analysisCompetitionNote" class="analysis-scope-note">«Todos» se limita a la competición y temporada elegidas. Puedes conservar el mismo club al cambiar entre liga, copa y torneos continentales.</p>
+    <p id="analysisSeasonNote" class="analysis-scope-note">Cada selección pertenece a una sola temporada. El archivo 2021/22 abre su propio visor de equipos.</p>
     <div id="analysisSingleControl" class="analysis-single" hidden><label for="analysisMatch">Encuentro<select id="analysisMatch" disabled><option value="">Elige un partido</option></select></label></div>
     <section id="analysisMultipleControl" class="analysis-multiple" aria-labelledby="analysisMultipleTitle" hidden>
       <div class="analysis-list-heading"><h3 id="analysisMultipleTitle">Selecciona los encuentros</h3><span id="analysisSelectedCount"></span></div>
@@ -28,10 +31,10 @@
     </section>
     <p id="analysisScopeNote" class="analysis-scope-note"></p>
   </section>
-  <div class="analysis-navigation"><a id="analysisBackTeam" hidden></a><a id="analysisDeepStudy" hidden>Abrir estudio detallado del partido →</a><a id="analysisLeagueLink" href="./liga-libia.html#equipos" hidden>Ver resultados y equipos de Libia →</a></div>
+  <div class="analysis-navigation"><a id="analysisBackTeam" hidden></a><a id="analysisDeepStudy" hidden>Abrir estudio detallado del partido →</a><a id="analysisLeagueLink" href="./liga-libia.html#equipos" hidden>Ver resultados y equipos de Libia →</a><a id="analysisCompetitionSource" target="_blank" rel="noopener noreferrer" hidden>Consultar la competición en su fuente oficial ↗</a></div>
   <p id="analysisStatus" class="analysis-status" role="status" aria-live="polite" data-state="loading">Consultando partidos y cobertura…</p>
   <button type="button" id="analysisRetry" hidden>Volver a consultar los datos</button>
-  <div id="analysisOutput" data-selection-count="0" data-heat-matches="0" data-heat-actions="0" data-shot-matches="0" data-shots-for="0" data-shots-against="0">
+  <div id="analysisOutput" data-season="2026/27" data-selection-count="0" data-heat-matches="0" data-heat-actions="0" data-shot-matches="0" data-shots-for="0" data-shots-against="0">
     <section id="analysisCoverage" class="analysis-coverage" aria-label="Cobertura de la selección"></section>
     <div id="analysisCharts" class="analysis-charts" hidden>
       <section class="card analysis-chart" aria-labelledby="analysisHeatTitle"><span class="analysis-chart-kicker">ACCIONES CON BALÓN</span><h2 id="analysisHeatTitle">Mapa colectivo</h2><p id="analysisHeatSummary" class="analysis-chart-summary"></p><div id="analysisHeat" class="analysis-pitch"></div><p id="analysisHeatNote" class="muted"></p></section>
@@ -42,9 +45,9 @@
     </div>
     <details class="panel analysis-evidence" id="analysisEvidence" hidden><summary>Partidos, fuentes y cobertura de cada campograma</summary><div id="analysisSources" class="analysis-source-table"></div></details>
   </div>
-  <section class="panel analysis-method"><h2>Cómo leer esta selección</h2><p>«Todos» incluye los encuentros registrados para el equipo o la competición. Cada gráfico indica cuántos de esos encuentros aportan datos. Un partido sin mapa no aporta ceros a la media.</p><p>Los mapas suman celdas de acciones con balón en el sentido de ataque. Los remates conservan su partido de origen; las cifras de xG pertenecen al modelo del proveedor. Redes de pases, desplazamientos sin balón y progresiones requieren sus propios registros.</p><p>Los datos actuales y el archivo histórico se consultan en ámbitos separados. <a href="./estudio-individual.html">Abrir el archivo de eventos ISL 2021/22</a>.</p></section>
+  <section class="panel analysis-method"><h2>Cómo leer esta selección</h2><p>«Todos los partidos de esta competición» incluye únicamente los encuentros registrados del torneo y la temporada elegidos, incluidos los que todavía no tienen resultado. Cada gráfico indica cuántos de esos encuentros aportan datos. Un partido sin mapa no aporta ceros a la media.</p><p>Al cambiar de torneo se conserva el club de estudio cuando pertenece al mismo proyecto y se limpian los partidos anteriores. Si el torneo no tiene registros incorporados, aparece N/D. Elegir un club no confirma que haya participado en ese torneo.</p><p>Los mapas suman celdas de acciones con balón en el sentido de ataque. Los remates conservan su partido de origen; las cifras de xG pertenecen al modelo del proveedor. Redes de pases, desplazamientos sin balón y progresiones requieren sus propios registros.</p><p>El archivo histórico se consulta por separado. <a href="./warehouse-season.html?season=2021%2F22&amp;from=season-selector">Equipos de ISL 2021/22</a> · <a href="./estudio-individual.html">Jugadores de ISL 2021/22</a>.</p></section>
 </main>
 <footer class="wrap">FOOTBALL ANALYSIS 360° · Proyecto CSU Análisis aplicado al Fútbol · por José Ángel Febrero</footer>
-<script type="module" src="./fa360/multi-match-spatial-view.js?v=20261211-multi-scope"></script>
+<script type="module" src="./fa360/multi-match-spatial-view.js?v=20261211-season-scope"></script>
 </body>
 </html>

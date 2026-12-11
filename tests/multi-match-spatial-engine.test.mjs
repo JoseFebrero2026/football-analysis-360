@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "../fa360/multi-match-spatial-engine.js";
+import {ANALYSIS_COMPETITIONS, getAnalysisCompetition} from "../fa360/analysis-competition-catalog.js";
 
 const ROOT = new URL("../", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path.replace(/^\.\//, ""), ROOT), "utf8"));
@@ -124,6 +125,46 @@ test("rechaza catálogos incompatibles entre sí, otra temporada y duplicación 
   assert.throws(() => buildSpatialSelectionIndex({mapCatalog: duplicate}), /duplicado/);
   const schedule = weekly([]); schedule.season = "2025/26";
   assert.throws(() => buildSpatialSelectionIndex({schedule}), /temporada/);
+});
+
+test("una cabecera 2026/27 no permite incorporar resultados, pendientes o mapas de otra temporada", () => {
+  const entry = mapSubset(["194648"]).matches[0], row = entryRow(entry);
+  for (const extra of [{date: "2025-10-25"}, {date: "2026-06-30"}, {season: "2025/26"}, {competition: LIBYA}]) {
+    assert.throws(() => buildSpatialSelectionIndex({results: daily([{...row, ...extra}])}), /temporada|ámbito|competición/);
+  }
+  for (const extra of [{date: "2025-10-25"}, {date: "2027-07-01"}, {season: "2025/26"}, {league: LIBYA}]) {
+    assert.throws(() => buildSpatialSelectionIndex({schedule: weekly([{id: "qa-season", date: "2026-10-25", home: row.home, away: row.away, ...extra}])}),
+      /temporada|ámbito|competición/);
+  }
+  for (const extra of [{date: "2025-10-25"}, {season: "2025/26"}, {competition: LIBYA}]) {
+    const mapCatalog = mapSubset(["194648"]);
+    Object.assign(mapCatalog.matches[0], extra);
+    assert.throws(() => buildSpatialSelectionIndex({mapCatalog}), /temporada|competición/);
+  }
+});
+
+test("el índice conserva la temporada en cada partido y acepta los dos años de la misma campaña", () => {
+  const index = buildSpatialSelectionIndex({schedule: weekly([
+    {id: "qa-season-start", date: "2026-07-01", home: "Punjab FC", away: "FC Goa"},
+    {id: "qa-season-end", date: "2027-06-30", home: "FC Goa", away: "Punjab FC"}
+  ])});
+  const selection = selectSpatialMatches(index, {mode: "all"});
+  assert.equal(selection.count, 2);
+  assert.ok(selection.matches.every(row => row.competition === INDIA && row.season === "2026/27"));
+  assert.deepEqual(selection.matches.map(row => row.date), ["2026-07-01", "2027-06-30"]);
+  assert.equal(aggregateSpatialSelection({selection}).coverage.selectedCount, 2);
+});
+
+test("un cambio de temporada, competición o fecha no puede reutilizar un índice o selección anterior", () => {
+  const data = input(), original = punjabIndex(data);
+  for (const extra of [{season: "2025/26"}, {competition: LIBYA}, {date: "2025-10-25"}, {date: "2027-02-29"}]) {
+    const index = structuredClone(original);
+    Object.assign(index.matches[0], extra);
+    assert.throws(() => selectSpatialMatches(index, {mode: "all"}), /temporada/);
+    const selection = structuredClone(choose(original, ["fixture:qa-punjab-missing"]));
+    Object.assign(selection.matches[0], extra);
+    assert.throws(() => aggregate(data, selection), /temporada/);
+  }
 });
 
 test("selección vacía no significa todos; claves, equipo, modo y temporada se validan", () => {
@@ -278,4 +319,54 @@ test("Libia y selección vacía no heredan evidencia india, incluso si sigue en 
   assert.throws(() => aggregate(data, altered), /identidades/);
   const wrongCount = choose(index, ["194669"]); wrongCount.count = 2;
   assert.throws(() => aggregate(data, wrongCount), /selección/i);
+});
+
+test("el mismo club se conserva en copa y torneos continentales sin atribuirles partidos de liga", () => {
+  const data = input(), fullIndex = buildSpatialSelectionIndex(data), emptyIndex = buildSpatialSelectionIndex();
+  const competitions = ANALYSIS_COMPETITIONS.filter(item => item.kind === "cup" || item.kind === "continental");
+  assert.equal(competitions.length, 3);
+  for (const info of competitions) {
+    assert.equal(getAnalysisCompetition(info.id).project, "india");
+    assert.equal(info.dataAvailable, false);
+    for (const index of [fullIndex, emptyIndex]) for (const mode of ["single", "selected", "all"]) {
+      const selection = selectSpatialMatches(index, {competition: info.id, team: "FC Goa", mode});
+      assert.equal(selection.competition, info.id); assert.equal(selection.season, "2026/27");
+      assert.equal(selection.teamId, "496"); assert.equal(selection.teamName, "FC Goa");
+      assert.deepEqual(selection.matches, []); assert.deepEqual(selection.matchKeys, []);
+      assert.equal(selection.count, 0); assert.equal(selection.eligibleCount, 0);
+      assert.ok(selection.notices.some(note => /no acredita participación/.test(note)));
+      const result = aggregate(data, selection);
+      assert.equal(result.competition, info.id); assert.equal(result.teamId, "496");
+      assert.equal(result.heat.available, false); assert.deepEqual(result.heat.matchIds, []);
+      assert.equal(result.shotsFor.available, false); assert.equal(result.shotsFor.xg, null);
+      assert.equal(result.shotsAgainst.available, false); assert.equal(result.shotsAgainst.xg, null);
+      assert.deepEqual(result.sources, []); assert.deepEqual(result.players, []);
+    }
+  }
+  const league = aggregate(data, selectSpatialMatches(fullIndex, {team: "496", mode: "all"}));
+  assert.equal(league.competition, INDIA); assert.equal(league.heat.actions, 661);
+});
+
+test("una competición sin datos incorporados rechaza claves de liga, clubes ajenos y temporadas distintas", () => {
+  const index = buildSpatialSelectionIndex(input());
+  for (const competition of ["IND_cup_super-cup", "AFC_2_champions-league-two", "AFC_3_challenge-league"]) {
+    assert.throws(() => selectSpatialMatches(index, {competition, team: "496", mode: "selected", matchKeys: ["194669"]}), /reutilizar/);
+    assert.throws(() => selectSpatialMatches(index, {competition, team: "club-unknown", mode: "all"}), /equipo/);
+    assert.throws(() => selectSpatialMatches(index, {competition, season: "2021/22", mode: "all"}), /temporada/);
+    const entire = selectSpatialMatches(index, {competition, mode: "all"});
+    assert.equal(entire.teamId, null); assert.equal(entire.teamName, null); assert.equal(entire.count, 0);
+  }
+  assert.throws(() => selectSpatialMatches(index, {competition: LIBYA, team: "496", mode: "all"}), /equipos/);
+});
+
+test("cambiar la etiqueta de competición en una selección no convierte sus datos ISL en copa o AFC", () => {
+  const data = input(), index = buildSpatialSelectionIndex(data);
+  for (const competition of ["IND_cup_super-cup", "AFC_2_champions-league-two", "AFC_3_challenge-league"]) {
+    const selection = choose(index, ["194669"], {team: "496"});
+    selection.competition = competition;
+    assert.throws(() => aggregate(data, selection), /competición no tiene partidos/);
+    const empty = selectSpatialMatches(index, {competition, team: "496", mode: "all"});
+    empty.teamName = "Punjab FC";
+    assert.throws(() => aggregate(data, empty), /identidad/);
+  }
 });

@@ -1,11 +1,14 @@
-import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261211-multi-scope";
+import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261211-season-scope";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261210-player-map-coverage";
 import {validateMatchStudyCatalog} from "./match-study-catalog.js?v=20261210-selectable-study";
 import {CURRENT_RESULTS_URLS, validateCurrentResults, validateCurrentStatus, currentResultsContext, formatCurrentStamp} from "./isl-current-results-engine.js";
 import {STUDY_SCHEDULE_URL, validateStudySchedule} from "./match-study-fixtures.js?v=20261211-team-fixtures";
 import {canonicalStudyTeam, readStudyTeamRoute} from "./team-study-context.js?v=20261211-multi-scope";
+import {ANALYSIS_COMPETITIONS, getAnalysisCompetition} from "./analysis-competition-catalog.js?v=20261211-competition-scope";
 
-const INDIA="IND_1_super-league", LIBYA="LBY_1_premier-league", SEASON="2026/27";
+const INDIA="IND_1_super-league", LIBYA="LBY_1_premier-league", SEASON="2026/27", ARCHIVE_SEASON="2021/22";
+const archiveURL="./warehouse-season.html?"+new URLSearchParams({season:ARCHIVE_SEASON,from:"season-selector"});
+const EMPTY_INDEX=buildSpatialSelectionIndex();
 const MAP_CATALOG="./data/verified/isl-player-map-catalog.json", STUDY_CATALOG="./data/verified/isl-match-study-catalog.json";
 const NS="http://www.w3.org/2000/svg", byId=id=>document.getElementById(id);
 const make=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;return node};
@@ -23,7 +26,7 @@ function readRoute(){
  const requestedTeam=params.get("team")||"", team=requestedTeam?canonicalStudyTeam(requestedTeam):"";
  const matchKeys=params.has("matches")&&params.get("matches")!==""?params.get("matches").split(","):[];
  const basis=params.get("mapBasis")||"total";
- if(![INDIA,LIBYA].includes(league)||season!==SEASON||!["single","selected","all"].includes(mode)||!["total","per_match"].includes(basis)||requestedTeam&&!team||matchKeys.some(key=>!/^[A-Za-z0-9][A-Za-z0-9_:.-]{0,170}$/.test(key)))routeError="El enlace no corresponde a una competición, temporada o selección disponible. Elige un nuevo ámbito en los controles.";
+ if(!getAnalysisCompetition(league)||!(season===SEASON||league===INDIA&&season===ARCHIVE_SEASON)||!["single","selected","all"].includes(mode)||!["total","per_match"].includes(basis)||requestedTeam&&!team||matchKeys.some(key=>!/^[A-Za-z0-9][A-Za-z0-9_:.-]{0,170}$/.test(key)))routeError="El enlace no corresponde a una competición, temporada o selección disponible. Elige un nuevo ámbito en los controles.";
  return {league,season,team:team||"",mode,matchKeys,basis,routeError};
 }
 
@@ -39,8 +42,8 @@ async function readFile(url,{signal,bytes=false}={}){
 }
 
 function scopedRows(){
- if(!state.index||state.league!==INDIA)return [];
- return state.index.matches.filter(row=>!state.team||row.home===state.team||row.away===state.team);
+ if(state.routeError||!state.index||state.league!==INDIA||state.season!==state.index.season)return [];
+ return state.index.matches.filter(row=>row.competition===state.league&&row.season===state.season&&(!state.team||row.home===state.team||row.away===state.team));
 }
 function rowLabel(row){return row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away+" · "+day(row.date)}
 function availability(row){return [row.mapId?"mapa disponible":"mapa N/D",row.studyId?"remates disponibles":"remates N/D"].join(" · ")}
@@ -49,14 +52,23 @@ function setStatus(kind,text){const node=byId("analysisStatus");node.dataset.sta
 function renderControls(){
  const matchList=byId("analysisMatchList"),listScroll=matchList.scrollTop;
  const focusedMatch=document.activeElement?.matches?.("#analysisMatchList input[data-match-key]")?document.activeElement.value:null;
- const competition=byId("analysisCompetition");
+ const definition=getAnalysisCompetition(state.league),competition=byId("analysisCompetition");competition.replaceChildren();
+ for(const item of ANALYSIS_COMPETITIONS)option(competition,item.id,item.name+(item.project==="india"&&!item.dataAvailable?" · Sin datos incorporados":item.kind==="league"?" · Liga":""));
  if(![...competition.options].some(item=>item.value===state.league))option(competition,state.league,"Competición del enlace no disponible");
  competition.value=state.league;
+ const season=byId("analysisSeason");season.replaceChildren();option(season,SEASON,SEASON+" · Actual");
+ if(state.league===INDIA)option(season,ARCHIVE_SEASON,ARCHIVE_SEASON+" · Archivo histórico");
+ if(![...season.options].some(item=>item.value===state.season))option(season,state.season,"Temporada del enlace no disponible");
+ season.value=state.season;
+ byId("analysisSeasonHeading").textContent="ANÁLISIS POR PARTIDOS · TEMPORADA "+state.season;
+ byId("analysisSeasonNote").textContent=state.league===INDIA?"Cada selección pertenece a una sola temporada. El archivo 2021/22 abre su propio visor de equipos.":state.league===LIBYA?"Cada selección pertenece a una sola temporada. La temporada pública incorporada para Libia es 2026/27.":"Ámbito de consulta: 2026/27. Los partidos de otras temporadas se consultan por separado.";
  byId("analysisMode").value=["single","selected","all"].includes(state.mode)?state.mode:"all";
  byId("analysisBasis").value=state.basis==="per_match"?"per_match":"total";
+ byId("analysisMode").disabled=!!state.routeError||!definition?.dataAvailable;
+ byId("analysisBasis").disabled=!!state.routeError||!definition?.dataAvailable;
  const team=byId("analysisTeam");team.replaceChildren();option(team,"","Toda la competición");
- if(state.league===INDIA)for(const item of state.index?.teams||[])option(team,item.name,item.name);
- team.value=state.team;team.disabled=state.baseLoading||state.league!==INDIA||!state.index;
+ if(!state.routeError&&definition?.project==="india"&&state.season===SEASON)for(const item of (state.index||EMPTY_INDEX).teams)option(team,item.name,item.name);
+ team.value=state.team;team.disabled=state.baseLoading||!!state.routeError||definition?.project!=="india"||state.season!==SEASON;
  const rows=scopedRows(),single=byId("analysisMatch");single.replaceChildren();option(single,"","Elige un partido");
  const played=make("optgroup"),pending=make("optgroup");played.label="Con resultado";pending.label="Sin resultado registrado";
  for(const row of rows)option(row.kind==="played"?played:pending,row.key,rowLabel(row)+" · "+availability(row));
@@ -76,8 +88,11 @@ function renderControls(){
  byId("analysisSelectedCount").textContent=state.matchKeys.length+" de "+rows.length+" marcados";
  for(const id of ["analysisAllMatches","analysisClearMatches","analysisWithMaps"])byId(id).disabled=state.baseLoading||!rows.length;
  const scope=state.team||"Toda la competición";
- byId("analysisScopeNote").textContent=state.league===LIBYA?"Libia · 2026/27. El módulo de equipos ofrece sus resultados; los campogramas actuales no tienen evidencia espacial incorporada.":scope+" · ISL 2026/27 · "+rows.length+" encuentros registrados. "+(state.mode==="all"?"Se incluyen los encuentros sin resultado; cada gráfico declara su propia cobertura.":"La selección se aplica al cambiar un encuentro.");
- byId("analysisLeagueLink").hidden=state.league!==LIBYA;
+ byId("analysisScopeNote").textContent=state.routeError?"Elige una competición y una temporada disponibles para consultar sus encuentros.":state.season===ARCHIVE_SEASON?"ISL 2021/22 · Archivo histórico independiente. La selección de partidos actuales se limpia al abrir el archivo.":state.league===LIBYA?"Libia · "+state.season+". El módulo de equipos ofrece sus resultados; los campogramas actuales no tienen evidencia espacial incorporada.":!definition?.dataAvailable?scope+" · "+definition?.name+" · "+state.season+" · Sin datos incorporados de este torneo.":scope+" · "+definition.name+" · "+state.season+" · "+rows.length+" encuentros de esta competición y temporada. "+(state.mode==="all"?"Se incluyen los encuentros sin resultado; cada gráfico declara su propia cobertura.":"La selección se aplica al cambiar un encuentro.");
+ byId("analysisCompetitionNote").textContent=definition?.project==="india"&&!definition.dataAvailable?"El club se conserva como equipo de estudio. Sus partidos y mapas de la ISL quedan fuera de esta selección. La participación en este torneo está pendiente de incorporar sus registros.":"«Todos» se limita a la competición y temporada elegidas. Puedes conservar el mismo club al cambiar entre liga, copa y torneos continentales.";
+ byId("analysisLeagueLink").hidden=state.league!==LIBYA||state.season!==SEASON||!!state.routeError;
+ const source=byId("analysisCompetitionSource");source.hidden=!!state.routeError||!definition?.sourceUrl||definition.dataAvailable||definition.project!=="india";
+ if(!source.hidden)source.href=definition.sourceUrl;else source.removeAttribute("href");
 }
 
 function updateURL(){
@@ -86,14 +101,14 @@ function updateURL(){
  if(state.team)query.set("team",state.team);else query.delete("team");
  if(state.mode!=="all"&&state.matchKeys.length)query.set("matches",state.matchKeys.join(","));else query.delete("matches");
  if(state.basis!=="total")query.set("mapBasis",state.basis);else query.delete("mapBasis");
- if(state.league!==INDIA){query.delete("studyTeam");query.delete("studyFrom")}
+ if(getAnalysisCompetition(state.league)?.project!=="india"){query.delete("studyTeam");query.delete("studyFrom")}
  history.replaceState(null,"",url.pathname+url.search+url.hash);
 }
 
 function updateLinks(selection){
  const deep=byId("analysisDeepStudy"),back=byId("analysisBackTeam"),original=new URLSearchParams(location.search);
  deep.hidden=true;deep.removeAttribute("href");back.hidden=true;back.removeAttribute("href");
- if(state.league!==INDIA)return;
+ if(state.league!==INDIA||state.season!==SEASON||state.routeError)return;
  if(state.team&&["piloto-isl","rival"].includes(original.get("studyFrom"))){
   const route=readStudyTeamRoute("?"+new URLSearchParams({studyTeam:state.team,studyFrom:original.get("studyFrom")}));
   if(route.returnContext){back.href=route.returnContext.href;back.textContent=route.returnContext.label;back.hidden=false}
@@ -107,12 +122,21 @@ function updateLinks(selection){
 }
 
 function clearOutput(){
- state.model=null;
+ state.model=null;state.selection=null;
  for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
  for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote"])byId(id).textContent="";
  byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
  const player=byId("analysisPlayer");player.replaceChildren();option(player,"","Elige un jugador");player.disabled=true;
- Object.assign(byId("analysisOutput").dataset,{selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0"});
+ Object.assign(byId("analysisOutput").dataset,{season:state.season,competition:state.league,selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0"});
+}
+
+function openArchive({replace=false}={}){
+ // A season change invalidates pending responses before leaving this document.
+ state.baseController?.abort();state.controller?.abort();++state.baseVersion;++state.evidenceVersion;
+ state.baseController=null;state.controller=null;state.baseLoading=false;state.team="";state.matchKeys=[];state.playerKey="";
+ clearOutput();renderControls();updateLinks(null);byId("analysisRetry").hidden=true;
+ setStatus("loading","Abriendo el archivo independiente de ISL 2021/22…");
+ if(replace)location.replace(archiveURL);else location.assign(archiveURL);
 }
 function empty(holder,label){holder.replaceChildren();const box=make("div",undefined,"analysis-empty");box.append(make("strong","N/D"),make("p",label));holder.append(box)}
 function pitch(label,half=false){
@@ -170,7 +194,7 @@ function renderPlayer(){
 }
 function renderSources(selection,model){
  const root=byId("analysisSources");root.replaceChildren();
- const note=make("p",state.results?"Resultados consultados: "+formatCurrentStamp(state.results.checked_at)+". Mapas revisados: "+day(state.mapCatalog?.updatedAt)+".":"Lista de muestras locales. No se ha podido confirmar el calendario completo.","muted");root.append(note);
+ const note=make("p","Temporada "+selection.season+". "+(state.results?"Resultados consultados: "+formatCurrentStamp(state.results.checked_at)+". Mapas revisados: "+day(state.mapCatalog?.updatedAt)+".":"Lista de muestras locales. No se ha podido confirmar el calendario completo."),"muted");root.append(note);
  const table=make("table"),head=make("thead"),hr=make("tr");
  for(const text of ["Encuentro seleccionado","Mapas utilizados","Remates utilizados","Fuente"])hr.append(make("th",text));head.append(hr);table.append(head);
  const body=make("tbody"),heatIds=new Set(model?.heat.matchIds||[]),shotIds=new Set(model?.shotsFor.matchIds||[]);
@@ -187,13 +211,13 @@ function renderSources(selection,model){
 }
 function renderCoverage(selection,model){
  const node=byId("analysisCoverage");node.replaceChildren();
- for(const [value,title,detail] of [[selection.count,"Partidos seleccionados",selection.playedCount+" con resultado · "+selection.scheduledCount+" sin resultado"],[model.heat.matchIds.length+" / "+selection.count,"Con mapa de acciones",model.heat.available?number(model.heat.actions)+" acciones documentadas":"Acciones N/D"],[model.shotsFor.matchIds.length+" / "+selection.count,"Con remates localizados",model.shotsFor.available?number(model.shotsFor.events.length)+" remates documentados":"Remates N/D"]]){
+ for(const [value,title,detail] of [[selection.count,"Partidos de "+getAnalysisCompetition(selection.competition).shortName+" · "+selection.season,selection.playedCount+" con resultado · "+selection.scheduledCount+" sin resultado"],[model.heat.matchIds.length+" / "+selection.count,"Con mapa de acciones",model.heat.available?number(model.heat.actions)+" acciones documentadas":"Acciones N/D"],[model.shotsFor.matchIds.length+" / "+selection.count,"Con remates localizados",model.shotsFor.available?number(model.shotsFor.events.length)+" remates documentados":"Remates N/D"]]){
   const card=make("article");card.append(make("strong",value),make("span",title),make("small",detail));node.append(card);
  }
 }
 function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  state.model=model;const selection=state.selection,heat=model.heat,forShots=model.shotsFor,against=model.shotsAgainst;
- Object.assign(byId("analysisOutput").dataset,{selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length)});
+ Object.assign(byId("analysisOutput").dataset,{season:selection.season,competition:selection.competition,selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length)});
  renderCoverage(selection,model);renderSources(selection,model);byId("analysisCharts").hidden=!selection.count;
  const name=selection.teamName||"La competición",divisor=state.basis==="per_match"?heat.matchIds.length:1;
  byId("analysisHeatTitle").textContent=selection.teamName?"Mapa colectivo · "+name:"Mapa de la muestra de competición";
@@ -218,14 +242,28 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count;
  const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];
  byId("analysisRetry").hidden=loading||(!failures.length&&!state.baseWarnings.length);
- const message=scope+" · "+selection.count+" partidos seleccionados. Mapas: "+heat.matchIds.length+" de "+selection.count+". Remates: "+forShots.matchIds.length+" de "+selection.count+". "+(loading?"Comprobando las muestras restantes…":missing?"La cobertura es parcial; las medias solo usan los partidos con datos de cada indicador.":"Los campogramas corresponden a esta selección.");
+ const message=scope+" · "+getAnalysisCompetition(selection.competition).name+" · Temporada "+selection.season+" · "+selection.count+" partidos seleccionados. Mapas: "+heat.matchIds.length+" de "+selection.count+". Remates: "+forShots.matchIds.length+" de "+selection.count+". "+(loading?"Comprobando las muestras restantes…":missing?"La cobertura es parcial; las medias solo usan los partidos con datos de cada indicador.":"Los campogramas corresponden a esta selección.");
  setStatus(loading?"loading":warnings.length||missing?"partial":"ready",message+(warnings.length?" "+[...new Set(warnings)].join(" "):""));
 }
 
 async function loadSelection({write=true}={}){
  const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];clearOutput();
  if(write)updateURL();renderControls();updateLinks(null);
- if(state.routeError){setStatus("error",state.routeError);return}
+ if(state.routeError){setStatus("error",state.routeError);byId("analysisRetry").hidden=true;return}
+ if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive({replace:true});return}
+ const definition=getAnalysisCompetition(state.league);
+ if(!definition.dataAvailable){
+  if(state.baseLoading){state.baseController?.abort();++state.baseVersion;state.baseController=null;state.baseLoading=false;renderControls()}
+  try{state.selection=selectSpatialMatches(state.index||EMPTY_INDEX,{competition:state.league,season:state.season,team:state.team,mode:state.mode,matchKeys:state.matchKeys})}
+  catch(error){setStatus("error",String(error.message||error));byId("analysisRetry").hidden=true;return}
+  const coverage=byId("analysisCoverage");
+  for(const [title,detail] of [["Partidos · "+definition.shortName,"Sin registros incorporados en este análisis"],["Mapas de acciones","Sin evidencia de este torneo"],["Remates localizados","Sin evidencia de este torneo"]]){
+   const card=make("article");card.append(make("strong","N/D"),make("span",title),make("small",detail));coverage.append(card);
+  }
+  const message=(state.team?state.team+" · ":"")+definition.name+" · "+state.season+". N/D · Sin datos incorporados para analizar los partidos de esta competición.";
+  setStatus("unavailable",message+(state.league===LIBYA?" Puedes consultar sus resultados y equipos en el enlace superior.":" Los campogramas aparecerán cuando se incorporen registros de este torneo."));
+  byId("analysisRetry").hidden=true;return;
+ }
  if(state.baseLoading||!state.index){setStatus("loading","Consultando partidos y cobertura…");return}
  try{state.selection=selectSpatialMatches(state.index,{competition:state.league,season:state.season,team:state.team,mode:state.mode,matchKeys:state.mode==="all"?[]:state.matchKeys})}
  catch(error){setStatus("error",String(error.message||error));return}
@@ -318,7 +356,22 @@ async function loadBase(){
  await loadSelection({write:false});
 }
 
-byId("analysisCompetition").addEventListener("change",()=>{state.league=byId("analysisCompetition").value;state.season=SEASON;state.team="";state.matchKeys=[];state.playerKey="";state.routeError=null;void loadSelection()});
+function changeScope({keepTeam=false}={}){
+ if(!keepTeam)state.team="";
+ state.matchKeys=[];state.playerKey="";state.mode="all";state.routeError=null;
+ if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive();return}
+ updateURL();
+ if(!getAnalysisCompetition(state.league)?.dataAvailable){
+  state.baseController?.abort();++state.baseVersion;state.baseController=null;state.baseLoading=false;
+  void loadSelection({write:false});return;
+ }
+ if(!state.index&&!state.baseLoading)void loadBase();else void loadSelection({write:false});
+}
+byId("analysisCompetition").addEventListener("change",()=>{
+ const previous=getAnalysisCompetition(state.league);state.league=byId("analysisCompetition").value;state.season=SEASON;
+ changeScope({keepTeam:previous?.project==="india"&&getAnalysisCompetition(state.league)?.project==="india"});
+});
+byId("analysisSeason").addEventListener("change",()=>{state.season=byId("analysisSeason").value;changeScope()});
 byId("analysisTeam").addEventListener("change",()=>{state.team=byId("analysisTeam").value;state.matchKeys=[];state.playerKey="";state.routeError=null;void loadSelection()});
 byId("analysisMode").addEventListener("change",()=>{
  const previous=state.mode;state.mode=byId("analysisMode").value;
@@ -335,5 +388,14 @@ for(const [id,predicate] of [["analysisAllMatches",()=>true],["analysisWithMaps"
 byId("analysisBasis").addEventListener("change",()=>{state.basis=byId("analysisBasis").value;updateURL();if(state.model)renderModel(state.model,{loading:!!state.controller})});
 byId("analysisPlayer").addEventListener("change",()=>{state.playerKey=byId("analysisPlayer").value;renderPlayer()});
 byId("analysisRetry").addEventListener("click",()=>{state.mapCache.clear();state.spatialCache.clear();void loadBase()});
-window.addEventListener("popstate",()=>{Object.assign(state,readRoute());state.playerKey="";void loadSelection({write:false})});
-renderControls();void loadBase();
+function restoreRoute(){
+ Object.assign(state,readRoute());state.playerKey="";
+ if(!state.routeError&&state.league===INDIA&&state.season===SEASON&&!state.index&&!state.baseLoading)void loadBase();else void loadSelection({write:false});
+}
+window.addEventListener("popstate",restoreRoute);
+window.addEventListener("pageshow",event=>{if(event.persisted)restoreRoute()});
+renderControls();
+if(state.routeError){clearOutput();setStatus("error",state.routeError)}
+else if(state.league===INDIA&&state.season===ARCHIVE_SEASON)openArchive({replace:true});
+else if(!getAnalysisCompetition(state.league)?.dataAvailable)void loadSelection({write:false});
+else void loadBase();
