@@ -1,0 +1,180 @@
+{
+  "schema": "fa360.isl.additional-metrics-candidate-v1",
+  "status": "pending_interactive_verification",
+  "research_group": "passing_and_defense",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "season_id": "944",
+  "research_completed_at": "2026-12-11T07:13:22Z",
+  "results_cutoff": null,
+  "method": "Lectura web de enlaces reales de la página oficial de estadísticas, búsquedas restringidas al dominio oficial y contraste de tres perfiles previamente identificados. Sin URLs de categoría adivinadas ni endpoints privados.",
+  "index": {
+    "source_url": "https://www.indiansuperleague.com/stats",
+    "retrieval_ref": "turn471242007view0",
+    "source_crawl_label": "today",
+    "player_statistics_url": "https://www.indiansuperleague.com/stats/944-138-goals-player-statistics",
+    "player_statistics_ref": "turn783679577view0",
+    "observed_season_filter": "2026-27",
+    "observed_club_filter": "All"
+  },
+  "sources": {
+    "successful_passes": {
+      "source_url": "https://www.indiansuperleague.com/stats/944-189-successful-passes-player-statistics",
+      "scope": "player",
+      "season_id_from_observed_link": "944",
+      "link_observed_in": "https://www.indiansuperleague.com/stats",
+      "index_link_number": 73,
+      "checked_at": "2026-12-11T07:12:33Z",
+      "retrieval_status": "not_accessible_via_web_tool",
+      "retrieval_refs": [
+        "turn756107577view0",
+        "turn275539983view0"
+      ],
+      "observed_data_row_count": null,
+      "published_count": null,
+      "pagination_exhausted": null,
+      "usable_records": [],
+      "coverage_note": "El enlace oficial existe, pero clicar y abrir fallaron en la herramienta web. La disponibilidad real y los valores requieren navegación interactiva. No se asignan ceros."
+    },
+    "touches": {
+      "source_url": "https://www.indiansuperleague.com/stats/944-146-touches-player-statistics",
+      "scope": "player",
+      "season_id_from_observed_link": "944",
+      "link_observed_in": "https://www.indiansuperleague.com/stats",
+      "index_link_number": 92,
+      "checked_at": "2026-12-11T07:12:33Z",
+      "retrieval_status": "not_accessible_via_web_tool",
+      "retrieval_refs": [
+        "turn756107577view1",
+        "turn275539983view1"
+      ],
+      "observed_data_row_count": null,
+      "published_count": null,
+      "pagination_exhausted": null,
+      "usable_records": [],
+      "coverage_note": "Error de acceso en la lectura web, no ausencia estadística confirmada. La búsqueda devuelve temporada 614, excluida de este candidato 944."
+    },
+    "interceptions": {
+      "source_url": "https://www.indiansuperleague.com/stats/944-149-interceptions-player-statistics",
+      "scope": "player",
+      "season_id_from_observed_link": "944",
+      "link_observed_in": "https://www.indiansuperleague.com/stats",
+      "index_link_number": 93,
+      "checked_at": "2026-12-11T07:12:33Z",
+      "retrieval_status": "not_accessible_via_web_tool",
+      "retrieval_refs": [
+        "turn756107577view2",
+        "turn275539983view2"
+      ],
+      "observed_data_row_count": null,
+      "published_count": null,
+      "pagination_exhausted": null,
+      "usable_records": [],
+      "coverage_note": "Error de acceso al enlace 944; las filas halladas en búsqueda pertenecen a 614. No se traslada ningún valor histórico a 2026/27."
+    },
+    "successful_tackles": {
+      "source_url": null,
+      "scope": "player",
+      "season_id_from_observed_link": null,
+      "category_button_observed_in": "https://www.indiansuperleague.com/stats/944-138-goals-player-statistics",
+      "category_button_label": "Successful Tackles",
+      "retrieval_status": "category_button_observed_route_unresolved",
+      "retrieval_refs": [
+        "turn783679577view0"
+      ],
+      "observed_data_row_count": null,
+      "published_count": null,
+      "pagination_exhausted": null,
+      "usable_records": [],
+      "coverage_note": "El selector de jugadores contiene la categoría. El extractor no expone su URL, que debe obtenerse al accionar el filtro. No se ha inferido un identificador de categoría."
+    }
+  },
+  "scope_control": {
+    "source_url": "https://www.indiansuperleague.com/stats/944-186-successful-tackles-club-statistics",
+    "retrieval_ref": "turn756107577view3",
+    "scope": "club",
+    "eligible_for_player_collection": false,
+    "observed_season_filter": "2026-27",
+    "observed_heading": "Club Stats - successful tackles",
+    "observed_headers": [
+      "Rank",
+      "Club",
+      "Games Played",
+      "successful tackles"
+    ],
+    "observed_legend": [
+      "GP - Games Played",
+      "ST - Successful Tackles"
+    ],
+    "observed_data_row_count": 0,
+    "published_count": null,
+    "pagination_exhausted": null,
+    "note": "Cero filas recuperadas en esta representación, no cero entradas exitosas. El texto muestra Goals como filtro de categoría pese al título y leyenda ST; requiere comprobar el selector real."
+  },
+  "profile_checks": [
+    {
+      "isl_player_id": "10641",
+      "name": "Sandesh Jhingan",
+      "source_url": "https://www.indiansuperleague.com/players/defender-10641-sandesh-jhingan-profile",
+      "retrieval_ref": "turn701292505view0",
+      "source_crawl_label": "2 days ago",
+      "player_stat_values_retrieved": false,
+      "metric_season_verified": false,
+      "note": "Nombre y posición visibles; sección Player Stats sin cifras. El pie 2026-2027 no acredita la temporada de una métrica ausente. La biografía menciona Bengaluru y no se usa para reemplazar el club actual."
+    },
+    {
+      "isl_player_id": "2397",
+      "name": "Menno Robert Maria Koch",
+      "observed_profile_name": "Menno Koch",
+      "source_url": "https://www.indiansuperleague.com/players/defender-2397-menno-robert-maria-koch-profile",
+      "retrieval_ref": "turn701292505view1",
+      "source_crawl_label": "yesterday",
+      "player_stat_values_retrieved": false,
+      "metric_season_verified": false,
+      "note": "Nombre y posición visibles; título de página undefined. Sección Player Stats sin cifras ni temporada de métricas verificable."
+    },
+    {
+      "isl_player_id": "5171",
+      "name": "Carlos Javier Delgado Rodriguez",
+      "source_url": "https://www.indiansuperleague.com/players/defender-5171-carlos-javier-delgado-rodriguez-profile",
+      "retrieval_ref": "turn701292505view2",
+      "source_crawl_label": "1.9 years ago",
+      "observed_season": "2024/25",
+      "player_stat_values_retrieved": false,
+      "metric_season_verified": false,
+      "note": "Representación histórica 2024/25; descartada para temporada 944. No se toman de la biografía sus minutos, apariciones ni club."
+    }
+  ],
+  "rejected_search_results": [
+    {
+      "source_url": "https://www.indiansuperleague.com/stats/614-189-successful-passes-player-statistics",
+      "retrieval_ref": "turn275539983search1",
+      "reason": "season_id 614, título 2025/26"
+    },
+    {
+      "source_url": "https://www.indiansuperleague.com/stats/614-149-interceptions-player-statistics",
+      "retrieval_ref": "turn275539983search2",
+      "reason": "season_id 614, título 2025/26"
+    },
+    {
+      "source_url": "https://www.indiansuperleague.com/stats/614-146-touches-player-statistics",
+      "retrieval_ref": "turn938233170search2",
+      "reason": "season_id 614, título 2025/26; selector textual 2026-27 contradictorio, sin equivalencia autorizada"
+    },
+    {
+      "source_url": "https://www.indiansuperleague.com/stats/614-186-successful-tackles-club-statistics",
+      "retrieval_ref": "turn938233170search4",
+      "reason": "season_id 614 y ámbito club"
+    }
+  ],
+  "validation": {
+    "usable_player_records_obtained": 0,
+    "ready_for_integration": false,
+    "missing_values_imputed": false,
+    "historical_values_relabelled": false,
+    "private_endpoints_used": false,
+    "interactive_browser_verification_pending": true,
+    "minutes_available_for_per90": false
+  },
+  "players": []
+}

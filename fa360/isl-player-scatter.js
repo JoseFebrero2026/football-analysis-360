@@ -1,7 +1,7 @@
-/* FA360 · Published ISL totals: bivariate exploration, never per 90.
+/* FA360 · Published ISL totals and rates per appearance, never per 90.
  * Input rows come from the already validated, filtered season collection.
  */
-import {availablePlayerMetrics,metricOf,GOALKEEPER_METRIC_KEYS} from "./isl-player-current-engine.js?v=20261211-goalkeepers";
+import {availablePlayerMetrics,measuredMetricOf,formatMetricMeasure,validateComparisonBasis,GOALKEEPER_METRIC_KEYS} from "./isl-player-current-engine.js?v=20261211-per-appearance";
 import "../assets/fa360-club-theme.js";
 
 // Match the official club IDs to the identity catalog already used by the site.
@@ -21,31 +21,44 @@ export function scatterClubCrest(clubId){
  return null;
 }
 
-export function buildPlayerScatter(data,rows,xKey,yKey){
+export function buildPlayerScatter(data,rows,xKey,yKey,{basis="total"}={}){
+ validateComparisonBasis(basis);
  const definitions=availablePlayerMetrics(data),x=definitions.find(m=>m.key===xKey),y=definitions.find(m=>m.key===yKey);
  if(!x||!y||xKey===yKey)throw Error("Selecciona dos métricas publicadas distintas.");
  const groups=new Map(),points=[];let missing=0,incompatible=0;
  for(const p of rows){
-  const a=metricOf(p,xKey),b=metricOf(p,yKey);
+  const a=measuredMetricOf(p,xKey,basis),b=measuredMetricOf(p,yKey,basis);
   if(!a.available||!b.available){missing++;continue}
   // Different appearances for the two axes do not describe the same exposure.
   if(a.appearances!==b.appearances){incompatible++;continue}
-  const point={id:p.isl_player_id,name:p.name,club:p.club_name,clubId:p.club_id,x:a.value,y:b.value,appearances:a.appearances};
+  const point={id:p.isl_player_id,name:p.name,club:p.club_name,clubId:p.club_id,x:a.measuredValue,y:b.measuredValue,appearances:a.appearances};
+  if(basis==="per_appearance"){point.xTotal=a.value;point.yTotal=b.value}
   points.push(point);
   const key=point.x+","+point.y;
   if(!groups.has(key))groups.set(key,{key,x:point.x,y:point.y,players:[]});
   groups.get(key).players.push(point);
  }
- return {x,y,points,groups:[...groups.values()],population:rows.length,missing,incompatible,
-  xMax:Math.max(1,...points.map(p=>p.x)),yMax:Math.max(1,...points.map(p=>p.y)),
+ const maximum=key=>basis==="total"?Math.max(1,...points.map(p=>p[key])):Math.max(0,...points.map(p=>p[key]))||1;
+ return {x,y,basis,points,groups:[...groups.values()],population:rows.length,missing,incompatible,
+  xMax:maximum("x"),yMax:maximum("y"),
   appearancesDiffer:new Set(points.map(p=>p.appearances)).size>1,
   sourceDatesDiffer:data.sources[xKey].checked_at!==data.sources[yKey].checked_at,
   sources:[data.sources[xKey],data.sources[yKey]]};
 }
 
-function ticks(max){
- const step=Math.max(1,Math.ceil(max/5)),last=Math.ceil(max/step)*step;
- return Array.from({length:last/step+1},(_,i)=>i*step);
+export function playerScatterTicks(max,basis="total"){
+ validateComparisonBasis(basis);
+ if(!Number.isFinite(max)||max<0)throw Error("Escala de dispersión inválida.");
+ if(basis==="total"){
+  const step=Math.max(1,Math.ceil(max/5)),last=Math.ceil(Math.max(1,max)/step)*step;
+  return Array.from({length:last/step+1},(_,i)=>i*step);
+ }
+ const domain=max||1,rough=domain/5,magnitude=10**Math.floor(Math.log10(rough)),normal=rough/magnitude;
+ const step=(normal<=1?1:normal<=2?2:normal<=5?5:10)*magnitude;
+ const count=Math.ceil(domain/step-1e-12);
+ // Round only the axis decoration to suppress binary artefacts. Player coordinates
+ // and grouping keys always keep the unrounded quotient from the source values.
+ return Array.from({length:count+1},(_,i)=>Number((i*step).toPrecision(12)));
 }
 
 export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
@@ -63,7 +76,13 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
  const chart=make("div",null,"icp-scatter-chart"),detail=make("div",null,"icp-scatter-detail"),sources=make("p",null,"icp-note");
  detail.setAttribute("aria-live","polite");panel.append(summary,controls,status,chart,detail,sources);
  panel.hidden=true;host.append(panel);
- let data=null,rows=[],selected=[],active=null,lastX="",lastY="",lastScope="all";
+ let data=null,rows=[],selected=[],active=null,lastX="",lastY="",lastScope="all",basis="total";
+ const axisLabel=metric=>metric.label+(basis==="per_appearance"?" / PJ":"");
+ const measured=value=>formatMetricMeasure(value,basis);
+ function playerExposure(player,model){
+  if(basis!=="per_appearance")return player.appearances+" PJ";
+  return model.x.label+": "+measured(player.x)+" / PJ ("+player.xTotal+" / "+player.appearances+" PJ) · "+model.y.label+": "+measured(player.y)+" / PJ ("+player.yTotal+" / "+player.appearances+" PJ)";
+ }
  const stamp=s=>new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(s))+" · Madrid";
  function selectOptions(control,defs,value){
   control.replaceChildren();
@@ -74,13 +93,13 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
   const focusedPlayerId=detail.contains(doc.activeElement)?doc.activeElement.dataset.scatterPlayerId:null;
   detail.replaceChildren();
   if(!group){detail.append(make("p","Selecciona un punto para consultar sus jugadores y añadirlos a la comparación."));return}
-  detail.append(make("strong",model.x.label+": "+group.x+" · "+model.y.label+": "+group.y+" · "+group.players.length+" jugador(es)"));
+  detail.append(make("strong",axisLabel(model.x)+": "+measured(group.x)+" · "+axisLabel(model.y)+": "+measured(group.y)+" · "+group.players.length+" jugador(es)"));
   const list=make("ul");
   for(const p of group.players){
    const li=make("li"),label=make("span",null,"icp-scatter-player-label"),button=make("button",selected.includes(p.id)?"Quitar":"Añadir a comparación");
    const crest=styleSelect.value==="crests"?scatterClubCrest(p.clubId):null;
    if(crest){const img=make("img",null,"icp-scatter-detail-crest");img.alt="";img.width=24;img.height=24;img.addEventListener("error",()=>img.remove(),{once:true});img.src=crest;label.append(img)}
-   label.append(doc.createTextNode(p.name+" · "+p.club+" · "+p.appearances+" PJ"));
+   label.append(doc.createTextNode(p.name+" · "+p.club+" · "+playerExposure(p,model)));
    button.type="button";button.dataset.scatterPlayerId=p.id;button.setAttribute("aria-label",(selected.includes(p.id)?"Quitar a ":"Añadir a ")+p.name);button.addEventListener("click",()=>onToggle(p.id));li.append(label,button);list.append(li);
   }
   detail.append(list);
@@ -88,27 +107,32 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
  }
  function render(){
   if(!data||panel.hidden||!panel.open)return;
-  const model=buildPlayerScatter(data,rows,xSelect.value,ySelect.value);
+  const model=buildPlayerScatter(data,rows,xSelect.value,ySelect.value,{basis});
   status.textContent=model.points.length+" de "+model.population+" jugadores filtrados con ambas métricas y PJ compatibles. "+model.missing+" sin alguna cifra; "+model.incompatible+" con PJ distintos entre ejes.";
   chart.replaceChildren();sources.replaceChildren();
-  sources.append(doc.createTextNode("Totales publicados · "+data.season+". Corte de partidos: "+(data.results_cutoff||"no declarado")+". "+(model.sourceDatesDiffer?"Los ejes proceden de consultas distintas; los PJ coincidentes no acreditan un corte común. ":"")+"Sin tasas por 90. Los PJ pueden diferir entre jugadores; no es un ranking de calidad. Las coincidencias se agrupan con su número de jugadores; si falta un escudo se conserva el punto. El tamaño de los marcadores se adapta al espacio, sin representar otra métrica. Fuentes: "));
+  const measureNote=basis==="per_appearance"?"Valores por partido disputado (total / PJ). Cada aparición cuenta igual, aunque dure menos de 90 minutos. ":"Totales publicados. ";
+  const keeperNote=basis==="per_appearance"&&[model.x.key,model.y.key].includes("clean_sheets")?"Porterías a cero / PJ expresa una frecuencia de partidos, no el porcentaje de remates detenidos. ":"";
+  sources.append(doc.createTextNode(measureNote+data.season+". Corte de partidos: "+(data.results_cutoff||"no declarado")+". "+(model.sourceDatesDiffer?"Los ejes proceden de consultas distintas; los PJ coincidentes no acreditan un corte común. ":"")+"Sin tasas por 90. "+keeperNote+"Los PJ pueden diferir entre jugadores; no es un ranking de calidad. Las coincidencias se agrupan con su número de jugadores; si falta un escudo se conserva el punto. El tamaño de los marcadores se adapta al espacio, sin representar otra métrica. Fuentes: "));
   for(const [i,s] of model.sources.entries()){
    if(i)sources.append(doc.createTextNode(" · "));
    const link=make("a",i?model.y.label:model.x.label);link.href=s.source_url;link.target="_blank";link.rel="noopener noreferrer";sources.append(link,doc.createTextNode(" · consulta "+stamp(s.checked_at)));
   }
   if(!model.points.length){active=null;chart.append(make("p","N/D · No hay jugadores con ambas métricas compatibles en esta selección."));showDetail(model,null);return}
-  const xt=ticks(model.xMax),yt=ticks(model.yMax),xEnd=xt.at(-1),yEnd=yt.at(-1),L=58,R=22,T=18,B=68,W=680,H=410;
+  const xt=playerScatterTicks(model.xMax,basis),yt=playerScatterTicks(model.yMax,basis),xEnd=xt.at(-1),yEnd=yt.at(-1),L=58,R=22,T=18,B=68,W=680,H=410;
+  const tickLabel=(value,axisTicks)=>basis==="total"?String(value):new Intl.NumberFormat("es-ES",{maximumFractionDigits:Math.min(20,Math.max(0,-Math.floor(Math.log10(axisTicks[1]||1))))}).format(value);
   const X=n=>L+n/xEnd*(W-L-R),Y=n=>H-B-n/yEnd*(H-T-B);
   const locations=model.groups.map(group=>({group,x:X(group.x),y:Y(group.y)})),nodes=new Map();
   // Keep the published coordinates exact. Only marker decoration shrinks in dense areas.
   for(const point of locations){
    const distance=Math.min(Infinity,...locations.filter(other=>other!==point).map(other=>Math.hypot(other.x-point.x,other.y-point.y)));
-   point.radiusLimit=Math.max(0,(distance-3)/2); // leave room for the selected marker's stroke
+   // Quotients can be arbitrarily close. Keep a visible centre without rounding,
+   // shifting or merging their numerical positions; pointer selection stays nearest.
+   point.radiusLimit=Math.max(basis==="per_appearance"?0.5:0,(distance-3)/2);
   }
-  const plot=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"group","aria-label":model.x.label+" frente a "+model.y.label+", totales publicados"});
-  for(const tick of xt){plot.append(svg("line",{x1:X(tick),y1:T,x2:X(tick),y2:H-B,class:"icp-scatter-grid"}),svg("text",{x:X(tick),y:H-B+19,"text-anchor":"middle",class:"icp-scatter-tick"},tick))}
-  for(const tick of yt){plot.append(svg("line",{x1:L,y1:Y(tick),x2:W-R,y2:Y(tick),class:"icp-scatter-grid"}),svg("text",{x:L-9,y:Y(tick)+4,"text-anchor":"end",class:"icp-scatter-tick"},tick))}
-  plot.append(svg("line",{x1:L,y1:H-B,x2:W-R,y2:H-B,class:"icp-scatter-axis"}),svg("line",{x1:L,y1:T,x2:L,y2:H-B,class:"icp-scatter-axis"}),svg("text",{x:(L+W-R)/2,y:H-15,"text-anchor":"middle",class:"icp-scatter-label"},model.x.label+" · total"),svg("text",{transform:"translate(15 "+((T+H-B)/2)+") rotate(-90)","text-anchor":"middle",class:"icp-scatter-label"},model.y.label+" · total"));
+  const plot=svg("svg",{viewBox:"0 0 "+W+" "+H,role:"group","aria-label":axisLabel(model.x)+" frente a "+axisLabel(model.y)+(basis==="per_appearance"?", valores por partido disputado":", totales publicados")});
+  for(const tick of xt){plot.append(svg("line",{x1:X(tick),y1:T,x2:X(tick),y2:H-B,class:"icp-scatter-grid"}),svg("text",{x:X(tick),y:H-B+19,"text-anchor":"middle",class:"icp-scatter-tick"},tickLabel(tick,xt)))}
+  for(const tick of yt){plot.append(svg("line",{x1:L,y1:Y(tick),x2:W-R,y2:Y(tick),class:"icp-scatter-grid"}),svg("text",{x:L-9,y:Y(tick)+4,"text-anchor":"end",class:"icp-scatter-tick"},tickLabel(tick,yt)))}
+  plot.append(svg("line",{x1:L,y1:H-B,x2:W-R,y2:H-B,class:"icp-scatter-axis"}),svg("line",{x1:L,y1:T,x2:L,y2:H-B,class:"icp-scatter-axis"}),svg("text",{x:(L+W-R)/2,y:H-15,"text-anchor":"middle",class:"icp-scatter-label"},basis==="per_appearance"?axisLabel(model.x):model.x.label+" · total"),svg("text",{transform:"translate(15 "+((T+H-B)/2)+") rotate(-90)","text-anchor":"middle",class:"icp-scatter-label"},basis==="per_appearance"?axisLabel(model.y):model.y.label+" · total"));
   let current=model.groups.find(g=>g.key===active)||null;active=current?.key??null;
   const activate=group=>{active=group.key;showDetail(model,group)};
   function activatePointer(event,fallback){
@@ -123,11 +147,11 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
   }
   for(const point of locations){
    const group=point.group;
-   const g=svg("g",{transform:"translate("+point.x+" "+point.y+")",class:"icp-scatter-point",tabindex:0,role:"button","aria-label":model.x.label+" "+group.x+", "+model.y.label+" "+group.y+", "+group.players.length+" jugadores: "+group.players.map(p=>p.name).join(", "),"data-coordinate":group.key,"data-selected":String(group.players.some(p=>selected.includes(p.id)))});
+   const g=svg("g",{transform:"translate("+point.x+" "+point.y+")",class:"icp-scatter-point",tabindex:0,role:"button","aria-label":axisLabel(model.x)+" "+measured(group.x)+", "+axisLabel(model.y)+" "+measured(group.y)+", "+group.players.length+" jugadores: "+group.players.map(p=>p.name).join(", "),"data-coordinate":group.key,"data-selected":String(group.players.some(p=>selected.includes(p.id)))});
    const crest=styleSelect.value==="crests"&&group.players.length===1?scatterClubCrest(group.players[0].clubId):null;
    const preferredRadius=group.players.length===1?(crest?11:4.8):Math.min(13,7+Math.sqrt(group.players.length));
    const radius=Math.min(preferredRadius,point.radiusLimit),scale=radius/preferredRadius;
-   g.append(svg("title",{},group.players.map(p=>p.name+" · "+p.appearances+" PJ").join("\n")),svg("circle",{r:Math.max(preferredRadius+3,9),class:"icp-scatter-hit"}),svg("circle",{r:radius,class:crest?"icp-scatter-dot icp-scatter-crest-ring":"icp-scatter-dot"}));
+   g.append(svg("title",{},group.players.map(p=>p.name+" · "+playerExposure(p,model)).join("\n")),svg("circle",{r:Math.max(preferredRadius+3,9),class:"icp-scatter-hit"}),svg("circle",{r:radius,class:crest?"icp-scatter-dot icp-scatter-crest-ring":"icp-scatter-dot"}));
    if(crest){
     const side=Math.min(18,radius*Math.SQRT2);
     const img=svg("image",{href:crest,x:-side/2,y:-side/2,width:side,height:side,preserveAspectRatio:"xMidYMid meet",class:"icp-scatter-crest","aria-hidden":"true"});
@@ -148,7 +172,9 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
  }
  xSelect.addEventListener("change",()=>change("x"));ySelect.addEventListener("change",()=>change("y"));panel.addEventListener("toggle",render);
  styleSelect.addEventListener("change",render);
- return {open(){panel.open=true},update(next,filtered,ids,{scope="all"}={}){
+ return {open(){panel.open=true},update(next,filtered,ids,{scope="all",basis:nextBasis="total"}={}){
+  validateComparisonBasis(nextBasis);
+  if(basis!==nextBasis){active=null;basis=nextBasis}
   data=next;rows=filtered;selected=ids.slice();
   if(scope!==lastScope){active=null;lastX="";lastY="";lastScope=scope}
   const defs=availablePlayerMetrics(next).filter(metric=>scope!=="goalkeepers"||GOALKEEPER_METRIC_KEYS.includes(metric.key));panel.hidden=defs.length<2;

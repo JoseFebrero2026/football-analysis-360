@@ -7,7 +7,7 @@ const {fixture} = createRequire(import.meta.url)("./fixtures/isl-player-current.
 test("ISL: el contexto conserva orden de IDs y métrica con la colección validada", () => {
   const data = fixture(), ids = data.players.slice(0, 3).map(player => player.isl_player_id).reverse();
   const before = structuredClone(data);
-  assert.deepEqual(readComparisonContext(comparisonQuery(ids, "assists"), data), {selected:ids, metric:"assists", notice:""});
+  assert.deepEqual(readComparisonContext(comparisonQuery(ids, "assists"), data), {selected:ids, metric:"assists", basis:"total", notice:""});
   assert.deepEqual(data, before);
 });
 
@@ -30,7 +30,7 @@ test("ISL: selección malformada, repetida, ambigua o de más de cinco se rechaz
 
 test("ISL: el enlace vacío admite navegación y una métrica desconocida usa categoría publicada", () => {
   const data = fixture();
-  assert.deepEqual(readComparisonContext("", data), {selected:[], metric:"goals", notice:""});
+  assert.deepEqual(readComparisonContext("", data), {selected:[], metric:"goals", basis:"total", notice:""});
   assert.equal(comparisonQuery([], "shots"), "?metric=shots");
   const result = readComparisonContext("?compare="+data.players[0].isl_player_id+"&metric=xg", data);
   assert.equal(result.metric, "goals");
@@ -70,4 +70,45 @@ test("ISL: el serializador no acepta datos arbitrarios y el lector exige ámbito
   assert.throws(() => comparisonQuery(["1"], "xg"), /Métrica/);
   const wrong = fixture(); wrong.season = "2025/26";
   assert.throws(() => readComparisonContext("?compare=1001", wrong), /temporada/);
+});
+
+test("ISL: la base por PJ recorre la selección, el caso y el enlace de retorno", () => {
+  const data = fixture(), ids = ["1002", "1001"], basis = "per_appearance";
+  const query = comparisonQuery(ids, "assists", basis);
+  assert.deepEqual(readComparisonContext(query, data), {selected:ids, metric:"assists", basis, notice:""});
+  for (const from of ["scouting", "directorio-jugadores"]) {
+    const outbound = new URL(buildComparisonLink("caso-goa-kerala", ids, "assists", {from, basis}), "https://fa360.example/");
+    assert.equal(outbound.searchParams.get("basis"), basis);
+    const returned = new URL(studyComparisonReturnLink(outbound.search), outbound);
+    assert.equal(returned.pathname, "/" + from + ".html"); assert.equal(returned.hash, "#islCurrentPlayers");
+    assert.deepEqual(readComparisonContext(returned.search, data), {selected:ids, metric:"assists", basis, notice:""});
+    const direct = new URL(buildComparisonLink(from, ids, "assists", {basis}), "https://fa360.example/");
+    assert.equal(direct.searchParams.get("basis"), basis);
+  }
+});
+
+test("ISL: enlaces anteriores y total explícito conservan el modo total", () => {
+  const data = fixture(), ids = ["1001", "1002"];
+  assert.equal(comparisonQuery(ids, "goals", "total"), comparisonQuery(ids, "goals"));
+  assert.equal(readComparisonContext("?compare=1001,1002&metric=goals", data).basis, "total");
+  assert.deepEqual(readComparisonContext("?compare=1001,1002&metric=goals&basis=total", data), {selected:ids, metric:"goals", basis:"total", notice:""});
+  const safe = readComparisonContext("?compare=1001,1002&metric=xg&basis=per_appearance", data);
+  assert.equal(safe.metric, "goals"); assert.equal(safe.basis, "per_appearance");
+});
+
+test("ISL: base ausente, desconocida o ambigua no habilita por90 ni pierde las identidades válidas", () => {
+  const data = fixture(), prefix = "?compare=1001,1002&metric=goals";
+  for (const parameter of ["basis=", "basis=per90", "basis=per_90", "basis=unknown", "basis=%3Cscript%3E", "basis=per_appearance&basis=total", "basis=per_appearance&basis=per_appearance"]) {
+    const result = readComparisonContext(prefix + "&" + parameter, data);
+    assert.deepEqual(result.selected, ["1001", "1002"]); assert.equal(result.metric, "goals"); assert.equal(result.basis, "total");
+    assert.match(result.notice, /base de comparación.*totales publicados/);
+    const returned = new URL(studyComparisonReturnLink(prefix + "&" + parameter), "https://fa360.example/");
+    assert.equal(readComparisonContext(returned.search, data).basis, "total");
+  }
+  for (const basis of ["per90", "per_90", "", null, {}, 90]) {
+    assert.throws(() => comparisonQuery(["1001", "1002"], "goals", basis), /Base de comparación/);
+    assert.throws(() => buildComparisonLink("scouting", ["1001", "1002"], "goals", {basis}), /Base de comparación/);
+  }
+  assert.equal(readComparisonContext(null, data).basis, "total");
+  assert.equal(readComparisonContext("?" + "x".repeat(4097), data).basis, "total");
 });
