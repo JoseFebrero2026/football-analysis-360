@@ -2,7 +2,7 @@ import {buildAvailableMatchStudy, filterMatchStudyEvents} from "./match-study-en
 import {validateMatchStudyCatalog, readStudyMatchSelection} from "./match-study-catalog.js?v=20261210-selectable-study";
 import {matchStudyEditorial} from "./match-study-editorial.js?v=20261210-selectable-study";
 import {mountStudyVideoReferences} from "./match-study-video-references.js?v=20261210-startup";
-import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261211-per-appearance";
+import {studyComparisonReturnLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
 import {canonicalStudyTeam,readTeamStudyContext} from "./team-study-context.js?v=20261210-team-studies";
 
 const CATALOG="./data/verified/isl-match-study-catalog.json";

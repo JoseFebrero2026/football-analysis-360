@@ -1,0 +1,295 @@
+{
+  "schema": "fa360.gsa.identity-and-scope-candidates.v1",
+  "status": "research_only",
+  "query_window": {
+    "started_at": "2026-12-11T07:55:31Z",
+    "ended_at": "2026-12-11T07:57:05Z"
+  },
+  "supersedes_no_existing_snapshot": true,
+  "baseline_research": "data/candidates/isl-minutes-research-2026-12-11.json",
+  "research_objective": "Check source-coherent numerator/minutes observations and cross-provider identity evidence without combining provider statistics.",
+  "records": [
+    {
+      "provider": "Global Sports Archive",
+      "provider_player_id": "440286",
+      "name_as_published": "Chiki",
+      "club_as_published": "FC Goa",
+      "provider_team_id": "782",
+      "season_as_published": "Indian Super League 2026/2027",
+      "source_url": "https://globalsportsarchive.com/en/soccer/athlete/chiki/440286/",
+      "source_ref": "turn819413756view0",
+      "capture_window": {
+        "started_at": "2026-12-11T07:55:31Z",
+        "ended_at": "2026-12-11T07:57:05Z"
+      },
+      "observed_in_one_season_performance_block": {
+        "appearances": 8,
+        "minutes": 686,
+        "goals": 7,
+        "assists": 0
+      },
+      "raw_labels": [
+        "App",
+        "Mins",
+        "Goals",
+        "Assists"
+      ],
+      "derived_rates": null,
+      "declared_results_cutoff": null,
+      "latest_completed_match_listed_in_this_read": "2026-12-09",
+      "latest_match_is_not_assumed_results_cutoff": true,
+      "identity_mapping_candidate": {
+        "isl_player_id": "186472",
+        "isl_name": "Christian Borrego Isabel",
+        "isl_club_id": "496",
+        "official_profile_url": "https://www.indiansuperleague.com/players/forward-186472-christian-borrego-isabel-profile",
+        "status": "corroborated_by_same_fixture_pending_independent_review",
+        "inference": true,
+        "provider_published_crosswalk": false,
+        "fixture_key": "goa_kerala_20261129",
+        "shirt_number_in_both_lineups": 9,
+        "matched_on": [
+          "same_match_date",
+          "home_and_away_clubs",
+          "final_score",
+          "venue",
+          "same_team_in_lineup",
+          "shirt_number",
+          "profile_links_resolving_each_provider_id"
+        ],
+        "profile_link_evidence": {
+          "isl_ref": "turn584739959view1",
+          "gsa_ref": "turn116205128view2"
+        }
+      },
+      "same_scope_assessment": {
+        "provider_confirmed": true,
+        "competition_and_season_explicit": true,
+        "numerators_and_minutes_co_displayed": true,
+        "within_record_temporal_alignment": "Co-displayed aggregates; explicit statistical cutoff absent.",
+        "common_cutoff_across_players_proven": false,
+        "complete_match_coverage_audited": false,
+        "minutes_counting_convention": "Not established beyond published Mins label.",
+        "assists_definition": "Not established beyond published Assists label."
+      },
+      "unobserved_in_same_block": [
+        "shots",
+        "chances_created",
+        "saves",
+        "clean_sheets"
+      ],
+      "integrated": false,
+      "eligible_for_per90_integration": false
+    },
+    {
+      "provider": "Global Sports Archive",
+      "provider_player_id": "526537",
+      "name_as_published": "Muhammed Nemil",
+      "club_as_published": "FC Goa",
+      "provider_team_id": "782",
+      "season_as_published": "Indian Super League 2026/2027",
+      "source_url": "https://globalsportsarchive.com/en/soccer/athlete/muhammed-nemil/526537/",
+      "source_ref": "turn819413756view1",
+      "capture_window": {
+        "started_at": "2026-12-11T07:55:31Z",
+        "ended_at": "2026-12-11T07:57:05Z"
+      },
+      "observed_in_one_season_performance_block": {
+        "appearances": 8,
+        "minutes": 589,
+        "goals": 4,
+        "assists": 2
+      },
+      "raw_labels": [
+        "App",
+        "Mins",
+        "Goals",
+        "Assists"
+      ],
+      "derived_rates": null,
+      "declared_results_cutoff": null,
+      "latest_completed_match_listed_in_this_read": "2026-12-09",
+      "latest_match_is_not_assumed_results_cutoff": true,
+      "identity_mapping_candidate": {
+        "isl_player_id": "157105",
+        "isl_name": "Muhammed Nemil Valiyattil",
+        "isl_club_id": "496",
+        "official_profile_url": "https://www.indiansuperleague.com/players/forward-157105-muhammed-nemil-valiyattil-profile",
+        "status": "corroborated_by_same_fixture_pending_independent_review",
+        "inference": true,
+        "provider_published_crosswalk": false,
+        "fixture_key": "goa_kerala_20261129",
+        "shirt_number_in_both_lineups": 44,
+        "matched_on": [
+          "same_match_date",
+          "home_and_away_clubs",
+          "final_score",
+          "venue",
+          "same_team_in_lineup",
+          "shirt_number",
+          "profile_links_resolving_each_provider_id"
+        ],
+        "profile_link_evidence": {
+          "isl_ref": "turn584739959view2",
+          "gsa_ref": "turn116205128view3"
+        }
+      },
+      "same_scope_assessment": {
+        "provider_confirmed": true,
+        "competition_and_season_explicit": true,
+        "numerators_and_minutes_co_displayed": true,
+        "within_record_temporal_alignment": "Co-displayed aggregates; explicit statistical cutoff absent.",
+        "common_cutoff_across_players_proven": false,
+        "complete_match_coverage_audited": false,
+        "minutes_counting_convention": "Not established beyond published Mins label.",
+        "assists_definition": "Not established beyond published Assists label."
+      },
+      "unobserved_in_same_block": [
+        "shots",
+        "chances_created",
+        "saves",
+        "clean_sheets"
+      ],
+      "integrated": false,
+      "eligible_for_per90_integration": false
+    },
+    {
+      "provider": "Global Sports Archive",
+      "provider_player_id": "289876",
+      "name_as_published": "Gurmeet Singh",
+      "club_as_published": "NorthEast United FC",
+      "provider_team_id": "823",
+      "season_as_published": "Indian Super League 2026/2027",
+      "source_url": "https://globalsportsarchive.com/en/soccer/athlete/gurmeet-singh/289876/",
+      "source_ref": "turn819413756view2",
+      "capture_window": {
+        "started_at": "2026-12-11T07:55:31Z",
+        "ended_at": "2026-12-11T07:57:05Z"
+      },
+      "observed_in_one_season_performance_block": {
+        "appearances": 9,
+        "minutes": 810,
+        "goals": 0,
+        "assists": 0
+      },
+      "raw_labels": [
+        "App",
+        "Mins",
+        "Goals",
+        "Assists"
+      ],
+      "derived_rates": null,
+      "declared_results_cutoff": null,
+      "latest_completed_match_listed_in_this_read": null,
+      "latest_match_is_not_assumed_results_cutoff": true,
+      "identity_mapping_candidate": {
+        "isl_player_id": "55664",
+        "isl_name": "Gurmeet Singh",
+        "isl_club_id": "504",
+        "official_profile_url": "https://www.indiansuperleague.com/players/goalkeeper-55664-gurmeet-singh-profile",
+        "status": "corroborated_by_same_fixture_pending_independent_review",
+        "inference": true,
+        "provider_published_crosswalk": false,
+        "fixture_key": "ne_chennaiyin_20261206",
+        "shirt_number_in_both_lineups": 1,
+        "matched_on": [
+          "same_match_date",
+          "home_and_away_clubs",
+          "final_score",
+          "venue",
+          "same_team_in_lineup",
+          "shirt_number",
+          "profile_links_resolving_each_provider_id"
+        ],
+        "profile_link_evidence": {
+          "isl_ref": "turn967591188view1",
+          "gsa_ref": "turn967591188view2"
+        }
+      },
+      "same_scope_assessment": {
+        "provider_confirmed": true,
+        "competition_and_season_explicit": true,
+        "numerators_and_minutes_co_displayed": true,
+        "within_record_temporal_alignment": "Co-displayed aggregates; explicit statistical cutoff absent.",
+        "common_cutoff_across_players_proven": false,
+        "complete_match_coverage_audited": false,
+        "minutes_counting_convention": "Not established beyond published Mins label.",
+        "assists_definition": "Not established beyond published Assists label."
+      },
+      "unobserved_in_same_block": [
+        "shots",
+        "chances_created",
+        "saves",
+        "clean_sheets"
+      ],
+      "integrated": false,
+      "eligible_for_per90_integration": false
+    }
+  ],
+  "fixture_evidence": {
+    "goa_kerala_20261129": {
+      "date": "2026-11-29",
+      "home": "FC Goa",
+      "away": "Kerala Blasters FC",
+      "score": "2-3",
+      "venue": "Pandit Jawaharlal Nehru Stadium, Goa",
+      "isl_match_id": "194669",
+      "isl_match_url": "https://www.indiansuperleague.com/matchcentre/194669",
+      "gsa_match_id": "4537380",
+      "gsa_match_url": "https://globalsportsarchive.com/en/soccer/match/2026-11-29/fc-goa-vs-kerala-blasters-fc/4537380",
+      "isl_refs": [
+        "turn967591188view0"
+      ],
+      "gsa_refs": [
+        "turn584739959view3",
+        "turn116205128view0"
+      ]
+    },
+    "ne_chennaiyin_20261206": {
+      "date": "2026-12-06",
+      "home": "NorthEast United FC",
+      "away": "Chennaiyin FC",
+      "score": "1-3",
+      "venue": "Indira Gandhi Athletic Stadium, Guwahati",
+      "isl_match_id": "194678",
+      "isl_match_url": "https://www.indiansuperleague.com/matchcentre/194678",
+      "gsa_match_id": "4537389",
+      "gsa_match_url": "https://globalsportsarchive.com/en/soccer/match/2026-12-06/north-east-united-fc-vs-chennaiyin-fc/4537389/overview",
+      "isl_refs": [
+        "turn514919996view1"
+      ],
+      "gsa_refs": [
+        "turn618256697view0"
+      ]
+    }
+  },
+  "alias_corroboration": {
+    "isl_player_id": "186472",
+    "alias": "Chiki",
+    "official_name_in_article": "Christian Borrego",
+    "source_url": "https://www.indiansuperleague.com/news/chiki-treble-powers-fc-goa-past-odisha-fc-in-eight-goal-thriller",
+    "source_ref": "turn584739959view0"
+  },
+  "identity_cautions": [
+    "No public provider-to-provider ID crosswalk was found. Proposed mappings are explicit inferences from the same fixture/team/shirt and actual profile links.",
+    "No date-of-birth match was established from the GSA pages recovered.",
+    "GSA labels Chiki and Nemil as midfielders whereas ISL labels them forwards; these labels are not reconciled or imported.",
+    "Chiki height differs: GSA 171 cm, ISL 170 cm. Height was excluded from the identity match."
+  ],
+  "recovery_notes": [
+    "Current GSA profile reads now co-display the eight-match Nemil aggregate; earlier stale representations remain historical research evidence.",
+    "The exact last included match is not declared. A latest listed match does not establish a results cutoff or prove full coverage.",
+    "FBref disagreement is not a rejection criterion for an independent GSA dataset. No FBref number was used in these records.",
+    "No same-block saves/minutes or clean-sheets/minutes observation was recovered for Gurmeet; zero goals and assists must not be interpreted as keeper performance coverage."
+  ],
+  "decisions": {
+    "statistics_providers_combined": false,
+    "integrated": false,
+    "per90_enabled": false,
+    "published_minutes_inferred_from_appearances": false,
+    "identity_mapping_requires_parent_review": true,
+    "candidate_use": "Potential separate GSA dataset for goals/assists with published minutes, preserving its own scope, definitions, capture and undeclared cutoff.",
+    "demo_priority": "Keep existing verified ISL per-appearance mode; research does not block the 14 December demonstration.",
+    "production_dataset_modified": false
+  }
+}

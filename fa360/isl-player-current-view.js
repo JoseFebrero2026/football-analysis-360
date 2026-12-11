@@ -1,6 +1,6 @@
 import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,measuredMetricOf,formatMetricMeasure,positionOf,hasGoalkeeperMetrics,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261211-per-appearance";
 import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-per-appearance";
-import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-per-appearance";
+import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
 import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-per-appearance";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
@@ -43,6 +43,8 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const query=comparisonQuery(state.selected,metric.value,basis.value);
   const caseHref=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage,basis:basis.value});
   for(const anchor of doc.querySelectorAll("[data-current-comparison-case]"))anchor.setAttribute("href",caseHref);
+  const studyHref=buildComparisonLink("estudio-partido",state.selected,metric.value,{from:originPage,basis:basis.value});
+  for(const anchor of doc.querySelectorAll("[data-current-comparison-study]"))anchor.setAttribute("href",studyHref);
   if(!view?.location||!view.history)return;
   const url=new URL(view.location.href),params=new URLSearchParams(query);
   for(const key of ["compare","metric","basis"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}

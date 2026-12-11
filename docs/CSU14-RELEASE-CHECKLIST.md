@@ -1,6 +1,6 @@
 # FOOTBALL ANALYSIS 360° — CSU14: control de versión y ensayo público
 
-Revisión: **10 de diciembre de 2026**. Presentación: **14 de diciembre de 2026**. Congelación de contenido prevista: **12 de diciembre**.
+Revisión: **11 de diciembre de 2026**. Presentación: **14 de diciembre de 2026**. Congelación de contenido prevista: **12 de diciembre**.
 
 ## Referencia de partida y alcance de esta revisión
 
@@ -8,11 +8,15 @@ La referencia de India previa a Libia es **PR #117**, commit `7ee1c835c7b285d282
 
 La referencia publicada de estudios reutilizables es **PR #121**, integración `2c0697ea7bd4d96ec7a018f547b0a5a892a25a7d`: candidato `f67a6d80666cdf411bbecc37cac38df3f9485519`, CI #536 con **708 pruebas superadas, ninguna omitida**, Pages #49 y comprobación de la selección pública Goa–Kerala / Mohun Bagan–Odisha. Los PDF de ese candidato fueron revisados visualmente: Goa, cinco páginas A4; Mohun–Odisha, cuatro. La revisión de acceso desde clubes debe añadir su propia CI y comprobación publicada, sin sustituir el ensayo físico en Mac.
 
-La rama de demostración es `release/csu14-demo-2026-12-14`. El respaldo inicial `backup/csu11-stable-main-2026-12-08` corresponde a `f83fbbfe22274fa95ebc8654262a16a69c6964dc`; debe conservarse como referencia histórica, no confundirse con la versión publicada el 10/12.
+La referencia publicada al iniciar esta revisión es **PR #129**, integración `fb4f06b25bbc8b0531084d0e305042e8ea204cc2`, candidato `974e7b0d14723722928330be37fa9327858a5cdb`. CI #557, segundo intento, y CI #558 en main: **820 pruebas aprobadas, sin fallos ni omisiones**; Pages #56 publicado. Incorpora la base por PJ en cifras, barras, dos ejes e informes, sobre el comparador de jugadores de campo y porteros ya publicado. El primer intento de CI #557 tuvo un fallo de arranque del navegador en otra prueba; se repitió el trabajo con el mismo código y pasó. Los informes de dos y cinco jugadores fueron revisados y la comparación de porteros se comprobó en la web publicada.
 
-La revisión actual cubre navegación pública, recuperación del catálogo de clubes, claridad del guion, filtrado de remates por el marcador previo y preparación de un informe comparativo público con retorno a la selección. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
+La rama de demostración es `release/csu14-demo-2026-12-14`. El respaldo inicial `backup/csu11-stable-main-2026-12-08` corresponde a `f83fbbfe22274fa95ebc8654262a16a69c6964dc`; debe conservarse como referencia histórica, no confundirse con la versión publicada el 11/12.
+
+La revisión actual hace visible el guion en portada, conserva jugadores, métrica, base y origen al abrir «Elegir otro partido» desde Scouting o Directorio, y amplía el preflight de publicación al comparador y su colección validada. La aceptación del candidato exacto, su publicación y el respaldo actualizado se registran en la PR de esta revisión. El ensayo físico en Mac, la reproducción y la impresión desde ese equipo siguen pendientes de comprobación.
 
 **Prioridad del 10/12:** la incorporación de Libia no reduce la preparación del día 14. Su página, sus fuentes y su motor mantienen un ámbito propio; los cálculos y procesos diarios de India se conservan. Por indicación del usuario, el trabajo de vídeo y publicidad se retoma el 11/12. El piloto estadístico no depende de esa revisión audiovisual.
+
+**Prioridad del 11/12:** cerrar el recorrido público y un respaldo legible sin conexión. La investigación de minutos continúa como candidata; no se mezclan minutos de otro proveedor con las cifras oficiales del comparador.
 
 ## Itinerario público prioritario — 10 a 12 minutos
 
@@ -20,10 +24,14 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 |---|---|---|
 | 1. Resultados actuales | Desde `presentacion-csu14.html`, abrir `piloto-isl.html#actual`, elegir un club y mostrar su balance diario. | Último resultado incluido, consulta del archivo y fuentes de los marcadores. Las estadísticas avanzadas y los goles por franjas tienen cortes propios. |
 | 2. Rival y comparación colectiva | Abrir el Rival del club seleccionado y comparar dos equipos en `demo-csu5.html#compare`. | El balance y la interpretación siguen al mismo club. Los mapas identifican su partido y cobertura; N/D cuando faltan eventos. |
-| 3. Jugadores actuales | Abrir `scouting.html#islCurrentPlayers` y consultar cifras, club, posición documentada y fuente. | Totales publicados de cada categoría y sus PJ. La colección no es el censo completo de la liga; los minutos ausentes permanecen N/D. |
-| 4. Nemil y Chiki | Usar «Comparar Nemil y Chiki» y leer los datos y preguntas para el cuerpo técnico. | La comparación de temporada conserva exposición y fuentes. Las preguntas orientan el visionado; no son observaciones tácticas acreditadas. |
+| 3. Jugadores actuales | Abrir `scouting.html#islCurrentPlayers` y consultar cifras, club, posición documentada y fuente. Mostrar los grupos de campo y porteros. | Totales publicados de cada categoría y sus PJ. La colección no es el censo completo de la liga; los minutos ausentes permanecen N/D. |
+| 4. Nemil y Chiki | Usar «Comparar Nemil y Chiki», elegir remates y base por PJ; revisar cifras, barras, dos ejes y preguntas para el cuerpo técnico. | Cada tasa divide el valor por los PJ publicados para esa métrica. No equivale a por 90 minutos ni acredita una exposición común por minutos. Las preguntas orientan el visionado. |
 | 5. Caso profesional | Abrir `caso-goa-kerala.html`: comparar las partes, filtrar remates por equipo, jugador, mitad y marcador previo, y consultar el contexto individual y la propuesta de trabajo. | Es un estudio de un partido identificado. Se distingue dato, estimación de xG e hipótesis; los totales no se ajustan por tiempo en cada marcador y la propuesta queda condicionada al visionado. |
-| 6. Entrega al técnico | Usar «Volver a la comparación de temporada» y «Preparar informe para el técnico». Revisar las cifras, la pregunta de observación y la aplicación condicionada; añadir valoración propia si procede e imprimir o guardar PDF. | Se recuperan los mismos jugadores y la métrica. La vista previa captura la colección validada, con PJ por categoría, fechas, fuentes y N/D. No calcula tasas por 90 sin minutos acreditados. |
+| 6. Entrega al técnico | Usar «Volver a la comparación de temporada» y «Preparar informe para el técnico». Revisar las cifras, la pregunta de observación y la aplicación condicionada; añadir valoración propia si procede e imprimir o guardar PDF. | Se recuperan los mismos jugadores, métrica, base y módulo de origen. La vista previa captura esa comparación, con numeradores y PJ por categoría, fechas, fuentes y N/D; cambiar después la página de origen no altera el informe abierto. |
+
+**Entrada pública que se debe compartir:** <https://josefebrero2026.github.io/football-analysis-360/presentacion-csu14.html>. La raíz del sitio abre el espacio privado. El guion está visible en `#guion-demo`, fuera de las herramientas plegadas, y sus ejemplos abren explícitamente la base por PJ.
+
+**Ampliación de porteros:** Gurmeet Singh, Nora Fernandes y Albino Gomes; paradas totales y por PJ. Las porterías a cero ausentes siguen N/D y el informe distingue las métricas de portero de las de campo. No se calcula porcentaje de paradas sin tiros recibidos a puerta ni paradas por 90 sin minutos.
 
 **Recorrido contextual adicional:** elegir Kerala u Odisha en ISL Piloto o Rival, abrir su tarjeta «Estudios de partido» y regresar a la misma ficha. El estudio inicia el mapa de remates y la pareja de jugadores en el club elegido, también si es visitante. El marcador y los recuentos de cobertura siguen siendo del encuentro completo. Cambiar a un partido ajeno al club muestra el encuentro completo y conserva un retorno explícito a la ficha de origen. Un club sin estudios no hereda el caso Goa.
 
@@ -42,7 +50,10 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - Si falla el catálogo de la portada, se conserva un enlace accesible al selector de Rival. No se exige elegir un club en un selector que ha quedado deshabilitado.
 - Las capturas y el PDF de `docs/qa/csu14-fiabilidad/` documentan el recorrido del **8 de diciembre**. Para usarlos como respaldo de la presentación actual hay que generar y revisar una nueva copia; no acreditan el caso profesional ni el comparador actual incorporados después.
 - La nueva aceptación de navegador genera respaldos actuales en el artefacto `fa360-visual-qa` de CI: estudio Goa–Kerala, comparación Nemil–Chiki y metadatos de fecha y versión. Antes de utilizarlos, exigir la ejecución verde del commit exacto y revisar visualmente los PDF. El procedimiento figura en `docs/qa/CSU14-INFORME-COMPARATIVO-PUBLICO-2026-12-10.md`.
-- La valoración escrita en la vista previa es temporal: debe guardarse con el PDF antes de cerrar esa ventana. La selección de jugadores y métrica sí puede recuperarse desde el enlace del comparador.
+- La valoración escrita en la vista previa es temporal: debe guardarse con el PDF antes de cerrar esa ventana. La selección de jugadores, métrica y base sí puede recuperarse desde el enlace del comparador.
+- Congelar el código no congela los resultados: el motor diario lee `data/weekly` con una consulta nueva. El proceso diario está programado a las 08:17 y 20:17 de Madrid en diciembre; el semanal, el lunes a las 08:17. El 14/12 es lunes. Conservar código, SHA de esa rama y fechas/cortes de cada colección en el respaldo; comprobar de nuevo la cobertura al ensayar. Los procesos siguen activos.
+- Referencia de la rama de datos observada el 11/12: `58d9315151cc1d892725e6d142637a207f76762a`. No constituye un corte estadístico común ni garantiza que la rama permanezca igual. La colección individual de `main` tiene instantánea 11/12 y última consulta declarada `2026-12-10T23:08:55Z`; las seis fuentes conservan sus propias horas de consulta y no declaran un corte común.
+- El PDF de respaldo conserva datos y gráficos en el propio archivo. Sus enlaces externos y el vídeo requieren conexión; la web interactiva no se presenta como una aplicación sin conexión.
 
 ## Gates antes de dar por cerrado el ensayo
 
@@ -52,10 +63,11 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 - [x] Acceso por club publicado en PR #122, integración `797939511bc1574527063a77bc0f4637cb0cc3b8`: CI #538 con 723 pruebas sin fallos ni omisiones, Pages #50 y recorrido público Kerala → estudio con 12 remates → retorno a Kerala. La CI incluye también la ruta de Odisha desde Rival.
 - [x] Ampliación de mapas publicada en PR #123, integración `830eb3921ad7f2e2c190e91dc52356b7f7fe30ea`: candidato `18e6459256686eb98b416a5ae82f5ad7394c4985`, CI #542 con 743 pruebas aprobadas sin omisiones, validación posterior #543 y Pages #51 con éxito. Comprobados en la web Bengaluru y sus dos mapas, elección explícita de los dos partidos de Punjab y limpieza al cambiar de muestra. Se mantienen separados los dos estudios con remates.
 - [x] Informe de mapas publicado en PR #124, integración `4aa864893f904276d4c124dffbe6e4f6e75ea2d6`: candidato `ea34d2c38af1f0e8c624a502fba7c4a1ba879e02`, CI #544 con 756 pruebas aprobadas sin omisiones y Pages #52 correcto. Tres PDF reales revisados; en la web publicada se comprobó Bengaluru, apertura de la comparación, dos mapas, cierre conservando la selección y reapertura.
+- [x] Comparación por PJ publicada en PR #129 con la referencia, CI y Pages indicados arriba. Colección: 254 jugadores y 593 registros de métricas; los minutos individuales siguen N/D.
 - [ ] Ensayo del recorrido anterior en el Mac del usuario, cambiando club y comprobando que no se heredan datos de otro equipo.
 - [ ] Prueba acotada de reproducción en ese Mac; registrar lo observado y mantener el estado pendiente si no llega a reproducirse. El diagnóstico del navegador cloud no equivale al resultado de Safari en el equipo del usuario.
 - [ ] Exportar el informe o estudio elegido a PDF desde el Mac y comprobar legibilidad, páginas y conservación de las etiquetas N/D.
-- [ ] Preparar copia de respaldo del guion actual, capturas y PDF, con fecha y versión visibles.
+- [ ] Descargar en el Mac el respaldo actualizado con fecha y versión, y abrirlo con la conexión desactivada antes de la presentación. La generación y revisión de la copia se registran en la PR y en los metadatos del paquete entregado.
 - [ ] Actualizar la rama de demostración y registrar el commit usado para la congelación del 12/12.
 
 ## Reglas de publicación que se mantienen
@@ -78,6 +90,10 @@ La revisión actual cubre navegación pública, recuperación del catálogo de c
 **10/12 — contingencias del catálogo.** La revisión reprodujo dos fallos: diario válido con selectores bloqueados al fallar el semanal, y enlace de respaldo de portada anulado por su actualización posterior. Las pruebas VM de `tests/csu14-public-fallbacks.test.mjs` comprueban recuperación, rechazo de un diario inválido, conservación del balance archivado como N/D y acceso por teclado al enlace de respaldo. Estas pruebas no sustituyen el ensayo en Mac.
 
 **10/12 — ampliación de mapas individuales.** La auditoría de la adquisición del 08/12 permite recuperar cinco muestras adicionales sin nuevas solicitudes a PitchAPI. El catálogo de mapas reúne siete partidos, muestras de los 13 clubes y 206 IDs de jugadores. En Rival, el acceso «Ver mapas individuales del equipo» lleva al selector de partido y jugador; Punjab exige elegir entre sus dos muestras. La procedencia, los límites y los hashes constan en `docs/qa/CSU14-COBERTURA-MAPAS-2026-12-10.md`. Esta cobertura no equivale al censo completo de la liga ni amplía por sí sola el catálogo de estudios con remates.
+
+**11/12 — continuidad de la comparación.** «Elegir otro partido» tenía un enlace fijo que perdía la selección y la base al regresar; desde Directorio retornaba además a Scouting. El destino reutilizable entra en la lista explícita de rutas locales permitidas y recibe el mismo contexto que Goa–Kerala. Las regresiones de navegador cubren ambos orígenes y el cambio Goa–Kerala → Mohun Bagan–Odisha → Goa–Kerala. El recorrido principal conserva por PJ hasta el informe y sus metadatos.
+
+**11/12 — comprobación de publicación.** El workflow de Pages verifica los archivos del comparador, valida manifiesto e instantánea con el mismo contrato que usa la aplicación y comprueba sus URLs tras publicar. La instantánea procede del manifiesto validado, sin fijarla a una fecha ni depender de la posición de un elemento en una lista. Se conservan permisos, disparadores y concurrencia del workflow.
 
 Comprobación dirigida del parche:
 
