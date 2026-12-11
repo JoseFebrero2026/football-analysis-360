@@ -289,12 +289,13 @@ export function aggregateSpatialSelection({selection, mapCatalog = null, studyCa
         sourceUrl: model.match.sourceUrl, reviewedOn: model.provenance.updatedAt});
     }
   }
+  const passing={available:false,matchIds:[],nodes:[],links:[],reason:"No se han incorporado pases dirigidos entre jugadores ni posiciones de pase verificadas para estos encuentros. Los mapas de acciones con balón no son redes de pase."};
   const shotsFor = shotSummary(forEvents, [...shotMatchIds], shotMatchIds.length > 0);
   const shotsAgainst = selection.teamId ? shotSummary(againstEvents, [...shotMatchIds], shotMatchIds.length > 0) :
     shotSummary([], [], false, "En el ámbito de competición cada remate se cuenta una vez; no se duplica como remate recibido.");
   const heatKeys = new Set(heat.matchIds), shotKeys = new Set(shotMatchIds);
   return {schema: "fa360.spatial-selection-summary-v1", competition: selection.competition, season: selection.season,
-    teamId: selection.teamId, teamName: selection.teamName, selection, heat,
+    teamId: selection.teamId, teamName: selection.teamName, selection, heat, passing,
     players: [...players.values()].sort((a, b) => a.teamName.localeCompare(b.teamName, "es") || a.name.localeCompare(b.name, "es") || a.key.localeCompare(b.key)),
     shotsFor, shotsAgainst, sources, limitations: [...limitations],
     coverage: {selectedCount: selection.count, playedCount: selection.playedCount, scheduledCount: selection.scheduledCount,
