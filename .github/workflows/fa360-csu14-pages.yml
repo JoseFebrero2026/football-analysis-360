@@ -25,14 +25,27 @@ jobs:
         with:
           node-version: "22"
       - name: Comprobar archivos imprescindibles
+        id: preflight
         run: |
-          node - <<'NODE'
-          const fs = require('node:fs');
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import {validatePlayerMetricsManifest, validatePlayerMetricsPair} from './fa360/isl-player-current-engine.js';
+          const spatialEvidencePath = 'data/verified/isl-current-spatial-evidence-2026-12-07.json';
+          const playerManifestPath = 'data/verified/isl-player-metrics-current.json';
           const mandatory = [
             'index.html',
             'presentacion-csu14.html',
             'demo-csu5.html',
             'piloto-isl.html',
+            'scouting.html',
+            'directorio-jugadores.html',
+            'fa360/isl-player-current-engine.js',
+            'fa360/isl-player-current-view.js',
+            'fa360/isl-player-comparison-context.js',
+            'fa360/isl-player-scatter.js',
+            'fa360/isl-player-comparison-report.js',
+            'assets/fa360-current-players.css',
+            playerManifestPath,
             'estudio-partido.html',
             'caso-goa-kerala.html',
             'fa360/match-study-engine.js',
@@ -58,18 +71,26 @@ jobs:
             'fa360/league-project-catalog.js',
             'fa360/league-project-switcher.js',
             'data/verified/libya-2026-27.json',
-            'data/verified/isl-current-spatial-evidence-2026-12-07.json'
+            spatialEvidencePath
           ];
           for (const f of mandatory) {
             if (!fs.existsSync(f) || fs.statSync(f).size === 0) throw new Error('Falta: ' + f);
             console.log('OK ' + f);
           }
-          const data = JSON.parse(fs.readFileSync(mandatory.at(-1), 'utf8'));
+          const data = JSON.parse(fs.readFileSync(spatialEvidencePath, 'utf8'));
           if (data.season !== '2026/27' || !Array.isArray(data.matches)) throw new Error('Datos ISL invalidos');
           for (const id of ['194658','194669']) {
             if (!data.matches.some(m => String(m.isl_match_id) === id)) throw new Error('Falta partido ' + id);
           }
           console.log('OK evidencia ISL actual para cuatro clubes');
+          const manifest = validatePlayerMetricsManifest(JSON.parse(fs.readFileSync(playerManifestPath, 'utf8')));
+          const playerSnapshotPath = manifest.path.slice(2);
+          if (!fs.existsSync(playerSnapshotPath) || fs.statSync(playerSnapshotPath).size === 0) throw new Error('Falta: ' + playerSnapshotPath);
+          const players = validatePlayerMetricsPair(manifest, JSON.parse(fs.readFileSync(playerSnapshotPath, 'utf8')));
+          const coverage = Object.entries(players.sources).map(([key, source]) => key + '=' + source.published_count).join(', ');
+          console.log('OK métricas ISL ' + players.season + ': ' + players.players.length + ' jugadores; ' + coverage);
+          console.log('OK instantánea individual: ' + playerSnapshotPath);
+          if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'player_snapshot=' + playerSnapshotPath + '\n');
           NODE
       - name: Generar el catálogo de estudios a partir de evidencia validada
         run: node pipeline/build-isl-study-catalog.mjs
@@ -108,8 +129,19 @@ jobs:
       - name: Comprobar URLs publicas
         env:
           URL: ${{ steps.deployment.outputs.page_url }}
+          PLAYER_SNAPSHOT: ${{ steps.preflight.outputs.player_snapshot }}
         run: |
-          for page in presentacion-csu14.html demo-csu5.html piloto-isl.html liga-libia.html estudio-partido.html caso-goa-kerala.html fa360/match-study-catalog.js data/verified/isl-match-study-catalog.json fa360/libya-league-view.js fa360/libya-league-engine.js data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do
+          for page in \
+            presentacion-csu14.html demo-csu5.html piloto-isl.html \
+            scouting.html directorio-jugadores.html \
+            fa360/isl-player-current-engine.js fa360/isl-player-current-view.js \
+            fa360/isl-player-comparison-context.js fa360/isl-player-scatter.js \
+            fa360/isl-player-comparison-report.js assets/fa360-current-players.css \
+            data/verified/isl-player-metrics-current.json "${PLAYER_SNAPSHOT}" \
+            liga-libia.html estudio-partido.html caso-goa-kerala.html \
+            fa360/match-study-catalog.js data/verified/isl-match-study-catalog.json \
+            fa360/libya-league-view.js fa360/libya-league-engine.js \
+            data/verified/libya-2026-27.json data/verified/isl-current-spatial-evidence-2026-12-07.json; do
             echo "Comprobando ${URL}${page}"
             curl --fail --location --retry 5 --retry-delay 4 --retry-all-errors --max-time 25 --silent --show-error --output /dev/null "${URL}${page}"
           done

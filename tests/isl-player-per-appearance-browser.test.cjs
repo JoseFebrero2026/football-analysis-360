@@ -42,6 +42,37 @@ test("Por PJ: cifras, barras, enlace de partido, regreso y recarga conservan la 
  assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-bar-row>strong")].map(node=>node.textContent)'),["29 · 8 PJ","30 · 8 PJ"]);
 },setup));
 
+for(const origin of ["scouting","directorio-jugadores"]){
+ test("Por PJ: Elegir otro partido conserva la comparación desde "+origin,{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage(origin+".html?compare=157105%2C186472&metric=shots",async({send,evaluate,wait})=>{
+  await send("Emulation.setDeviceMetricsOverride",{width:origin==="scouting"?1440:390,height:1100,deviceScaleFactor:1,mobile:false});
+  await wait('document.querySelectorAll(".icp-chip").length===2&&document.querySelector("#icp-metric")?.value==="shots"');
+  await evaluate(select("basis","per_appearance"));
+  const outbound=new URL(await evaluate('document.querySelector("[data-current-comparison-study]").href'));
+  assert.ok(outbound.pathname.endsWith("/estudio-partido.html"));
+  const expected={compare:"157105,186472",metric:"shots",basis:"per_appearance",from:origin};
+  for(const [key,value] of Object.entries(expected))assert.equal(outbound.searchParams.get(key),value,key);
+  await evaluate('document.querySelector("[data-current-comparison-study]").click()');
+  await wait('location.pathname.endsWith("/estudio-partido.html")&&document.querySelector("#studyContent")?.dataset.matchId==="194669"&&!document.querySelector("#studyPrint").disabled');
+  for(const matchId of ["194658","194669"]){
+   await evaluate(`{const control=document.querySelector("#studyMatchSelect");control.value=${JSON.stringify(matchId)};control.dispatchEvent(new Event("change"));}`);
+   await wait(`document.querySelector("#studyContent")?.dataset.matchId===${JSON.stringify(matchId)}&&!document.querySelector("#studyPrint").disabled`);
+   const current=new URL(await evaluate('location.href'));
+   assert.equal(current.searchParams.get("match"),matchId);
+   for(const [key,value] of Object.entries(expected))assert.equal(current.searchParams.get(key),value,key+" tras cambiar el partido");
+   const back=new URL(await evaluate('document.querySelector("#studyBackComparison").href'));
+   assert.ok(back.pathname.endsWith("/"+origin+".html"));
+   assert.equal(back.hash,"#islCurrentPlayers");
+   for(const key of ["compare","metric","basis"])assert.equal(back.searchParams.get(key),expected[key],key+" en el retorno");
+   assert.equal(back.searchParams.has("match"),false);
+  }
+  await evaluate('document.querySelector("#studyBackComparison").click()');
+  await wait(`location.pathname.endsWith("/${origin}.html")&&document.querySelectorAll(".icp-chip").length===2&&document.querySelector("#icp-basis")?.value==="per_appearance"`);
+  assert.equal(await evaluate('document.querySelector("#icp-metric").value'),"shots");
+  assert.deepEqual(await evaluate('[...document.querySelector(".icp-reading-facts").children].map(node=>node.dataset.playerId)'),["157105","186472"]);
+  assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-bar-row>strong")].map(node=>node.textContent)'),["3,63 por PJ · 29 / 8 PJ","3,75 por PJ · 30 / 8 PJ"]);
+ },setup));
+}
+
 test("Porteros por PJ: ordenación cambia con la exposición y N/D sigue sin convertirse en cero",{skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("directorio-jugadores.html?compare=55664%2C176157%2C19153&metric=saves",async({send,evaluate,wait})=>{
  await send("Emulation.setDeviceMetricsOverride",{width:390,height:1100,deviceScaleFactor:1,mobile:false});
  await wait('document.querySelector(".icp-scatter-status")?.textContent.includes("13 de 19")');

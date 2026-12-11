@@ -42,17 +42,19 @@ test("ISL: el enlace vacío admite navegación y una métrica desconocida usa ca
 
 test("ISL: enlaces de ida y vuelta solo admiten rutas públicas propias", () => {
   const ids = ["157105", "186472", "1003"];
-  const outbound = buildComparisonLink("caso-goa-kerala", ids, "shots", {from:"directorio-jugadores"});
-  const url = new URL(outbound, "https://fa360.example/");
-  assert.equal(url.pathname, "/caso-goa-kerala.html");
-  assert.equal(url.searchParams.get("from"), "directorio-jugadores");
-  const back = studyComparisonReturnLink(url.search), returnUrl = new URL(back, url);
-  assert.equal(returnUrl.pathname, "/directorio-jugadores.html");
-  assert.equal(returnUrl.searchParams.get("compare"), ids.join(","));
-  assert.equal(returnUrl.searchParams.get("metric"), "shots");
-  assert.equal(returnUrl.hash, "#islCurrentPlayers");
-  for (const page of ["https://evil.example/", "//evil.example", "../index.html", "__proto__", "constructor"]) assert.throws(() => buildComparisonLink(page, ids), /no permitido/);
-  assert.throws(() => buildComparisonLink("caso-goa-kerala", ids, "goals", {from:"https://evil.example/"}), /no permitido/);
+  for (const page of ["caso-goa-kerala", "estudio-partido"]) {
+    const outbound = buildComparisonLink(page, ids, "shots", {from:"directorio-jugadores"});
+    const url = new URL(outbound, "https://fa360.example/");
+    assert.equal(url.pathname, "/" + page + ".html");
+    assert.equal(url.searchParams.get("from"), "directorio-jugadores");
+    const back = studyComparisonReturnLink(url.search), returnUrl = new URL(back, url);
+    assert.equal(returnUrl.pathname, "/directorio-jugadores.html");
+    assert.equal(returnUrl.searchParams.get("compare"), ids.join(","));
+    assert.equal(returnUrl.searchParams.get("metric"), "shots");
+    assert.equal(returnUrl.hash, "#islCurrentPlayers");
+    for (const from of ["https://evil.example/", "//evil.example", "../index.html", "estudio-partido", "__proto__"]) assert.throws(() => buildComparisonLink(page, ids, "goals", {from}), /no permitido/);
+  }
+  for (const page of ["https://evil.example/", "//evil.example", "../index.html", "estudio-partido.html", "estudio-partido?from=https://evil.example/", "__proto__", "constructor"]) assert.throws(() => buildComparisonLink(page, ids), /no permitido/);
 });
 
 test("ISL: el retorno de un caso transporta sintaxis sin mezclar IDs de partido", () => {
@@ -72,16 +74,24 @@ test("ISL: el serializador no acepta datos arbitrarios y el lector exige ámbito
   assert.throws(() => readComparisonContext("?compare=1001", wrong), /temporada/);
 });
 
-test("ISL: la base por PJ recorre la selección, el caso y el enlace de retorno", () => {
+test("ISL: por PJ conserva selección y origen en ambos estudios y tras elegir otro partido", () => {
   const data = fixture(), ids = ["1002", "1001"], basis = "per_appearance";
   const query = comparisonQuery(ids, "assists", basis);
   assert.deepEqual(readComparisonContext(query, data), {selected:ids, metric:"assists", basis, notice:""});
   for (const from of ["scouting", "directorio-jugadores"]) {
-    const outbound = new URL(buildComparisonLink("caso-goa-kerala", ids, "assists", {from, basis}), "https://fa360.example/");
-    assert.equal(outbound.searchParams.get("basis"), basis);
-    const returned = new URL(studyComparisonReturnLink(outbound.search), outbound);
-    assert.equal(returned.pathname, "/" + from + ".html"); assert.equal(returned.hash, "#islCurrentPlayers");
-    assert.deepEqual(readComparisonContext(returned.search, data), {selected:ids, metric:"assists", basis, notice:""});
+    for (const page of ["caso-goa-kerala", "estudio-partido"]) {
+      const outbound = new URL(buildComparisonLink(page, ids, "assists", {from, basis}), "https://fa360.example/");
+      assert.equal(outbound.pathname, "/" + page + ".html");
+      assert.equal(outbound.searchParams.get("basis"), basis);
+      assert.equal(outbound.searchParams.get("from"), from);
+      for (const matchId of ["194669", "194658"]) {
+        outbound.searchParams.set("match", matchId);
+        const returned = new URL(studyComparisonReturnLink(outbound.search), outbound);
+        assert.equal(returned.pathname, "/" + from + ".html"); assert.equal(returned.hash, "#islCurrentPlayers");
+        assert.equal(returned.searchParams.has("match"), false);
+        assert.deepEqual(readComparisonContext(returned.search, data), {selected:ids, metric:"assists", basis, notice:""});
+      }
+    }
     const direct = new URL(buildComparisonLink(from, ids, "assists", {basis}), "https://fa360.example/");
     assert.equal(direct.searchParams.get("basis"), basis);
   }

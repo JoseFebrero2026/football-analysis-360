@@ -4,7 +4,7 @@
 import {PLAYER_METRICS, availablePlayerMetrics, validatePlayerMetrics, validateComparisonBasis} from "./isl-player-current-engine.js?v=20261211-per-appearance";
 
 const METRICS = new Set(PLAYER_METRICS.map(metric => metric.key));
-const PAGES = Object.freeze({scouting:"./scouting.html", "directorio-jugadores":"./directorio-jugadores.html", "caso-goa-kerala":"./caso-goa-kerala.html"});
+const PAGES = Object.freeze({scouting:"./scouting.html", "directorio-jugadores":"./directorio-jugadores.html", "caso-goa-kerala":"./caso-goa-kerala.html", "estudio-partido":"./estudio-partido.html"});
 const ORIGINS = new Set(["scouting", "directorio-jugadores"]);
 const validId = value => typeof value === "string" && /^\d{1,15}$/.test(value);
 function validSelection(ids) {
@@ -43,7 +43,7 @@ export function comparisonQuery(ids = [], metric = "goals", basis = "total") {
 export function buildComparisonLink(page, ids = [], metric = "goals", {from = "scouting", basis = "total"} = {}) {
   if (!Object.hasOwn(PAGES, page)) throw Error("Destino de comparación no permitido.");
   const query = comparisonQuery(ids, metric, basis);
-  if (page === "caso-goa-kerala") {
+  if (page === "caso-goa-kerala" || page === "estudio-partido") {
     if (!ORIGINS.has(from)) throw Error("Origen de comparación no permitido.");
     return PAGES[page] + query + "&from=" + encodeURIComponent(from);
   }

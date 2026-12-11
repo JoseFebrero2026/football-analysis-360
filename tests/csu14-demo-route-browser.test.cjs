@@ -5,7 +5,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {chrome, withPage} = require("./helpers/browser.cjs");
 
-test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informes verificables",
+test("CSU14: recorrido público por PJ, Goa–Kerala y dos informes verificables",
   {skip: !chrome && "Requiere Chromium", timeout: 150000},
   async () => withPage("presentacion-csu14.html", async ({wait, evaluate, send}) => {
     const evidence = process.env.FA360_DEMO_EVIDENCE || path.join(__dirname, "../warehouse-qa");
@@ -14,6 +14,7 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     const actual = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
     const ids = ["157105", "186472"], players = ids.map(id => actual.players.find(player => player.isl_player_id === id));
     assert.ok(players.every(Boolean), "La pareja debe existir en la captura publicada");
+    const basis = "per_appearance", primaryRates = players.map(player => (player.metrics.shots.value / player.metrics.shots.appearances).toLocaleString("es-ES", {minimumFractionDigits:2, maximumFractionDigits:2}));
     const artifacts = [];
 
     async function capture(name) {
@@ -30,6 +31,21 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
 
     await wait('document.querySelector("#navCrest")?.naturalWidth > 0 && document.querySelector("#homeResultsRefresh")?.disabled === false && document.querySelector("#liveGames")?.textContent !== "—"');
     await capture("01-portada");
+    assert.equal(await evaluate('document.querySelector("#herramientas-complementarias").open'), false);
+    await click('.demo-guide-jump[href="#guion-demo"]');
+    await evaluate('document.querySelector("#guion-demo").scrollIntoView({block:"start",behavior:"instant"})');
+    assert.deepEqual(await evaluate(`(() => {
+      const guide=document.querySelector("#guion-demo"), heading=document.querySelector("#demoRouteTitle"), rect=heading.getBoundingClientRect();
+      const visible=rect.width>0 && rect.height>0 && rect.top>=0 && rect.bottom<=innerHeight && heading.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+      return {visible, outsideDetails:guide.closest("details")===null, detailsOpen:document.querySelector("#herramientas-complementarias").open};
+    })()`), {visible:true, outsideDetails:true, detailsOpen:false});
+    const exampleLink = new URL(await evaluate('[...document.querySelectorAll("#guion-demo .demo-steps li")].find(step=>step.querySelector("h3").textContent==="Nemil y Chiki").querySelector("a").href'));
+    assert.ok(exampleLink.pathname.endsWith("/scouting.html"));
+    assert.deepEqual(exampleLink.searchParams.get("compare").split(","), ids);
+    assert.equal(exampleLink.searchParams.get("metric"), "shots");
+    assert.equal(exampleLink.searchParams.get("basis"), basis);
+    assert.equal(exampleLink.hash, "#islCurrentPlayers");
+    await capture("01b-guion-demo");
     await click('header nav a[href="./piloto-isl.html"]');
     await wait('location.pathname.endsWith("/piloto-isl.html") && document.querySelector("#currentClub")?.disabled === false');
 
@@ -95,10 +111,14 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     await evaluate('document.querySelector("#icp-metric").value="shots";document.querySelector("#icp-metric").dispatchEvent(new Event("change"))');
     await click(".icp-case-preset");
     await wait('document.querySelectorAll(".icp-chip").length===2 && !!document.querySelector(".icp-report-open")');
+    await evaluate('document.querySelector("#icp-basis").value="per_appearance";document.querySelector("#icp-basis").dispatchEvent(new Event("change"))');
+    assert.equal(await evaluate('document.querySelector("#islCurrentPlayers").dataset.basis'), basis);
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(".icp-bar-row>strong")].map(node=>node.textContent)'), players.map((player,index)=>primaryRates[index]+" por PJ · "+player.metrics.shots.value+" / "+player.metrics.shots.appearances+" PJ"));
     assert.match(await evaluate('document.querySelector(".icp-comparison").textContent'), /N\/D/);
     const caseLink = new URL(await evaluate('document.querySelector(".icp-reading-evidence a").href'));
     assert.deepEqual(caseLink.searchParams.get("compare").split(","), ids);
     assert.equal(caseLink.searchParams.get("metric"), "shots");
+    assert.equal(caseLink.searchParams.get("basis"), basis);
     assert.equal(caseLink.searchParams.get("from"), "scouting");
     await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
     await capture("05-comparacion-nemil-chiki");
@@ -131,21 +151,26 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     assert.ok(returnLink.pathname.endsWith("/scouting.html"));
     assert.deepEqual(returnLink.searchParams.get("compare").split(","), ids);
     assert.equal(returnLink.searchParams.get("metric"), "shots");
+    assert.equal(returnLink.searchParams.get("basis"), basis);
     await click("#studyBackComparison");
-    await wait('location.pathname.endsWith("/scouting.html") && document.querySelectorAll(".icp-chip").length===2 && document.querySelector("#icp-metric")?.value==="shots"');
+    await wait('location.pathname.endsWith("/scouting.html") && document.querySelectorAll(".icp-chip").length===2 && document.querySelector("#icp-metric")?.value==="shots" && document.querySelector("#icp-basis")?.value==="per_appearance"');
     assert.deepEqual(await evaluate('[...document.querySelector(".icp-reading-facts").children].map(row=>row.dataset.playerId)'), ids);
 
     // The single-target CDP helper cannot drive a second window. The substitute
     // deliberately changes the source selection after build, before rendering.
     // It verifies capture isolation, not real popup/Safari behaviour.
-    await evaluate(`window.open=()=>{window.qaPopupSubstitution=true;document.querySelector(".icp-chip").click();document.querySelector("#icp-metric").value="goals";document.querySelector("#icp-metric").dispatchEvent(new Event("change"));window.qaSourceSelectionAfterCapture=document.querySelectorAll(".icp-chip").length;return window;}`);
+    await evaluate(`window.open=()=>{window.qaPopupSubstitution=true;document.querySelector(".icp-chip").click();document.querySelector("#icp-metric").value="goals";document.querySelector("#icp-metric").dispatchEvent(new Event("change"));document.querySelector("#icp-basis").value="total";document.querySelector("#icp-basis").dispatchEvent(new Event("change"));window.qaSourceSelectionAfterCapture=document.querySelectorAll(".icp-chip").length;window.qaSourceBasisAfterCapture=document.querySelector("#icp-basis").value;return window;}`);
     await click(".icp-report-open");
     await wait('!!document.querySelector(".icr-report") && !!document.querySelector(".icr-print")');
     await evaluate('document.fonts.ready');
     await wait('[...document.images].every(image=>image.complete)');
     assert.equal(await evaluate("window.qaSourceSelectionAfterCapture"), 1);
+    assert.equal(await evaluate("window.qaSourceBasisAfterCapture"), "total");
+    assert.equal(await evaluate('document.querySelector(".icr-report").dataset.basis'), basis);
     assert.equal(await evaluate('document.querySelector(".icr-chart[data-primary=true]").dataset.metric'), "shots");
     const reportText = await evaluate('document.querySelector(".icr-report").textContent');
+    assert.match(reportText, /Por PJ publicado/);
+    for (const rate of primaryRates) assert.ok(reportText.includes(rate), "La vista previa debe conservar la tasa " + rate);
     for (const player of players) assert.ok(reportText.includes(player.name));
     const unrelated = actual.players.find(player => !ids.includes(player.isl_player_id));
     assert.ok(!reportText.includes(unrelated.name), "El informe no debe arrastrar el directorio");
@@ -155,6 +180,8 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
     const comparisonPDF = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
     const comparisonText = execFileSync("pdftotext", ["-", "-"], {input:comparisonPDF, encoding:"utf8"}).normalize("NFC").replace(/\s+/g, " ");
     for (const expected of [...players.map(player => player.name), "FC Goa", "2026/27", "PJ", "N/D", "Remates", "indiansuperleague.com", "Si necesitas", "Si el equipo necesita"]) assert.ok(comparisonText.includes(expected), "PDF de comparación sin " + expected);
+    assert.match(comparisonText, /Por PJ publicado/);
+    for (const rate of primaryRates) assert.ok(comparisonText.includes(rate), "PDF de comparación sin la tasa " + rate);
     assert.ok(!comparisonText.includes(unrelated.name));
     assert.doesNotMatch(comparisonText, /Añadir al menos|Vaciar selección|Estudio individual público|2021\/22|StatsBomb/);
     const comparisonInfo = execFileSync("pdfinfo", ["-"], {input:comparisonPDF, encoding:"utf8"});
@@ -166,8 +193,8 @@ test("CSU14: recorrido público, comparación actual, Goa–Kerala y dos informe
       schema:"fa360.csu14-public-route-evidence-v1", generated_at:new Date().toISOString(), commit:process.env.GITHUB_SHA || null,
       version_status:process.env.GITHUB_SHA ? "ci-commit" : "local-working-tree-without-ci-sha", evidence:"real repository data; no synthetic player statistics",
       browser:"Chromium via CDP", popup_mode:"same-document substitute; real popup and Safari require separate verification",
-      player_snapshot:manifest.path, snapshot_date:manifest.snapshot_date, checked_at:manifest.checked_at, selected_ids:ids, metric:"shots",
+      player_snapshot:manifest.path, snapshot_date:manifest.snapshot_date, checked_at:manifest.checked_at, selected_ids:ids, metric:"shots", basis,
       match:{isl_match_id:"194669", filters:{team:"t_2KWKFi", player:"p_0irspC", period:"SecondHalf", score_state:"behind"}, selected_event:"s_1y72I1", pdf_pages:casePages},
-      comparison_pdf_pages:3, selection_restored:true, report_kept_original_selection:true, artifacts
+      comparison_pdf_pages:3, selection_restored:true, basis_restored:true, report_kept_original_selection:true, report_kept_original_basis:true, artifacts
     }, null, 2) + "\n");
   }));
