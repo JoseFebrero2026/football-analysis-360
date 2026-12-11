@@ -33,6 +33,15 @@ function goalkeeperFixture() {
 }
 const goalkeeperOptions = {generatedAt: "2026-12-11T02:00:00Z"};
 
+// Different denominators deliberately reverse the totals order and vary by category.
+function appearanceFixture() {
+  const data = fixture();
+  data.players[1].metrics.goals.appearances = 2;
+  data.sources.shots = {source_url: PLAYER_METRIC_SOURCES.shots, checked_at: data.checked_at, published_count: 1, pagination_exhausted: false, coverage_note: "Una fila sintética con PJ propios."};
+  data.players[0].metrics.shots = {value: 7, appearances: 2, source_url: PLAYER_METRIC_SOURCES.shots, checked_at: data.checked_at};
+  return data;
+}
+
 // Small DOM double: creation and text assignment only. Any HTML interpolation fails the test.
 class TestElement {
   constructor(tag, ownerDocument) {
@@ -85,6 +94,7 @@ test("Rechaza ámbito, proveedor, fuentes y fecha incompatibles antes de abrir",
     data => {data.players[0].minutes = 90;}
   ]) {const data = fixture(); mutate(data); assert.throws(() => build(data));}
   assert.throws(() => build(fixture(), ["1001", "1002"], {metric: "xg"}));
+  for (const basis of ["per90", "per_match", "", null]) assert.throws(() => build(fixture(), ["1001", "1002"], {basis}));
   for (const stamp of ["bad date", "2026-02-31T12:00:00Z", "2026-12-10T08:00:00Z"]) assert.throws(() => build(fixture(), ["1001", "1002"], {generatedAt: stamp}));
 });
 
@@ -99,6 +109,8 @@ test("Congela una copia completa: cambios posteriores del dataset o de la selecc
   assert.ok(Object.isFrozen(model.metrics[0].values[0])); assert.ok(Object.isFrozen(model.reading.cards[0].facts[0]));
   assert.throws(() => {model.players[0].name = "Otra persona";}, TypeError);
   assert.equal(model.generatedAt, generatedAt); assert.equal(model.checkedAt, before.checked_at);
+  assert.equal(model.basis, "total"); assert.equal(model.reading.basis, "total");
+  assert.ok(model.metrics.every(metric => metric.values.every(value => value.measuredValue === value.value)));
   assert.equal(model.snapshotDate, "2026-12-10"); assert.equal(model.resultsCutoff, null);
   assert.equal(model.sources.find(source => source.key === "goals").url, PLAYER_METRIC_SOURCES.goals);
   assert.equal(model.sources.find(source => source.key === "goals").checkedAt, before.sources.goals.checked_at);
@@ -118,13 +130,74 @@ test("Conserva cero y N/D, los PJ por categoría y la ausencia de tasas o datos 
   assert.doesNotMatch(JSON.stringify(model), /pitchapi|supabase|heatmap|shot_coordinates/i);
 });
 
+test("Por PJ congela la fórmula sin redondear y conserva total, denominador y fuente propios", () => {
+  const data = appearanceFixture(), before = structuredClone(data);
+  const model = build(data, ["1001", "1002", "1003", "1004", "1005"], {basis: "per_appearance", metric: "shots"});
+  const goals = model.metrics.find(metric => metric.key === "goals"), shots = model.metrics.find(metric => metric.key === "shots"), assists = model.metrics.find(metric => metric.key === "assists");
+  assert.equal(model.basis, "per_appearance"); assert.equal(model.reading.basis, "per_appearance");
+  assert.equal(goals.values[0].value, 3); assert.equal(goals.values[0].appearances, 8); assert.equal(goals.values[0].measuredValue, 3 / 8);
+  assert.equal(goals.values[1].value, 2); assert.equal(goals.values[1].measuredValue, 1);
+  assert.equal(goals.maximum, 1); assert.equal(goals.values[0].barRatio, 3 / 8); assert.equal(goals.values[1].barRatio, 1);
+  assert.equal(shots.values[0].measuredValue, 7 / 2); assert.equal(assists.values[1].measuredValue, 4 / 7);
+  assert.equal(goals.values[2].measuredValue, null); assert.equal(goals.values[2].barRatio, null);
+  assert.equal(goals.values[3].measuredValue, 0); assert.equal(goals.values[3].barRatio, 0);
+  assert.equal(shots.values[0].source_url, before.players[0].metrics.shots.source_url);
+  assert.equal(shots.values[0].checked_at, before.players[0].metrics.shots.checked_at);
+  assert.deepEqual(model.players[0].metrics, {...before.players[0].metrics, saves: null, clean_sheets: null});
+  assert.equal(Object.hasOwn(model.players[0].metrics.goals, "measuredValue"), false);
+  assert.equal(model.reading.cards[0].facts[0].metrics[0].measuredValue, 3 / 8);
+  assert.ok(Object.isFrozen(model)); assert.ok(Object.isFrozen(model.metrics[0].values[0]));
+  assert.ok(Object.isFrozen(model.reading.cards[0].facts[0].metrics[0]));
+  assert.ok(model.players.every(player => player.minutes === null && player.per90 === null));
+  assert.deepEqual(data, before);
+  const captured = JSON.stringify(model); data.players[0].metrics.goals.appearances = 1;
+  assert.equal(JSON.stringify(model), captured);
+});
+
+test("La vista por PJ identifica la base en sus tres hojas y conserva los originales junto a las tasas", () => {
+  const model = build(appearanceFixture(), ["1001", "1002", "1003", "1004", "1005"], {basis: "per_appearance", metric: "shots"});
+  const root = renderCurrentPlayerComparisonReport(documentDouble(), model);
+  assert.equal(root.dataset.basis, "per_appearance"); assert.equal(byClass(root, "icr-sheet").length, 3);
+  assert.equal(byClass(root, "icr-basis").length, 3); assert.ok(byClass(root, "icr-basis").every(node => node.textContent.includes("Por PJ publicado")));
+  assert.match(root.textContent, /Lectura por PJ publicado/); assert.match(root.textContent, /barras calculadas sin redondear/);
+  const goals = nodeWith(root, node => node.className === "icr-chart" && node.dataset.metric === "goals");
+  const first = byClass(goals, "icr-bar-row")[0], missing = byClass(goals, "icr-bar-row")[2], zero = byClass(goals, "icr-bar-row")[3];
+  assert.equal(byClass(first, "icr-bar-value")[0].textContent, "0,38"); assert.equal(byClass(first, "icr-bar-pj")[0].textContent, "3 total · 8 PJ");
+  assert.equal(byClass(first, "icr-bar-fill")[0].style.width, "37.5%");
+  assert.equal(byClass(zero, "icr-bar-value")[0].textContent, "0,00"); assert.equal(byClass(zero, "icr-bar-fill")[0].style.width, "0%");
+  assert.equal(byClass(missing, "icr-bar-value")[0].textContent, "N/D"); assert.equal(byClass(missing, "icr-bar-track").length, 0);
+  const shotsRow = nodeWith(root, node => node.tagName === "TR" && node.dataset.metric === "shots");
+  assert.match(shotsRow.textContent, /3,50 \/ PJ7 total · 2 PJ/);
+  assert.match(root.textContent, /Minutos acreditadosN\/DN\/DN\/DN\/DN\/DTasas por 90′N\/DN\/DN\/DN\/DN\/D/);
+});
+
+test("El validador rechaza base, fórmula, lectura y escala alteradas, incluidos cero y N/D", () => {
+  const model = build(appearanceFixture(), ["1001", "1002", "1003", "1004", "1005"], {basis: "per_appearance"});
+  for (const mutate of [
+    report => {report.basis = "per90";},
+    report => {report.reading.basis = "total";},
+    report => {report.basis = "total"; report.reading.basis = "total";},
+    report => {report.metrics[0].values[0].measuredValue = 0.38;},
+    report => {report.metrics[0].maximum = 3;},
+    report => {report.metrics[0].values[0].barRatio = 0.38;},
+    report => {report.metrics[0].values[2].measuredValue = 0;},
+    report => {report.metrics[0].values[3].measuredValue = null;},
+    report => {report.reading.cards[0].facts[0].metrics[0].measuredValue = 0.38;}
+  ]) {
+    const altered = structuredClone(model); mutate(altered);
+    assert.throws(() => renderCurrentPlayerComparisonReport(documentDouble(), altered), /base|medida|escala visual/);
+  }
+  const data = appearanceFixture(); data.players[0].metrics.goals.appearances = 0;
+  assert.throws(() => build(data, ["1001", "1002"], {basis: "per_appearance"}));
+});
+
 test("La selección real de Nemil y Chiki conserva fuentes oficiales sin incorporar el caso espacial", () => {
   const data = JSON.parse(readFileSync(new URL("../data/verified/isl-player-metrics-2026-12-10.json", import.meta.url), "utf8"));
   const model = build(data, [...GOA_KERALA_COMPARISON_IDS]);
   assert.equal(model.players.length, 2); assert.equal(model.metrics.length, 4); assert.equal(model.sources.length, 4);
   assert.equal(model.reading.evidence, null); assert.equal(model.resultsCutoff, null);
   assert.ok(model.metrics.every(metric => metric.values.every(value => !value.available || value.source_url === PLAYER_METRIC_SOURCES[metric.key])));
-  assert.equal(model.version, "csu14-public-comparison-20261211-goalkeepers");
+  assert.equal(model.version, "csu14-public-comparison-20261211-per-appearance");
 });
 
 test("Informe de porteros: dos métricas, un foco y fechas propias; cero y ausencia conservados", () => {
@@ -162,6 +235,22 @@ test("Informe mixto muestra ambas familias y el legado mantiene cuatro métricas
   const legacy = fixture(); legacy.players[0].position.value = "GK";
   const old = build(legacy); assert.equal(old.metrics.length, 4); assert.equal(old.reading.cards.length, 2);
   renderCurrentPlayerComparisonReport(documentDouble(), old);
+});
+
+test("Porteros y selección mixta por PJ conservan denominadores propios sin crear porcentajes", () => {
+  const data = goalkeeperFixture(), extra = {...goalkeeperOptions, basis: "per_appearance", metric: "saves"};
+  const keepers = build(data, ["2001", "2002"], extra);
+  const saves = keepers.metrics.find(metric => metric.key === "saves"), clean = keepers.metrics.find(metric => metric.key === "clean_sheets");
+  assert.equal(saves.values[0].measuredValue, 24 / 7); assert.equal(clean.values[0].measuredValue, 2 / 6);
+  assert.equal(saves.values[1].measuredValue, 0); assert.equal(clean.values[1].measuredValue, null);
+  const root = renderCurrentPlayerComparisonReport(documentDouble(), keepers);
+  assert.match(root.textContent, /3,43/); assert.match(root.textContent, /24 total · 7 PJ/);
+  assert.match(root.textContent, /0,33/); assert.match(root.textContent, /2 total · 6 PJ/);
+  assert.match(root.textContent, /no mide el porcentaje de remates detenidos/);
+  assert.doesNotMatch(root.textContent, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
+  const mixed = build(data, ["2001", "2002", "1001", "1003", "1004"], extra);
+  assert.equal(mixed.metrics.length, 6); assert.equal(mixed.reading.cards.length, 3);
+  assert.equal(byClass(renderCurrentPlayerComparisonReport(documentDouble(), mixed), "icr-sheet").length, 3);
 });
 
 test("Los seis porteros sin fila de porterías a cero siguen como N/D en los informes reales", () => {

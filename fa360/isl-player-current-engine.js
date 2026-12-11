@@ -91,22 +91,46 @@ export function metricOf(player,key){
  const m=KEYS.includes(key)?player?.metrics?.[key]:null;
  return m==null?{available:false,value:null,appearances:null,source_url:null,checked_at:null}:{available:true,...m};
 }
+export function validateComparisonBasis(basis="total"){
+ if(!["total","per_appearance"].includes(basis))throw Error("Base de comparación no admitida. Usa totales o por PJ publicado.");
+ return basis;
+}
+// Derived measures never replace the published count or its own appearance denominator.
+export function measuredMetricOf(player,key,basis="total"){
+ validateComparisonBasis(basis);
+ const original=metricOf(player,key);
+ if(!original.available)return {...original,measuredValue:null};
+ if(!integer(original.value)||!integer(original.appearances)||original.appearances<1)throw Error("Métrica sin total o PJ publicados válidos.");
+ return {...original,measuredValue:basis==="total"?original.value:original.value/original.appearances};
+}
+const measureFormats=Object.freeze({
+ total:new Intl.NumberFormat("es-ES",{maximumFractionDigits:0}),
+ per_appearance:new Intl.NumberFormat("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})
+});
+export function formatMetricMeasure(value,basis="total"){
+ validateComparisonBasis(basis);
+ if(value==null)return "N/D";
+ if(typeof value!=="number"||!Number.isFinite(value)||value<0||basis==="total"&&!Number.isSafeInteger(value))throw Error("Medida de comparación inválida.");
+ return measureFormats[basis].format(value);
+}
 export function positionOf(player){return player?.position?.value||null}
 export function hasGoalkeeperMetrics(player){return GOALKEEPER_METRIC_KEYS.some(key=>metricOf(player,key).available)}
 const isGoalkeeper=player=>positionOf(player)==="GK"||hasGoalkeeperMetrics(player);
 export function availablePlayerMetrics(doc){return PLAYER_METRICS.filter(m=>doc?.sources?.[m.key]!=null)}
-export function filterPlayerMetrics(doc,{metric="goals",clubId="",query="",position="",order="highest",group="all"}={}){
+export function filterPlayerMetrics(doc,{metric="goals",clubId="",query="",position="",order="highest",group="all",basis="total"}={}){
+ validateComparisonBasis(basis);
  if(!KEYS.includes(metric)||!["highest","lowest","name"].includes(order)||!["all","goalkeepers"].includes(group))throw Error("Orden, grupo o métrica no válida.");
  const q=normal(query),pos=normal(position);
  return doc.players.filter(p=>(group!=="goalkeepers"||hasGoalkeeperMetrics(p))&&(!clubId||p.club_id===String(clubId))&&(!q||normal(p.name+" "+p.isl_player_id).includes(q))&&(!pos||normal(positionOf(p))===pos)).slice().sort((a,b)=>{
   if(order==="name")return a.name.localeCompare(b.name,"es")||a.isl_player_id.localeCompare(b.isl_player_id);
-  const aa=metricOf(a,metric),bb=metricOf(b,metric);
+  const aa=measuredMetricOf(a,metric,basis),bb=measuredMetricOf(b,metric,basis);
   if(aa.available!==bb.available)return aa.available?-1:1;
-  const delta=aa.available?(order==="lowest"?1:-1)*(aa.value-bb.value):0;
+  const delta=aa.available?(order==="lowest"?1:-1)*(aa.measuredValue-bb.measuredValue):0;
   return delta||a.name.localeCompare(b.name,"es")||a.isl_player_id.localeCompare(b.isl_player_id);
  });
 }
-export function comparePlayerMetrics(doc,playerIds,{metric=null}={}){
+export function comparePlayerMetrics(doc,playerIds,{metric=null,basis="total"}={}){
+ validateComparisonBasis(basis);
  if(!Array.isArray(playerIds)||playerIds.length<2||playerIds.length>5||new Set(playerIds).size!==playerIds.length)throw Error("Selecciona entre dos y cinco identidades distintas.");
  const index=new Map(doc.players.map(p=>[p.isl_player_id,p]));
  const players=playerIds.map(x=>index.get(String(x)));
@@ -115,7 +139,7 @@ export function comparePlayerMetrics(doc,playerIds,{metric=null}={}){
  const fieldMetricRequested=KEYS.includes(metric)&&!GOALKEEPER_METRIC_KEYS.includes(metric)&&players.some(p=>metricOf(p,metric).available);
  const goalkeeperSelection=hasKeeperSources&&players.some(isGoalkeeper),fieldSelection=!goalkeeperSelection||players.some(p=>!isGoalkeeper(p))||fieldMetricRequested;
  const definitions=PLAYER_METRICS.filter(m=>GOALKEEPER_METRIC_KEYS.includes(m.key)?goalkeeperSelection:fieldSelection);
- return {players,metrics:definitions.map(m=>({...m,values:players.map(p=>metricOf(p,m.key)),source:doc.sources[m.key]||null})),minutesAvailable:false};
+ return {basis,players,metrics:definitions.map(m=>({...m,values:players.map(p=>measuredMetricOf(p,m.key,basis)),source:doc.sources[m.key]||null})),minutesAvailable:false};
 }
 
 const COMPARISON_FOCUSES=Object.freeze([
@@ -138,8 +162,8 @@ const COMPARISON_FOCUSES=Object.freeze([
 
 // Descriptive totals open questions for observation. They do not establish a role,
 // finishing quality or a ranking, even when the published appearance counts agree.
-export function buildPlayerComparisonReading(doc,playerIds,{metric=null}={}){
- const comparison=comparePlayerMetrics(doc,playerIds,{metric}),players=comparison.players;
+export function buildPlayerComparisonReading(doc,playerIds,{metric=null,basis="total"}={}){
+ const comparison=comparePlayerMetrics(doc,playerIds,{metric,basis}),players=comparison.players;
  const cards=COMPARISON_FOCUSES.filter(focus=>focus.metricKeys.every(key=>comparison.metrics.some(metric=>metric.key===key))).map(focus=>{
   const metrics=focus.metricKeys.map(key=>comparison.metrics.find(metric=>metric.key===key));
   const facts=players.map((player,i)=>({
@@ -157,7 +181,7 @@ export function buildPlayerComparisonReading(doc,playerIds,{metric=null}={}){
  const appearances=cards.flatMap(card=>card.facts.flatMap(fact=>fact.metrics)).filter(metric=>metric.available).map(metric=>metric.appearances);
  const selectedIds=new Set(players.map(player=>player.isl_player_id));
  return {
-  season:doc.season,checked_at:doc.checked_at,results_cutoff:doc.results_cutoff??null,minutesAvailable:false,
+  basis:comparison.basis,season:doc.season,checked_at:doc.checked_at,results_cutoff:doc.results_cutoff??null,minutesAvailable:false,
   playerCount:players.length,clubCount:new Set(players.map(player=>player.club_id)).size,
   positions:[...new Set(players.map(positionOf).filter(Boolean))],
   undocumentedPositions:players.filter(player=>!positionOf(player)).length,

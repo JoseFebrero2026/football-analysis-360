@@ -96,7 +96,7 @@ test("Porteros: rechaza más porterías a cero que partidos y no mezcla exposici
 test("Porteros: los enlaces conservan selección y categoría con las fechas originales",()=>{
  for(const metric of keeperKeys){
   const result=readComparisonContext(comparisonQuery(keeperIds,metric),data());
-  assert.deepEqual(result,{selected:keeperIds,metric,notice:""});
+  assert.deepEqual(result,{selected:keeperIds,metric,basis:"total",notice:""});
  }
  const next=data(),selected=comparePlayerMetrics(next,["55664","157105"]);
  assert.equal(selected.metrics.find(metric=>metric.key==="saves").source.checked_at,candidate.checked_at);

@@ -9,9 +9,10 @@ const path = require("node:path");
 const {chrome, withPage} = require("./helpers/browser.cjs");
 const {fixture, manifest:syntheticManifest} = require("./fixtures/isl-player-current.cjs");
 
-const moduleURL = "/fa360/isl-player-comparison-report.js?v=20261211-goalkeepers";
+const moduleURL = "/fa360/isl-player-comparison-report.js?v=20261211-per-appearance";
 const keys = ["goals", "assists", "shots", "chances_created"];
 const reportFile = count => `isl-comparison-report-${count}`;
+const perAppearanceFormat = new Intl.NumberFormat("es-ES", {minimumFractionDigits:2, maximumFractionDigits:2});
 
 function inspectPDF(pdf, expectedPages = 3) {
   const info = execFileSync("pdfinfo", ["-"], {input:pdf, encoding:"utf8"});
@@ -118,7 +119,7 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
     });
   });
 
-for (const kind of ["goalkeepers", "mixed"]) test(`Informe real ${kind}: fechas por categoría, CS ausente y PDF de tres páginas`,
+for (const basis of ["total", "per_appearance"]) for (const kind of ["goalkeepers", "mixed"]) test(`Informe real ${kind} ${basis}: fechas por categoría, CS ausente y PDF de tres páginas`,
   {skip:!chrome && "Requiere Chromium", timeout:90000}, async () => {
     const manifest = JSON.parse(await fs.readFile(path.join(__dirname, "../data/verified/isl-player-metrics-current.json"), "utf8"));
     const data = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
@@ -127,29 +128,40 @@ for (const kind of ["goalkeepers", "mixed"]) test(`Informe real ${kind}: fechas 
     const selected = [keepers.find(player => player.metrics.clean_sheets != null), absent[0]];
     if (kind === "mixed") selected.push(...data.players.filter(player => player.position?.value !== "GK" && !player.metrics.saves && !player.metrics.clean_sheets).slice(0, 3));
     const ids = selected.map(player => player.isl_player_id), metricKeys = kind === "mixed" ? [...keys, "saves", "clean_sheets"] : ["saves", "clean_sheets"];
-    const name = "isl-comparison-report-" + kind + "-" + ids.length;
-    await withPage("scouting.html?compare=" + ids.join(",") + "&metric=saves", async ({send, evaluate, wait}) => {
+    const name = "isl-comparison-report-" + kind + "-" + ids.length + (basis === "per_appearance" ? "-per-appearance" : "");
+    await withPage("scouting.html?compare=" + ids.join(",") + "&metric=saves&basis=" + basis, async ({send, evaluate, wait}) => {
       await send("Emulation.setDeviceMetricsOverride", {width:820, height:1180, deviceScaleFactor:1, mobile:false});
       await wait('!!document.querySelector(".icp-report-open")');
       assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'), ids.length);
+      assert.equal(await evaluate('document.querySelector("#icp-basis").value'), basis);
       await evaluate('window.open=()=>window;document.querySelector(".icp-report-open").click()');
       await wait('document.querySelectorAll(".icr-sheet").length===3');
       await evaluate("document.fonts.ready");
+      assert.equal(await evaluate('document.querySelector(".icr-report").dataset.basis'), basis);
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".icr-metrics-table tr[data-metric]")].map(row=>row.dataset.metric)'), metricKeys);
       assert.equal(await evaluate('document.querySelectorAll(".icr-chart").length'), metricKeys.length);
       assert.equal(await evaluate('document.querySelectorAll(".icr-reading").length'), kind === "mixed" ? 3 : 1);
       assert.equal(await evaluate('document.querySelector(".icr-chart[data-primary=true]").dataset.metric'), "saves");
-      const displayed = await evaluate('[...document.querySelectorAll(".icr-chart")].flatMap(chart=>[...chart.querySelectorAll(".icr-bar-row")].map(row=>({metric:chart.dataset.metric,id:row.dataset.playerId,value:row.querySelector(".icr-bar-value").textContent,pj:row.querySelector(".icr-bar-pj").textContent,track:!!row.querySelector(".icr-bar-track")})))');
+      const displayed = await evaluate('[...document.querySelectorAll(".icr-chart")].flatMap(chart=>[...chart.querySelectorAll(".icr-bar-row")].map(row=>({metric:chart.dataset.metric,id:row.dataset.playerId,value:row.querySelector(".icr-bar-value").textContent,pj:row.querySelector(".icr-bar-pj").textContent,track:!!row.querySelector(".icr-bar-track"),width:row.querySelector(".icr-bar-fill")?.style.width||null})))');
       for (const key of metricKeys) for (const player of selected) {
         const row = displayed.find(row => row.metric === key && row.id === player.isl_player_id), value = player.metrics[key];
-        assert.ok(row); assert.equal(row.value, value == null ? "N/D" : String(value.value));
-        assert.equal(row.pj, value == null ? "PJ N/D" : value.appearances + " PJ"); assert.equal(row.track, value != null);
+        assert.ok(row); assert.equal(row.value, value == null ? "N/D" : basis === "per_appearance" ? perAppearanceFormat.format(value.value / value.appearances) : String(value.value));
+        assert.equal(row.pj, value == null ? "PJ N/D" : (basis === "per_appearance" ? value.value + " total · " : "") + value.appearances + " PJ"); assert.equal(row.track, value != null);
+        if (value) {
+          const measures = selected.map(item => item.metrics[key]).filter(Boolean).map(item => basis === "per_appearance" ? item.value / item.appearances : item.value);
+          const maximum = Math.max(...measures), measure = basis === "per_appearance" ? value.value / value.appearances : value.value;
+          assert.ok(Math.abs(parseFloat(row.width) - (maximum > 0 ? 100 * measure / maximum : 0)) < 0.001, "La barra usa la base seleccionada sin redondear primero la tasa");
+        } else assert.equal(row.width, null);
       }
       const dates = await evaluate('[...document.querySelectorAll(".icr-metrics-table tr[data-metric]")].map(row=>({key:row.dataset.metric,date:row.querySelector(".icr-metric-date")?.textContent}))');
       const formatStamp = value => new Intl.DateTimeFormat("es-ES", {timeZone:"Europe/Madrid", dateStyle:"short", timeStyle:"medium"}).format(new Date(value)) + " · Madrid";
       for (const key of metricKeys) if (data.sources[key]) assert.equal(dates.find(item => item.key === key).date, "Consulta: " + formatStamp(data.sources[key].checked_at));
       const body = await evaluate('document.querySelector(".icr-report").textContent');
       assert.match(body, /Corte común de partidos: no acreditado/);
+      if (basis === "per_appearance") {
+        assert.match(body, /Lectura por PJ publicado/); assert.match(body, /no mide el porcentaje de remates detenidos/);
+        assert.equal(await evaluate('[...document.querySelectorAll(".icr-basis")].filter(node=>node.textContent.includes("Por PJ publicado")).length'), 3);
+      }
       assert.doesNotMatch(body, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
       if (kind === "mixed") assert.match(body, /fechas u horas distintas/);
       assert.deepEqual(await evaluate('[...document.querySelectorAll(".icr-source a")].map(link=>link.href).sort()'), metricKeys.filter(key => data.sources[key]).map(key => data.sources[key].source_url).sort());
@@ -169,13 +181,23 @@ for (const kind of ["goalkeepers", "mixed"]) test(`Informe real ${kind}: fechas 
       const result = inspectPDF(pdf);
       for (const expected of [...selected.map(player => player.name), "Paradas", "Porterías a cero", "N/D", "Minutos acreditados", "Fuentes oficiales por métrica", "Corte común de partidos: no acreditado"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
       assert.doesNotMatch(result.text, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
+      if (basis === "per_appearance") {
+        for (const expected of ["Por PJ publicado", "Lectura por PJ publicado", "no mide el porcentaje de remates detenidos"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
+        for (const key of metricKeys) for (const player of selected) {
+          const value = player.metrics[key];
+          if (value) {
+            assert.ok(result.text.includes(perAppearanceFormat.format(value.value / value.appearances) + " / PJ"));
+            assert.ok(result.text.includes(value.value + " total · " + value.appearances + " PJ"));
+          }
+        }
+      }
       for (const key of metricKeys) if (data.sources[key]) assert.ok(result.text.includes(formatStamp(data.sources[key].checked_at)));
       await fs.writeFile(path.join(directory, name + ".metadata.json"), JSON.stringify({
         schema:"fa360.isl.comparison-report-evidence-v1", commit:process.env.GITHUB_SHA || null,
         evidence:"real repository data; goalkeeper and mixed comparisons; no synthetic statistics or analyst notes", input_snapshot:manifest.path,
-        selected_ids:ids, primary_metric:"saves", metric_keys:metricKeys, source_checked_at:Object.fromEntries(metricKeys.filter(key=>data.sources[key]).map(key=>[key,data.sources[key].checked_at])),
+        selected_ids:ids, primary_metric:"saves", basis, metric_keys:metricKeys, source_checked_at:Object.fromEntries(metricKeys.filter(key=>data.sources[key]).map(key=>[key,data.sources[key].checked_at])),
         results_cutoff:data.results_cutoff, minutes_available:false, pdf_pages:result.pages, paper:"A4 landscape",
-        assertions:{source_numbers_and_appearances_preserved:true, missing_clean_sheets_not_zero:true, category_dates_visible:true, no_save_percentage:true, text_within_page_bounds:true},
+        assertions:{source_numbers_and_appearances_preserved:true, derived_values_use_own_appearances:basis === "per_appearance", missing_clean_sheets_not_zero:true, category_dates_visible:true, no_save_percentage:true, text_within_page_bounds:true},
         browser:"Chromium via CDP", popup_mode:"same-document substitute; real popup and Safari require separate verification", artifacts:[name + ".pdf", name + ".png"]
       }, null, 2) + "\n");
     });

@@ -1,0 +1,336 @@
+{
+  "schema": "fa360.minutes-research.v1",
+  "status": "research_candidates_not_integrated",
+  "research_date": "2026-12-11",
+  "query_window": {
+    "started_at": "2026-12-11T07:12:21Z",
+    "ended_at": "2026-12-11T07:15:27Z"
+  },
+  "requested_competition": "Indian Super League",
+  "requested_season": "2026/27",
+  "requested_isl_season_id": "944",
+  "current_verified_collection": "data/verified/isl-player-metrics-2026-12-11.json",
+  "requested_official_players": [
+    {
+      "isl_player_id": "55664",
+      "name": "Gurmeet Singh",
+      "club_id": "504",
+      "club_name": "NorthEast United FC",
+      "profile_url": "https://www.indiansuperleague.com/players/goalkeeper-55664-gurmeet-singh-profile"
+    },
+    {
+      "isl_player_id": "157105",
+      "name": "Muhammed Nemil Valiyattil",
+      "club_id": "496",
+      "club_name": "FC Goa",
+      "profile_url": "https://www.indiansuperleague.com/players/forward-157105-muhammed-nemil-valiyattil-profile"
+    },
+    {
+      "isl_player_id": "186472",
+      "name": "Christian Borrego Isabel",
+      "club_id": "496",
+      "club_name": "FC Goa",
+      "profile_url": "https://www.indiansuperleague.com/players/forward-186472-christian-borrego-isabel-profile"
+    }
+  ],
+  "candidates": [
+    {
+      "provider_player_id": "440286",
+      "provider_profile_url": "https://globalsportsarchive.com/en/soccer/athlete/chiki/440286/",
+      "name_as_published": "Chiki",
+      "provider_team_id": "782",
+      "club_as_published": "FC Goa",
+      "appearances": 8,
+      "minutes": 686,
+      "source_id": "gsa-goa-squad",
+      "research_target_isl_player_id": "186472",
+      "provider": "Global Sports Archive",
+      "season_as_published": "2026/2027 Indian Super League",
+      "isl_player_id": null,
+      "cross_provider_identity_status": "pending_review_not_joined_by_name",
+      "results_cutoff": null,
+      "minutes_definition": "Published Min/Mins; detailed counting convention not established",
+      "capture_window": {
+        "started_at": "2026-12-11T07:12:21Z",
+        "ended_at": "2026-12-11T07:15:27Z"
+      },
+      "eligible_for_existing_isl_metrics": false
+    },
+    {
+      "provider_player_id": "526537",
+      "provider_profile_url": "https://globalsportsarchive.com/en/soccer/athlete/muhammed-nemil/526537/",
+      "name_as_published": "Muhammed Nemil",
+      "provider_team_id": "782",
+      "club_as_published": "FC Goa",
+      "appearances": 8,
+      "minutes": 589,
+      "source_id": "gsa-goa-squad",
+      "research_target_isl_player_id": "157105",
+      "provider": "Global Sports Archive",
+      "season_as_published": "2026/2027 Indian Super League",
+      "isl_player_id": null,
+      "cross_provider_identity_status": "pending_review_not_joined_by_name",
+      "results_cutoff": null,
+      "minutes_definition": "Published Min/Mins; detailed counting convention not established",
+      "capture_window": {
+        "started_at": "2026-12-11T07:12:21Z",
+        "ended_at": "2026-12-11T07:15:27Z"
+      },
+      "eligible_for_existing_isl_metrics": false
+    },
+    {
+      "provider_player_id": "289876",
+      "provider_profile_url": "https://globalsportsarchive.com/en/soccer/athlete/gurmeet-singh/289876/",
+      "name_as_published": "Gurmeet Singh",
+      "provider_team_id": "823",
+      "club_as_published": "North East United FC",
+      "appearances": 9,
+      "minutes": 810,
+      "source_id": "gsa-ne-squad",
+      "confirmation_source_id": "gsa-gurmeet",
+      "research_target_isl_player_id": "55664",
+      "provider": "Global Sports Archive",
+      "season_as_published": "2026/2027 Indian Super League",
+      "isl_player_id": null,
+      "cross_provider_identity_status": "pending_review_not_joined_by_name",
+      "results_cutoff": null,
+      "minutes_definition": "Published Min/Mins; detailed counting convention not established",
+      "capture_window": {
+        "started_at": "2026-12-11T07:12:21Z",
+        "ended_at": "2026-12-11T07:15:27Z"
+      },
+      "eligible_for_existing_isl_metrics": false
+    }
+  ],
+  "fbref_team_search_observations": [
+    {
+      "source_id": "fbref-goa-current-search",
+      "name_as_published": "Chiki",
+      "appearances": 8,
+      "minutes": 687,
+      "provider_player_id": null
+    },
+    {
+      "source_id": "fbref-goa-current-search",
+      "name_as_published": "Muhammed Nemil",
+      "appearances": 8,
+      "minutes": 584,
+      "provider_player_id": null
+    },
+    {
+      "source_id": "fbref-ne-current-search",
+      "name_as_published": "Gurmeet Singh",
+      "appearances": 9,
+      "minutes": 810,
+      "provider_player_id": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "isl-stats",
+      "url": "https://www.indiansuperleague.com/stats",
+      "method": "page_open",
+      "refs": [
+        "turn236472703view0"
+      ],
+      "finding": "No current minutes leaderboard route observed in retrieved public text."
+    },
+    {
+      "id": "isl-chiki",
+      "url": "https://www.indiansuperleague.com/players/forward-186472-christian-borrego-isabel-profile",
+      "method": "page_open",
+      "refs": [
+        "turn403162278view0"
+      ],
+      "finding": "Player identity visible; Player Stats section empty in retrieved text."
+    },
+    {
+      "id": "isl-nemil",
+      "url": "https://www.indiansuperleague.com/players/forward-157105-muhammed-nemil-valiyattil-profile",
+      "method": "page_open",
+      "refs": [
+        "turn403162278view1"
+      ],
+      "finding": "No current minutes and appearances table recovered."
+    },
+    {
+      "id": "isl-gurmeet",
+      "url": "https://www.indiansuperleague.com/players/goalkeeper-55664-gurmeet-singh-profile",
+      "method": "page_open",
+      "refs": [
+        "turn403162278view2"
+      ],
+      "finding": "Biography minutes concern 2018/19, not the requested season."
+    },
+    {
+      "id": "gsa-goa-squad",
+      "url": "https://globalsportsarchive.com/en/soccer/team/fc-goa/782/squad",
+      "method": "observed_link_click_then_page_open",
+      "refs": [
+        "turn638705121view1",
+        "turn225100809view0",
+        "turn516117300view0"
+      ],
+      "season_text": "2026/2027 Indian Super League",
+      "columns": [
+        "App",
+        "B",
+        "Min"
+      ],
+      "scope_note": "First squad block under current selection; extracted text also includes other competitions and seasons."
+    },
+    {
+      "id": "gsa-ne-squad",
+      "url": "https://globalsportsarchive.com/en/soccer/team/north-east-united-fc/823/squad",
+      "method": "page_open",
+      "refs": [
+        "turn834710945view1",
+        "turn646515224view0"
+      ],
+      "season_text": "2026/2027 Indian Super League",
+      "columns": [
+        "App",
+        "B",
+        "Min"
+      ]
+    },
+    {
+      "id": "gsa-goa-overview",
+      "url": "https://globalsportsarchive.com/en/soccer/team/fc-goa/782/overview",
+      "method": "page_open",
+      "refs": [
+        "turn274997835view0"
+      ],
+      "latest_visible_completed_match": "2026-12-09",
+      "opponent": "Odisha FC",
+      "scope_note": "Date belongs to displayed match list; no common statistical cutoff declared."
+    },
+    {
+      "id": "gsa-gurmeet",
+      "url": "https://globalsportsarchive.com/en/soccer/athlete/gurmeet-singh/289876/",
+      "method": "observed_link_click_then_page_open",
+      "refs": [
+        "turn274997835view2",
+        "turn638705121view0"
+      ],
+      "season_text": "Indian Super League 2026/2027",
+      "latest_visible_completed_match": "2026-12-06"
+    },
+    {
+      "id": "gsa-nemil-profile-stale",
+      "url": "https://globalsportsarchive.com/en/soccer/athlete/muhammed-nemil/526537/",
+      "method": "page_open_and_search_result",
+      "refs": [
+        "turn834710945search0",
+        "turn646515224view2",
+        "turn516117300view2"
+      ],
+      "conflicting_representations": [
+        {
+          "method": "page_open",
+          "appearances": 1,
+          "minutes": 70
+        },
+        {
+          "method": "search_result",
+          "appearances": 4,
+          "minutes": 265
+        }
+      ],
+      "accepted_for_current_snapshot": false
+    },
+    {
+      "id": "gsa-chiki-profile-link",
+      "url": "https://globalsportsarchive.com/en/soccer/athlete/chiki/440286/",
+      "method": "observed_link_click",
+      "refs": [
+        "turn516117300view1"
+      ],
+      "finding": "Provider identity URL observed; response marked crawled last year, not used for current totals."
+    },
+    {
+      "id": "fbref-goa-current-search",
+      "url": "https://fbref.com/en/squads/3249478a/Goa-Stats",
+      "method": "search_result",
+      "refs": [
+        "turn158323458search1"
+      ],
+      "season_text": "2026-2027 Goa Stats; Indian Super League",
+      "page_open_succeeded": false,
+      "failed_open_ref": "turn258143708view0"
+    },
+    {
+      "id": "fbref-ne-current-search",
+      "url": "https://fbref.com/en/squads/142886c3/2026-2027/c82/NorthEast-United-Stats-Indian-Super-League",
+      "method": "search_result",
+      "refs": [
+        "turn456523652search6",
+        "turn258143708search1"
+      ],
+      "season_text": "2026-2027 NorthEast United: Indian Super League",
+      "page_open_succeeded": false,
+      "failed_open_ref": "turn158323458view0"
+    },
+    {
+      "id": "fbref-chiki-individual-search",
+      "url": "https://fbref.com/en/players/407a1bee/matchlogs/2026-2027/Chiki-Match-Logs",
+      "method": "search_result",
+      "refs": [
+        "turn158323458search0"
+      ],
+      "provider_player_id": "407a1bee",
+      "appearances": 4,
+      "minutes": 360,
+      "accepted_for_current_snapshot": false
+    },
+    {
+      "id": "fbref-nemil-individual-search",
+      "url": "https://fbref.com/en/players/d60d5fdf/matchlogs/2026-2027/summary",
+      "method": "search_result",
+      "refs": [
+        "turn456523652search4"
+      ],
+      "provider_player_id": "d60d5fdf",
+      "appearances": 7,
+      "minutes": 502,
+      "last_visible_match": "2026-12-05",
+      "accepted_for_current_snapshot": false
+    },
+    {
+      "id": "besoccer-chiki",
+      "url": "https://www.besoccer.com/player/c-borrego-339465",
+      "method": "page_open",
+      "refs": [
+        "turn158323458view2"
+      ],
+      "season_text": "2026/27",
+      "competition_scoped_row": {
+        "competition": "Indian Super League",
+        "appearances": 6,
+        "minutes": 506
+      },
+      "last_visible_match": "2026-11-29",
+      "accepted_for_current_snapshot": false,
+      "reason": "Earlier six-match league scope; headline combines competitions."
+    }
+  ],
+  "blockers": [
+    "Cross-provider identity mapping has not been approved; research targets are separate from accepted mappings.",
+    "GSA and FBref report different minutes for Chiki and Nemil despite equal appearances.",
+    "Public retrieval returned stale and current representations of the same provider pages.",
+    "A common match cutoff with official numerator observations is not established.",
+    "Detailed minutes counting conventions are not established.",
+    "FBref totals were only available as search results; complete pages failed to open."
+  ],
+  "decisions": {
+    "integrated": false,
+    "minutes_for_existing_isl_metrics": null,
+    "per90_authorized": false,
+    "matches_times_90_used": false,
+    "career_totals_used": false,
+    "repository_files_modified": false,
+    "bulk_collection_performed": false,
+    "recommended_immediate_denominator": "Use only each official metric observation own verified appearances for per-appearance mode."
+  },
+  "previous_research_not_repeated": "Historical ALL-season Chiki/Isak exclusions remain in docs/qa/CSU14-JUGADORES-ACTUALES-2026-12-10.md."
+}

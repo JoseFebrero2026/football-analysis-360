@@ -1,7 +1,7 @@
-import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,positionOf,hasGoalkeeperMetrics,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261211-goalkeepers";
-import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-goalkeepers";
-import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-goalkeepers";
-import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-goalkeepers";
+import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,measuredMetricOf,formatMetricMeasure,positionOf,hasGoalkeeperMetrics,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261211-per-appearance";
+import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-per-appearance";
+import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-per-appearance";
+import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-per-appearance";
 export const PLAYER_METRICS_MANIFEST_URL="./data/verified/isl-player-metrics-current.json";
 const mounted=new WeakMap();
 const date=s=>s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):"N/D";
@@ -24,9 +24,13 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  allMode.type=keepersMode.type="button";modes.setAttribute("role","group");modes.setAttribute("aria-label","Grupo de jugadores");modes.append(allMode,keepersMode);modes.hidden=true;host.append(modes);
  const controls=make("div",undefined,"icp-controls");host.append(controls);
  const input=(key,label,type="select")=>{const box=make("label",label),control=make(type);control.id="icp-"+key;control.dataset.filter=key;if(type==="input"){control.type="search";control.placeholder="Nombre o ID oficial"}box.append(control);controls.append(box);return control};
- const metric=input("metric","Métrica"),club=input("club","Club"),query=input("query","Jugador / ID","input"),position=input("position","Posición documentada"),order=input("order","Orden");
+ const metric=input("metric","Métrica"),basis=input("basis","Mostrar cifras"),club=input("club","Club"),query=input("query","Jugador / ID","input"),position=input("position","Posición documentada"),order=input("order","Orden");
  const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
+ option(basis,"total","Totales");option(basis,"per_appearance","Por partido jugado (PJ)");
  option(order,"highest","Mayor total");option(order,"lowest","Menor total");option(order,"name","Nombre");
+ const basisNote=make("p",undefined,"icp-note icp-basis-note");host.append(basisNote);
+ const isRate=()=>basis.value==="per_appearance";
+ const measureText=v=>v.available?(isRate()?formatMetricMeasure(v.measuredValue,basis.value)+" por PJ · "+v.value+" / "+v.appearances+" PJ":v.value+" · "+v.appearances+" PJ"):"N/D";
  const coverage=make("p",undefined,"icp-coverage");host.append(coverage);
  const scatter=mountPlayerScatter(host,{onToggle:toggle});
  const chosen=make("div",undefined,"icp-chosen"),message=make("p",undefined,"icp-selection-status");message.setAttribute("role","status");message.setAttribute("aria-live","polite");host.append(chosen,message);
@@ -36,12 +40,12 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const limits=make("p","Esta colección reúne jugadores que aparecen en las categorías consultadas; no es el censo de futbolistas de la liga. Una cifra ausente significa N/D. Los PJ corresponden a cada métrica. Sin minutos acreditados no se calculan tasas por 90 minutos.","icp-limits");host.append(limits);
  function syncComparisonContext(){
   if(!state.data)return;
-  const query=comparisonQuery(state.selected,metric.value);
-  const caseHref=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage});
+  const query=comparisonQuery(state.selected,metric.value,basis.value);
+  const caseHref=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage,basis:basis.value});
   for(const anchor of doc.querySelectorAll("[data-current-comparison-case]"))anchor.setAttribute("href",caseHref);
   if(!view?.location||!view.history)return;
   const url=new URL(view.location.href),params=new URLSearchParams(query);
-  for(const key of ["compare","metric"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}
+  for(const key of ["compare","metric","basis"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}
   if(url.href===view.location.href)return;
   try{view.history.replaceState(view.history.state,"",url.href)}
   catch{message.textContent="La selección se conserva en esta página, pero no se pudo actualizar el enlace para recuperarla."}
@@ -67,7 +71,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  function renderReading(reading){
   const section=make("section",undefined,"icp-reading");section.setAttribute("aria-label","Lectura para el cuerpo técnico");
   section.append(make("small","DEL DATO A LA OBSERVACIÓN","icp-eyebrow"),make("h3","Lectura para el cuerpo técnico"));
-  section.append(make("p","Totales de temporada "+reading.season+" · Última consulta incluida: "+stamp(reading.checked_at)+" · Corte de partidos: "+(reading.results_cutoff?date(reading.results_cutoff):"no declarado")+"."+(reading.sourceDatesDiffer?" Las categorías tienen fechas de consulta distintas, indicadas en sus fuentes.":""),"icp-reading-meta"));
+  section.append(make("p",(isRate()?"Por partido jugado · temporada ":"Totales de temporada ")+reading.season+" · Última consulta incluida: "+stamp(reading.checked_at)+" · Corte de partidos: "+(reading.results_cutoff?date(reading.results_cutoff):"no declarado")+"."+(reading.sourceDatesDiffer?" Las categorías tienen fechas de consulta distintas, indicadas en sus fuentes.":""),"icp-reading-meta"));
   const positions=reading.positions.map(positionLabel).join(" / ")||"N/D";
   const positionContext="Puestos publicados: "+positions+(reading.undocumentedPositions?" · "+reading.undocumentedPositions+" sin acreditar":"")+". Son categorías generales; el rol táctico requiere observación.";
   const exposure=reading.appearancesDiffer?"Los PJ publicados difieren; cada cifra conserva los suyos.":"Los PJ publicados coinciden; eso no acredita la misma cantidad de minutos.";
@@ -82,7 +86,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
     const values=make("div",undefined,"icp-reading-values");
     for(const value of fact.metrics){
      const item=make("span",value.label+": ","icp-reading-metric");item.dataset.metric=value.key;item.dataset.available=String(value.available);
-     item.append(make("b",value.available?value.value+" · "+value.appearances+" PJ":"N/D"));
+     item.append(make("b",measureText(value)));
      if(value.available)item.title="Consulta "+stamp(value.checked_at);
      values.append(item);
     }
@@ -100,7 +104,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   }
   section.append(cards);
   if(reading.evidence){
-   const evidence=make("aside",undefined,"icp-reading-evidence"),a=make("a","Abrir el análisis de este partido");a.href=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage});
+   const evidence=make("aside",undefined,"icp-reading-evidence"),a=make("a","Abrir el análisis de este partido");a.href=buildComparisonLink("caso-goa-kerala",state.selected,metric.value,{from:originPage,basis:basis.value});
    evidence.append(make("small","EVIDENCIA DE "+reading.evidence.scope.toUpperCase(),"icp-reading-label"),make("strong",reading.evidence.title),make("p",reading.evidence.description),a);section.append(evidence);
   }
   comparison.append(section);
@@ -119,24 +123,24 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const report=make("button","Preparar informe para el técnico","icp-report-open");report.type="button";
   report.addEventListener("click",()=>{
    try{
-    const model=buildCurrentPlayerComparisonReport(state.data,state.selected,{metric:metric.value,generatedAt:new Date().toISOString()});
+    const model=buildCurrentPlayerComparisonReport(state.data,state.selected,{metric:metric.value,basis:basis.value,generatedAt:new Date().toISOString()});
     openCurrentPlayerComparisonReport(model);
     message.textContent="Vista previa preparada. Puedes añadir tu valoración e imprimir o guardar PDF.";
    }catch(error){message.textContent="No se pudo preparar el informe. "+String(error.message||error)}
   });chosen.append(report);
-  const model=comparePlayerMetrics(data,state.selected,{metric:metric.value}),wrap=make("div",undefined,"icp-table-scroll"),table=make("table"),thead=make("thead"),header=make("tr"),tbody=make("tbody");
-  renderReading(buildPlayerComparisonReading(data,state.selected,{metric:metric.value}));
+  const model=comparePlayerMetrics(data,state.selected,{metric:metric.value,basis:basis.value}),wrap=make("div",undefined,"icp-table-scroll"),table=make("table"),thead=make("thead"),header=make("tr"),tbody=make("tbody");
+  renderReading(buildPlayerComparisonReading(data,state.selected,{metric:metric.value,basis:basis.value}));
   header.append(make("th","Métrica / cobertura"));
   for(const p of model.players){const th=make("th");th.scope="col";th.append(make("strong",p.name),make("small",p.club_name+" · "+(positionOf(p)?positionLabel(positionOf(p)):"Posición N/D")));header.append(th)}thead.append(header);
-  for(const m of model.metrics){const row=make("tr"),th=make("th",m.label);th.scope="row";if(m.source)th.append(make("small","Consulta "+stamp(m.source.checked_at)));row.append(th);for(const v of m.values){const td=make("td",v.available?v.value+" · "+v.appearances+" PJ":"N/D");if(v.available)td.title="Consulta "+stamp(v.checked_at);row.append(td)}tbody.append(row)}
+  for(const m of model.metrics){const row=make("tr"),th=make("th",m.label+(isRate()?" / PJ":""));th.scope="row";if(m.source)th.append(make("small","Consulta "+stamp(m.source.checked_at)));row.append(th);for(const v of m.values){const td=make("td",measureText(v));if(v.available)td.title="Consulta "+stamp(v.checked_at);row.append(td)}tbody.append(row)}
   const minutes=make("tr");minutes.append(make("th","Minutos acreditados"));model.players.forEach(()=>minutes.append(make("td","N/D")));tbody.append(minutes);
   table.append(thead,tbody);wrap.append(table);comparison.append(make("h3","Comparación de la colección documentada"),wrap);
-  const chosenMetric=model.metrics.some(m=>m.key===metric.value)?metric.value:model.metrics[0].key,definition=PLAYER_METRICS.find(m=>m.key===chosenMetric),values=model.players.map(p=>metricOf(p,chosenMetric));
-  comparison.append(make("h4",definition.label+" · totales publicados"));
+  const chosenMetric=model.metrics.some(m=>m.key===metric.value)?metric.value:model.metrics[0].key,definition=PLAYER_METRICS.find(m=>m.key===chosenMetric),values=model.players.map(p=>measuredMetricOf(p,chosenMetric,basis.value));
+  comparison.append(make("h4",definition.label+(isRate()?" · por partido jugado":" · totales publicados")));
   if(chosenMetric!==metric.value)comparison.append(make("p",PLAYER_METRICS.find(m=>m.key===metric.value).label+": N/D para esta selección. La comparación muestra "+definition.label.toLowerCase()+" del grupo seleccionado.","icp-note"));
-  const max=Math.max(1,...values.filter(x=>x.available).map(x=>x.value)),bars=make("div",undefined,"icp-bars");
-  model.players.forEach((p,i)=>{const v=values[i],row=make("div",undefined,"icp-bar-row"),label=make("span",p.name),value=make("strong",v.available?v.value+" · "+v.appearances+" PJ":"N/D");row.append(label,value);if(v.available){const track=make("div",undefined,"icp-bar-track"),fill=make("div",undefined,"icp-bar-fill");fill.style.width=100*v.value/max+"%";track.setAttribute("aria-hidden","true");track.append(fill);row.append(track)}bars.append(row)});
-  comparison.append(bars,make("p","La longitud de las barras representa el total de la misma métrica. Los PJ pueden diferir: revisa la exposición antes de valorar el rendimiento. N/D no equivale a cero.","icp-note"));
+  const max=Math.max(0,...values.filter(x=>x.available).map(x=>x.measuredValue))||1,bars=make("div",undefined,"icp-bars");
+  model.players.forEach((p,i)=>{const v=values[i],row=make("div",undefined,"icp-bar-row"),label=make("span",p.name),value=make("strong",measureText(v));row.append(label,value);if(v.available){const track=make("div",undefined,"icp-bar-track"),fill=make("div",undefined,"icp-bar-fill");fill.style.width=100*v.measuredValue/max+"%";track.setAttribute("aria-hidden","true");track.append(fill);row.append(track)}bars.append(row)});
+  comparison.append(bars,make("p",isRate()?"Las barras representan el total dividido entre los PJ publicados para esa misma métrica. Las cifras se muestran con dos decimales; el cálculo conserva su precisión. Los minutos y el contexto pueden diferir. N/D no equivale a cero.":"La longitud de las barras representa el total de la misma métrica. Los PJ pueden diferir: revisa la exposición antes de valorar el rendimiento. N/D no equivale a cero.","icp-note"));
  }
  function toggle(id){
   if(state.selected.includes(id)){state.selected=state.selected.filter(x=>x!==id);message.textContent=""}
@@ -146,11 +150,14 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  }
  function render(){
   refresh.disabled=state.loading;refresh.textContent=state.loading?"Consultando…":"Recargar datos";
-  for(const control of [metric,club,query,order])control.disabled=!state.data;
+  for(const control of [metric,basis,club,query,order])control.disabled=!state.data;
   controls.hidden=chosen.hidden=comparison.hidden=list.hidden=pager.hidden=!state.data;
   const data=state.data;
   status.dataset.warning=String(!!state.error);
   if(!data){status.textContent=state.loading?"Consultando estadísticas individuales…":"N/D · No se pudo obtener una colección válida. "+(state.error||"");return}
+  host.dataset.basis=basis.value;
+  order.options[0].textContent=isRate()?"Mayor por PJ":"Mayor total";order.options[1].textContent=isRate()?"Menor por PJ":"Menor total";
+  basisNote.textContent=isRate()?"Por PJ = total / partidos jugados publicados para esa misma métrica. Una aparición puede durar pocos minutos o el partido completo; esta tasa no equivale a una tasa por 90. Porterías a cero / PJ no es un porcentaje de paradas.":"Totales publicados. Puedes cambiar a «Por partido jugado» para tener en cuenta el número de apariciones de cada jugador.";
   modes.hidden=!GOALKEEPER_METRIC_KEYS.some(key=>data.sources[key]);
   allMode.setAttribute("aria-pressed",String(state.group==="all"));keepersMode.setAttribute("aria-pressed",String(state.group==="goalkeepers"));
   keepersMode.textContent="Comparar porteros · "+data.players.filter(hasGoalkeeperMetrics).length+" con datos";
@@ -159,18 +166,19 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   for(const [label,value] of [["Última consulta incluida",stamp(data.checked_at)],["Temporada",data.season],["Corte de partidos",data.results_cutoff?date(data.results_cutoff):"N/D · no declarado por la fuente"]]){const x=make("div");x.append(make("small",label),make("strong",value));dates.append(x)}
   const source=data.sources[metric.value],def=PLAYER_METRICS.find(m=>m.key===metric.value);
   coverage.replaceChildren();coverage.append(make("span",def.label+": "+source.published_count+" filas recogidas · "+(source.pagination_exhausted?"paginación revisada hasta su final":"muestra parcial de la categoría")+". Consulta: "+stamp(source.checked_at)+". "+source.coverage_note+" "),link(source.source_url,"Ver tabla oficial"));
-  const rows=filterPlayerMetrics(data,{metric:metric.value,clubId:club.value,query:query.value,position:position.value,order:order.value,group:state.group});
-  scatter.update(data,rows,state.selected,{scope:state.group});
+  const rows=filterPlayerMetrics(data,{metric:metric.value,basis:basis.value,clubId:club.value,query:query.value,position:position.value,order:order.value,group:state.group});
+  scatter.update(data,rows,state.selected,{scope:state.group,basis:basis.value});
   const pages=Math.max(1,Math.ceil(rows.length/pageSize));state.page=Math.min(state.page,pages-1);
   resultCount.textContent=rows.length+" jugadores encontrados · "+rows.filter(p=>metricOf(p,metric.value).available).length+" con "+def.label.toLowerCase()+" publicados. Los demás figuran como N/D.";
   list.replaceChildren();
   const table=make("table"),thead=make("thead"),header=make("tr"),tbody=make("tbody");
-  for(const title of ["Jugador","Club",def.label,"PJ de la métrica","Fuente","Comparar"]){const th=make("th",title);th.scope="col";header.append(th)}thead.append(header);
+  for(const title of ["Jugador","Club",def.label+(isRate()?" / PJ":""),"PJ de la métrica","Fuente","Comparar"]){const th=make("th",title);th.scope="col";header.append(th)}thead.append(header);
   for(const p of rows.slice(state.page*pageSize,(state.page+1)*pageSize)){
-   const value=metricOf(p,metric.value),tr=make("tr");tr.dataset.playerId=p.isl_player_id;
+   const value=measuredMetricOf(p,metric.value,basis.value),tr=make("tr");tr.dataset.playerId=p.isl_player_id;
    const name=make("td"),identity=make("small","ID ISL "+p.isl_player_id);name.append(link(p.profile_url,p.name),identity);
    if(positionOf(p)){const pos=make("small");pos.append(link(p.position.source_url,positionLabel(positionOf(p))),doc.createTextNode(" · fuente "+date(p.position.checked_at)));name.append(pos)}else name.append(make("small","Posición N/D"));
-   tr.append(name,make("td",p.club_name),make("td",value.available?value.value:"N/D"),make("td",value.available?value.appearances:"N/D"));
+   const measured=make("td",formatMetricMeasure(value.measuredValue,basis.value));if(isRate()&&value.available)measured.append(make("small","Total: "+value.value));
+   tr.append(name,make("td",p.club_name),measured,make("td",value.available?value.appearances:"N/D"));
    const src=make("td");if(value.available)src.append(link(value.source_url,"Estadística oficial"));else src.textContent="N/D";tr.append(src);
    const select=make("td"),button=make("button",state.selected.includes(p.isl_player_id)?"Quitar":"Añadir");button.type="button";button.dataset.playerId=p.isl_player_id;button.setAttribute("aria-label",(state.selected.includes(p.isl_player_id)?"Quitar a ":"Añadir a ")+p.name);button.setAttribute("aria-pressed",String(state.selected.includes(p.isl_player_id)));button.addEventListener("click",()=>toggle(p.isl_player_id));select.append(button);tr.append(select);tbody.append(tr);
   }
@@ -187,13 +195,13 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    const r=await fetcher(manifest.path,{cache:"no-store"});if(!r.ok)throw Error("Archivo HTTP "+r.status);
    const data=validatePlayerMetricsPair(manifest,await r.json());
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
-   const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value):(view?.location?.search||""),data);
-   state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;
+   const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value,basis.value):(view?.location?.search||""),data);
+   state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
    if(state.group==="goalkeepers")scatter.open();
    message.textContent=context.notice||"";syncComparisonContext();
   }catch(e){state.error=String(e.message||e)}}).finally(()=>{state.loading=false;pending=null;render()});return pending;
  }
- for(const control of [metric,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics();syncComparisonContext()}render()});query.addEventListener("input",()=>{state.page=0;render()});
+ for(const control of [metric,basis,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics()}if(control===metric||control===basis)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});
  allMode.addEventListener("click",()=>setGroup("all"));keepersMode.addEventListener("click",()=>setGroup("goalkeepers"));
  prev.addEventListener("click",()=>{state.page--;render()});next.addEventListener("click",()=>{state.page++;render()});refresh.addEventListener("click",reload);
  const api={state,refresh:reload};mounted.set(host,api);reload();return api;
