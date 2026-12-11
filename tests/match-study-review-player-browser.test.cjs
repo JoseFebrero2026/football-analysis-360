@@ -236,18 +236,69 @@ test("hidden page while preparing a review cancels delayed autoplay",options,asy
  assert.equal(await evaluate('window.__ytPlayers[0].loads.length'),1);
 },setup("delayed")));
 
-test("review source diagnostics distinguish referrer failure from embedding prohibition and retain source access",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+test("review error 5 permits a manual retry with a new bounded instance and ignores stale callbacks",options,async()=>withPage(fixture,async({evaluate,wait})=>{
+ await openFirst({evaluate,wait});
+ await evaluate('window.__failedReviewDeadline=window.__captureReviewDeadline();window.__failedReviewFrame=window.__ytPlayers[0].getIframe();window.__ytPlayers[0].error(5)');
+ assert.match(await evaluate(status),/YouTube no puede reproducir.*Puedes reintentar/);
+ assert.equal(await evaluate('window.__ytPlayers[0].destroyed'),true);
+ assert.equal(await evaluate('window.__failedReviewFrame.isConnected'),false);
+ assert.equal(await evaluate('document.querySelector(".study-review-player").childElementCount'),0);
+ assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),false);
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").textContent'),"Reintentar revisión");
+ assert.equal(await evaluate('document.querySelector(".study-review-original").href'),"https://www.youtube.com/watch?v=abcdefghijk&t=10s");
+ assert.equal(await evaluate('window.__ytPlayers.length'),1,"El error no debe iniciar una recarga automática");
+ await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"));Object.defineProperty(document,"hidden",{configurable:true,value:false});document.dispatchEvent(new Event("visibilitychange"))');
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),false);
+ assert.equal(await evaluate('document.querySelector(".study-review-replay").textContent'),"Reintentar revisión");
+ await evaluate('document.querySelector(".study-review-replay").click()');
+ await wait('window.__ytPlayers[1]?.loads.length===1');
+ assert.equal(await evaluate('window.__ytPlayers[1].getIframe()!==window.__failedReviewFrame'),true);
+ assert.deepEqual(await evaluate('window.__ytPlayers[1].loads[0]'),{videoId:"abcdefghijk",startSeconds:10,endSeconds:37});
+ await evaluate('window.__ytPlayers[0].ready();window.__ytPlayers[0].emit(1);window.__ytPlayers[0].emit(0);window.__ytPlayers[0].error(5);window.__ytPlayers[0].error(153);window.__failedReviewDeadline()');
+ assert.equal(await evaluate('window.__ytPlayers.length'),2);
+ assert.equal(await evaluate('window.__ytPlayers[1].destroyed'),false);
+ assert.equal(await evaluate('window.__ytPlayers[1].getIframe().isConnected'),true);
+ assert.equal(await evaluate('window.__pendingReviewDeadlines()'),1);
+ assert.match(await evaluate(status),/Iniciando la revisión/);
+ await evaluate('window.__ytPlayers[1].startAdvancing()');
+ await wait('document.querySelector(".study-review-playback-status").textContent.startsWith("Reproduciendo")');
+ await evaluate('window.__ytPlayers[1].stopAdvancing();window.__ytPlayers[1].t=37.1');
+ await wait('window.__ytPlayers[1].state===2');
+ assert.match(await evaluate(status),/Ventana de revisión finalizada/);
+ assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
+ assert.deepEqual(await evaluate('window.__ytPlayers[1].seeks'),[]);
+ assert.equal(await evaluate('JSON.stringify(window.__reviewData)===window.__originalReviewData'),true);
+ assert.equal(await evaluate('window.__reviewData.video.playbackVerified'),false);
+ await evaluate('document.querySelector(".study-review-close").click();window.__ytPlayers[1].emit(1)');
+ assert.equal(await evaluate('document.querySelector("dialog").open'),false);
+ assert.equal(await evaluate('window.__ytPlayers[1].destroyed'),true);
+ assert.equal(await evaluate('document.querySelector(".study-review-player").childElementCount'),0);
+ assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
+ assert.equal(await evaluate('document.activeElement.dataset.reviewWindow'),"synthetic-67");
+},setup()));
+
+test("review terminal source diagnostics retain source access without retrying incompatible requests",options,async()=>withPage(fixture,async({evaluate,wait})=>{
  await wait('Boolean(window.__studyReview)');
- for(const [index,code] of [153,101,150].entries()) {
+ for(const [index,[code,message]] of [[2,/no reconoce la grabación/],[100,/no está disponible o es privada/],[153,/identificación de esta página \(error 153\)/],[101,/no permite insertar/],[150,/no permite insertar/]].entries()) {
   await evaluate('window.__studyReview.open("synthetic-67",{fromClick:true})');
   await wait('window.__ytPlayers['+index+']?.loads.length===1');
   await evaluate('window.__ytPlayers['+index+'].error('+code+')');
-  assert.match(await evaluate(status),code===153?/identificación de esta página \(error 153\)/:/no permite insertar/);
+  const diagnostic=await evaluate(status);
+  assert.match(diagnostic,message);
   assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),true);
   assert.equal(await evaluate('window.__ytPlayers['+index+'].destroyed'),true);
   assert.equal(await evaluate('document.querySelector(".study-review-player").childElementCount'),0);
   assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
   assert.equal(await evaluate('document.querySelector(".study-review-original").href'),"https://www.youtube.com/watch?v=abcdefghijk&t=10s");
+  await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"))');
+  assert.equal(await evaluate(status),diagnostic,"Ocultar la página conserva el diagnóstico terminal");
+  assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),true);
+  await evaluate('Object.defineProperty(document,"hidden",{configurable:true,value:false});document.dispatchEvent(new Event("visibilitychange"));document.querySelector(".study-review-replay").click()');
+  assert.equal(await evaluate(status),diagnostic,"Volver a la página conserva el diagnóstico terminal");
+  assert.equal(await evaluate('document.querySelector(".study-review-replay").disabled'),true);
+  assert.equal(await evaluate('window.__ytPlayers.length'),index+1);
+  assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
   await evaluate('window.__ytPlayers['+index+'].ready()');
   assert.equal(await evaluate('window.__pendingReviewDeadlines()'),0);
  }

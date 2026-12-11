@@ -1,0 +1,637 @@
+{
+  "schema": "fa360.gsa.goa-scope-audit.v1",
+  "status": "research_ready_for_independent_gsa_collection_with_visible_scope",
+  "registered_at": "2026-12-11T09:01:39Z",
+  "consultation_date": "2026-12-11",
+  "consultation_timing": {
+    "first_clock_check_at": "2026-12-11T08:55:43Z",
+    "gsa_fixture_and_aggregate_reads_completed_by": "2026-12-11T08:57:22Z",
+    "documentation_reads_completed_before": "2026-12-11T08:59:38Z",
+    "individual_request_timestamps_recorded": false,
+    "note": "Clock bounds describe this research session. Registration time is not a new acquisition time, provider update time or statistical results cutoff."
+  },
+  "baseline_research": "data/candidates/isl-gsa-identity-and-scope-2026-12-11.json",
+  "baseline_sha256": "2e7562331b0fed99a48b1c98e99e898579f720d07482411950184cbdb7a15797",
+  "baseline_modified": false,
+  "scope": {
+    "provider": "Global Sports Archive",
+    "provider_operator": "Data Sports Group",
+    "provider_team_id": "782",
+    "club_as_published": "FC Goa",
+    "competition_and_season_as_published": "Indian Super League 2026/2027",
+    "provider_player_ids": [
+      "440286",
+      "526537"
+    ],
+    "identified_match_count": 8,
+    "identified_match_date_range": {
+      "first": "2026-10-10",
+      "last": "2026-12-09"
+    },
+    "declared_results_cutoff": null,
+    "provider_aggregate_update_time": null,
+    "identified_match_range_is_not_a_declared_cutoff": true,
+    "exact_mapping_from_aggregate_to_match_ids_published_by_provider": false,
+    "aggregate_to_eight_matches_is_corroborated_inference": true,
+    "inference_basis": [
+      "Eight GSA match pages explicitly identify Indian Super League 2026/2027.",
+      "Both players have participation evidence in those eight fixtures.",
+      "Both published GSA season blocks show eight appearances.",
+      "The GSA post-match table for Odisha-Goa shows eight FC Goa league matches.",
+      "Recovered positive events sum to seven Chiki goals and four Nemil goals plus two Nemil assists, matching the published aggregates."
+    ],
+    "complete_league_coverage_audited": false,
+    "individual_match_minutes_reconciled": false,
+    "minutes_reconstructed_from_substitution_times": false,
+    "minutes_inferred_from_appearances": false
+  },
+  "observation_semantics": {
+    "goals_observed_and_assists_observed": "Counts of positive events explicitly recovered from public match timelines; not complete per-match statistical totals.",
+    "null": "No explicit per-match figure was recorded in this audit. Null is not zero.",
+    "zero_assists_for_chiki": "Zero is published only in the season aggregate; this audit does not manufacture eight per-match zero values.",
+    "session_source_refs": "Source-ref fields are retrieval identifiers from this session, not URLs. Source URLs and dates are the durable references."
+  },
+  "records": [
+    {
+      "provider": "Global Sports Archive",
+      "provider_player_id": "440286",
+      "name_as_published": "Chiki",
+      "club_as_published": "FC Goa",
+      "provider_team_id": "782",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "source_url": "https://globalsportsarchive.com/en/soccer/athlete/chiki/440286/",
+      "source_refs": [
+        "turn931209878view0"
+      ],
+      "published_totals": {
+        "appearances": 8,
+        "minutes": 686,
+        "goals": 7,
+        "assists": 0
+      },
+      "published_totals_co_displayed_in_one_season_block": true,
+      "totals_match_prior_research_values": true,
+      "match_ids_identified": [
+        "4537346",
+        "4537362",
+        "4537367",
+        "4537370",
+        "4537376",
+        "4537380",
+        "4537386",
+        "4537390"
+      ],
+      "match_ids_to_aggregate_correspondence_is_inference": true,
+      "declared_results_cutoff": null,
+      "provider_record_last_updated_at": null,
+      "individual_match_minutes_reconciled": false,
+      "derived_descriptive_rates": {
+        "computed_by": "FA360",
+        "formula": "published_total * 90 / published_minutes",
+        "basis": "per_90_published_minutes_same_provider",
+        "goals_per90": 0.9183673469387755,
+        "assists_per90": 0.0,
+        "display_decimal_places": 2,
+        "goals_per90_display_es": "0,92",
+        "assists_per90_display_es": "0,00",
+        "published_by_gsa_as_rate": false,
+        "statistics_from_other_providers_used": false
+      },
+      "ready_for_independent_gsa_collection_with_visible_scope": true,
+      "eligible_for_within_source_descriptive_per90": true,
+      "integrated": false,
+      "enabled_in_isl_comparator": false
+    },
+    {
+      "provider": "Global Sports Archive",
+      "provider_player_id": "526537",
+      "name_as_published": "Muhammed Nemil",
+      "club_as_published": "FC Goa",
+      "provider_team_id": "782",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "source_url": "https://globalsportsarchive.com/en/soccer/athlete/muhammed-nemil/526537/",
+      "source_refs": [
+        "turn931209878view1"
+      ],
+      "published_totals": {
+        "appearances": 8,
+        "minutes": 589,
+        "goals": 4,
+        "assists": 2
+      },
+      "published_totals_co_displayed_in_one_season_block": true,
+      "totals_match_prior_research_values": true,
+      "match_ids_identified": [
+        "4537346",
+        "4537362",
+        "4537367",
+        "4537370",
+        "4537376",
+        "4537380",
+        "4537386",
+        "4537390"
+      ],
+      "match_ids_to_aggregate_correspondence_is_inference": true,
+      "declared_results_cutoff": null,
+      "provider_record_last_updated_at": null,
+      "individual_match_minutes_reconciled": false,
+      "derived_descriptive_rates": {
+        "computed_by": "FA360",
+        "formula": "published_total * 90 / published_minutes",
+        "basis": "per_90_published_minutes_same_provider",
+        "goals_per90": 0.6112054329371817,
+        "assists_per90": 0.30560271646859083,
+        "display_decimal_places": 2,
+        "goals_per90_display_es": "0,61",
+        "assists_per90_display_es": "0,31",
+        "published_by_gsa_as_rate": false,
+        "statistics_from_other_providers_used": false
+      },
+      "ready_for_independent_gsa_collection_with_visible_scope": true,
+      "eligible_for_within_source_descriptive_per90": true,
+      "integrated": false,
+      "enabled_in_isl_comparator": false
+    }
+  ],
+  "fixtures": [
+    {
+      "provider_match_id": "4537346",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-10-10/fc-goa-vs-chennaiyin-fc/4537346",
+      "date_as_published": "2026-10-10",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "FC Goa",
+      "away_as_published": "Chennaiyin FC",
+      "full_time_score": {
+        "home": 1,
+        "away": 1
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Starting XI and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn519192926view0",
+            "turn519192926view1"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Starting XI and substitution event",
+          "goals_observed": null,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn519192926view1"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537362",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-10-28/fc-goa-vs-sc-delhi/4537362",
+      "date_as_published": "2026-10-28",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "FC Goa",
+      "away_as_published": "SC Delhi",
+      "full_time_score": {
+        "home": 1,
+        "away": 1
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and formation",
+          "goals_observed": null,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view10",
+            "turn460882354view11"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and formation",
+          "goals_observed": null,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view11"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537367",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-11-01/inter-kashi-fc-vs-fc-goa/4537367",
+      "date_as_published": "2026-11-01",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "Inter Kashi FC",
+      "away_as_published": "FC Goa",
+      "full_time_score": {
+        "home": 1,
+        "away": 2
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view8"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Substitution onto the field and assist event",
+          "goals_observed": null,
+          "assists_observed": 1,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view8",
+            "turn460882354view9"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537370",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-11-06/fc-goa-vs-bengaluru-fc/4537370",
+      "date_as_published": "2026-11-06",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "FC Goa",
+      "away_as_published": "Bengaluru FC",
+      "full_time_score": {
+        "home": 1,
+        "away": 2
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and formation",
+          "goals_observed": null,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view6",
+            "turn460882354view7"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and assist event",
+          "goals_observed": null,
+          "assists_observed": 1,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view7"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537376",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-11-21/north-east-united-fc-vs-fc-goa/4537376",
+      "date_as_published": "2026-11-21",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "North East United FC",
+      "away_as_published": "FC Goa",
+      "full_time_score": {
+        "home": 0,
+        "away": 1
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Substitution onto the field",
+          "goals_observed": null,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view5"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Goal and substitution events",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view5"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537380",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-11-29/fc-goa-vs-kerala-blasters-fc/4537380",
+      "date_as_published": "2026-11-29",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "FC Goa",
+      "away_as_published": "Kerala Blasters FC",
+      "full_time_score": {
+        "home": 2,
+        "away": 3
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view3"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn460882354view3"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537386",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-12-05/fc-goa-vs-mumbai-city-fc/4537386",
+      "date_as_published": "2026-12-05",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "FC Goa",
+      "away_as_published": "Mumbai City FC",
+      "full_time_score": {
+        "home": 2,
+        "away": 0
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Starting XI and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn248693223view0"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Starting XI and goal event",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn248693223view0"
+          ]
+        }
+      ]
+    },
+    {
+      "provider_match_id": "4537390",
+      "source_url": "https://globalsportsarchive.com/en/soccer/match/2026-12-09/odisha-fc-vs-fc-goa/4537390",
+      "date_as_published": "2026-12-09",
+      "competition_and_season_as_published": "Indian Super League 2026/2027",
+      "home_as_published": "Odisha FC",
+      "away_as_published": "FC Goa",
+      "full_time_score": {
+        "home": 3,
+        "away": 5
+      },
+      "participants": [
+        {
+          "provider_player_id": "440286",
+          "participation_verified": true,
+          "participation_evidence": "Lineup and three goal events",
+          "goals_observed": 3,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn519192926view2"
+          ]
+        },
+        {
+          "provider_player_id": "526537",
+          "participation_verified": true,
+          "participation_evidence": "Lineup, goal and substitution events",
+          "goals_observed": 1,
+          "assists_observed": null,
+          "contribution_basis": "Positive goal or assist events explicitly recovered from the public timeline; not a complete per-match statistical row.",
+          "individual_minutes_published_in_this_audit": null,
+          "source_refs": [
+            "turn519192926view3"
+          ]
+        }
+      ]
+    }
+  ],
+  "aggregate_corroboration": {
+    "team_match_list_url": "https://globalsportsarchive.com/en/soccer/team/fc-goa/782/matches",
+    "team_match_list_source_ref": "turn189341259view2",
+    "post_match_standings_url": "https://globalsportsarchive.com/en/soccer/match/2026-12-09/odisha-fc-vs-fc-goa/4537390",
+    "post_match_standings_source_ref": "turn248693223view1",
+    "standings_scope_as_published": "Post-match standings / Regular Season",
+    "fc_goa_matches_as_published": 8,
+    "fc_goa_wins_as_published": 4,
+    "fc_goa_draws_as_published": 2,
+    "fc_goa_losses_as_published": 2,
+    "fc_goa_goals_for_as_published": 15,
+    "fc_goa_goals_against_as_published": 11,
+    "interpretation": "Consistent with the eight identified league fixtures. This does not certify publication-time synchronization or the internal aggregate-to-match linkage."
+  },
+  "observed_contribution_checks": [
+    {
+      "provider_player_id": "440286",
+      "participation_verified_in_identified_matches": 8,
+      "published_appearances": 8,
+      "metrics": {
+        "goals": {
+          "sum_of_explicitly_observed_positive_counts": 7,
+          "matches_with_positive_observation": 5,
+          "published_aggregate": 7,
+          "positive_count_sum_matches_published_aggregate": true,
+          "unobserved_match_values_are_not_zero": true,
+          "zero_values_audited_match_by_match": false
+        },
+        "assists": {
+          "sum_of_explicitly_observed_positive_counts": null,
+          "matches_with_positive_observation": 0,
+          "published_aggregate": 0,
+          "positive_count_sum_matches_published_aggregate": null,
+          "unobserved_match_values_are_not_zero": true,
+          "zero_values_audited_match_by_match": false
+        }
+      }
+    },
+    {
+      "provider_player_id": "526537",
+      "participation_verified_in_identified_matches": 8,
+      "published_appearances": 8,
+      "metrics": {
+        "goals": {
+          "sum_of_explicitly_observed_positive_counts": 4,
+          "matches_with_positive_observation": 4,
+          "published_aggregate": 4,
+          "positive_count_sum_matches_published_aggregate": true,
+          "unobserved_match_values_are_not_zero": true,
+          "zero_values_audited_match_by_match": false
+        },
+        "assists": {
+          "sum_of_explicitly_observed_positive_counts": 2,
+          "matches_with_positive_observation": 2,
+          "published_aggregate": 2,
+          "positive_count_sum_matches_published_aggregate": true,
+          "unobserved_match_values_are_not_zero": true,
+          "zero_values_audited_match_by_match": false
+        }
+      }
+    }
+  ],
+  "public_provider_documentation": [
+    {
+      "title": "GSA soccer homepage: provider attribution",
+      "source_url": "https://globalsportsarchive.com/en/soccer",
+      "source_refs": [
+        "turn146959184view0"
+      ],
+      "consulted_on": "2026-12-11",
+      "supports": "The footer attributes the site to Data Sports Group."
+    },
+    {
+      "title": "Data Sports Group API documentation introduction",
+      "source_url": "https://dsg-api.com/introduction/",
+      "source_refs": [
+        "turn248693223view3",
+        "turn274981083view0"
+      ],
+      "consulted_on": "2026-12-11",
+      "supports": "Public documentation identifies Data Sports Group, its API domain and support contact.",
+      "access_scope": "Documentation page only; no authenticated API call or data endpoint was executed."
+    },
+    {
+      "title": "DSG soccer get_squad field dictionary",
+      "source_url": "https://dsg-api.com/doc/soccer/get_squad/11/",
+      "source_refs": [
+        "turn931209878view3"
+      ],
+      "consulted_on": "2026-12-11",
+      "documented_scope": "season_statistic: soccer player statistics by season",
+      "field_meanings": {
+        "minutes_played": "Number of minutes played.",
+        "assists": "Number of assists.",
+        "season_id": "Identifier for the season.",
+        "title": "Season title.",
+        "last_updated": "Record update time expressed by the documentation in CET."
+      },
+      "limits": [
+        "No detailed rounding, stoppage-time or assist-adjudication convention was recovered.",
+        "Dictionary fields do not establish the update timestamp or exact cutoff of the particular GSA profile aggregates.",
+        "The dictionary does not explicitly certify how each public UI field is populated."
+      ]
+    },
+    {
+      "title": "DSG soccer get_matches field dictionary",
+      "source_url": "https://dsg-api.com/doc/soccer/get_matches/1/",
+      "source_refs": [
+        "turn189341259view1",
+        "turn841453821view4"
+      ],
+      "consulted_on": "2026-12-11",
+      "documented_scope": "Match data, events and player statistics.",
+      "field_meanings": {
+        "minutes_played": "Number of minutes played.",
+        "assists": "Number of assists."
+      },
+      "limits": [
+        "Field descriptions are basic; they are not a full statistical adjudication manual."
+      ]
+    },
+    {
+      "title": "DSG public soccer coverage description",
+      "source_url": "https://datasportsgroup.com/coverage/soccer/",
+      "source_refs": [
+        "turn248693223view2",
+        "turn931209878view2"
+      ],
+      "consulted_on": "2026-12-11",
+      "supports": "Describes fixtures, lineups, substitutions, goals, match and player statistics, and seasonal archives.",
+      "limits": [
+        "No specific completeness matrix for ISL 2026/2027 was recovered from this page."
+      ]
+    }
+  ],
+  "readiness_assessment": {
+    "ready_for_independent_gsa_collection_with_visible_scope": true,
+    "eligible_metrics_for_within_source_descriptive_per90": [
+      "goals",
+      "assists"
+    ],
+    "rationale": "Published numerators and positive minute totals coexist in the same GSA player/competition/season blocks, reinforced by the eight-fixture evidence. A descriptive rate is a transparent transformation of those provider figures.",
+    "formula": "published_total * 90 / published_minutes",
+    "required_visible_context": [
+      "GSA provider label",
+      "Indian Super League 2026/2027",
+      "consultation date",
+      "original total, minutes and appearances",
+      "FA360-derived rate label",
+      "undeclared statistical cutoff"
+    ],
+    "fbref_agreement_required": false,
+    "perfect_glossary_required_for_this_descriptive_rate": false,
+    "detailed_counting_conventions_established": false,
+    "identity_mapping_note": "This collection can retain GSA IDs. Any linkage into ISL identities retains the independent-review status of the earlier identity research.",
+    "suggested_scope_label_es": "Indian Super League 2026/27. Datos GSA consultados el 11/12/2026. Tasas FA360 sobre minutos publicados por GSA. Ocho partidos identificados por jugador; corte estadístico no declarado.",
+    "research_progress_does_not_change_prior_snapshot": true,
+    "integrated": false,
+    "enabled_in_isl_comparator": false,
+    "production_dataset_modified": false,
+    "statistics_providers_combined": false,
+    "gsa_minutes_used_with_isl_numerators": false
+  },
+  "remaining_limits": [
+    "The eight-fixture link to the aggregate is a documented inference, not a provider-published aggregate manifest.",
+    "Minute totals were not reconciled against a public per-match minutes table.",
+    "The exact provider update time and statistical cutoff remain undeclared.",
+    "Detailed minutes and assists conventions remain only partly documented.",
+    "The audit concerns two Goa players and does not establish league-wide completeness.",
+    "No new goalkeeper performance numerator/minute pair is added for Gurmeet."
+  ]
+}
