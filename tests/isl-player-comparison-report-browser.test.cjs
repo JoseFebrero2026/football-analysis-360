@@ -9,7 +9,7 @@ const path = require("node:path");
 const {chrome, withPage} = require("./helpers/browser.cjs");
 const {fixture, manifest:syntheticManifest} = require("./fixtures/isl-player-current.cjs");
 
-const moduleURL = "/fa360/isl-player-comparison-report.js?v=20261210-public-report";
+const moduleURL = "/fa360/isl-player-comparison-report.js?v=20261211-goalkeepers";
 const keys = ["goals", "assists", "shots", "chances_created"];
 const reportFile = count => `isl-comparison-report-${count}`;
 
@@ -38,7 +38,7 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
     const manifest = JSON.parse(await fs.readFile(path.join(__dirname, "../data/verified/isl-player-metrics-current.json"), "utf8"));
     const data = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
     const pair = ["157105", "186472"];
-    const ids = [...pair, ...data.players.filter(player => !pair.includes(player.isl_player_id)).slice(0, count - 2).map(player => player.isl_player_id)];
+    const ids = [...pair, ...data.players.filter(player => !pair.includes(player.isl_player_id) && player.position?.value !== "GK" && !player.metrics.saves && !player.metrics.clean_sheets).slice(0, count - 2).map(player => player.isl_player_id)];
     const selected = ids.map(id => data.players.find(player => player.isl_player_id === id));
     const excluded = data.players.find(player => !ids.includes(player.isl_player_id));
     assert.ok(selected.every(Boolean));
@@ -117,6 +117,83 @@ for (const count of [2, 5]) test(`Informe público real de ${count} jugadores: c
       }, null, 2) + "\n");
     });
   });
+
+for (const kind of ["goalkeepers", "mixed"]) test(`Informe real ${kind}: fechas por categoría, CS ausente y PDF de tres páginas`,
+  {skip:!chrome && "Requiere Chromium", timeout:90000}, async () => {
+    const manifest = JSON.parse(await fs.readFile(path.join(__dirname, "../data/verified/isl-player-metrics-current.json"), "utf8"));
+    const data = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
+    const keepers = data.players.filter(player => player.metrics.saves != null), absent = keepers.filter(player => player.metrics.clean_sheets == null);
+    assert.equal(keepers.length, 19); assert.equal(absent.length, 6);
+    const selected = [keepers.find(player => player.metrics.clean_sheets != null), absent[0]];
+    if (kind === "mixed") selected.push(...data.players.filter(player => player.position?.value !== "GK" && !player.metrics.saves && !player.metrics.clean_sheets).slice(0, 3));
+    const ids = selected.map(player => player.isl_player_id), metricKeys = kind === "mixed" ? [...keys, "saves", "clean_sheets"] : ["saves", "clean_sheets"];
+    const name = "isl-comparison-report-" + kind + "-" + ids.length;
+    await withPage("scouting.html?compare=" + ids.join(",") + "&metric=saves", async ({send, evaluate, wait}) => {
+      await send("Emulation.setDeviceMetricsOverride", {width:820, height:1180, deviceScaleFactor:1, mobile:false});
+      await wait('!!document.querySelector(".icp-report-open")');
+      assert.equal(await evaluate('document.querySelectorAll(".icp-chip").length'), ids.length);
+      await evaluate('window.open=()=>window;document.querySelector(".icp-report-open").click()');
+      await wait('document.querySelectorAll(".icr-sheet").length===3');
+      await evaluate("document.fonts.ready");
+      assert.deepEqual(await evaluate('[...document.querySelectorAll(".icr-metrics-table tr[data-metric]")].map(row=>row.dataset.metric)'), metricKeys);
+      assert.equal(await evaluate('document.querySelectorAll(".icr-chart").length'), metricKeys.length);
+      assert.equal(await evaluate('document.querySelectorAll(".icr-reading").length'), kind === "mixed" ? 3 : 1);
+      assert.equal(await evaluate('document.querySelector(".icr-chart[data-primary=true]").dataset.metric'), "saves");
+      const displayed = await evaluate('[...document.querySelectorAll(".icr-chart")].flatMap(chart=>[...chart.querySelectorAll(".icr-bar-row")].map(row=>({metric:chart.dataset.metric,id:row.dataset.playerId,value:row.querySelector(".icr-bar-value").textContent,pj:row.querySelector(".icr-bar-pj").textContent,track:!!row.querySelector(".icr-bar-track")})))');
+      for (const key of metricKeys) for (const player of selected) {
+        const row = displayed.find(row => row.metric === key && row.id === player.isl_player_id), value = player.metrics[key];
+        assert.ok(row); assert.equal(row.value, value == null ? "N/D" : String(value.value));
+        assert.equal(row.pj, value == null ? "PJ N/D" : value.appearances + " PJ"); assert.equal(row.track, value != null);
+      }
+      const dates = await evaluate('[...document.querySelectorAll(".icr-metrics-table tr[data-metric]")].map(row=>({key:row.dataset.metric,date:row.querySelector(".icr-metric-date")?.textContent}))');
+      const formatStamp = value => new Intl.DateTimeFormat("es-ES", {timeZone:"Europe/Madrid", dateStyle:"short", timeStyle:"medium"}).format(new Date(value)) + " · Madrid";
+      for (const key of metricKeys) if (data.sources[key]) assert.equal(dates.find(item => item.key === key).date, "Consulta: " + formatStamp(data.sources[key].checked_at));
+      const body = await evaluate('document.querySelector(".icr-report").textContent');
+      assert.match(body, /Corte común de partidos: no acreditado/);
+      assert.doesNotMatch(body, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
+      if (kind === "mixed") assert.match(body, /fechas u horas distintas/);
+      assert.deepEqual(await evaluate('[...document.querySelectorAll(".icr-source a")].map(link=>link.href).sort()'), metricKeys.filter(key => data.sources[key]).map(key => data.sources[key].source_url).sort());
+      assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
+      assert.ok(await evaluate('[...document.querySelectorAll(".icr-chart,.icr-reading,.icr-table-wrap")].every(element=>element.scrollWidth<=element.clientWidth+1)'));
+      const directory = process.env.FA360_DEMO_EVIDENCE || path.join(__dirname, "../warehouse-qa");
+      await fs.mkdir(directory, {recursive:true});
+      const {cssContentSize:content, contentSize:fallback} = await send("Page.getLayoutMetrics"), size = content || fallback;
+      const png = Buffer.from((await send("Page.captureScreenshot", {format:"png", captureBeyondViewport:true, clip:{x:0, y:0, width:Math.ceil(size.width), height:Math.ceil(size.height), scale:1}})).data, "base64");
+      await send("Emulation.setDeviceMetricsOverride", {width:390, height:900, deviceScaleFactor:1, mobile:false});
+      assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
+      await send("Emulation.setDeviceMetricsOverride", {width:1040, height:718, deviceScaleFactor:1, mobile:false});
+      await send("Emulation.setEmulatedMedia", {media:"print"});
+      const pdf = Buffer.from((await send("Page.printToPDF", {preferCSSPageSize:true, printBackground:true})).data, "base64");
+      // Retain the actual output even if the pagination gate fails, so CI can show the cause.
+      await fs.writeFile(path.join(directory, name + ".pdf"), pdf); await fs.writeFile(path.join(directory, name + ".png"), png);
+      const result = inspectPDF(pdf);
+      for (const expected of [...selected.map(player => player.name), "Paradas", "Porterías a cero", "N/D", "Minutos acreditados", "Fuentes oficiales por métrica", "Corte común de partidos: no acreditado"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
+      assert.doesNotMatch(result.text, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
+      for (const key of metricKeys) if (data.sources[key]) assert.ok(result.text.includes(formatStamp(data.sources[key].checked_at)));
+      await fs.writeFile(path.join(directory, name + ".metadata.json"), JSON.stringify({
+        schema:"fa360.isl.comparison-report-evidence-v1", commit:process.env.GITHUB_SHA || null,
+        evidence:"real repository data; goalkeeper and mixed comparisons; no synthetic statistics or analyst notes", input_snapshot:manifest.path,
+        selected_ids:ids, primary_metric:"saves", metric_keys:metricKeys, source_checked_at:Object.fromEntries(metricKeys.filter(key=>data.sources[key]).map(key=>[key,data.sources[key].checked_at])),
+        results_cutoff:data.results_cutoff, minutes_available:false, pdf_pages:result.pages, paper:"A4 landscape",
+        assertions:{source_numbers_and_appearances_preserved:true, missing_clean_sheets_not_zero:true, category_dates_visible:true, no_save_percentage:true, text_within_page_bounds:true},
+        browser:"Chromium via CDP", popup_mode:"same-document substitute; real popup and Safari require separate verification", artifacts:[name + ".pdf", name + ".png"]
+      }, null, 2) + "\n");
+    });
+  });
+
+test("Informe desde Scouting: Gurmeet y Vishal conservan el foco de ocasiones creadas",
+  {skip:!chrome && "Requiere Chromium", timeout:60000}, async () => withPage("scouting.html?compare=55664,26757&metric=chances_created", async ({evaluate, wait}) => {
+    await wait('!!document.querySelector(".icp-report-open")');
+    assert.equal(await evaluate('document.querySelector("#icp-metric").value'), "chances_created");
+    await evaluate('window.open=()=>window;document.querySelector(".icp-report-open").click()');
+    await wait('document.querySelectorAll(".icr-sheet").length===3');
+    assert.equal(await evaluate('document.querySelector(".icr-chart[data-primary=true]").dataset.metric'), "chances_created");
+    assert.equal(await evaluate('document.querySelectorAll(".icr-chart").length'), 6);
+    assert.equal(await evaluate('document.querySelectorAll(".icr-reading").length'), 3);
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(\'.icr-chart[data-metric="chances_created"] .icr-bar-row\')].map(row=>({id:row.dataset.playerId,value:row.querySelector(".icr-bar-value").textContent,pj:row.querySelector(".icr-bar-pj").textContent}))'), [
+      {id:"55664",value:"1",pj:"9 PJ"}, {id:"26757",value:"2",pj:"9 PJ"}
+    ]);
+  }));
 
 test("Informe: fuente mezclada rechazada y popup bloqueado conserva selección y captura válida",
   {skip:!chrome && "Requiere Chromium", timeout:60000}, async () => {

@@ -5,14 +5,19 @@ export const PLAYER_METRICS=Object.freeze([
  {key:"goals",label:"Goles"},
  {key:"assists",label:"Asistencias"},
  {key:"shots",label:"Remates"},
- {key:"chances_created",label:"Ocasiones creadas"}
+ {key:"chances_created",label:"Ocasiones creadas"},
+ {key:"saves",label:"Paradas"},
+ {key:"clean_sheets",label:"Porterías a cero"}
 ]);
 export const PLAYER_METRIC_SOURCES=Object.freeze({
  goals:"https://www.indiansuperleague.com/stats/944-138-goals-player-statistics",
  assists:"https://www.indiansuperleague.com/stats/944-153-assists-player-statistics",
  shots:"https://www.indiansuperleague.com/stats/944-139-shots-player-statistics",
- chances_created:"https://www.indiansuperleague.com/stats/944-199-chances-created-player-statistics"
+ chances_created:"https://www.indiansuperleague.com/stats/944-199-chances-created-player-statistics",
+ saves:"https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+ clean_sheets:"https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics"
 });
+export const GOALKEEPER_METRIC_KEYS=Object.freeze(["saves","clean_sheets"]);
 export const GOA_KERALA_COMPARISON_IDS=Object.freeze(["157105","186472"]);
 const SEASON_START="2026-07-01",SEASON_END="2027-06-30";
 const KEYS=PLAYER_METRICS.map(x=>x.key);
@@ -74,6 +79,7 @@ export function validatePlayerMetrics(doc,{now=Date.now()}={}){
    const m=p.metrics[key];if(m==null)continue;
    const s=sources.get(key);
    if(!s||!integer(m.value)||!integer(m.appearances)||m.appearances<1||m.source_url!==s.source_url||!instant(m.checked_at)||!inSeason(indiaDay(m.checked_at))||Date.parse(m.checked_at)>Date.parse(s.checked_at))throw Error("Métrica individual sin cobertura compatible.");
+   if(key==="clean_sheets"&&m.value>m.appearances)throw Error("Las porterías a cero no pueden superar los PJ publicados.");
    counts[key]++;observed++;
   }
   if(!observed)throw Error("Jugador sin ninguna métrica publicada.");
@@ -86,11 +92,13 @@ export function metricOf(player,key){
  return m==null?{available:false,value:null,appearances:null,source_url:null,checked_at:null}:{available:true,...m};
 }
 export function positionOf(player){return player?.position?.value||null}
+export function hasGoalkeeperMetrics(player){return GOALKEEPER_METRIC_KEYS.some(key=>metricOf(player,key).available)}
+const isGoalkeeper=player=>positionOf(player)==="GK"||hasGoalkeeperMetrics(player);
 export function availablePlayerMetrics(doc){return PLAYER_METRICS.filter(m=>doc?.sources?.[m.key]!=null)}
-export function filterPlayerMetrics(doc,{metric="goals",clubId="",query="",position="",order="highest"}={}){
- if(!KEYS.includes(metric)||!["highest","lowest","name"].includes(order))throw Error("Orden o métrica no válida.");
+export function filterPlayerMetrics(doc,{metric="goals",clubId="",query="",position="",order="highest",group="all"}={}){
+ if(!KEYS.includes(metric)||!["highest","lowest","name"].includes(order)||!["all","goalkeepers"].includes(group))throw Error("Orden, grupo o métrica no válida.");
  const q=normal(query),pos=normal(position);
- return doc.players.filter(p=>(!clubId||p.club_id===String(clubId))&&(!q||normal(p.name+" "+p.isl_player_id).includes(q))&&(!pos||normal(positionOf(p))===pos)).slice().sort((a,b)=>{
+ return doc.players.filter(p=>(group!=="goalkeepers"||hasGoalkeeperMetrics(p))&&(!clubId||p.club_id===String(clubId))&&(!q||normal(p.name+" "+p.isl_player_id).includes(q))&&(!pos||normal(positionOf(p))===pos)).slice().sort((a,b)=>{
   if(order==="name")return a.name.localeCompare(b.name,"es")||a.isl_player_id.localeCompare(b.isl_player_id);
   const aa=metricOf(a,metric),bb=metricOf(b,metric);
   if(aa.available!==bb.available)return aa.available?-1:1;
@@ -98,12 +106,16 @@ export function filterPlayerMetrics(doc,{metric="goals",clubId="",query="",posit
   return delta||a.name.localeCompare(b.name,"es")||a.isl_player_id.localeCompare(b.isl_player_id);
  });
 }
-export function comparePlayerMetrics(doc,playerIds){
+export function comparePlayerMetrics(doc,playerIds,{metric=null}={}){
  if(!Array.isArray(playerIds)||playerIds.length<2||playerIds.length>5||new Set(playerIds).size!==playerIds.length)throw Error("Selecciona entre dos y cinco identidades distintas.");
  const index=new Map(doc.players.map(p=>[p.isl_player_id,p]));
  const players=playerIds.map(x=>index.get(String(x)));
  if(players.some(p=>!p))throw Error("Jugador ausente de la colección documentada.");
- return {players,metrics:PLAYER_METRICS.map(m=>({...m,values:players.map(p=>metricOf(p,m.key)),source:doc.sources[m.key]||null})),minutesAvailable:false};
+ const hasKeeperSources=GOALKEEPER_METRIC_KEYS.some(key=>doc.sources?.[key]!=null);
+ const fieldMetricRequested=KEYS.includes(metric)&&!GOALKEEPER_METRIC_KEYS.includes(metric)&&players.some(p=>metricOf(p,metric).available);
+ const goalkeeperSelection=hasKeeperSources&&players.some(isGoalkeeper),fieldSelection=!goalkeeperSelection||players.some(p=>!isGoalkeeper(p))||fieldMetricRequested;
+ const definitions=PLAYER_METRICS.filter(m=>GOALKEEPER_METRIC_KEYS.includes(m.key)?goalkeeperSelection:fieldSelection);
+ return {players,metrics:definitions.map(m=>({...m,values:players.map(p=>metricOf(p,m.key)),source:doc.sources[m.key]||null})),minutesAvailable:false};
 }
 
 const COMPARISON_FOCUSES=Object.freeze([
@@ -116,14 +128,19 @@ const COMPARISON_FOCUSES=Object.freeze([
   key:"creation",title:"Creación y último pase",metricKeys:["chances_created","assists"],
   question:"¿Desde dónde genera el último pase cada jugador, en qué fase del ataque y qué ventaja obtiene el compañero que remata?",
   application:"Si el equipo necesita generar ocasiones, comprueba que esos pases aparecen en el tipo de ataque que quieres preparar antes de elegir a un jugador para esa tarea."
+ },
+ {
+  key:"goalkeeping",title:"Portería · paradas y porterías a cero",metricKeys:["saves","clean_sheets"],
+  question:"¿Qué dificultad tienen los remates recibidos, dónde coloca el portero los rechaces y cómo contribuye la defensa a las porterías a cero?",
+  application:"Revisa las intervenciones y el trabajo defensivo del equipo antes de elegir un portero para tu modelo de juego. Más paradas pueden reflejar más remates recibidos; las porterías a cero son también un resultado colectivo."
  }
 ]);
 
 // Descriptive totals open questions for observation. They do not establish a role,
 // finishing quality or a ranking, even when the published appearance counts agree.
-export function buildPlayerComparisonReading(doc,playerIds){
- const comparison=comparePlayerMetrics(doc,playerIds),players=comparison.players;
- const cards=COMPARISON_FOCUSES.map(focus=>{
+export function buildPlayerComparisonReading(doc,playerIds,{metric=null}={}){
+ const comparison=comparePlayerMetrics(doc,playerIds,{metric}),players=comparison.players;
+ const cards=COMPARISON_FOCUSES.filter(focus=>focus.metricKeys.every(key=>comparison.metrics.some(metric=>metric.key===key))).map(focus=>{
   const metrics=focus.metricKeys.map(key=>comparison.metrics.find(metric=>metric.key===key));
   const facts=players.map((player,i)=>({
    isl_player_id:player.isl_player_id,name:player.name,
@@ -145,6 +162,7 @@ export function buildPlayerComparisonReading(doc,playerIds){
   positions:[...new Set(players.map(positionOf).filter(Boolean))],
   undocumentedPositions:players.filter(player=>!positionOf(player)).length,
   appearancesDiffer:new Set(appearances).size>1,
+  sourceDatesDiffer:new Set(comparison.metrics.filter(metric=>metric.source).map(metric=>metric.source.checked_at)).size>1,
   cards,
   evidence:GOA_KERALA_COMPARISON_IDS.every(id=>selectedIds.has(id))?{
    href:"./caso-goa-kerala.html",title:"Chiki y Nemil · Goa–Kerala · 29/11/2026",scope:"1 partido",

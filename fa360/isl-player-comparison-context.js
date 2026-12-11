@@ -1,7 +1,7 @@
 /* Public ISL comparison context. Only official IDs travel between the public
  * comparison and a match study; they are never joined to PitchAPI identities.
  */
-import {PLAYER_METRICS, availablePlayerMetrics, validatePlayerMetrics} from "./isl-player-current-engine.js?v=20261210-public-report";
+import {PLAYER_METRICS, availablePlayerMetrics, validatePlayerMetrics} from "./isl-player-current-engine.js?v=20261211-goalkeepers";
 
 const METRICS = new Set(PLAYER_METRICS.map(metric => metric.key));
 const PAGES = Object.freeze({scouting:"./scouting.html", "directorio-jugadores":"./directorio-jugadores.html", "caso-goa-kerala":"./caso-goa-kerala.html"});

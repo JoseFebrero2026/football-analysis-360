@@ -1,0 +1,477 @@
+{
+  "schema": "fa360.isl.player-metrics-audit-v1",
+  "checked_at": "2026-12-10T23:08:55Z",
+  "candidate": "isl-player-metrics-2026-12-11.json",
+  "candidate_sha256": "0bd951447e5fa18038b5e98df8540055bc0248de38b6530e8ef545d3083fce8f",
+  "source_method": "Unión por ID oficial de la instantánea anterior y la captura conjunta de porteros, contrastada posteriormente en navegador. Se conservan las fechas, valores y fuentes de cada categoría.",
+  "input_snapshots": [
+    {
+      "path": "data/verified/isl-player-metrics-2026-12-10.json",
+      "sha256": "5e484ce8af392468cd39b0a8425bb1bc90c940cc5ebafc6d748dd53c81a527bc",
+      "checked_at": "2026-12-10T08:30:55Z"
+    },
+    {
+      "path": "data/candidates/isl-goalkeeper-candidate-2026-12-11.json",
+      "sha256": "683b36a20fbae39af70ad0e910a458f06a133d4045d605ef1c69a3e2271d05c0",
+      "checked_at": "2026-12-10T23:08:55Z",
+      "browser_verified_at": "2026-12-10T23:13:00Z",
+      "snapshot_id": "gk-candidate-20261210T230855Z"
+    }
+  ],
+  "categories": {
+    "goals": {
+      "rows": 71,
+      "unique_player_ids": 71,
+      "represented_clubs": 13,
+      "sum_values": 130,
+      "sum_by_club": {
+        "1101": 7,
+        "1102": 14,
+        "1252": 9,
+        "1499": 7,
+        "1874": 13,
+        "2354": 3,
+        "3234": 12,
+        "496": 15,
+        "498": 10,
+        "504": 13,
+        "505": 11,
+        "506": 4,
+        "656": 12
+      },
+      "checked_at": "2026-12-10T08:25:39Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-138-goals-player-statistics",
+      "pagination_exhausted": true,
+      "inherited_without_changes_from": "isl-player-metrics-2026-12-10.json"
+    },
+    "assists": {
+      "rows": 70,
+      "unique_player_ids": 70,
+      "represented_clubs": 13,
+      "sum_values": 97,
+      "sum_by_club": {
+        "1101": 3,
+        "1102": 10,
+        "1252": 5,
+        "1499": 3,
+        "1874": 12,
+        "2354": 2,
+        "3234": 7,
+        "496": 13,
+        "498": 9,
+        "504": 11,
+        "505": 10,
+        "506": 2,
+        "656": 10
+      },
+      "checked_at": "2026-12-10T08:27:48Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-153-assists-player-statistics",
+      "pagination_exhausted": true,
+      "inherited_without_changes_from": "isl-player-metrics-2026-12-10.json"
+    },
+    "shots": {
+      "rows": 215,
+      "unique_player_ids": 215,
+      "represented_clubs": 13,
+      "sum_values": 1468,
+      "sum_by_club": {
+        "1101": 98,
+        "1102": 133,
+        "1252": 108,
+        "1499": 80,
+        "1874": 182,
+        "2354": 51,
+        "3234": 102,
+        "496": 125,
+        "498": 94,
+        "504": 139,
+        "505": 151,
+        "506": 91,
+        "656": 114
+      },
+      "checked_at": "2026-12-10T08:30:55Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-139-shots-player-statistics",
+      "pagination_exhausted": true,
+      "inherited_without_changes_from": "isl-player-metrics-2026-12-10.json"
+    },
+    "chances_created": {
+      "rows": 205,
+      "unique_player_ids": 205,
+      "represented_clubs": 13,
+      "sum_values": 903,
+      "sum_by_club": {
+        "1101": 60,
+        "1102": 79,
+        "1252": 67,
+        "1499": 50,
+        "1874": 113,
+        "2354": 30,
+        "3234": 62,
+        "496": 75,
+        "498": 63,
+        "504": 87,
+        "505": 100,
+        "506": 54,
+        "656": 63
+      },
+      "checked_at": "2026-12-10T08:30:55Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-199-chances-created-player-statistics",
+      "pagination_exhausted": true,
+      "inherited_without_changes_from": "isl-player-metrics-2026-12-10.json"
+    },
+    "saves": {
+      "rows": 19,
+      "unique_player_ids": 19,
+      "represented_clubs": 13,
+      "sum_values": 340,
+      "sum_by_club": {
+        "1101": 26,
+        "1102": 22,
+        "1252": 20,
+        "1499": 22,
+        "1874": 29,
+        "2354": 21,
+        "3234": 39,
+        "496": 26,
+        "498": 25,
+        "504": 33,
+        "505": 26,
+        "506": 27,
+        "656": 24
+      },
+      "checked_at": "2026-12-10T23:08:55Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-140-saves-player-statistics",
+      "pagination_exhausted": true,
+      "browser_verified_at": "2026-12-10T23:13:00Z"
+    },
+    "clean_sheets": {
+      "rows": 13,
+      "unique_player_ids": 13,
+      "represented_clubs": 12,
+      "sum_values": 23,
+      "sum_by_club": {
+        "1101": 1,
+        "1102": 1,
+        "1252": 1,
+        "1499": 1,
+        "1874": 2,
+        "3234": 1,
+        "496": 2,
+        "498": 3,
+        "504": 4,
+        "505": 3,
+        "506": 1,
+        "656": 3
+      },
+      "checked_at": "2026-12-10T23:08:55Z",
+      "source_url": "https://www.indiansuperleague.com/stats/944-141-clean-sheets-player-statistics",
+      "pagination_exhausted": true,
+      "browser_verified_at": "2026-12-10T23:13:00Z"
+    }
+  },
+  "player_union_count": 254,
+  "published_metric_observations": 593,
+  "minutes_null_count": 254,
+  "position_available_count": 238,
+  "position_unavailable_count": 16,
+  "integration": {
+    "join_keys": [
+      "season",
+      "isl_player_id"
+    ],
+    "previous_player_count": 239,
+    "candidate_goalkeeper_count": 19,
+    "overlap_count": 4,
+    "overlap_player_ids": [
+      "55664",
+      "26757",
+      "19153",
+      "33958"
+    ],
+    "added_player_count": 15,
+    "added_player_ids": [
+      "176157",
+      "162980",
+      "55648",
+      "13370",
+      "157109",
+      "3997",
+      "35236",
+      "10682",
+      "35066",
+      "162932",
+      "35200",
+      "162826",
+      "70538",
+      "144516",
+      "68805"
+    ],
+    "identity_conflicts": [],
+    "existing_player_fields_unchanged": true,
+    "previous_metric_values_dates_sources_unchanged": true,
+    "previous_source_objects_unchanged": true,
+    "new_player_previous_metrics_all_null": true,
+    "new_player_position_policy": "position:null y position_evidence:null en los 15 nuevos. La categoría estadística y el slug goalkeeper del perfil no se usan como prueba del campo posición.",
+    "source_timing": "checked_at conserva adquisición 23:08:55Z; browser_verified_at y browser_verification.verified_at registran contraste 23:13:00Z sin retrofechar.",
+    "cutoff_policy": "results_cutoff:null; no se presume sincronización global entre categorías."
+  },
+  "pairwise_coverage": [
+    {
+      "x": "goals",
+      "y": "assists",
+      "common_players": 33,
+      "matching_appearance_count": 33,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "goals",
+      "y": "shots",
+      "common_players": 71,
+      "matching_appearance_count": 71,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "goals",
+      "y": "chances_created",
+      "common_players": 68,
+      "matching_appearance_count": 68,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "goals",
+      "y": "saves",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "goals",
+      "y": "clean_sheets",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "assists",
+      "y": "shots",
+      "common_players": 69,
+      "matching_appearance_count": 69,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "assists",
+      "y": "chances_created",
+      "common_players": 70,
+      "matching_appearance_count": 70,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "assists",
+      "y": "saves",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "assists",
+      "y": "clean_sheets",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "shots",
+      "y": "chances_created",
+      "common_players": 181,
+      "matching_appearance_count": 181,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "shots",
+      "y": "saves",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "shots",
+      "y": "clean_sheets",
+      "common_players": 0,
+      "matching_appearance_count": 0,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "chances_created",
+      "y": "saves",
+      "common_players": 4,
+      "matching_appearance_count": 4,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "chances_created",
+      "y": "clean_sheets",
+      "common_players": 3,
+      "matching_appearance_count": 3,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    },
+    {
+      "x": "saves",
+      "y": "clean_sheets",
+      "common_players": 13,
+      "matching_appearance_count": 13,
+      "incompatible_appearance_count": 0,
+      "incompatible_players": []
+    }
+  ],
+  "cross_category_appearance_conflicts": [],
+  "goalkeeper_cohort": {
+    "player_union_count": 19,
+    "represented_clubs": 13,
+    "saves_count": 19,
+    "clean_sheets_count": 13,
+    "paired_count": 13,
+    "clean_sheets_missing_in_cohort": 6,
+    "position_verified_count": 4,
+    "position_unavailable_count": 15,
+    "minutes_available_count": 0
+  },
+  "source_drift": {
+    "detected": true,
+    "previous_checked_at": "2026-12-10T23:08:32Z",
+    "current_checked_at": "2026-12-10T23:08:55Z",
+    "explanation": "Las mismas URLs devolvieron dos representaciones distintas. No se conoce el corte de cada representación ni se puede atribuir la diferencia a una actualización en directo; puede existir caché. Se conserva la primera instantánea separada, y ambas métricas activas proceden de una sola segunda lectura conjunta.",
+    "changes": [
+      {
+        "isl_player_id": "176157",
+        "name": "Nora Fernandes",
+        "metric": "saves",
+        "previous": {
+          "appearances": 7,
+          "value": 35
+        },
+        "current": {
+          "appearances": 8,
+          "value": 39
+        }
+      },
+      {
+        "isl_player_id": "176157",
+        "name": "Nora Fernandes",
+        "metric": "clean_sheets",
+        "previous": {
+          "appearances": 7,
+          "value": 1
+        },
+        "current": {
+          "appearances": 8,
+          "value": 1
+        }
+      },
+      {
+        "isl_player_id": "55648",
+        "name": "Mohammad Nawaz",
+        "metric": "saves",
+        "previous": {
+          "appearances": 8,
+          "value": 22
+        },
+        "current": {
+          "appearances": 9,
+          "value": 26
+        }
+      },
+      {
+        "isl_player_id": "55648",
+        "name": "Mohammad Nawaz",
+        "metric": "clean_sheets",
+        "previous": {
+          "appearances": 8,
+          "value": 2
+        },
+        "current": {
+          "appearances": 9,
+          "value": 3
+        }
+      },
+      {
+        "isl_player_id": "3997",
+        "name": "Amrinder Ranjit Singh",
+        "metric": "saves",
+        "previous": {
+          "appearances": 4,
+          "value": 15
+        },
+        "current": {
+          "appearances": 5,
+          "value": 17
+        }
+      },
+      {
+        "isl_player_id": "3997",
+        "name": "Amrinder Ranjit Singh",
+        "metric": "clean_sheets",
+        "previous": {
+          "appearances": 4,
+          "value": 2
+        },
+        "current": {
+          "appearances": 5,
+          "value": 2
+        }
+      },
+      {
+        "isl_player_id": "35066",
+        "name": "Anuj Kumar",
+        "metric": "saves",
+        "previous": {
+          "appearances": 3,
+          "value": 9
+        },
+        "current": {
+          "appearances": 4,
+          "value": 14
+        }
+      },
+      {
+        "isl_player_id": "35066",
+        "name": "Anuj Kumar",
+        "metric": "clean_sheets",
+        "previous": {
+          "appearances": 3,
+          "value": 1
+        },
+        "current": {
+          "appearances": 4,
+          "value": 1
+        }
+      }
+    ]
+  },
+  "previous_audit": {
+    "path": "data/audits/isl-player-metrics-2026-12-10-audit.json",
+    "sha256": "1746539c218e55de153a79c5651df00df979b8769b69f11bdb37c7f159c3a707",
+    "club_reconciliation_retained_in_previous_audit": true
+  },
+  "limitations": [
+    "La colección une categorías consultadas a distintas horas; el nombre de archivo no convierte en actuales los valores anteriores.",
+    "Las filas publicadas no equivalen a un censo. Los valores ausentes permanecen null.",
+    "No se calculan métricas por 90 ni porcentaje de paradas: faltan minutos y tiros a puerta recibidos.",
+    "Los 15 jugadores nuevos mantienen posición N/D. El acceso a métricas de portero se determina por la fuente de las métricas.",
+    "Los 13 pares paradas/porterías a cero coinciden en PJ, pero no se interpreta esa coincidencia como igualdad de exposición entre jugadores.",
+    "La primera y segunda representación de las páginas se conservan; no se atribuye la diferencia a una actualización en directo."
+  ]
+}

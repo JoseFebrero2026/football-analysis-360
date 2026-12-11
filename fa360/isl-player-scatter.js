@@ -1,7 +1,7 @@
 /* FA360 · Published ISL totals: bivariate exploration, never per 90.
  * Input rows come from the already validated, filtered season collection.
  */
-import {availablePlayerMetrics,metricOf} from "./isl-player-current-engine.js";
+import {availablePlayerMetrics,metricOf,GOALKEEPER_METRIC_KEYS} from "./isl-player-current-engine.js?v=20261211-goalkeepers";
 import "../assets/fa360-club-theme.js";
 
 // Match the official club IDs to the identity catalog already used by the site.
@@ -39,6 +39,7 @@ export function buildPlayerScatter(data,rows,xKey,yKey){
  return {x,y,points,groups:[...groups.values()],population:rows.length,missing,incompatible,
   xMax:Math.max(1,...points.map(p=>p.x)),yMax:Math.max(1,...points.map(p=>p.y)),
   appearancesDiffer:new Set(points.map(p=>p.appearances)).size>1,
+  sourceDatesDiffer:data.sources[xKey].checked_at!==data.sources[yKey].checked_at,
   sources:[data.sources[xKey],data.sources[yKey]]};
 }
 
@@ -62,7 +63,8 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
  const chart=make("div",null,"icp-scatter-chart"),detail=make("div",null,"icp-scatter-detail"),sources=make("p",null,"icp-note");
  detail.setAttribute("aria-live","polite");panel.append(summary,controls,status,chart,detail,sources);
  panel.hidden=true;host.append(panel);
- let data=null,rows=[],selected=[],active=null,lastX="",lastY="";
+ let data=null,rows=[],selected=[],active=null,lastX="",lastY="",lastScope="all";
+ const stamp=s=>new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(s))+" · Madrid";
  function selectOptions(control,defs,value){
   control.replaceChildren();
   for(const d of defs){const o=make("option",d.label);o.value=d.key;control.append(o)}
@@ -89,10 +91,10 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
   const model=buildPlayerScatter(data,rows,xSelect.value,ySelect.value);
   status.textContent=model.points.length+" de "+model.population+" jugadores filtrados con ambas métricas y PJ compatibles. "+model.missing+" sin alguna cifra; "+model.incompatible+" con PJ distintos entre ejes.";
   chart.replaceChildren();sources.replaceChildren();
-  sources.append(doc.createTextNode("Totales publicados · "+data.season+" · consulta "+data.snapshot_date+". Sin tasas por 90. Los PJ pueden diferir entre jugadores; no es un ranking de calidad. Las coincidencias se agrupan con su número de jugadores; si falta un escudo se conserva el punto. El tamaño de los marcadores se adapta al espacio, sin representar otra métrica. Fuentes: "));
+  sources.append(doc.createTextNode("Totales publicados · "+data.season+". Corte de partidos: "+(data.results_cutoff||"no declarado")+". "+(model.sourceDatesDiffer?"Los ejes proceden de consultas distintas; los PJ coincidentes no acreditan un corte común. ":"")+"Sin tasas por 90. Los PJ pueden diferir entre jugadores; no es un ranking de calidad. Las coincidencias se agrupan con su número de jugadores; si falta un escudo se conserva el punto. El tamaño de los marcadores se adapta al espacio, sin representar otra métrica. Fuentes: "));
   for(const [i,s] of model.sources.entries()){
    if(i)sources.append(doc.createTextNode(" · "));
-   const link=make("a",i?model.y.label:model.x.label);link.href=s.source_url;link.target="_blank";link.rel="noopener noreferrer";sources.append(link);
+   const link=make("a",i?model.y.label:model.x.label);link.href=s.source_url;link.target="_blank";link.rel="noopener noreferrer";sources.append(link,doc.createTextNode(" · consulta "+stamp(s.checked_at)));
   }
   if(!model.points.length){active=null;chart.append(make("p","N/D · No hay jugadores con ambas métricas compatibles en esta selección."));showDetail(model,null);return}
   const xt=ticks(model.xMax),yt=ticks(model.yMax),xEnd=xt.at(-1),yEnd=yt.at(-1),L=58,R=22,T=18,B=68,W=680,H=410;
@@ -146,9 +148,10 @@ export function mountPlayerScatter(host,{onToggle=()=>{}}={}){
  }
  xSelect.addEventListener("change",()=>change("x"));ySelect.addEventListener("change",()=>change("y"));panel.addEventListener("toggle",render);
  styleSelect.addEventListener("change",render);
- return {update(next,filtered,ids){
+ return {open(){panel.open=true},update(next,filtered,ids,{scope="all"}={}){
   data=next;rows=filtered;selected=ids.slice();
-  const defs=availablePlayerMetrics(next);panel.hidden=defs.length<2;
+  if(scope!==lastScope){active=null;lastX="";lastY="";lastScope=scope}
+  const defs=availablePlayerMetrics(next).filter(metric=>scope!=="goalkeepers"||GOALKEEPER_METRIC_KEYS.includes(metric.key));panel.hidden=defs.length<2;
   if(panel.hidden){chart.replaceChildren();detail.replaceChildren();status.textContent="";return}
   const keys=defs.map(d=>d.key);
   const x=keys.includes(lastX)?lastX:keys.includes("shots")?"shots":keys[0];
