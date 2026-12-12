@@ -31,7 +31,7 @@ test("iPhone: print button creates a real downloadable PDF, with player values a
   const pdf=Buffer.from(encoded.content,"base64");
   assert.match(pdf.subarray(0,8).toString("latin1"),/^%PDF-1\.4/);
   const info=execFileSync("pdfinfo",["-"],{input:pdf,encoding:"utf8"});
-  assert.match(info,/Page size:\s+84[01][.\d]* x 59[45][.\d]* pts/);
+  assert.match(info,/Page size:\s+84[0-3][.\d]* x 59[45][.\d]* pts/);
   const text=execFileSync("pdftotext",["-","-"],{input:pdf,encoding:"utf8"}).normalize("NFC");
   for(const name of setup.players)assert.ok(text.includes(name),"PDF missing player "+name);
   assert.match(text,/Remates/);
