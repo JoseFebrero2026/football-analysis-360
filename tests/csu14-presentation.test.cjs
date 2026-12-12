@@ -139,4 +139,8 @@ test("El guion del 14 sigue el recorrido público y declara cobertura espacial p
  assert.match(html,/ampliación pendiente de comprobar con sesión autorizada/);
  assert.match(html,/cobertura espacial actual se limita a partidos identificados/);
  assert.doesNotMatch(html,/No existe confirmación de eventos de pase/);
+ assert.match(route,/id="demoHistoricalPassNetwork"/);
+ assert.match(route,/warehouse-season\.html\?season=2021%2F22/);
+ assert.match(route,/red de pases 2026\/27 permanece N\/D/i);
+ assert.match(route,/eventos StatsBomb de esa temporada/);
 });
