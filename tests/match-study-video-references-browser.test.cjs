@@ -58,3 +58,17 @@ test("una respuesta obsoleta no repone enlaces y el fallo de vídeo conserva las
  assert.equal(await evaluate('document.querySelectorAll(".study-video-link,.study-video-source").length'), 0);
  assert.equal(await evaluate('document.querySelectorAll("button[data-review-event]").length'), 4);
 }, setup("deferred")));
+
+
+test("Safari Mac: Ver vídeo abre fuente oficial desde el minuto acreditado, sin IFrame ni parada", {skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("tests/fixtures/study-video-references.html",async({evaluate,wait})=>{
+ await wait('document.querySelector("#studyVideoReferences")?.dataset.status==="transcript-references-only"');
+ assert.equal(await evaluate('document.querySelectorAll("button.study-review-open").length'),0);
+ const links=await evaluate('[...document.querySelectorAll("a.study-review-open")].map(a=>({href:a.href,text:a.textContent,target:a.target,rel:a.rel,aria:a.getAttribute("aria-label")}))');
+ assert.equal(links.length,3);
+ assert.equal(links[0].href,"https://www.youtube.com/watch?v=mqe2MK5Flw0&t=6044s");
+ assert.equal(links[2].href,"https://www.youtube.com/watch?v=mqe2MK5Flw0&t=7638s");
+ for(const a of links){assert.equal(a.target,"_blank");assert.match(a.rel,/noopener/);assert.match(a.text,/fuente oficial/);assert.match(a.aria,/no termina automáticamente/);}
+ assert.equal(await evaluate('document.querySelectorAll("iframe,.study-review-dialog").length'),0);
+ assert.match(await evaluate('document.querySelector("#studyVideoReferences").textContent'),/sin interrupciones del visor integrado/);
+ assert.match(await evaluate('document.querySelector("#statisticalContent").textContent'),/estudio estadístico sigue disponible/);
+},setup("immediate")+"Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Safari/605.1.15'});"));

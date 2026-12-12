@@ -106,8 +106,12 @@ export async function mountStudyVideoReferences({host, reviewRoot, model, fetche
   const raw = await response.json();
   if (!current()) return {status: "superseded", referenceCount: 0, destroy};
   const result = buildStudyVideoReferences(raw, model), byEvent = new Map(result.references.map(reference => [reference.eventId, reference]));
+  // Safari en Mac: el usuario confirmó que YouTube original funciona, pero el iframe se detiene.
+  const ua = d.defaultView?.navigator?.userAgent || "";
+  const safari = /Safari\//.test(ua) && !/Chrome\/|CriOS\/|Chromium\/|Edg\/|FxiOS\/|OPR\//.test(ua);
   let windowSeconds = null;
   try {
+   if(safari)throw Error("Safari usa la reproducción oficial directa.");
    const module = await import("./match-study-review-player.js?v=20261211-video-retry");
    if (!current()) return {status: "superseded", referenceCount: 0, destroy};
    state.player = module.createStudyReviewPlayer({document: d, video: result.video, references: result.references});
@@ -116,7 +120,12 @@ export async function mountStudyVideoReferences({host, reviewRoot, model, fetche
   if (!current()) { state.player?.destroy(); return {status: "superseded", referenceCount: 0, destroy}; }
   for (const control of reviewRoot.querySelectorAll("button[data-review-event]")) {
    const reference = byEvent.get(control.dataset.reviewEvent); if (!reference) continue;
-   if (state.player) {
+   if (safari) {
+    const direct = link(reference.href, "Ver vídeo · fuente oficial", "study-review-open");
+    direct.dataset.reviewWindow = reference.eventId;
+    direct.setAttribute("aria-label", "Ver vídeo oficial desde " + reference.clockLabel + " · " + reference.playerName + " " + reference.minuteLabel + ". La grabación no termina automáticamente a los 27 segundos.");
+    control.before(direct); state.links.push(direct);
+   } else if (state.player) {
     const button = make("button", "Ver vídeo · " + windowSeconds + " s", "study-review-open");
     button.type = "button"; button.dataset.reviewWindow = reference.eventId;
     button.setAttribute("aria-label", "Ver vídeo · " + reference.playerName + " " + reference.minuteLabel + " · revisión de " + windowSeconds + " segundos");
@@ -130,7 +139,7 @@ export async function mountStudyVideoReferences({host, reviewRoot, model, fetche
   }
   const summary = make("p", result.references.length + (result.references.length === 1 ? " acción" : " acciones") + " con enlace temporal de narración.", "study-video-status"); summary.setAttribute("role", "status");
   host.replaceChildren(make("h3", "Visionado de acciones"), summary,
-   make("p", state.player ? "«Ver vídeo» abre una ventana de revisión de 27 segundos dentro de la plataforma. Los tiempos proceden de la narración; falta comprobar que cada ventana contiene la acción completa. «Ver en YouTube» abre la fuente original sin parada al final." : "Referencias de la narración de YouTube; imágenes pendientes de revisión. El visor no está disponible ahora. Los enlaces a YouTube mantienen el acceso a la fuente original, sin parada al final.", "study-video-note"),
+   make("p", safari ? "Safari para Mac: «Ver vídeo · fuente oficial» abre directamente la grabación de la ISL en el momento documentado, sin interrupciones del visor integrado. Es una referencia temporal, no un clip de 27 segundos verificado." : state.player ? "«Ver vídeo» abre una ventana de revisión de 27 segundos dentro de la plataforma. Los tiempos proceden de la narración; falta comprobar que cada ventana contiene la acción completa. «Ver en YouTube» abre la fuente original sin parada al final." : "Referencias de la narración de YouTube; imágenes pendientes de revisión. El visor no está disponible ahora. Los enlaces a YouTube mantienen el acceso a la fuente original, sin parada al final.", "study-video-note"),
    link(result.video.url, "Abrir partido completo · " + result.video.durationLabel, "study-video-source"));
   host.dataset.status = result.status;
   const requested = new URL(d.defaultView.location.href).searchParams.get("review");
