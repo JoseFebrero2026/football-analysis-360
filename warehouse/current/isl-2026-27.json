@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-13T09:04:23.961Z",
-  "source_results_through": "2026-12-10",
-  "latest_result_date": "2026-12-10",
-  "match_count": 49,
+  "checked_at": "2026-12-13T20:25:28.511Z",
+  "source_results_through": "2026-12-13",
+  "latest_result_date": "2026-12-13",
+  "match_count": 52,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-13T09:04:23.961Z",
-        "results_through": "2026-12-10"
+        "checked_at": "2026-12-13T20:25:28.511Z",
+        "results_through": "2026-12-13"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1417,6 +1417,90 @@
         "home_yellow": null,
         "away_yellow": null
       }
+    },
+    {
+      "id": "IND_1_super-league_c7bf627794c805bfb63f",
+      "date": "2026-12-12",
+      "time": "15:00",
+      "home": "Inter Kashi",
+      "away": "NorthEast United FC",
+      "home_id": "2354",
+      "away_id": "504",
+      "source_home": "Inter Kashi",
+      "source_away": "NorthEast United FC",
+      "home_goals": 0,
+      "away_goals": 4,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
+    },
+    {
+      "id": "IND_1_super-league_43432591dde0ef31cf1e",
+      "date": "2026-12-13",
+      "time": "15:00",
+      "home": "Churchill Brothers SC",
+      "away": "FC Goa",
+      "home_id": "1101",
+      "away_id": "496",
+      "source_home": "Churchill Brothers",
+      "source_away": "FC GOA",
+      "home_goals": 2,
+      "away_goals": 2,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
+    },
+    {
+      "id": "IND_1_super-league_c46f5ab5a5eac1a490dd",
+      "date": "2026-12-13",
+      "time": "12:30",
+      "home": "Mumbai City FC",
+      "away": "East Bengal FC",
+      "home_id": "506",
+      "away_id": "1102",
+      "source_home": "Mumbai City FC",
+      "source_away": "East Bengal FC",
+      "home_goals": 0,
+      "away_goals": 2,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
     }
   ],
   "teams": [
@@ -1445,45 +1529,45 @@
     {
       "isl_club_id": "1101",
       "team": "Churchill Brothers SC",
-      "played": 8,
+      "played": 9,
       "wins": 2,
-      "draws": 0,
+      "draws": 1,
       "losses": 6,
-      "goals_for": 7,
-      "goals_against": 20,
-      "points": 6
+      "goals_for": 9,
+      "goals_against": 22,
+      "points": 7
     },
     {
       "isl_club_id": "1102",
       "team": "East Bengal FC",
-      "played": 6,
-      "wins": 2,
+      "played": 7,
+      "wins": 3,
       "draws": 1,
       "losses": 3,
-      "goals_for": 14,
+      "goals_for": 16,
       "goals_against": 10,
-      "points": 7
+      "points": 10
     },
     {
       "isl_club_id": "496",
       "team": "FC Goa",
-      "played": 8,
+      "played": 9,
       "wins": 4,
-      "draws": 2,
+      "draws": 3,
       "losses": 2,
-      "goals_for": 15,
-      "goals_against": 11,
-      "points": 14
+      "goals_for": 17,
+      "goals_against": 13,
+      "points": 15
     },
     {
       "isl_club_id": "2354",
       "team": "Inter Kashi",
-      "played": 7,
+      "played": 8,
       "wins": 0,
       "draws": 2,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 5,
-      "goals_against": 16,
+      "goals_against": 20,
       "points": 2
     },
     {
@@ -1511,24 +1595,24 @@
     {
       "isl_club_id": "506",
       "team": "Mumbai City FC",
-      "played": 7,
+      "played": 8,
       "wins": 0,
       "draws": 2,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 4,
-      "goals_against": 12,
+      "goals_against": 14,
       "points": 2
     },
     {
       "isl_club_id": "504",
       "team": "NorthEast United FC",
-      "played": 9,
-      "wins": 4,
+      "played": 10,
+      "wins": 5,
       "draws": 3,
       "losses": 2,
-      "goals_for": 13,
+      "goals_for": 17,
       "goals_against": 7,
-      "points": 15
+      "points": 18
     },
     {
       "isl_club_id": "1499",
