@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "GER_1_bundesliga",
   "season": "2026/27",
-  "updated_at": "2026-12-10T20:34:44.850Z",
+  "updated_at": "2026-12-14T09:48:39.750Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 108,
-    "fixtures": 198,
+    "matches": 116,
+    "fixtures": 190,
     "teams": 18,
-    "named_goal_events": 370,
-    "players_identified": 176
+    "named_goal_events": 404,
+    "players_identified": 183
   },
   "matches": [
     {
@@ -2933,9 +2933,7 @@
         "away_yellow": 1
       },
       "original_provider": "openligadb"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "GER_1_bundesliga_e058febd672ea7e2b277",
       "league": "GER_1_bundesliga",
@@ -2944,27 +2942,24 @@
       "time": "20:30",
       "round": "13",
       "home": "Hamburger SV",
-      "away": "FC Schalke 04"
-    },
-    {
-      "id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "date": "2026-12-12",
-      "time": "15:30",
-      "round": "13",
-      "home": "1. FC Köln",
-      "away": "RB Leipzig"
-    },
-    {
-      "id": "GER_1_bundesliga_adfb55a54a80e7aac166",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "date": "2026-12-12",
-      "time": "15:30",
-      "round": "13",
-      "home": "Borussia Dortmund",
-      "away": "FC Augsburg"
+      "away": "FC Schalke 04",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": 0,
+      "half_away": 3,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
@@ -2974,7 +2969,24 @@
       "time": "15:30",
       "round": "13",
       "home": "SC Paderborn 07",
-      "away": "SV 07 Elversberg"
+      "away": "SV 07 Elversberg",
+      "home_goals": 1,
+      "away_goals": 4,
+      "half_home": 0,
+      "half_away": 2,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_1_bundesliga_251a5659cd1ad232b8b8",
@@ -2984,7 +2996,78 @@
       "time": "15:30",
       "round": "13",
       "home": "VfB Stuttgart",
-      "away": "1. FC Union Berlin"
+      "away": "1. FC Union Berlin",
+      "home_goals": 2,
+      "away_goals": 1,
+      "half_home": 1,
+      "half_away": 0,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "date": "2026-12-12",
+      "time": "15:30",
+      "round": "13",
+      "home": "1. FC Köln",
+      "away": "RB Leipzig",
+      "home_goals": 4,
+      "away_goals": 1,
+      "half_home": 3,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "date": "2026-12-12",
+      "time": "15:30",
+      "round": "13",
+      "home": "Borussia Dortmund",
+      "away": "FC Augsburg",
+      "home_goals": 4,
+      "away_goals": 2,
+      "half_home": 4,
+      "half_away": 0,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_1_bundesliga_de408b14eeb75d48fcb9",
@@ -2994,7 +3077,24 @@
       "time": "18:30",
       "round": "13",
       "home": "Borussia Mönchengladbach",
-      "away": "Eintracht Frankfurt"
+      "away": "Eintracht Frankfurt",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": 1,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_1_bundesliga_2bb1e4370b434e31325b",
@@ -3004,7 +3104,24 @@
       "time": "15:30",
       "round": "13",
       "home": "1. FSV Mainz 05",
-      "away": "SC Freiburg"
+      "away": "SC Freiburg",
+      "home_goals": 1,
+      "away_goals": 4,
+      "half_home": 1,
+      "half_away": 2,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_1_bundesliga_b84311cfc79ad6bd6cd0",
@@ -3014,8 +3131,27 @@
       "time": "17:30",
       "round": "13",
       "home": "TSG Hoffenheim",
-      "away": "FC Bayern München"
-    },
+      "away": "FC Bayern München",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": 1,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
+    }
+  ],
+  "fixtures": [
     {
       "id": "GER_1_bundesliga_4135023ad9270cbe34d9",
       "league": "GER_1_bundesliga",
@@ -3277,16 +3413,6 @@
       "away": "Bayer 04 Leverkusen"
     },
     {
-      "id": "GER_1_bundesliga_72345f36bf0e9e3b66ee",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "date": "2027-01-13",
-      "time": "20:30",
-      "round": "16",
-      "home": "FC Schalke 04",
-      "away": "SV Werder Bremen"
-    },
-    {
       "id": "GER_1_bundesliga_4a352f95d1c82983a33d",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
@@ -3295,6 +3421,16 @@
       "round": "16",
       "home": "SC Freiburg",
       "away": "Hamburger SV"
+    },
+    {
+      "id": "GER_1_bundesliga_a9a6fe917a35567959cb",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "date": "2027-01-14",
+      "time": "20:30",
+      "round": "16",
+      "home": "FC Schalke 04",
+      "away": "SV Werder Bremen"
     },
     {
       "id": "GER_1_bundesliga_badb7d2652f2da58d78a",
@@ -4922,37 +5058,55 @@
       "team": "Borussia Dortmund",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
-      "wins": 8,
+      "played": 13,
+      "wins": 9,
       "draws": 3,
       "losses": 1,
-      "goals_for": 19,
-      "goals_against": 9,
+      "goals_for": 23,
+      "goals_against": 11,
       "shots": 181,
       "shots_matches": 12,
       "target": 59,
       "target_matches": 12,
       "corners": 63,
       "corners_matches": 12,
-      "points": 27
+      "points": 30
     },
     {
       "team": "FC Bayern München",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 7,
-      "draws": 5,
+      "draws": 6,
       "losses": 0,
-      "goals_for": 31,
-      "goals_against": 10,
+      "goals_for": 32,
+      "goals_against": 11,
       "shots": 263,
       "shots_matches": 12,
       "target": 94,
       "target_matches": 12,
       "corners": 93,
       "corners_matches": 12,
-      "points": 26
+      "points": 27
+    },
+    {
+      "team": "SC Freiburg",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 8,
+      "draws": 3,
+      "losses": 2,
+      "goals_for": 28,
+      "goals_against": 14,
+      "shots": 179,
+      "shots_matches": 12,
+      "target": 58,
+      "target_matches": 12,
+      "corners": 53,
+      "corners_matches": 12,
+      "points": 27
     },
     {
       "team": "Bayer 04 Leverkusen",
@@ -4973,33 +5127,15 @@
       "points": 25
     },
     {
-      "team": "SC Freiburg",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 7,
-      "draws": 3,
-      "losses": 2,
-      "goals_for": 24,
-      "goals_against": 13,
-      "shots": 179,
-      "shots_matches": 12,
-      "target": 58,
-      "target_matches": 12,
-      "corners": 53,
-      "corners_matches": 12,
-      "points": 24
-    },
-    {
       "team": "RB Leipzig",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 7,
       "draws": 1,
-      "losses": 4,
-      "goals_for": 35,
-      "goals_against": 19,
+      "losses": 5,
+      "goals_for": 36,
+      "goals_against": 23,
       "shots": 221,
       "shots_matches": 12,
       "target": 84,
@@ -5007,6 +5143,24 @@
       "corners": 64,
       "corners_matches": 12,
       "points": 22
+    },
+    {
+      "team": "Eintracht Frankfurt",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 5,
+      "draws": 5,
+      "losses": 3,
+      "goals_for": 22,
+      "goals_against": 25,
+      "shots": 195,
+      "shots_matches": 12,
+      "target": 68,
+      "target_matches": 12,
+      "corners": 75,
+      "corners_matches": 12,
+      "points": 20
     },
     {
       "team": "SV Werder Bremen",
@@ -5027,20 +5181,20 @@
       "points": 19
     },
     {
-      "team": "Eintracht Frankfurt",
+      "team": "SV 07 Elversberg",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
-      "wins": 5,
-      "draws": 4,
-      "losses": 3,
-      "goals_for": 20,
-      "goals_against": 23,
-      "shots": 195,
+      "played": 13,
+      "wins": 6,
+      "draws": 1,
+      "losses": 6,
+      "goals_for": 26,
+      "goals_against": 27,
+      "shots": 159,
       "shots_matches": 12,
-      "target": 68,
+      "target": 61,
       "target_matches": 12,
-      "corners": 75,
+      "corners": 60,
       "corners_matches": 12,
       "points": 19
     },
@@ -5048,12 +5202,12 @@
       "team": "FC Augsburg",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 5,
       "draws": 3,
-      "losses": 4,
-      "goals_for": 29,
-      "goals_against": 21,
+      "losses": 5,
+      "goals_for": 31,
+      "goals_against": 25,
       "shots": 210,
       "shots_matches": 12,
       "target": 84,
@@ -5063,15 +5217,51 @@
       "points": 18
     },
     {
+      "team": "VfB Stuttgart",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 5,
+      "draws": 2,
+      "losses": 6,
+      "goals_for": 21,
+      "goals_against": 23,
+      "shots": 201,
+      "shots_matches": 12,
+      "target": 65,
+      "target_matches": 12,
+      "corners": 71,
+      "corners_matches": 12,
+      "points": 17
+    },
+    {
+      "team": "1. FC Köln",
+      "league": "GER_1_bundesliga",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 4,
+      "draws": 4,
+      "losses": 5,
+      "goals_for": 20,
+      "goals_against": 18,
+      "shots": 170,
+      "shots_matches": 12,
+      "target": 58,
+      "target_matches": 12,
+      "corners": 57,
+      "corners_matches": 12,
+      "points": 16
+    },
+    {
       "team": "1. FSV Mainz 05",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 5,
       "draws": 1,
-      "losses": 6,
-      "goals_for": 24,
-      "goals_against": 24,
+      "losses": 7,
+      "goals_for": 25,
+      "goals_against": 28,
       "shots": 184,
       "shots_matches": 12,
       "target": 64,
@@ -5081,33 +5271,15 @@
       "points": 16
     },
     {
-      "team": "SV 07 Elversberg",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 5,
-      "draws": 1,
-      "losses": 6,
-      "goals_for": 22,
-      "goals_against": 26,
-      "shots": 159,
-      "shots_matches": 12,
-      "target": 61,
-      "target_matches": 12,
-      "corners": 60,
-      "corners_matches": 12,
-      "points": 16
-    },
-    {
       "team": "Hamburger SV",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 5,
       "draws": 1,
-      "losses": 6,
-      "goals_for": 12,
-      "goals_against": 25,
+      "losses": 7,
+      "goals_for": 13,
+      "goals_against": 28,
       "shots": 145,
       "shots_matches": 12,
       "target": 46,
@@ -5117,51 +5289,33 @@
       "points": 16
     },
     {
-      "team": "VfB Stuttgart",
+      "team": "TSG Hoffenheim",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 4,
       "draws": 2,
-      "losses": 6,
-      "goals_for": 19,
-      "goals_against": 22,
-      "shots": 201,
+      "losses": 7,
+      "goals_for": 18,
+      "goals_against": 24,
+      "shots": 199,
       "shots_matches": 12,
-      "target": 65,
+      "target": 57,
       "target_matches": 12,
-      "corners": 71,
+      "corners": 73,
       "corners_matches": 12,
       "points": 14
-    },
-    {
-      "team": "1. FC Köln",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 3,
-      "draws": 4,
-      "losses": 5,
-      "goals_for": 16,
-      "goals_against": 17,
-      "shots": 170,
-      "shots_matches": 12,
-      "target": 58,
-      "target_matches": 12,
-      "corners": 57,
-      "corners_matches": 12,
-      "points": 13
     },
     {
       "team": "SC Paderborn 07",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 3,
       "draws": 4,
-      "losses": 5,
-      "goals_for": 16,
-      "goals_against": 17,
+      "losses": 6,
+      "goals_for": 17,
+      "goals_against": 21,
       "shots": 172,
       "shots_matches": 12,
       "target": 49,
@@ -5171,51 +5325,33 @@
       "points": 13
     },
     {
-      "team": "TSG Hoffenheim",
-      "league": "GER_1_bundesliga",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 4,
-      "draws": 1,
-      "losses": 7,
-      "goals_for": 17,
-      "goals_against": 23,
-      "shots": 199,
-      "shots_matches": 12,
-      "target": 57,
-      "target_matches": 12,
-      "corners": 73,
-      "corners_matches": 12,
-      "points": 13
-    },
-    {
       "team": "FC Schalke 04",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
-      "wins": 1,
+      "played": 13,
+      "wins": 2,
       "draws": 4,
       "losses": 7,
-      "goals_for": 6,
-      "goals_against": 20,
+      "goals_for": 9,
+      "goals_against": 21,
       "shots": 143,
       "shots_matches": 12,
       "target": 42,
       "target_matches": 12,
       "corners": 39,
       "corners_matches": 12,
-      "points": 7
+      "points": 10
     },
     {
       "team": "1. FC Union Berlin",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 1,
       "draws": 4,
-      "losses": 7,
-      "goals_for": 10,
-      "goals_against": 30,
+      "losses": 8,
+      "goals_for": 11,
+      "goals_against": 32,
       "shots": 138,
       "shots_matches": 12,
       "target": 45,
@@ -5228,19 +5364,19 @@
       "team": "Borussia Mönchengladbach",
       "league": "GER_1_bundesliga",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 1,
-      "draws": 2,
+      "draws": 3,
       "losses": 9,
-      "goals_for": 16,
-      "goals_against": 32,
+      "goals_for": 18,
+      "goals_against": 34,
       "shots": 178,
       "shots_matches": 12,
       "target": 56,
       "target_matches": 12,
       "corners": 61,
       "corners_matches": 12,
-      "points": 5
+      "points": 6
     }
   ],
   "scorers": [
@@ -5257,6 +5393,18 @@
       "club_unknown": true
     },
     {
+      "name": "Younes Ebnoutalib",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
+      "name": "I. Matanovic",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
       "name": "P. Tietz",
       "team": null,
       "goals": 8,
@@ -5269,31 +5417,31 @@
       "club_unknown": true
     },
     {
-      "name": "Younes Ebnoutalib",
-      "team": null,
-      "goals": 7,
-      "club_unknown": true
-    },
-    {
       "name": "M. Gregoritsch",
       "team": null,
       "goals": 7,
       "club_unknown": true
     },
     {
-      "name": "I. Matanovic",
+      "name": "F. Nmecha",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "S. El Mala",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Y. Suzuki",
       "team": null,
       "goals": 6,
       "club_unknown": true
     },
     {
       "name": "J. Burkardt",
-      "team": null,
-      "goals": 6,
-      "club_unknown": true
-    },
-    {
-      "name": "F. Nmecha",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -5311,19 +5459,13 @@
       "club_unknown": true
     },
     {
-      "name": "S. El Mala",
-      "team": null,
-      "goals": 5,
-      "club_unknown": true
-    },
-    {
       "name": "A. Nusa",
       "team": null,
       "goals": 5,
       "club_unknown": true
     },
     {
-      "name": "Y. Suzuki",
+      "name": "S. Guirassy",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -5353,12 +5495,6 @@
       "club_unknown": true
     },
     {
-      "name": "S. Guirassy",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
       "name": "J. Scally",
       "team": null,
       "goals": 4,
@@ -5377,6 +5513,18 @@
       "club_unknown": true
     },
     {
+      "name": "Fabio Silva",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "F. Rieder",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
       "name": "H. Kane",
       "team": null,
       "goals": 4,
@@ -5384,6 +5532,24 @@
     },
     {
       "name": "A. Caci",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "W. Mohya",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "C. Baumgartner",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Francis Onyeka",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -5419,6 +5585,24 @@
       "club_unknown": true
     },
     {
+      "name": "L. Petkov",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "A. Kade",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "B. El Khannouss",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
       "name": "E. Fernández",
       "team": null,
       "goals": 3,
@@ -5431,19 +5615,13 @@
       "club_unknown": true
     },
     {
-      "name": "Fabio Silva",
+      "name": "R. Königsdörffer",
       "team": null,
       "goals": 3,
       "club_unknown": true
     },
     {
       "name": "R. Fellhauer",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "F. Rieder",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -5461,25 +5639,31 @@
       "club_unknown": true
     },
     {
+      "name": "N. Brown",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
       "name": "M. Muheim",
       "team": null,
       "goals": 3,
       "club_unknown": true
     },
     {
-      "name": "W. Mohya",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "C. Baumgartner",
+      "name": "M. Moore",
       "team": null,
       "goals": 3,
       "club_unknown": true
     },
     {
       "name": "M. Bülter",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Noel Futkeu",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -5503,12 +5687,6 @@
       "club_unknown": true
     },
     {
-      "name": "L. Petkov",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
       "name": "Cole Campbell",
       "team": null,
       "goals": 2,
@@ -5521,19 +5699,7 @@
       "club_unknown": true
     },
     {
-      "name": "A. Kade",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
       "name": "Rodrigo Ribeiro",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
-      "name": "B. El Khannouss",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5570,12 +5736,6 @@
     },
     {
       "name": "S. Becker",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
-      "name": "R. Königsdörffer",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5623,6 +5783,12 @@
       "club_unknown": true
     },
     {
+      "name": "F. Neuhaus",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "S. Machino",
       "team": null,
       "goals": 2,
@@ -5647,6 +5813,12 @@
       "club_unknown": true
     },
     {
+      "name": "R. Ache",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "M. Beier",
       "team": null,
       "goals": 2,
@@ -5665,7 +5837,13 @@
       "club_unknown": true
     },
     {
-      "name": "N. Brown",
+      "name": "C. Führich",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "S. Bornauw",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5684,6 +5862,12 @@
     },
     {
       "name": "E. Banzuzi",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "K. Karaman",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5708,12 +5892,6 @@
     },
     {
       "name": "J. Haberer",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
-      "name": "Francis Onyeka",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5749,7 +5927,7 @@
       "club_unknown": true
     },
     {
-      "name": "Noel Futkeu",
+      "name": "D. Zeitler",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -5869,12 +6047,6 @@
       "club_unknown": true
     },
     {
-      "name": "F. Neuhaus",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Isac Lidberg",
       "team": null,
       "goals": 1,
@@ -5888,12 +6060,6 @@
     },
     {
       "name": "Danny da Costa",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "R. Ache",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -5965,25 +6131,7 @@
       "club_unknown": true
     },
     {
-      "name": "C. Führich",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "S. Bornauw",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Í. Jóhannesson",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "K. Karaman",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -6163,12 +6311,6 @@
       "club_unknown": true
     },
     {
-      "name": "M. Moore",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "B. Gruda",
       "team": null,
       "goals": 1,
@@ -6188,12 +6330,6 @@
     },
     {
       "name": "Jano ter Horst",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "D. Zeitler",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -6296,6 +6432,48 @@
     },
     {
       "name": "Dženan Pejcinovic",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "M. Sylla",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Hee-Chan Hwang",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "A. Bah",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "T. Rothe",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "J. Maluze",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Niklas Beste",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "A. Hlozek",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -9258,6 +9436,278 @@
       "match_id": "GER_1_bundesliga_0634fc641d94133402d0",
       "minute": 79,
       "scorer": "Lasse Günther",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_e058febd672ea7e2b277",
+      "minute": 10,
+      "scorer": "K. Karaman",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_e058febd672ea7e2b277",
+      "minute": 11,
+      "scorer": "M. Sylla",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_e058febd672ea7e2b277",
+      "minute": 49,
+      "scorer": "Hee-Chan Hwang",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_e058febd672ea7e2b277",
+      "minute": 83,
+      "scorer": "S. Bornauw",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "minute": 5,
+      "scorer": "M. Moore",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "minute": 32,
+      "scorer": "M. Moore",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "minute": 36,
+      "scorer": "S. El Mala",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "minute": 46,
+      "scorer": "C. Baumgartner",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_abd55307b7bfa0be66a1",
+      "minute": 73,
+      "scorer": "R. Ache",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 17,
+      "scorer": "A. Bah",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 27,
+      "scorer": "Fabio Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 36,
+      "scorer": "F. Nmecha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 41,
+      "scorer": "S. Guirassy",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 46,
+      "scorer": "A. Kade",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_adfb55a54a80e7aac166",
+      "minute": 69,
+      "scorer": "F. Rieder",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
+      "minute": 43,
+      "scorer": "L. Petkov",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
+      "minute": 46,
+      "scorer": "Francis Onyeka",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
+      "minute": 49,
+      "scorer": "Noel Futkeu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
+      "minute": 51,
+      "scorer": "Francis Onyeka",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_201fcfff9d6c02dfe140",
+      "minute": 81,
+      "scorer": "D. Zeitler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_251a5659cd1ad232b8b8",
+      "minute": 37,
+      "scorer": "C. Führich",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_251a5659cd1ad232b8b8",
+      "minute": 65,
+      "scorer": "B. El Khannouss",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_251a5659cd1ad232b8b8",
+      "minute": 75,
+      "scorer": "T. Rothe",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_de408b14eeb75d48fcb9",
+      "minute": 6,
+      "scorer": "F. Neuhaus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_de408b14eeb75d48fcb9",
+      "minute": 36,
+      "scorer": "Younes Ebnoutalib",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_de408b14eeb75d48fcb9",
+      "minute": 67,
+      "scorer": "W. Mohya",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_de408b14eeb75d48fcb9",
+      "minute": 79,
+      "scorer": "J. Maluze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_2bb1e4370b434e31325b",
+      "minute": 1,
+      "scorer": "R. Königsdörffer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_2bb1e4370b434e31325b",
+      "minute": 8,
+      "scorer": "I. Matanovic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_2bb1e4370b434e31325b",
+      "minute": 35,
+      "scorer": "I. Matanovic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_2bb1e4370b434e31325b",
+      "minute": 79,
+      "scorer": "Niklas Beste",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_2bb1e4370b434e31325b",
+      "minute": 86,
+      "scorer": "Y. Suzuki",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_b84311cfc79ad6bd6cd0",
+      "minute": 19,
+      "scorer": "A. Hlozek",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_1_bundesliga_b84311cfc79ad6bd6cd0",
+      "minute": 29,
+      "scorer": "N. Brown",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"
