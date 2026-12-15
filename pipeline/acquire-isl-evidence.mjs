@@ -169,6 +169,8 @@ export async function collectEvidence({api,baseline,outDir,clock=()=>new Date().
         if (error.fatal) {fatal=error;break}
       }
     }
+    // Keep an audit checkpoint if the job is interrupted after a later match.
+    await save('acquisition-report.json',manifest);
     if (fatal) break;
   }
   manifest.finished_at=clock();manifest.status=fatal?'blocked':manifest.results.length?'completed':'no_matching_matches';
