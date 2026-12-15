@@ -24,6 +24,12 @@ test('cross-match responses, malformed coordinates and cross-team players fail',
   assert.throws(()=>inspectLayer('players',[{player:{id:'p_1',name:'Test'},team_id:'t_other',stats:{}}],match));
   assert.equal(inspectLayer('players',[{player:{id:'p_1',name:'Test'},team_id:'t_test01',stats:[]}],match).records,1);
 });
+test('Mohun abbreviation is accepted only with its verified provider team ID',()=>{
+  const b={...baseline,matches:[{...baseline.matches[0],home:'Mohun Bagan Super Giant'}]};
+  const m={...match,home_team:{id:'t_3p0lpu',name:'Mohun Bagan SG'}};
+  assert.equal(reconcile({...calendar,matches:[m]},b,now).mapped.length,1);
+  assert.equal(reconcile({...calendar,matches:[{...m,home_team:{...m.home_team,id:'t_other'}}]},b,now).mapped.length,0);
+});
 test('provider quota failure stops collection rather than masquerading as absent data',async()=>{
   const client=makeClient('test-only',{fetchImpl:async()=>({status:429}),pause:async()=>{}});
   await assert.rejects(client('/matches/m_test01/shots'),error=>error.fatal===true && /429/.test(error.message));

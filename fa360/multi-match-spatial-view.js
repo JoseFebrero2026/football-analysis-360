@@ -46,7 +46,7 @@ function scopedRows(){
  return state.index.matches.filter(row=>row.competition===state.league&&row.season===state.season&&(!state.team||row.home===state.team||row.away===state.team));
 }
 function rowLabel(row){return row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away+" · "+day(row.date)}
-function availability(row){return [row.mapId?"mapa disponible":"mapa N/D",row.studyId?"remates disponibles":"remates N/D"].join(" · ")}
+function availability(row){return row.mapId&&row.studyId?"mapas y remates disponibles":row.mapId?"mapas disponibles":row.studyId?"remates disponibles":row.kind==="played"?"solo resultado":"calendario"}
 function setStatus(kind,text){const node=byId("analysisStatus");node.dataset.state=kind;node.textContent=text}
 
 function renderControls(){
@@ -70,9 +70,9 @@ function renderControls(){
  if(!state.routeError&&definition?.project==="india"&&state.season===SEASON)for(const item of (state.index||EMPTY_INDEX).teams)option(team,item.name,item.name);
  team.value=state.team;team.disabled=state.baseLoading||!!state.routeError||definition?.project!=="india"||state.season!==SEASON;
  const rows=scopedRows(),single=byId("analysisMatch");single.replaceChildren();option(single,"","Elige un partido");
- const played=make("optgroup"),pending=make("optgroup");played.label="Con resultado";pending.label="Sin resultado registrado";
- for(const row of rows)option(row.kind==="played"?played:pending,row.key,rowLabel(row)+" · "+availability(row));
- if(played.children.length)single.append(played);if(pending.children.length)single.append(pending);
+ const documented=make("optgroup"),played=make("optgroup"),pending=make("optgroup");documented.label="Con mapas o remates";played.label="Con resultado · sin campogramas";pending.label="Sin resultado registrado";
+ for(const row of rows)option(row.mapId||row.studyId?documented:row.kind==="played"?played:pending,row.key,rowLabel(row)+" · "+availability(row));
+ for(const group of [documented,played,pending])if(group.children.length)single.append(group);
  single.value=state.matchKeys.length===1?state.matchKeys[0]:"";single.disabled=state.baseLoading||!rows.length;
  byId("analysisSingleControl").hidden=state.mode!=="single";
  byId("analysisMultipleControl").hidden=state.mode!=="selected";
@@ -126,6 +126,7 @@ function clearOutput(){
  for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisPassing","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
  for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote","analysisPassingSummary"])byId(id).textContent="";
  byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
+ byId("analysisAvailability").hidden=true;byId("analysisMissingMetrics").replaceChildren();byId("analysisChooseAvailable").hidden=true;
  const player=byId("analysisPlayer");player.replaceChildren();option(player,"","Elige un jugador");player.disabled=true;
  Object.assign(byId("analysisOutput").dataset,{season:state.season,competition:state.league,selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0",passMatches:"0"});
 }
@@ -176,14 +177,14 @@ function paintShots(holder,data,label,received=false){
  }
  fieldLines(root,true);const legend=svg("text",{x:320,y:492,"text-anchor":"middle",fill:"#dceae9","font-size":14});legend.textContent="Portería arriba · un punto por remate";root.append(legend);holder.replaceChildren(root);return outside;
 }
-function paintPassing(holder,passing,selectedCount){
- // A football field remains visible even when the underlying directed pass edges are missing.
- // Do not infer pass edges or player locations from heat-map cells or player action counts.
+function paintPassing(holder,passing){
+ // Missing data belong in the coverage summary, never in an empty football field.
+ if(!passing.available){holder.replaceChildren();return}
  const field=pitch("Red de pases del equipo seleccionado");
  field.dataset.passMatches=String(passing.matchIds.length);
  field.dataset.edges=String(passing.links.length);
  fieldLines(field);
- if(passing.available){
+ {
   const nodes=new Map(passing.nodes.map(node=>[node.id,node]));
   const max=Math.max(1,...passing.links.map(link=>link.count));
   for(const link of passing.links){
@@ -196,11 +197,6 @@ function paintPassing(holder,passing,selectedCount){
    const x=18+node.x*604/100,y=18+node.y*364/100,circle=svg("circle",{cx:x,cy:y,r:12,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
    field.append(circle);const label=svg("text",{x,y:y-17,fill:"#ffffff","font-size":11,"text-anchor":"middle"});label.textContent=node.name;field.append(label);
   }
- }else{
-  const shade=svg("rect",{x:105,y:152,width:430,height:100,rx:14,fill:"#06222c",opacity:".93"});
-  const heading=svg("text",{x:320,y:194,fill:"#ffffff","font-size":25,"font-weight":700,"text-anchor":"middle"});heading.textContent="Red de pases N/D";
-  const caption=svg("text",{x:320,y:224,fill:"#dceae9","font-size":13,"text-anchor":"middle"});caption.textContent=selectedCount+" partidos elegidos · "+passing.matchIds.length+" con red validada";
-  field.append(shade,heading,caption);
  }
  holder.replaceChildren(field);
 }
@@ -215,7 +211,8 @@ function renderLanes(heat){
 }
 function renderPlayer(){
  const player=state.model?.players.find(item=>item.key===state.playerKey),holder=byId("analysisPlayerHeat");
- if(!player){byId("analysisPlayerSummary").textContent="Selecciona un jugador de los partidos con mapa.";empty(holder,"El mapa individual se calcula sobre los mismos partidos seleccionados.");return}
+ holder.hidden=!player;
+ if(!player){byId("analysisPlayerSummary").textContent=(state.model?.players.length||0)+" jugadores con mapa en esta muestra. Elige uno para consultar sus acciones.";holder.replaceChildren();return}
  const count=player.matchIds.length,divisor=state.basis==="per_match"?count:1;
  const maximum=paintHeat(holder,player.field,count,"Acciones con balón de "+player.name+" · "+denominatorLabel(count));
  byId("analysisPlayerSummary").textContent=player.name+" · "+player.teamName+" · "+number(player.actions/divisor,state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" / partido con registro":"")+" · "+count+" de "+state.selection.count+" partidos seleccionados con registro de este jugador. Intensidad máxima: "+number(maximum,2)+" acciones/celda.";
@@ -243,10 +240,39 @@ function renderCoverage(selection,model){
   const card=make("article");card.append(make("strong",value),make("span",title),make("small",detail));node.append(card);
  }
 }
+function availableRows(){return scopedRows().filter(row=>row.mapId||row.studyId)}
+function renderAvailability(selection,model,{loading=false}={}){
+ const holder=byId("analysisAvailability"),list=byId("analysisMissingMetrics"),action=byId("analysisChooseAvailable");
+ const missing=[
+  ["Mapas de acciones",!model.heat.available,"Faltan registros espaciales validados."],
+  ["Remates localizados",!model.shotsFor.available,"Faltan posiciones de remate validadas."],
+  ["Red de pases",!model.passing.available,"Faltan conexiones y posiciones de los jugadores."]
+ ].filter(([,absent])=>absent);
+ // A source still loading is not classified as missing.
+ holder.hidden=loading||!selection.count||!missing.length;
+ list.replaceChildren();
+ if(holder.hidden){action.hidden=true;return}
+ const hasCharts=model.heat.available||model.shotsFor.available||model.passing.available;
+ holder.dataset.state=hasCharts?"partial":"empty";
+ byId("analysisAvailabilityTitle").textContent=hasCharts?"Datos pendientes en esta selección":"Esta selección aún no tiene campogramas";
+ byId("analysisAvailabilityNote").textContent=hasCharts?
+  "Puedes trabajar con los gráficos disponibles. Los indicadores siguientes aún no tienen datos validados para esta muestra.":
+  selection.playedCount?"Los resultados disponibles y sus fuentes se conservan en el detalle de cobertura.":"El calendario y las fuentes de estos encuentros están en el detalle de cobertura.";
+ for(const [label,,reason] of missing){const item=make("li");item.append(make("strong",label),make("span",reason));list.append(item)}
+ const rows=availableRows(),selected=new Set(selection.matches.map(row=>row.key));
+ action.hidden=!rows.length||rows.length===selected.size&&rows.every(row=>selected.has(row.key));
+ action.textContent="Seleccionar "+rows.length+" partido"+(rows.length===1?"":"s")+" con campogramas"+(state.team?" de "+state.team:"");
+}
 function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  state.model=model;const selection=state.selection,heat=model.heat,forShots=model.shotsFor,against=model.shotsAgainst;
  Object.assign(byId("analysisOutput").dataset,{season:selection.season,competition:selection.competition,selectionCount:String(selection.count),heatMatches:String(heat.matchIds.length),heatActions:String(heat.actions),shotMatches:String(forShots.matchIds.length),shotsFor:String(forShots.events.length),shotsAgainst:String(against.events.length),passMatches:String(model.passing.matchIds.length)});
- renderCoverage(selection,model);renderSources(selection,model);byId("analysisCharts").hidden=!selection.count;
+ renderCoverage(selection,model);renderSources(selection,model);renderAvailability(selection,model,{loading});
+ byId("analysisCharts").hidden=!selection.count||!(heat.available||forShots.available||model.passing.available);
+ byId("analysisHeatCard").hidden=!heat.available;
+ byId("analysisPlayerCard").hidden=!model.players.length;
+ byId("analysisShotsForCard").hidden=!forShots.available;
+ byId("analysisPassingCard").hidden=!model.passing.available;
+ byId("analysisLanesCard").hidden=!heat.available;
  const name=selection.teamName||"La competición",divisor=state.basis==="per_match"?heat.matchIds.length:1;
  byId("analysisHeatTitle").textContent=selection.teamName?"Mapa colectivo · "+name:"Mapa de la muestra de competición";
  if(heat.available){
@@ -259,17 +285,17 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  if(!loading&&!model.players.some(player=>player.key===state.playerKey))state.playerKey="";
  playerSelect.value=state.playerKey;playerSelect.disabled=!model.players.length;renderPlayer();
  byId("analysisShotsForTitle").textContent=selection.teamName?"Remates a favor · "+selection.teamName:"Remates de la muestra de competición";
- byId("analysisShotsAgainstCard").hidden=!selection.teamName;
+ byId("analysisShotsAgainstCard").hidden=!selection.teamName||!against.available;
  for(const [data,holder,title,received] of [[forShots,"analysisShotsFor","Remates a favor",false],[against,"analysisShotsAgainst","Remates recibidos",true]]){
   if(received&&!selection.teamName){byId(holder).replaceChildren();continue}
   const count=data.matchIds.length,den=state.basis==="per_match"?count:1,outside=paintShots(byId(holder),data,title,received);
   byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
   byId(holder+"Note").textContent=data.available?"Cada punto representa un remate registrado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
- paintPassing(byId("analysisPassing"),model.passing,selection.count);
- byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones documentadas.":"Red de pases N/D · 0 de "+selection.count+" partidos con registros de pases entre jugadores. El campo se conserva sin conexiones ficticias.";
+ paintPassing(byId("analysisPassing"),model.passing);
+ byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones documentadas.":"Red de pases N/D · 0 de "+selection.count+" partidos con registros de pases entre jugadores.";
  renderLanes(heat);
- const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count;
+ const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count||model.passing.matchIds.length<selection.count;
  const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];
  byId("analysisRetry").hidden=loading||(!failures.length&&!state.baseWarnings.length);
  const message=scope+" · "+getAnalysisCompetition(selection.competition).name+" · Temporada "+selection.season+" · "+selection.count+" partidos seleccionados. Mapas: "+heat.matchIds.length+" de "+selection.count+". Remates: "+forShots.matchIds.length+" de "+selection.count+". "+(loading?"Comprobando las muestras restantes…":missing?"La cobertura es parcial; las medias solo usan los partidos con datos de cada indicador.":"Los campogramas corresponden a esta selección.");
@@ -417,6 +443,10 @@ byId("analysisMatchList").addEventListener("change",event=>{
 for(const [id,predicate] of [["analysisAllMatches",()=>true],["analysisWithMaps",row=>!!row.mapId],["analysisClearMatches",()=>false]])byId(id).addEventListener("click",()=>{state.mode="selected";state.matchKeys=scopedRows().filter(predicate).map(row=>row.key);state.routeError=null;void loadSelection()});
 byId("analysisBasis").addEventListener("change",()=>{state.basis=byId("analysisBasis").value;updateURL();if(state.model)renderModel(state.model,{loading:!!state.controller})});
 byId("analysisPlayer").addEventListener("change",()=>{state.playerKey=byId("analysisPlayer").value;renderPlayer()});
+byId("analysisChooseAvailable").addEventListener("click",()=>{
+ state.mode="selected";state.matchKeys=availableRows().map(row=>row.key);state.routeError=null;
+ byId("analysisStatus").focus({preventScroll:true});void loadSelection();
+});
 byId("analysisRetry").addEventListener("click",()=>{state.mapCache.clear();state.spatialCache.clear();void loadBase()});
 function restoreRoute(){
  Object.assign(state,readRoute());state.playerKey="";

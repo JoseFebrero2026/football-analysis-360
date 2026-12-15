@@ -445,19 +445,51 @@ test("Competiciones: un ID de partido ISL no se admite como encuentro de copa o 
 });
 
 
-test("La red de pases mantiene el campo y N/D al cambiar selección, sin líneas falsas",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({evaluate,wait})=>{
+test("La vista muestra los gráficos disponibles y declara las carencias sin campos vacíos",options,async()=>withPage(punjabRoute({mode:"selected",matches:PUNJAB_IDS.join(",")}),async({send,evaluate,wait})=>{
  await wait(ready({selectionCount:2,heatMatches:2,heatActions:1412}));
- const pitch=await evaluate('document.querySelector("#analysisPassing svg")?.outerHTML||""');
- assert.ok(pitch.includes('Red de pases N/D'));
- assert.match(pitch,/viewBox="0 0 640 400"/);
- assert.equal(await evaluate('document.querySelector("#analysisPassing svg").dataset.edges'),"0");
+ assert.deepEqual(await evaluate('[...document.querySelectorAll("#analysisCharts > section")].filter(node=>node.getClientRects().length).map(node=>node.id)'),["analysisHeatCard","analysisPlayerCard","analysisLanesCard"]);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
+ assert.equal(await evaluate('document.querySelector("#analysisPassingCard").hidden'),true);
  assert.equal(await evaluate('document.querySelector("#analysisOutput").dataset.passMatches'),"0");
  assert.match(await evaluate('document.querySelector("#analysisPassingSummary").textContent'),/0 de 2/);
+ assert.equal(await evaluate('document.querySelector("#analysisAvailability").hidden'),false);
+ assert.match(await evaluate('document.querySelector("#analysisMissingMetrics").textContent'),/Red de pases/);
+ assert.match(await evaluate('document.querySelector("#analysisMissingMetrics").textContent'),/Remates localizados/);
+ assert.doesNotMatch(await evaluate('document.querySelector("#analysisMissingMetrics").textContent'),/Mapas de acciones/);
+ assert.equal(await evaluate('document.querySelector("#analysisPlayerHeat").hidden'),true,"Elegir jugador no muestra un campograma vacío");
+ const player=await evaluate('[...document.querySelector("#analysisPlayer").options].find(option=>option.value).value');
+ await choose(evaluate,"analysisPlayer",player);
+ assert.equal(await evaluate('document.querySelector("#analysisPlayerHeat").hidden'),false);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPlayerHeat svg").length'),1);
+ await saveEvidence(send,evaluate,"client-quality-punjab-available-charts",{sourceIds:PUNJAB_IDS,expected:{selectionCount:2,heatMatches:2,heatActions:1412,missing:["shots","passing"]}});
  await choose(evaluate,"analysisMode","all");
  await wait(ready({selectionCount:4,heatMatches:2,heatActions:1412}));
- assert.match(await evaluate('document.querySelector("#analysisPassing svg").textContent'),/4 partidos elegidos/);
- assert.equal(await evaluate('document.querySelectorAll("#analysisPassing line[data-pass-link]").length'),0);
+ assert.match(await evaluate('document.querySelector("#analysisPassingSummary").textContent'),/0 de 4/);
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
+ assert.match(await evaluate('document.querySelector("#analysisCoverage").textContent'),/2\s*\/\s*4/);
  await choose(evaluate,"analysisCompetition","IND_cup_super-cup");
  await assertNoSpatial(evaluate);
+ assert.equal(await evaluate('document.querySelector("#analysisAvailability").hidden'),true,"Cambiar de torneo retira las propuestas de la ISL");
  assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
+},multiMatchSetup()));
+
+test("La selección sin campogramas ofrece una muestra disponible del mismo equipo y conserva el contexto",options,async()=>withPage(punjabRoute({...comparison,matches:NO_MAP_KEY}),async({send,evaluate,wait})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:false});
+ await wait(ready({selectionCount:1,heatMatches:0,shotMatches:0}));
+ assert.equal(await evaluate('document.querySelector("#analysisCharts").hidden'),true);
+ assert.equal(await evaluate('document.querySelector("#analysisAvailability").dataset.state'),"empty");
+ assert.match(await evaluate('document.querySelector("#analysisSources").textContent'),/Punjab FC 1–1 Kerala Blasters FC/);
+ assert.equal(await evaluate('document.querySelector("#analysisChooseAvailable").hidden'),false);
+ assert.match(await evaluate('document.querySelector("#analysisChooseAvailable").textContent'),/2 partidos con campogramas de Punjab FC/);
+ assert.equal(await evaluate('document.querySelector("#analysisMatch optgroup").label'),"Con mapas o remates");
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+ await saveEvidence(send,evaluate,"client-quality-no-maps-mobile",{sourceIds:[],expected:{selectionCount:1,heatMatches:0},interpretation:"Synthetic result without spatial data; availability recovery is scoped to the same team"});
+ await click(evaluate,"analysisChooseAvailable");
+ await wait(ready({selectionCount:2,heatMatches:2,heatActions:1412}));
+ await assertHeat(evaluate,expectedHeat(PUNJAB_IDS));
+ const query=await assertComparison(evaluate);
+ assert.equal(query.get("team"),"Punjab FC");assert.equal(query.get("season"),"2026/27");assert.equal(query.get("league"),"IND_1_super-league");
+ assert.equal(query.get("mode"),"selected");assert.deepEqual(new Set(query.get("matches").split(",")),new Set(PUNJAB_IDS));
+ assert.equal(await evaluate('document.querySelector("#analysisChooseAvailable").hidden'),true);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
 },multiMatchSetup()));

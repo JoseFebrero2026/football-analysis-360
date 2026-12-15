@@ -20,10 +20,10 @@ const whole = value => Number.isSafeInteger(value) && value >= 0;
 const providerId = (id, prefix) => typeof id === 'string' && new RegExp('^'+prefix+'_[A-Za-z0-9]+$').test(id);
 const dateOf = match => match.date ?? match.time_utc?.slice(0,10);
 const hash = value => createHash('sha256').update(value).digest('hex');
-const canonical = name => ({'Northeast United FC':'NorthEast United FC','Churchill Brothers':'Churchill Brothers SC',
+const canonical = (name,providerTeamId) => name==='Mohun Bagan SG' && providerTeamId==='t_3p0lpu' ? 'Mohun Bagan Super Giant' : ({'Northeast United FC':'NorthEast United FC','Churchill Brothers':'Churchill Brothers SC',
   'SC Delhi':'Sporting Club Delhi','Sporting Club Delhi FC':'Sporting Club Delhi','Inter Kashi FC':'Inter Kashi',
   'FC GOA':'FC Goa'})[name] ?? name;
-const matchKey = (date,home,away) => JSON.stringify([date,canonical(home),canonical(away)]);
+const matchKey = (date,home,away,homeProviderId,awayProviderId) => JSON.stringify([date,canonical(home,homeProviderId),canonical(away,awayProviderId)]);
 const assert = (ok, message) => {if (!ok) throw Error(message)};
 
 export function reconcile(calendar, baseline, now) {
@@ -41,7 +41,7 @@ export function reconcile(calendar, baseline, now) {
   }
   const mapped=[], excluded=[];
   for (const m of finishedMatches(calendar)) {
-    const key = matchKey(dateOf(m),m.home_team.name,m.away_team.name), target = keys.get(key);
+    const key = matchKey(dateOf(m),m.home_team.name,m.away_team.name,m.home_team.id,m.away_team.id), target = keys.get(key);
     assert(!seenProvider.has(key), 'Ambiguous provider match identity');
     seenProvider.add(key);
     if (dateOf(m) > now.slice(0,10)) {excluded.push({provider_match_id:m.id,status:'future_finished_match'});continue}
@@ -86,8 +86,8 @@ export function inspectLayer(layer, data, match) {
   }
   if (layer === 'heatmaps') {
     assert(data.grid?.length === 16 && data.grid.width === 12 && data.grid.frame === 'acting_ltr' &&
-      Array.isArray(data.teams) && Array.isArray(data.players), 'Heatmap grid contract mismatch');
-    return {records:data.players.length,metric_validation:'pending'};
+      Array.isArray(data.teams) && (Array.isArray(data.players) || data.teams.every(t=>Array.isArray(t.players))), 'Heatmap grid contract mismatch');
+    return {records:Array.isArray(data.players)?data.players.length:data.teams.reduce((n,t)=>n+t.players.length,0),metric_validation:'pending'};
   }
   if (layer === 'network') {
     assert(Array.isArray(data.networks), 'Network list absent');
@@ -111,7 +111,7 @@ export function makeClient(key,{fetchImpl=fetch, pause=ms=>new Promise(resolve=>
   let requests=0;
   return async endpoint => {
     assert(/^\/(?:leagues|matches)\/[A-Za-z0-9_/?=&%.-]+$/.test(endpoint), 'Unapproved provider path');
-    assert(++requests<=500, 'Acquisition request cap reached');
+    if (++requests>500) {const error=Error('Acquisition request cap reached');error.fatal=true;throw error}
     await pause(125);
     const response=await fetchImpl(API+endpoint,{headers:{'X-API-KEY':key,Accept:'application/json'},
       redirect:'error',signal:AbortSignal.timeout(25000)});

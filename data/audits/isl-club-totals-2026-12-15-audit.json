@@ -1,0 +1,109 @@
+{
+  "schema": "fa360.isl.club-totals-audit-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "snapshot_date": "2026-12-15",
+  "results_cutoff": "2026-12-14",
+  "checked_at": "2026-12-15T23:25:53.736074+00:00",
+  "source": {
+    "standings": "https://www.indiansuperleague.com/standings",
+    "shots": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+    "chances_created": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+  },
+  "status": "official_html_tables_reconciled",
+  "clubs_checked": 13,
+  "club_ids_unique": true,
+  "ranks_complete": true,
+  "games_per_metric_match_standings": true,
+  "played_sum": 106,
+  "documented_matches_expected": 53,
+  "goals_for_sum": 152,
+  "goals_against_sum": 152,
+  "shots_sum": 1666,
+  "chances_created_sum": 1027,
+  "independent_provider_verification": false,
+  "notes": [
+    "Las métricas de remates y ocasiones proceden del mismo proveedor oficial; esta conciliación no es una segunda fuente para esas métricas.",
+    "Las 13 filas están en el HTML servido, aunque la interfaz pagine visualmente. No se usaron loadmore ni APIs internas.",
+    "El archivo de robots permite estas rutas públicas y excluye /api, /apiv3 y loadmore; la consulta puntual no acredita licencia de redistribución masiva continuada.",
+    "No se identificó tabla HTML de minutos de jugador en /stats; no se rellenaron ni estimaron minutos."
+  ],
+  "result_reconciliation": {
+    "status": "all_13_clubs_match",
+    "matches": 53,
+    "results_cutoff": "2026-12-14",
+    "results_checked_at": "2026-12-15T20:29:47.619Z",
+    "results_url": "https://raw.githubusercontent.com/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/current/isl-2026-27.json",
+    "baseline_sha256": "2d423a13dbd195fbf667ccf49b2e39aea2fe1d17938acebfd821a8923dc8e0ee",
+    "fields": [
+      "played",
+      "won",
+      "drawn",
+      "lost",
+      "gf",
+      "ga",
+      "points"
+    ],
+    "mismatches": []
+  },
+  "captures": [
+    {
+      "name": "standings",
+      "url": "https://www.indiansuperleague.com/standings",
+      "review_date": "2026-12-16",
+      "robots_allowed": true,
+      "status": 200,
+      "final_url": "https://www.indiansuperleague.com/standings",
+      "content_type": "text/html; charset=utf-8",
+      "server_date": "Tue, 15 Dec 2026 23:25:35 GMT",
+      "last_modified": null,
+      "retrieved_at": "2026-12-15T23:25:35.610315+00:00",
+      "bytes": 1682710,
+      "sha256": "8a50d45545fab664a4faa9fbdbd9b0fa7b9e24308f3129a0e106c7d5f1c38b0b"
+    },
+    {
+      "name": "shots_club",
+      "url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+      "review_date": "2026-12-16",
+      "robots_allowed": true,
+      "status": 200,
+      "final_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+      "content_type": "text/html; charset=utf-8",
+      "server_date": "Tue, 15 Dec 2026 23:25:41 GMT",
+      "last_modified": null,
+      "retrieved_at": "2026-12-15T23:25:41.929714+00:00",
+      "bytes": 578264,
+      "sha256": "8f31d8ae563b82661474bfa36505cef2cae607e76e9698f865bbd9d924985639"
+    },
+    {
+      "name": "chances_club",
+      "url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+      "review_date": "2026-12-16",
+      "robots_allowed": true,
+      "status": 200,
+      "final_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+      "content_type": "text/html; charset=utf-8",
+      "server_date": "Tue, 15 Dec 2026 23:25:48 GMT",
+      "last_modified": null,
+      "retrieved_at": "2026-12-15T23:25:48.768993+00:00",
+      "bytes": 579505,
+      "sha256": "23de8e0b57203d31e40b7be4c2d321e95e2fed4291291d0cc5a91152f931af86"
+    },
+    {
+      "name": "calendar",
+      "url": "https://www.indiansuperleague.com/schedule-fixtures",
+      "review_date": "2026-12-16",
+      "robots_allowed": true,
+      "status": 200,
+      "final_url": "https://www.indiansuperleague.com/schedule-fixtures",
+      "content_type": "text/html; charset=utf-8",
+      "server_date": "Tue, 15 Dec 2026 23:25:53 GMT",
+      "last_modified": null,
+      "retrieved_at": "2026-12-15T23:25:53.736074+00:00",
+      "bytes": 1112546,
+      "sha256": "26916a2e9e10e43d84aaa199fdefd0d2f900524238d8a8dc1053fe80cf61eabb"
+    }
+  ],
+  "local_review_date": "2026-12-16",
+  "local_review_timezone": "Europe/Madrid"
+}
