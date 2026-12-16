@@ -1,0 +1,57 @@
+name: FA360 | Validar e incorporar remates y pases ISL
+on:
+  push:
+    branches:
+      - feature/isl-shots-passes-corridors-20261216
+    paths:
+      - .github/workflows/fa360-isl-advanced-spatial-promotion.yml
+      - pipeline/promote-isl-advanced-spatial.mjs
+      - fa360/isl-advanced-spatial-engine.js
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fa360-isl-advanced-spatial-promotion
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Recover original 53-match evidence with verified SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api -H "Accept: application/vnd.github+json" /repos/JoseFebrero2026/football-analysis-360/actions/artifacts/16943321421/zip > "$RUNNER_TEMP/isl-advanced.zip"
+          echo "e2eb4b8da5b6fbbcfba7b6f0b7bad8ce9de75ccad4e262477fe02af63708ada8  $RUNNER_TEMP/isl-advanced.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/isl-advanced"
+          unzip -q "$RUNNER_TEMP/isl-advanced.zip" -d "$RUNNER_TEMP/isl-advanced"
+          test -s "$RUNNER_TEMP/isl-advanced/acquisition-report.json"
+      - name: Reconcile every original match and validate all shots and passing links
+        run: |
+          node pipeline/promote-isl-advanced-spatial.mjs "$RUNNER_TEMP/isl-advanced"
+          node --check fa360/isl-advanced-spatial-engine.js
+          node --check fa360/multi-match-spatial-view.js
+          node --check pipeline/promote-isl-advanced-spatial.mjs
+          git diff --check
+      - name: Run existing and advanced data tests
+        run: |
+          node --test tests/isl-advanced-spatial.test.mjs tests/isl-published-player-maps.test.mjs tests/multi-match-spatial-engine.test.mjs
+      - name: Commit only audited outputs to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/verified/isl-advanced-spatial-2026-12-16.json data/verified/isl-advanced-spatial-current.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m "data(isl): publish verified current 53-match shots and pass networks"
+            git push origin HEAD:feature/isl-shots-passes-corridors-20261216
+          else
+            echo "Both advanced files already match their source archive."
+          fi
