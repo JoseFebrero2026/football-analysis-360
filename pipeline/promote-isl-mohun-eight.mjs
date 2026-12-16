@@ -36,12 +36,21 @@ check(base.matches.length===53&&catalog.matches.length===38&&catalog.coverage.ma
 check(acquisition.status==='completed'&&acquisition.mapped_matches===53&&acquisition.results.length===53,'acquisition incomplete');
 validatePlayerMapCatalog(catalog);
 const previous=new Set(catalog.matches.map(x=>x.id)),byOfficial=new Map(base.matches.map(x=>[x.official_match_id,x]));
+// Never compare a provider t_* ID with an official numeric club ID.
+const crosswalk=new Map();
+for(const entry of catalog.matches)for(const team of entry.teams){
+ check(!crosswalk.has(team.islClubId)||crosswalk.get(team.islClubId)===team.id,'official/provider team mapping inconsistent');
+ crosswalk.set(team.islClubId,team.id);
+}
 const receipts=new Map(acquisition.results.map(x=>[x.official_match_id,x]));
 const additions=[],auditAdditions=[],pendingFiles=new Map();
 for(const [id,[providerId,expectedHash]] of Object.entries(IDS)){
  check(!previous.has(id),'already imported '+id);
  const r=receipts.get(id),m=byOfficial.get(id),layer=r?.layers?.heatmaps;
- check(r?.provider_match_id===providerId&&m?.date===r.date&&m.home_id===r.home.id&&m.away_id===r.away.id&&
+ check(r?.provider_match_id===providerId&&m?.date===r.date&&
+   crosswalk.get(m.home_id)===r.home.id&&crosswalk.get(m.away_id)===r.away.id&&
+   canonicalPlayerMapTeam(r.home.name,r.home.id)===m.home&&
+   canonicalPlayerMapTeam(r.away.name,r.away.id)===m.away&&
    m.score[0]===r.score[0]&&m.score[1]===r.score[1],'official fixture mismatch '+id);
  check(layer?.status==='captured'&&layer.grid_validation==='passed'&&layer.normalized_file==='isl-player-action-heatmaps-'+id+'.json','missing reviewed source '+id);
  const rawBytes=await fs.readFile(path.join(archive,layer.file)),originalBytes=await fs.readFile(path.join(archive,layer.normalized_file));
