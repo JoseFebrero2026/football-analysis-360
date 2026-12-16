@@ -328,7 +328,7 @@ async function boot(){
  const r=$("currentClub");setTheme("");if(r&&!r.disabled)renderCurrent();
  renderVideos();renderRoster();showSummary();
  r?.addEventListener("change",renderCurrent);
- const visual=$("visualCurrentClub"),link=$("visualCurrentOpen");
+ const visual=$("visualCurrentClub"),link=$("visualCurrentOpen"),report=$("visualCurrentReport");
  function updateVisual(){
   if(!visual||!link)return;
   const club=visual.value;
@@ -336,6 +336,7 @@ async function boot(){
   link.textContent=club?"Abrir análisis visual 2026/27 de "+club+" ›":"Selecciona un equipo para consultar el análisis visual";
   link.setAttribute("aria-disabled",club?"false":"true");
   link.tabIndex=club?0:-1;
+  if(report){report.href=club?"./informe-rival-isl.html?team="+encodeURIComponent(club):"#analisis-visual-actual";report.textContent=club?"Generar informe profesional y PDF de "+club+" ›":"Selecciona un equipo para generar su informe profesional";report.setAttribute("aria-disabled",club?"false":"true");report.tabIndex=club?0:-1;}
  }
  visual?.addEventListener("change",updateVisual);updateVisual();
  // Notify the independent daily-results and study panels after a return link
