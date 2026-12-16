@@ -5,11 +5,11 @@
   "updatedAt": "2026-12-16",
   "scope": "Muestras individuales de acciones con balón por partido. La cobertura se limita a los partidos identificados y no acredita plantillas completas, minutos, remates ni cobertura de temporada.",
   "coverage": {
-    "matches": 38,
+    "matches": 46,
     "clubs": 13,
-    "playerMatchRecords": 1168,
-    "uniquePlayers": 276,
-    "documentedActions": 51530
+    "playerMatchRecords": 1411,
+    "uniquePlayers": 286,
+    "documentedActions": 62538
   },
   "matches": [
     {
@@ -197,6 +197,52 @@
       }
     },
     {
+      "id": "194680",
+      "providerMatchId": "m_2cJvsE",
+      "date": "2026-12-09",
+      "home": "Mohun Bagan Super Giant",
+      "away": "Bengaluru FC",
+      "score": [
+        0,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194680.json",
+      "sha256": "dbda000f919f9af50d1fa1c9faefdfa8f59b3e5ddb8a3b8efd5d5c6d9e0c5c7f",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 15,
+          "actions": 673
+        },
+        {
+          "side": "away",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 16,
+          "actions": 757
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1430
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194680",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:31:43.593Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194679",
       "providerMatchId": "m_3qXq78",
       "date": "2026-12-09",
@@ -284,6 +330,52 @@
         "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194678",
         "sourceExportedAt": null,
         "fetchedAt": "2026-12-15T23:27:45.702Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194676",
+      "providerMatchId": "m_0mvruK",
+      "date": "2026-12-05",
+      "home": "Inter Kashi",
+      "away": "Mohun Bagan Super Giant",
+      "score": [
+        2,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194676.json",
+      "sha256": "8d83ae0853b28e8592d1d771d88f994cc7e692f2aa191ff32d10a2145b1fb444",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 15,
+          "actions": 552
+        },
+        {
+          "side": "away",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 16,
+          "actions": 736
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1288
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194676",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:31:36.117Z",
         "reviewedOn": "2026-12-16",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }
@@ -473,6 +565,52 @@
       }
     },
     {
+      "id": "194670",
+      "providerMatchId": "m_3VrqVw",
+      "date": "2026-11-29",
+      "home": "East Bengal FC",
+      "away": "Mohun Bagan Super Giant",
+      "score": [
+        0,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194670.json",
+      "sha256": "cc2df7e5d789b8d58ead71665731ad57559564bb27313239389210bc8a298270",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 13,
+          "actions": 550
+        },
+        {
+          "side": "away",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 16,
+          "actions": 734
+        }
+      ],
+      "coverage": {
+        "players": 29,
+        "actions": 1284
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194670",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:31:26.744Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194669",
       "providerMatchId": "m_2FQjQr",
       "date": "2026-11-29",
@@ -652,6 +790,52 @@
         "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194667",
         "sourceExportedAt": null,
         "fetchedAt": "2026-12-15T23:27:26.750Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194666",
+      "providerMatchId": "m_00TD2Q",
+      "date": "2026-11-22",
+      "home": "Churchill Brothers SC",
+      "away": "Mohun Bagan Super Giant",
+      "score": [
+        1,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194666.json",
+      "sha256": "611caad881f6b0c186d6d48d54a0c905799b5e17628a09638f3745dc99c71e6a",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3ZGFQS",
+          "islClubId": "1101",
+          "name": "Churchill Brothers SC",
+          "providerName": "Churchill Brothers",
+          "players": 14,
+          "actions": 685
+        },
+        {
+          "side": "away",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 15,
+          "actions": 656
+        }
+      ],
+      "coverage": {
+        "players": 29,
+        "actions": 1341
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194666",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:31:17.368Z",
         "reviewedOn": "2026-12-16",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }
@@ -1117,6 +1301,52 @@
       }
     },
     {
+      "id": "194654",
+      "providerMatchId": "m_1OOD6C",
+      "date": "2026-10-31",
+      "home": "Mohun Bagan Super Giant",
+      "away": "Punjab FC",
+      "score": [
+        2,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194654.json",
+      "sha256": "59e0908eba0317bb7b873ec729bd519041e3cef2b3c036f45e76e3fb5267af54",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 14,
+          "actions": 624
+        },
+        {
+          "side": "away",
+          "id": "t_1LbDuV",
+          "islClubId": "1252",
+          "name": "Punjab FC",
+          "providerName": "Punjab FC",
+          "players": 16,
+          "actions": 827
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1451
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194654",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:30:54.540Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194653",
       "providerMatchId": "m_1TjfEG",
       "date": "2026-10-31",
@@ -1204,6 +1434,52 @@
         "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194652",
         "sourceExportedAt": null,
         "fetchedAt": "2026-12-15T23:27:01.251Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194650",
+      "providerMatchId": "m_0Yq6H2",
+      "date": "2026-10-26",
+      "home": "Mohun Bagan Super Giant",
+      "away": "Chennaiyin FC",
+      "score": [
+        1,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194650.json",
+      "sha256": "78696ea15ffd919097be0f2d468518535349e27d8cbe8b1ac54cb08043309f11",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 16,
+          "actions": 658
+        },
+        {
+          "side": "away",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 16,
+          "actions": 793
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1451
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194650",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:30:46.890Z",
         "reviewedOn": "2026-12-16",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }
@@ -1531,6 +1807,52 @@
       }
     },
     {
+      "id": "194640",
+      "providerMatchId": "m_2q4KEo",
+      "date": "2026-10-16",
+      "home": "Sporting Club Delhi",
+      "away": "Mohun Bagan Super Giant",
+      "score": [
+        1,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194640.json",
+      "sha256": "7827361107765341ffd194bec1fbb272f14b56f901b07e448f8b3a83cdea517f",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 13,
+          "actions": 741
+        },
+        {
+          "side": "away",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 16,
+          "actions": 777
+        }
+      ],
+      "coverage": {
+        "players": 29,
+        "actions": 1518
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194640",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:30:28.021Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194639",
       "providerMatchId": "m_3iIr91",
       "date": "2026-10-14",
@@ -1572,6 +1894,52 @@
         "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194639",
         "sourceExportedAt": null,
         "fetchedAt": "2026-12-15T23:26:38.037Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194638",
+      "providerMatchId": "m_4MVATM",
+      "date": "2026-10-12",
+      "home": "NorthEast United FC",
+      "away": "Mohun Bagan Super Giant",
+      "score": [
+        1,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194638.json",
+      "sha256": "1dfb06991d72e06ef3cef2faf577e3d81dd3d93622eb409fbc85f21f5e6a0598",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 16,
+          "actions": 564
+        },
+        {
+          "side": "away",
+          "id": "t_3p0lpu",
+          "islClubId": "1874",
+          "name": "Mohun Bagan Super Giant",
+          "providerName": "Mohun Bagan SG",
+          "players": 16,
+          "actions": 681
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1245
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194638",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:30:24.224Z",
         "reviewedOn": "2026-12-16",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }

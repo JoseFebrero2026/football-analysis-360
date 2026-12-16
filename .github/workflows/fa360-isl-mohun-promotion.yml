@@ -1,0 +1,64 @@
+name: FA360 | Promover ocho mapas ISL revisados
+on:
+  push:
+    branches:
+      - feature/isl-mohun-eight-20261216
+    paths:
+      - .github/workflows/fa360-isl-mohun-promotion.yml
+      - pipeline/promote-isl-mohun-eight.mjs
+      - fa360/isl-player-map-catalog.js
+      - tests/isl-published-player-maps.test.mjs
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fa360-isl-mohun-promotion
+  cancel-in-progress: false
+jobs:
+  verify-and-promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download frozen source acquisition through GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api -H "Accept: application/vnd.github+json" \
+            /repos/JoseFebrero2026/football-analysis-360/actions/artifacts/16943321421/zip \
+            > "$RUNNER_TEMP/isl-53-acquisition.zip"
+          echo "e2eb4b8da5b6fbbcfba7b6f0b7bad8ce9de75ccad4e262477fe02af63708ada8  $RUNNER_TEMP/isl-53-acquisition.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/isl-53"
+          unzip -q "$RUNNER_TEMP/isl-53-acquisition.zip" -d "$RUNNER_TEMP/isl-53"
+          test -s "$RUNNER_TEMP/isl-53/acquisition-report.json"
+      - name: Reconcile eight maps and regenerate auditable catalog
+        run: |
+          if node -e 'const c=require("./data/verified/isl-player-map-catalog.json");process.exit(c.coverage.matches===46?0:1)'; then
+            echo "Los ocho mapas ya están incorporados; comprobar integridad sin reescribir."
+          else
+            node pipeline/promote-isl-mohun-eight.mjs "$RUNNER_TEMP/isl-53"
+          fi
+          node pipeline/isl-player-coverage.mjs --check
+      - name: Run targeted regression
+        run: |
+          node --test tests/isl-player-map-catalog.test.mjs tests/isl-published-player-maps.test.mjs tests/csu10-isl-player-coverage.test.mjs
+          git diff --check
+      - name: Commit only audited outputs to feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/verified/isl-player-map-catalog.json data/verified/player-maps/isl-player-action-heatmaps-194638.json data/verified/player-maps/isl-player-action-heatmaps-194640.json data/verified/player-maps/isl-player-action-heatmaps-194650.json data/verified/player-maps/isl-player-action-heatmaps-194654.json data/verified/player-maps/isl-player-action-heatmaps-194666.json data/verified/player-maps/isl-player-action-heatmaps-194670.json data/verified/player-maps/isl-player-action-heatmaps-194676.json data/verified/player-maps/isl-player-action-heatmaps-194680.json data/audits/isl-player-map-coverage-2026-12-16.json data/coverage/isl-player-coverage-2026-27.json
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m "data(isl): publish eight audited Mohun Bagan match maps"
+            git push origin HEAD:feature/isl-mohun-eight-20261216
+          else
+            echo "No hay cambios pendientes de publicación."
+          fi

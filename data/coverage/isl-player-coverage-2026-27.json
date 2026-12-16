@@ -5,15 +5,15 @@
   "checked_at": "2026-12-16",
   "scope": "match-level on-ball action samples, NOT season heatmaps, full squad roster, minutes or remate coverage",
   "catalog_path": "data/verified/isl-player-map-catalog.json",
-  "catalog_matches_expected": 38,
+  "catalog_matches_expected": 46,
   "all_catalog_samples_loaded": true,
   "missing_catalog_match_ids": [],
   "clubs_expected": 13,
   "clubs_with_verified_player_maps": 13,
-  "match_samples": 38,
-  "unique_provider_player_ids": 276,
-  "player_match_records": 1168,
-  "documented_actions": 51530,
+  "match_samples": 46,
+  "unique_provider_player_ids": 286,
+  "player_match_records": 1411,
+  "documented_actions": 62538,
   "pending": "Complete active-squad census, all fixtures, individual minutes, remates and full-season coverage remain unverified. A map sample is not a complete match study.",
   "sources": [
     {
@@ -41,10 +41,22 @@
       "sha256": "33fa4715d4dffeab5769f16f7dc52977b96804a75d689eca2f9f6cc3c6b31e59"
     },
     {
+      "match_id": "194638",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194638.json",
+      "sha256": "1dfb06991d72e06ef3cef2faf577e3d81dd3d93622eb409fbc85f21f5e6a0598"
+    },
+    {
       "match_id": "194639",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194639.json",
       "sha256": "80775058494a579399aa1d7ff84aec9e4565764e877e51ec605a5ab0f3bd1304"
+    },
+    {
+      "match_id": "194640",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194640.json",
+      "sha256": "7827361107765341ffd194bec1fbb272f14b56f901b07e448f8b3a83cdea517f"
     },
     {
       "match_id": "194642",
@@ -89,6 +101,12 @@
       "sha256": "d231b975d612e95471e455610888ba360c01e0941e9f459056a66067644ff62f"
     },
     {
+      "match_id": "194650",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194650.json",
+      "sha256": "78696ea15ffd919097be0f2d468518535349e27d8cbe8b1ac54cb08043309f11"
+    },
+    {
       "match_id": "194652",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194652.json",
@@ -99,6 +117,12 @@
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194653.json",
       "sha256": "5f41454603f0b09c00383e23aa148271c630cbb0d94f79ed8ee1a4e40b5af66b"
+    },
+    {
+      "match_id": "194654",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194654.json",
+      "sha256": "59e0908eba0317bb7b873ec729bd519041e3cef2b3c036f45e76e3fb5267af54"
     },
     {
       "match_id": "194655",
@@ -161,6 +185,12 @@
       "sha256": "5f81cf66c6f1b3ae25217d6b5c42e406527309a504572c6f15e643fcc189cc74"
     },
     {
+      "match_id": "194666",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194666.json",
+      "sha256": "611caad881f6b0c186d6d48d54a0c905799b5e17628a09638f3745dc99c71e6a"
+    },
+    {
       "match_id": "194667",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194667.json",
@@ -177,6 +207,12 @@
       "provider": "PitchAPI",
       "source_document": "data/verified/isl-player-action-heatmaps-194669.json",
       "sha256": "539c596f2211ba21bde2e7778854287b0a13f799898e7f840226b058625861db"
+    },
+    {
+      "match_id": "194670",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194670.json",
+      "sha256": "cc2df7e5d789b8d58ead71665731ad57559564bb27313239389210bc8a298270"
     },
     {
       "match_id": "194671",
@@ -209,6 +245,12 @@
       "sha256": "d8bed09116d4ec83ef90f449ad6b75d204623cf0d942089cb46d62fc8bfc3702"
     },
     {
+      "match_id": "194676",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194676.json",
+      "sha256": "8d83ae0853b28e8592d1d771d88f994cc7e692f2aa191ff32d10a2145b1fb444"
+    },
+    {
       "match_id": "194678",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194678.json",
@@ -219,6 +261,12 @@
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194679.json",
       "sha256": "fd2bb02f7b690bbdecc07b870c0d63c35076b97f4f8df96bf99827e03e597168"
+    },
+    {
+      "match_id": "194680",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194680.json",
+      "sha256": "dbda000f919f9af50d1fa1c9faefdfa8f59b3e5ddb8a3b8efd5d5c6d9e0c5c7f"
     },
     {
       "match_id": "194681",
@@ -250,17 +298,18 @@
       "isl_club_id": "656",
       "pitchapi_club_id": "t_0J0C1F",
       "club": "Bengaluru FC",
-      "matches_with_player_heatmaps": 6,
+      "matches_with_player_heatmaps": 7,
       "players_with_heatmaps": 21,
-      "player_match_records": 93,
-      "action_count": 4778,
+      "player_match_records": 109,
+      "action_count": 5535,
       "match_ids": [
         "194634",
         "194642",
         "194652",
         "194659",
         "194663",
-        "194673"
+        "194673",
+        "194680"
       ],
       "player_ids": [
         "p_04qZ6L",
@@ -294,26 +343,43 @@
       "isl_club_id": "1874",
       "pitchapi_club_id": "t_3p0lpu",
       "club": "Mohun Bagan Super Giant",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 14,
-      "player_match_records": 14,
-      "action_count": 762,
+      "matches_with_player_heatmaps": 9,
+      "players_with_heatmaps": 23,
+      "player_match_records": 138,
+      "action_count": 6301,
       "match_ids": [
-        "194658"
+        "194638",
+        "194640",
+        "194650",
+        "194654",
+        "194658",
+        "194666",
+        "194670",
+        "194676",
+        "194680"
       ],
       "player_ids": [
+        "p_0KFdxp",
         "p_0KRSO0",
         "p_0hXbG2",
         "p_0mXL48",
         "p_0ryiXS",
+        "p_1rGWpd",
         "p_1uNtYe",
+        "p_1xmOBI",
+        "p_22Fb5L",
         "p_25KcaB",
         "p_2NMfBV",
+        "p_2Npyfm",
+        "p_2glq2j",
         "p_2jna16",
+        "p_2l43JB",
+        "p_319WCw",
         "p_381Bdr",
         "p_3KXy0V",
         "p_3SXosm",
         "p_3iQ2ep",
+        "p_3u5AjP",
         "p_4D2NFI",
         "p_4UKvsw"
       ],
@@ -326,11 +392,12 @@
       "isl_club_id": "504",
       "pitchapi_club_id": "t_115a7W",
       "club": "NorthEast United FC",
-      "matches_with_player_heatmaps": 9,
+      "matches_with_player_heatmaps": 10,
       "players_with_heatmaps": 22,
-      "player_match_records": 133,
-      "action_count": 5788,
+      "player_match_records": 149,
+      "action_count": 6352,
       "match_ids": [
+        "194638",
         "194644",
         "194647",
         "194652",
@@ -374,13 +441,14 @@
       "isl_club_id": "505",
       "pitchapi_club_id": "t_1951NX",
       "club": "Chennaiyin FC",
-      "matches_with_player_heatmaps": 6,
+      "matches_with_player_heatmaps": 7,
       "players_with_heatmaps": 22,
-      "player_match_records": 94,
-      "action_count": 4380,
+      "player_match_records": 110,
+      "action_count": 5173,
       "match_ids": [
         "194635",
         "194642",
+        "194650",
         "194653",
         "194661",
         "194671",
@@ -510,13 +578,14 @@
       "isl_club_id": "1252",
       "pitchapi_club_id": "t_1LbDuV",
       "club": "Punjab FC",
-      "matches_with_player_heatmaps": 5,
+      "matches_with_player_heatmaps": 6,
       "players_with_heatmaps": 25,
-      "player_match_records": 79,
-      "action_count": 3445,
+      "player_match_records": 95,
+      "action_count": 4272,
       "match_ids": [
         "194639",
         "194648",
+        "194654",
         "194672",
         "194674",
         "194686"
@@ -557,15 +626,16 @@
       "isl_club_id": "1102",
       "pitchapi_club_id": "t_1VMgwm",
       "club": "East Bengal FC",
-      "matches_with_player_heatmaps": 6,
+      "matches_with_player_heatmaps": 7,
       "players_with_heatmaps": 23,
-      "player_match_records": 91,
-      "action_count": 4309,
+      "player_match_records": 104,
+      "action_count": 4859,
       "match_ids": [
         "194643",
         "194646",
         "194661",
         "194662",
+        "194670",
         "194674",
         "194684"
       ],
@@ -603,12 +673,13 @@
       "isl_club_id": "3234",
       "pitchapi_club_id": "t_2YlYYn",
       "club": "Sporting Club Delhi",
-      "matches_with_player_heatmaps": 6,
+      "matches_with_player_heatmaps": 7,
       "players_with_heatmaps": 19,
-      "player_match_records": 91,
-      "action_count": 3804,
+      "player_match_records": 104,
+      "action_count": 4545,
       "match_ids": [
         "194634",
+        "194640",
         "194655",
         "194660",
         "194662",
@@ -645,15 +716,16 @@
       "isl_club_id": "1101",
       "pitchapi_club_id": "t_3ZGFQS",
       "club": "Churchill Brothers SC",
-      "matches_with_player_heatmaps": 5,
-      "players_with_heatmaps": 20,
-      "player_match_records": 74,
-      "action_count": 2996,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 21,
+      "player_match_records": 88,
+      "action_count": 3681,
       "match_ids": [
         "194637",
         "194643",
         "194648",
         "194657",
+        "194666",
         "194668"
       ],
       "player_ids": [
@@ -675,6 +747,7 @@
         "p_3jP3nb",
         "p_40D3C0",
         "p_40fnCH",
+        "p_4FkpbC",
         "p_4H8hcz",
         "p_4M89em"
       ],
@@ -779,16 +852,17 @@
       "isl_club_id": "2354",
       "pitchapi_club_id": "t_1ZNrIo",
       "club": "Inter Kashi",
-      "matches_with_player_heatmaps": 6,
+      "matches_with_player_heatmaps": 7,
       "players_with_heatmaps": 21,
-      "player_match_records": 96,
-      "action_count": 3544,
+      "player_match_records": 111,
+      "action_count": 4096,
       "match_ids": [
         "194636",
         "194646",
         "194656",
         "194660",
         "194668",
+        "194676",
         "194683"
       ],
       "player_ids": [
