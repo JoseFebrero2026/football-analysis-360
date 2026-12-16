@@ -70,7 +70,7 @@ test("Selección de dos encuentros con un solo club no mezcla el rival ni infier
  assert.equal(ids.length,2);
  const selected=enhance(select("FC Goa",ids)),source=data.matches.filter(m=>ids.includes(m.id));
  assert.equal(selected.shotsFor.count,source.reduce((n,m)=>n+m.shots.filter(s=>s.teamId===m.home.id&&m.home.id==="496"||s.teamId===m.away.id&&m.away.id==="496").length,0));
- assert.equal(selected.shotsAgainst.count,source.reduce((n,m)=>n+m.shots.filter(s=>s.teamId!== "t_2KWKFi").length,0));
+ assert.equal(selected.shotsAgainst.count,source.reduce((n,m)=>n+m.shots.filter(s=>s.teamId!=="496").length,0));
  assert.equal(selected.passing.matchIds.length,2);
  assert.equal(selected.passing.perMatch.length,2);
  assert.ok(selected.passing.perMatch.every(m=>m.teamId==="496"&&m.nodes.length>=10&&m.links.length>0));
