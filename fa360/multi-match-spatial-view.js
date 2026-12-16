@@ -18,7 +18,7 @@ const number=(value,places=0)=>Number.isFinite(value)?value.toLocaleString("es-E
 const day=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.slice(8)+"/"+value.slice(5,7)+"/"+value.slice(2,4):"Fecha N/D";
 const option=(select,value,label)=>{const node=make("option",label);node.value=value;select.append(node)};
 const state={...readRoute(),index:null,mapCatalog:null,studyCatalog:null,results:null,schedule:null,resultStatus:null,baseWarnings:[],baseLoading:false,
- selection:null,model:null,playerKey:"",selectedShotId:"",advancedManifest:null,advancedEvidence:null,evidenceFailures:[],evidenceVersion:0,baseVersion:0,controller:null,baseController:null,mapCache:new Map(),spatialCache:new Map()};
+ selection:null,model:null,playerKey:"",selectedShotId:"",selectedPassingMatch:"",advancedManifest:null,advancedEvidence:null,evidenceFailures:[],evidenceVersion:0,baseVersion:0,controller:null,baseController:null,mapCache:new Map(),spatialCache:new Map()};
 
 function readRoute(){
  const params=new URLSearchParams(location.search), keys=["league","season","team","mode","matches","mapBasis"];
@@ -126,7 +126,7 @@ function clearOutput(){
  state.model=null;state.selection=null;
  for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisPassing","analysisLanes","analysisCoverage","analysisSources","analysisShotsForDetail","analysisShotsAgainstDetail"])byId(id).replaceChildren();
  for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote","analysisPassingSummary"])byId(id).textContent="";
- byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
+ byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;byId("analysisPassingControls").hidden=true;
  byId("analysisAvailability").hidden=true;byId("analysisMissingMetrics").replaceChildren();byId("analysisChooseAvailable").hidden=true;
  const player=byId("analysisPlayer");player.replaceChildren();option(player,"","Elige un jugador");player.disabled=true;
  Object.assign(byId("analysisOutput").dataset,{season:state.season,competition:state.league,selectionCount:"0",heatMatches:"0",heatActions:"0",shotMatches:"0",shotsFor:"0",shotsAgainst:"0",passMatches:"0"});
@@ -207,26 +207,44 @@ function showShotDetail(event,received=false){
 }
 function paintPassing(holder,passing){
  // Missing data belong in the coverage summary, never in an empty football field.
- if(!passing.available){holder.replaceChildren();return}
- const field=pitch("Red de pases del equipo seleccionado");
+ if(!passing.available){holder.replaceChildren();byId("analysisPassingControls").hidden=true;return}
+ const select=byId("analysisPassingMatch");
+ select.replaceChildren();
+ const available=passing.perMatch||[];
+ for(const sample of available)option(select,sample.matchId,sample.home+" – "+sample.away+" · "+day(sample.matchDate)+" · "+number(sample.windowSeconds/60,1)+" min");
+ if(!available.some(sample=>sample.matchId===state.selectedPassingMatch))state.selectedPassingMatch=available[0]?.matchId||"";
+ select.value=state.selectedPassingMatch;select.disabled=!available.length;byId("analysisPassingControls").hidden=!available.length;
+ const chosen=available.find(sample=>sample.matchId===state.selectedPassingMatch)||null;
+ if(!chosen){holder.replaceChildren();return}
+ const field=pitch("Red de pases del equipo seleccionado en un partido: "+chosen.matchId);
  field.dataset.passMatches=String(passing.matchIds.length);
- field.dataset.edges=String(passing.links.length);
+ field.dataset.sampleMatch=chosen.matchId;
+ field.dataset.edges=String(chosen.links.length);
  fieldLines(field);
  {
-  const nodes=new Map(passing.nodes.map(node=>[node.id,node]));
-  const max=Math.max(1,...passing.links.map(link=>link.count));
-  for(const link of passing.links){
+  const nodes=new Map(chosen.nodes.map(node=>[node.id,node]));
+  const top=chosen.links.slice().sort((a,b)=>b.count-a.count).slice(0,42);
+  const max=Math.max(1,...top.map(link=>link.count));
+  for(const link of top){
    const from=nodes.get(link.from),to=nodes.get(link.to);
    if(!from||!to)continue;
    const line=svg("line",{x1:18+from.x*604/100,y1:18+from.y*364/100,x2:18+to.x*604/100,y2:18+to.y*364/100,stroke:"#ffd46c","stroke-width":(1+7*link.count/max).toFixed(2),"stroke-linecap":"round",opacity:".8"});
    const desc=svg("title");desc.textContent=from.name+" → "+to.name+": "+link.count+" pases";line.append(desc);field.append(line);
   }
-  for(const node of passing.nodes){
-   const x=18+node.x*604/100,y=18+node.y*364/100,circle=svg("circle",{cx:x,cy:y,r:12,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
-   field.append(circle);const label=svg("text",{x,y:y-17,fill:"#ffffff","font-size":11,"text-anchor":"middle"});label.textContent=node.name;field.append(label);
+  for(const node of chosen.nodes){
+   const x=18+node.x*604/100,y=18+node.y*364/100,circle=svg("circle",{cx:x,cy:y,r:14,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
+   const tip=svg("title");tip.textContent=node.name+" · origen medio de "+node.passes+" pases completados";circle.append(tip);
+   field.append(circle);
+   const shirt=svg("text",{x,y:y+4,"text-anchor":"middle",fill:"#0b3541","font-size":11,"font-weight":800});
+   shirt.textContent=node.shirt===null?"•":String(node.shirt);field.append(shirt);
+   const label=svg("text",{x,y:y-19,fill:"#ffffff","font-size":11,"font-weight":"650","text-anchor":"middle"});
+   label.textContent=node.name;field.append(label);
   }
  }
  holder.replaceChildren(field);
+ byId("analysisPassingNote").textContent="Partido "+chosen.matchId+" · "+number(chosen.totalPasses)+" pases registrados, "+number(chosen.windowSeconds/60,1)+" minutos hasta primera sustitución. "+chosen.nodes.length+" jugadores localizados."+
+  (chosen.unlocatedPlayers?" "+chosen.unlocatedPlayers+" sin origen medio acreditado.":"")+
+  " Nodos: origen medio de pases completados; NO posiciones medias de los futbolistas.";
 }
 function denominatorLabel(count){return count+" partido"+(count===1?"":"s")+" con datos"}
 function renderLanes(heat){
@@ -340,7 +358,7 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
 }
 
 async function loadSelection({write=true}={}){
- const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];state.selectedShotId="";clearOutput();
+ const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];state.selectedShotId="";state.selectedPassingMatch="";clearOutput();
  if(write)updateURL();renderControls();updateLinks(null);
  if(state.routeError){setStatus("error",state.routeError);byId("analysisRetry").hidden=true;return}
  if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive({replace:true});return}
@@ -470,7 +488,7 @@ async function loadBase(){
 
 function changeScope({keepTeam=false}={}){
  if(!keepTeam)state.team="";
- state.matchKeys=[];state.playerKey="";state.selectedShotId="";state.mode="all";state.routeError=null;
+ state.matchKeys=[];state.playerKey="";state.selectedShotId="";state.selectedPassingMatch="";state.mode="all";state.routeError=null;
  if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive();return}
  updateURL();
  if(!getAnalysisCompetition(state.league)?.dataAvailable){
@@ -499,6 +517,7 @@ byId("analysisMatchList").addEventListener("change",event=>{
 for(const [id,predicate] of [["analysisAllMatches",()=>true],["analysisWithMaps",row=>!!row.mapId],["analysisClearMatches",()=>false]])byId(id).addEventListener("click",()=>{state.mode="selected";state.matchKeys=scopedRows().filter(predicate).map(row=>row.key);state.routeError=null;void loadSelection()});
 byId("analysisBasis").addEventListener("change",()=>{state.basis=byId("analysisBasis").value;updateURL();if(state.model)renderModel(state.model,{loading:!!state.controller})});
 byId("analysisPlayer").addEventListener("change",()=>{state.playerKey=byId("analysisPlayer").value;renderPlayer()});
+byId("analysisPassingMatch").addEventListener("change",()=>{state.selectedPassingMatch=byId("analysisPassingMatch").value;if(state.model)paintPassing(byId("analysisPassing"),state.model.passing)});
 byId("analysisChooseAvailable").addEventListener("click",()=>{
  state.mode="selected";state.matchKeys=availableRows().map(row=>row.key);state.routeError=null;
  byId("analysisStatus").focus({preventScroll:true});void loadSelection();
