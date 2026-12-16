@@ -5,3 +5,19 @@
 @media print{.analysis-controls,.analysis-navigation,#analysisRetry,#analysisChooseAvailable,.analysis-method{display:none!important}.analysis-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-chart,.analysis-coverage{break-inside:avoid}.analysis-source-table{max-height:none;overflow:visible}.analysis-evidence{display:block!important}.analysis-wide{grid-column:1/-1}}
 
 .analysis-availability{margin:0 0 18px;padding:17px 20px;border:1px solid var(--line);border-radius:12px;background:#edf3f4;color:#244a56}.analysis-availability h2{font-size:17px;margin:0 0 6px}.analysis-availability p{font-size:13px;margin:0}.analysis-missing-metrics{display:flex;flex-wrap:wrap;gap:12px 24px;list-style:none;padding:0;margin:13px 0 0}.analysis-missing-metrics li{flex:1 1 190px;font-size:12px}.analysis-missing-metrics strong,.analysis-missing-metrics span{display:block}.analysis-missing-metrics span{color:var(--muted);margin-top:3px}#analysisChooseAvailable{margin-top:15px;max-width:100%;text-align:left}.analysis-chart:has(#analysisPlayerHeat[hidden]){align-self:start}.analysis-availability[data-state=empty]{background:white;border-left:4px solid var(--petrol)}
+
+/* Advanced current-season analysis: sourced passes and accessible shot identity */
+.analysis-shot-detail:not(:empty){border:1px solid #a9c5cc;border-left:4px solid #124b59;border-radius:10px;background:#eef5f6;padding:14px 16px;margin:12px 0;color:#153f4d}
+.analysis-shot-detail h3{margin:0 0 4px;font-size:17px;color:#124b59}
+.analysis-shot-detail p{margin:6px 0;font-size:13px;line-height:1.55}
+.analysis-shot-detail .analysis-shot-meta{color:#4b6068;font-weight:650}
+.analysis-shot-detail a{display:inline-block;margin:7px 12px 4px 0;color:#124b59;font-weight:750}
+.analysis-shot-detail button{margin:8px 0 0;max-width:100%;text-align:left}
+.analysis-pitch [data-event-id]{cursor:pointer;outline:none}
+.analysis-pitch [data-event-id]:focus-visible,.analysis-pitch [data-event-id][aria-pressed=true]{stroke:#fff;stroke-width:3.5}
+.analysis-passing-controls{margin:12px 0}
+.analysis-passing-controls label{max-width:100%}
+.analysis-lane-track{height:10px;margin-top:12px;background:#cbdde1;border-radius:8px;overflow:hidden}
+.analysis-lane-progress{height:100%;background:#c28d20;border-radius:8px}
+.analysis-lanes .analysis-lane-definition{grid-column:1/-1;font-size:12px;color:#49606b;margin:0}
+@media print{.analysis-shot-detail:not(:empty){break-inside:avoid}.analysis-shot-detail button{display:none}}
