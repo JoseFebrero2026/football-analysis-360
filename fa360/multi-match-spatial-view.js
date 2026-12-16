@@ -276,7 +276,7 @@ function renderSources(selection,model){
  for(const text of ["Encuentro seleccionado","Mapas utilizados","Remates utilizados","Red de pases","Fuente"])hr.append(make("th",text));head.append(hr);table.append(head);
  const body=make("tbody"),heatIds=new Set(model?.heat.matchIds||[]),shotIds=new Set(model?.shotsFor.matchIds||[]);
  for(const row of selection.matches){
-  const tr=make("tr"),match=make("td",row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away);match.append(make("small",day(row.date)+" · "+(row.kind==="played"?"Con resultado":"Sin resultado registrado")));
+  const tr=make("tr"),match=make("td",row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away);match.append(make("small",day(row.date)+" · "+(row.kind==="played"?"Con resultado":"Sin resultado registrado")+(row.mapId||row.studyId?" · ID partido "+(row.mapId||row.studyId):"")));
   tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",shotIds.has(row.key)?"Sí":"N/D"),make("td",model?.passing.matchIds.includes(row.key)?"Sí":"N/D"));
   const source=make("td"),a=make("a","Consultar");a.href=row.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";source.append(a);
   if(row.mapId&&row.map?.provenance?.sourceUrl&&row.map.provenance.sourceUrl!==row.sourceUrl){const maps=make("a","Fuente del mapa");maps.href=row.map.provenance.sourceUrl;maps.target="_blank";maps.rel="noopener noreferrer";source.append(make("br"),maps)}
