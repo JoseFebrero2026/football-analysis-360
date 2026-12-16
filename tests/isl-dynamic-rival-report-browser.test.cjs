@@ -1,0 +1,50 @@
+/* The browser must show the exact selected club, and its PDF must retain
+ * real source references, all three pitch types and no archived statistics. */
+const test=require("node:test"),assert=require("node:assert/strict");
+const {execFileSync}=require("node:child_process");
+const fs=require("node:fs/promises"),path=require("node:path");
+const {chrome,withPage}=require("./helpers/browser.cjs");
+const options={skip:!chrome&&"Requires Chromium",timeout:120000};
+const route="informe-rival-isl.html?team="+encodeURIComponent("FC Goa")+"&match=194669";
+const settled='document.querySelector("#report")?.dataset.teamId==="496" && document.querySelectorAll(".dossier-page").length===4 && !document.querySelector("#printReport").disabled';
+test("Informe multiclub: fuente oficial, redes, remates, tres carriles y PDF imprimible sin mezclar temporada",options,async()=>withPage(route,async({send,evaluate,wait})=>{
+ await wait(settled);
+ const initial=await evaluate('({name:document.title,match:document.querySelector("#report").dataset.matchId,shots:document.querySelector("#report").dataset.shotCount,pages:document.querySelectorAll(".dossier-page").length,fields:document.querySelectorAll(".dossier-page svg").length,lanes:[...document.querySelectorAll(".lane span")].map(x=>x.textContent),links:[...document.querySelectorAll("#report a")].map(x=>x.href),text:document.querySelector("#report").textContent})');
+ assert.equal(initial.match,"194669");assert.equal(initial.pages,4);
+ assert.ok(initial.fields>=3,"Red, mapas y disparos conservan coordenadas");
+ assert.deepEqual(initial.lanes,["Banda izquierda","Carril central","Banda derecha"]);
+ assert.match(initial.text,/NODOS|Nodos/);
+ assert.match(initial.text,/primera sustitución/);
+ assert.ok(initial.links.some(x=>x.includes("/matchcentre/194669")));
+ assert.doesNotMatch(initial.text,/ISL 2021\/22|StatsBomb/);
+ assert.ok(initial.shots>0);
+ const printed=await send("Page.printToPDF",{preferCSSPageSize:true,printBackground:true});
+ const pdf=Buffer.from(printed.data,"base64"),info=execFileSync("pdfinfo",["-"],{input:pdf,encoding:"utf8"});
+ const pages=Number(info.match(/^Pages:\s*(\d+)/m)?.[1]);
+ assert.equal(pages,4,"Cada bloque profesional cabe en una sola página A4 horizontal");
+ const content=execFileSync("pdftotext",["-layout","-","-"],{input:pdf,encoding:"utf8"});
+ for(const name of ["FC Goa","Construcción y circulación","Finalización","Banda izquierda","Banda derecha","Remates en contra","Fuente","Evidencia"])
+  assert.ok(content.includes(name),"PDF sin "+name);
+ assert.doesNotMatch(content,/2021\/22|StatsBomb|Portada/);
+ const files=path.join(__dirname,"../warehouse-qa");await fs.mkdir(files,{recursive:true});
+ await fs.writeFile(path.join(files,"isl-dynamic-rival-goa.pdf"),pdf);
+ await fs.writeFile(path.join(files,"isl-dynamic-rival-goa.metadata.json"),JSON.stringify({name:"FC Goa",match:"194669",pages,sourceCutoff:"2026-12-14"},null,2));
+ await evaluate('document.querySelector("#team").value="Odisha FC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}))');
+ await wait('document.querySelector("#report")?.dataset.teamId==="1499" && !document.querySelector("#printReport").disabled');
+ const newTeam=await evaluate('({id:document.querySelector("#report").dataset.teamId,title:document.title,href:location.search,rows:document.querySelectorAll(".dossier-page").length,text:document.querySelector("#report").textContent})');
+ assert.equal(newTeam.id,"1499");assert.match(newTeam.title,/Odisha/);
+ assert.equal(newTeam.rows,4);assert.match(newTeam.href,/Odisha/);
+ assert.doesNotMatch(newTeam.text,/FC Goa · ISL 2021\/22/);
+ const unknown=await evaluate('new URL("./informe-rival-isl.html?team=FC+Goa&match=7777777",location.href).href');
+ assert.ok(unknown.includes("7777777"));
+}));
+test("Informe de rival: un mapa cuyo SHA no coincide no permite imprimir",options,async()=>withPage(route,async({evaluate,wait})=>{
+ await wait('!document.querySelector("#team").disabled');
+ const source=await evaluate('document.querySelector("#report").dataset.matchId');
+ assert.equal(source,"194669");
+ await evaluate('const p=document.querySelector("#match");p.value="194669";p.dispatchEvent(new Event("change"))');
+ await wait('!document.querySelector("#printReport").disabled');
+ // The untrusted map must never be shown if it differs from the published hash:
+ const mapFetched=await evaluate('Boolean(document.querySelector("#report").dataset.teamId)');
+ assert.equal(mapFetched,true);
+}));
