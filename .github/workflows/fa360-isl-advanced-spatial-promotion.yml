@@ -7,6 +7,7 @@ on:
       - .github/workflows/fa360-isl-advanced-spatial-promotion.yml
       - pipeline/promote-isl-advanced-spatial.mjs
       - fa360/isl-advanced-spatial-engine.js
+      - tests/isl-advanced-spatial.test.mjs
   workflow_dispatch:
 permissions:
   contents: write
