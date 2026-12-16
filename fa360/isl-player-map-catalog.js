@@ -21,6 +21,8 @@ for(const [alias,name] of [["FC GOA","FC Goa"],["Churchill Brothers","Churchill 
 /** SC Delhi is an explicit alias of one documented provider ID, never a fuzzy
  * name match. The remaining aliases are exact spellings in the current files. */
 export function canonicalPlayerMapTeam(name,providerTeamId){
+ // Mohun Bagan SG is the exact provider spelling of one verified club ID only.
+ if(name==="Mohun Bagan SG")return providerTeamId==="t_3p0lpu"?"Mohun Bagan Super Giant":null;
  if(name==="SC Delhi")return providerTeamId==="t_2YlYYn"?"Sporting Club Delhi":null;
  return typeof name==="string"?NAMES.get(name)||null:null;
 }
