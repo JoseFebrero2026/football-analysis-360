@@ -47,3 +47,11 @@ th,td{padding:5px 7px;border-bottom:1px solid #dae7ea}
 @media(max-width:750px){.numbers{grid-template-columns:repeat(3,minmax(0,1fr))}.shot-grid{grid-template-columns:1fr}.page-head{gap:9px}.page-head h2{font-size:21px}.dossier-page{padding:13px}.toolbar{position:static}.toolbar select{max-width:190px}}
 @page{size:A4 landscape;margin:8mm}
 @media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none!important}#report{max-width:none;padding:0;margin:0}.dossier-page{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;break-after:page;page-break-after:always;break-inside:auto}.dossier-page:last-child{break-after:auto;page-break-after:auto}.page-head h2{font-size:23px}.page-head{padding-bottom:5px;margin-bottom:6px}.crest-fallback{width:48px;height:48px}.club-crest{max-height:46px}.page-number{font-size:23px}.dossier-panel{padding:7px 9px;margin:6px 0;break-inside:avoid}.dossier-panel h3{font-size:13px}.dossier-panel svg{max-height:260px}.numbers{gap:5px;margin:6px 0}.number{padding:6px}.number strong{font-size:18px}.number span,.fine{font-size:9px}.shot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:9px}td,th{padding:3px 4px}.lane{padding:9px}.lane strong{font-size:19px}.review{padding:2px 0}.dossier-panel>a{font-size:9px}.dossier-page footer{margin-top:6px;padding-top:4px}}
+
+/* Keep both genuine spatial diagrams and lanes on a single landscape sheet. */
+.dossier-page[data-page="2"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dossier-page[data-page="2"]>.page-head,.dossier-page[data-page="2"]>.dossier-panel:last-of-type,.dossier-page[data-page="2"]>footer{grid-column:1/-1}
+.dossier-page[data-page="2"]>.dossier-panel{margin:0}
+.dossier-page[data-page="2"]>.dossier-panel svg{max-height:300px}
+@media print{.dossier-page[data-page="2"]{gap:5px}.dossier-page[data-page="2"]>.dossier-panel svg{max-height:210px}}
+@media(max-width:630px){.dossier-page[data-page="2"]{display:block}.dossier-page[data-page="2"]>.dossier-panel{margin:8px 0}}
