@@ -52,7 +52,7 @@ function expectedHeat(matchIds,teamName="Punjab FC",catalog=mapCatalog){
  return {cells,actions:cells.reduce((sum,value)=>sum+value,0),matches:sources.length,sources};
 }
 
-function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false,invalidHistoricSeason=false,keepSeasonRequests=false,publishedMaps=false}={}){
+function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false,invalidHistoricSeason=false,keepSeasonRequests=false,publishedMaps=false,allowAdvanced=false}={}){
  return (publishedMaps?"":frozenPlayerMapCatalogSetup())+`(${function(payload,settings){
   const original=window.fetch.bind(window),base="/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
   const qa=window.__multiMatchQA={syntheticCalendar:true,...settings,requests:[],held:[],heldReads:0};
@@ -76,6 +76,9 @@ function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=
     if(url.pathname===base+"live/index.json")return json({competitions:[{id:"IND_1_super-league",status:"available"}]});
     return unavailable("other weekly source unavailable");
    }
+   // Legacy synthetic calendar excludes the newer production archive unless explicitly enabled.
+   if(url.origin===location.origin&&url.pathname.endsWith("/isl-advanced-spatial-current.json")&&!qa.allowAdvanced)
+    return unavailable("advanced production evidence excluded from historical acceptance fixture");
    if(url.origin===location.origin&&url.pathname.endsWith("/isl-player-map-catalog.json")&&qa.failMapCatalog)return Promise.resolve(new Response("Map catalog deliberately unavailable",{status:500}));
    if(url.origin===location.origin&&url.pathname.endsWith("/isl-current-spatial-evidence-2026-12-07.json")&&qa.invalidSpatial)return json({});
    const map=/\/isl-player-action-heatmaps-(\d+)\.json$/.exec(url.pathname);
@@ -93,7 +96,7 @@ function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=
    }
    return original(input,init);
   };
- }.toString()})(${JSON.stringify(multiMatchFixture())},${JSON.stringify({failMaps,holdMaps,corruptMaps,failMapCatalog,invalidSpatial,failDaily,failStatus,failSchedule,invalidHistoricSeason,keepSeasonRequests})});`;
+ }.toString()})(${JSON.stringify(multiMatchFixture())},${JSON.stringify({failMaps,holdMaps,corruptMaps,failMapCatalog,invalidSpatial,failDaily,failStatus,failSchedule,invalidHistoricSeason,keepSeasonRequests,allowAdvanced})});`;
 }
 
 module.exports={mapCatalog,studyCatalog,PUNJAB_IDS,NO_MAP_KEY,PENDING_KEY,multiMatchFixture,multiMatchSetup,expectedHeat};
