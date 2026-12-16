@@ -148,8 +148,18 @@ export function enrichSpatialSelection(model,doc){
  const nodes=[...totalPlayers.values()].map(n=>({...n,x:r10(n.x/n.weight/105*100),y:r10(n.y/n.weight/68*100)}));
  const nodeIds=new Set(nodes.map(x=>x.id)),links=[...connections.values()].filter(e=>nodeIds.has(e.from)&&nodeIds.has(e.to))
   .sort((a,b)=>b.count-a.count);
+ const perMatch=networks.map(({match:m,network:n})=>{
+  const individualNodes=n.nodes.filter(node=>node.x!==null&&node.y!==null)
+   .map(node=>({id:node.id,name:node.name,shirt:node.shirt,
+    x:r10(node.x/105*100),y:r10(node.y/68*100),passes:node.passes}));
+  const known=new Set(individualNodes.map(node=>node.id));
+  const individualLinks=n.links.filter(link=>known.has(link.from)&&known.has(link.to));
+  return {matchId:m.id,matchDate:m.date,home:m.home.name,away:m.away.name,
+   teamId:n.teamId,windowSeconds:n.windowSeconds,nodes:individualNodes,links:individualLinks,
+   totalPasses:n.passCount,unlocatedPlayers:n.nodes.length-individualNodes.length};
+ }).sort((a,b)=>b.matchDate.localeCompare(a.matchDate)||b.matchId.localeCompare(a.matchId));
  const passing={available:!!selectedTeam&&networks.length>0&&links.length>0,matchIds:networks.map(x=>x.match.id),
-  nodes,links,totalPasses:networks.reduce((sum,x)=>sum+x.network.passCount,0),
+  nodes,links,perMatch,totalPasses:networks.reduce((sum,x)=>sum+x.network.passCount,0),
   windows:networks.map(x=>({matchId:x.match.id,seconds:x.network.windowSeconds})),
   reason:selectedTeam?
    "Pases dirigidos y origen medio de pases completados; sólo hasta la primera sustitución de cada encuentro. Los nodos NO representan posiciones medias reales.":
