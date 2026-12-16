@@ -48,7 +48,7 @@ test("Catálogo publicado: todas las rutas conservan sus bytes revisados, identi
  for(const entry of catalog.matches){
   assert.equal(hash(bytes(entry.path)),entry.sha256,entry.id+" SHA-256");
   assert.equal(validatePlayerMapEvidence(evidence[entry.id],entry),evidence[entry.id]);
-  const audit=read(entry.provenance.auditPath),file=audit.files.find(file=>file.matchId===entry.id);
+  const audit=read(entry.provenance.auditPath),file=[...(audit.files||[]),...(audit.additionalFiles||[])].find(file=>file.matchId===entry.id);
   assert.ok(file,entry.id+" debe constar en su acta de revisión");
   assert.equal(file.path,entry.path);assert.equal(file.sha256,entry.sha256);
  }
@@ -144,4 +144,23 @@ test("Catálogo publicado: los 31 mapas nuevos preparan informes con sus celdas 
    assert.ok(model.players.every(player=>player.minutes===null));
   }
  }
+});
+
+test("Los ocho partidos de Mohun preservan los 38 anteriores y rechazan identidades ajenas",()=>{
+ const add=review.additionalFiles||[];
+ if(!add.length)return; // The source branch before promotion contains 38.
+ assert.equal(add.length,8);
+ assert.deepEqual(new Set(add.map(row=>row.matchId)),new Set(["194638","194640","194650","194654","194666","194670","194676","194680"]));
+ assert.equal(catalog.matches.length,46);
+ assert.deepEqual(counts(catalog.matches),{matches:46,clubs:13,playerMatchRecords:1411,uniquePlayers:286,documentedActions:62538});
+ for(const row of add){
+  const entry=catalog.matches.find(x=>x.id===row.matchId);
+  assert.equal(entry.sha256,row.sha256);
+  assert.deepEqual(row.teams.map(x=>x.cells_checked),[192,192]);
+  assert.deepEqual(row.teams.map(x=>x.cell_differences),[0,0]);
+  assert.equal(entry.teams.find(x=>x.name==="Mohun Bagan Super Giant").id,"t_3p0lpu");
+  assert.equal(entry.teams.find(x=>x.name==="Mohun Bagan Super Giant").providerName,"Mohun Bagan SG");
+ }
+ assert.equal(review.additionalReview.sourceArtifactId,16943321421);
+ assert.deepEqual(review.additionalReview.previousCoverage,{matches:38,clubs:13,playerMatchRecords:1168,uniquePlayers:276,documentedActions:51530});
 });
