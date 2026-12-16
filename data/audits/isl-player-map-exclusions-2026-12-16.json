@@ -1,0 +1,914 @@
+{
+  "schema": "fa360.isl.player-map-exclusions-v1",
+  "reviewedOn": "2026-12-16",
+  "sourceAcquisitionRun": "https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/49673731424",
+  "excludedMatchCount": 7,
+  "identityNote": {
+    "matchId": "194641",
+    "name": "Mahmoud Eid",
+    "providerPlayerIds": [
+      "p_2exh3X",
+      "p_4Y33Tn"
+    ],
+    "actionsPerId": 32,
+    "decision": "Do not merge by name. Both identities remain in raw evidence; the match is excluded from the reviewed map catalog."
+  },
+  "matches": [
+    {
+      "provider_match_id": "m_3KhNX0",
+      "date": "2026-10-17",
+      "home": "Inter Kashi",
+      "away": "Odisha FC",
+      "score": [
+        1,
+        1
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_31fJv8",
+            "name": "Odisha FC"
+          },
+          "team_actions": 579,
+          "team_cell_actions": 579,
+          "player_actions": 611,
+          "delta": -32,
+          "player_count": 17,
+          "differing_cells": [
+            {
+              "x": 5,
+              "y": 4,
+              "team": 3,
+              "players": 4,
+              "delta": -1
+            },
+            {
+              "x": 5,
+              "y": 7,
+              "team": 7,
+              "players": 8,
+              "delta": -1
+            },
+            {
+              "x": 6,
+              "y": 2,
+              "team": 8,
+              "players": 9,
+              "delta": -1
+            },
+            {
+              "x": 6,
+              "y": 7,
+              "team": 6,
+              "players": 7,
+              "delta": -1
+            },
+            {
+              "x": 7,
+              "y": 6,
+              "team": 8,
+              "players": 9,
+              "delta": -1
+            },
+            {
+              "x": 7,
+              "y": 7,
+              "team": 2,
+              "players": 3,
+              "delta": -1
+            },
+            {
+              "x": 8,
+              "y": 5,
+              "team": 2,
+              "players": 3,
+              "delta": -1
+            },
+            {
+              "x": 8,
+              "y": 6,
+              "team": 8,
+              "players": 9,
+              "delta": -1
+            },
+            {
+              "x": 8,
+              "y": 9,
+              "team": 5,
+              "players": 6,
+              "delta": -1
+            },
+            {
+              "x": 8,
+              "y": 11,
+              "team": 3,
+              "players": 4,
+              "delta": -1
+            },
+            {
+              "x": 9,
+              "y": 1,
+              "team": 4,
+              "players": 5,
+              "delta": -1
+            },
+            {
+              "x": 9,
+              "y": 3,
+              "team": 7,
+              "players": 8,
+              "delta": -1
+            },
+            {
+              "x": 9,
+              "y": 5,
+              "team": 3,
+              "players": 4,
+              "delta": -1
+            },
+            {
+              "x": 9,
+              "y": 11,
+              "team": 7,
+              "players": 8,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 0,
+              "team": 7,
+              "players": 8,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 3,
+              "team": 2,
+              "players": 3,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 5,
+              "team": 2,
+              "players": 3,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 7,
+              "team": 6,
+              "players": 7,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 8,
+              "team": 6,
+              "players": 7,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "team": 6,
+              "players": 7,
+              "delta": -1
+            },
+            {
+              "x": 10,
+              "y": 11,
+              "team": 5,
+              "players": 6,
+              "delta": -1
+            },
+            {
+              "x": 11,
+              "y": 1,
+              "team": 5,
+              "players": 6,
+              "delta": -1
+            },
+            {
+              "x": 11,
+              "y": 3,
+              "team": 4,
+              "players": 6,
+              "delta": -2
+            },
+            {
+              "x": 11,
+              "y": 7,
+              "team": 1,
+              "players": 2,
+              "delta": -1
+            },
+            {
+              "x": 11,
+              "y": 10,
+              "team": 4,
+              "players": 5,
+              "delta": -1
+            },
+            {
+              "x": 13,
+              "y": 8,
+              "team": 2,
+              "players": 3,
+              "delta": -1
+            },
+            {
+              "x": 13,
+              "y": 10,
+              "team": 5,
+              "players": 8,
+              "delta": -3
+            },
+            {
+              "x": 14,
+              "y": 7,
+              "team": 1,
+              "players": 2,
+              "delta": -1
+            },
+            {
+              "x": 14,
+              "y": 10,
+              "team": 4,
+              "players": 5,
+              "delta": -1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194641",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_3KhNX0/heatmaps?frame=acting_ltr",
+      "raw_sha256": "da98ef8f642b71d33146761ac55141beb298c7badb5e678a7bb9bf1881ee8cf8",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194641"
+    },
+    {
+      "provider_match_id": "m_3JQWcB",
+      "date": "2026-10-19",
+      "home": "Punjab FC",
+      "away": "Mumbai City FC",
+      "score": [
+        1,
+        1
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_1LbDuV",
+            "name": "Punjab FC"
+          },
+          "team_actions": 829,
+          "team_cell_actions": 829,
+          "player_actions": 802,
+          "delta": 27,
+          "player_count": 14,
+          "differing_cells": [
+            {
+              "x": 6,
+              "y": 2,
+              "team": 9,
+              "players": 7,
+              "delta": 2
+            },
+            {
+              "x": 6,
+              "y": 4,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 6,
+              "y": 5,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 7,
+              "y": 2,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            },
+            {
+              "x": 7,
+              "y": 4,
+              "team": 6,
+              "players": 5,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 2,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 3,
+              "team": 6,
+              "players": 5,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 1,
+              "team": 12,
+              "players": 10,
+              "delta": 2
+            },
+            {
+              "x": 9,
+              "y": 2,
+              "team": 12,
+              "players": 11,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 4,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 5,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 6,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 11,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 2,
+              "team": 17,
+              "players": 14,
+              "delta": 3
+            },
+            {
+              "x": 10,
+              "y": 8,
+              "team": 6,
+              "players": 4,
+              "delta": 2
+            },
+            {
+              "x": 10,
+              "y": 9,
+              "team": 5,
+              "players": 3,
+              "delta": 2
+            },
+            {
+              "x": 11,
+              "y": 9,
+              "team": 9,
+              "players": 8,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 1,
+              "team": 3,
+              "players": 2,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 2,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 13,
+              "y": 1,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 14,
+              "y": 3,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194645",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_3JQWcB/heatmaps?frame=acting_ltr",
+      "raw_sha256": "0b6186c2ea2fd851fe2e8eb90c3b38a6a23c93111f78b0a2c3558b0ce20ac6c8",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194645"
+    },
+    {
+      "provider_match_id": "m_46SJs3",
+      "date": "2026-10-28",
+      "home": "FC Goa",
+      "away": "SC Delhi",
+      "score": [
+        1,
+        1
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_2KWKFi",
+            "name": "FC Goa"
+          },
+          "team_actions": 852,
+          "team_cell_actions": 852,
+          "player_actions": 830,
+          "delta": 22,
+          "player_count": 14,
+          "differing_cells": [
+            {
+              "x": 1,
+              "y": 9,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            },
+            {
+              "x": 2,
+              "y": 10,
+              "team": 3,
+              "players": 2,
+              "delta": 1
+            },
+            {
+              "x": 3,
+              "y": 7,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 4,
+              "y": 8,
+              "team": 15,
+              "players": 13,
+              "delta": 2
+            },
+            {
+              "x": 5,
+              "y": 9,
+              "team": 21,
+              "players": 20,
+              "delta": 1
+            },
+            {
+              "x": 6,
+              "y": 9,
+              "team": 10,
+              "players": 8,
+              "delta": 2
+            },
+            {
+              "x": 9,
+              "y": 9,
+              "team": 11,
+              "players": 9,
+              "delta": 2
+            },
+            {
+              "x": 10,
+              "y": 8,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "team": 12,
+              "players": 11,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 11,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 11,
+              "y": 10,
+              "team": 12,
+              "players": 11,
+              "delta": 1
+            },
+            {
+              "x": 11,
+              "y": 11,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 1,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 8,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 10,
+              "team": 6,
+              "players": 5,
+              "delta": 1
+            },
+            {
+              "x": 13,
+              "y": 1,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 14,
+              "y": 7,
+              "team": 3,
+              "players": 2,
+              "delta": 1
+            },
+            {
+              "x": 14,
+              "y": 8,
+              "team": 5,
+              "players": 3,
+              "delta": 2
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194651",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_46SJs3/heatmaps?frame=acting_ltr",
+      "raw_sha256": "90e3f9d752cd97619c4ed6bb6284ad920304a245fd92684a8e249cca65d1b2bf",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194651"
+    },
+    {
+      "provider_match_id": "m_1JXwVZ",
+      "date": "2026-11-21",
+      "home": "Chennaiyin FC",
+      "away": "Punjab FC",
+      "score": [
+        1,
+        1
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_1951NX",
+            "name": "Chennaiyin FC"
+          },
+          "team_actions": 615,
+          "team_cell_actions": 615,
+          "player_actions": 613,
+          "delta": 2,
+          "player_count": 15,
+          "differing_cells": [
+            {
+              "x": 0,
+              "y": 0,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            },
+            {
+              "x": 3,
+              "y": 0,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194664",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_1JXwVZ/heatmaps?frame=acting_ltr",
+      "raw_sha256": "6683edf325dcc5f45617cf1f874c9155c5ee6cd7e40d4848e46e3724bbb082bb",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194664"
+    },
+    {
+      "provider_match_id": "m_3Tx5ZM",
+      "date": "2026-12-06",
+      "home": "Kerala Blasters FC",
+      "away": "Churchill Brothers",
+      "score": [
+        4,
+        1
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_3ZGFQS",
+            "name": "Churchill Brothers"
+          },
+          "team_actions": 686,
+          "team_cell_actions": 686,
+          "player_actions": 676,
+          "delta": 10,
+          "player_count": 14,
+          "differing_cells": [
+            {
+              "x": 7,
+              "y": 2,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 2,
+              "team": 9,
+              "players": 8,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 7,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 9,
+              "team": 8,
+              "players": 7,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 10,
+              "team": 11,
+              "players": 10,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 1,
+              "team": 8,
+              "players": 7,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 3,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 14,
+              "y": 2,
+              "team": 3,
+              "players": 1,
+              "delta": 2
+            },
+            {
+              "x": 15,
+              "y": 5,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194677",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_3Tx5ZM/heatmaps?frame=acting_ltr",
+      "raw_sha256": "1d6ad2770ecc60b4e89b83ca00456800b8aed6a9e4b9134ff8e81648444e21cd",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194677"
+    },
+    {
+      "provider_match_id": "m_1W16ox",
+      "date": "2026-12-10",
+      "home": "Chennaiyin FC",
+      "away": "Churchill Brothers",
+      "score": [
+        4,
+        0
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_3ZGFQS",
+            "name": "Churchill Brothers"
+          },
+          "team_actions": 600,
+          "team_cell_actions": 600,
+          "player_actions": 582,
+          "delta": 18,
+          "player_count": 15,
+          "differing_cells": [
+            {
+              "x": 3,
+              "y": 4,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 3,
+              "y": 9,
+              "team": 4,
+              "players": 3,
+              "delta": 1
+            },
+            {
+              "x": 4,
+              "y": 7,
+              "team": 11,
+              "players": 10,
+              "delta": 1
+            },
+            {
+              "x": 4,
+              "y": 8,
+              "team": 12,
+              "players": 11,
+              "delta": 1
+            },
+            {
+              "x": 5,
+              "y": 5,
+              "team": 11,
+              "players": 10,
+              "delta": 1
+            },
+            {
+              "x": 6,
+              "y": 3,
+              "team": 9,
+              "players": 8,
+              "delta": 1
+            },
+            {
+              "x": 6,
+              "y": 4,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 7,
+              "y": 8,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 5,
+              "team": 5,
+              "players": 4,
+              "delta": 1
+            },
+            {
+              "x": 8,
+              "y": 6,
+              "team": 5,
+              "players": 3,
+              "delta": 2
+            },
+            {
+              "x": 9,
+              "y": 1,
+              "team": 4,
+              "players": 2,
+              "delta": 2
+            },
+            {
+              "x": 9,
+              "y": 9,
+              "team": 11,
+              "players": 10,
+              "delta": 1
+            },
+            {
+              "x": 10,
+              "y": 2,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 12,
+              "y": 7,
+              "team": 2,
+              "players": 1,
+              "delta": 1
+            },
+            {
+              "x": 13,
+              "y": 7,
+              "team": 3,
+              "players": 2,
+              "delta": 1
+            },
+            {
+              "x": 13,
+              "y": 9,
+              "team": 1,
+              "players": 0,
+              "delta": 1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194682",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_1W16ox/heatmaps?frame=acting_ltr",
+      "raw_sha256": "d9dd2b5faa6918ce99a124c5f2c2f017ae5b723651dc950044829b7017a9d17b",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194682"
+    },
+    {
+      "provider_match_id": "m_02ljl6",
+      "date": "2026-12-13",
+      "home": "Churchill Brothers",
+      "away": "FC Goa",
+      "score": [
+        2,
+        2
+      ],
+      "teams": [
+        {
+          "team": {
+            "id": "t_3ZGFQS",
+            "name": "Churchill Brothers"
+          },
+          "team_actions": 462,
+          "team_cell_actions": 462,
+          "player_actions": 458,
+          "delta": 4,
+          "player_count": 15,
+          "differing_cells": [
+            {
+              "x": 1,
+              "y": 6,
+              "team": 7,
+              "players": 5,
+              "delta": 2
+            },
+            {
+              "x": 1,
+              "y": 7,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            },
+            {
+              "x": 9,
+              "y": 8,
+              "team": 7,
+              "players": 6,
+              "delta": 1
+            }
+          ]
+        }
+      ],
+      "official_match_id": "194685",
+      "status": "excluded_pending_source_reconciliation",
+      "source_endpoint": "https://api.pitchapi.dev/v1/matches/m_02ljl6/heatmaps?frame=acting_ltr",
+      "raw_sha256": "6cae62b6929abcd75abf31c313341db5a59733101497c56d3f942bc0aaa61e00",
+      "official_url": "https://www.indiansuperleague.com/matchcentre/194685"
+    }
+  ]
+}

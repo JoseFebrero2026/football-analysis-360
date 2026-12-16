@@ -1,0 +1,787 @@
+{
+  "schema": "fa360.source-catalog-v1",
+  "reviewed_on": "2026-12-16",
+  "meeting_date": "2027-01-11",
+  "source_count": 26,
+  "sources": [
+    {
+      "id": "isl_official",
+      "name": "Indian Super League — web oficial",
+      "scope": "ISL",
+      "url": "https://www.indiansuperleague.com/",
+      "status": "captured_and_reconciled",
+      "coverage": "ISL 2026/27; 13 clubes; 53 partidos finalizados hasta 2026-12-14. Tres tablas oficiales completas capturadas y conciliadas.",
+      "data": [
+        "clasificación",
+        "resultados y calendario",
+        "remates colectivos",
+        "ocasiones creadas colectivas",
+        "perfiles y plantillas",
+        "goles: autor, minuto base, penalti/autogol"
+      ],
+      "access": "Extracción puntual del JSON público incluido en HTML servido. Parser offline sin ejecutar JavaScript. No se usaron APIs internas ni paginación loadmore.",
+      "cost": "Consulta pública gratuita; no licencia abierta de redistribución masiva identificada.",
+      "rights": "Robots autoriza las rutas HTML consultadas y excluye /api/*, /apiv3/* y */page/*?loadmore=*. La autorización de rastreo no acredita por sí sola derechos de redistribución.",
+      "limitations": [
+        "La propia página Matchcentre puede mostrar play-by-play sin datos.",
+        "No localizar tabla completa de minutos en /stats.",
+        "Los goles de calendario no distinguen descuento ni segundos.",
+        "Actualización de tablas lleva hora sin zona horaria; se conserva en crudo."
+      ],
+      "action": "Revisión incorporada a esta versión: 13 filas por tabla, 106 participaciones-equipo, 152 GF=GC, 1666 tiros y 1027 ocasiones; 53 actas conciliadas. Los 152 goles del calendario quedan como candidatos, sin atribuirles segundos ni descuento no disponibles.",
+      "evidence_urls": [
+        "https://www.indiansuperleague.com/standings",
+        "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+        "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+        "https://www.indiansuperleague.com/schedule-fixtures",
+        "https://www.indiansuperleague.com/robots.txt",
+        "https://www.indiansuperleague.com/stats",
+        "https://www.indiansuperleague.com/matchcentre/194686"
+      ]
+    },
+    {
+      "id": "pitchapi",
+      "name": "PitchAPI",
+      "scope": "ISL",
+      "url": "https://pitchapi.dev/",
+      "status": "authenticated_acquisition_complete_partially_validated",
+      "coverage": "Adquisición real de 53 partidos ISL 2026/27 y siete familias por partido. Catálogo revisado de esta versión: 38 partidos con mapas individuales. Ocho adicionales pasan revisión espacial con un alias de equipo pendiente de incorporar al contrato; siete capturas excluidas por discrepancias.",
+      "data": [
+        "resultados",
+        "alineaciones",
+        "minutos y estadísticas por jugador",
+        "remates/xG/coordenadas",
+        "mapas de acciones equipo/jugador",
+        "red de pases inferida",
+        "estadística avanzada",
+        "eventos de goles, tarjetas y sustituciones"
+      ],
+      "access": "API REST documentada, X-API-KEY; credencial protegida existente del proyecto en Actions. Captura completada: run 49674346482, artefacto 16943321421. Base https://api.pitchapi.dev/v1.",
+      "cost": "Plan Free: 15000 consultas/día, 600/min sostenidas, temporada actual y anterior. Archivo más antiguo Pro 4,99€/mes + IVA; Data 9,99€/mes + IVA añade exportaciones. No contratar: temporada objetivo está en el alcance gratuito declarado.",
+      "rights": "Términos actualizados 11-12-2026 permiten publicación, derivadas, redistribución y uso comercial de lo retornado; el proveedor aclara que no reclama propiedad de datos de competiciones ajenas. Mantener atribución/procedencia y verificar derechos ajenos de imágenes/vídeo.",
+      "limitations": [
+        "Analytics 404 ANALYTICS_UNAVAILABLE no equivale a dato cero ni partido inexistente.",
+        "Red hasta primer cambio; receptores inferidos. avg_x/avg_y = origen medio de pases completados, no posición media. Orientación de network no explícita en OpenAPI.",
+        "Heatmaps 16×12 con frame explícito; son acciones, no seguimiento continuo.",
+        "Muestra real de /players normalizada en 2106 registros jugador-partido; 475 sin minutos explícitos. Hay discrepancias de identidad en las alineaciones: todavía no se publica este agregado ni tasas por 90.",
+        "Captura de siete familias no acredita validación ni publicación de todas ellas. Los mapas se comprueban por acta, huella y 192 celdas por equipo."
+      ],
+      "action": "Mantener los 38 mapas revisados; resolver el alias documentado por ID para ocho partidos adicionales y revisar siete discrepancias. Conservar 2106 registros de jugadores como candidatos. Revisar orientación y semántica antes de dibujar redes de pases.",
+      "evidence_urls": [
+        "https://pitchapi.dev/leagues/indian-super-league-india",
+        "https://pitchapi.dev/pricing",
+        "https://pitchapi.dev/terms",
+        "https://pitchapi.dev/docs/player-stats",
+        "https://pitchapi.dev/docs/matches",
+        "https://pitchapi.dev/docs/advanced",
+        "https://pitchapi.dev/docs/metrics",
+        "https://pitchapi.dev/openapi.json",
+        "https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/49674346482"
+      ],
+      "technical_routes": [
+        "GET /leagues",
+        "GET /leagues/{id}/matches?season=2026/2027&status=played",
+        "GET /matches/{id}/players",
+        "GET /matches/{id}/shots",
+        "GET /matches/{id}/heatmaps?frame=acting_ltr",
+        "GET /matches/{id}/advanced/network"
+      ]
+    },
+    {
+      "id": "youtube_official",
+      "name": "YouTube — canal oficial ISL y API",
+      "scope": "ISL",
+      "url": "https://www.youtube.com/c/indiansuperleague",
+      "status": "official_channel_and_api_documented",
+      "coverage": "El sitio oficial ISL enlaza este canal y publica highlights recientes del derbi Churchill–Goa 13/12/2026.",
+      "data": [
+        "metadatos de vídeo",
+        "duración",
+        "canal",
+        "disponibilidad embebido",
+        "restricciones regionales",
+        "vídeos de partidos y resúmenes oficiales"
+      ],
+      "access": "Data API para metadatos/playlist pública con API key; IFrame Player API para reproducir donde embeddable=true o enlace al vídeo oficial.",
+      "cost": "API sujeta a cuota; no hace falta OAuth del usuario para videos.list públicos con API key. No se verificó aquí cuota propia del proyecto.",
+      "rights": "API/player oficial sujetos a políticas YouTube; no descargar ni redistribuir material audiovisual por el mero hecho de estar público.",
+      "limitations": [
+        "Un vídeo publicado no equivale a clip de acción verificado.",
+        "No inferir timestamp de vídeo desde minuto del partido.",
+        "No prometer ausencia de anuncios/cookies o disponibilidad universal.",
+        "Confirmar reproducción de cada enlace en los dispositivos de presentación."
+      ],
+      "action": "Ruta técnica oficial para catálogo de vídeo y validación de embeds; cortes precisos continúan siendo una validación distinta.",
+      "evidence_urls": [
+        "GET https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId={id}&maxResults=50",
+        "GET https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,status&id={ids}",
+        "https://www.indiansuperleague.com/videos/highlights-goa-derby-ends-in-2-2-thriller-churchill-brothers-sc-vs-fc-goa-mg-isl-2026-27",
+        "https://developers.google.com/youtube/v3/docs/playlistItems/list",
+        "https://developers.google.com/youtube/v3/docs/videos/list",
+        "https://developers.google.com/youtube/v3/docs/videos",
+        "https://developers.google.com/youtube/iframe_api_reference",
+        "https://developers.google.com/youtube/terms/developer-policies"
+      ]
+    },
+    {
+      "id": "besoccer",
+      "name": "BeSoccer / BeSoccer API",
+      "scope": "ISL",
+      "url": "https://api.besoccer.com/es",
+      "status": "licensed_api_candidate",
+      "coverage": "Página pública India Super League 2026/27 existe. La cobertura exacta de métricas ISL en el contrato de API exige una muestra.",
+      "data": [
+        "plantillas por temporada",
+        "trayectorias",
+        "fichajes",
+        "partidos de jugador",
+        "alineaciones",
+        "estadísticas equipo",
+        "comparación de jugadores"
+      ],
+      "access": "API oficial registrada y contratada; documentación remite a Postman. Prueba solicitada al proveedor posible, no activada ni solicitada por esta investigación.",
+      "cost": "Página de presupuestos indica que no dispone de cuentas gratuitas. Precio según competiciones/peticiones. Registro gratuito no equivale a datos gratuitos.",
+      "rights": "Usar licencia API del servicio contratado; no se ha constatado permiso abierto para extracción masiva del sitio público.",
+      "limitations": [
+        "No confundir liga_india con india_super_league.",
+        "No sustituir datos de rendimiento por ELO/valoraciones sin identificar la métrica.",
+        "No prometer mapas o redes de ISL a partir del catálogo genérico."
+      ],
+      "action": "Reserva útil para scouting si quedan huecos tras comprobar API gratuita; no gasto ni contacto efectuados.",
+      "evidence_urls": [
+        "https://api.besoccer.com/es/documentacion",
+        "https://api.besoccer.com/es/presupuestos",
+        "https://es.besoccer.com/competicion/info/india_super_league/2027",
+        "https://www.besoccer.com/legal"
+      ]
+    },
+    {
+      "id": "gioscore",
+      "name": "GioScore",
+      "scope": "ISL",
+      "url": "https://gioscore.com/",
+      "status": "widgets_permitted_bulk_extraction_requires_permission",
+      "coverage": "ISL 2026/27 con equipos, plantillas, comparativas y estadísticas. Página consultada llevaba52partidos, frente53 oficial: evidencia de cortes distintos.",
+      "data": [
+        "clasificación",
+        "plantillas",
+        "carrera jugador",
+        "comparador",
+        "widgets de partido/equipo/competición"
+      ],
+      "access": "Widgets gratuitos documentados y páginas para referencia. Los términos exigen permiso escrito para scraping/crawling/extracción sistemática.",
+      "cost": "Widgets sin API key. No API de datos abierta verificada.",
+      "rights": "Términos11-11-2026 permiten embed de widgets; no equivalen a permiso para copiar sus datos al almacén de FA360.",
+      "limitations": [
+        "No usar como fuente masiva sin acuerdo.",
+        "No incorporar widgets sólo para ocultar cobertura propia; podrían depender de tercero y fecha distinta."
+      ],
+      "action": "Ruta de integración permitida de widgets si útil, sin atribuirse sus datos como propios.",
+      "evidence_urls": [
+        "https://gioscore.com/widgets",
+        "https://gioscore.com/football/tournament/india/indian-super-league/1007",
+        "https://gioscore.com/terms"
+      ]
+    },
+    {
+      "id": "aiff",
+      "name": "AIFF — federación india",
+      "scope": "ISL",
+      "url": "https://www.the-aiff.com/competitions/isl",
+      "status": "official_reference_only",
+      "coverage": "Página de competición y calendario ISL2026/27; documentos institucionales y normativa.",
+      "data": [
+        "identidad y organización competición",
+        "calendario",
+        "normativa",
+        "clubes participantes",
+        "noticias oficiales"
+      ],
+      "access": "Consulta de páginas y documentos públicos para contrastar. CRS/CMS requieren acceso autorizado y no se han usado.",
+      "cost": "Consulta pública gratuita; no API pública abierta de estadísticas detalladas verificada.",
+      "rights": "Términos restringen explotación del contenido fuera del portal y uso comercial; no fuente abierta de extracción masiva.",
+      "limitations": [
+        "No confundir normativa o calendario oficial con provisión de eventos y mapas.",
+        "Algunas páginas HTML renderizan sólo cabeceras; no inferir datos faltantes."
+      ],
+      "action": "Fuente oficial de contraste y contexto, no sustituto de un proveedor de eventos.",
+      "evidence_urls": [
+        "https://www.the-aiff.com/competitions/isl",
+        "https://www.the-aiff.com/calendar?competition_id=2305",
+        "https://www.the-aiff.com/terms-and-conditions"
+      ]
+    },
+    {
+      "id": "fotmob",
+      "name": "FotMob",
+      "scope": "ISL",
+      "url": "https://www.fotmob.com/leagues/9478/overview/indian-super-league?season=2026-2027",
+      "status": "bulk_extraction_requires_permission",
+      "coverage": "Página y categorías de equipos/jugadores ISL2026/27; contenido dinámico no totalmente expuesto en lectura HTML.",
+      "data": [
+        "resultados",
+        "rankings",
+        "estadísticas equipo/jugador",
+        "información partido según cobertura"
+      ],
+      "access": "Consulta/enlaces. No scraping ni endpoints privados: términos22-10-2026 requieren consentimiento escrito para extracción y redistribución.",
+      "cost": "Web pública gratuita para consulta; no API abierta autorizada documentada.",
+      "rights": "Restricción explícita de scraping sistemático; la indexación por motores/IA de páginas públicas no permite reproducir datos en masa.",
+      "limitations": [
+        "No usar bibliotecas de scraping de terceros como prueba de permiso.",
+        "No asumir xG/mapas en toda competición porque existan en otras ligas."
+      ],
+      "action": "Fuente de referencia puntual; no base de ingestión masiva en esta fase.",
+      "evidence_urls": [
+        "https://www.fotmob.com/es/leagues/9478/stats/indian-super-league/teams?season=2026-2027",
+        "https://www.fotmob.com/tos.txt"
+      ]
+    },
+    {
+      "id": "sofascore",
+      "name": "Sofascore",
+      "scope": "ISL",
+      "url": "https://www.sofascore.com/football/tournament/india/indian-super-league/1900",
+      "status": "bulk_extraction_requires_permission",
+      "coverage": "ISL26/27 y páginas de equipos (Punjab/Odisha) exponen numerosos indicadores. No se certifican como completos ni actualizados todos por partido.",
+      "data": [
+        "resultados",
+        "equipo/jugador",
+        "posesión",
+        "pases",
+        "duelos",
+        "remates",
+        "mapas donde disponibles"
+      ],
+      "access": "Consulta y enlaces para contraste. Condiciones23-10-2026 exigen consentimiento para scraping/reutilización de la base; no API pública de datos con licencia abierta verificada.",
+      "cost": "Consulta pública; distribución licenciada requiere acuerdo.",
+      "rights": "Términos2.2,2.8,2.9 restringen uso comercial, extracción sustancial y scraping sin consentimiento, salvo lo permitido por ley. No automatizado.",
+      "limitations": [
+        "La existencia de endpoints usados por la web no constituye una API autorizada para FA360.",
+        "Métricas propietarias y físicas necesitan confirmar metodología/cobertura; no mezclarlas con métricas oficiales sin trazabilidad."
+      ],
+      "action": "Referencia útil de lo que falta y de cobertura, no scraper incorporado.",
+      "evidence_urls": [
+        "https://www.sofascore.com/football/team/punjab-fc/230661",
+        "https://www.sofascore.com/football/team/odisha-fc/174592",
+        "https://www.sofascore.com/terms-and-conditions",
+        "https://www.sofascore.com/bn/terms-and-conditions"
+      ]
+    },
+    {
+      "id": "openligadb",
+      "name": "OpenLigaDB",
+      "scope": "Global y Libia",
+      "url": "https://www.openligadb.de/",
+      "status": "downloaded_and_structurally_checked",
+      "coverage": "Bundesliga 2026/27: 306 partidos de calendario; 117 finalizados hasta 13/12/2026; 409 goles con minuto en la muestra descargada",
+      "data": [
+        "calendario",
+        "resultado",
+        "identificador de equipo",
+        "autor y minuto del gol",
+        "autogol",
+        "penalti"
+      ],
+      "access": "API JSON pública, sin clave ni registro; descarga probada",
+      "cost": "Gratuito en las condiciones actuales",
+      "rights": "ODbL 1.0; atribución y compartir igual la base modificada redistribuida; imágenes y escudos excluidos",
+      "limitations": [
+        "minutos de todos los jugadores",
+        "pases dirigidos",
+        "coordenadas",
+        "mapas de calor",
+        "xG",
+        "vídeo"
+      ],
+      "action": "P1: candidato listo para resultados y goles por partido en Alemania; confirmar resultados contra fuente oficial antes de publicación. Usar caché central, getlastchangedate y backoff; unas pocas consultas al día fuera de directo.",
+      "evidence_urls": [
+        "https://api.openligadb.de/getmatchdata/bl1/2026",
+        "https://www.openligadb.de/en/license",
+        "https://www.openligadb.de/en/terms-of-use"
+      ]
+    },
+    {
+      "id": "openfootball",
+      "name": "OpenFootball / football.json",
+      "scope": "Global y Libia",
+      "url": "https://github.com/openfootball/football.json",
+      "status": "downloaded_but_stale_for_current_results",
+      "coverage": "Ejemplo Premier League 2026/27: 380 partidos, pero sólo 50 con resultado y último resultado 20/09/2026. La generación diaria del JSON no asegura actualización del original.",
+      "data": [
+        "calendario",
+        "equipos",
+        "marcador final",
+        "marcador al descanso si existe"
+      ],
+      "access": "Descarga JSON pública sin clave; probada",
+      "cost": "Gratuito",
+      "rights": "CC0 1.0 en LICENSE.md",
+      "limitations": [
+        "jugadores",
+        "minutos",
+        "eventos",
+        "coordenadas"
+      ],
+      "action": "P2: fuente de calendario o histórico; no promover el ejemplo descargado como resultados actuales. Validar frescura por último partido jugado, no por fecha del archivo. Parser debe aceptar score objeto y score array.",
+      "evidence_urls": [
+        "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json",
+        "https://raw.githubusercontent.com/openfootball/football.json/master/LICENSE.md"
+      ]
+    },
+    {
+      "id": "statsbomb_open_data",
+      "name": "Hudl StatsBomb Open Data",
+      "scope": "Global y Libia",
+      "url": "https://github.com/hudl/open-data",
+      "status": "historical_research_only",
+      "coverage": "80 combinaciones competición/temporada en catálogo descargado. India sólo ISL 2021/22 (competition_id 1238, season_id 108); no 2026/27.",
+      "data": [
+        "eventos",
+        "pases",
+        "remates",
+        "coordenadas",
+        "alineaciones",
+        "360 sólo partidos seleccionados"
+      ],
+      "access": "JSON público; catálogo y licencia descargados",
+      "cost": "Acceso gratuito para investigación bajo acuerdo propio",
+      "rights": "StatsBomb Public Data User Agreement, 08/09/2023: no redistribución de datos ni explotación comercial de datos/análisis; atribución con logo en publicaciones. No es CC0 ni MIT.",
+      "limitations": [
+        "India actual",
+        "Libia actual",
+        "tracking continuo general",
+        "vídeo"
+      ],
+      "action": "P2: conservar investigación y demostración académica histórica claramente separada; no adoptar como feed comercial ni republicar bruto. La necesidad de mapas actuales sigue pendiente.",
+      "evidence_urls": [
+        "https://raw.githubusercontent.com/statsbomb/open-data/master/data/competitions.json",
+        "https://github.com/hudl/open-data/blob/master/README.md",
+        "https://raw.githubusercontent.com/statsbomb/open-data/master/LICENSE.pdf"
+      ]
+    },
+    {
+      "id": "wyscout_open_pappalardo",
+      "name": "Wyscout / Pappalardo – Soccer match event dataset",
+      "scope": "Global y Libia",
+      "url": "https://figshare.com/collections/Soccer_match_event_dataset/4415000",
+      "status": "documented_historical_open_dataset",
+      "coverage": "Cinco grandes ligas europeas 2017/18, Mundial 2018 y Eurocopa 2016",
+      "data": [
+        "eventos de balón",
+        "pases",
+        "remates",
+        "coordenadas de origen/destino",
+        "jugador",
+        "equipo",
+        "tiempo",
+        "alineaciones"
+      ],
+      "access": "Colección pública JSON de Figshare; publicación original consultada",
+      "cost": "Gratuito",
+      "rights": "CC BY 4.0 según apartado Data Records del artículo original; citar autores, colección y publicación",
+      "limitations": [
+        "temporadas actuales",
+        "ISL",
+        "Libia",
+        "tracking continuo",
+        "vídeo"
+      ],
+      "action": "P2: mejor material abierto para probar motores espaciales y validarlos con partidos históricos. No lo usar para rellenar celdas actuales. Confirmar enlaces de descarga tras migración anunciada por Figshare antes de automatizar.",
+      "evidence_urls": [
+        "https://figshare.com/collections/Soccer_match_event_dataset/4415000",
+        "https://www.nature.com/articles/s41597-019-0247-7"
+      ]
+    },
+    {
+      "id": "skillcorner_open_data",
+      "name": "SkillCorner Open Data",
+      "scope": "Global y Libia",
+      "url": "https://github.com/SkillCorner/opendata",
+      "status": "sample_catalog_downloaded",
+      "coverage": "A-League Australia 2024/25. El README aún anuncia 10 partidos; el índice matches.json descargado contiene 20 IDs. No se han verificado los 20 paquetes completos.",
+      "data": [
+        "tracking desde retransmisión",
+        "detección frente a extrapolación",
+        "eventos dinámicos",
+        "fases",
+        "agregados físicos",
+        "pases y desmarques agregados"
+      ],
+      "access": "Repositorio público con JSON/JSONL/CSV; índice descargado",
+      "cost": "Gratuito",
+      "rights": "MIT del repositorio; conservar aviso y atribuir SkillCorner",
+      "limitations": [
+        "ISL actual",
+        "Libia actual",
+        "cobertura universal",
+        "licencia de vídeo"
+      ],
+      "action": "P2: prototipo reutilizable de movimiento sin balón, distinguiendo coordenadas detectadas y extrapoladas. Identificar muestra 2024/25. Métricas agregadas filtran actuaciones superiores a 60 minutos.",
+      "evidence_urls": [
+        "https://raw.githubusercontent.com/SkillCorner/opendata/master/data/matches.json",
+        "https://github.com/SkillCorner/opendata",
+        "https://github.com/SkillCorner/opendata/blob/master/LICENSE"
+      ]
+    },
+    {
+      "id": "metrica_sample_data",
+      "name": "Metrica Sports Sample Data",
+      "scope": "Global y Libia",
+      "url": "https://github.com/metrica-sports/sample-data",
+      "status": "anonymous_test_sample",
+      "coverage": "Tres partidos de muestra anonimizados; dos en CSV y uno añadido en formato FIFA EPTS/JSON",
+      "data": [
+        "tracking",
+        "eventos sincronizados",
+        "coordenadas normalizadas"
+      ],
+      "access": "CSV y JSON públicos de muestra, con documentación EPTS",
+      "cost": "Gratuito para explorar las muestras",
+      "rights": "README pide uso responsable y reconocimiento público; no se ha identificado licencia general de redistribución comercial",
+      "limitations": [
+        "identidad de clubes/jugadores",
+        "temporada actual",
+        "India",
+        "Libia"
+      ],
+      "action": "P3: QA espacial y ejemplos técnicos internos; no incorporarlo a scouting real ni asumir derechos comerciales.",
+      "evidence_urls": [
+        "https://github.com/metrica-sports/sample-data",
+        "https://github.com/metrica-sports/sample-data/blob/master/README.md"
+      ]
+    },
+    {
+      "id": "open_matchday",
+      "name": "open-matchday",
+      "scope": "Global y Libia",
+      "url": "https://github.com/oladeeayo/open-matchday",
+      "status": "existing_pipeline_source_requires_use_scope_review",
+      "coverage": "Índice 2026/27 incluye India y numerosas ligas; no se identificó Libia en el índice consultado",
+      "data": [
+        "calendario",
+        "resultados",
+        "estadísticas de partido cuando fuente las tenga",
+        "minutos de gol sólo algunas ligas"
+      ],
+      "access": "CSV público y recopilación diaria; varias fuentes ascendentes",
+      "cost": "Gratuito condicionado",
+      "rights": "Uso informativo no comercial con atribución. No venta, sublicencia ni inclusión en producto de pago. No sustituye permisos de proveedores ascendentes.",
+      "limitations": [
+        "xG",
+        "alineaciones",
+        "tracking",
+        "pases",
+        "todos los jugadores"
+      ],
+      "action": "P1: auditar la dependencia ya existente en FA360 y su destino académico/comercial. Mantener proveedor de cada fila y contrastar resultados oficiales; no es una licencia abierta general.",
+      "evidence_urls": [
+        "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/LEAGUE_INDEX.md",
+        "https://github.com/oladeeayo/open-matchday/blob/master/README.md",
+        "https://github.com/oladeeayo/open-matchday/blob/master/DISCLAIMER.md"
+      ]
+    },
+    {
+      "id": "football_data_uk",
+      "name": "Football-Data.co.uk",
+      "scope": "Global y Libia",
+      "url": "https://football-data.co.uk/data.php/",
+      "status": "conditional_academic_download",
+      "coverage": "Resultados y estadísticas de numerosas ligas europeas y otras ligas mundiales; no se ha verificado cobertura Libia/India actual",
+      "data": [
+        "resultados",
+        "descanso",
+        "tiros",
+        "córners",
+        "faltas",
+        "tarjetas según competición"
+      ],
+      "access": "CSV/Excel y ZIP por temporada; descarga oficial",
+      "cost": "Gratuito para uso particular/académico permitido",
+      "rights": "Política actual limita a usos privados no comerciales/académicos y descarga automatizada ligera máximo dos veces por semana",
+      "limitations": [
+        "jugadores",
+        "minutos individuales",
+        "pases con coordenadas",
+        "tracking"
+      ],
+      "action": "P2: análisis académico interno mediante descarga oficial; no programar scraping intensivo ni presumir uso comercial. Excluir cuotas si no aportan al objetivo deportivo.",
+      "evidence_urls": [
+        "https://football-data.co.uk/contact.php",
+        "https://football-data.co.uk/downloadm.php",
+        "https://football-data.co.uk/all_new_data.php"
+      ]
+    },
+    {
+      "id": "football_data_org",
+      "name": "football-data.org",
+      "scope": "Global y Libia",
+      "url": "https://www.football-data.org/",
+      "status": "documented_key_required",
+      "coverage": "Plan gratuito incluye principales competiciones europeas, Brasil, Mundial y Eurocopa. India y Libia no están en las 12 gratuitas.",
+      "data": [
+        "resultados diferidos",
+        "calendario",
+        "clasificación"
+      ],
+      "access": "API oficial JSON con registro y token",
+      "cost": "Plan gratuito 12 competiciones, 10 llamadas/minuto; los paquetes de datos profundos son de pago",
+      "rights": "Condiciones del servicio y atribución visible; no es base de dominio público",
+      "limitations": [
+        "India/Libia en plan gratuito",
+        "eventos espaciales",
+        "minutos y plantillas garantizados gratis"
+      ],
+      "action": "P2: alternativa de API estable para expansión de ligas generales; no resuelve los huecos actuales de India/Libia por sí sola. Comprobar plan exacto y no confundir Free con Free+Deep Data de pago.",
+      "evidence_urls": [
+        "https://www.football-data.org/coverage",
+        "https://www.football-data.org/pricing",
+        "https://www.football-data.org/documentation/faq",
+        "https://www.football-data.org/about"
+      ]
+    },
+    {
+      "id": "api_football",
+      "name": "API-Football / API-Sports",
+      "scope": "Global y Libia",
+      "url": "https://www.api-football.com/",
+      "status": "best_candidate_for_libya_pending_payload",
+      "coverage": "La lista oficial incluye Premier League de Libia. Profundidad y temporada concreta aún no verificadas mediante token.",
+      "data": [
+        "calendarios",
+        "resultados",
+        "plantillas",
+        "alineaciones",
+        "minutos/estadísticas de jugador si coverage lo permite",
+        "eventos de gol/cambio/tarjeta"
+      ],
+      "access": "API oficial con clave, documentación pública",
+      "cost": "Free 100 solicitudes/día, temporadas limitadas; Pro anunciado 16 USD/mes antes de IVA",
+      "rights": "Permite construir aplicaciones; prohíbe reventa directa de los datos y múltiples cuentas para ampliar cuota gratuita",
+      "limitations": [
+        "garantía de cobertura total por figurar en catálogo",
+        "redes de pase/heatmaps por defecto",
+        "vídeo"
+      ],
+      "action": "P1: con clave existente, solicitar leagues por país y temporada, registrar coverage y probar 3 partidos finalizados. Después medir minutos y jugadores reales. No contratar antes de esa prueba.",
+      "evidence_urls": [
+        "https://www.api-football.com/coverage",
+        "https://www.api-football.com/pricing",
+        "https://www.api-football.com/documentation_v3",
+        "https://www.api-football.com/terms"
+      ]
+    },
+    {
+      "id": "sportmonks",
+      "name": "Sportmonks",
+      "scope": "Global y Libia",
+      "url": "https://www.sportmonks.com/football-api/",
+      "status": "documented_account_required_for_target_coverage",
+      "coverage": "Catálogo mundial anunciado; comprobador actual exige cuenta. La propia guía distingue catálogo mundial de ligas contratadas.",
+      "data": [
+        "calendario",
+        "resultados",
+        "alineaciones",
+        "eventos",
+        "estadísticas según liga y paquete"
+      ],
+      "access": "API REST JSON con token y selección de ligas",
+      "cost": "Plan permanente gratuito de prueba en Superliga danesa y Premiership escocesa; India/Libia no confirmadas gratis",
+      "rights": "Contrato de API; cobertura y permisos por paquete",
+      "limitations": [
+        "confirmación de Libia/India 2026/27",
+        "gratuitidad general",
+        "coordenadas/tracking garantizados"
+      ],
+      "action": "P2: alternativa a comparar mediante cobertura de league+season y tres respuestas completas. No considerar el catálogo de 2200 ligas prueba de profundidad.",
+      "evidence_urls": [
+        "https://www.sportmonks.com/football-api/",
+        "https://www.sportmonks.com/football-api/coverage/",
+        "https://www.sportmonks.com/blogs/how-to-check-football-data-coverage/"
+      ]
+    },
+    {
+      "id": "global_sports_archive_dsg",
+      "name": "Global Sports Archive / Data Sports Group",
+      "scope": "Global y Libia",
+      "url": "https://globalsportsarchive.com/en/soccer/competition/libyan-premier-league-2026-2027/81727",
+      "status": "public_coverage_verified_bulk_terms_unresolved",
+      "coverage": "Libia 2026/27: clasificación, resultados y plantillas. En ejemplo Al Akhdar aparecen edad/nacionalidad/posición; App,Min,G,Ast están sin cifras en filas consultadas.",
+      "data": [
+        "resultados",
+        "grupos",
+        "clasificación",
+        "perfiles",
+        "plantillas parciales"
+      ],
+      "access": "Páginas públicas; proveedor DSG ofrece API JSON/XML comercial",
+      "cost": "Consulta pública; API bajo presupuesto no comprobado",
+      "rights": "No se ha confirmado permiso abierto para extracción masiva o redistribución. Usar vía contractual si se automatiza a escala.",
+      "limitations": [
+        "minutos completos verificados",
+        "400 jugadores con métricas",
+        "coordenadas",
+        "licencia abierta confirmada"
+      ],
+      "action": "P1 Libia: contraste y auditoría de plantillas; separar temporada activa de tablas históricas ocultas. La página puede repetir jugadores entre temporadas: no contar todo el HTML como plantilla actual.",
+      "evidence_urls": [
+        "https://globalsportsarchive.com/en/soccer/competition/libyan-premier-league-2026-2027/81727",
+        "https://globalsportsarchive.com/en/soccer/team/al-akhdar-sc/17048/squad",
+        "https://datasportsgroup.com/coverage/soccer/"
+      ]
+    },
+    {
+      "id": "rsssf",
+      "name": "RSSSF",
+      "scope": "Global y Libia",
+      "url": "https://www.rsssf.org/tablesl/lib2026.html",
+      "status": "historical_html_reuse_notice_verified",
+      "coverage": "Libia 2025/26: grupos, fases finales, copa y algunos minutos de goles; última actualización 11/06/2026. No se verificó página2026/27.",
+      "data": [
+        "clasificaciones históricas",
+        "resultados",
+        "formato de competición",
+        "correcciones y sanciones"
+      ],
+      "access": "Página HTML ligera, preparada por investigador identificado",
+      "cost": "Consulta gratuita",
+      "rights": "Página autoriza copia total/parcial con reconocimiento a Karel Stokkermans y RSSSF; revisar aviso específico de cada documento",
+      "limitations": [
+        "plantillas completas",
+        "minutos individuales",
+        "asistencias",
+        "datos espaciales",
+        "actualidad garantizada"
+      ],
+      "action": "P2: importación puntual histórica con autor/fuente y temporada preservados. Buen control de nombres y cambios de formato; no trasladar al curso 2026/27.",
+      "evidence_urls": [
+        "https://www.rsssf.org/tablesl/lib2026.html"
+      ]
+    },
+    {
+      "id": "libyan_federation",
+      "name": "Federación Libia: directorios oficiales FIFA/CAF",
+      "scope": "Global y Libia",
+      "url": "https://inside.fifa.com/associations/LBY/organisation",
+      "status": "official_identity_verified_data_feed_not_found",
+      "coverage": "FIFA y CAF confirman entidad y contacto. La ficha FIFA consultada no enlaza una web oficial de datos. No inventar dominios lff.ly/libyanff.ly como feeds verificados.",
+      "data": [
+        "identidad federativa",
+        "canal de contacto institucional"
+      ],
+      "access": "Directorio oficial y canal federativo por confirmar para actas",
+      "cost": "Consulta pública",
+      "rights": "No se ha localizado licencia de feed estadístico abierto",
+      "limitations": [
+        "API de actas",
+        "resultados automatizables",
+        "registro público completo de jugadores"
+      ],
+      "action": "P2: obtener calendario/actas originales y verificar con canales oficiales de clubes. No contar esta entrada como fuente estadística ya operativa.",
+      "evidence_urls": [
+        "https://inside.fifa.com/associations/LBY/organisation",
+        "https://www.cafonline.com/en/inside-caf/member-associations/libya/"
+      ]
+    },
+    {
+      "id": "fbref",
+      "name": "FBref / Sports Reference",
+      "scope": "Global y Libia",
+      "url": "https://fbref.com/",
+      "status": "advanced_feed_removed",
+      "coverage": "Sports Reference comunicó retirada del feed avanzado el 20/01/2026; permanece estadística básica histórica de más de100 competiciones según comunicado.",
+      "data": [
+        "estadística básica y trayectoria según página disponible"
+      ],
+      "access": "Consulta web; sin API pública oficial para la base",
+      "cost": "Consulta básica pública; no implica licencia de extracción masiva",
+      "rights": "Política de datos y de bots restrictiva; no confundir límite10 peticiones/minuto con permiso general de redistribución",
+      "limitations": [
+        "feed avanzado retirado",
+        "fuente fiable para reponer xG/mapas actuales"
+      ],
+      "action": "P3: contrastar fichas individuales; retirar de expectativas de adquisición masiva de datos avanzados. No reutilizar scripts antiguos que asuman tablas ya eliminadas.",
+      "evidence_urls": [
+        "https://www.sports-reference.com/blog/category/advanced-stats/",
+        "https://www.sports-reference.com/data_use.html",
+        "https://www.sports-reference.com/bot-traffic.html"
+      ]
+    },
+    {
+      "id": "soccerway",
+      "name": "Soccerway",
+      "scope": "Global y Libia",
+      "url": "https://www.soccerway.com/",
+      "status": "manual_reference_no_bulk_permission",
+      "coverage": "Términos describen resultados, calendarios, alineaciones y estadísticas; profundidad concreta2026/27 no ensayada",
+      "data": [
+        "contraste puntual de resultados y alineaciones"
+      ],
+      "access": "Sitio de consulta; no API pública de integración confirmada",
+      "cost": "Consulta pública",
+      "rights": "Términos Livesport: uso personal; scraping, agregación y reproducción no autorizados sin consentimiento, salvo excepción legal aplicable",
+      "limitations": [
+        "permiso de scraping masivo",
+        "garantía de datos avanzados para Libia"
+      ],
+      "action": "P3: consulta y enlaces de contraste; no construir el pipeline profesional sobre un scraper no autorizado.",
+      "evidence_urls": [
+        "https://www.soccerway.com/terms-of-use/"
+      ]
+    },
+    {
+      "id": "understat",
+      "name": "Understat",
+      "scope": "Global y Libia",
+      "url": "https://understat.com/",
+      "status": "unavailable_at_review",
+      "coverage": "No se obtuvo una tabla estadística operativa en esta revisión; no se confirmó ISL/Libia",
+      "data": [],
+      "access": "La portada consultada devuelve sólo aviso de regreso futuro",
+      "cost": "No evaluable con el estado actual",
+      "rights": "No verificada para automatización y redistribución",
+      "limitations": [
+        "disponibilidad actual probada",
+        "India",
+        "Libia",
+        "licencia de API"
+      ],
+      "action": "P3: mantener como candidato a reevaluar; no depender de él para el 11/01 sin restauración y verificación real.",
+      "evidence_urls": [
+        "https://understat.com/"
+      ]
+    },
+    {
+      "id": "hudl_wyscout_commercial",
+      "name": "Hudl Wyscout Data API",
+      "scope": "Global y Libia",
+      "url": "https://www.hudl.com/products/wyscout/data-api",
+      "status": "professional_fallback_not_purchased",
+      "coverage": "Oferta oficial separa Database, Stats, Events y Physical; Events incluye ubicación. No se verificaron India/Libia 2026/27 dentro de un contrato.",
+      "data": [
+        "plantillas",
+        "más de 150 métricas según paquete",
+        "eventos con ubicación",
+        "datos físicos según paquete"
+      ],
+      "access": "API contractual y plataforma autorizada",
+      "cost": "Presupuesto comercial; precio público específico no confirmado",
+      "rights": "Paquetes y derechos acordados con proveedor; el dataset abierto histórico no otorga acceso a esta API",
+      "limitations": [
+        "gratuidad",
+        "derecho de exportación inferido por poseer una cuenta",
+        "cobertura exacta objetivo confirmada"
+      ],
+      "action": "P2: si persisten huecos críticos, comparar muestra y presupuesto acotado de India/Libia. No contratar ni extraer sesión privada sin alcance autorizado.",
+      "evidence_urls": [
+        "https://www.hudl.com/products/wyscout/data-api",
+        "https://www.hudl.com/products/wyscout/resources"
+      ]
+    }
+  ],
+  "notes": [
+    "Consulta actual no equivale a cobertura garantizada por partido.",
+    "Captura, validación e incorporación se registran por separado.",
+    "Prioridad ISL; Libia necesita métricas reales de jugadores, no sólo nombres."
+  ]
+}

@@ -5,7 +5,7 @@
 const fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,"../..");
 const read=relative=>JSON.parse(fs.readFileSync(path.join(root,relative),"utf8"));
-const mapCatalog=read("data/verified/isl-player-map-catalog.json");
+const {catalog:mapCatalog,frozenPlayerMapCatalogSetup}=require("./isl-player-map-catalog.cjs");
 const studyCatalog=read("data/verified/isl-match-study-catalog.json");
 const CHECKED_AT="2026-12-11T00:00:00Z";
 const SYNTHETIC_SOURCE="https://example.test/qa-only/multi-match-calendar";
@@ -39,10 +39,10 @@ function multiMatchFixture(){
 
 // Independent expected counts, calculated directly from the original grid rows.
 // No production aggregation function is used to calculate the browser oracle.
-function expectedHeat(matchIds,teamName="Punjab FC"){
+function expectedHeat(matchIds,teamName="Punjab FC",catalog=mapCatalog){
  const cells=Array(192).fill(0),sources=[];
  for(const id of matchIds){
-  const entry=mapCatalog.matches.find(match=>match.id===id);
+  const entry=catalog.matches.find(match=>match.id===id);
   if(!entry)throw Error("Unknown fixture map "+id);
   const document=read(entry.path),teams=document.teams.filter(team=>!teamName||team.name===teamName);
   if(!teams.length)continue;
@@ -52,8 +52,8 @@ function expectedHeat(matchIds,teamName="Punjab FC"){
  return {cells,actions:cells.reduce((sum,value)=>sum+value,0),matches:sources.length,sources};
 }
 
-function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false,invalidHistoricSeason=false,keepSeasonRequests=false}={}){
- return `(${function(payload,settings){
+function multiMatchSetup({failMaps=[],holdMaps=[],corruptMaps=[],failMapCatalog=false,invalidSpatial=false,failDaily=false,failStatus=false,failSchedule=false,invalidHistoricSeason=false,keepSeasonRequests=false,publishedMaps=false}={}){
+ return (publishedMaps?"":frozenPlayerMapCatalogSetup())+`(${function(payload,settings){
   const original=window.fetch.bind(window),base="/JoseFebrero2026/football-analysis-360/data/weekly/warehouse/";
   const qa=window.__multiMatchQA={syntheticCalendar:true,...settings,requests:[],held:[],heldReads:0};
   const historyKey="fa360-season-qa-requests";

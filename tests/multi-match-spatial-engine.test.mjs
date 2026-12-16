@@ -7,7 +7,7 @@ import {ANALYSIS_COMPETITIONS, getAnalysisCompetition} from "../fa360/analysis-c
 const ROOT = new URL("../", import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path.replace(/^\.\//, ""), ROOT), "utf8"));
 const INDIA = "IND_1_super-league", LIBYA = "LBY_1_premier-league", SOURCE = "https://example.test/qa-only/results.csv";
-const catalog = () => read("data/verified/isl-player-map-catalog.json");
+const catalog = () => read("tests/fixtures/isl-player-map-catalog-2026-12-10.json");
 const studies = () => read("data/verified/isl-match-study-catalog.json");
 function evidence(mapCatalog = catalog()) {
   return Object.fromEntries(mapCatalog.matches.map(entry => [entry.id, read(entry.path)]));

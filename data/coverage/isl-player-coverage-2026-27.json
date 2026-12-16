@@ -2,20 +2,80 @@
   "schema": "fa360.isl.player-coverage-audit-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-10",
+  "checked_at": "2026-12-16",
   "scope": "match-level on-ball action samples, NOT season heatmaps, full squad roster, minutes or remate coverage",
   "catalog_path": "data/verified/isl-player-map-catalog.json",
-  "catalog_matches_expected": 7,
+  "catalog_matches_expected": 38,
   "all_catalog_samples_loaded": true,
   "missing_catalog_match_ids": [],
   "clubs_expected": 13,
   "clubs_with_verified_player_maps": 13,
-  "match_samples": 7,
-  "unique_provider_player_ids": 206,
-  "player_match_records": 217,
-  "documented_actions": 9375,
+  "match_samples": 38,
+  "unique_provider_player_ids": 276,
+  "player_match_records": 1168,
+  "documented_actions": 51530,
   "pending": "Complete active-squad census, all fixtures, individual minutes, remates and full-season coverage remain unverified. A map sample is not a complete match study.",
   "sources": [
+    {
+      "match_id": "194634",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194634.json",
+      "sha256": "e408f05f5547c9fee006a02a2a107efa8a1abf0eb2f7c8882bb97214088bf9aa"
+    },
+    {
+      "match_id": "194635",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194635.json",
+      "sha256": "a3969e0dc85ba9071d111f4290e7d3194349c53178c8231aea96e2bea59f2ab2"
+    },
+    {
+      "match_id": "194636",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194636.json",
+      "sha256": "6420608ac2f1bc5290b755e58bb69a59d407546afccf41ae8a91c39a45d65ba5"
+    },
+    {
+      "match_id": "194637",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194637.json",
+      "sha256": "33fa4715d4dffeab5769f16f7dc52977b96804a75d689eca2f9f6cc3c6b31e59"
+    },
+    {
+      "match_id": "194639",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194639.json",
+      "sha256": "80775058494a579399aa1d7ff84aec9e4565764e877e51ec605a5ab0f3bd1304"
+    },
+    {
+      "match_id": "194642",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194642.json",
+      "sha256": "775b72a3a56fb3459ad7876ee3acb4b6a1b1fa2faa69a8b63cf6a27993965712"
+    },
+    {
+      "match_id": "194643",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194643.json",
+      "sha256": "663159802b7655f8db372a0f1927302672cfeeff05cf9af31a1afdc2d824e874"
+    },
+    {
+      "match_id": "194644",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194644.json",
+      "sha256": "989630cda4b5815c566bc120c0774a42e092fc8fff5b31199399cdfff7ca1b00"
+    },
+    {
+      "match_id": "194646",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194646.json",
+      "sha256": "3060a662e394a3ddef1992b2f80b99ae3ac2068ef6afad5ba2c8a3f3d5b51c71"
+    },
+    {
+      "match_id": "194647",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194647.json",
+      "sha256": "fb8be99d6c600b163b471d1e3c11b30a1e062d6f0f59321a3cad9fe39e352fab"
+    },
     {
       "match_id": "194648",
       "provider": "PitchAPI",
@@ -23,10 +83,52 @@
       "sha256": "ec380a0b7515fce1baeb41709dc6e3f7876ab00546366d2b1ab548568bf3be21"
     },
     {
+      "match_id": "194649",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194649.json",
+      "sha256": "d231b975d612e95471e455610888ba360c01e0941e9f459056a66067644ff62f"
+    },
+    {
+      "match_id": "194652",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194652.json",
+      "sha256": "65ecb8ace3b3721ee59a4685f084a3a34fec83864559ab0ea40f4ceb4d53ae4a"
+    },
+    {
+      "match_id": "194653",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194653.json",
+      "sha256": "5f41454603f0b09c00383e23aa148271c630cbb0d94f79ed8ee1a4e40b5af66b"
+    },
+    {
+      "match_id": "194655",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194655.json",
+      "sha256": "81ae448c295e23bdde3da534f8808d649ce5b133d90e890e9b7e3931d600ff83"
+    },
+    {
+      "match_id": "194656",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194656.json",
+      "sha256": "3aac5ee7dadf31dc58048af11a193a04d11d7c4dd9cfb6e9130f1688de37be7d"
+    },
+    {
+      "match_id": "194657",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194657.json",
+      "sha256": "51b60d9de80ebcce90e04c335b4f9f527fdae1fe976e181233bde5f5cc405452"
+    },
+    {
       "match_id": "194658",
       "provider": "PitchAPI",
       "source_document": "data/verified/isl-player-action-heatmaps-194658.json",
       "sha256": "f163d61c4eda4b57c8bb75225c99b90fc77b58327622aeb81e9228152f24db01"
+    },
+    {
+      "match_id": "194659",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194659.json",
+      "sha256": "ad3f4c84ad276914f73abb6b18917dda4279494e7448a08a255f8d75e2763d7b"
     },
     {
       "match_id": "194660",
@@ -41,10 +143,34 @@
       "sha256": "ace1d6c84afeb355b14db73b644aa435a54f9aa8ca1e4c0797ff6e5b236835fc"
     },
     {
+      "match_id": "194662",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194662.json",
+      "sha256": "7908255b82f9bdb616d26a048d13d3253a179a3c7ec704beeb68578b194fdddb"
+    },
+    {
       "match_id": "194663",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194663.json",
       "sha256": "b0002e922db180e7bf101433c2a333ff8765d8d8153e125d42a232f8fc32f200"
+    },
+    {
+      "match_id": "194665",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194665.json",
+      "sha256": "5f81cf66c6f1b3ae25217d6b5c42e406527309a504572c6f15e643fcc189cc74"
+    },
+    {
+      "match_id": "194667",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194667.json",
+      "sha256": "9b69df96758605083fa0e64699246383955f91dac46ec20829ce6d0f0b8df2d1"
+    },
+    {
+      "match_id": "194668",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194668.json",
+      "sha256": "430804572de4bf848e012b8899b55371fadaaedd5eb367a1c1988deffd6055b0"
     },
     {
       "match_id": "194669",
@@ -53,10 +179,70 @@
       "sha256": "539c596f2211ba21bde2e7778854287b0a13f799898e7f840226b058625861db"
     },
     {
+      "match_id": "194671",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194671.json",
+      "sha256": "1bc31a91e08baa1d45e7fdb240ba568a54fdd5dd4d22428352491c526f578328"
+    },
+    {
       "match_id": "194672",
       "provider": "PitchAPI",
       "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194672.json",
       "sha256": "61856efa84e6703731265ce7aac5f895ac09c3760cf14a7cc5c7b192f971ab2b"
+    },
+    {
+      "match_id": "194673",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194673.json",
+      "sha256": "b503806ec8b6775cc4ac2a16cd4213352e135a7b637ad08eaa60d1070677d392"
+    },
+    {
+      "match_id": "194674",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194674.json",
+      "sha256": "217442160b1c6cd77056c8053da615dd24ca5dec2b885a6324c2d75aad017388"
+    },
+    {
+      "match_id": "194675",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194675.json",
+      "sha256": "d8bed09116d4ec83ef90f449ad6b75d204623cf0d942089cb46d62fc8bfc3702"
+    },
+    {
+      "match_id": "194678",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194678.json",
+      "sha256": "7510fccb7c6331fa3381b54faff364c512ec1fb1dc27f3707afec8b01a838c1d"
+    },
+    {
+      "match_id": "194679",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194679.json",
+      "sha256": "fd2bb02f7b690bbdecc07b870c0d63c35076b97f4f8df96bf99827e03e597168"
+    },
+    {
+      "match_id": "194681",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194681.json",
+      "sha256": "dea73a2f490765471d340dd20ad4ed2986dc47ecd4fb7052d1d6edaa3ec0de83"
+    },
+    {
+      "match_id": "194683",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194683.json",
+      "sha256": "3542455440afeb49e0b94e50fbe78fcebb57b0d24752d1389aca5117ff0d9e6c"
+    },
+    {
+      "match_id": "194684",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194684.json",
+      "sha256": "5dda7259c3af4ca616af63340eb05392edfd41042a12b284be303f5fac6234e1"
+    },
+    {
+      "match_id": "194686",
+      "provider": "PitchAPI",
+      "source_document": "data/verified/player-maps/isl-player-action-heatmaps-194686.json",
+      "sha256": "f93c64fe780fde3101c01da142c3d13582d5136a7718025e90b7d7d9b0b6adaa"
     }
   ],
   "teams": [
@@ -64,12 +250,17 @@
       "isl_club_id": "656",
       "pitchapi_club_id": "t_0J0C1F",
       "club": "Bengaluru FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 706,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 21,
+      "player_match_records": 93,
+      "action_count": 4778,
       "match_ids": [
-        "194663"
+        "194634",
+        "194642",
+        "194652",
+        "194659",
+        "194663",
+        "194673"
       ],
       "player_ids": [
         "p_04qZ6L",
@@ -81,12 +272,17 @@
         "p_1WzTsN",
         "p_1YrNRA",
         "p_1fNQTu",
+        "p_2W1LqL",
         "p_2Zev9x",
         "p_2b9fxF",
+        "p_2hkmeY",
         "p_2kGKEV",
         "p_2sgiVz",
         "p_30VG52",
+        "p_3bnQGw",
         "p_40lKpA",
+        "p_4L5BeE",
+        "p_4MWDEd",
         "p_4PDCRt"
       ],
       "coverage": "partial_match_sample",
@@ -130,29 +326,44 @@
       "isl_club_id": "504",
       "pitchapi_club_id": "t_115a7W",
       "club": "NorthEast United FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 15,
-      "player_match_records": 15,
-      "action_count": 675,
+      "matches_with_player_heatmaps": 9,
+      "players_with_heatmaps": 22,
+      "player_match_records": 133,
+      "action_count": 5788,
       "match_ids": [
-        "194672"
+        "194644",
+        "194647",
+        "194652",
+        "194657",
+        "194665",
+        "194667",
+        "194672",
+        "194678",
+        "194683"
       ],
       "player_ids": [
         "p_0P73jk",
         "p_0UlXqE",
         "p_0Xephj",
         "p_0eZbBK",
+        "p_0mx4qJ",
         "p_0xkZJz",
         "p_16qXFq",
         "p_1NcYcv",
         "p_1dZyrK",
+        "p_1uOCAr",
         "p_1ui4MG",
         "p_20Yynp",
         "p_2NHMne",
+        "p_2aOZJp",
+        "p_2pVURS",
         "p_3ChakX",
         "p_3WqK4x",
         "p_40Imoc",
-        "p_42DKYF"
+        "p_42DKYF",
+        "p_4FmaeB",
+        "p_4RktQz",
+        "p_4XWkOr"
       ],
       "coverage": "partial_match_sample",
       "squad_complete": false,
@@ -163,15 +374,22 @@
       "isl_club_id": "505",
       "pitchapi_club_id": "t_1951NX",
       "club": "Chennaiyin FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 642,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 22,
+      "player_match_records": 94,
+      "action_count": 4380,
       "match_ids": [
-        "194661"
+        "194635",
+        "194642",
+        "194653",
+        "194661",
+        "194671",
+        "194678"
       ],
       "player_ids": [
+        "p_0I0Ryk",
         "p_0m2zaA",
+        "p_0vXyFG",
         "p_0yDzX8",
         "p_1Ahgpj",
         "p_1B6EJg",
@@ -180,9 +398,13 @@
         "p_1WXxsL",
         "p_1bvny1",
         "p_1mdyzv",
+        "p_1v7fzP",
         "p_2NrBwK",
         "p_2V1WjZ",
         "p_2itAub",
+        "p_34ACin",
+        "p_3R2UQv",
+        "p_3cM1GI",
         "p_3hPoT5",
         "p_3jx0hJ",
         "p_3wcXhY",
@@ -197,26 +419,38 @@
       "isl_club_id": "496",
       "pitchapi_club_id": "t_2KWKFi",
       "club": "FC Goa",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 15,
-      "player_match_records": 15,
-      "action_count": 661,
+      "matches_with_player_heatmaps": 7,
+      "players_with_heatmaps": 21,
+      "player_match_records": 109,
+      "action_count": 5063,
       "match_ids": [
-        "194669"
+        "194635",
+        "194656",
+        "194659",
+        "194665",
+        "194669",
+        "194675",
+        "194679"
       ],
       "player_ids": [
+        "p_023PTw",
+        "p_03R8BJ",
         "p_07hMAw",
         "p_0Beqab",
         "p_0O1ecI",
         "p_0QvGCw",
         "p_0c5Jgo",
         "p_0irspC",
+        "p_0oCnnH",
         "p_0pRulN",
         "p_19elqT",
         "p_1Z7CmX",
         "p_1ojzEY",
         "p_3DlFFr",
+        "p_3K3Vtc",
+        "p_3RB6w1",
         "p_3dK26A",
+        "p_3fRYJe",
         "p_3ipsX3",
         "p_43ekXw",
         "p_4BsuKZ"
@@ -230,18 +464,28 @@
       "isl_club_id": "498",
       "pitchapi_club_id": "t_2DvCDD",
       "club": "Kerala Blasters FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 15,
-      "player_match_records": 15,
-      "action_count": 547,
+      "matches_with_player_heatmaps": 7,
+      "players_with_heatmaps": 22,
+      "player_match_records": 107,
+      "action_count": 4519,
       "match_ids": [
-        "194669"
+        "194636",
+        "194644",
+        "194649",
+        "194653",
+        "194669",
+        "194681",
+        "194686"
       ],
       "player_ids": [
+        "p_07tPvf",
+        "p_0EE8uV",
         "p_0XhzT3",
         "p_0k6v2C",
         "p_1Hdfok",
         "p_1MTusk",
+        "p_1lzbBa",
+        "p_1z6k99",
         "p_2WI1oH",
         "p_2mZDpi",
         "p_2nAhj9",
@@ -249,10 +493,13 @@
         "p_3DVztC",
         "p_3G3N8P",
         "p_3O4lmf",
+        "p_3e8MVD",
         "p_3f7Uh8",
+        "p_3n67QU",
         "p_3o0oJ5",
         "p_4FSFea",
-        "p_4FXedg"
+        "p_4FXedg",
+        "p_4KUrQY"
       ],
       "coverage": "partial_match_sample",
       "squad_complete": false,
@@ -263,18 +510,23 @@
       "isl_club_id": "1252",
       "pitchapi_club_id": "t_1LbDuV",
       "club": "Punjab FC",
-      "matches_with_player_heatmaps": 2,
-      "players_with_heatmaps": 21,
-      "player_match_records": 32,
-      "action_count": 1412,
+      "matches_with_player_heatmaps": 5,
+      "players_with_heatmaps": 25,
+      "player_match_records": 79,
+      "action_count": 3445,
       "match_ids": [
+        "194639",
         "194648",
-        "194672"
+        "194672",
+        "194674",
+        "194686"
       ],
       "player_ids": [
         "p_0L4bH7",
         "p_0Vd4c3",
         "p_0hGWPn",
+        "p_0shGRj",
+        "p_18HYGa",
         "p_1DKAXx",
         "p_1R4KuY",
         "p_1TGFZt",
@@ -291,6 +543,8 @@
         "p_3XHrld",
         "p_3bpuXR",
         "p_3nDrNr",
+        "p_3p6p9O",
+        "p_3tRUI6",
         "p_3xRt7N",
         "p_4a6w60"
       ],
@@ -303,21 +557,31 @@
       "isl_club_id": "1102",
       "pitchapi_club_id": "t_1VMgwm",
       "club": "East Bengal FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 717,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 23,
+      "player_match_records": 91,
+      "action_count": 4309,
       "match_ids": [
-        "194661"
+        "194643",
+        "194646",
+        "194661",
+        "194662",
+        "194674",
+        "194684"
       ],
       "player_ids": [
         "p_0C1WJB",
         "p_0D14Eb",
         "p_0YtEpU",
+        "p_0obdn9",
+        "p_0oxKQr",
+        "p_0xdDSi",
         "p_17AOda",
         "p_1CrCh1",
         "p_1J87lg",
+        "p_1NHSYd",
         "p_1eE85r",
+        "p_1hZ8ii",
         "p_31iC4R",
         "p_3ZrFzm",
         "p_3db8Rb",
@@ -326,6 +590,8 @@
         "p_3wcThn",
         "p_41SPJK",
         "p_41vPib",
+        "p_43CcJl",
+        "p_44Cm5n",
         "p_48adCu"
       ],
       "coverage": "partial_match_sample",
@@ -337,12 +603,17 @@
       "isl_club_id": "3234",
       "pitchapi_club_id": "t_2YlYYn",
       "club": "Sporting Club Delhi",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 583,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 19,
+      "player_match_records": 91,
+      "action_count": 3804,
       "match_ids": [
-        "194660"
+        "194634",
+        "194655",
+        "194660",
+        "194662",
+        "194667",
+        "194681"
       ],
       "player_ids": [
         "p_0x74hS",
@@ -354,12 +625,15 @@
         "p_1RBp4d",
         "p_1Y5MgX",
         "p_1dbm6B",
+        "p_1feaEb",
         "p_2EG6m8",
         "p_2Zbqsq",
         "p_2g8Vzc",
+        "p_3Ffsjl",
         "p_3QnOWR",
         "p_3XqzX0",
         "p_3xl1Qt",
+        "p_408orP",
         "p_46lpqb"
       ],
       "coverage": "partial_match_sample",
@@ -371,26 +645,36 @@
       "isl_club_id": "1101",
       "pitchapi_club_id": "t_3ZGFQS",
       "club": "Churchill Brothers SC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 14,
-      "player_match_records": 14,
-      "action_count": 535,
+      "matches_with_player_heatmaps": 5,
+      "players_with_heatmaps": 20,
+      "player_match_records": 74,
+      "action_count": 2996,
       "match_ids": [
-        "194648"
+        "194637",
+        "194643",
+        "194648",
+        "194657",
+        "194668"
       ],
       "player_ids": [
         "p_06n889",
         "p_0DbP3G",
         "p_0Hymrj",
         "p_0Oxm4x",
+        "p_0XATgF",
+        "p_0XZf50",
         "p_0ZjGJY",
+        "p_1797Dw",
         "p_1JpwCI",
+        "p_1sea3i",
         "p_26VsEU",
+        "p_2AcyFF",
         "p_2h2RVp",
         "p_36yP5N",
         "p_3PpCep",
         "p_3jP3nb",
         "p_40D3C0",
+        "p_40fnCH",
         "p_4H8hcz",
         "p_4M89em"
       ],
@@ -403,30 +687,41 @@
       "isl_club_id": "1499",
       "pitchapi_club_id": "t_31fJv8",
       "club": "Odisha FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 620,
+      "matches_with_player_heatmaps": 5,
+      "players_with_heatmaps": 23,
+      "player_match_records": 78,
+      "action_count": 3080,
       "match_ids": [
-        "194658"
+        "194639",
+        "194647",
+        "194658",
+        "194673",
+        "194679"
       ],
       "player_ids": [
+        "p_02wCR8",
+        "p_03LY76",
         "p_0ATfau",
         "p_0IDiZW",
         "p_0WC0VI",
         "p_189wuO",
+        "p_1Q1T6n",
         "p_1wwBgn",
         "p_20gzqn",
         "p_29A7Lf",
         "p_2AJeVl",
         "p_2ODCaW",
         "p_2exh3X",
+        "p_30bhti",
         "p_31bVqq",
         "p_39BDPM",
+        "p_3MvLbC",
         "p_46n8dn",
+        "p_4FeP1x",
         "p_4KAqXP",
         "p_4MFaPA",
-        "p_4Q8iUr"
+        "p_4Q8iUr",
+        "p_4Y33Tn"
       ],
       "coverage": "partial_match_sample",
       "squad_complete": false,
@@ -437,23 +732,36 @@
       "isl_club_id": "506",
       "pitchapi_club_id": "t_1JhxSx",
       "club": "Mumbai City FC",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 745,
+      "matches_with_player_heatmaps": 7,
+      "players_with_heatmaps": 23,
+      "player_match_records": 109,
+      "action_count": 5062,
       "match_ids": [
-        "194663"
+        "194637",
+        "194649",
+        "194655",
+        "194663",
+        "194671",
+        "194675",
+        "194684"
       ],
       "player_ids": [
         "p_0OKnME",
+        "p_0R0M25",
         "p_0cc3nc",
         "p_17owpK",
+        "p_19Y9GH",
         "p_1K3oxI",
+        "p_1K4RH4",
         "p_1bLQK0",
         "p_1bpUDY",
         "p_1etcFS",
+        "p_1zrJLT",
+        "p_2NL7D0",
+        "p_2RObvL",
         "p_2owA2Z",
         "p_2vyChU",
+        "p_37SQjQ",
         "p_3MENtL",
         "p_3evSqx",
         "p_3pgGme",
@@ -471,26 +779,36 @@
       "isl_club_id": "2354",
       "pitchapi_club_id": "t_1ZNrIo",
       "club": "Inter Kashi",
-      "matches_with_player_heatmaps": 1,
-      "players_with_heatmaps": 16,
-      "player_match_records": 16,
-      "action_count": 770,
+      "matches_with_player_heatmaps": 6,
+      "players_with_heatmaps": 21,
+      "player_match_records": 96,
+      "action_count": 3544,
       "match_ids": [
-        "194660"
+        "194636",
+        "194646",
+        "194656",
+        "194660",
+        "194668",
+        "194683"
       ],
       "player_ids": [
         "p_0AgKfT",
         "p_0E9dKM",
         "p_0dCp2J",
+        "p_13Do9P",
+        "p_1dCoiZ",
         "p_1lyZTw",
         "p_1xzWv0",
         "p_25I2jn",
         "p_29mUSO",
         "p_2AeqRn",
+        "p_2Isfnv",
         "p_2REJcQ",
         "p_2UopLv",
         "p_2W1umR",
+        "p_2dIaZv",
         "p_2kap2U",
+        "p_31LADL",
         "p_31fKsq",
         "p_40XRMW",
         "p_4FdPun",

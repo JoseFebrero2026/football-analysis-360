@@ -2,6 +2,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
+const {frozenPlayerMapCatalogSetup}=require("./fixtures/isl-player-map-catalog.cjs");
 test("Bengaluru uses its club palette/crest; unavailable shots never occupy a whole pitch",
  {skip:!chrome&&"Requires Chromium",timeout:90000},
  async()=>withPage("demo-csu5.html?team=Bengaluru%20FC#rival",async({wait,evaluate})=>{
@@ -28,7 +29,7 @@ test("Bengaluru uses its club palette/crest; unavailable shots never occupy a wh
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").value'),"");
   assert.equal(await evaluate('document.querySelectorAll("#fa360PlayerHeatPitch svg,#fa360PlayerHeatPitchB svg").length'),0);
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),"https://www.indiansuperleague.com/matchcentre/194663");
- }));
+ },frozenPlayerMapCatalogSetup()));
 test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
  {skip:!chrome&&"Requires Chromium",timeout:90000},
  async()=>withPage("demo-csu5.html?team=Odisha%20FC#rival",async({wait,evaluate})=>{
@@ -45,4 +46,4 @@ test("Odisha and Mumbai switch crest colors without inheriting Bengaluru theme",
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatCompareSelect").value'),"");
   assert.equal(await evaluate('document.querySelectorAll("#fa360PlayerHeatPitch svg,#fa360PlayerHeatPitchB svg").length'),0);
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),"https://www.indiansuperleague.com/matchcentre/194663");
- }));
+ },frozenPlayerMapCatalogSetup()));

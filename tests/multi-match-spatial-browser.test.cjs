@@ -1,8 +1,9 @@
 /* Real, unchanged verified spatial evidence with a synthetic browser calendar.
- * The two extra Punjab fixtures exercise absent coverage, not new sports data.
+ * Legacy cases pin a reviewed seven-match catalog; the published-catalog case
+ * exercises all current files. Extra Punjab rows only test missing coverage.
  */
 const test=require("node:test"),assert=require("node:assert/strict");
-const fs=require("node:fs/promises"),path=require("node:path");
+const fs=require("node:fs/promises"),syncFs=require("node:fs"),path=require("node:path");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 const {mapCatalog,studyCatalog,PUNJAB_IDS,NO_MAP_KEY,PENDING_KEY,multiMatchSetup,expectedHeat}=require("./fixtures/multi-match-spatial.cjs");
 const options={skip:!chrome&&"Requiere Chromium",timeout:90000};
@@ -49,7 +50,7 @@ async function assertComparison(evaluate){
 }
 
 async function saveEvidence(send,evaluate,name,details={}){
- const {sourceIds=PUNJAB_IDS,...annotations}=details;
+ const {sourceIds=PUNJAB_IDS,sourceMapCatalog=mapCatalog,sourceCatalog="tests/fixtures/isl-player-map-catalog-2026-12-10.json",...annotations}=details;
  await evaluate("document.fonts.ready");
  await evaluate('Number(document.querySelector("#analysisOutput").dataset.selectionCount)>0?document.querySelector("#analysisCoverage").scrollIntoView({block:"start",behavior:"instant"}):window.scrollTo({top:0,behavior:"instant"})');
  await frame(evaluate);
@@ -60,8 +61,8 @@ async function saveEvidence(send,evaluate,name,details={}){
   commit:process.env.GITHUB_SHA||null,
   scope:"Acceptance fixture: unchanged verified spatial documents; synthetic calendar, not a verification of current fixtures",
   fixture:"tests/fixtures/multi-match-spatial.cjs",syntheticRows:[NO_MAP_KEY,PENDING_KEY],
-  realSpatialSources:sourceIds.map(id=>{const entry=mapCatalog.matches.find(match=>match.id===id);return {matchId:id,path:entry.path,sha256:entry.sha256}}),
-  sourceCatalog:"data/verified/isl-player-map-catalog.json",
+  realSpatialSources:sourceIds.map(id=>{const entry=sourceMapCatalog.matches.find(match=>match.id===id);return {matchId:id,path:entry.path,sha256:entry.sha256}}),
+  sourceCatalog,
   screenshot:name+".png",...live,...annotations
  },null,2));
 }
@@ -108,6 +109,24 @@ test("Campogramas: un partido, varios y todos recalculan celdas; la media usa so
  const query=await assertComparison(evaluate);
  assert.equal(query.get("mapBasis"),"per_match");assert.equal(query.get("mode"),"all");assert.equal(query.has("matches"),false);
 },multiMatchSetup()));
+
+test("Catálogo publicado: todos los mapas llegan al campograma sin ampliar la cobertura de remates ni pases",{...options,timeout:120000},async()=>withPage("analisis-partidos.html?mode=all",async({send,evaluate,wait})=>{
+ const published=JSON.parse(syncFs.readFileSync(path.join(__dirname,"../data/verified/isl-player-map-catalog.json"),"utf8"));
+ const ids=published.matches.map(entry=>entry.id),expected=expectedHeat(ids,null,published);
+ await wait(ready({heatMatches:ids.length,heatActions:expected.actions,shotMatches:2,shotsFor:75}));
+ assert.equal(await evaluate('Boolean(window.__frozenPlayerMapCatalog)'),false,"Este recorrido consulta el catálogo publicado sin sustituirlo");
+ await assertHeat(evaluate,expected);
+ const available=await evaluate('[...document.querySelector("#analysisMatch").options].filter(option=>option.value).map(option=>option.value)');
+ assert.ok(ids.every(id=>available.includes(id)),"Cada mapa publicado se puede elegir en el filtro");
+ assert.equal(await evaluate('document.querySelector("#analysisOutput").dataset.passMatches'),"0");
+ assert.equal(await evaluate('document.querySelectorAll("#analysisPassing svg").length'),0);
+ assert.equal(await evaluate('document.querySelector("#analysisPassingCard").hidden'),true);
+ await saveEvidence(send,evaluate,"multi-match-spatial-published-catalog",{sourceIds:ids,sourceMapCatalog:published,
+  sourceCatalog:"data/verified/isl-player-map-catalog.json",expected:{heatMatches:ids.length,heatActions:expected.actions,shotMatches:2,shotsFor:75},
+  interpretation:"Current local published catalog; all raw grid cells independently summed; navigation calendar remains synthetic"});
+ await choose(evaluate,"analysisBasis","per_match");
+ await assertHeat(evaluate,expected,"per_match");
+},multiMatchSetup({publishedMaps:true})));
 
 test("Campogramas: limpiar deja la muestra vacía; marcar todos conserva los encuentros sin evidencia",options,async()=>withPage(punjabRoute({mode:"all",matches:""}),async({evaluate,wait})=>{
  await wait(ready({selectionCount:4,heatMatches:2,heatActions:1412}));

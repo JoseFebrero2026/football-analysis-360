@@ -42,14 +42,14 @@ test("La portada no crea marcadores: el calculo auxiliar usa resultados disponib
 test("El balance de portada usa el paquete diario sin atribuirse posición oficial",()=>{
  assert.match(source,/currentEngine\.createCurrentResultsStore/);
  assert.match(source,/includeAdvanced:false/);
- assert.match(source,/Balance calculado de estos marcadores, no posición oficial de liga/);
+ assert.match(source,/Balance de los resultados incluidos\. Consulta la clasificación oficial para la posición de liga/);
  assert.doesNotMatch(source,/fc-goa-isl-2026-12-06/);
  assert.match(html,/Ver clasificación oficial ISL/);
- assert.match(html,/No se mostrarán contadores de liga hasta verificar/);
+ assert.match(html,/Cada indicador conserva su fecha de actualización/);
  assert.doesNotMatch(html,/id="visual"/);
  assert.doesNotMatch(html,/Laboratorio de análisis visual/);
  assert.match(html,/Jugadores e histórico/);
- assert.match(html,/Las estadísticas individuales ausentes no se sustituyen por estimaciones/);
+ assert.match(html,/Consulta de la cobertura individual de esta plantilla/);
  assert.doesNotMatch(source,/spatial-season-summary-v1/);
  assert.match(source,/metadata_reverified_at/);
 });
@@ -87,7 +87,7 @@ test("Los informes tienen acceso propio y distinguen público, privado y alcance
  assert.match(html,/fa360-home-routes\.js/);
  assert.doesNotMatch(html,/href="\.\/informe-rival-odisha\.html"/);
  assert.match(html,/Herramientas complementarias: informes PDF, vídeo/);
- assert.match(html,/quedan por contrastar su cobertura efectiva/);
+ assert.match(html,/Consulta dentro de tu sesión la cobertura de datos/);
 });
 test("El centro de scouting muestra planificación y encaje y conserva los enlaces existentes",()=>{
  const hub=fs.readFileSync(path.resolve(__dirname,"../scouting.html"),"utf8");
@@ -125,7 +125,7 @@ test("La portada prioriza exactamente cinco funciones y conserva las herramienta
 });
 
 
-test("El guion del 14 sigue el recorrido público y declara cobertura espacial por partido",()=>{
+test("El flujo de trabajo conserva los accesos públicos y declara cobertura espacial por partido",()=>{
  const route=html.match(/<section[^>]*id="guion-demo"[^>]*>([\s\S]*?)<\/section>/)?.[1];
  assert.ok(route,"Guion público visible");
  assert.ok(html.indexOf('id="guion-demo"')<html.indexOf('<details'),"El guion no depende del panel plegado");
@@ -136,7 +136,7 @@ test("El guion del 14 sigue el recorrido público y declara cobertura espacial p
  assert.match(route,/por PJ no equivale a por 90 minutos/);
  assert.match(route,/Preparar informe para el técnico/);
  assert.match(html,/href="\.\/piloto-isl\.html#actual">Comenzar por los resultados actuales/);
- assert.match(html,/ampliación pendiente de comprobar con sesión autorizada/);
+ assert.match(html,/Requiere una cuenta autorizada/);
  assert.match(html,/cobertura espacial actual se limita a partidos identificados/);
  assert.doesNotMatch(html,/No existe confirmación de eventos de pase/);
  assert.match(route,/id="demoHistoricalPassNetwork"/);

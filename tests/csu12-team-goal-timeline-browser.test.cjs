@@ -4,10 +4,9 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const {chrome,withPage}=require("./helpers/browser.cjs");
-const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified/isl-club-totals-current.json"),"utf8"));
-const totals=JSON.parse(fs.readFileSync(path.join(__dirname,"..",manifest.path),"utf8"));
-
 const goals=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified/isl-goal-events-2026-12-06.json"),"utf8"));
+const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified/isl-club-totals-current.json"),"utf8"));
+const snapshot=JSON.parse(fs.readFileSync(path.join(__dirname,"..",manifest.path),"utf8"));
 
 async function assertCommonScale(evaluate){
  const values=await evaluate('[...document.querySelectorAll("#compareGoalTimeline .compare-goal-value")].map(row=>({amount:Number(row.lastElementChild.textContent),width:parseFloat(row.querySelector(".compare-goal-fill").style.width)}))');
@@ -45,11 +44,12 @@ test("Comparativa ISL muestra goles por franjas y cobertura parcial, sin extrapo
   await wait('document.querySelector("#compareGoalTimeline").textContent.includes("7/7 partidos")');
   const complete=await evaluate('document.querySelector("#compareGoalTimeline").textContent');
   assert.match(complete,/5\/5 partidos/);
-  assert.ok((await evaluate('document.querySelector("#compareStatus").textContent')).includes(manifest.results_cutoff.split("-").reverse().join("/")));
+  assert.ok((await evaluate('document.querySelector("#compareStatus").textContent')).includes(snapshot.results_cutoff.split("-").reverse().join("/")));
   const current=await evaluate('[...document.querySelectorAll("#compareSummary .compare-team")].map(t=>[...t.querySelectorAll(".compare-indicator")].map(n=>[n.querySelector("small").textContent,n.querySelector("strong").textContent]))');
-  assert.deepEqual(current[0].find(x=>x[0]==="PJ"),["PJ",String(totals.clubs.find(c=>c.isl_club_id==="496").played)]);
-  assert.deepEqual(current[0].find(x=>x[0]==="Puntos"),["Puntos",String(totals.clubs.find(c=>c.isl_club_id==="496").points)]);
-  assert.deepEqual(current[1].find(x=>x[0]==="PJ"),["PJ",String(totals.clubs.find(c=>c.isl_club_id==="1499").played)]);
+  const goa=snapshot.clubs.find(c=>c.isl_club_id==="496"),odisha=snapshot.clubs.find(c=>c.isl_club_id==="1499");
+  assert.deepEqual(current[0].find(x=>x[0]==="PJ"),["PJ",String(goa.played)]);
+  assert.deepEqual(current[0].find(x=>x[0]==="Puntos"),["Puntos",String(goa.points)]);
+  assert.deepEqual(current[1].find(x=>x[0]==="PJ"),["PJ",String(odisha.played)]);
   assert.match(complete,/corte 2026-12-06/);
 
   assert.match(complete,/Ambos conjuntos disponen de la cronología completa/);

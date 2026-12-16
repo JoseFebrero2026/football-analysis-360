@@ -6,7 +6,7 @@ import {validatePlayerMapCatalog,validatePlayerMapEvidence,validatePlayerMapStru
  canonicalPlayerMapTeam,playerMapTeam,playerMapEntriesForTeam} from "../fa360/isl-player-map-catalog.js";
 
 const root=new URL("../",import.meta.url),read=path=>readFileSync(new URL(path,root));
-const catalog=JSON.parse(read("data/verified/isl-player-map-catalog.json"));
+const catalog=JSON.parse(read("tests/fixtures/isl-player-map-catalog-2026-12-10.json"));
 const documents=new Map(catalog.matches.map(entry=>[entry.id,JSON.parse(read(entry.path))]));
 const fixture=(id="194663")=>[structuredClone(documents.get(id)),structuredClone(catalog.matches.find(entry=>entry.id===id))];
 

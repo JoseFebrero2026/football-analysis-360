@@ -1,4 +1,4 @@
-/* FOOTBALL ANALYSIS 360° — Portada CSU 14 diciembre 2026.
+/* FOOTBALL ANALYSIS 360° — Acceso a análisis, scouting e informes.
    Solo datos públicos y procedencia por fuente. Sin ejemplos estadísticos ficticios.
  */
 (function(window){
@@ -60,14 +60,14 @@ function renderCurrentLeague(state){
  if(!stats||!stats.played){
   for(const id of ["liveGames","liveWins","liveDraws","liveLosses"])put(id,"—");
   put("clubVerifiedTag",state.loading?"ISL 2026/27 · consultando":"Resultados · N/D");
-  put("leagueAuditNote","No hay un balance verificable de FC Goa en el archivo recibido. Las cifras ausentes no se sustituyen por cero.");
+  put("leagueAuditNote",state.loading?"Comprobando los resultados incluidos de FC Goa…":"Balance de FC Goa no disponible en el archivo consultado.");
   put("leagueSource","Fuente y fecha de resultados no disponibles.");renderMatches({games:[],message:state.loading?"Consultando resultados…":"N/D · No hay un archivo válido de resultados para FC Goa."});return;
  }
  put("liveGames",stats.played);put("liveWins",stats.wins);put("liveDraws",stats.draws);put("liveLosses",stats.losses);
  put("liveCoverage","Último resultado incluido: "+currentEngine.formatCurrentDay(context.cut)+" · copia consultada "+currentEngine.formatCurrentStamp(context.checkedAt)+". "+context.message);
  put("clubVerifiedTag","Resultados · "+currentEngine.formatCurrentDay(context.cut));
  put("leagueAuditNote","FC Goa · "+stats.played+" partidos incluidos, "+stats.points+" puntos, goles "+stats.goals_for+"–"+stats.goals_against+
-  ". Balance calculado de estos marcadores, no posición oficial de liga. Cronologías y estadísticas avanzadas conservan sus propios cortes.");
+  ". Balance de los resultados incluidos. Consulta la clasificación oficial para la posición de liga. Cada indicador avanzado conserva su fecha de referencia.");
  const games=currentEngine.latestCurrentMatches(data,"FC GOA",5).map(g=>{
   const home=String(g.home_id)===String(stats.isl_club_id),gf=home?g.home_goals:g.away_goals,ga=home?g.away_goals:g.home_goals;
   return {date:g.date,home:g.home,away:g.away,homeGoals:g.home_goals,awayGoals:g.away_goals,result:gf>ga?"V":gf===ga?"E":"D",source_url:g.source_url};
@@ -89,7 +89,7 @@ async function loadCurrentLeague(engine){
 }
 function setWatermark(){
  const mark=$("homeWatermark");if(mark)mark.textContent="FA360";
- put("crestSource","Marca independiente FA360 · ISL como liga piloto · FC Goa solo como ejemplo.");
+ put("crestSource","Marca independiente FA360 · Liga piloto ISL 2026/27.");
 }
 function renderVideos(data){
  const root=$("videoItems");root.replaceChildren();
@@ -101,7 +101,7 @@ function renderVideos(data){
   const a=document.createElement("a");a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";
   const name=document.createElement("strong");name.textContent=v.title;
   const small=document.createElement("small");small.textContent="ISL oficial · "+dateSpanish(v.published)+
-   " · enlace externo, no alojamos ni editamos el vídeo";
+   " · Abrir en YouTube";
   a.append(name,small);root.append(a);
  }
  put("videosSource","Fuente: canal oficial ISL en YouTube · "+data.items.length+" enlaces archivados · corte "+dateSpanish(data.updated_at));
@@ -110,14 +110,14 @@ function renderRoster(data){
  if(data?.schema!=="fa360.club-roster-snapshot-v1"||data.team!=="FC GOA")throw Error("Origen de plantilla incorrecto");
  const verified=data.players?.length||0;
  put("rosterCount",verified+" nombres registrados");
- put("rosterCoverage",(data.with_individual_metrics||0)+" con métricas individuales verificadas; no se generan radares sin datos.");
+ put("rosterCoverage",(data.with_individual_metrics||0)+" con métricas individuales verificadas en este archivo.");
 }
 function boot(){
  setWatermark();
  $("homeResultsRefresh")?.addEventListener("click",()=>loadCurrentLeague().catch(e=>showErr("liveCoverage",e.message)));
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastResultsConsult>=15*60*1000)loadCurrentLeague().catch(e=>showErr("liveCoverage",e.message))});
  const actions=[
-  [null,loadCurrentLeague,"liveCoverage","No se pueden verificar los resultados diarios de FC Goa. El contador permanece vacío."],
+  [null,loadCurrentLeague,"liveCoverage","No se han podido consultar los resultados de FC Goa. Usa «Volver a consultar resultados»."],
   [URLS.videos,renderVideos,"videoItems","Catálogo de vídeos oficiales inaccesible."],
   [URLS.players,renderRoster,"rosterCoverage","Plantilla no accesible."]
  ];
