@@ -47,6 +47,15 @@ test("SC Delhi has exactly the documented Sporting Club Delhi provider identity"
  entry.teams[1].id="t_wrong";assert.throws(()=>validatePlayerMapEvidence(doc,entry));
 });
 
+
+test("Mohun Bagan abbreviation is permitted only with its verified provider team ID",()=>{
+ assert.equal(canonicalPlayerMapTeam("Mohun Bagan SG","t_3p0lpu"),"Mohun Bagan Super Giant");
+ for(const id of [undefined,null,"t_wrong","t_2YlYYn","t_3p0lpu2"])
+  assert.equal(canonicalPlayerMapTeam("Mohun Bagan SG",id),null);
+ assert.equal(canonicalPlayerMapTeam("Mohun Bagan Super Giant","t_3p0lpu"),"Mohun Bagan Super Giant");
+ assert.equal(canonicalPlayerMapTeam("Mohun Bagan SG ", "t_3p0lpu"),null);
+});
+
 test("a compatible additional match does not require adding its ID to a code whitelist",()=>{
  const next=structuredClone(catalog),[doc,entry]=fixture("194663");
  Object.assign(entry,{id:"299999",providerMatchId:"m_NewSample",path:"./data/verified/player-maps/isl-player-action-heatmaps-299999.json"});
