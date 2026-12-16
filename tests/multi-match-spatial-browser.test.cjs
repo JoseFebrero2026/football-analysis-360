@@ -531,7 +531,7 @@ test("ISL actual: remate clickable muestra identidad y mapa del jugador, red rea
  assert.deepEqual(drawing.laneCards.map(x=>x.lane),["0","1","2"]);
  assert.ok(drawing.laneCards.every(x=>x.pct?.includes("%")));
  const source=shots[0],eventId=game.id+":"+source.id;
- await evaluate('document.querySelector("#analysisShotsFor [data-event-id='+JSON.stringify(eventId)+']").click()');
+ await evaluate('document.querySelector('+JSON.stringify('#analysisShotsFor [data-event-id="'+eventId+'"]')+').click()');
  const detail=await evaluate('({text:document.querySelector("#analysisShotsForDetail").textContent,buttons:[...document.querySelectorAll("#analysisShotsForDetail button")].map(x=>x.textContent),eventId:document.querySelector("#analysisShotsFor [aria-pressed=true]")?.dataset.eventId})');
  assert.equal(detail.eventId,eventId);
  assert.ok(detail.text.includes(source.playerName),"El punto conserva el rematador original");
