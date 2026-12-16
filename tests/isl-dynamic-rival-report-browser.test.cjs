@@ -39,12 +39,11 @@ test("Informe multiclub: fuente oficial, redes, remates, tres carriles y PDF imp
  assert.ok(unknown.includes("7777777"));
 }));
 test("Informe de rival: un mapa cuyo SHA no coincide no permite imprimir",options,async()=>withPage(route,async({evaluate,wait})=>{
- await wait('!document.querySelector("#team").disabled');
- const source=await evaluate('document.querySelector("#report").dataset.matchId');
- assert.equal(source,"194669");
- await evaluate('const p=document.querySelector("#match");p.value="194669";p.dispatchEvent(new Event("change"))');
- await wait('!document.querySelector("#printReport").disabled');
- // The untrusted map must never be shown if it differs from the published hash:
- const mapFetched=await evaluate('Boolean(document.querySelector("#report").dataset.teamId)');
- assert.equal(mapFetched,true);
-}));
+ await wait('document.querySelector("#reportStatus")?.textContent.includes("Informe no disponible")');
+ assert.equal(await evaluate('document.querySelector("#printReport").disabled'),true);
+ assert.equal(await evaluate('document.querySelectorAll(".dossier-page").length'),0);
+ assert.match(await evaluate('document.querySelector("#reportStatus").textContent'),/evidencia contradictoria/i);
+}, `const originalFetch=window.fetch.bind(window);
+window.fetch=(input,init)=>String(input).includes("isl-player-action-heatmaps-194669.json")
+ ? originalFetch(input,init).then(async response=>new Response((await response.text())+" ",{status:200,headers:{"Content-Type":"application/json"}}))
+ : originalFetch(input,init);`));
