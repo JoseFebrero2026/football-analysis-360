@@ -2,6 +2,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
+const {frozenPlayerMapCatalogSetup}=require("./fixtures/isl-player-map-catalog.cjs");
 test("FC Goa: dos jugadores, dos mapas y tres franjas; limpiar al cambiar equipo",
  {skip:!chrome&&"Requiere Chromium",timeout:60000},
  async()=>withPage("demo-csu5.html?team=FC%20GOA#rival",async({wait,evaluate})=>{
@@ -28,4 +29,4 @@ test("FC Goa: dos jugadores, dos mapas y tres franjas; limpiar al cambiar equipo
   await evaluate('document.querySelector("#team").value="Odisha FC";document.querySelector("#team").dispatchEvent(new Event("change"))');
   await wait('document.querySelector("#fa360PlayerHeatSelect").options.length===17 && document.querySelector("#fa360PlayerHeatComparison").hidden');
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitchB svg")===null'),true);
- }));
+ },frozenPlayerMapCatalogSetup()));

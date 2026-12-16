@@ -1,0 +1,1329 @@
+{
+  "schema": "fa360.isl.player-map-coverage-review-v1",
+  "competition": "IND_1_super-league",
+  "season": "2026/27",
+  "reviewedOn": "2026-12-16",
+  "scope": "Muestras individuales de acciones con balón por partido. La cobertura se limita a los partidos identificados y no acredita plantillas completas, minutos, remates ni cobertura de temporada.",
+  "sourceForm": "31 new normalized per-match exports validated against retained raw provider envelopes, plus seven immutable previously reviewed exports. Six historical matches were reacquired and their spatial content and player identity are unchanged.",
+  "workflow": {
+    "id": 49673731424,
+    "url": "https://github.com/JoseFebrero2026/football-analysis-360/actions/runs/49673731424",
+    "head_sha": "8c20beb8fb3f7927f1d37650ef9089ea35cc32b0"
+  },
+  "artifact": {
+    "id": 16942343964,
+    "name": "fa360-isl-evidence-review",
+    "size_in_bytes": 1322721,
+    "created_at": "2026-12-15T23:28:04Z",
+    "expires_at": "2027-01-14T23:28:02Z",
+    "sha256": "369e7b8dc96ae8a7f6c81070ea12f0326cba3e3a884a3edd8800b5ed708e05c0",
+    "hash_verified": true,
+    "raw_provider_responses_in_archive": true
+  },
+  "acquisitionReport": {
+    "sha256": "af5b1b947f72d4880b050ec1d2c1bce2bcc3736cf77a4291a3413edb8ccc3f41",
+    "originalFileName": "acquisition-report.json",
+    "started_at": "2026-12-15T23:26:28.313Z",
+    "finished_at": "2026-12-15T23:28:02.050Z",
+    "capturedMatchCount": 44,
+    "validatedMatchCount": 37,
+    "excludedMatchCount": 7
+  },
+  "providerTerms": {
+    "url": "https://pitchapi.dev/terms",
+    "version": "2026-12-11",
+    "reviewedOn": "2026-12-16",
+    "documentedPermission": "Provider terms permit commercial use, redistribution and derivative outputs; underlying third-party competition-data rights are not transferred by the provider."
+  },
+  "officialMapping": {
+    "sourceUrl": "https://www.indiansuperleague.com/schedule-fixtures",
+    "captureSha256": "26916a2e9e10e43d84aaa199fdefd0d2f900524238d8a8dc1053fe80cf61eabb",
+    "mappingSha256": "38fa97e3ec9cd068c608974797abd12bd290a16067d807a33b8de4ec9805812e",
+    "matchedBaselineResults": 53,
+    "resultsCutoff": "2026-12-14",
+    "method": "Exact date, official club IDs mapped from the original reviewed catalog, provider club IDs and full-time score. No fuzzy player-name join."
+  },
+  "capturedTimes": {
+    "sourceFetchedAtMin": "2026-12-15T23:26:29.391Z",
+    "sourceFetchedAtMax": "2026-12-15T23:28:00.488Z",
+    "reviewDateTimeZone": "Europe/Madrid",
+    "sourceTimestampsTimeZone": "UTC"
+  },
+  "files": [
+    {
+      "matchId": "194634",
+      "providerMatchId": "m_1rdrZ8",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194634.json",
+      "sha256": "e408f05f5547c9fee006a02a2a107efa8a1abf0eb2f7c8882bb97214088bf9aa",
+      "fetchedAt": "2026-12-15T23:26:29.391Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1rdrZ8/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1rdrZ8-heatmaps.json",
+      "rawSha256": "71567e262f16c23f3ad25bb28aba403e224a6ead0091e080b401c3120bc8ca17",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194634",
+      "coverage": {
+        "players": 30,
+        "actions": 1593
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_0J0C1F",
+          "isl_club_id": "656",
+          "players": 14,
+          "actions": 983,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2YlYYn",
+          "isl_club_id": "3234",
+          "players": 16,
+          "actions": 610,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194635",
+      "providerMatchId": "m_2LQy0D",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194635.json",
+      "sha256": "a3969e0dc85ba9071d111f4290e7d3194349c53178c8231aea96e2bea59f2ab2",
+      "fetchedAt": "2026-12-15T23:26:31.639Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2LQy0D/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2LQy0D-heatmaps.json",
+      "rawSha256": "cc6b0ad11824c37109023d7bcc4a571e1cfff5ac4845b17d872604add2199a75",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194635",
+      "coverage": {
+        "players": 32,
+        "actions": 1460
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 16,
+          "actions": 693,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1951NX",
+          "isl_club_id": "505",
+          "players": 16,
+          "actions": 767,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194636",
+      "providerMatchId": "m_4JDrjL",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194636.json",
+      "sha256": "6420608ac2f1bc5290b755e58bb69a59d407546afccf41ae8a91c39a45d65ba5",
+      "fetchedAt": "2026-12-15T23:26:33.756Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4JDrjL/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4JDrjL-heatmaps.json",
+      "rawSha256": "6daf9ae16f0c512f3f49266d00e559ff01e2c5b60e5cd96afe41ce5fd70ab422",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194636",
+      "coverage": {
+        "players": 32,
+        "actions": 1421
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1ZNrIo",
+          "isl_club_id": "2354",
+          "players": 16,
+          "actions": 683,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 16,
+          "actions": 738,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194637",
+      "providerMatchId": "m_3zUwGG",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194637.json",
+      "sha256": "33fa4715d4dffeab5769f16f7dc52977b96804a75d689eca2f9f6cc3c6b31e59",
+      "fetchedAt": "2026-12-15T23:26:35.910Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3zUwGG/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3zUwGG-heatmaps.json",
+      "rawSha256": "678c615be7000fc4fd3a37a6a44d980204e9c7fd604c999efce106b5b8f91f4e",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194637",
+      "coverage": {
+        "players": 31,
+        "actions": 1281
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_3ZGFQS",
+          "isl_club_id": "1101",
+          "players": 15,
+          "actions": 551,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 16,
+          "actions": 730,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194639",
+      "providerMatchId": "m_3iIr91",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194639.json",
+      "sha256": "80775058494a579399aa1d7ff84aec9e4565764e877e51ec605a5ab0f3bd1304",
+      "fetchedAt": "2026-12-15T23:26:38.037Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3iIr91/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3iIr91-heatmaps.json",
+      "rawSha256": "15511c48fc77bed2cd802b7384b1dc01663ba03caba179094743155fb0e89429",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194639",
+      "coverage": {
+        "players": 31,
+        "actions": 1410
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1LbDuV",
+          "isl_club_id": "1252",
+          "players": 15,
+          "actions": 750,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_31fJv8",
+          "isl_club_id": "1499",
+          "players": 16,
+          "actions": 660,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194642",
+      "providerMatchId": "m_3olGNF",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194642.json",
+      "sha256": "775b72a3a56fb3459ad7876ee3acb4b6a1b1fa2faa69a8b63cf6a27993965712",
+      "fetchedAt": "2026-12-15T23:26:42.234Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3olGNF/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3olGNF-heatmaps.json",
+      "rawSha256": "4b9c9dd521654398c73f19fed40235ead7b62068e18930295589795e50de3b76",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194642",
+      "coverage": {
+        "players": 32,
+        "actions": 1514
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_0J0C1F",
+          "isl_club_id": "656",
+          "players": 16,
+          "actions": 764,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1951NX",
+          "isl_club_id": "505",
+          "players": 16,
+          "actions": 750,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194643",
+      "providerMatchId": "m_4KzdAc",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194643.json",
+      "sha256": "663159802b7655f8db372a0f1927302672cfeeff05cf9af31a1afdc2d824e874",
+      "fetchedAt": "2026-12-15T23:26:44.323Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4KzdAc/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4KzdAc-heatmaps.json",
+      "rawSha256": "f52face77e0062e1901e275960eaa38e786220fdbb66954da387c206279a2698",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194643",
+      "coverage": {
+        "players": 31,
+        "actions": 1406
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_3ZGFQS",
+          "isl_club_id": "1101",
+          "players": 16,
+          "actions": 659,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1VMgwm",
+          "isl_club_id": "1102",
+          "players": 15,
+          "actions": 747,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194644",
+      "providerMatchId": "m_2h6O72",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194644.json",
+      "sha256": "989630cda4b5815c566bc120c0774a42e092fc8fff5b31199399cdfff7ca1b00",
+      "fetchedAt": "2026-12-15T23:26:46.449Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2h6O72/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2h6O72-heatmaps.json",
+      "rawSha256": "50993032cbfc557d57c258fc39eb8135a30271cf45fe3982ab4264cb796be818",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194644",
+      "coverage": {
+        "players": 30,
+        "actions": 1288
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 14,
+          "actions": 633,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 16,
+          "actions": 655,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194646",
+      "providerMatchId": "m_0KOdj3",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194646.json",
+      "sha256": "3060a662e394a3ddef1992b2f80b99ae3ac2068ef6afad5ba2c8a3f3d5b51c71",
+      "fetchedAt": "2026-12-15T23:26:50.683Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_0KOdj3/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_0KOdj3-heatmaps.json",
+      "rawSha256": "87720ec3a169b7599cd2418548f9a620a4ff78a21f687440ee3ba711295dd51d",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194646",
+      "coverage": {
+        "players": 32,
+        "actions": 1446
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1ZNrIo",
+          "isl_club_id": "2354",
+          "players": 16,
+          "actions": 726,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1VMgwm",
+          "isl_club_id": "1102",
+          "players": 16,
+          "actions": 720,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194647",
+      "providerMatchId": "m_2jOcWo",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194647.json",
+      "sha256": "fb8be99d6c600b163b471d1e3c11b30a1e062d6f0f59321a3cad9fe39e352fab",
+      "fetchedAt": "2026-12-15T23:26:52.784Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2jOcWo/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2jOcWo-heatmaps.json",
+      "rawSha256": "76aaa8c7986f47d40f96290bafee983b6538b1959c347956733b08f18abb25ff",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194647",
+      "coverage": {
+        "players": 29,
+        "actions": 1235
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_31fJv8",
+          "isl_club_id": "1499",
+          "players": 15,
+          "actions": 534,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 14,
+          "actions": 701,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194649",
+      "providerMatchId": "m_1TruhJ",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194649.json",
+      "sha256": "d231b975d612e95471e455610888ba360c01e0941e9f459056a66067644ff62f",
+      "fetchedAt": "2026-12-15T23:26:57.020Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1TruhJ/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1TruhJ-heatmaps.json",
+      "rawSha256": "43150c21025de26cca38d923ba663daa0e43832500cfa851a5b8de00ce72bfdd",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194649",
+      "coverage": {
+        "players": 30,
+        "actions": 1444
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 15,
+          "actions": 733,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 15,
+          "actions": 711,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194652",
+      "providerMatchId": "m_2SkZH1",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194652.json",
+      "sha256": "65ecb8ace3b3721ee59a4685f084a3a34fec83864559ab0ea40f4ceb4d53ae4a",
+      "fetchedAt": "2026-12-15T23:27:01.251Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2SkZH1/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2SkZH1-heatmaps.json",
+      "rawSha256": "b12a9f027fb1771652929eca88229ddc9b5008df8e229bc3a74049c3dff73c27",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194652",
+      "coverage": {
+        "players": 30,
+        "actions": 1314
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 14,
+          "actions": 512,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_0J0C1F",
+          "isl_club_id": "656",
+          "players": 16,
+          "actions": 802,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194653",
+      "providerMatchId": "m_1TjfEG",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194653.json",
+      "sha256": "5f41454603f0b09c00383e23aa148271c630cbb0d94f79ed8ee1a4e40b5af66b",
+      "fetchedAt": "2026-12-15T23:27:03.485Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1TjfEG/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1TjfEG-heatmaps.json",
+      "rawSha256": "843ef43198e373648796fe3220b1c6dc9b7b594ef7145eb538ce1143eb5e1a82",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194653",
+      "coverage": {
+        "players": 30,
+        "actions": 1283
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1951NX",
+          "isl_club_id": "505",
+          "players": 15,
+          "actions": 740,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 15,
+          "actions": 543,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194655",
+      "providerMatchId": "m_4NSDAt",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194655.json",
+      "sha256": "81ae448c295e23bdde3da534f8808d649ce5b133d90e890e9b7e3931d600ff83",
+      "fetchedAt": "2026-12-15T23:27:05.625Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4NSDAt/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4NSDAt-heatmaps.json",
+      "rawSha256": "520f92382cbbf1512033dd53c55242f30b2eaa8243413917df34aa4f9024ab18",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194655",
+      "coverage": {
+        "players": 31,
+        "actions": 1418
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 15,
+          "actions": 649,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2YlYYn",
+          "isl_club_id": "3234",
+          "players": 16,
+          "actions": 769,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194656",
+      "providerMatchId": "m_2Ym50i",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194656.json",
+      "sha256": "3aac5ee7dadf31dc58048af11a193a04d11d7c4dd9cfb6e9130f1688de37be7d",
+      "fetchedAt": "2026-12-15T23:27:07.733Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2Ym50i/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2Ym50i-heatmaps.json",
+      "rawSha256": "b7631b2baaa9c3ad65ca436f7fe2892a3bf84885a4a8c900727146a28e19b2fd",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194656",
+      "coverage": {
+        "players": 31,
+        "actions": 1343
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1ZNrIo",
+          "isl_club_id": "2354",
+          "players": 16,
+          "actions": 428,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 15,
+          "actions": 915,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194657",
+      "providerMatchId": "m_3qmglf",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194657.json",
+      "sha256": "51b60d9de80ebcce90e04c335b4f9f527fdae1fe976e181233bde5f5cc405452",
+      "fetchedAt": "2026-12-15T23:27:09.854Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3qmglf/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3qmglf-heatmaps.json",
+      "rawSha256": "0067b5f629dfb45e85c6b0f9aede276ab2a6e98e965d37183c04598a26be1241",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194657",
+      "coverage": {
+        "players": 31,
+        "actions": 1193
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_3ZGFQS",
+          "isl_club_id": "1101",
+          "players": 15,
+          "actions": 688,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 16,
+          "actions": 505,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194659",
+      "providerMatchId": "m_2PtllL",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194659.json",
+      "sha256": "ad3f4c84ad276914f73abb6b18917dda4279494e7448a08a255f8d75e2763d7b",
+      "fetchedAt": "2026-12-15T23:27:11.978Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2PtllL/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2PtllL-heatmaps.json",
+      "rawSha256": "9096014cd24ea4bf183cc14fcca02a252e6bf2003ef8b029a9a1bb61ab322c05",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194659",
+      "coverage": {
+        "players": 30,
+        "actions": 1374
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 15,
+          "actions": 731,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_0J0C1F",
+          "isl_club_id": "656",
+          "players": 15,
+          "actions": 643,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194662",
+      "providerMatchId": "m_06arYD",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194662.json",
+      "sha256": "7908255b82f9bdb616d26a048d13d3253a179a3c7ec704beeb68578b194fdddb",
+      "fetchedAt": "2026-12-15T23:27:18.335Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_06arYD/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_06arYD-heatmaps.json",
+      "rawSha256": "985412a817edea0a4c76b538fa018993746c2e8d368112ffffb739895d1f55a6",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194662",
+      "coverage": {
+        "players": 30,
+        "actions": 1393
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1VMgwm",
+          "isl_club_id": "1102",
+          "players": 14,
+          "actions": 804,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2YlYYn",
+          "isl_club_id": "3234",
+          "players": 16,
+          "actions": 589,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194665",
+      "providerMatchId": "m_1NLf0Y",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194665.json",
+      "sha256": "5f81cf66c6f1b3ae25217d6b5c42e406527309a504572c6f15e643fcc189cc74",
+      "fetchedAt": "2026-12-15T23:27:24.645Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1NLf0Y/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1NLf0Y-heatmaps.json",
+      "rawSha256": "58c488fd9a9a35a71cc7179d645f62711c5c6dbf190181cf7d11770a13ec16b1",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194665",
+      "coverage": {
+        "players": 29,
+        "actions": 1371
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 13,
+          "actions": 760,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 16,
+          "actions": 611,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194667",
+      "providerMatchId": "m_3XVi4w",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194667.json",
+      "sha256": "9b69df96758605083fa0e64699246383955f91dac46ec20829ce6d0f0b8df2d1",
+      "fetchedAt": "2026-12-15T23:27:26.750Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3XVi4w/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3XVi4w-heatmaps.json",
+      "rawSha256": "263504335502c6137ae871da3170825b1f6180a672a3934561fa63b8232b49dc",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194667",
+      "coverage": {
+        "players": 28,
+        "actions": 1216
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 16,
+          "actions": 672,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2YlYYn",
+          "isl_club_id": "3234",
+          "players": 12,
+          "actions": 544,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194668",
+      "providerMatchId": "m_25DI9M",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194668.json",
+      "sha256": "430804572de4bf848e012b8899b55371fadaaedd5eb367a1c1988deffd6055b0",
+      "fetchedAt": "2026-12-15T23:27:28.850Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_25DI9M/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_25DI9M-heatmaps.json",
+      "rawSha256": "e6454a27aad9d743ab385610c960f155a45d4c821ed647fef9c7712e9ab5e35e",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194668",
+      "coverage": {
+        "players": 30,
+        "actions": 1070
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1ZNrIo",
+          "isl_club_id": "2354",
+          "players": 16,
+          "actions": 507,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_3ZGFQS",
+          "isl_club_id": "1101",
+          "players": 14,
+          "actions": 563,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194671",
+      "providerMatchId": "m_1K891M",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194671.json",
+      "sha256": "1bc31a91e08baa1d45e7fdb240ba568a54fdd5dd4d22428352491c526f578328",
+      "fetchedAt": "2026-12-15T23:27:30.978Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1K891M/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1K891M-heatmaps.json",
+      "rawSha256": "be062f2e5ed201c5c4d5ed4e65fc50c730c95dbc6a737353c8e48370bb0e986d",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194671",
+      "coverage": {
+        "players": 31,
+        "actions": 1501
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1951NX",
+          "isl_club_id": "505",
+          "players": 16,
+          "actions": 716,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 15,
+          "actions": 785,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194673",
+      "providerMatchId": "m_4Kj4n3",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194673.json",
+      "sha256": "b503806ec8b6775cc4ac2a16cd4213352e135a7b637ad08eaa60d1070677d392",
+      "fetchedAt": "2026-12-15T23:27:37.301Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4Kj4n3/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4Kj4n3-heatmaps.json",
+      "rawSha256": "3df58058314547d1e004f10b58cb67a35328c40402cfe5b1aebd7da2ffb2adcd",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194673",
+      "coverage": {
+        "players": 31,
+        "actions": 1532
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_31fJv8",
+          "isl_club_id": "1499",
+          "players": 15,
+          "actions": 652,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_0J0C1F",
+          "isl_club_id": "656",
+          "players": 16,
+          "actions": 880,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194674",
+      "providerMatchId": "m_4LIPYd",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194674.json",
+      "sha256": "217442160b1c6cd77056c8053da615dd24ca5dec2b885a6324c2d75aad017388",
+      "fetchedAt": "2026-12-15T23:27:39.394Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4LIPYd/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4LIPYd-heatmaps.json",
+      "rawSha256": "2c23f68178abe0714a18f5929c562e24bdbb4c371737f741829659d3da975b7d",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194674",
+      "coverage": {
+        "players": 31,
+        "actions": 1518
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1VMgwm",
+          "isl_club_id": "1102",
+          "players": 15,
+          "actions": 845,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1LbDuV",
+          "isl_club_id": "1252",
+          "players": 16,
+          "actions": 673,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194675",
+      "providerMatchId": "m_2u1UdS",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194675.json",
+      "sha256": "d8bed09116d4ec83ef90f449ad6b75d204623cf0d942089cb46d62fc8bfc3702",
+      "fetchedAt": "2026-12-15T23:27:41.492Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2u1UdS/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2u1UdS-heatmaps.json",
+      "rawSha256": "aeb5964d40e66b90c1dbd98184a790629b285e88e3ea7527161548f1b6d7d24a",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194675",
+      "coverage": {
+        "players": 32,
+        "actions": 1400
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 16,
+          "actions": 771,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 16,
+          "actions": 629,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194678",
+      "providerMatchId": "m_0rsI6c",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194678.json",
+      "sha256": "7510fccb7c6331fa3381b54faff364c512ec1fb1dc27f3707afec8b01a838c1d",
+      "fetchedAt": "2026-12-15T23:27:45.702Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_0rsI6c/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_0rsI6c-heatmaps.json",
+      "rawSha256": "4e6ffee821884eeab4ea3669ca0a28453605b51b88b69e63219501541cf9185f",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194678",
+      "coverage": {
+        "players": 30,
+        "actions": 1344
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 15,
+          "actions": 579,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1951NX",
+          "isl_club_id": "505",
+          "players": 15,
+          "actions": 765,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194679",
+      "providerMatchId": "m_3qXq78",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194679.json",
+      "sha256": "fd2bb02f7b690bbdecc07b870c0d63c35076b97f4f8df96bf99827e03e597168",
+      "fetchedAt": "2026-12-15T23:27:47.813Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_3qXq78/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_3qXq78-heatmaps.json",
+      "rawSha256": "82ba73b9be0df8603c1c7192d0524983754dd80186b87303e6f020bd3da1fdb0",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194679",
+      "coverage": {
+        "players": 32,
+        "actions": 1295
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_31fJv8",
+          "isl_club_id": "1499",
+          "players": 16,
+          "actions": 614,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2KWKFi",
+          "isl_club_id": "496",
+          "players": 16,
+          "actions": 681,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194681",
+      "providerMatchId": "m_2tQSuq",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194681.json",
+      "sha256": "dea73a2f490765471d340dd20ad4ed2986dc47ecd4fb7052d1d6edaa3ec0de83",
+      "fetchedAt": "2026-12-15T23:27:49.929Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_2tQSuq/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_2tQSuq-heatmaps.json",
+      "rawSha256": "9245106dd005aab40dc14f7f163389d3a8043d955be27387ad5ae02de960351a",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194681",
+      "coverage": {
+        "players": 31,
+        "actions": 1366
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 16,
+          "actions": 657,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_2YlYYn",
+          "isl_club_id": "3234",
+          "players": 15,
+          "actions": 709,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194683",
+      "providerMatchId": "m_1X24xc",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194683.json",
+      "sha256": "3542455440afeb49e0b94e50fbe78fcebb57b0d24752d1389aca5117ff0d9e6c",
+      "fetchedAt": "2026-12-15T23:27:54.142Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1X24xc/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1X24xc-heatmaps.json",
+      "rawSha256": "860794ba3f5eee11ab7f8e52445132ea23d0515c00d0bf2a566ee12c11137412",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194683",
+      "coverage": {
+        "players": 32,
+        "actions": 1181
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1ZNrIo",
+          "isl_club_id": "2354",
+          "players": 16,
+          "actions": 430,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_115a7W",
+          "isl_club_id": "504",
+          "players": 16,
+          "actions": 751,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194684",
+      "providerMatchId": "m_4MNzpO",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194684.json",
+      "sha256": "5dda7259c3af4ca616af63340eb05392edfd41042a12b284be303f5fac6234e1",
+      "fetchedAt": "2026-12-15T23:27:56.243Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_4MNzpO/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_4MNzpO-heatmaps.json",
+      "rawSha256": "00807280c1f01ae59e57e8cb50800f9ba37fb6e7a0a0213d8fece67c438f36f4",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194684",
+      "coverage": {
+        "players": 31,
+        "actions": 1289
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_1JhxSx",
+          "isl_club_id": "506",
+          "players": 16,
+          "actions": 813,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1VMgwm",
+          "isl_club_id": "1102",
+          "players": 15,
+          "actions": 476,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    },
+    {
+      "matchId": "194686",
+      "providerMatchId": "m_1jZS2n",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194686.json",
+      "sha256": "f93c64fe780fde3101c01da142c3d13582d5136a7718025e90b7d7d9b0b6adaa",
+      "fetchedAt": "2026-12-15T23:28:00.488Z",
+      "sourceEndpoint": "https://api.pitchapi.dev/v1/matches/m_1jZS2n/heatmaps?frame=acting_ltr",
+      "rawArtifactMember": "m_1jZS2n-heatmaps.json",
+      "rawSha256": "c635be82db3b2d10d872e1a78f86edcf320a8be0d173181411594c0e20c4ee62",
+      "officialUrl": "https://www.indiansuperleague.com/matchcentre/194686",
+      "coverage": {
+        "players": 30,
+        "actions": 1256
+      },
+      "teams": [
+        {
+          "side": "home",
+          "provider_team_id": "t_2DvCDD",
+          "isl_club_id": "498",
+          "players": 14,
+          "actions": 646,
+          "cells_checked": 192,
+          "cell_differences": 0
+        },
+        {
+          "side": "away",
+          "provider_team_id": "t_1LbDuV",
+          "isl_club_id": "1252",
+          "players": 16,
+          "actions": 610,
+          "cells_checked": 192,
+          "cell_differences": 0
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "matches": 38,
+    "clubs": 13,
+    "playerMatchRecords": 1168,
+    "uniquePlayers": 276,
+    "documentedActions": 51530
+  },
+  "previousCoverage": {
+    "matches": 7,
+    "clubs": 13,
+    "playerMatchRecords": 217,
+    "uniquePlayers": 206,
+    "documentedActions": 9375
+  },
+  "newMatches": 31,
+  "originalFilesPreserved": [
+    {
+      "matchId": "194672",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194672.json",
+      "sha256": "61856efa84e6703731265ce7aac5f895ac09c3760cf14a7cc5c7b192f971ab2b"
+    },
+    {
+      "matchId": "194669",
+      "path": "./data/verified/isl-player-action-heatmaps-194669.json",
+      "sha256": "539c596f2211ba21bde2e7778854287b0a13f799898e7f840226b058625861db"
+    },
+    {
+      "matchId": "194663",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194663.json",
+      "sha256": "b0002e922db180e7bf101433c2a333ff8765d8d8153e125d42a232f8fc32f200"
+    },
+    {
+      "matchId": "194661",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194661.json",
+      "sha256": "ace1d6c84afeb355b14db73b644aa435a54f9aa8ca1e4c0797ff6e5b236835fc"
+    },
+    {
+      "matchId": "194660",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194660.json",
+      "sha256": "eb5e3051f6d0192b8cf670dd15b214c110caa7ba83b86366800cef31f5a640e3"
+    },
+    {
+      "matchId": "194658",
+      "path": "./data/verified/isl-player-action-heatmaps-194658.json",
+      "sha256": "f163d61c4eda4b57c8bb75225c99b90fc77b58327622aeb81e9228152f24db01"
+    },
+    {
+      "matchId": "194648",
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194648.json",
+      "sha256": "ec380a0b7515fce1baeb41709dc6e3f7876ab00546366d2b1ab548568bf3be21"
+    }
+  ],
+  "historicalComparison": [
+    {
+      "official_match_id": "194672",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "61856efa84e6703731265ce7aac5f895ac09c3760cf14a7cc5c7b192f971ab2b",
+      "changes": [],
+      "old_actions": 1395,
+      "new_actions": 1395,
+      "old_players": 31,
+      "new_players": 31,
+      "source_timestamp_changed": true
+    },
+    {
+      "official_match_id": "194669",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "539c596f2211ba21bde2e7778854287b0a13f799898e7f840226b058625861db",
+      "changes": [],
+      "old_actions": 1208,
+      "new_actions": 1208,
+      "old_players": 30,
+      "new_players": 30,
+      "source_timestamp_changed": true
+    },
+    {
+      "official_match_id": "194663",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "b0002e922db180e7bf101433c2a333ff8765d8d8153e125d42a232f8fc32f200",
+      "changes": [],
+      "old_actions": 1451,
+      "new_actions": 1451,
+      "old_players": 32,
+      "new_players": 32,
+      "source_timestamp_changed": true
+    },
+    {
+      "official_match_id": "194661",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "ace1d6c84afeb355b14db73b644aa435a54f9aa8ca1e4c0797ff6e5b236835fc",
+      "changes": [],
+      "old_actions": 1359,
+      "new_actions": 1359,
+      "old_players": 32,
+      "new_players": 32,
+      "source_timestamp_changed": true
+    },
+    {
+      "official_match_id": "194660",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "eb5e3051f6d0192b8cf670dd15b214c110caa7ba83b86366800cef31f5a640e3",
+      "changes": [],
+      "old_actions": 1353,
+      "new_actions": 1353,
+      "old_players": 32,
+      "new_players": 32,
+      "source_timestamp_changed": true
+    },
+    {
+      "official_match_id": "194658",
+      "status": "not_acquired_in_this_lot",
+      "immutable_original_sha256": "f163d61c4eda4b57c8bb75225c99b90fc77b58327622aeb81e9228152f24db01"
+    },
+    {
+      "official_match_id": "194648",
+      "status": "identical_spatial_content_and_player_identity",
+      "immutable_original_sha256": "ec380a0b7515fce1baeb41709dc6e3f7876ab00546366d2b1ab548568bf3be21",
+      "changes": [],
+      "old_actions": 1227,
+      "new_actions": 1227,
+      "old_players": 30,
+      "new_players": 30,
+      "source_timestamp_changed": true
+    }
+  ],
+  "validation": {
+    "officialMatchCrosswalk": true,
+    "rawEnvelopeMatchAndEndpoint": true,
+    "rawSHA256": true,
+    "structureCatalogAndEvidenceContracts": true,
+    "gridFrame": "acting_ltr",
+    "gridDimensions": [
+      16,
+      12
+    ],
+    "fieldMetres": [
+      105,
+      68
+    ],
+    "allPlayerCellSumsMatchActions": true,
+    "allImportedTeamCellSumsMatchActions": true,
+    "allImportedTeamCellsEqualSummedPlayerCells": true,
+    "newTeamCellsChecked": 11904,
+    "reacquiredValidatedMatches": 37,
+    "reacquiredTeamCellsChecked": 14208,
+    "exclusionDetails": "./data/audits/isl-player-map-exclusions-2026-12-16.json",
+    "globalPlayerIdentity": "Counts are unique provider IDs, not name-reconciled persons. No player IDs were merged by name."
+  },
+  "notImported": {
+    "inconsistentHeatmapMatches": [
+      "194641",
+      "194645",
+      "194651",
+      "194664",
+      "194677",
+      "194682",
+      "194685"
+    ],
+    "missingMohunBaganAcquisitionsInThisRun": 9,
+    "newShots": false,
+    "newMinutes": false,
+    "fullMatchStudiesUnchanged": [
+      "194669",
+      "194658"
+    ],
+    "otherLayers": "The acquisition artifact also contains player stats, lineups, events and networks. They are outside this map-only change."
+  },
+  "playerIdentityReview": {
+    "unique_provider_ids": 276,
+    "same_id_different_names": [],
+    "same_id_multiple_clubs": [],
+    "same_name_multiple_ids": [
+      {
+        "name": "Manvir Singh",
+        "ids": [
+          "p_1uNtYe",
+          "p_25I2jn"
+        ]
+      },
+      {
+        "name": "Mahmoud Eid",
+        "ids": [
+          "p_2exh3X",
+          "p_4Y33Tn"
+        ]
+      }
+    ],
+    "lineup_reused_id_present_in_reviewed_maps": false,
+    "interpretation": "No names or IDs are merged. Unique-player coverage counts provider IDs, not officially reconciled persons."
+  }
+}

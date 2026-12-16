@@ -2,16 +2,430 @@
   "schema": "fa360.isl.player-map-catalog-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "updatedAt": "2026-12-10",
-  "scope": "Muestras individuales de acciones con balón por partido. Disponer de una muestra de los 13 clubes no acredita plantillas completas, minutos, remates ni cobertura de temporada.",
+  "updatedAt": "2026-12-16",
+  "scope": "Muestras individuales de acciones con balón por partido. La cobertura se limita a los partidos identificados y no acredita plantillas completas, minutos, remates ni cobertura de temporada.",
   "coverage": {
-    "matches": 7,
+    "matches": 38,
     "clubs": 13,
-    "playerMatchRecords": 217,
-    "uniquePlayers": 206,
-    "documentedActions": 9375
+    "playerMatchRecords": 1168,
+    "uniquePlayers": 276,
+    "documentedActions": 51530
   },
   "matches": [
+    {
+      "id": "194686",
+      "providerMatchId": "m_1jZS2n",
+      "date": "2026-12-14",
+      "home": "Kerala Blasters FC",
+      "away": "Punjab FC",
+      "score": [
+        0,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194686.json",
+      "sha256": "f93c64fe780fde3101c01da142c3d13582d5136a7718025e90b7d7d9b0b6adaa",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 14,
+          "actions": 646
+        },
+        {
+          "side": "away",
+          "id": "t_1LbDuV",
+          "islClubId": "1252",
+          "name": "Punjab FC",
+          "providerName": "Punjab FC",
+          "players": 16,
+          "actions": 610
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1256
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194686",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:28:00.488Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194684",
+      "providerMatchId": "m_4MNzpO",
+      "date": "2026-12-13",
+      "home": "Mumbai City FC",
+      "away": "East Bengal FC",
+      "score": [
+        0,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194684.json",
+      "sha256": "5dda7259c3af4ca616af63340eb05392edfd41042a12b284be303f5fac6234e1",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 16,
+          "actions": 813
+        },
+        {
+          "side": "away",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 15,
+          "actions": 476
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1289
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194684",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:56.243Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194683",
+      "providerMatchId": "m_1X24xc",
+      "date": "2026-12-12",
+      "home": "Inter Kashi",
+      "away": "NorthEast United FC",
+      "score": [
+        0,
+        4
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194683.json",
+      "sha256": "3542455440afeb49e0b94e50fbe78fcebb57b0d24752d1389aca5117ff0d9e6c",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 16,
+          "actions": 430
+        },
+        {
+          "side": "away",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 16,
+          "actions": 751
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1181
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194683",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:54.142Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194681",
+      "providerMatchId": "m_2tQSuq",
+      "date": "2026-12-10",
+      "home": "Kerala Blasters FC",
+      "away": "Sporting Club Delhi",
+      "score": [
+        1,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194681.json",
+      "sha256": "dea73a2f490765471d340dd20ad4ed2986dc47ecd4fb7052d1d6edaa3ec0de83",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 16,
+          "actions": 657
+        },
+        {
+          "side": "away",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 15,
+          "actions": 709
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1366
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194681",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:49.929Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194679",
+      "providerMatchId": "m_3qXq78",
+      "date": "2026-12-09",
+      "home": "Odisha FC",
+      "away": "FC Goa",
+      "score": [
+        3,
+        5
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194679.json",
+      "sha256": "fd2bb02f7b690bbdecc07b870c0d63c35076b97f4f8df96bf99827e03e597168",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_31fJv8",
+          "islClubId": "1499",
+          "name": "Odisha FC",
+          "providerName": "Odisha FC",
+          "players": 16,
+          "actions": 614
+        },
+        {
+          "side": "away",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 16,
+          "actions": 681
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1295
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194679",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:47.813Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194678",
+      "providerMatchId": "m_0rsI6c",
+      "date": "2026-12-06",
+      "home": "NorthEast United FC",
+      "away": "Chennaiyin FC",
+      "score": [
+        1,
+        3
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194678.json",
+      "sha256": "7510fccb7c6331fa3381b54faff364c512ec1fb1dc27f3707afec8b01a838c1d",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 15,
+          "actions": 579
+        },
+        {
+          "side": "away",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 15,
+          "actions": 765
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1344
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194678",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:45.702Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194675",
+      "providerMatchId": "m_2u1UdS",
+      "date": "2026-12-05",
+      "home": "FC Goa",
+      "away": "Mumbai City FC",
+      "score": [
+        2,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194675.json",
+      "sha256": "d8bed09116d4ec83ef90f449ad6b75d204623cf0d942089cb46d62fc8bfc3702",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 16,
+          "actions": 771
+        },
+        {
+          "side": "away",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 16,
+          "actions": 629
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1400
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194675",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:41.492Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194674",
+      "providerMatchId": "m_4LIPYd",
+      "date": "2026-12-04",
+      "home": "East Bengal FC",
+      "away": "Punjab FC",
+      "score": [
+        0,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194674.json",
+      "sha256": "217442160b1c6cd77056c8053da615dd24ca5dec2b885a6324c2d75aad017388",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 15,
+          "actions": 845
+        },
+        {
+          "side": "away",
+          "id": "t_1LbDuV",
+          "islClubId": "1252",
+          "name": "Punjab FC",
+          "providerName": "Punjab FC",
+          "players": 16,
+          "actions": 673
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1518
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194674",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:39.394Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194673",
+      "providerMatchId": "m_4Kj4n3",
+      "date": "2026-12-04",
+      "home": "Odisha FC",
+      "away": "Bengaluru FC",
+      "score": [
+        1,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194673.json",
+      "sha256": "b503806ec8b6775cc4ac2a16cd4213352e135a7b637ad08eaa60d1070677d392",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_31fJv8",
+          "islClubId": "1499",
+          "name": "Odisha FC",
+          "providerName": "Odisha FC",
+          "players": 15,
+          "actions": 652
+        },
+        {
+          "side": "away",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 16,
+          "actions": 880
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1532
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194673",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:37.301Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
     {
       "id": "194672",
       "providerMatchId": "m_3bMF64",
@@ -105,6 +519,190 @@
       }
     },
     {
+      "id": "194671",
+      "providerMatchId": "m_1K891M",
+      "date": "2026-11-28",
+      "home": "Chennaiyin FC",
+      "away": "Mumbai City FC",
+      "score": [
+        2,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194671.json",
+      "sha256": "1bc31a91e08baa1d45e7fdb240ba568a54fdd5dd4d22428352491c526f578328",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 16,
+          "actions": 716
+        },
+        {
+          "side": "away",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 15,
+          "actions": 785
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1501
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194671",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:30.978Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194668",
+      "providerMatchId": "m_25DI9M",
+      "date": "2026-11-27",
+      "home": "Inter Kashi",
+      "away": "Churchill Brothers SC",
+      "score": [
+        0,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194668.json",
+      "sha256": "430804572de4bf848e012b8899b55371fadaaedd5eb367a1c1988deffd6055b0",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 16,
+          "actions": 507
+        },
+        {
+          "side": "away",
+          "id": "t_3ZGFQS",
+          "islClubId": "1101",
+          "name": "Churchill Brothers SC",
+          "providerName": "Churchill Brothers",
+          "players": 14,
+          "actions": 563
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1070
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194668",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:28.850Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194667",
+      "providerMatchId": "m_3XVi4w",
+      "date": "2026-11-24",
+      "home": "NorthEast United FC",
+      "away": "Sporting Club Delhi",
+      "score": [
+        1,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194667.json",
+      "sha256": "9b69df96758605083fa0e64699246383955f91dac46ec20829ce6d0f0b8df2d1",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 16,
+          "actions": 672
+        },
+        {
+          "side": "away",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 12,
+          "actions": 544
+        }
+      ],
+      "coverage": {
+        "players": 28,
+        "actions": 1216
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194667",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:26.750Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194665",
+      "providerMatchId": "m_1NLf0Y",
+      "date": "2026-11-21",
+      "home": "NorthEast United FC",
+      "away": "FC Goa",
+      "score": [
+        0,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194665.json",
+      "sha256": "5f81cf66c6f1b3ae25217d6b5c42e406527309a504572c6f15e643fcc189cc74",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 13,
+          "actions": 760
+        },
+        {
+          "side": "away",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 16,
+          "actions": 611
+        }
+      ],
+      "coverage": {
+        "players": 29,
+        "actions": 1371
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194665",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:24.645Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194663",
       "providerMatchId": "m_44Inzk",
       "date": "2026-11-20",
@@ -148,6 +746,52 @@
         "fetchedAt": null,
         "reviewedOn": "2026-12-10",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-10.json"
+      }
+    },
+    {
+      "id": "194662",
+      "providerMatchId": "m_06arYD",
+      "date": "2026-11-20",
+      "home": "East Bengal FC",
+      "away": "Sporting Club Delhi",
+      "score": [
+        2,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194662.json",
+      "sha256": "7908255b82f9bdb616d26a048d13d3253a179a3c7ec704beeb68578b194fdddb",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 14,
+          "actions": 804
+        },
+        {
+          "side": "away",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 16,
+          "actions": 589
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1393
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194662",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:18.335Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }
     },
     {
@@ -243,6 +887,52 @@
       }
     },
     {
+      "id": "194659",
+      "providerMatchId": "m_2PtllL",
+      "date": "2026-11-06",
+      "home": "FC Goa",
+      "away": "Bengaluru FC",
+      "score": [
+        1,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194659.json",
+      "sha256": "ad3f4c84ad276914f73abb6b18917dda4279494e7448a08a255f8d75e2763d7b",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 15,
+          "actions": 731
+        },
+        {
+          "side": "away",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 15,
+          "actions": 643
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1374
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194659",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:11.978Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194658",
       "providerMatchId": "m_2yiD4P",
       "date": "2026-11-05",
@@ -289,6 +979,282 @@
       }
     },
     {
+      "id": "194657",
+      "providerMatchId": "m_3qmglf",
+      "date": "2026-11-05",
+      "home": "Churchill Brothers SC",
+      "away": "NorthEast United FC",
+      "score": [
+        0,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194657.json",
+      "sha256": "51b60d9de80ebcce90e04c335b4f9f527fdae1fe976e181233bde5f5cc405452",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3ZGFQS",
+          "islClubId": "1101",
+          "name": "Churchill Brothers SC",
+          "providerName": "Churchill Brothers",
+          "players": 15,
+          "actions": 688
+        },
+        {
+          "side": "away",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 16,
+          "actions": 505
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1193
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194657",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:09.854Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194656",
+      "providerMatchId": "m_2Ym50i",
+      "date": "2026-11-01",
+      "home": "Inter Kashi",
+      "away": "FC Goa",
+      "score": [
+        1,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194656.json",
+      "sha256": "3aac5ee7dadf31dc58048af11a193a04d11d7c4dd9cfb6e9130f1688de37be7d",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 16,
+          "actions": 428
+        },
+        {
+          "side": "away",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 15,
+          "actions": 915
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1343
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194656",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:07.733Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194655",
+      "providerMatchId": "m_4NSDAt",
+      "date": "2026-11-01",
+      "home": "Mumbai City FC",
+      "away": "Sporting Club Delhi",
+      "score": [
+        2,
+        3
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194655.json",
+      "sha256": "81ae448c295e23bdde3da534f8808d649ce5b133d90e890e9b7e3931d600ff83",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 15,
+          "actions": 649
+        },
+        {
+          "side": "away",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 16,
+          "actions": 769
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1418
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194655",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:05.625Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194653",
+      "providerMatchId": "m_1TjfEG",
+      "date": "2026-10-31",
+      "home": "Chennaiyin FC",
+      "away": "Kerala Blasters FC",
+      "score": [
+        0,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194653.json",
+      "sha256": "5f41454603f0b09c00383e23aa148271c630cbb0d94f79ed8ee1a4e40b5af66b",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 15,
+          "actions": 740
+        },
+        {
+          "side": "away",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 15,
+          "actions": 543
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1283
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194653",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:03.485Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194652",
+      "providerMatchId": "m_2SkZH1",
+      "date": "2026-10-30",
+      "home": "NorthEast United FC",
+      "away": "Bengaluru FC",
+      "score": [
+        1,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194652.json",
+      "sha256": "65ecb8ace3b3721ee59a4685f084a3a34fec83864559ab0ea40f4ceb4d53ae4a",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 14,
+          "actions": 512
+        },
+        {
+          "side": "away",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 16,
+          "actions": 802
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1314
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194652",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:27:01.251Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194649",
+      "providerMatchId": "m_1TruhJ",
+      "date": "2026-10-25",
+      "home": "Kerala Blasters FC",
+      "away": "Mumbai City FC",
+      "score": [
+        0,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194649.json",
+      "sha256": "d231b975d612e95471e455610888ba360c01e0941e9f459056a66067644ff62f",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 15,
+          "actions": 733
+        },
+        {
+          "side": "away",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 15,
+          "actions": 711
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1444
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194649",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:57.020Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
       "id": "194648",
       "providerMatchId": "m_0WZxaO",
       "date": "2026-10-25",
@@ -332,6 +1298,466 @@
         "fetchedAt": null,
         "reviewedOn": "2026-12-10",
         "auditPath": "./data/audits/isl-player-map-coverage-2026-12-10.json"
+      }
+    },
+    {
+      "id": "194647",
+      "providerMatchId": "m_2jOcWo",
+      "date": "2026-10-24",
+      "home": "Odisha FC",
+      "away": "NorthEast United FC",
+      "score": [
+        0,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194647.json",
+      "sha256": "fb8be99d6c600b163b471d1e3c11b30a1e062d6f0f59321a3cad9fe39e352fab",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_31fJv8",
+          "islClubId": "1499",
+          "name": "Odisha FC",
+          "providerName": "Odisha FC",
+          "players": 15,
+          "actions": 534
+        },
+        {
+          "side": "away",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 14,
+          "actions": 701
+        }
+      ],
+      "coverage": {
+        "players": 29,
+        "actions": 1235
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194647",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:52.784Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194646",
+      "providerMatchId": "m_0KOdj3",
+      "date": "2026-10-23",
+      "home": "Inter Kashi",
+      "away": "East Bengal FC",
+      "score": [
+        1,
+        5
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194646.json",
+      "sha256": "3060a662e394a3ddef1992b2f80b99ae3ac2068ef6afad5ba2c8a3f3d5b51c71",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 16,
+          "actions": 726
+        },
+        {
+          "side": "away",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 16,
+          "actions": 720
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1446
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194646",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:50.683Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194644",
+      "providerMatchId": "m_2h6O72",
+      "date": "2026-10-18",
+      "home": "NorthEast United FC",
+      "away": "Kerala Blasters FC",
+      "score": [
+        4,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194644.json",
+      "sha256": "989630cda4b5815c566bc120c0774a42e092fc8fff5b31199399cdfff7ca1b00",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_115a7W",
+          "islClubId": "504",
+          "name": "NorthEast United FC",
+          "providerName": "Northeast United FC",
+          "players": 14,
+          "actions": 633
+        },
+        {
+          "side": "away",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 16,
+          "actions": 655
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1288
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194644",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:46.449Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194643",
+      "providerMatchId": "m_4KzdAc",
+      "date": "2026-10-18",
+      "home": "Churchill Brothers SC",
+      "away": "East Bengal FC",
+      "score": [
+        0,
+        4
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194643.json",
+      "sha256": "663159802b7655f8db372a0f1927302672cfeeff05cf9af31a1afdc2d824e874",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3ZGFQS",
+          "islClubId": "1101",
+          "name": "Churchill Brothers SC",
+          "providerName": "Churchill Brothers",
+          "players": 16,
+          "actions": 659
+        },
+        {
+          "side": "away",
+          "id": "t_1VMgwm",
+          "islClubId": "1102",
+          "name": "East Bengal FC",
+          "providerName": "East Bengal FC",
+          "players": 15,
+          "actions": 747
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1406
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194643",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:44.323Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194642",
+      "providerMatchId": "m_3olGNF",
+      "date": "2026-10-17",
+      "home": "Bengaluru FC",
+      "away": "Chennaiyin FC",
+      "score": [
+        2,
+        0
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194642.json",
+      "sha256": "775b72a3a56fb3459ad7876ee3acb4b6a1b1fa2faa69a8b63cf6a27993965712",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 16,
+          "actions": 764
+        },
+        {
+          "side": "away",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 16,
+          "actions": 750
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1514
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194642",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:42.234Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194639",
+      "providerMatchId": "m_3iIr91",
+      "date": "2026-10-14",
+      "home": "Punjab FC",
+      "away": "Odisha FC",
+      "score": [
+        2,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194639.json",
+      "sha256": "80775058494a579399aa1d7ff84aec9e4565764e877e51ec605a5ab0f3bd1304",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1LbDuV",
+          "islClubId": "1252",
+          "name": "Punjab FC",
+          "providerName": "Punjab FC",
+          "players": 15,
+          "actions": 750
+        },
+        {
+          "side": "away",
+          "id": "t_31fJv8",
+          "islClubId": "1499",
+          "name": "Odisha FC",
+          "providerName": "Odisha FC",
+          "players": 16,
+          "actions": 660
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1410
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194639",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:38.037Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194637",
+      "providerMatchId": "m_3zUwGG",
+      "date": "2026-10-11",
+      "home": "Churchill Brothers SC",
+      "away": "Mumbai City FC",
+      "score": [
+        2,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194637.json",
+      "sha256": "33fa4715d4dffeab5769f16f7dc52977b96804a75d689eca2f9f6cc3c6b31e59",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_3ZGFQS",
+          "islClubId": "1101",
+          "name": "Churchill Brothers SC",
+          "providerName": "Churchill Brothers",
+          "players": 15,
+          "actions": 551
+        },
+        {
+          "side": "away",
+          "id": "t_1JhxSx",
+          "islClubId": "506",
+          "name": "Mumbai City FC",
+          "providerName": "Mumbai City FC",
+          "players": 16,
+          "actions": 730
+        }
+      ],
+      "coverage": {
+        "players": 31,
+        "actions": 1281
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194637",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:35.910Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194636",
+      "providerMatchId": "m_4JDrjL",
+      "date": "2026-10-11",
+      "home": "Inter Kashi",
+      "away": "Kerala Blasters FC",
+      "score": [
+        0,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194636.json",
+      "sha256": "6420608ac2f1bc5290b755e58bb69a59d407546afccf41ae8a91c39a45d65ba5",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_1ZNrIo",
+          "islClubId": "2354",
+          "name": "Inter Kashi",
+          "providerName": "Inter Kashi",
+          "players": 16,
+          "actions": 683
+        },
+        {
+          "side": "away",
+          "id": "t_2DvCDD",
+          "islClubId": "498",
+          "name": "Kerala Blasters FC",
+          "providerName": "Kerala Blasters FC",
+          "players": 16,
+          "actions": 738
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1421
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194636",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:33.756Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194635",
+      "providerMatchId": "m_2LQy0D",
+      "date": "2026-10-10",
+      "home": "FC Goa",
+      "away": "Chennaiyin FC",
+      "score": [
+        1,
+        1
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194635.json",
+      "sha256": "a3969e0dc85ba9071d111f4290e7d3194349c53178c8231aea96e2bea59f2ab2",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_2KWKFi",
+          "islClubId": "496",
+          "name": "FC Goa",
+          "providerName": "FC Goa",
+          "players": 16,
+          "actions": 693
+        },
+        {
+          "side": "away",
+          "id": "t_1951NX",
+          "islClubId": "505",
+          "name": "Chennaiyin FC",
+          "providerName": "Chennaiyin FC",
+          "players": 16,
+          "actions": 767
+        }
+      ],
+      "coverage": {
+        "players": 32,
+        "actions": 1460
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194635",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:31.639Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
+      }
+    },
+    {
+      "id": "194634",
+      "providerMatchId": "m_1rdrZ8",
+      "date": "2026-10-10",
+      "home": "Bengaluru FC",
+      "away": "Sporting Club Delhi",
+      "score": [
+        3,
+        2
+      ],
+      "path": "./data/verified/player-maps/isl-player-action-heatmaps-194634.json",
+      "sha256": "e408f05f5547c9fee006a02a2a107efa8a1abf0eb2f7c8882bb97214088bf9aa",
+      "teams": [
+        {
+          "side": "home",
+          "id": "t_0J0C1F",
+          "islClubId": "656",
+          "name": "Bengaluru FC",
+          "providerName": "Bengaluru FC",
+          "players": 14,
+          "actions": 983
+        },
+        {
+          "side": "away",
+          "id": "t_2YlYYn",
+          "islClubId": "3234",
+          "name": "Sporting Club Delhi",
+          "providerName": "SC Delhi",
+          "players": 16,
+          "actions": 610
+        }
+      ],
+      "coverage": {
+        "players": 30,
+        "actions": 1593
+      },
+      "provenance": {
+        "provider": "PitchAPI",
+        "kind": "reviewed_workflow_normalized_export",
+        "sourceUrl": "https://www.indiansuperleague.com/matchcentre/194634",
+        "sourceExportedAt": null,
+        "fetchedAt": "2026-12-15T23:26:29.391Z",
+        "reviewedOn": "2026-12-16",
+        "auditPath": "./data/audits/isl-player-map-coverage-2026-12-16.json"
       }
     }
   ]

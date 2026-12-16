@@ -1,7 +1,8 @@
-/* CSU10: QA real de los mapas actuales en el navegador; nunca crear datos de prueba en la pagina. */
+/* CSU10: catálogo revisado del 10/12 y archivos espaciales originales sin cambios. */
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
+const {frozenPlayerMapCatalogSetup}=require("./fixtures/isl-player-map-catalog.cjs");
 
 test("El informe ISL abre jugador real, cambia de club y limpia datos previos",
  {skip:!chrome&&"Requiere Chromium",timeout:90000},
@@ -38,4 +39,4 @@ test("El informe ISL abre jugador real, cambia de club y limpia datos previos",
   assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatPitch svg")===null'),true);
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatStatus").textContent'),/194663/);
   assert.match(await evaluate('document.querySelector("#fa360PlayerHeatSource").href'),/194663/);
- }));
+ },frozenPlayerMapCatalogSetup()));

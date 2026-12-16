@@ -10,7 +10,7 @@ import {audit,validateMatch,run} from "../pipeline/isl-player-coverage.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const read=relative=>JSON.parse(readFileSync(path.join(root,relative),"utf8"));
 const teams=read("data/verified/isl-club-totals-2026-12-10.json").clubs;
-const catalog=read("data/verified/isl-player-map-catalog.json");
+const catalog=read("tests/fixtures/isl-player-map-catalog-2026-12-10.json");
 const docs=catalog.matches.map(entry=>read(entry.path));
 const sample=docs.find(doc=>doc.isl_match_id==="194658");
 const options={catalog};
@@ -99,8 +99,9 @@ test("El generador lee las siete rutas revisadas y conserva el informe previo an
  t.after(()=>fs.rm(temporary,{recursive:true,force:true}));
  const directory=path.join(temporary,"data/verified"),output=path.join(temporary,"data/coverage/report.json");
  const copy=async relative=>{const target=path.join(temporary,relative);await fs.mkdir(path.dirname(target),{recursive:true});await fs.copyFile(path.join(root,relative),target);};
- for(const relative of ["data/verified/isl-player-map-catalog.json","data/verified/isl-club-totals-current.json",
- read("data/verified/isl-club-totals-current.json").path,...catalog.matches.map(entry=>entry.path)])await copy(relative);
+ for(const relative of ["data/verified/isl-club-totals-2026-12-10.json",...catalog.matches.map(entry=>entry.path)])await copy(relative);
+ await fs.copyFile(path.join(root,"tests/fixtures/isl-player-map-catalog-2026-12-10.json"),path.join(directory,"isl-player-map-catalog.json"));
+ await fs.copyFile(path.join(root,"tests/fixtures/isl-club-totals-current-2026-12-10.json"),path.join(directory,"isl-club-totals-current.json"));
  const generated=await run(directory,output);
  assert.equal(generated.clubs_with_verified_player_maps,13);await run(directory,output,{check:true});
  const saved=await fs.readFile(output,"utf8");
@@ -117,5 +118,7 @@ test("El generador lee las siete rutas revisadas y conserva el informe previo an
 
 test("La cobertura guardada coincide con el catálogo y sus archivos exactos",async()=>{
  const result=await run(path.join(root,"data/verified"),path.join(root,"data/coverage/isl-player-coverage-2026-27.json"),{check:true});
- assert.equal(result.unique_provider_player_ids,206);
+ const published=read("data/verified/isl-player-map-catalog.json");
+ assert.deepEqual({matches:result.match_samples,clubs:result.clubs_with_verified_player_maps,playerMatchRecords:result.player_match_records,
+  uniquePlayers:result.unique_provider_player_ids,documentedActions:result.documented_actions},published.coverage);
 });

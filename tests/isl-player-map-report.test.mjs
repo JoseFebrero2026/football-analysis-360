@@ -7,7 +7,7 @@ import {playerMapTeam} from "../fa360/isl-player-map-catalog.js";
 
 const root = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, root));
-const catalog = JSON.parse(read("data/verified/isl-player-map-catalog.json"));
+const catalog = JSON.parse(read("tests/fixtures/isl-player-map-catalog-2026-12-10.json"));
 const generatedAt = "2026-12-10T12:00:00.000Z";
 function fixture(id = "194663", team = "Bengaluru FC") {
   const copy = structuredClone(catalog), entry = copy.matches.find(match => match.id === id);

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fff9f6">
-<meta name="description" content="FOOTBALL ANALYSIS 360° — Portada de presentación CSU del 14 de diciembre de 2026 con fuentes verificables, módulos de análisis e India y Libia como ligas del proyecto.">
-<title>FOOTBALL ANALYSIS 360° · Presentación CSU 14 diciembre</title>
+<meta name="description" content="FOOTBALL ANALYSIS 360° — Análisis de equipos, scouting de jugadores e informes para cuerpos técnicos, con datos por competición, temporada y fuente.">
+<title>FOOTBALL ANALYSIS 360° · Análisis, scouting e informes</title>
 <link rel="stylesheet" href="./assets/fa360-presentation.css?v=20261211-demo-ready">
 <script src="./fa360/league-project-catalog.js?v=20261210-libya"></script>
 </head>
@@ -20,7 +20,7 @@
   <nav aria-label="Las cinco áreas principales">
     <a href="./piloto-isl.html">Competiciones</a>
     <a href="./demo-csu5.html#compare">Comparar equipos</a>
-    <a href="./estadisticas-isl.html">Estadística avanzada</a>
+    <a href="./estadisticas-isl.html">Estadísticas de liga</a>
     <a href="./scouting.html">Jugadores</a>
     <a href="./scouting.html#islCurrentPlayers">Comparar jugadores</a>
   </nav>
@@ -31,18 +31,18 @@
 
 <section class="hero" aria-labelledby="heroTitle">
   <div class="hero-copy">
-    <div class="eyebrow">India y Libia <span aria-hidden="true">|</span> Ligas del proyecto · Análisis · Scouting · Vídeo</div>
+    <div class="eyebrow">Análisis de equipos <span aria-hidden="true">|</span> Scouting · Informes para el cuerpo técnico</div>
     <h1 id="heroTitle">FOOTBALL<br>ANALYSIS <em>360°</em></h1>
-    <p class="hero-desc">Del análisis a la toma de decisiones. Competiciones, equipos, estadísticas, jugadores e histórico comparado, con estudios de partido y fuentes verificables.</p>
+    <p class="hero-desc">Prepara el análisis del rival, compara futbolistas y elabora informes para el cuerpo técnico. Cada consulta conserva su competición, temporada y fuentes.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="./piloto-isl.html">Explorar India · ISL</a>
-      <a class="btn" href="./liga-libia.html">Explorar Libia</a>
+      <a class="btn btn-primary" href="./piloto-isl.html">Analizar equipos · ISL</a>
+      <a class="btn" href="./liga-libia.html">Equipos de Libia</a>
       <a class="btn" href="./demo-csu5.html#compare">Comparar equipos</a>
       <a class="btn" href="./scouting.html">Analizar jugadores</a>
       <a class="btn" id="homeMultiAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;mode=all">Analizar partidos</a>
     </div>
-    <span class="stamp"><i aria-hidden="true"></i> Proyecto Final CSU · Presentación del 14 de diciembre de 2026</span>
-    <a class="demo-guide-jump" href="#guion-demo">Ver el recorrido de 10–12 minutos ↓</a>
+    <span class="stamp"><i aria-hidden="true"></i> Proyecto CSU Análisis aplicado al Fútbol</span>
+    <a class="demo-guide-jump" href="#guion-demo">Ver el flujo de trabajo ↓</a>
   </div>
   <section class="club-card paper-card" aria-label="Cobertura de la Indian Super League 2026/27">
     <div class="club-head">
@@ -52,9 +52,9 @@
     </div>
     <div class="club-highlight">
       <svg class="field-svg" viewBox="0 0 300 145" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="4" width="292" height="136" stroke="white" stroke-width="2"/><path d="M150 4V140" stroke="white" stroke-width="2"/><circle cx="150" cy="72" r="26" stroke="white" stroke-width="2"/><rect x="4" y="39" width="44" height="66" stroke="white" stroke-width="2"/><rect x="252" y="39" width="44" height="66" stroke="white" stroke-width="2"/></svg>
-      <span class="club-tag">Cobertura actual · resultados</span>
+      <span class="club-tag">Ejemplo de seguimiento · FC Goa</span>
       <strong>Indian Super League · 13 clubes documentados</strong>
-      <span>Selecciona libremente un club para analizar sus estadísticas actuales; la cobertura está indicada por temporada y fuente.</span>
+      <span>Elige un club en el módulo de equipos. Este balance muestra los resultados incluidos de FC Goa.</span>
     </div>
     <div class="club-stats" aria-label="Balance de FC Goa en la ISL">
       <div><strong id="liveGames">—</strong><small>Partidos de FC Goa</small></div>
@@ -62,14 +62,14 @@
       <div><strong id="liveDraws">—</strong><small>Empates</small></div>
       <div><strong id="liveLosses">—</strong><small>Derrotas</small></div>
     </div>
-    <p class="club-sub" id="liveCoverage" role="status">Consultando el paquete diario de resultados…</p><p class="club-sub" id="leagueAuditNote">No se mostrarán contadores de liga hasta verificar los resultados incluidos.</p><a id="officialSourceLink" class="link-line" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer">Ver clasificación oficial ISL ↗</a> <button id="homeResultsRefresh" type="button" class="link-line">Volver a consultar resultados</button>
+    <p class="club-sub" id="liveCoverage" role="status">Consultando los resultados incluidos…</p><p class="club-sub" id="leagueAuditNote">Resultados en consulta. Cada indicador conserva su fecha de actualización.</p><a id="officialSourceLink" class="link-line" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer">Ver clasificación oficial ISL ↗</a> <button id="homeResultsRefresh" type="button" class="link-line">Volver a consultar resultados</button>
   </section>
 </section>
 
 <section class="cards core-priorities" id="funciones-principales" aria-label="Cinco funciones principales de FOOTBALL ANALYSIS 360°">
   <a class="module paper-card core-module" href="./piloto-isl.html">
     <div class="module-top"><span class="core-number">01 · COMPETICIÓN ACTUAL</span><span class="mod-arrow" aria-hidden="true">›</span></div>
-    <div><strong>Seguimiento de equipos</strong><small>Resultados y estadísticas de la temporada. Mapas de calor, redes de pases, remates y goles por franjas cuando existan datos verificados.</small></div>
+    <div><strong>Seguimiento de equipos</strong><small>Resultados y estadísticas de la temporada. Mapas de calor y remates en los encuentros con evidencia incorporada.</small></div>
   </a>
   <a class="module paper-card core-module" href="./demo-csu5.html#compare">
     <div class="module-top"><span class="core-number">02 · COMPARATIVA COLECTIVA</span><span class="mod-arrow" aria-hidden="true">›</span></div>
@@ -77,7 +77,7 @@
   </a>
   <a class="module paper-card core-module" href="./estadisticas-isl.html">
     <div class="module-top"><span class="core-number">03 · ESTADÍSTICAS DE LIGA</span><span class="mod-arrow" aria-hidden="true">›</span></div>
-    <div><strong>Datos de la competición</strong><small>Tabla actual de los 13 clubes ISL: puntos, goles, remates y ocasiones por partido. xG, redes de pases y mapas: N/D sin cobertura acreditada.</small></div>
+    <div><strong>Datos de la competición</strong><small>Compara puntos, goles, remates y ocasiones por partido, con la fecha de cobertura de cada indicador.</small></div>
   </a>
   <a class="module paper-card core-module" href="./scouting.html">
     <div class="module-top"><span class="core-number">04 · ANÁLISIS INDIVIDUAL</span><span class="mod-arrow" aria-hidden="true">›</span></div>
@@ -85,25 +85,25 @@
   </a>
   <a class="module paper-card core-module" href="./scouting.html#islCurrentPlayers">
     <div class="module-top"><span class="core-number">05 · COMPARACIÓN INDIVIDUAL</span><span class="mod-arrow" aria-hidden="true">›</span></div>
-    <div><strong>Comparar jugadores</strong><small>Hasta cinco jugadores: totales o valores por partido, barras, gráfico de dos ejes e informe PDF. N/D cuando falta información.</small></div>
+    <div><strong>Comparar jugadores</strong><small>Hasta cinco jugadores: totales o valores por partido, barras, gráfico de dos ejes e informe PDF con sus fuentes.</small></div>
   </a>
 </section>
 
 <section class="section demo-route" id="guion-demo" aria-labelledby="demoRouteTitle">
-  <div class="section-header"><div><div class="pro-kicker">DEMOSTRACIÓN PÚBLICA · 10–12 MINUTOS</div><h2 id="demoRouteTitle">Recorrido de la presentación · 14 diciembre</h2><p class="section-desc">De la competición a una pregunta de análisis y un informe para el cuerpo técnico. Cada paso conserva el alcance de sus datos.</p></div></div>
+  <div class="section-header"><div><div class="pro-kicker">ANÁLISIS · SCOUTING · INFORMES</div><h2 id="demoRouteTitle">Prepara tu análisis para el cuerpo técnico</h2><p class="section-desc">Parte de un club o de una comparación de jugadores. Revisa los encuentros que aportan datos y guarda el informe con sus fuentes.</p></div></div>
   <ol class="demo-steps">
-    <li><span class="demo-step-number" aria-hidden="true">01</span><div><span class="demo-step-time">1 minuto</span><h3>Resultados actuales</h3><p>Revisa los resultados actuales de la ISL, su fecha de consulta y el club elegido.</p><a href="./piloto-isl.html#actual">Comenzar por los resultados actuales ›</a></div></li>
-    <li><span class="demo-step-number" aria-hidden="true">02</span><div><span class="demo-step-time">2 minutos</span><h3>Rival y equipos</h3><p>Abre Rival o compara dos clubes. Distingue estadísticas de temporada y mapas de un partido.</p><a href="./demo-csu5.html#compare">Comparar dos equipos ›</a></div></li>
-    <li><span class="demo-step-number" aria-hidden="true">03</span><div><span class="demo-step-time">1 minuto</span><h3>Scouting</h3><p>Explora jugadores de campo y porteros; filtra por club o posición documentada.</p><a href="./scouting.html#islCurrentPlayers">Explorar los jugadores ›</a></div></li>
-    <li><span class="demo-step-number" aria-hidden="true">04</span><div><span class="demo-step-time">2 minutos</span><h3>Nemil y Chiki</h3><p>Compara sus remates por PJ. Muestra cifras, barras y dos ejes; por PJ no equivale a por 90 minutos.</p><a href="./scouting.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance#islCurrentPlayers">Abrir el ejemplo por partido ›</a></div></li>
-    <li><span class="demo-step-number" aria-hidden="true">05</span><div><span class="demo-step-time">3 minutos</span><h3>Campogramas por muestra</h3><p>Elige el torneo —liga, copa o continental— y la temporada; después, un partido, varios o todos los de esa competición. Revisa qué encuentros aportan cada mapa. Desde un partido, entra al estudio detallado conservando la comparación.</p><a id="demoMultiAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;team=FC+Goa&amp;mode=single&amp;matches=194669&amp;compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance&amp;from=scouting">Abrir los campogramas con la selección ›</a> <a id="demoPunjabAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;team=Punjab+FC&amp;mode=selected&amp;matches=194648%2C194672">Ejemplo de agregado: dos partidos de Punjab ›</a> <a href="./caso-goa-kerala.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance&amp;from=scouting">Estudio detallado Goa–Kerala ›</a> <a id="demoHistoricalPassNetwork" href="./warehouse-season.html?season=2021%2F22&amp;from=csu14-demo">Ver red real de pases en campo · archivo ISL 2021/22 ›</a></div></li>
-    <li><span class="demo-step-number" aria-hidden="true">06</span><div><span class="demo-step-time">2 minutos</span><h3>Informe para el técnico</h3><p>Vuelve al comparador y pulsa «Preparar informe para el técnico». Revisa fuentes y preguntas; después guarda el PDF.</p><a href="./scouting.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance#islCurrentPlayers">Recuperar la comparación ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">01</span><div><span class="demo-step-time">COMPETICIÓN</span><h3>Resultados actuales</h3><p>Selecciona un equipo de la ISL y revisa sus resultados incluidos y la fecha de consulta.</p><a href="./piloto-isl.html#actual">Comenzar por los resultados actuales ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">02</span><div><span class="demo-step-time">ANÁLISIS DEL RIVAL</span><h3>Rival y equipos</h3><p>Contrasta dos clubes o abre el análisis del rival. Revisa las estadísticas de temporada y la evidencia de cada partido.</p><a href="./demo-csu5.html#compare">Comparar dos equipos ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">03</span><div><span class="demo-step-time">BÚSQUEDA DE JUGADORES</span><h3>Scouting</h3><p>Explora jugadores de campo y porteros; filtra por club o posición documentada.</p><a href="./scouting.html#islCurrentPlayers">Explorar los jugadores ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">04</span><div><span class="demo-step-time">EJEMPLO DE COMPARACIÓN</span><h3>Nemil y Chiki</h3><p>Consulta sus remates por PJ en cifras, barras y dos ejes; por PJ no equivale a por 90 minutos.</p><a href="./scouting.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance#islCurrentPlayers">Abrir el ejemplo por partido ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">05</span><div><span class="demo-step-time">EVIDENCIA POR PARTIDO</span><h3>Campogramas por muestra</h3><p>Elige un club y consulta los encuentros con datos espaciales. Analiza un partido o combina varios de la misma competición y temporada. Cada gráfico indica qué encuentros aportan registros.</p><a id="demoMultiAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;team=FC+Goa&amp;mode=single&amp;matches=194669&amp;compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance&amp;from=scouting">Abrir los campogramas con la selección ›</a> <a id="demoPunjabAnalysis" href="./analisis-partidos.html?league=IND_1_super-league&amp;season=2026%2F27&amp;team=Punjab+FC&amp;mode=selected&amp;matches=194648%2C194672">Ejemplo de agregado: dos partidos de Punjab ›</a> <a href="./caso-goa-kerala.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance&amp;from=scouting">Estudio detallado Goa–Kerala ›</a> <a id="demoHistoricalPassNetwork" href="./warehouse-season.html?season=2021%2F22&amp;from=csu14-demo">Ver red real de pases en campo · archivo ISL 2021/22 ›</a></div></li>
+    <li><span class="demo-step-number" aria-hidden="true">06</span><div><span class="demo-step-time">ENTREGA</span><h3>Informe para el técnico</h3><p>Abre la comparación y pulsa «Preparar informe para el técnico». Revisa las cifras, las fuentes y las preguntas de análisis antes de guardar el PDF.</p><a href="./scouting.html?compare=157105%2C186472&amp;metric=shots&amp;basis=per_appearance#islCurrentPlayers">Recuperar la comparación ›</a></div></li>
   </ol>
-  <div class="demo-route-footer"><p>La selección mantiene separadas las temporadas y distingue partidos elegidos y partidos con mapas disponibles. Para mostrar conexiones reales entre jugadores, abre el archivo histórico ISL 2021/22: son eventos StatsBomb de esa temporada y no prueban el juego actual del club. La red de pases 2026/27 permanece N/D donde faltan eventos dirigidos acreditados. El estudio detallado conserva sus registros y preguntas; las ventanas de vídeo siguen pendientes de comprobar con las imágenes completas de cada acción.</p><a href="./scouting.html?compare=55664%2C176157%2C19153&amp;metric=saves&amp;basis=per_appearance#islCurrentPlayers">Ampliación: comparar porteros ›</a></div>
+  <div class="demo-route-footer"><p>Cada gráfico identifica la muestra y su fuente. El archivo ISL 2021/22 utiliza eventos StatsBomb de esa temporada. La red de pases 2026/27 permanece N/D donde faltan eventos dirigidos acreditados. El vídeo conserva el estado de revisión de cada enlace.</p><a href="./scouting.html?compare=55664%2C176157%2C19153&amp;metric=saves&amp;basis=per_appearance#islCurrentPlayers">Ampliación: comparar porteros ›</a></div>
 </section>
 
 <section class="section professional" id="informes-fa360" aria-labelledby="reportTitle">
-  <div class="section-header"><div><div class="pro-kicker">FA360 · ENTREGA AL CUERPO TÉCNICO</div><h2 id="reportTitle">Del análisis al informe</h2><p class="section-desc">Elige los datos, revisa la comparación y prepara un PDF con sus fuentes y cobertura. Los tres recorridos son públicos.</p></div></div>
+  <div class="section-header"><div><div class="pro-kicker">FA360 · ENTREGA AL CUERPO TÉCNICO</div><h2 id="reportTitle">Del análisis al informe</h2><p class="section-desc">Elige los datos, revisa la comparación y prepara un PDF con sus fuentes y cobertura. Acceso público a los tres módulos.</p></div></div>
   <div class="pro-grid">
     <article class="paper-card pro-card"><small class="pro-access">India · equipo y partido</small><h3>Rival y mapas individuales</h3><p>Consulta el balance del club. En sus partidos con mapas documentados, elige dos jugadores y prepara una comparación visual de una página.</p><div class="pro-links"><label class="pro-control-label" for="homeRivalClub">Equipo de la ISL · 2026/27</label>
 <select id="homeRivalClub" class="pro-select" disabled><option value="">Cargando clubes verificados…</option></select>
@@ -120,7 +120,7 @@
   <div class="section-header"><div><h2 id="archiveTitle">Archivo y dirección deportiva</h2><p class="section-desc">Cada espacio conserva su temporada, cobertura y requisitos de acceso.</p></div></div>
   <div class="pro-grid">
     <article class="paper-card pro-card"><small class="pro-access">Público · archivo histórico</small><h3>Informe individual</h3><p>Ficha deportiva desde el directorio, o campogramas de eventos ISL 2021/22 con selección de jugador y partido.</p><div class="pro-links"><a href="./directorio-jugadores.html">Ficha deportiva ›</a><a href="./estudio-individual.html">Informe visual histórico ›</a></div></article>
-    <article class="paper-card pro-card private"><small class="pro-access">Privado · requiere sesión</small><h3>Informes del espacio privado</h3><p>Elige club y temporada de partida. En el área privada se comprobará la cobertura real de estadísticas y jugadores; no se generan cifras ausentes.</p>
+    <article class="paper-card pro-card private"><small class="pro-access">Privado · requiere sesión</small><h3>Espacio privado del analista</h3><p>Elige un club y una temporada para acceder a tu área de trabajo. Consulta en tu sesión los datos y las opciones disponibles.</p>
 <div class="pro-links"><label class="pro-control-label" for="homePrivateClub">Equipo de la ISL</label>
 <select id="homePrivateClub" class="pro-select" disabled><option value="">Cargando clubes…</option></select>
 <label class="pro-control-label" for="homePrivateSeason">Temporada</label>
@@ -129,18 +129,18 @@
 <small class="pro-hint">Requiere sesión. La selección se aplicará si el equipo tiene datos en el almacén.</small></div></article>
     <article class="paper-card pro-card private"><small class="pro-access">Privado · requiere sesión</small><h3>Planificación de plantilla</h3><p>Profundidad por posición, prioridades, perfiles de contratación y candidatos vinculados al seguimiento. Asignaciones del analista, no censo oficial.</p><a href="./index.html#4/4">Abrir planificación ›</a></article>
   </div>
-  <div class="pro-note"><strong>Alcance de la demostración.</strong> Los datos públicos y los históricos se muestran por separado. Los módulos privados requieren una sesión autorizada de Supabase; quedan por contrastar su cobertura efectiva, el guardado real y la impresión en iPad/Mac. El comparador histórico y la planificación privados son una ampliación pendiente de comprobar con sesión autorizada. El análisis automático de vídeo y la memoria final CSU no forman parte de esta validación.</div>
+  <div class="pro-note"><strong>Acceso al área privada.</strong> Requiere una cuenta autorizada. La selección del club y la temporada se envía al área de trabajo. Consulta dentro de tu sesión la cobertura de datos y las opciones de guardado y exportación disponibles.</div>
 </section>
 <section class="section lower" id="informes">
   <article class="list-card paper-card">
-    <div class="section-header"><h3>Ejemplo de club: partidos documentados de FC Goa</h3><span class="badge real">ISL 2026/27</span></div>
-    <p>Últimos cinco resultados incluidos en el paquete diario de la competición. No equivale necesariamente a los cinco últimos partidos disputados.</p>
+    <div class="section-header"><h3>Seguimiento de FC Goa · resultados incluidos</h3><span class="badge real">ISL 2026/27</span></div>
+    <p>Cinco resultados más recientes del archivo consultado. La fecha de cobertura aparece al pie.</p>
     <div class="table-scroll"><table class="mini-table"><thead><tr><th>Fecha</th><th>Encuentro</th><th>Marcador</th><th>V/E/D</th><th>Fuente</th></tr></thead><tbody id="matchRows"><tr><td colspan="5">Consultando resultados…</td></tr></tbody></table></div>
     <p class="card-note" id="leagueSource">Fuente de resultados y fecha pendientes de consultar.</p>
   </article>
   <article class="list-card paper-card">
-    <div class="section-header"><h3>Vídeo desde la ISL oficial</h3><a class="link-line" href="./demo-csu5.html#videos">Videoteca completa ›</a></div>
-    <p>Enlaces originales del canal ISL. No se afirma que sean partidos completos ni se descargan imágenes protegidas.</p>
+    <div class="section-header"><h3>Vídeo desde la ISL oficial</h3><a class="link-line" href="./demo-csu5.html#videos">Abrir catálogo de vídeos ›</a></div>
+    <p>Vídeos del canal oficial de la ISL enlazados a su publicación original. Cada entrada indica título y fecha.</p>
     <div class="video-list" id="videoItems">Consultando el catálogo documentado…</div>
     <p class="card-note" id="videosSource"></p>
   </article>
@@ -149,16 +149,16 @@
 <section class="list-card paper-card" aria-label="Cobertura de los datos">
     <h3>Cobertura y rigor</h3>
     <p><strong id="rosterCount">Plantilla en consulta</strong> · FC Goa</p>
-    <div class="info-flag" id="rosterCoverage">Las estadísticas individuales ausentes no se sustituyen por estimaciones.</div>
+    <div class="info-flag" id="rosterCoverage">Consulta de la cobertura individual de esta plantilla…</div>
     <p class="card-note">La cobertura espacial actual se limita a partidos identificados de la ISL 2026/27. Cada análisis declara encuentro, proveedor y cobertura; no representa la temporada completa ni acredita eventos para todos los jugadores de la plantilla.</p>
 </section>
 </details>
 </main>
-<footer class="footer"><div><strong>FOOTBALL ANALYSIS 360°</strong> · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><span id="crestSource">Marca FA360 independiente · ISL, liga piloto.</span> · Identificador tipográfico provisional de la competición; emblema oficial pendiente de licencia y recurso verificable.</div><div><a href="./index.html">Espacio de trabajo</a> · <a href="./warehouse.html">Almacén de fuentes</a> · <a href="https://github.com/JoseFebrero2026/football-analysis-360" target="_blank" rel="noopener noreferrer">Repositorio</a></div></footer>
+<footer class="footer"><div><strong>FOOTBALL ANALYSIS 360°</strong> · Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero<br><span id="crestSource">Marca FA360 independiente · ISL, liga piloto.</span></div><div><a href="./index.html">Espacio de trabajo</a> · <a href="./warehouse.html">Almacén de fuentes</a> · <a href="https://github.com/JoseFebrero2026/football-analysis-360" target="_blank" rel="noopener noreferrer">Repositorio</a></div></footer>
 </div>
 <script src="./assets/fa360-club-theme.js"></script>
 
-<script src="./assets/fa360-presentation.js?v=20261210-daily-context"></script>
+<script src="./assets/fa360-presentation.js?v=20261216-professional-entry"></script>
 <script src="./assets/fa360-home-routes.js?v=20261210-mac-context"></script>
 <script>
 (function(){

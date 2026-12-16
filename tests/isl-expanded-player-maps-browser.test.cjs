@@ -1,20 +1,22 @@
-/* Real archived player maps in real Rival UI. Daily-results navigation is
- * synthetic. Local files stay unchanged; targeted in-browser source faults
- * exercise fetch recovery and rejection of altered response bytes by SHA256. */
+/* Real archived player maps in real Rival UI. Legacy isolation cases pin the
+ * seven-match reviewed catalog; the published-catalog case uses current data.
+ * Daily navigation is synthetic. Spatial bytes remain unchanged except for
+ * targeted fault responses testing fetch recovery and SHA-256 rejection. */
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs/promises"),syncFs=require("node:fs"),path=require("node:path");
 const {createHash}=require("node:crypto");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 const {fixture,status}=require("./fixtures/isl-current-results.cjs");
+const {catalog,catalogPath,frozenPlayerMapCatalogSetup}=require("./fixtures/isl-player-map-catalog.cjs");
 const options={skip:!chrome&&"Requiere Chromium",timeout:120000};
 const root=path.resolve(__dirname,"..");
-const catalog=JSON.parse(syncFs.readFileSync(path.join(root,"data/verified/isl-player-map-catalog.json"),"utf8"));
+const publishedCatalog=JSON.parse(syncFs.readFileSync(path.join(root,"data/verified/isl-player-map-catalog.json"),"utf8"));
 const remainingClubs=["Kerala Blasters FC","Punjab FC","Inter Kashi","NorthEast United FC","Mohun Bagan Super Giant","Bengaluru FC","Mumbai City FC","Chennaiyin FC","Churchill Brothers SC","Sporting Club Delhi","East Bengal FC"];
 function navigationFixture(){
  const data=fixture();remainingClubs.forEach((name,index)=>{data.teams[index+2].team=name});return data;
 }
-function setup(){
- return `(()=>{
+function setup({published=false}={}){
+ return (published?"":frozenPlayerMapCatalogSetup())+`(()=>{
   const original=window.fetch.bind(window),daily=${JSON.stringify(navigationFixture())},dailyStatus=${JSON.stringify(status())};
   const json=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{"Content-Type":"application/json"}}));
   window.__expandedMapQA={navigationFixture:true,failPath:null,failedRequests:0,blockedWeekly:0,tamperPath:null,tamperedRequests:0,tamperedJSONEqual:false,tamperedMatchId:null};
@@ -41,8 +43,8 @@ function setup(){
   };
  })();`;
 }
-function realSample(matchId,club){
- const entry=catalog.matches.find(item=>item.id===matchId);assert.ok(entry,"La muestra real debe estar catalogada: "+matchId);
+function realSample(matchId,club,selectedCatalog=catalog){
+ const entry=selectedCatalog.matches.find(item=>item.id===matchId);assert.ok(entry,"La muestra real debe estar catalogada: "+matchId);
  const meta=entry.teams.find(team=>team.name===club);assert.ok(meta,"El club debe participar en la muestra: "+club);
  const bytes=syncFs.readFileSync(path.resolve(root,entry.path));
  assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sha256,"La prueba usa exactamente los bytes acreditados en el catálogo");
@@ -90,11 +92,50 @@ test("Mapas ampliados: Bengaluru, Mumbai y Sporting Club Delhi abren jugadores y
    const out=path.join(root,"warehouse-qa");await fs.mkdir(out,{recursive:true});
    const image=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip});
    await fs.writeFile(path.join(out,"isl-expanded-player-maps-bengaluru-fixture.png"),Buffer.from(image.data,"base64"));
-   await fs.writeFile(path.join(out,"isl-expanded-player-maps-fixture.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,scope:"Real archived player-map evidence; synthetic daily-results fixture used only for navigation controls, not provider freshness",navigationFixture:{source:"tests/fixtures/isl-current-results.cjs",changes:"Eleven unused test club names replaced by current official club labels; original Goa/Odisha synthetic balances unchanged. Other weekly fetches return HTTP503."},screenshot:{file:"isl-expanded-player-maps-bengaluru-fixture.png",scope:"Cropped individual-map panel; no synthetic daily-result balance visible"},evidence:{catalog:"data/verified/isl-player-map-catalog.json",path:sample.entry.path,sha256:sample.entry.sha256,officialMatchId:id,providerMatchId:sample.entry.providerMatchId,club,playerId:sample.team.players[0].pitchapi_player_id,playerName:sample.team.players[0].name,actions:sample.team.players[0].actions,bytesModified:false}},null,2));
+   await fs.writeFile(path.join(out,"isl-expanded-player-maps-fixture.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,scope:"Real archived player-map evidence; synthetic daily-results fixture used only for navigation controls, not provider freshness",navigationFixture:{source:"tests/fixtures/isl-current-results.cjs",changes:"Eleven unused test club names replaced by current official club labels; original Goa/Odisha synthetic balances unchanged. Other weekly fetches return HTTP503."},screenshot:{file:"isl-expanded-player-maps-bengaluru-fixture.png",scope:"Cropped individual-map panel; no synthetic daily-result balance visible"},evidence:{catalog:catalogPath,path:sample.entry.path,sha256:sample.entry.sha256,officialMatchId:id,providerMatchId:sample.entry.providerMatchId,club,playerId:sample.team.players[0].pitchapi_player_id,playerName:sample.team.players[0].name,actions:sample.team.players[0].actions,bytesModified:false}},null,2));
   }
  }
  assert.ok(await evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'));
 },setup()));
+
+test("Catálogo publicado: Goa, Punjab y Delhi eligen muestras nuevas sin heredar jugadores del partido anterior",options,async()=>withPage("demo-csu5.html?team=FC%20GOA#rival",async({evaluate,wait,send})=>{
+ const imported=JSON.parse(syncFs.readFileSync(path.join(root,"data/audits/isl-player-map-coverage-2026-12-16.json"),"utf8"));
+ const newIds=new Set(imported.files.map(file=>file.matchId)),oldIds=new Set(catalog.matches.map(entry=>entry.id));
+ const visits=[["FC GOA","FC Goa"],["Punjab FC","Punjab FC"],["Sporting Club Delhi","Sporting Club Delhi"]];
+ for(const [index,[uiClub,club]] of visits.entries()){
+  const entries=publishedCatalog.matches.filter(entry=>entry.teams.some(team=>team.name===club));
+  assert.ok(entries.length>1,club+" debe disponer de varias muestras revisadas");
+  if(index)await choose(evaluate,"team",uiClub);
+  await wait('document.querySelector("#team")?.value==='+JSON.stringify(uiClub)+' && document.querySelector("#fa360PlayerHeatMatchSelect")?.options.length==='+String(entries.length+1));
+  assert.equal(await evaluate('Boolean(window.__frozenPlayerMapCatalog)'),false,"Este recorrido consulta el catálogo publicado sin sustituirlo");
+  assert.deepEqual(await evaluate('[...document.querySelector("#fa360PlayerHeatMatchSelect").options].filter(option=>option.value).map(option=>option.value).sort()'),entries.map(entry=>entry.id).sort());
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatMatchSelect").value'),"");
+  assert.equal(await evaluate('document.querySelector("#fa360PlayerHeatSelect").disabled'),true);
+  await assertClear(evaluate);
+  const selected=[entries.find(entry=>newIds.has(entry.id)),entries.find(entry=>oldIds.has(entry.id))];
+  assert.ok(selected.every(Boolean),club+" conserva una muestra nueva y otra original");
+  for(const [sampleIndex,entry] of selected.entries()){
+   const sample=realSample(entry.id,club,publishedCatalog);
+   await choose(evaluate,"fa360PlayerHeatMatchSelect",entry.id);
+   await wait(ready(entry.id,uiClub));await assertClear(evaluate);await assertPlayers(evaluate,sample);
+   await selectAndCheckMap(evaluate,wait,sample,sample.team.players[0]);
+   await choose(evaluate,"fa360PlayerHeatCompareSelect",sample.team.players[1].pitchapi_player_id);
+   await wait('!!document.querySelector("#fa360PlayerHeatPitchB svg") && document.querySelector("#fa360PlayerHeatComparePanel").hidden===false');
+   assert.ok((await evaluate('document.querySelector("#fa360PlayerHeatCompareStatus").textContent')).includes("Mismo partido "+entry.id));
+   if(index===0&&sampleIndex===0){
+    await evaluate('document.querySelector("#fa360IndividualHeat").scrollIntoView({behavior:"instant",block:"start"})');
+    const clip=await evaluate('(()=>{const r=document.querySelector("#fa360IndividualHeat").getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()');
+    const out=path.join(root,"warehouse-qa");await fs.mkdir(out,{recursive:true});
+    await fs.writeFile(path.join(out,"isl-published-player-maps-goa.png"),Buffer.from((await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip})).data,"base64"));
+    await fs.writeFile(path.join(out,"isl-published-player-maps-goa.metadata.json"),JSON.stringify({commit:process.env.GITHUB_SHA||null,
+     scope:"Current local published map catalog and unchanged evidence; synthetic daily-results navigation only",
+     catalog:"data/verified/isl-player-map-catalog.json",catalogMatches:publishedCatalog.matches.length,
+     path:entry.path,sha256:entry.sha256,officialMatchId:entry.id,providerMatchId:entry.providerMatchId,
+     playerIds:sample.team.players.slice(0,2).map(player=>player.pitchapi_player_id),screenshot:"isl-published-player-maps-goa.png"},null,2));
+   }
+  }
+ }
+},setup({published:true})));
 
 test("Mapas ampliados: Punjab exige elegir sus dos partidos y limpia ambos jugadores al cambiar de muestra",options,async()=>withPage("demo-csu5.html?team=Punjab%20FC#rival",async({evaluate,wait})=>{
  const samples=[realSample("194672","Punjab FC"),realSample("194648","Punjab FC")];
