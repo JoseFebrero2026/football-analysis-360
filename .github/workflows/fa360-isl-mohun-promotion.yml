@@ -5,6 +5,8 @@ on:
       - feature/isl-mohun-eight-20261216
     paths:
       - .github/workflows/fa360-isl-mohun-promotion.yml
+      - pipeline/promote-isl-mohun-eight.mjs
+      - fa360/isl-player-map-catalog.js
   workflow_dispatch:
 permissions:
   contents: write
