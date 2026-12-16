@@ -148,7 +148,7 @@ test("Catálogo publicado: los 31 mapas nuevos preparan informes con sus celdas 
 
 test("Los ocho partidos de Mohun preservan los 38 anteriores y rechazan identidades ajenas",()=>{
  const add=review.additionalFiles||[];
- if(!add.length)return; // The source branch before promotion contains 38.
+ assert.equal(add.length,8,"El catálogo de producción contiene la ampliación auditada completa");
  assert.equal(add.length,8);
  assert.deepEqual(new Set(add.map(row=>row.matchId)),new Set(["194638","194640","194650","194654","194666","194670","194676","194680"]));
  assert.equal(catalog.matches.length,46);
