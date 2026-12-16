@@ -1,7 +1,7 @@
 {
   "schema": "fa360.warehouse-manifest-v1",
-  "generated_at": "2026-12-16T15:56:07.474Z",
-  "run_started_at": "2026-12-16T15:56:07.474Z",
+  "generated_at": "2026-12-16T16:11:46.840Z",
+  "run_started_at": "2026-12-16T16:11:46.840Z",
   "storage": "GitHub branch data/weekly (separate from site main)",
   "public_only": true,
   "academic_use": true,
@@ -27,11 +27,6 @@
       "unavailable": 0
     },
     {
-      "source": "openfootball",
-      "status": "ok",
-      "success": 8
-    },
-    {
       "source": "StatsBomb historical ISL",
       "status": "ok",
       "available_matches": 115,
@@ -42,13 +37,18 @@
       "errors": 0
     },
     {
+      "source": "openfootball",
+      "status": "ok",
+      "success": 8
+    },
+    {
       "schema": "fa360.isl-video-status-v1",
       "source": "Official ISL YouTube channel",
       "channel_id": "UCJk-aQ7NZtqYtpcqKDt_vZg",
       "status": "ok",
-      "checked_at": "2026-12-16T15:56:07.474Z",
-      "last_attempt_at": "2026-12-16T15:56:07.474Z",
-      "last_success_at": "2026-12-16T15:56:07.474Z",
+      "checked_at": "2026-12-16T16:11:46.840Z",
+      "last_attempt_at": "2026-12-16T16:11:46.840Z",
+      "last_success_at": "2026-12-16T16:11:46.840Z",
       "method": "official-channel-feed",
       "video_links": 122,
       "metadata_rechecked": 15,
