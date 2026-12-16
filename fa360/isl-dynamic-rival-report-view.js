@@ -148,7 +148,7 @@ async function loadTeam({preserveMatch=true}={}){
  if(!team){by("reportStatus").textContent="Selecciona uno de los 13 clubes.";by("report").replaceChildren();return}
  const options=state.advanced.matches.filter(m=>m.home.name===team||m.away.name===team)
   .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
- const matches=by("match"),keep=preserveMatch?(matches.value||state.matchId):"";
+ const matches=by("match"),keep=preserveMatch?(state.matchId||matches.value):"";
  matches.replaceChildren();
  for(const m of options){const o=made("option",day(m.date)+" · "+m.home.name+" "+m.score.join("–")+" "+m.away.name);o.value=m.id;matches.append(o)}
  const covered=new Set(state.catalog.matches.filter(x=>x.teams.some(t=>t.name===team)).map(x=>x.id));
