@@ -328,6 +328,9 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  }
  paintPassing(byId("analysisPassing"),model.passing);
  byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · selecciona un equipo para consultar sus conexiones de pase o revisa la cobertura.";
+ byId("analysisPassingNote").textContent=model.passing.available?
+  "Ventanas verificadas de primera sustitución: "+model.passing.windows.map(w=>w.matchId+" ("+number(w.seconds/60,1)+" min)").join(" · ")+". Los nodos son promedios del origen de pases, no de la posición del jugador.":
+  "Para las redes dirigidas se necesita escoger un club. No se fabrican relaciones a partir de mapas de calor.";
  renderLanes(heat);
  const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count||model.passing.matchIds.length<selection.count;
  const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];
@@ -366,7 +369,9 @@ async function loadSelection({write=true}={}){
  const mapEvidence=Object.create(null),failures=[];state.evidenceFailures=failures;let spatial=null;
  const mapIds=[...new Set(selection.matches.flatMap(row=>row.mapId?[row.mapId]:[]))];
  const spatialPaths=[...new Set(selection.matches.flatMap(row=>row.studyId?state.studyCatalog?.matches.filter(entry=>entry.id===row.studyId).map(entry=>entry.sources.spatial)||[]:[]))];
- const aggregate=()=>aggregateSpatialSelection({selection,mapCatalog:state.mapCatalog,studyCatalog:state.studyCatalog,mapEvidence,spatial});
+ const aggregate=()=>enrichSpatialSelection(
+  aggregateSpatialSelection({selection,mapCatalog:state.mapCatalog,studyCatalog:state.studyCatalog,mapEvidence,spatial}),
+  state.advancedEvidence);
  const current=()=>version===state.evidenceVersion&&!controller.signal.aborted;
  const repaint=loading=>{
   if(!current())return;
@@ -416,20 +421,37 @@ async function loadSelection({write=true}={}){
   catch{if(current())failures.push("No se han podido consultar los remates localizados.")}
   repaint(true);
  })());
+ if(state.advancedManifest&&state.advancedEvidence===null)requests.push((async()=>{
+  try{
+   const manifest=state.advancedManifest,bytes=await readFile(manifest.path,{signal:controller.signal,bytes:true});
+   if(!crypto?.subtle)throw Error("El navegador no puede verificar SHA-256.");
+   const digest=[...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(x=>x.toString(16).padStart(2,"0")).join("");
+   if(digest!==manifest.sha256)throw Error("Los bytes no coinciden con la revisión archivada.");
+   const doc=validateAdvancedSpatial(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)));
+   if(current())state.advancedEvidence=doc;
+  }catch{if(current())failures.push("La fuente avanzada de remates y pases no supera la validación; se mantienen los estudios anteriores.");}
+  repaint(true);
+ })());
  await Promise.allSettled(requests);
  if(current()){state.controller=null;repaint(false)}
 }
 
 async function loadBase(){
  const version=++state.baseVersion;state.baseController?.abort();state.controller?.abort();++state.evidenceVersion;
- state.baseLoading=true;state.baseWarnings=[];clearOutput();renderControls();setStatus("loading","Consultando partidos y cobertura…");byId("analysisRetry").hidden=true;
+ state.baseLoading=true;state.baseWarnings=[];state.advancedEvidence=null;clearOutput();renderControls();setStatus("loading","Consultando partidos y cobertura…");byId("analysisRetry").hidden=true;
  const controller=new AbortController();state.baseController=controller;
  const jobs=[
   ["mapCatalog",MAP_CATALOG,validatePlayerMapCatalog,"No se pudo consultar el catálogo de mapas."],
   ["studyCatalog",STUDY_CATALOG,validateMatchStudyCatalog,"No se pudo consultar el catálogo de estudios."],
   ["results",CURRENT_RESULTS_URLS.data,validateCurrentResults,"Resultados diarios N/D; el listado puede ser incompleto."],
   ["resultStatus",CURRENT_RESULTS_URLS.status,validateCurrentStatus,"No se pudo comprobar el estado de actualización de los resultados."],
-  ["schedule",STUDY_SCHEDULE_URL,validateStudySchedule,"Calendario sin resultado N/D; el listado puede ser incompleto."]
+  ["schedule",STUDY_SCHEDULE_URL,validateStudySchedule,"Calendario sin resultado N/D; el listado puede ser incompleto."],
+  ["advancedManifest",ADVANCED_MANIFEST,doc=>{
+   if(doc?.schema!=="fa360.isl-advanced-spatial-manifest-v1"||doc.competition!==INDIA||doc.season!==SEASON||
+    doc.path!=="./data/verified/isl-advanced-spatial-2026-12-16.json"||!/^[a-f0-9]{64}$/.test(doc.sha256)||
+    doc.coverage?.matches!==53||doc.sourceArtifactId!==16943321421)throw Error("El manifiesto avanzado no coincide.");
+   return doc;
+  },"La fuente adicional de remates y redes aún no está disponible."]
  ];
  const loaded=await Promise.allSettled(jobs.map(async([,url,validate])=>validate(await readFile(url,{signal:controller.signal}))));
  if(version!==state.baseVersion)return;
