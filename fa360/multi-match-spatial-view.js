@@ -1,4 +1,5 @@
 import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261211-season-scope";
+import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from "./isl-advanced-spatial-engine.js?v=20261216-shot-passes";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261210-player-map-coverage";
 import {validateMatchStudyCatalog} from "./match-study-catalog.js?v=20261210-selectable-study";
 import {CURRENT_RESULTS_URLS, validateCurrentResults, validateCurrentStatus, currentResultsContext, formatCurrentStamp} from "./isl-current-results-engine.js";
@@ -9,7 +10,7 @@ import {ANALYSIS_COMPETITIONS, getAnalysisCompetition} from "./analysis-competit
 const INDIA="IND_1_super-league", LIBYA="LBY_1_premier-league", SEASON="2026/27", ARCHIVE_SEASON="2021/22";
 const archiveURL="./warehouse-season.html?"+new URLSearchParams({season:ARCHIVE_SEASON,from:"season-selector"});
 const EMPTY_INDEX=buildSpatialSelectionIndex();
-const MAP_CATALOG="./data/verified/isl-player-map-catalog.json", STUDY_CATALOG="./data/verified/isl-match-study-catalog.json";
+const MAP_CATALOG="./data/verified/isl-player-map-catalog.json", STUDY_CATALOG="./data/verified/isl-match-study-catalog.json", ADVANCED_MANIFEST="./data/verified/isl-advanced-spatial-current.json";
 const NS="http://www.w3.org/2000/svg", byId=id=>document.getElementById(id);
 const make=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;return node};
 const svg=(tag,attrs={})=>{const node=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));return node};
@@ -17,7 +18,7 @@ const number=(value,places=0)=>Number.isFinite(value)?value.toLocaleString("es-E
 const day=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value.slice(8)+"/"+value.slice(5,7)+"/"+value.slice(2,4):"Fecha N/D";
 const option=(select,value,label)=>{const node=make("option",label);node.value=value;select.append(node)};
 const state={...readRoute(),index:null,mapCatalog:null,studyCatalog:null,results:null,schedule:null,resultStatus:null,baseWarnings:[],baseLoading:false,
- selection:null,model:null,playerKey:"",evidenceFailures:[],evidenceVersion:0,baseVersion:0,controller:null,baseController:null,mapCache:new Map(),spatialCache:new Map()};
+ selection:null,model:null,playerKey:"",selectedShotId:"",advancedManifest:null,advancedEvidence:null,evidenceFailures:[],evidenceVersion:0,baseVersion:0,controller:null,baseController:null,mapCache:new Map(),spatialCache:new Map()};
 
 function readRoute(){
  const params=new URLSearchParams(location.search), keys=["league","season","team","mode","matches","mapBasis"];
@@ -123,7 +124,7 @@ function updateLinks(selection){
 
 function clearOutput(){
  state.model=null;state.selection=null;
- for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisPassing","analysisLanes","analysisCoverage","analysisSources"])byId(id).replaceChildren();
+ for(const id of ["analysisHeat","analysisPlayerHeat","analysisShotsFor","analysisShotsAgainst","analysisPassing","analysisLanes","analysisCoverage","analysisSources","analysisShotsForDetail","analysisShotsAgainstDetail"])byId(id).replaceChildren();
  for(const id of ["analysisHeatSummary","analysisHeatNote","analysisPlayerSummary","analysisShotsForSummary","analysisShotsForNote","analysisShotsAgainstSummary","analysisShotsAgainstNote","analysisPassingSummary"])byId(id).textContent="";
  byId("analysisCharts").hidden=true;byId("analysisEvidence").hidden=true;
  byId("analysisAvailability").hidden=true;byId("analysisMissingMetrics").replaceChildren();byId("analysisChooseAvailable").hidden=true;
@@ -134,7 +135,7 @@ function clearOutput(){
 function openArchive({replace=false}={}){
  // A season change invalidates pending responses before leaving this document.
  state.baseController?.abort();state.controller?.abort();++state.baseVersion;++state.evidenceVersion;
- state.baseController=null;state.controller=null;state.baseLoading=false;state.team="";state.matchKeys=[];state.playerKey="";
+ state.baseController=null;state.controller=null;state.baseLoading=false;state.team="";state.matchKeys=[];state.playerKey="";state.selectedShotId="";
  clearOutput();renderControls();updateLinks(null);byId("analysisRetry").hidden=true;
  setStatus("loading","Abriendo el archivo independiente de ISL 2021/22…");
  if(replace)location.replace(archiveURL);else location.assign(archiveURL);
@@ -172,10 +173,37 @@ function paintShots(holder,data,label,received=false){
   // this view; the original event coordinates and identity remain untouched.
   const x=received?100-event.x:event.x,y=received?100-event.y:event.y,depth=received?x:100-x;
   if(depth>50){outside++;continue}
-  const point=svg("circle",{cx:46+548*y/100,cy:31+424*Math.max(0,depth)/50,r:event.goal?8:5,fill:event.goal?"#ffd46c":"#e5f4f4",stroke:"#e6a543","stroke-width":1.5,"data-match-id":event.matchId,"data-event-id":event.id});
-  const title=svg("title");title.textContent=(event.playerName||"Jugador N/D")+" · "+(event.minuteLabel||"Minuto N/D")+" · partido "+event.matchId+(event.goal?" · Gol":"");point.append(title);root.append(point);
+  const point=svg("circle",{cx:46+548*y/100,cy:31+424*Math.max(0,depth)/50,r:event.goal?9:6,fill:event.goal?"#ffd46c":"#e5f4f4",stroke:"#e6a543","stroke-width":1.5,"data-match-id":event.matchId,"data-event-id":event.id,"data-player-id":event.playerId||"","tabindex":0,role:"button","aria-label":"Consultar remate de "+(event.playerName||"jugador no identificado")+" en minuto "+(event.minuteLabel||"N/D")});
+  const title=svg("title");title.textContent=(event.playerName||"Jugador N/D")+" · "+(event.minuteLabel||"Minuto N/D")+" · partido "+event.matchId+(event.goal?" · Gol":"")+" · Haz clic para abrir el registro";point.append(title);
+  const activate=()=>showShotDetail(event,received);
+  point.addEventListener("click",activate);
+  point.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();activate()}});
+  root.append(point);
  }
  fieldLines(root,true);const legend=svg("text",{x:320,y:492,"text-anchor":"middle",fill:"#dceae9","font-size":14});legend.textContent="Portería arriba · un punto por remate";root.append(legend);holder.replaceChildren(root);return outside;
+}
+function showShotDetail(event,received=false){
+ const detail=byId(received?"analysisShotsAgainstDetail":"analysisShotsForDetail");
+ for(const id of ["analysisShotsForDetail","analysisShotsAgainstDetail"])if(id!==detail.id)byId(id).replaceChildren();
+ detail.replaceChildren();state.selectedShotId=event.id;
+ const header=make("h3",(event.playerName||"Rematador N/D")+" · "+(event.minuteLabel||"Minuto N/D"));
+ const team=make("p",event.teamName+" · "+day(event.matchDate)+" · ISL 2026/27","analysis-shot-meta");
+ const status=event.ownGoal?"Gol en propia puerta":event.goal?"Gol":event.outcome==="AttemptSaved"?"Intento detenido":event.outcome==="Miss"?"Remate fuera":event.outcome==="Post"?"Remate al poste":"Remate registrado";
+ const facts=make("p",status+" · xG "+number(event.xg,3)+" · remate "+event.sourceEventId+" · partido "+event.matchId);
+ const source=make("a","Abrir acta oficial del partido");source.href=event.sourceUrl;
+ source.target="_blank";source.rel="noopener noreferrer";
+ detail.append(header,team,facts,source);
+ const player=state.model?.players.find(p=>p.teamId===event.teamId&&p.id===event.playerId&&p.matchIds.includes(event.matchId));
+ if(player){
+  const button=make("button","Ver mapa individual de "+player.name);
+  button.type="button";button.addEventListener("click",()=>{
+   state.playerKey=player.key;byId("analysisPlayer").value=player.key;renderPlayer();
+   byId("analysisPlayerCard").scrollIntoView({block:"start",behavior:"smooth"});
+  });
+  detail.append(button);
+ }else detail.append(make("p","El rematador está identificado en la fuente; su mapa individual de este encuentro no está acreditado. No se asigna a otro futbolista por semejanza de nombre.","muted"));
+ const box=byId(received?"analysisShotsAgainst":"analysisShotsFor");
+ box.querySelectorAll("[data-event-id]").forEach(node=>node.setAttribute("aria-pressed",String(node.dataset.eventId===event.id)));
 }
 function paintPassing(holder,passing){
  // Missing data belong in the coverage summary, never in an empty football field.
@@ -203,11 +231,17 @@ function paintPassing(holder,passing){
 function denominatorLabel(count){return count+" partido"+(count===1?"":"s")+" con datos"}
 function renderLanes(heat){
  const root=byId("analysisLanes");root.replaceChildren();
- if(!heat.available){root.append(make("p","Distribución N/D: la selección no tiene mapas de acciones con balón."));return}
- const counts=[0,0,0];heat.field.forEach((value,index)=>{counts[Math.min(2,Math.floor(Math.floor(index/16)/4))]+=value});
+ const lanes=attackingThirdLaneActivity(heat);
+ if(!lanes||lanes.total===0){root.append(make("p","N/D · Sin acciones con balón acreditadas en el último tercio de la selección."));return}
  for(const [i,label] of ["Banda izquierda","Carril central","Banda derecha"].entries()){
-  const card=make("article",undefined,"analysis-lane");card.append(make("span",label),make("strong",heat.actions?number(100*counts[i]/heat.actions,1)+" %":"N/D"),make("small",number(counts[i])+" acciones"));root.append(card);
+  const card=make("article",undefined,"analysis-lane");card.dataset.lane=String(i);
+  const share=100*lanes.counts[i]/lanes.total;
+  card.append(make("span",label),make("strong",number(share,1)+" %"),make("small",number(lanes.counts[i])+" acciones con balón en último tercio"));
+  const track=make("div",undefined,"analysis-lane-track"),bar=make("div",undefined,"analysis-lane-progress");
+  bar.style.width=share+"%";track.append(bar);card.append(track);root.append(card);
  }
+ const note=make("p","Cobertura: "+heat.matchIds.length+" partido(s) con mapa. Actividad territorial acreditada en campo rival, NO trayectorias de ataque ni progresiones ofensivas.","analysis-lane-definition");
+ root.append(note);
 }
 function renderPlayer(){
  const player=state.model?.players.find(item=>item.key===state.playerKey),holder=byId("analysisPlayerHeat");
@@ -225,7 +259,7 @@ function renderSources(selection,model){
  const body=make("tbody"),heatIds=new Set(model?.heat.matchIds||[]),shotIds=new Set(model?.shotsFor.matchIds||[]);
  for(const row of selection.matches){
   const tr=make("tr"),match=make("td",row.home+" "+(row.score?row.score.join("–"):"–")+" "+row.away);match.append(make("small",day(row.date)+" · "+(row.kind==="played"?"Con resultado":"Sin resultado registrado")));
-  tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",row.studyId&&shotIds.has(row.studyId)?"Sí":"N/D"),make("td",model?.passing.matchIds.includes(row.key)?"Sí":"N/D"));
+  tr.append(match,make("td",heatIds.has(row.mapId||row.studyId)?"Sí":"N/D"),make("td",shotIds.has(row.key)?"Sí":"N/D"),make("td",model?.passing.matchIds.includes(row.key)?"Sí":"N/D"));
   const source=make("td"),a=make("a","Consultar");a.href=row.sourceUrl;a.target="_blank";a.rel="noopener noreferrer";source.append(a);
   if(row.mapId&&row.map?.provenance?.sourceUrl&&row.map.provenance.sourceUrl!==row.sourceUrl){const maps=make("a","Fuente del mapa");maps.href=row.map.provenance.sourceUrl;maps.target="_blank";maps.rel="noopener noreferrer";source.append(make("br"),maps)}
   tr.append(source);body.append(tr);
@@ -246,7 +280,7 @@ function renderAvailability(selection,model,{loading=false}={}){
  const missing=[
   ["Mapas de acciones",!model.heat.available,"Faltan registros espaciales validados."],
   ["Remates localizados",!model.shotsFor.available,"Faltan posiciones de remate validadas."],
-  ["Red de pases",!model.passing.available,"Faltan conexiones y posiciones de los jugadores."]
+  ["Red de pases",!model.passing.available,"No hay pases dirigidos verificables en esta selección o aún no se ha seleccionado un equipo."]
  ].filter(([,absent])=>absent);
  // A source still loading is not classified as missing.
  holder.hidden=loading||!selection.count||!missing.length;
@@ -290,10 +324,10 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
   if(received&&!selection.teamName){byId(holder).replaceChildren();continue}
   const count=data.matchIds.length,den=state.basis==="per_match"?count:1,outside=paintShots(byId(holder),data,title,received);
   byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
-  byId(holder+"Note").textContent=data.available?"Cada punto representa un remate registrado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
+  byId(holder+"Note").textContent=data.available?"Pulsa cualquier punto para identificar al rematador y acceder a su mapa individual acreditado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
  paintPassing(byId("analysisPassing"),model.passing);
- byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones documentadas.":"Red de pases N/D · 0 de "+selection.count+" partidos con registros de pases entre jugadores.";
+ byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · selecciona un equipo para consultar sus conexiones de pase o revisa la cobertura.";
  renderLanes(heat);
  const scope=selection.teamName||"Toda la competición",missing=heat.matchIds.length<selection.count||forShots.matchIds.length<selection.count||model.passing.matchIds.length<selection.count;
  const warnings=[...state.baseWarnings,...(model.notices||[]),...failures];
@@ -303,7 +337,7 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
 }
 
 async function loadSelection({write=true}={}){
- const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];clearOutput();
+ const version=++state.evidenceVersion;state.controller?.abort();state.controller=null;state.evidenceFailures=[];state.selectedShotId="";clearOutput();
  if(write)updateURL();renderControls();updateLinks(null);
  if(state.routeError){setStatus("error",state.routeError);byId("analysisRetry").hidden=true;return}
  if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive({replace:true});return}
@@ -414,7 +448,7 @@ async function loadBase(){
 
 function changeScope({keepTeam=false}={}){
  if(!keepTeam)state.team="";
- state.matchKeys=[];state.playerKey="";state.mode="all";state.routeError=null;
+ state.matchKeys=[];state.playerKey="";state.selectedShotId="";state.mode="all";state.routeError=null;
  if(state.league===INDIA&&state.season===ARCHIVE_SEASON){openArchive();return}
  updateURL();
  if(!getAnalysisCompetition(state.league)?.dataAvailable){
