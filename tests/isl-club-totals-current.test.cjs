@@ -3,10 +3,21 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path");
 const E=require("../fa360/isl-club-totals-engine.js");
 const read=file=>JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified",file),"utf8"));
-const baseline=read("isl-club-totals-2026-12-07.json"),current=read("isl-club-totals-2026-12-10.json"),manifest=read("isl-club-totals-current.json");
+const baseline=read("isl-club-totals-2026-12-07.json"),current=read("isl-club-totals-2026-12-10.json");
+// Freeze the historical regression fixture independently of the live manifest.
+const manifest={schema:"fa360.isl.club-totals-manifest-v1",competition:current.competition,season:current.season,
+ path:"./data/verified/isl-club-totals-2026-12-10.json",results_cutoff:current.results_cutoff,
+ snapshot_date:current.snapshot_date,checked_at:current.checked_at,evidence:Object.values(current.sources)};
 const NOW=Date.parse("2026-12-10T12:00:00Z"),clone=x=>structuredClone(x);
 function mock(payloads){return async url=>{const value=payloads[url];if(value instanceof Error)throw value;return {ok:value!==undefined,status:value===undefined?404:200,json:async()=>clone(value)}}}
 function payloads(){return {[E.MANIFEST_URL]:clone(manifest),[manifest.path]:clone(current),[E.ARCHIVE_URL]:clone(baseline)}}
+test("El manifiesto publicado carga su corte completo y sus trece clubes",async()=>{
+ const published=read("isl-club-totals-current.json"),snapshot=read(path.basename(published.path));
+ const now=Math.max(Date.now(),Date.parse(published.checked_at)+1000);
+ const result=await E.createLoader({fetcher:mock({[E.MANIFEST_URL]:published,[published.path]:snapshot}),clock:()=>now}).load();
+ assert.equal(result.status,"current");assert.equal(result.snapshot.clubs.length,13);
+ assert.equal(result.snapshot.results_cutoff,published.results_cutoff);
+});
 test("El contrato conserva el archivo6 y promueve el corte9 solo con procedencia por métrica",()=>{
  assert.equal(E.audit(baseline,{now:NOW}).ok,true);
  assert.equal(E.audit(baseline,{current:true,now:NOW}).ok,false);

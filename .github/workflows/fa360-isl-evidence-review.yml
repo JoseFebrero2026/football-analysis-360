@@ -1,0 +1,37 @@
+name: FA360 | Adquisición ISL para revisión de enero
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/data-enrichment-20261216]
+    paths:
+      - pipeline/acquire-isl-evidence.mjs
+      - data/candidates/isl-acquisition-baseline-2026-12-16.json
+      - .github/workflows/fa360-isl-evidence-review.yml
+permissions:
+  contents: read
+concurrency:
+  group: fa360-isl-evidence-review
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar el importador sin credenciales
+        run: node --test tests/isl-evidence-acquisition.test.mjs
+      - name: Capturar evidencia con la clave protegida
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: node pipeline/acquire-isl-evidence.mjs data/candidates/isl-acquisition-baseline-2026-12-16.json "$RUNNER_TEMP/fa360-isl-evidence"
+      - name: Conservar datos y errores para revisión
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fa360-isl-evidence-review
+          path: ${{ runner.temp }}/fa360-isl-evidence/
+          if-no-files-found: warn
+          retention-days: 30

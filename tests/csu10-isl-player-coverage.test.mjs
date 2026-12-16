@@ -100,7 +100,7 @@ test("El generador lee las siete rutas revisadas y conserva el informe previo an
  const directory=path.join(temporary,"data/verified"),output=path.join(temporary,"data/coverage/report.json");
  const copy=async relative=>{const target=path.join(temporary,relative);await fs.mkdir(path.dirname(target),{recursive:true});await fs.copyFile(path.join(root,relative),target);};
  for(const relative of ["data/verified/isl-player-map-catalog.json","data/verified/isl-club-totals-current.json",
- "data/verified/isl-club-totals-2026-12-10.json",...catalog.matches.map(entry=>entry.path)])await copy(relative);
+ read("data/verified/isl-club-totals-current.json").path,...catalog.matches.map(entry=>entry.path)])await copy(relative);
  const generated=await run(directory,output);
  assert.equal(generated.clubs_with_verified_player_maps,13);await run(directory,output,{check:true});
  const saved=await fs.readFile(output,"utf8");
