@@ -40,7 +40,11 @@ jobs:
           test -s "$RUNNER_TEMP/isl-53/acquisition-report.json"
       - name: Reconcile eight maps and regenerate auditable catalog
         run: |
-          node pipeline/promote-isl-mohun-eight.mjs "$RUNNER_TEMP/isl-53"
+          if node -e 'const c=require("./data/verified/isl-player-map-catalog.json");process.exit(c.coverage.matches===46?0:1)'; then
+            echo "Los ocho mapas ya están incorporados; comprobar integridad sin reescribir."
+          else
+            node pipeline/promote-isl-mohun-eight.mjs "$RUNNER_TEMP/isl-53"
+          fi
           node pipeline/isl-player-coverage.mjs --check
       - name: Run targeted regression
         run: |
@@ -52,5 +56,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/verified/isl-player-map-catalog.json data/verified/player-maps/isl-player-action-heatmaps-194638.json data/verified/player-maps/isl-player-action-heatmaps-194640.json data/verified/player-maps/isl-player-action-heatmaps-194650.json data/verified/player-maps/isl-player-action-heatmaps-194654.json data/verified/player-maps/isl-player-action-heatmaps-194666.json data/verified/player-maps/isl-player-action-heatmaps-194670.json data/verified/player-maps/isl-player-action-heatmaps-194676.json data/verified/player-maps/isl-player-action-heatmaps-194680.json data/audits/isl-player-map-coverage-2026-12-16.json data/coverage/isl-player-coverage-2026-27.json
           git diff --cached --check
-          git commit -m "data(isl): publish eight audited Mohun Bagan match maps"
-          git push origin HEAD:feature/isl-mohun-eight-20261216
+          if ! git diff --cached --quiet; then
+            git commit -m "data(isl): publish eight audited Mohun Bagan match maps"
+            git push origin HEAD:feature/isl-mohun-eight-20261216
+          else
+            echo "No hay cambios pendientes de publicación."
+          fi
