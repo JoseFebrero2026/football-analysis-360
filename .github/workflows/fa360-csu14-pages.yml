@@ -119,7 +119,8 @@ jobs:
             count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
             echo "Intento ${attempt}: ${count} artefacto(s) github-pages"
             if [ "$count" = "1" ]; then
-              echo "Artefacto publicado e indexado"
+              echo "Artefacto indexado por REST; dar margen para propagación al servicio Pages"
+              sleep 15
               exit 0
             fi
             if [ "$count" -gt 1 ]; then
