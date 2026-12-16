@@ -345,7 +345,7 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
   byId(holder+"Note").textContent=data.available?"Pulsa cualquier punto para identificar al rematador y acceder a su mapa individual acreditado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
  paintPassing(byId("analysisPassing"),model.passing);
- byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · selecciona un equipo para consultar sus conexiones de pase o revisa la cobertura.";
+ byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · 0 de "+selection.count+" partidos con redes dirigidas verificadas; selecciona un equipo o revisa la cobertura.";
  byId("analysisPassingNote").textContent=model.passing.available?
   "Ventanas verificadas de primera sustitución: "+model.passing.windows.map(w=>w.matchId+" ("+number(w.seconds/60,1)+" min)").join(" · ")+". Los nodos son promedios del origen de pases, no de la posición del jugador.":
   "Para las redes dirigidas se necesita escoger un club. No se fabrican relaciones a partir de mapas de calor.";
@@ -473,7 +473,7 @@ async function loadBase(){
  ];
  const loaded=await Promise.allSettled(jobs.map(async([,url,validate])=>validate(await readFile(url,{signal:controller.signal}))));
  if(version!==state.baseVersion)return;
- loaded.forEach((result,index)=>{state[jobs[index][0]]=result.status==="fulfilled"?result.value:null;if(result.status!=="fulfilled")state.baseWarnings.push(jobs[index][3])});
+ loaded.forEach((result,index)=>{state[jobs[index][0]]=result.status==="fulfilled"?result.value:null;if(result.status!=="fulfilled"&&jobs[index][0]!=="advancedManifest")state.baseWarnings.push(jobs[index][3])});
  const context=currentResultsContext({data:state.results,status:state.resultStatus,dataError:!state.results,statusError:!state.resultStatus});
  if(context.warning&&context.message)state.baseWarnings.push(context.message);
  try{
