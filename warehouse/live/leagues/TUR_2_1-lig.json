@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "TUR_2_1-lig",
   "season": "2026/27",
-  "updated_at": "2026-12-14T09:48:39.750Z",
+  "updated_at": "2026-12-16T15:56:07.474Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 105,
-    "fixtures": 112,
+    "matches": 107,
+    "fixtures": 111,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2852,9 +2852,34 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
+    {
+      "id": "TUR_2_1-lig_bea523b8d871f1136162",
+      "league": "TUR_2_1-lig",
+      "season": "2026/27",
+      "date": "2026-12-13",
+      "time": "17:00",
+      "round": "18",
+      "home": "Sariyer",
+      "away": "Bursaspor",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    },
     {
       "id": "TUR_2_1-lig_c9e66b206e50dbe88ba0",
       "league": "TUR_2_1-lig",
@@ -2863,8 +2888,27 @@
       "time": "18:00",
       "round": "18",
       "home": "Vanspor FK",
-      "away": "Erokspor"
-    },
+      "away": "Erokspor",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "TUR_2_1-lig_83d03d59213bc2fc0429",
       "league": "TUR_2_1-lig",
@@ -3026,16 +3070,6 @@
       "away": "Sivasspor"
     },
     {
-      "id": "TUR_2_1-lig_2c1e57f15333b220f648",
-      "league": "TUR_2_1-lig",
-      "season": "2026/27",
-      "date": "2027-01-09",
-      "time": "17:00",
-      "round": "20",
-      "home": "Manisa FK",
-      "away": "Boluspor"
-    },
-    {
       "id": "TUR_2_1-lig_66a1ca743effc4520152",
       "league": "TUR_2_1-lig",
       "season": "2026/27",
@@ -3064,6 +3098,16 @@
       "round": "20",
       "home": "Kayserispor",
       "away": "Vanspor FK"
+    },
+    {
+      "id": "TUR_2_1-lig_0cb5eac27c5953a70be1",
+      "league": "TUR_2_1-lig",
+      "season": "2026/27",
+      "date": "2027-01-10",
+      "time": "17:00",
+      "round": "20",
+      "home": "Manisa FK",
+      "away": "Boluspor"
     },
     {
       "id": "TUR_2_1-lig_8a16447315d45b67001b",
@@ -3981,11 +4025,11 @@
       "team": "Bursaspor",
       "league": "TUR_2_1-lig",
       "season": "2026/27",
-      "played": 10,
-      "wins": 7,
+      "played": 11,
+      "wins": 8,
       "draws": 2,
       "losses": 1,
-      "goals_for": 23,
+      "goals_for": 25,
       "goals_against": 8,
       "shots": 0,
       "shots_matches": 0,
@@ -3993,7 +4037,25 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 23
+      "points": 26
+    },
+    {
+      "team": "Erokspor",
+      "league": "TUR_2_1-lig",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 8,
+      "draws": 1,
+      "losses": 2,
+      "goals_for": 23,
+      "goals_against": 11,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 25
     },
     {
       "team": "Bodrumspor",
@@ -4012,24 +4074,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 23
-    },
-    {
-      "team": "Erokspor",
-      "league": "TUR_2_1-lig",
-      "season": "2026/27",
-      "played": 10,
-      "wins": 7,
-      "draws": 1,
-      "losses": 2,
-      "goals_for": 21,
-      "goals_against": 11,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 22
     },
     {
       "team": "Kayserispor",
@@ -4176,14 +4220,14 @@
       "points": 14
     },
     {
-      "team": "Vanspor FK",
+      "team": "Mardin 1969",
       "league": "TUR_2_1-lig",
       "season": "2026/27",
       "played": 10,
       "wins": 4,
       "draws": 1,
       "losses": 5,
-      "goals_for": 12,
+      "goals_for": 11,
       "goals_against": 15,
       "shots": 0,
       "shots_matches": 0,
@@ -4194,15 +4238,15 @@
       "points": 13
     },
     {
-      "team": "Mardin 1969",
+      "team": "Vanspor FK",
       "league": "TUR_2_1-lig",
       "season": "2026/27",
-      "played": 10,
+      "played": 11,
       "wins": 4,
       "draws": 1,
-      "losses": 5,
-      "goals_for": 11,
-      "goals_against": 15,
+      "losses": 6,
+      "goals_for": 12,
+      "goals_against": 17,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4251,12 +4295,12 @@
       "team": "Sariyer",
       "league": "TUR_2_1-lig",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 2,
       "draws": 3,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 8,
-      "goals_against": 14,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

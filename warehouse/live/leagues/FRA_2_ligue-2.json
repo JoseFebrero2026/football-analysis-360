@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "FRA_2_ligue-2",
   "season": "2026/27",
-  "updated_at": "2026-12-14T09:48:39.750Z",
+  "updated_at": "2026-12-16T15:56:07.474Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 134,
-    "fixtures": 172,
+    "matches": 135,
+    "fixtures": 171,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3635,9 +3635,7 @@
         "away_yellow": null
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "FRA_2_ligue-2_9dc33687de1905aa63d1",
       "league": "FRA_2_ligue-2",
@@ -3646,8 +3644,27 @@
       "time": "20:45",
       "round": "15",
       "home": "FC Sochaux-Montbéliard",
-      "away": "Montpellier Hérault SC"
-    },
+      "away": "Montpellier Hérault SC",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "FRA_2_ligue-2_9ed58407c800c659047a",
       "league": "FRA_2_ligue-2",
@@ -5418,9 +5435,9 @@
       "team": "Montpellier Hérault SC",
       "league": "FRA_2_ligue-2",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 7,
-      "draws": 4,
+      "draws": 5,
       "losses": 3,
       "goals_for": 19,
       "goals_against": 11,
@@ -5430,7 +5447,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 25
+      "points": 26
     },
     {
       "team": "USL Dunkerque",
@@ -5613,6 +5630,24 @@
       "points": 16
     },
     {
+      "team": "FC Sochaux-Montbéliard",
+      "league": "FRA_2_ligue-2",
+      "season": "2026/27",
+      "played": 15,
+      "wins": 2,
+      "draws": 7,
+      "losses": 6,
+      "goals_for": 10,
+      "goals_against": 18,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 13
+    },
+    {
       "team": "Stade Lavallois MFC",
       "league": "FRA_2_ligue-2",
       "season": "2026/27",
@@ -5629,24 +5664,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 13
-    },
-    {
-      "team": "FC Sochaux-Montbéliard",
-      "league": "FRA_2_ligue-2",
-      "season": "2026/27",
-      "played": 14,
-      "wins": 2,
-      "draws": 6,
-      "losses": 6,
-      "goals_for": 10,
-      "goals_against": 18,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 12
     },
     {
       "team": "Clermont Foot 63",

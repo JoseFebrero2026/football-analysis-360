@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "AUS_1_a-league",
   "season": "2026/27",
-  "updated_at": "2026-12-14T09:48:39.750Z",
+  "updated_at": "2026-12-16T15:56:07.474Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 39,
-    "fixtures": 117,
+    "matches": 40,
+    "fixtures": 116,
     "teams": 12,
     "named_goal_events": 0,
     "players_identified": 0
@@ -1070,9 +1070,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "AUS_1_a-league_065c12d2bc8df71fcc10",
       "league": "AUS_1_a-league",
@@ -1081,8 +1079,27 @@
       "time": "09:30",
       "round": "9",
       "home": "Adelaide United FC",
-      "away": "Brisbane Roar FC"
-    },
+      "away": "Brisbane Roar FC",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "AUS_1_a-league_7e1ff66cd9dd14a4e894",
       "league": "AUS_1_a-league",
@@ -1128,7 +1145,7 @@
       "league": "AUS_1_a-league",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "07:00",
+      "time": "09:00",
       "round": "9",
       "home": "Adelaide United FC",
       "away": "Newcastle Jets"
@@ -2282,6 +2299,24 @@
       "points": 14
     },
     {
+      "team": "Brisbane Roar FC",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 6,
+      "wins": 4,
+      "draws": 2,
+      "losses": 0,
+      "goals_for": 7,
+      "goals_against": 3,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 14
+    },
+    {
       "team": "Sydney FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
@@ -2298,24 +2333,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 12
-    },
-    {
-      "team": "Brisbane Roar FC",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 5,
-      "wins": 3,
-      "draws": 2,
-      "losses": 0,
-      "goals_for": 6,
-      "goals_against": 3,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 11
     },
     {
       "team": "Western Sydney Wanderers FC",
@@ -2447,12 +2464,12 @@
       "team": "Adelaide United FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
-      "played": 6,
+      "played": 7,
       "wins": 0,
       "draws": 1,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 6,
-      "goals_against": 15,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

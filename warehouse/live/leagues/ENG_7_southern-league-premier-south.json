@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_7_southern-league-premier-south",
   "season": "2026/27",
-  "updated_at": "2026-12-14T09:48:39.750Z",
+  "updated_at": "2026-12-16T15:56:07.474Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 112,
-    "fixtures": 118,
+    "matches": 114,
+    "fixtures": 119,
     "teams": 22,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3041,9 +3041,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_7_southern-league-premier-south_18397e0fc7be0ac98cb3",
       "league": "ENG_7_southern-league-premier-south",
@@ -3052,7 +3050,24 @@
       "time": "20:45",
       "round": "10",
       "home": "Chichester",
-      "away": "Gloucester"
+      "away": "Gloucester",
+      "home_goals": 3,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "ENG_7_southern-league-premier-south_197ddd1cffe15a0b7ae2",
@@ -3062,8 +3077,27 @@
       "time": "20:45",
       "round": "8",
       "home": "Hanwell Town",
-      "away": "Uxbridge"
-    },
+      "away": "Uxbridge",
+      "home_goals": 1,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_7_southern-league-premier-south_ab4f9786bcaf15593ddc",
       "league": "ENG_7_southern-league-premier-south",
@@ -3635,6 +3669,16 @@
       "away": "Hanworth"
     },
     {
+      "id": "ENG_7_southern-league-premier-south_286897360573b9f5cccf",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "date": "2027-01-19",
+      "time": "20:45",
+      "round": "13",
+      "home": "Hanwell Town",
+      "away": "Wimborne"
+    },
+    {
       "id": "ENG_7_southern-league-premier-south_4be455ae52c95aad2c02",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
@@ -3753,6 +3797,16 @@
       "round": "29",
       "home": "Yate Town",
       "away": "Malvern Town"
+    },
+    {
+      "id": "ENG_7_southern-league-premier-south_0a0349257ed4ddb2da59",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "date": "2027-01-26",
+      "time": "20:30",
+      "round": "18",
+      "home": "Wimborne",
+      "away": "Poole"
     },
     {
       "id": "ENG_7_southern-league-premier-south_081703a36be8f960c8bc",
@@ -3893,6 +3947,16 @@
       "round": "30",
       "home": "Sholing",
       "away": "Frome"
+    },
+    {
+      "id": "ENG_7_southern-league-premier-south_adfc3d128605a3e9c551",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "date": "2027-02-02",
+      "time": "20:45",
+      "round": "10",
+      "home": "Taunton",
+      "away": "Wimborne"
     },
     {
       "id": "ENG_7_southern-league-premier-south_02373d58c63f9bb91b93",
@@ -4245,6 +4309,24 @@
       "points": 22
     },
     {
+      "team": "Chichester",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 6,
+      "draws": 2,
+      "losses": 3,
+      "goals_for": 24,
+      "goals_against": 16,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 20
+    },
+    {
       "team": "Bath",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
@@ -4263,15 +4345,15 @@
       "points": 20
     },
     {
-      "team": "Chichester",
+      "team": "Uxbridge",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
       "played": 10,
       "wins": 6,
       "draws": 1,
       "losses": 3,
-      "goals_for": 21,
-      "goals_against": 13,
+      "goals_for": 19,
+      "goals_against": 14,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4335,24 +4417,6 @@
       "points": 17
     },
     {
-      "team": "Uxbridge",
-      "league": "ENG_7_southern-league-premier-south",
-      "season": "2026/27",
-      "played": 9,
-      "wins": 5,
-      "draws": 1,
-      "losses": 3,
-      "goals_for": 17,
-      "goals_against": 13,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 16
-    },
-    {
       "team": "Chertsey",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
@@ -4410,12 +4474,30 @@
       "team": "Hanwell Town",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
-      "played": 11,
+      "played": 12,
       "wins": 4,
       "draws": 2,
-      "losses": 5,
-      "goals_for": 16,
-      "goals_against": 16,
+      "losses": 6,
+      "goals_for": 17,
+      "goals_against": 18,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 14
+    },
+    {
+      "team": "Gloucester",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 3,
+      "draws": 5,
+      "losses": 3,
+      "goals_for": 15,
+      "goals_against": 17,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4452,24 +4534,6 @@
       "losses": 2,
       "goals_for": 11,
       "goals_against": 4,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 13
-    },
-    {
-      "team": "Gloucester",
-      "league": "ENG_7_southern-league-premier-south",
-      "season": "2026/27",
-      "played": 10,
-      "wins": 3,
-      "draws": 4,
-      "losses": 3,
-      "goals_for": 12,
-      "goals_against": 14,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

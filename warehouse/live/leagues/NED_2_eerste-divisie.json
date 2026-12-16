@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "NED_2_eerste-divisie",
   "season": "2026/27",
-  "updated_at": "2026-12-14T09:48:39.750Z",
+  "updated_at": "2026-12-16T15:56:07.474Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 188,
-    "fixtures": 192,
+    "matches": 190,
+    "fixtures": 190,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -5093,9 +5093,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "NED_2_eerste-divisie_100b84b20430859992c7",
       "league": "NED_2_eerste-divisie",
@@ -5104,7 +5102,24 @@
       "time": "20:00",
       "round": "20",
       "home": "FC Emmen",
-      "away": "Helmond Sport"
+      "away": "Helmond Sport",
+      "home_goals": 2,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "NED_2_eerste-divisie_90761e2a9382b05bf9b7",
@@ -5114,8 +5129,27 @@
       "time": "20:00",
       "round": "20",
       "home": "FC Volendam",
-      "away": "FC Eindhoven"
-    },
+      "away": "FC Eindhoven",
+      "home_goals": 4,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "NED_2_eerste-divisie_eecddad234c9d8f8cbf1",
       "league": "NED_2_eerste-divisie",
@@ -7127,15 +7161,33 @@
       "points": 29
     },
     {
+      "team": "FC Volendam",
+      "league": "NED_2_eerste-divisie",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 9,
+      "draws": 1,
+      "losses": 9,
+      "goals_for": 40,
+      "goals_against": 33,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 28
+    },
+    {
       "team": "FC Emmen",
       "league": "NED_2_eerste-divisie",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 9,
       "draws": 1,
-      "losses": 8,
-      "goals_for": 32,
-      "goals_against": 39,
+      "losses": 9,
+      "goals_for": 34,
+      "goals_against": 42,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -7217,24 +7269,6 @@
       "points": 26
     },
     {
-      "team": "FC Volendam",
-      "league": "NED_2_eerste-divisie",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 8,
-      "draws": 1,
-      "losses": 9,
-      "goals_for": 36,
-      "goals_against": 33,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 25
-    },
-    {
       "team": "Jong AZ",
       "league": "NED_2_eerste-divisie",
       "season": "2026/27",
@@ -7307,15 +7341,33 @@
       "points": 21
     },
     {
+      "team": "Helmond Sport",
+      "league": "NED_2_eerste-divisie",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 6,
+      "draws": 3,
+      "losses": 10,
+      "goals_for": 37,
+      "goals_against": 45,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 21
+    },
+    {
       "team": "FC Eindhoven",
       "league": "NED_2_eerste-divisie",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 6,
       "draws": 2,
-      "losses": 10,
+      "losses": 11,
       "goals_for": 24,
-      "goals_against": 36,
+      "goals_against": 40,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -7323,24 +7375,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 20
-    },
-    {
-      "team": "Helmond Sport",
-      "league": "NED_2_eerste-divisie",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 5,
-      "draws": 3,
-      "losses": 10,
-      "goals_for": 34,
-      "goals_against": 43,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 18
     },
     {
       "team": "FC Dordrecht",
