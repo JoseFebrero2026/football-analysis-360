@@ -512,3 +512,38 @@ test("La selección sin campogramas ofrece una muestra disponible del mismo equi
  assert.equal(await evaluate('document.querySelector("#analysisChooseAvailable").hidden'),true);
  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
 },multiMatchSetup()));
+
+
+test("ISL actual: remate clickable muestra identidad y mapa del jugador, red real por partido y carriles",{
+ ...options,timeout:120000
+},async()=>withPage(goaRoute,async({evaluate,wait})=>{
+ await wait('Number(document.querySelector("#analysisOutput").dataset.passMatches)===1 && Number(document.querySelector("#analysisOutput").dataset.shotMatches)===1 && document.querySelectorAll("#analysisShotsFor [data-event-id]").length>0 && document.querySelector("#analysisPassing svg")');
+ const advanced=JSON.parse(syncFs.readFileSync(path.join(__dirname,"../data/verified/isl-advanced-spatial-2026-12-16.json"),"utf8"));
+ const game=advanced.matches.find(m=>m.id==="194669");
+ const team=game.home.id==="496"?game.home.id:game.away.id,shots=game.shots.filter(s=>s.teamId===team);
+ const sourceCount=shots.length,againstCount=game.shots.length-sourceCount;
+ const drawing=await evaluate('(()=>{const root=document.querySelector("#analysisPassing svg"),nodes=root?.querySelectorAll("circle"),links=root?.querySelectorAll("line");return {matches:document.querySelector("#analysisOutput").dataset.passMatches,sample:root?.dataset.sampleMatch,nodes:nodes?.length,links:links?.length,networkLabel:document.querySelector("#analysisPassingSummary").textContent,laneCards:[...document.querySelectorAll("#analysisLanes .analysis-lane")].map(x=>({lane:x.dataset.lane,pct:x.querySelector("strong")?.textContent})),shotsFor:document.querySelectorAll("#analysisShotsFor [data-event-id]").length,shotsAgainst:document.querySelectorAll("#analysisShotsAgainst [data-event-id]").length}})()');
+ assert.equal(drawing.sample,"194669");assert.equal(Number(drawing.matches),1);
+ assert.ok(drawing.nodes>=11,"La red contiene un nodo real por jugador de la ventana");
+ assert.ok(drawing.links>0,"Se dibujan las conexiones dirigidas");
+ assert.match(drawing.networkLabel,/primera sustitución/);
+ assert.equal(drawing.shotsFor,sourceCount);assert.equal(drawing.shotsAgainst,againstCount);
+ assert.deepEqual(drawing.laneCards.map(x=>x.lane),["0","1","2"]);
+ assert.ok(drawing.laneCards.every(x=>x.pct?.includes("%")));
+ const source=shots[0],eventId=game.id+":"+source.id;
+ await evaluate('document.querySelector("#analysisShotsFor [data-event-id='+JSON.stringify(eventId)+']").click()');
+ const detail=await evaluate('({text:document.querySelector("#analysisShotsForDetail").textContent,buttons:[...document.querySelectorAll("#analysisShotsForDetail button")].map(x=>x.textContent),eventId:document.querySelector("#analysisShotsFor [aria-pressed=true]")?.dataset.eventId})');
+ assert.equal(detail.eventId,eventId);
+ assert.ok(detail.text.includes(source.playerName),"El punto conserva el rematador original");
+ assert.ok(detail.text.includes(source.id),"El detalle indica el ID del remate fuente");
+ assert.ok(detail.text.includes("acta oficial"));
+ // Only expose the individual heatmap when the player's verified map ID matches.
+ if(detail.buttons.length){
+  await evaluate('document.querySelector("#analysisShotsForDetail button").click()');
+  assert.ok((await evaluate('document.querySelector("#analysisPlayerSummary").textContent')).includes(source.playerName));
+  assert.ok(await evaluate('Boolean(document.querySelector("#analysisPlayerHeat svg"))'));
+ }
+ const step=await evaluate('({selector:document.querySelector("#analysisPassingMatch").value,sources:document.querySelector("#analysisSources").textContent})');
+ assert.equal(step.selector,"194669");
+ assert.match(step.sources,/194669/);
+},multiMatchSetup({publishedMaps:true,allowAdvanced:true})));
