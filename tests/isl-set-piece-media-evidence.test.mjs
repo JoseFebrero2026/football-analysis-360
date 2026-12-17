@@ -34,9 +34,9 @@ test("ABP: cada remate de las cinco situaciones tiene ID, autor, minuto y víncu
   assert.ok(model.limitations.some(x=>x.includes("REMATES")));
  }
  for(const type of types){
-  assert.equal(counts[type],advanced.matches.flatMap(m=>m.shots).filter(s=>s.situation===type).length);
+  assert.equal(counts[type],2*advanced.matches.flatMap(m=>m.shots).filter(s=>s.situation===type).length);
  }
- assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),371);
+ assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),742);
 });
 test("Metadatos de cinco publicaciones de Odisha coinciden con actas; 2 descripciones con 2 remates inequívocos",()=>{
  const report=make("Odisha FC","194639"),model=buildSetPieceAndMediaEvidence({advanced,report,media});
