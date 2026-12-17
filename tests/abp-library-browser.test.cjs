@@ -2,7 +2,7 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for",async({evaluate,wait})=>{
  await wait('document.querySelector("#play").disabled===false');
- assert.equal(await evaluate('document.querySelector("#queue").textContent'),"4:20");
+ assert.equal(await evaluate('document.querySelector("#queue").textContent'),"3:23");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"mqe2MK5Flw0");
@@ -17,14 +17,41 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('document.querySelectorAll("#fixtures li").length'),1);
  assert.match(await evaluate('document.querySelector("#notice").textContent'),/Churchill/);
  await evaluate('document.querySelector("#side").value="for";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
- await evaluate('document.querySelector("#play").click();document.querySelector("#direct").click()');
- assert.match(await evaluate('document.querySelector("#screen iframe").src'),/qg-2RG0C8Ck.*start=3519&end=3549&playsinline=1/);
- assert.equal(await evaluate('document.querySelector("#screen iframe").src.includes("enablejsapi")'),false);
+ assert.equal(await evaluate('document.querySelectorAll("article .goal").length'),2);
+ await evaluate('document.querySelector("article .one").click()');
+ await wait('document.querySelector("#now .goal")?.textContent==="GOL A FAVOR"');
+ await evaluate("window.shotClock=3541");
+ await wait('document.querySelector("#status").textContent==="Fin de la acción."');
+ assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
+ await evaluate('window.shotClock=0;document.querySelector("#play").click();document.querySelector("#direct").click()');
+ assert.match(await evaluate('document.querySelector("#screen iframe").src'),/qg-2RG0C8Ck.*start=3519&end=3541&playsinline=1/);
+ assert.equal(await evaluate('document.querySelector("#screen iframe").src.includes("autoplay")'),false);
+ await evaluate('document.querySelector("#team").value="Churchill Brothers SC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.equal(await evaluate('document.querySelector("article .goal.against").textContent'),"GOL EN CONTRA");
 },`window.loaded=[];window.YT={Player:class {
- constructor(host,options){window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ constructor(host,options){window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});this.events=options.events;window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
  getPlayerState(){return -1}
- getCurrentTime(){return 0}
+ getCurrentTime(){return window.shotClock||0}
+ pauseVideo(){this.events.onStateChange({target:this,data:2})}
  playVideo(){this.events.onStateChange({target:this,data:1})}
  loadVideoById(args){window.loaded.push(args);this.events.onStateChange({target:this,data:1})}
  destroy(){}
 }};window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for&scope=last1",async({evaluate,wait})=>{
+ await wait('document.querySelector("article input[type=file]")!==null');
+ await evaluate(`(async()=>{
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  const stream=canvas.captureStream(12),recorder=new MediaRecorder(stream,{mimeType:"video/webm"});
+  const chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);
+  const completed=new Promise(resolve=>recorder.onstop=resolve);
+  recorder.start();for(let i=0;i<10;i++){ctx.fillRect(i,0,1,1);await new Promise(r=>setTimeout(r,90))}
+  recorder.stop();await completed;stream.getTracks().forEach(t=>t.stop());
+  const dt=new DataTransfer();dt.items.add(new File(chunks,"prueba.webm",{type:"video/webm"}));
+  const input=document.querySelector("article input[type=file]");input.files=dt.files;input.dispatchEvent(new Event("change"));
+ })()`);
+ await wait('document.querySelector(".remove")!==null');
+ await evaluate('document.querySelector("#localOnly").click();document.querySelector("#play").click()');
+ assert.equal(await evaluate('document.querySelectorAll("article").length'),1);
+ assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
+ await wait('document.querySelector("#status").textContent==="Fin de la selección."');
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
