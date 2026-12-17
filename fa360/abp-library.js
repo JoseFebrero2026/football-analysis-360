@@ -51,3 +51,18 @@ export function playlist(rows){
 export function link(r){
  return "https://www.youtube.com/watch?v="+r.video+(r.times?"&t="+r.times[0]+"s":"");
 }
+
+// Match only a user-selected recording of the same broadcast. Never extrapolate
+// from the game clock or substitute another fixture when a source is missing.
+export function recordingCuts(match,offset,duration){
+ if(!Number.isSafeInteger(offset)||!Number.isFinite(duration)||duration<=0)throw Error("Comprueba la duración del archivo y la diferencia de tiempo.");
+ const cuts=new Map();
+ for(const row of actions([match],match.home.id)){
+  if(!row.times)continue;
+  const [start,end]=row.times.map(t=>t+offset);
+  if(start<0||end>duration||end<=start||end-start>30)throw Error("Los tiempos no encajan en el archivo. Comprueba el partido y la diferencia en segundos.");
+  cuts.set(row.key,[start,end]);
+ }
+ if(!cuts.size)throw Error("No hay tiempos de referencia para este partido.");
+ return cuts;
+}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {actions,playlist,windows,broadcasts,cut,goalLabel} from "../fa360/abp-library.js";
+import {actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
@@ -28,4 +28,18 @@ test("Cortes de 30 s como máximo · final por referencia y sentido del gol",()=
  for(const {times:[start,end]} of rows)assert.ok(end>start&&end-start<=30);
  assert.equal(goalLabel({goal:true,side:"for",ownGoal:true}),"GOL EN CONTRA");
  assert.equal(goalLabel({goal:false,side:"against"}),"");
+});
+test("Una grabación autorizada cubre las acciones del partido sin mezclar encuentros",()=>{
+ const match=matches.find(m=>m.id==="194685");
+ const map=recordingCuts(match,5,10000);
+ assert.equal(map.size,9);
+ assert.deepEqual(map.get("194685-s_4f1kmQ"),[3524,3546]);
+ for(const [key,[a,b]] of map){
+  assert.ok(key.startsWith(match.id+"-"));
+  assert.ok(a>=0&&b-a<=30);
+ }
+ assert.throws(()=>recordingCuts(match,-4000,10000));
+ assert.throws(()=>recordingCuts(match,0,500));
+ assert.throws(()=>recordingCuts(match,NaN,10000));
+ assert.throws(()=>recordingCuts(matches.find(m=>m.id==="194635"),0,10000));
 });
