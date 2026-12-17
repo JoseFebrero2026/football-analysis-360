@@ -104,7 +104,7 @@ function basePitch(label){
  svg("rect",{x:590,y:160,width:32,height:80})
  ].forEach(x=>g.append(x));root.append(g);return root;
 }
-const px=x=>18+604*x/100,py=y=>18+364*y/100;
+const px=x=>18+604*x/100,py=y=>18+364*(100-y)/100;
 function clear(id){const e=byId(id);if(e)e.replaceChildren();return e}
 function text(id,v){const el=byId(id);if(el)el.textContent=String(v)}
 function stamp(svgRoot,msg){const t=svg("text",{x:320,y:204,"text-anchor":"middle",fill:"#e5f4ed","font-size":19,"font-weight":750});t.textContent=msg;svgRoot.append(t)}
@@ -144,7 +144,7 @@ function drawHeat(p,m){
  const max=Math.max(0,...m.heat);if(!max)return;
  for(let i=0;i<192;i++){
   const n=m.heat[i];if(!n)continue;
-  p.append(svg("rect",{x:px(i%16*100/16),y:py(Math.floor(i/16)*100/12),
+  p.append(svg("rect",{x:px(i%16*100/16),y:py((Math.floor(i/16)+1)*100/12),
    width:604/16+.3,height:364/12+.3,fill:"#f1cb63",opacity:(.14+.77*n/max).toFixed(3)}));
  }
 }
@@ -189,7 +189,7 @@ function drawShots(p,arr,received=false){
  for(const shot of arr){
   const depth=received?shot.x:100-shot.x;
   if(depth>50){outside++;continue}
-  const x=46+548*shot.y/100,y=31+424*Math.max(0,depth)/50;
+  const x=46+548*(received?shot.y:100-shot.y)/100,y=31+424*Math.max(0,depth)/50;
   const c=svg("circle",{cx:x,cy:y,r:shot.goal?8:5,
    fill:shot.goal?"#ffd762":"#e7f6f7",stroke:"#f28b47","stroke-width":1.8});
   const title=svg("title");
@@ -215,10 +215,11 @@ function shotLaneSummary(model){
  return {counts,total:counts.reduce((a,b)=>a+b,0)};
 }
 function drawShotLaneField(p,summary){
+ // Preserve provider order in the data. PitchAPI high Y is the attacking left.
  const total=summary.total;
  const labels=["Banda izquierda","Carril central","Banda derecha"];
  for(let i=0;i<3;i++){
-  const y=18+i*364/3,amount=summary.counts[i],share=total?amount/total:0;
+  const y=18+i*364/3,amount=summary.counts[2-i],share=total?amount/total:0;
   p.append(svg("rect",{x:19,y:y+1,width:602,height:364/3-2,
    fill:i===1?"#1e5361":"#13434e",opacity:".8"}));
   if(i) p.append(svg("line",{x1:19,y1:y,x2:621,y2:y,

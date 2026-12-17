@@ -160,7 +160,7 @@ function paintHeat(holder,field,matches,label){
  const root=pitch(label);root.dataset.matches=String(matches);root.dataset.basis=state.basis;
  field.forEach((count,index)=>{
   if(!count)return;
-  const cell=svg("rect",{x:18+(index%16)*604/16,y:18+Math.floor(index/16)*364/12,width:604/16+.2,height:364/12+.2,fill:"#ffd46c",opacity:(.15+.8*values[index]/maximum).toFixed(3),"data-cell-index":index,"data-count":count,"data-value":values[index]});
+  const cell=svg("rect",{x:18+(index%16)*604/16,y:18+(11-Math.floor(index/16))*364/12,width:604/16+.2,height:364/12+.2,fill:"#ffd46c",opacity:(.15+.8*values[index]/maximum).toFixed(3),"data-cell-index":index,"data-count":count,"data-value":values[index]});
   const title=svg("title");title.textContent=number(values[index],state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" por partido con datos":"")+" · "+count+" en la selección";cell.append(title);root.append(cell);
  });
  fieldLines(root);holder.replaceChildren(root);return maximum;
@@ -169,9 +169,9 @@ function paintShots(holder,data,label,received=false){
  if(!data.available){empty(holder,"No hay remates localizados para los partidos seleccionados.");return 0}
  const root=pitch(label,true);let outside=0;
  for(const event of data.events){
-  // Both source teams act towards x=100. A received shot is rotated only for
+  // Both teams attack the upper goal from the shooter’s perspective in
   // this view; the original event coordinates and identity remain untouched.
-  const x=received?100-event.x:event.x,y=received?100-event.y:event.y,depth=received?x:100-x;
+  const x=received?100-event.x:event.x,y=100-event.y,depth=received?x:100-x;
   if(depth>50){outside++;continue}
   const point=svg("circle",{cx:46+548*y/100,cy:31+424*Math.max(0,depth)/50,r:event.goal?9:6,fill:event.goal?"#ffd46c":"#e5f4f4",stroke:"#e6a543","stroke-width":1.5,"data-match-id":event.matchId,"data-event-id":event.id,"data-player-id":event.playerId||"","tabindex":0,role:"button","aria-label":"Consultar remate de "+(event.playerName||"jugador no identificado")+" en minuto "+(event.minuteLabel||"N/D")});
   const title=svg("title");title.textContent=(event.playerName||"Jugador N/D")+" · "+(event.minuteLabel||"Minuto N/D")+" · partido "+event.matchId+(event.goal?" · Gol":"")+" · Haz clic para abrir el registro";point.append(title);
@@ -230,11 +230,11 @@ function paintPassing(holder,passing){
   for(const link of top){
    const from=nodes.get(link.from),to=nodes.get(link.to);
    if(!from||!to)continue;
-   const line=svg("line",{x1:18+from.x*604/100,y1:18+from.y*364/100,x2:18+to.x*604/100,y2:18+to.y*364/100,stroke:"#ffd46c","stroke-width":(1+7*link.count/max).toFixed(2),"stroke-linecap":"round",opacity:".8"});
+   const line=svg("line",{x1:18+from.x*604/100,y1:18+(100-from.y)*364/100,x2:18+to.x*604/100,y2:18+(100-to.y)*364/100,stroke:"#ffd46c","stroke-width":(1+7*link.count/max).toFixed(2),"stroke-linecap":"round",opacity:".8"});
    const desc=svg("title");desc.textContent=from.name+" → "+to.name+": "+link.count+" pases";line.append(desc);field.append(line);
   }
   for(const node of chosen.nodes){
-   const x=18+node.x*604/100,y=18+node.y*364/100,circle=svg("circle",{cx:x,cy:y,r:14,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
+   const x=18+node.x*604/100,y=18+(100-node.y)*364/100,circle=svg("circle",{cx:x,cy:y,r:14,fill:"#cfe9e8",stroke:"#ffd46c","stroke-width":2});
    const tip=svg("title");tip.textContent=node.name+" · origen medio de "+node.passes+" pases completados";circle.append(tip);
    field.append(circle);
    const shirt=svg("text",{x,y:y+4,"text-anchor":"middle",fill:"#0b3541","font-size":11,"font-weight":800});
@@ -246,7 +246,7 @@ function paintPassing(holder,passing){
  holder.replaceChildren(field);
  byId("analysisPassingNote").textContent=(chosen.matchId==="aggregate"?"Muestra acumulada: "+available.length+" partidos":"Partido "+chosen.matchId)+" · "+number(chosen.totalPasses)+" pases registrados, "+number(chosen.windowSeconds/60,1)+" minutos hasta primera sustitución. "+chosen.nodes.length+" jugadores localizados."+
   (chosen.unlocatedPlayers?" "+chosen.unlocatedPlayers+" sin origen medio acreditado.":"")+
-  " Nodos: origen medio de pases completados; NO posiciones medias de los futbolistas.";
+  " Ataque → · izquierda arriba. Orientación inferida. Nodos: origen medio de pases completados.";
 }
 function denominatorLabel(count){return count+" partido"+(count===1?"":"s")+" con datos"}
 function renderLanes(heat){
@@ -255,8 +255,8 @@ function renderLanes(heat){
  if(!lanes||lanes.total===0){root.append(make("p","N/D · Sin acciones con balón acreditadas en el último tercio de la selección."));return}
  for(const [i,label] of ["Banda izquierda","Carril central","Banda derecha"].entries()){
   const card=make("article",undefined,"analysis-lane");card.dataset.lane=String(i);
-  const share=100*lanes.counts[i]/lanes.total;
-  card.append(make("span",label),make("strong",number(share,1)+" %"),make("small",number(lanes.counts[i])+" acciones con balón en último tercio"));
+  const share=100*lanes.counts[2-i]/lanes.total;
+  card.append(make("span",label),make("strong",number(share,1)+" %"),make("small",number(lanes.counts[2-i])+" acciones con balón en último tercio"));
   const track=make("div",undefined,"analysis-lane-track"),bar=make("div",undefined,"analysis-lane-progress");
   bar.style.width=share+"%";track.append(bar);card.append(track);root.append(card);
  }
@@ -332,7 +332,7 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  if(heat.available){
   const maximum=paintHeat(byId("analysisHeat"),heat.field,heat.matchIds.length,"Acciones con balón de "+name);
   byId("analysisHeatSummary").textContent=number(heat.actions/divisor,state.basis==="per_match"?2:0)+" acciones"+(state.basis==="per_match"?" / partido con mapa":" en la muestra")+" · "+heat.matchIds.length+" de "+selection.count+" partidos seleccionados.";
-  byId("analysisHeatNote").textContent="Ataque hacia la derecha. Intensidad máxima: "+number(maximum,2)+" acciones por celda"+(state.basis==="per_match"?" y partido con mapa":"")+". No representa recorridos ni tiempo en zona.";
+  byId("analysisHeatNote").textContent="Ataque hacia la derecha · izquierda arriba. Orientación inferida, sin validación por vídeo. Intensidad máxima: "+number(maximum,2)+" acciones por celda"+(state.basis==="per_match"?" y partido con mapa":"")+". No representa recorridos ni tiempo en zona.";
  }else{empty(byId("analysisHeat"),"No hay mapa acreditado en los partidos seleccionados.");byId("analysisHeatSummary").textContent="Acciones N/D · 0 de "+selection.count+" partidos con mapa.";byId("analysisHeatNote").textContent=""}
  const playerSelect=byId("analysisPlayer");playerSelect.replaceChildren();option(playerSelect,"","Elige un jugador");
  for(const player of model.players)option(playerSelect,player.key,player.name+" · "+player.teamName+" · "+player.matchIds.length+" partido(s)");
@@ -344,7 +344,7 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
   if(received&&!selection.teamName){byId(holder).replaceChildren();continue}
   const count=data.matchIds.length,den=state.basis==="per_match"?count:1,outside=paintShots(byId(holder),data,title,received);
   byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
-  byId(holder+"Note").textContent=data.available?"Pulsa cualquier punto para identificar al rematador y acceder a su mapa individual acreditado; el dorado indica gol. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
+  byId(holder+"Note").textContent=data.available?"Pulsa cualquier punto para identificar al rematador y acceder a su mapa individual acreditado; el dorado indica gol. Ambos campos se ven desde el rematador. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
  paintPassing(byId("analysisPassing"),model.passing);
  byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · 0 de "+selection.count+" partidos con redes dirigidas verificadas; selecciona un equipo o revisa la cobertura.";

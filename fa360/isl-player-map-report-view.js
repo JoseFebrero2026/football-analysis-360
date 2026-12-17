@@ -49,7 +49,7 @@ function mapFigure(doc, player, index, report) {
     if (actions === 0) continue;
     svg.append(svgElement(doc, "rect", {
       x: 18 + x * 604 / report.grid.columns,
-      y: 18 + y * 364 / report.grid.rows,
+      y: 18 + (report.grid.rows - 1 - y) * 364 / report.grid.rows,
       width: 604 / report.grid.columns + 0.3,
       height: 364 / report.grid.rows + 0.3,
       fill: "#ffd46c",
@@ -88,9 +88,9 @@ function zoneTable(doc, report) {
   for (const [index, label] of ["Banda izquierda", "Carril central", "Banda derecha"].entries()) {
     const row = make(doc, "tr"), heading = make(doc, "th", "", label); heading.scope = "row"; row.append(heading);
     for (const player of report.players) {
-      const percent = player.zones.percent[index];
+      const percent = player.zones.percent[2-index];
       const cell = make(doc, "td", "", percent == null ? "N/D" : percent.toLocaleString("es-ES", {maximumFractionDigits: 1}) + " %");
-      cell.dataset.playerId = player.id; cell.dataset.actions = String(player.zones.counts[index]);
+      cell.dataset.playerId = player.id; cell.dataset.actions = String(player.zones.counts[2-index]);
       row.append(cell);
     }
     body.append(row);

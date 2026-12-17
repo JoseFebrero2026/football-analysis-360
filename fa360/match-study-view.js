@@ -196,7 +196,7 @@ function populatePlayerComparison(){
  byId("studyComparePlayerA").value=defaults[0]||"";byId("studyComparePlayerB").value=defaults[1]||"";
 }
 
-function point(event,fullPitch){return {x:30+event.y/100*620,y:55+(100-event.x)/(fullPitch?100:50)*(fullPitch?960:480)}}
+function point(event,fullPitch){return {x:30+(100-event.y)/100*620,y:55+(100-event.x)/(fullPitch?100:50)*(fullPitch?960:480)}}
 function paintShots(events){
  // A documented shot from the team's own half expands the field instead of
  // clipping the observation. Current samples keep their larger half-field view.
@@ -240,7 +240,7 @@ function renderEvents(){
  for(const e of events){const b=make("button",undefined,"study-event-button");b.type="button";b.dataset.eventId=e.id;b.setAttribute("aria-pressed",String(e.id===state.selected));b.append(make("span",e.minuteLabel+" · "+e.playerName),make("span",(e.goal?"Gol · ":"")+number(e.xg)+" xG"));b.addEventListener("click",()=>{state.selected=e.id;renderEvents()});list.append(b)}
  if(!events.length)list.append(make("p","No hay remates documentados con estos filtros. Esta ausencia no permite valorar el rendimiento en ese contexto.","study-empty"));
 }
-function paintHeat(player,maximum){const s=svg("svg",{viewBox:"0 0 640 440",role:"img","aria-label":"Acciones con balón de "+player.name+"; partido completo; escala compartida."});s.append(svg("rect",{width:640,height:440,rx:10,fill:"#0b3541"}));for(const [x,y,n] of player.cells){if(n)s.append(svg("rect",{x:18+x*604/16,y:38+y*364/12,width:604/16+.3,height:364/12+.3,fill:"#f4d16e",opacity:.15+.8*n/maximum}))}const field=svg("g",{stroke:"#dcecef","stroke-width":1.3,fill:"none"});field.append(svg("rect",{x:18,y:38,width:604,height:364}),svg("line",{x1:320,y1:38,x2:320,y2:402}),svg("circle",{cx:320,cy:220,r:52}),svg("rect",{x:18,y:112,width:95,height:216}),svg("rect",{x:527,y:112,width:95,height:216}),svg("rect",{x:18,y:171,width:32,height:98}),svg("rect",{x:590,y:171,width:32,height:98}));s.append(field,svgText(18,23,"ACCIONES CON BALÓN",{fill:"#dcecef","font-size":13}),svgText(18,425,"Partido completo",{fill:"#dcecef","font-size":13}),svgText(621,425,"ATAQUE →",{fill:"#dcecef","font-size":13,"text-anchor":"end"}));return s}
+function paintHeat(player,maximum){const s=svg("svg",{viewBox:"0 0 640 440",role:"img","aria-label":"Acciones con balón de "+player.name+"; partido completo; escala compartida."});s.append(svg("rect",{width:640,height:440,rx:10,fill:"#0b3541"}));for(const [x,y,n] of player.cells){if(n)s.append(svg("rect",{x:18+x*604/16,y:38+(11-y)*364/12,width:604/16+.3,height:364/12+.3,fill:"#f4d16e",opacity:.15+.8*n/maximum}))}const field=svg("g",{stroke:"#dcecef","stroke-width":1.3,fill:"none"});field.append(svg("rect",{x:18,y:38,width:604,height:364}),svg("line",{x1:320,y1:38,x2:320,y2:402}),svg("circle",{cx:320,cy:220,r:52}),svg("rect",{x:18,y:112,width:95,height:216}),svg("rect",{x:527,y:112,width:95,height:216}),svg("rect",{x:18,y:171,width:32,height:98}),svg("rect",{x:590,y:171,width:32,height:98}));s.append(field,svgText(18,23,"ACCIONES CON BALÓN",{fill:"#dcecef","font-size":13}),svgText(18,425,"Partido completo",{fill:"#dcecef","font-size":13}),svgText(621,425,"ATAQUE →",{fill:"#dcecef","font-size":13,"text-anchor":"end"}));return s}
 function renderPlayers(){
  const all=state.model.teams.flatMap(team=>team.players.map(player=>({...player,teamName:team.name})));
  const players=["studyComparePlayerA","studyComparePlayerB"].map(id=>all.find(p=>p.id===byId(id).value));

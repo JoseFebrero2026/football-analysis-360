@@ -517,7 +517,7 @@ test("La selección sin campogramas ofrece una muestra disponible del mismo equi
 test("ISL actual: remate clickable muestra identidad y mapa del jugador, red real por partido y carriles",{
  ...options,timeout:120000
 },async()=>withPage(goaRoute,async({evaluate,wait})=>{
- await wait('Number(document.querySelector("#analysisOutput").dataset.passMatches)===1 && Number(document.querySelector("#analysisOutput").dataset.shotMatches)===1 && document.querySelectorAll("#analysisShotsFor [data-event-id]").length>0 && document.querySelector("#analysisPassing svg")');
+ await wait('document.querySelector("#analysisOutput") && Number(document.querySelector("#analysisOutput").dataset.passMatches)===1 && Number(document.querySelector("#analysisOutput").dataset.shotMatches)===1 && document.querySelectorAll("#analysisShotsFor [data-event-id]").length>0 && document.querySelector("#analysisPassing svg")');
  const advanced=JSON.parse(syncFs.readFileSync(path.join(__dirname,"../data/verified/isl-advanced-spatial-2026-12-16.json"),"utf8"));
  const game=advanced.matches.find(m=>m.id==="194669");
  const team=game.home.id==="496"?game.home.id:game.away.id,shots=game.shots.filter(s=>s.teamId===team);

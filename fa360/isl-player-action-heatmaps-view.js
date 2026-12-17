@@ -35,7 +35,7 @@ function paint(p,holderId="fa360PlayerHeatPitch",sharedMaximum=null){
  svg.append(el("rect",{x:5,y:5,width:630,height:390,rx:9,fill:"#0b3541"}));
  const grid=Array(192).fill(0);for(const [x,y,v] of p.cells)grid[y*16+x]+=v;
  const maximum=sharedMaximum??Math.max(1,...grid);
- grid.forEach((v,i)=>{if(!v)return;svg.append(el("rect",{x:18+(i%16)*604/16,y:18+Math.floor(i/16)*364/12,width:604/16+.3,height:364/12+.3,fill:"#ffd46c",opacity:(.15+.8*v/maximum).toFixed(3)}))});
+ grid.forEach((v,i)=>{if(!v)return;svg.append(el("rect",{x:18+(i%16)*604/16,y:18+(11-Math.floor(i/16))*364/12,width:604/16+.3,height:364/12+.3,fill:"#ffd46c",opacity:(.15+.8*v/maximum).toFixed(3)}))});
  const pitch=el("g",{stroke:"#dceae9","stroke-width":1.5,fill:"none"});
  [
  el("rect",{x:18,y:18,width:604,height:364}),
@@ -53,7 +53,7 @@ function paint(p,holderId="fa360PlayerHeatPitch",sharedMaximum=null){
    como tiempo ocupado ni indicador de rendimiento superior. */
 function actionZones(player){
  const counts=[0,0,0];
- for(const [x,y,n] of player.cells)counts[Math.min(2,Math.floor(y/4))]+=n;
+ for(const [x,y,n] of player.cells)counts[2-Math.min(2,Math.floor(y/4))]+=n;
  const total=counts.reduce((a,b)=>a+b,0);
  return {counts,total,percent:counts.map(v=>total?100*v/total:0)};
 }
