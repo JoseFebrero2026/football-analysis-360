@@ -67,8 +67,8 @@ function frameFor(r,automatic){
  frame.allowFullscreen=true;
  frame.referrerPolicy="strict-origin-when-cross-origin";
  const params=new URLSearchParams({start:r.times[0],end:r.times[1],playsinline:1,controls:1,rel:0});
- if(automatic){params.set("origin",location.origin);params.set("enablejsapi","1");params.set("autoplay","1")}
- frame.src=(automatic?"https://www.youtube-nocookie.com/embed/":"https://www.youtube.com/embed/")+r.video+"?"+params;
+ if(automatic){params.set("origin",location.origin);params.set("enablejsapi","1");}
+ frame.src="https://www.youtube.com/embed/"+r.video+"?"+params;
  return frame;
 }
 function localPlay(i,sequence,token){
@@ -111,13 +111,14 @@ async function play(i,automatic=true,sequence=false){
  if(queue[i].local){localPlay(i,sequence,token);return}
  const frame=frameFor(queue[i],automatic);
  $("screen").replaceChildren(frame);
- $("screen").closest("section").scrollIntoView({block:"nearest"});
+ $("screen").scrollIntoView({block:"center"});
  $("direct").hidden=!automatic;
  if(!automatic){$("status").textContent="Toca ▶ en el vídeo para ver esta acción. En modo manual no se enlazan los cortes.";return}
  const current=()=>token===generation;
  const hint=message=>{if(current())$("status").textContent=message};
- const fail=()=>hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶, o abre la jugada en YouTube.");
+ const fail=()=>hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶ dentro del visor.");
  let started=false,finished=false;
+ const manualStart=()=>{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo para iniciar la jugada.")}};
  function monitor(){
   clearTimeout(timer);clearInterval(watch);
   timer=setTimeout(fail,9000);
@@ -134,15 +135,7 @@ async function play(i,automatic=true,sequence=false){
   const r=queue[pos];
   p.loadVideoById({videoId:r.video,startSeconds:r.times[0],endSeconds:r.times[1]});
  }
- monitor();
- try{
-  await youtube();if(!current())return;
-  player=new YT.Player(frame,{events:{
-   onReady:e=>{if(current()&&e.target.getPlayerState()!==1)e.target.playVideo()},
-   onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);
-    hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
-   onAutoplayBlocked:()=>{if(current()){clearTimeout(timer);hint("Toca ▶ en el vídeo para iniciar la reproducción.")}},
-   onStateChange:e=>{
+ function stateChanged(e){
     if(!current()||finished)return;
     const p=e.target,r=queue[pos];
     if(e.data===1){
@@ -161,8 +154,25 @@ async function play(i,automatic=true,sequence=false){
     else if(e.data===2){clearTimeout(timer);clearInterval(watch);hint("En pausa · toca ▶ para continuar.")}
     else if(e.data===3)monitor();
    }
+ monitor();
+ try{
+  await youtube();if(!current())return;
+  player=new YT.Player(frame,{events:{
+   onReady:e=>{
+     if(!current())return;
+     const p=e.target,state=p.getPlayerState();
+     // A spectator may already have pressed Play while the API was loading.
+     if(state===1){if(!started)stateChanged({target:p,data:1});return}
+     if(state===2||state===3||started)return;
+     p.mute();
+     p.playVideo();
+    },
+   onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);
+    hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
+   onAutoplayBlocked:manualStart,
+   onStateChange:stateChanged
   }});
- }catch{if(current()){clearTimeout(timer);hint("No hay control automático. El reproductor de YouTube usa las marcas de inicio y fin.")}}
+ }catch{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo. El control de la secuencia no está disponible.")}}
 }
 $("direct").onclick=()=>play(pos,false);
 $("play").onclick=()=>play(0,true,true);$("prev").onclick=()=>play(pos-1);$("next").onclick=()=>play(pos+1);
