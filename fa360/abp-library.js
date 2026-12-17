@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_25d0456c2c38f4294fb1":"KVUAljrrIPs",
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":"UwwIxk0DsfU",
  194635:"cEK6dPHN9LQ",194651:"Ay1gYmJoFMk",194656:"k178PJ6DfII",
  194659:"Pk5JUphLm5o",194665:"KDvN0-x_IeM",194679:"JTWVWk4gnXU",
@@ -18,6 +19,12 @@ export function cut(start,cue){
  return [start,Math.min(start+30,cue+8)];
 }
 export const windows={
+ // English commentary, 10–14 December. Multiple attempts after the same
+ // restart share one interval. The opening goal of 194682 is at 9′ in the ISL feed.
+ 194681:{s_393jRR:cut(4055,4075),s_2E91ph:cut(6535,6554),s_1VSGjU:cut(6671,6689)},
+ 194682:{s_2QrFDY:cut(1425,1444),s_43qkwX:cut(2739,2760)},
+ 194683:{s_37lbYj:cut(3744,3762),s_3Ia7WE:cut(5750,5766),s_2vdvI4:cut(5960,5977),s_3jqggR:cut(5986,6008),s_0R2tKu:cut(7246,7264)},
+ 194684:{s_27bfDG:cut(2497,2516),s_0HAW4U:cut(2770,2789),s_2mQQLd:cut(5821,5840),s_0OHYcs:cut(6709,6730)},
  // Official English replay clocks, cross-checked against the separate Hindi
  // broadcasts wSlqW9VBdec, U1_pCu910Ps and B_2U_UrRayI (clock offsets differ).
  194635:{s_46NMgw:cut(1778,1795),s_4OmJrN:cut(1988,2005),s_2FBtE7:cut(7914,7931)},
@@ -35,7 +42,7 @@ export const windows={
  194673:{s_0pXglo:cut(1136,1155),s_0Dr48Q:cut(2499,2518),s_32eym7:cut(6480,6499)},
  194669:{s_2K2FGk:cut(1483,1496),s_1gn7AT:cut(2610,2629),s_2PeLTy:cut(3199,3210),s_3KixQo:cut(3368,3382),s_3fQrOP:cut(5230,5242),s_37QGgf:cut(6288,6301)},
  194675:{s_3p7Ckk:cut(5736,5753),s_3pi9ti:cut(6476,6494)},
- 194686:{s_17tGJH:cut(4526,4541)},
+ 194686:{s_2i5Ae5:cut(6429,6450),s_17tGJH:cut(4526,4541)},
  194685:{s_3L8BSr:cut(2806,2820),s_4f1kmQ:cut(3519,3533),s_1oz3Xj:cut(6594,6613),s_10lkik:cut(6653,6667),
  s_1Dl1tZ:cut(6880,6892),s_2JFZT3:cut(7581,7598),s_3EWtsW:cut(7645,7660),s_3GYXLV:cut(8333,8354),s_4Iouip:cut(8468,8484)}
 };
@@ -45,6 +52,35 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // The save and the rebound came after the second delivery.
+ ["194686","498","FromCorner",6396,6413,"58′ · Primer córner de Kerala en este minuto"],
+ // Other commentary references: NCtgjRNkH_M, MJysVtEtgSU, PshbaHKFSnA,
+ // l82WipgdM3M and KE1X7o5UkGY. Clock values refer to the English broadcasts.
+ ["194681","498","FromCorner",2388,2408,"9′ · Córner de Kerala"],
+ ["194681","498","FromCorner",3530,3549,"28′ · Córner de Kerala"],
+ ["194681","498","FromCorner",6587,6606,"60′ · 2.º · Córner de Kerala"],
+ ["194681","3234","FromCorner",2848,2869,"16′ · Córner de Sporting Club Delhi"],
+ ["194681","3234","FromCorner",4486,4505,"44′ · Córner de Sporting Club Delhi"],
+ ["194681","3234","FromCorner",4762,4779,"45+3′ · Córner de Sporting Club Delhi"],
+ ["194681","3234","FromCorner",6881,6899,"65′ · Córner de Sporting Club Delhi"],
+ ["194681","3234","FromCorner",8347,8368,"90′ · Córner de Sporting Club Delhi"],
+ ["194682","505","FromCorner",2410,2427,"26′ · Córner de Chennaiyin"],
+ ["194682","505","FromCorner",5111,5128,"52′ · Córner de Chennaiyin"],
+ ["194682","1101","FromCorner",3493,3509,"45′ · 1.º · Córner de Churchill Brothers"],
+ ["194682","1101","FromCorner",3524,3542,"45′ · 2.º · Córner de Churchill Brothers"],
+ ["194682","1101","FromCorner",3787,3804,"45+2′ · Córner de Churchill Brothers"],
+ ["194682","1101","FromCorner",7327,7343,"90′ · 1.º · Córner de Churchill Brothers"],
+ ["194682","1101","FromCorner",7353,7369,"90′ · 2.º · Córner de Churchill Brothers"],
+ ["194683","504","FromCorner",5427,5445,"53′ · Córner de NorthEast United"],
+ ["194683","504","FromCorner",5778,5793,"61′ · 2.º · Córner de NorthEast United"],
+ ["194684","1102","FromCorner",2804,2821,"17′ · Córner de East Bengal"],
+ ["194684","1102","FromCorner",8281,8301,"90′ · Córner de East Bengal"],
+ ["194686","498","FromCorner",8712,8729,"90+6′ · Córner de Kerala"],
+ ["194686","498","FromCorner",8738,8754,"90+7′ · Córner de Kerala"],
+ ["IND_1_super-league_25d0456c2c38f4294fb1","505","FromCorner",2184,2205,"24′ · Córner de Chennaiyin"],
+ ["IND_1_super-league_25d0456c2c38f4294fb1","2354","FromCorner",5179,5197,"56′ · Córner de Inter Kashi"],
+ ["IND_1_super-league_25d0456c2c38f4294fb1","2354","FromCorner",6937,6957,"85′ · Córner de Inter Kashi"],
+ ["IND_1_super-league_25d0456c2c38f4294fb1","2354","FromCorner",7008,7027,"86′ · Córner de Inter Kashi"],
  // 194658: trust the order of the deliveries, not the four simultaneous
  // timestamps reported by TotalCorner. One window per sequence of shots.
  ["194658","1874","FromCorner",884,903,"Primer córner de Mohun Bagan"],

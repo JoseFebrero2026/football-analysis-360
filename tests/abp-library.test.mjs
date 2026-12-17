@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,151);
+ assert.equal(playlist(rows).length,188);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -137,4 +137,25 @@ test("Mohun Bagan–Odisha · un intervalo por saque, sin duplicar rechaces",()=
  assert.equal(all.filter(r=>r.minute===90&&r.addedMinutes===1).length,1);
  for(let i=1;i<all.length;i++)assert.ok(all[i-1].times[1]<=all[i].times[0]);
  assert.deepEqual(all.map(r=>r.key),playlist(actions(m,"1874","FromCorner")).map(r=>r.key));
+});
+test("Diciembre · intervalos de córner por equipo, sin duplicar la segunda jugada",()=>{
+ const daily={id:"IND_1_super-league_25d0456c2c38f4294fb1",date:"2026-12-16",home:{id:"505"},away:{id:"2354"},shots:null};
+ for(const [id,h,a] of [[194681,4,7],[194682,3,6],[194683,1,6],[194684,2,4],[194686,5,3],[daily.id,1,3]]){
+  const m=id===daily.id?daily:matches.find(x=>x.id===String(id));
+  const all=playlist(actions([m],m.home.id,"FromCorner"));
+  const reverse=playlist(actions([m],m.away.id,"FromCorner"));
+  assert.equal(all.filter(r=>r.side==="for").length,h);
+  assert.equal(all.length,h+a);
+  assert.deepEqual(all.map(r=>r.key),reverse.map(r=>r.key));
+  for(const [i,r] of all.entries()){
+   assert.notEqual(r.side,reverse[i].side);
+   assert.ok(r.times[0]>0&&r.times[1]-r.times[0]<=30);
+   if(i)assert.ok(all[i-1].times[1]<=r.times[0]);
+  }
+  if(id===194682||id===194683){
+   const goal=all.findIndex(r=>r.goal);
+   assert.equal(goalLabel(all[goal]),id===194682?"GOL A FAVOR":"GOL EN CONTRA");
+   assert.notEqual(goalLabel(reverse[goal]),goalLabel(all[goal]));
+  }
+ }
 });

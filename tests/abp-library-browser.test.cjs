@@ -161,6 +161,11 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  assert.match(await read(),/4 a favor · 6 en contra.*1 aviso sin sumar.*4–6.*5–6.*45′.*Revisar el 45′/);
  await set("scope","194686");
  assert.match(await read(),/5 a favor · 3 en contra.*90\+6′, 90\+7′/);
+ assert.match(await read(),/vídeo de córner · 8.*5 para 5 córners.*3 para 3 córners/);
+ await set("team","Mumbai City FC");await set("scope","194684");
+ assert.match(await read(),/3 a favor · 4 en contra.*vídeo de córner · 6.*Segundo aviso del 49′.*2 para 3 córners · Cobertura parcial/);
+ await set("side","against");assert.doesNotMatch(await read(),/Segundo aviso del 49′/);
+ await set("side","");
  await set("team","Punjab FC");await set("scope","194686");
  assert.match(await read(),/3 a favor · 5 en contra/);
  await set("team","Bengaluru FC");await set("scope","194642");
