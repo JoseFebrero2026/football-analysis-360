@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,21);
+ assert.equal(playlist(rows).length,34);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -32,7 +32,7 @@ test("Cortes de 30 s como máximo · final por referencia y sentido del gol",()=
 test("Una grabación autorizada cubre las acciones del partido sin mezclar encuentros",()=>{
  const match=matches.find(m=>m.id==="194685");
  const map=recordingCuts(match,5,10000);
- assert.equal(map.size,9);
+ assert.equal(map.size,12);
  assert.deepEqual(map.get("194685-s_4f1kmQ"),[3524,3546]);
  for(const [key,[a,b]] of map){
   assert.ok(key.startsWith(match.id+"-"));
@@ -42,4 +42,12 @@ test("Una grabación autorizada cubre las acciones del partido sin mezclar encue
  assert.throws(()=>recordingCuts(match,0,500));
  assert.throws(()=>recordingCuts(match,NaN,10000));
  assert.throws(()=>recordingCuts(matches.find(m=>m.id==="194635"),0,10000));
+});
+test("Goa · los cortes narrados no se convierten en remates",()=>{
+ const rows=actions(matches.filter(m=>m.date>="2026-11-06"),"496","FromCorner","against");
+ assert.equal(playlist(rows).length,9);
+ assert.equal(rows.filter(r=>r.minute!=null).length,9);
+ for(const [id,n] of [["194685",2],["194669",5],["194675",2]]){
+  assert.equal(playlist(rows.filter(r=>r.match.id===id)).length,n);
+ }
 });

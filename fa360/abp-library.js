@@ -17,6 +17,7 @@ export const windows={
  194639:{s_3yY9Pp:cut(2810,2830)},
  194669:{s_2K2FGk:cut(1483,1496),s_1gn7AT:cut(2610,2629),s_2PeLTy:cut(3199,3210),s_3KixQo:cut(3368,3382),s_3fQrOP:cut(5230,5242),s_37QGgf:cut(6288,6301)},
  194675:{s_3p7Ckk:cut(5736,5753),s_3pi9ti:cut(6476,6494)},
+ 194686:{s_17tGJH:cut(4526,4541)},
  194685:{s_3L8BSr:cut(2806,2820),s_4f1kmQ:cut(3519,3533),s_1oz3Xj:cut(6594,6613),s_10lkik:cut(6653,6667),
  s_1Dl1tZ:cut(6880,6892),s_2JFZT3:cut(7581,7598),s_3EWtsW:cut(7645,7660),s_3GYXLV:cut(8333,8354),s_4Iouip:cut(8468,8484)}
 };
@@ -24,8 +25,22 @@ export function goalLabel(r){
  if(!r.goal)return "";
  return ((r.side==="for")!==Boolean(r.ownGoal))?"GOL A FAVOR":"GOL EN CONTRA";
 }
-// No shot or match minute attributed to these independently narrated restarts.
+// No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // Commentary landmarks in seconds of the official English feed, 17 Dec 2026.
+ // The displayed match minute in these descriptions comes from the corner ledger.
+ ["194685","1101","FromCorner",3392,3407,"33′ · Córner de Churchill Brothers"],
+ ["194685","1101","FromCorner",4163,4178,"45′ · Córner de Churchill Brothers"],
+ ["194685","496","FromCorner",7084,7100,"74′ · Córner de Goa"],
+ ["194669","498","FromCorner",3509,3526,"42′ · Córner de Kerala"],
+ ["194669","498","FromCorner",3668,3683,"45′ · Córner de Kerala"],
+ ["194669","498","FromCorner",5355,5370,"56′ · Córner de Kerala"],
+ ["194669","496","FromCorner",1615,1636,"11′ · Córner de Goa"],
+ ["194669","496","FromCorner",4978,4994,"49′ · Córner de Goa"],
+ ["194675","496","FromCorner",3773,3788,"32′ · Córner de Goa"],
+ ["194686","1252","FromCorner",3008,3025,"19′ · Córner de Punjab"],
+ ["194686","1252","FromCorner",3171,3183,"22′ · Córner de Punjab"],
+ ["194686","498","FromCorner",3276,3290,"24′ · Córner de Kerala"],
  ["194675","506","ThrowInSetPiece",2585,2598,"Saque de banda de Mumbai"],
  ["194675","506","FromCorner",2625,2639,"Córner de Mumbai y falta en el área"],
  ["194675","496","FromCorner",3717,3728,"Córner de Goa despejado"]

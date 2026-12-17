@@ -1,4 +1,4 @@
-import {actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=show1";
+import {actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue2";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -371,6 +371,8 @@ async function init(){
    if(file){r.times=file.times;r.local=file}
   }
   showCorners(matches,club.id,field("kind"),field("side"),rows);
+  // Keep the sporting list in fixture order, then by time for consecutive clips.
+  rows.sort((a,b)=>b.match.date.localeCompare(a.match.date)||(a.times?.[0]??Infinity)-(b.times?.[0]??Infinity));
   const own=presentation;
   queue=playlist(own?rows.filter(r=>r.local):rows);
   const shots=rows.filter(r=>r.minute!=null).length;
@@ -387,6 +389,7 @@ async function init(){
    const node=el("article","");node.id=r.key;
    const tag=el("div",r.match.date+" · "+(r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
+   if(r.times&&!r.local)node.append(el("small","Vídeo · intervalo estimado por narración"));
    const bar=el("div","");bar.className="bar";
    if(r.times&&(!own||r.local)){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
