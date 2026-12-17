@@ -5,9 +5,9 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.ok(await evaluate('document.querySelector("#mode").hidden'));
  assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube]").length'),0);
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>0'));
- assert.equal(await evaluate('document.querySelector("#recordingMatch").options.length'),4);
+ assert.equal(await evaluate('document.querySelector("#recordingMatch").options.length'),7);
  await wait('document.querySelector("#play")?.disabled===false');
- assert.equal(await evaluate('document.querySelector("#queue").textContent'),"5:03");
+ assert.equal(await evaluate('document.querySelector("#queue").textContent'),"5:53");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"mqe2MK5Flw0");
@@ -17,7 +17,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  await evaluate("window.blockStart()");
  assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
  let jumps=0;
- for(const [video,starts] of [["mqe2MK5Flw0",[1615,4978]],["sZXF1bHiSnY",[3773]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,8468]]]){
+ for(const [video,starts] of [["mqe2MK5Flw0",[1615,4978]],["sZXF1bHiSnY",[3773,4285]],["JTWVWk4gnXU",[]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,8468]]]){
   if(jumps)await evaluate("window.shotClock=0;window.finish()");
   assert.equal(await evaluate("window.loaded.at(-1).videoId"),video);
   for(const start of starts){
@@ -28,7 +28,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
    await wait('window.lastTick==='+ (start+1));
   }
  }
- assert.equal(await evaluate("window.loaded.length"),3);
+ assert.equal(await evaluate("window.loaded.length"),4);
  await evaluate("window.shotClock=8492");
  await wait('document.querySelector("#status").textContent==="Fin de la selección."');
  await evaluate("window.shotClock=0");
@@ -125,8 +125,13 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await wait('document.querySelector("#cornerBook h2")!==null');
  const read=()=>evaluate('document.querySelector("#cornerBook").textContent');
  const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
- assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 9/);
- assert.equal(await evaluate('document.querySelectorAll("article .one").length'),9);
+ assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 24/);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),24);
+ assert.match(await read(),/90\+3′ · Revisar vídeo/);
+ await evaluate('document.querySelector("#cornerBook summary").click()');
+ await wait('document.querySelector("#cornerBook iframe")!==null');
+ assert.match(await evaluate('document.querySelector("#cornerBook iframe").src'),/JTWVWk4gnXU.*start=7723&end=7753/);
+ await evaluate('document.querySelector("#cornerBook summary").click()');
  await evaluate('document.querySelector("#timed").click()');
  assert.match(await read(),/25 en contra/);
  await set("scope","194679");
