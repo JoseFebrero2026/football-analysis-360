@@ -7,7 +7,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>0'));
  assert.equal(await evaluate('document.querySelector("#recordingMatch").options.length'),4);
  await wait('document.querySelector("#play")?.disabled===false');
- assert.equal(await evaluate('document.querySelector("#queue").textContent'),"3:23");
+ assert.equal(await evaluate('document.querySelector("#queue").textContent'),"5:03");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"mqe2MK5Flw0");
@@ -16,17 +16,17 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('new URL(window.frameSrc).searchParams.has("autoplay")'),false);
  await evaluate("window.blockStart()");
  assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
- await evaluate("window.finish()");
- assert.equal(await evaluate("window.loaded[1].videoId"),"sZXF1bHiSnY");
- await evaluate("window.finish()");
- assert.equal(await evaluate("window.loaded[2].videoId"),"qg-2RG0C8Ck");
- for(const [index,start] of [6594,6653,6880,7581,7645,8468].entries()){
-  await evaluate("window.finish()");
-  await wait("window.jumps.length==="+(index+1));
-  assert.deepEqual(await evaluate("window.jumps.at(-1)"),[start,true]);
-  await evaluate("window.shotClock="+(start+1));
-  await wait('document.querySelector("#status").textContent==="Córner · A favor" && window.shotClock==='+ (start+1));
-  await wait('window.lastTick==='+ (start+1));
+ let jumps=0;
+ for(const [video,starts] of [["mqe2MK5Flw0",[1615,4978]],["sZXF1bHiSnY",[3773]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,8468]]]){
+  if(jumps)await evaluate("window.shotClock=0;window.finish()");
+  assert.equal(await evaluate("window.loaded.at(-1).videoId"),video);
+  for(const start of starts){
+   await evaluate("window.finish()");
+   await wait("window.jumps.length==="+(++jumps));
+   assert.deepEqual(await evaluate("window.jumps.at(-1)"),[start,true]);
+   await evaluate("window.shotClock="+(start+1));
+   await wait('window.lastTick==='+ (start+1));
+  }
  }
  assert.equal(await evaluate("window.loaded.length"),3);
  await evaluate("window.shotClock=8492");
@@ -87,12 +87,12 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
  await send("Runtime.evaluate",{expression:'document.querySelector("#play").click()',userGesture:true});
 
  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
- assert.equal(await evaluate('document.querySelectorAll("article").length'),7);
+ assert.equal(await evaluate('document.querySelectorAll("article").length'),8);
  assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
  await wait('document.querySelector("#status").textContent==="Fin de la selección."');
  await evaluate('document.querySelector(".remove").click()');
  assert.ok(await evaluate('document.querySelector("#mode").hidden'));
- assert.equal(await evaluate('document.querySelectorAll("article .one").length'),7);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),8);
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
 test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproductor",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&scope=last1",async({evaluate,wait,send})=>{
  await wait('document.querySelector("#clubMark img")?.naturalWidth>0');
@@ -125,8 +125,8 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await wait('document.querySelector("#cornerBook h2")!==null');
  const read=()=>evaluate('document.querySelector("#cornerBook").textContent');
  const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
- assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 4/);
- assert.equal(await evaluate('document.querySelectorAll("article .one").length'),4);
+ assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 9/);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),9);
  await evaluate('document.querySelector("#timed").click()');
  assert.match(await read(),/25 en contra/);
  await set("scope","194679");
