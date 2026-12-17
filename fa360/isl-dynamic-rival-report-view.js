@@ -1,5 +1,6 @@
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
 import {buildDynamicRivalReport,rivalsAvailable} from "./isl-dynamic-rival-report-engine.js?v=20261216";
+import {buildSetPieceAndMediaEvidence} from "./isl-set-piece-media-evidence.js?v=20261217";
 import {validateAdvancedSpatial} from "./isl-advanced-spatial-engine.js?v=20261216";
 import {validatePlayerMapCatalog,validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261216";
 const by=id=>document.getElementById(id),made=(tag,text,klass)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(klass)e.className=klass;return e};
@@ -8,7 +9,7 @@ const fmt=n=>typeof n==="number"?n.toLocaleString("es-ES",{maximumFractionDigits
 const day=d=>d.slice(8)+"/"+d.slice(5,7)+"/"+d.slice(0,4);
 const safeLink=(url,label)=>{const a=made("a",label);a.href=url;a.rel="noopener noreferrer";a.target="_blank";return a};
 const note=t=>made("p",t,"fine");
-const state={advanced:null,totals:null,catalog:null,team:"",matchId:"",map:null,model:null,loading:false,sequence:0};
+const state={advanced:null,totals:null,catalog:null,media:null,team:"",matchId:"",map:null,model:null,loading:false,sequence:0};
 const fetchJson=async url=>{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Fuente HTTP "+response.status);return response.json()};
 const field=({name="CAMPO NORMALIZADO",width=680,height=416}={})=>{
  const svg=sv("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":name});
@@ -92,7 +93,7 @@ function lanes(heatData){
   const track=made("div",undefined,"lane-track"),bar=made("div",undefined,"lane-bar");bar.style.width=share+"%";track.append(bar);a.append(track);host.append(a)
  }return host
 }
-function buildDocument(m){
+function buildDocument(m,evidence){
  const root=by("report"),fragments=[],players=m.events.topShooters;
  let first=header(1,"Informe de análisis · "+m.name,m,"Datos de la ISL 2026/27 · corte deportivo "+day(m.cutoff)+" · Fuente verificada "+day(m.reviewedOn));
  first.append(figures([["Posición oficial",m.official.rank],["Partidos",m.official.played],["V–E–D",[m.official.won,m.official.drawn,m.official.lost].join("–")],["GF / GC",m.official.gf+" / "+m.official.ga],["Remates oficiales",m.official.shots],["Ocasiones creadas oficiales",m.official.chancesCreated]]));
@@ -138,6 +139,34 @@ function buildDocument(m){
   ...Object.entries(m.sources).map(([k,v])=>v?.startsWith("https://")?safeLink(v,k==="sample"?"Acta del partido":k==="standings"?"Clasificación":k==="shots"?"Remates oficiales":k==="chances"?"Ocasiones oficiales":k==="provider"?"Documentación proveedor":"Condiciones proveedor"):note("Fuente "+k+" N/D"))
  ]));
  fragments.push(fourth);
+ let fifth=header(5,"Balón parado · remates y referencias audiovisuales",m,
+ "Eventos de remate clasificados por el proveedor · "+m.coverage.fixtures+" partidos del club · ISL "+m.season);
+ fifth.append(panel("ABP: remates a favor y recibidos · muestra por partido",[
+  table(["Tipo de situación","A favor (remates)","A favor (goles)","En contra (remates)","En contra (goles)"],
+   evidence.for.map((kind,i)=>[kind.label,kind.shots,kind.goals,evidence.against[i].shots,evidence.against[i].goals])),
+  note("Recuentos exclusivamente de remates, no de córners, faltas ni saques ejecutados. No prueban mecanismos de marcaje ni patrones repetidos.")
+ ]));
+ fifth.append(panel("Acciones a revisar en el partido "+m.sample.id,[
+  table(["Condición","Minuto","Jugador","Remate","Fuente"],[
+   ...evidence.selectedFor.flatMap(x=>x.events.map(s=>({...s,kind:x.label,side:"A favor"}))),
+   ...evidence.selectedAgainst.flatMap(x=>x.events.map(s=>({...s,kind:x.label,side:"En contra"})))
+  ].sort((a,b)=>a.minute-b.minute||a.id.localeCompare(b.id)).slice(0,12)
+   .map(s=>[s.side+" · "+s.kind,s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′",s.playerName,s.outcome,safeLink(s.sourceUrl,"Acta") ])),
+  note("Se muestran hasta 12 remates ABP del partido seleccionado. Los eventos completos permanecen en la evidencia del proveedor.")
+ ]));
+ if(evidence.videos.length){
+  fifth.append(panel("Vídeo oficial · enlaces de publicación (no clips)",[
+   table(["Partido","Tipo","Verificación","Abrir publicación"],evidence.videos.map(v=>[v.matchId,v.kind==="full-replay"?"Repetición publicada":"Enlace retransmisión","Metadatos "+day(v.verifiedOn),safeLink(v.url,"YouTube oficial")])),
+   note("Ningún segundo de reproducción se ha confirmado. Los enlaces son a publicaciones completas; no se presenta un minuto de partido como marca de vídeo.")
+  ]));
+ }else fifth.append(panel("Vídeo oficial",note("N/D · No se dispone de enlaces de vídeo contrastados para este club en el catálogo revisado. No se fabrican clips ni enlaces temporizados.")));
+ if(evidence.descriptions.length){
+  fifth.append(panel("Acciones cruzadas con descripción oficial",evidence.descriptions.map(x=>{
+    const row=made("p",undefined,"fine");row.append(document.createTextNode(x.matchId+" · "+x.minute+(x.addedMinutes?"+"+x.addedMinutes:"")+"′ · "+x.playerName+" · "+x.description+" "),safeLink(x.source,"Publicación original"));return row
+  }),"Descripción y remate cotejados, sin confirmación por visionado ni reproducción."));
+ }
+ fifth.append(panel("Límites de interpretación",[...evidence.limitations,...evidence.notes].map(x=>note("• "+x))));
+ fragments.push(fifth);
  root.replaceChildren(...fragments);
  root.dataset.teamId=m.team;root.dataset.matchId=m.sample.id;root.dataset.shotCount=String(m.events.shotsFor);
  document.title="Informe rival · "+m.name+" · FOOTBALL ANALYSIS 360°";
@@ -174,10 +203,12 @@ async function loadMatch(current=++state.sequence){
   if(current!==state.sequence)return;
   state.model=buildDynamicRivalReport({advanced:state.advanced,totals:state.totals,catalog:state.catalog,team,
    focusMatchId:matchId,mapEntry:entry||null,mapDocument});
-  buildDocument(state.model);
+  const media=team==="Odisha FC"?state.media:null;
+  const evidence=buildSetPieceAndMediaEvidence({advanced:state.advanced,report:state.model,media});
+  buildDocument(state.model,evidence);
   const url=new URL(location.href);url.searchParams.set("team",team);url.searchParams.set("match",matchId);
   history.replaceState(null,"",url.pathname+url.search);
-  by("reportStatus").textContent="Informe listo · "+team+" · "+state.model.coverage.fixtures+" partidos · "+state.model.coverage.onBallMapMatches+" con mapa individual. Las fuentes y sus límites están dentro del documento.";
+  by("reportStatus").textContent="Informe listo · "+team+" · "+state.model.coverage.fixtures+" partidos · "+state.model.coverage.onBallMapMatches+" con mapa individual · ABP verificadas por situación de remate. Las fuentes y sus límites están dentro del documento.";
   by("printReport").disabled=false;
  }catch(error){if(current!==state.sequence)return;state.model=null;by("report").replaceChildren(made("p","No se puede generar el informe con esta evidencia: "+String(error.message||error),"error"));
   by("reportStatus").textContent="Informe no disponible · la información contradictoria se descarta.";by("printReport").disabled=true}
@@ -188,6 +219,7 @@ async function init(){
    fetchJson("./data/verified/isl-club-totals-2026-12-15.json"),
    fetchJson("./data/verified/isl-player-map-catalog.json")]);
   state.advanced=validateAdvancedSpatial(sources[0]);state.totals=sources[1];state.catalog=validatePlayerMapCatalog(sources[2]);
+  state.media=await fetchJson("./data/verified/odisha-media-2026-12-06.json");
   const clubs=rivalsAvailable(state.advanced),select=by("team"),query=new URLSearchParams(location.search);
   if(query.getAll("team").length>1||query.getAll("match").length>1)throw Error("Selección duplicada.");
   select.replaceChildren();select.append((()=>{const x=made("option","Selecciona club");x.value="";return x})());
