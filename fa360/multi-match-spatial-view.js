@@ -1,3 +1,5 @@
+import {shotCode,shotSet,shotControl,shotCaption} from "./isl-shot-filter.js?v=20261217-1";
+let targetOnly=false;
 import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261217-sample";
 import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from "./isl-advanced-spatial-engine.js?v=20261217-sample";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261210-player-map-coverage";
@@ -188,7 +190,7 @@ function showShotDetail(event,received=false){
  detail.replaceChildren();state.selectedShotId=event.id;
  const header=make("h3",(event.playerName||"Rematador N/D")+" · "+(event.minuteLabel||"Minuto N/D"));
  const team=make("p",event.teamName+" · "+day(event.matchDate)+" · ISL 2026/27","analysis-shot-meta");
- const status=event.ownGoal?"Gol en propia puerta":event.goal?"Gol":event.outcome==="AttemptSaved"?"Intento detenido":event.outcome==="Miss"?"Remate fuera":event.outcome==="Post"?"Remate al poste":"Remate registrado";
+ const status=shotCode(event)==="B"?"Remate bloqueado":shotCode(event)==="L"?"Despejado sobre la línea":event.ownGoal?"Gol en propia puerta":event.goal?"Gol":event.outcome==="AttemptSaved"?"Intento detenido":event.outcome==="Miss"?"Remate fuera":event.outcome==="Post"?"Remate al poste":"Remate registrado";
  const facts=make("p",status+" · xG "+number(event.xg,3)+" · remate "+event.sourceEventId+" · partido "+event.matchId);
  const source=make("a","Abrir acta oficial del partido");source.href=event.sourceUrl;
  source.target="_blank";source.rel="noopener noreferrer";
@@ -340,12 +342,25 @@ function renderModel(model,{failures=state.evidenceFailures,loading=false}={}){
  playerSelect.value=state.playerKey;playerSelect.disabled=!model.players.length;renderPlayer();
  byId("analysisShotsForTitle").textContent=selection.teamName?"Remates a favor · "+selection.teamName:"Remates de la muestra de competición";
  byId("analysisShotsAgainstCard").hidden=!selection.teamName||!against.available;
- for(const [data,holder,title,received] of [[forShots,"analysisShotsFor","Remates a favor",false],[against,"analysisShotsAgainst","Remates recibidos",true]]){
+ function drawShots(){
+ for(const [original,holder,title,received] of [[forShots,"analysisShotsFor","Remates a favor",false],[against,"analysisShotsAgainst","Remates recibidos",true]]){
   if(received&&!selection.teamName){byId(holder).replaceChildren();continue}
+  byId(holder+"Detail").replaceChildren();
+  const set=shotSet(original.events,targetOnly);
+  const control=shotControl(targetOnly,value=>{targetOnly=value;drawShots();byId(holder+"Card").querySelector("select").focus()});
+  byId(holder+"Card").querySelector(".analysis-chart-kicker").replaceChildren(control);
+  if(original.available&&!set.rows){
+   empty(byId(holder),"Clasificación a portería N/D para esta muestra.");
+   byId(holder+"Summary").textContent=shotCaption(set);byId(holder+"Note").textContent="";continue;
+  }
+  const data=targetOnly&&original.available?{...original,events:set.rows,xg:set.rows.every(s=>Number.isFinite(s.xg))?set.rows.reduce((n,s)=>n+s.xg,0):null}:original;
   const count=data.matchIds.length,den=state.basis==="per_match"?count:1,outside=paintShots(byId(holder),data,title,received);
-  byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+" remates"+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
+  byId(holder+"Summary").textContent=data.available?number(data.events.length/den,state.basis==="per_match"?2:0)+(targetOnly?" a portería":" remates")+(state.basis==="per_match"?" / partido con datos":"")+" · "+number(data.xg===null?null:data.xg/den,2)+" xG"+(state.basis==="per_match"?" / partido con datos":"")+" · "+count+" de "+selection.count+" encuentros.":"Remates y xG N/D · sin cobertura en esta selección.";
+  if(data.available)byId(holder+"Summary").textContent+=" Total de la muestra · "+shotCaption(set)+".";
   byId(holder+"Note").textContent=data.available?"Pulsa cualquier punto para identificar al rematador y acceder a su mapa individual acreditado; el dorado indica gol. Ambos campos se ven desde el rematador. "+(outside?outside+" remate(s) desde campo propio quedan fuera del medio campo ampliado. ":"")+(state.basis==="per_match"?"Las tasas se muestran arriba y usan "+denominatorLabel(count)+".":"Se conserva el partido de procedencia de cada punto."):"No se sustituyen los encuentros sin datos por los de otro equipo.";
  }
+ }
+ drawShots();
  paintPassing(byId("analysisPassing"),model.passing);
  byId("analysisPassingSummary").textContent=model.passing.available?model.passing.matchIds.length+" de "+selection.count+" partidos con red validada · "+model.passing.links.length+" conexiones dirigidas · hasta primera sustitución. Nodos: origen medio de pases, no posición media.":"Red de pases N/D · 0 de "+selection.count+" partidos con redes dirigidas verificadas; selecciona un equipo o revisa la cobertura.";
  byId("analysisPassingNote").textContent=model.passing.available?
