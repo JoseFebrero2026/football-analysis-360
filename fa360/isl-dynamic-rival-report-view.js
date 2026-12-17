@@ -1,3 +1,4 @@
+import {windows,broadcasts,link as videoLink} from "./abp-library.js";
 import {shotCode,shotSet,shotControl,shotCaption} from "./isl-shot-filter.js?v=20261217-1";
 let targetOnly=false;
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
@@ -152,36 +153,43 @@ function buildDocument(m,evidence){
  ]));
  fourth.append(panel("Cobertura y límites",[
   ...m.constraints.map(x=>note("• "+x)),
-  note("53 partidos con remates y redes en la liga; "+m.coverage.fixtures+" del club seleccionado. Mapas con acciones individuales: "+m.coverage.onBallMapMatches+" de temporada; "+(m.sample.heat?.matchIds.length||0)+" de "+m.sample.matchIds.length+" en la muestra. El informe no incorpora vídeo sincronizado."),
+  note("53 partidos con remates y redes en la liga; "+m.coverage.fixtures+" del club seleccionado. Mapas con acciones individuales: "+m.coverage.onBallMapMatches+" de temporada; "+(m.sample.heat?.matchIds.length||0)+" de "+m.sample.matchIds.length+" en la muestra. Los tiempos de la videoteca proceden de la narración y están pendientes de revisión visual."),
   ...Object.entries(m.sources).filter(([k])=>k!=="sample"||m.sample.mode==="single").map(([k,v])=>v?.startsWith("https://")?safeLink(v,k==="sample"?"Acta del partido":k==="standings"?"Clasificación":k==="shots"?"Remates oficiales":k==="chances"?"Ocasiones oficiales":k==="provider"?"Documentación proveedor":"Condiciones proveedor"):note("Fuente "+k+" N/D"))
  ]));
  fragments.push(fourth);
+ const library=(text,kind="",side="",event="")=>safeLink("./videoteca-abp.html?"+new URLSearchParams({team:m.name,scope:m.sample.id||m.sample.mode,kind,side,event}),text);
+ by("libraryABP").href=library("ABP").href;
+ const videoFor=s=>{
+  const times=windows[s.matchId]?.[s.id];
+  return times?safeLink(videoLink({video:broadcasts[s.matchId],times}),"▶ Narración"):library("Ficha",s.situation,s.side==="A favor"?"for":"against",s.matchId+"-"+s.id);
+ };
  let fifth=header(5,"Balón parado · remates y referencias audiovisuales",m,
  "Eventos de remate clasificados por el proveedor · "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos con remates clasificados · ISL "+m.season);
  fifth.append(panel("ABP: remates a favor y recibidos · muestra seleccionada",[
+  library("▶ Videoteca ABP · ver selección completa"),
   table(["Tipo de situación","A favor (remates)","A favor (goles)","En contra (remates)","En contra (goles)"],
-   evidence.selectedFor.map((kind,i)=>[kind.label,...(m.sample.events.matchIds.length?[kind.shots,kind.goals,evidence.selectedAgainst[i].shots,evidence.selectedAgainst[i].goals]:["N/D","N/D","N/D","N/D"])])),
+   evidence.selectedFor.map((kind,i)=>[library(kind.label,kind.id),...(m.sample.events.matchIds.length?[library(kind.shots,kind.id,"for"),kind.goals,library(evidence.selectedAgainst[i].shots,kind.id,"against"),evidence.selectedAgainst[i].goals]:["N/D","N/D","N/D","N/D"])])),
   note("Recuentos exclusivamente de remates, no de córners, faltas ni saques ejecutados. No prueban mecanismos de marcaje ni patrones repetidos.")
  ]));
  fifth.append(panel("Acciones a revisar en la muestra",[
-  table(["Condición","Partido / minuto","Jugador","Remate","Fuente"],[
+  table(["Condición","Partido / minuto","Jugador","Remate","Vídeo","Fuente"],[
    ...evidence.selectedFor.flatMap(x=>x.events.map(s=>({...s,kind:x.label,side:"A favor"}))),
    ...evidence.selectedAgainst.flatMap(x=>x.events.map(s=>({...s,kind:x.label,side:"En contra"})))
   ].sort((a,b)=>a.minute-b.minute||a.id.localeCompare(b.id)).slice(0,12)
-   .map(s=>[s.side+" · "+s.kind,s.matchId+" · "+s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′",s.playerName,s.outcome,safeLink(s.sourceUrl,"Acta") ])),
+   .map(s=>[s.side+" · "+s.kind,s.matchId+" · "+s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′",s.playerName,s.outcome,videoFor(s),safeLink(s.sourceUrl,"Acta") ])),
   note("Se muestran hasta 12 remates ABP de la muestra seleccionada. Los eventos completos permanecen en la evidencia del proveedor.")
  ]));
  fragments.push(fifth);
  let sixth=header(6,"Fuentes audiovisuales y límites de observación",m,
- "Publicaciones verificadas por metadatos cuando existen; sin clips ni marcas de reproducción acreditadas.");
+ "Referencias documentales del informe. Consulta la videoteca ABP para ver las secuencias localizadas.");
  const videos=evidence.videos.filter(v=>m.sample.matchIds.includes(v.matchId));
  const descriptions=evidence.descriptions.filter(v=>m.sample.matchIds.includes(v.matchId));
  if(videos.length){
   sixth.append(panel("Vídeo oficial · enlaces de publicación (no clips)",[
    table(["Partido","Tipo","Verificación","Abrir publicación"],videos.map(v=>[v.matchId,v.kind==="full-replay"?"Repetición publicada":"Enlace retransmisión","Metadatos "+day(v.verifiedOn),safeLink(v.url,"YouTube oficial")])),
-   note("Ningún segundo de reproducción se ha confirmado. Los enlaces son a publicaciones completas; no se presenta un minuto de partido como marca de vídeo.")
+   note("Estos enlaces abren publicaciones completas. La videoteca separa las referencias temporales obtenidas por narración.")
   ]));
- }else sixth.append(panel("Vídeo oficial",note("N/D · No se dispone de enlaces de vídeo contrastados para este club en el catálogo revisado. No se fabrican clips ni enlaces temporizados.")));
+ }else sixth.append(panel("Vídeo oficial",note("Consulta la videoteca de la página anterior para ver los enlaces disponibles por acción.")));
  if(descriptions.length){
   sixth.append(panel("Acciones cruzadas con descripción oficial",descriptions.map(x=>{
     const row=made("p",undefined,"fine");row.append(document.createTextNode(x.matchId+" · "+x.minute+(x.addedMinutes?"+"+x.addedMinutes:"")+"′ · "+x.playerName+" · "+x.description+" "),safeLink(x.source,"Publicación original"));return row
