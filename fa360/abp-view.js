@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue7";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue8";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -230,7 +230,7 @@ const cornerBook={
  "194655":{"date":"2026-11-01","home":"506","away":"3234","h":["23","54","82","87"],"a":["41","45+1","52","61","65","73"],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-sporting-club-delhi/202427462","second":"https://gioscore.com/football/match/mumbai-city-sporting-delhi/19888198","score":[2,3]},
  "194656":{"date":"2026-11-01","home":"2354","away":"496","h":["10","16","88"],"a":["23","30","64","65","73"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-fc-goa/202427464","second":"https://gioscore.com/football/match/goa-inter-kashi/19888197","score":[1,2]},
  "194657":{"date":"2026-11-05","home":"1101","away":"504","h":["15","35"],"a":["12","23","72"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-northeast-united/203203043","second":"https://www.besoccer.com/match/churchill-brothers/northeast-united-fc/2027244185","score":[0,2]},
- "194658":{"date":"2026-11-05","home":"1874","away":"1499","h":["1","12","18","32","32","34","35","37","41","59","71","90+5"],"a":["32","32","39","40","61","61","78"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-odisha-fc/203203046","second":"https://gioscore.com/football/match/atk-mohun-bagan-odisha-fc/19888193","score":[3,2]},
+ "194658":{"date":"2026-11-05","home":"1874","away":"1499","h":["1","12","18","32","32","34","35","37","41","59","71","90+5"],"a":["32","32","39","40","61","61","78"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-odisha-fc/203203046","second":"https://gioscore.com/football/match/atk-mohun-bagan-odisha-fc/19888193","halvesUrl":"https://www.besoccer.com/match/mohun-bagan-sg/delhi-dynamos-fc/2027244186","unreliableMinutes":true,"score":[3,2]},
  "194659":{"date":"2026-11-06","home":"496","away":"656","h":["61","70","90+7"],"a":["21","85"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-bengaluru/203203048","second":"https://www.besoccer.com/match/fc-goa/bengaluru-fc/2027244187","score":[1,2]},
  "194660":{"date":"2026-11-07","home":"2354","away":"3234","h":["16","17","23","56","71","45+39","90+3"],"a":["5","50","62"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-sporting-club-delhi/203203050","second":"https://gioscore.com/football/match/inter-kashi-sporting-delhi/19888190","score":[0,3]},
  "194661":{"date":"2026-11-07","home":"505","away":"1102","h":["7","17","21","22","31","72","82","90+2"],"a":["14","23","45+3","55","69","70","77","78","78"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-east-bengal-club/203203052","second":"https://gioscore.com/football/match/chennaiyin-east-bengal/19888187","score":[5,3]},
@@ -288,7 +288,7 @@ function showCorners(matches,team,kind,side,rows){
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
    }
    if(m.id==="194639")line.append(el("p","El primer córner de Odisha aparece en el 18′ del proveedor. La ISL sitúa el gol de Thoiba tras ese saque en el 15′. Se cuenta una sola vez."));
-   if(m.id==="194658")line.append(el("p","Cronología en revisión. Hay diferencias entre los minutos del proveedor y los remates. Solo se incluyen en la secuencia los intervalos localizados."));
+   if(m.id==="194658")line.append(el("p","BeSoccer registra 9–4 córners en la primera parte y 3–3 en la segunda (local–visitante). TotalCorner agrupa cuatro en el 32′. Los minutos de esa fuente están en revisión. El minuto del remate puede diferir del saque."));
    if(m.id==="194635"&&(!side||side===(team===c.home?"for":"against"))){
     line.append(el("p","Goa · Dos saques distintos en el 59′. Sin asignación individual del remate de Ortiz. El remate de Udanta Singh del 71′ figura como córner en los datos de remates, pero la narración en hindi indica saque de banda. Se conserva para revisión fuera del recuento de saques."));
     if(!presentation){
@@ -305,11 +305,16 @@ function showCorners(matches,team,kind,side,rows){
     for(const [key,name,i] of [["for","A favor",home?0:1],["against","En contra",home?1:0]]){
      if(side&&side!==key)continue;
      const times=c.totals?"Minutos pendientes":(i?c.a:c.h).map(x=>x+"′").join(", ")||"Ninguno";
-     line.append(el("p",name+" ("+pair[i]+") · "+times));
+     line.append(el("p",name+" ("+pair[i]+")"+(c.unreliableMinutes?" · minutos del proveedor en revisión":" · "+times)));
+     if(c.unreliableMinutes){
+      const raw=el("details","");
+      raw.append(el("summary","Ver minutos originales de TotalCorner · "+name),el("p",times));
+      line.append(raw);
+     }
     }
    }
-   for(const url of [c.url,c.second,c.official,c.dispute,c.timeline,c.replay,c.review].filter(Boolean)){
-    const a=el("a",(url===c.review?"Revisar el "+c.pending+"′ en la retransmisión":sourceName(url)+(url===c.official?" · lanzadores":url===c.replay?" · partido":url===c.timeline||url===c.url&&!c.totals&&!c.reconstructed?" · minutos":" · total"))+" ↗");
+   for(const url of [c.url,c.second,c.halvesUrl,c.official,c.dispute,c.timeline,c.replay,c.review].filter(Boolean)){
+    const a=el("a",(url===c.review?"Revisar el "+c.pending+"′ en la retransmisión":sourceName(url)+(url===c.halvesUrl?" · por partes":url===c.official?" · lanzadores":url===c.replay?" · partido":url===c.timeline||url===c.url&&!c.totals&&!c.reconstructed?" · minutos":" · total"))+" ↗");
     a.href=url;a.target="_blank";a.rel="noopener";line.append(a);
    }
   }
@@ -321,12 +326,17 @@ function showCorners(matches,team,kind,side,rows){
  panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" aviso sin sumar en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
  const clips=rows.filter(r=>r.situation==="FromCorner"&&r.times&&(r.video||r.local)&&(!presentation||r.local)).length;
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
- const review=matches.find(m=>m.id==="194679"&&cornerEntry(m)?.h.includes("90+3"));
- if(review&&!presentation&&(!side||side===(team===review.home.id?"for":"against"))){
+ // Manual review windows must never enter playlist() or change the totals.
+ for(const [id,title,start] of [
+  ["194679","Odisha–Goa · 90+3′",7723],
+  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239]
+ ]){
+  const review=matches.find(m=>m.id===id&&cornerEntry(m));
+  if(!review||presentation||(side&&side!==(team===review.home.id?"for":"against")))continue;
   const block=el("details","");
-  block.append(el("summary","Odisha–Goa · 90+3′ · Revisar vídeo (30 s)"));
-  block.append(el("p","Córner de Odisha registrado. El tramo es aproximado y queda fuera de la reproducción automática porque la narración no precisa el saque."));
-  const r={match:review,video:broadcasts[review.id],times:[7723,7753],description:"90+3′ · Tramo por revisar"};
+  block.append(el("summary",title+" · Revisar vídeo (30 s)"));
+  block.append(el("p","Córner registrado. El tramo es aproximado y queda fuera de la reproducción automática porque la narración no precisa el saque."));
+  const r={match:review,video:broadcasts[id],times:[start,start+30],description:title+" · Tramo por revisar"};
   const a=el("a","Abrir el tramo en YouTube ↗");a.href=link(r);a.target="_blank";a.rel="noopener";block.append(a);
   block.ontoggle=()=>{
    block.querySelector("iframe")?.remove();
