@@ -42,7 +42,7 @@ test("Informe de rival: un mapa cuyo SHA no coincide no permite imprimir",option
  await wait('document.querySelector("#reportStatus")?.textContent.includes("Informe no disponible")');
  assert.equal(await evaluate('document.querySelector("#printReport").disabled'),true);
  assert.equal(await evaluate('document.querySelectorAll(".dossier-page").length'),0);
- assert.match(await evaluate('document.querySelector("#reportStatus").textContent'),/evidencia contradictoria/i);
+ assert.match(await evaluate('document.querySelector("#reportStatus").textContent'),/información contradictoria/i);
 }, `const originalFetch=window.fetch.bind(window);
 window.fetch=(input,init)=>String(input).includes("isl-player-action-heatmaps-194669.json")
  ? originalFetch(input,init).then(async response=>new Response((await response.text())+" ",{status:200,headers:{"Content-Type":"application/json"}}))
