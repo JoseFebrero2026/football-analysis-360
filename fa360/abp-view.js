@@ -55,7 +55,7 @@ function select(i){
  pos=i;const r=queue[i];
  $("now").textContent=(i+1)+" / "+queue.length+" · "+fixture(r.match)+" · "+label(r);
  badge($("now"),r);
- if(!r.local){$("source").href=link(r);$("source").hidden=false}
+ if(!r.local){$("source").textContent="Abrir en YouTube · "+clock(r.times[0])+" ↗";$("source").href=link(r);$("source").hidden=false}
  $("prev").disabled=i===0;$("next").disabled=i===queue.length-1;
  document.querySelectorAll("article").forEach(n=>n.classList.toggle("current",n.id===r.key));
  $("status").textContent="Cargando · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra");
@@ -67,9 +67,8 @@ function frameFor(r,automatic){
  frame.allowFullscreen=true;
  frame.referrerPolicy="strict-origin-when-cross-origin";
  const params=new URLSearchParams({start:r.times[0],end:r.times[1],playsinline:1,controls:1,rel:0});
- params.set("origin",location.origin);params.set("enablejsapi","1");
- if(automatic)params.set("autoplay","1");
- frame.src="https://www.youtube-nocookie.com/embed/"+r.video+"?"+params;
+ if(automatic){params.set("origin",location.origin);params.set("enablejsapi","1");params.set("autoplay","1")}
+ frame.src=(automatic?"https://www.youtube-nocookie.com/embed/":"https://www.youtube.com/embed/")+r.video+"?"+params;
  return frame;
 }
 function localPlay(i,sequence,token){
@@ -81,7 +80,7 @@ function localPlay(i,sequence,token){
   video.onloadedmetadata=()=>{if(token===generation)video.currentTime=start};
   video.onseeking=()=>{if(token===generation&&video.currentTime<start-0.1)video.currentTime=start};
  }
- $("screen").replaceChildren(video);$("screen").closest("section").scrollIntoView({block:"nearest"});
+ $("screen").replaceChildren(video);$("screen").scrollIntoView({block:"center"});
  $("status").textContent="Corte propio · "+displayTime(r.times[1]-start);
  let done=false;
  function finish(){
@@ -114,14 +113,14 @@ async function play(i,automatic=true,sequence=false){
  $("screen").replaceChildren(frame);
  $("screen").closest("section").scrollIntoView({block:"nearest"});
  $("direct").hidden=!automatic;
- if(!automatic)$("status").textContent="Toca ▶ en el vídeo para ver solo esta acción.";
+ if(!automatic){$("status").textContent="Toca ▶ en el vídeo para ver esta acción. En modo manual no se enlazan los cortes.";return}
  const current=()=>token===generation;
  const hint=message=>{if(current())$("status").textContent=message};
- const fail=()=>hint("Sin avance de vídeo. Prueba el reproductor manual o abre la acción en YouTube.");
+ const fail=()=>hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶, o abre la jugada en YouTube.");
  let started=false,finished=false;
  function monitor(){
   clearTimeout(timer);clearInterval(watch);
-  timer=setTimeout(fail,12000);
+  timer=setTimeout(fail,9000);
  }
  function advance(p){
   if(!current()||!started||finished)return;
@@ -135,11 +134,11 @@ async function play(i,automatic=true,sequence=false){
   const r=queue[pos];
   p.loadVideoById({videoId:r.video,startSeconds:r.times[0],endSeconds:r.times[1]});
  }
- if(automatic)monitor();
+ monitor();
  try{
   await youtube();if(!current())return;
   player=new YT.Player(frame,{events:{
-   onReady:e=>{if(automatic&&current()&&e.target.getPlayerState()!==1)e.target.playVideo()},
+   onReady:e=>{if(current()&&e.target.getPlayerState()!==1)e.target.playVideo()},
    onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);
     hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
    onAutoplayBlocked:()=>{if(current()){clearTimeout(timer);hint("Toca ▶ en el vídeo para iniciar la reproducción.")}},
@@ -241,8 +240,8 @@ async function init(){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
     button.onclick=()=>play(queue.indexOf(r));bar.append(button);
    }else bar.append(el("small",own?(r.times?"Tiempo localizado · falta archivo":"Sin corte propio"):r.video?"Tiempo pendiente":"Vídeo pendiente"));
-   const a=el("a",r.times?"Abrir en YouTube ↗":r.video?"Partido completo ↗":"Acta ↗");
-   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own)bar.append(a);node.append(bar);
+   const a=el("a",r.times?"YouTube · "+clock(r.times[0])+" ↗":r.video?"Partido completo ↗":"Acta ↗");
+   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own){if(r.times)a.className="jump";bar.append(a)}node.append(bar);
    if(r.local?.full){
     node.append(el("small","Grabación propia · "+r.local.name));
    }else if(r.local){
