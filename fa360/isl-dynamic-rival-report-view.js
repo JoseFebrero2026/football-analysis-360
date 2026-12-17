@@ -1,4 +1,4 @@
-import {windows,broadcasts,link as videoLink} from "./abp-library.js";
+import {windows} from "./abp-library.js?v=cuts2";
 import {shotCode,shotSet,shotControl,shotCaption} from "./isl-shot-filter.js?v=20261217-1";
 let targetOnly=false;
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
@@ -161,7 +161,7 @@ function buildDocument(m,evidence){
  by("libraryABP").href=library("ABP").href;
  const videoFor=s=>{
   const times=windows[s.matchId]?.[s.id];
-  return times?safeLink(videoLink({video:broadcasts[s.matchId],times}),"▶ Narración"):library("Ficha",s.situation,s.side==="A favor"?"for":"against",s.matchId+"-"+s.id);
+  return library(times?"▶ Ver acción":"Ficha",s.situation,s.side==="A favor"?"for":"against",s.matchId+"-"+s.id);
  };
  let fifth=header(5,"Balón parado · remates y referencias audiovisuales",m,
  "Eventos de remate clasificados por el proveedor · "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos con remates clasificados · ISL "+m.season);

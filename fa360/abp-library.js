@@ -8,18 +8,27 @@ export const broadcasts={
 export const kinds={FromCorner:"Córner",ThrowInSetPiece:"Saque de banda",FreeKick:"Falta directa",SetPiece:"Otra ABP",Penalty:"Penalti"};
 // Cue times in the English YouTube transcripts, checked 2026-12-17.
 // These are viewing windows around commentary, never frame-verified edits.
+// Second value is a commentary cue near the finish, not a measured contact time.
+export function cut(start,cue){
+ if(!Number.isFinite(start)||start<0||!Number.isFinite(cue)||cue<start||cue>=start+30)throw Error("Intervalo ABP inválido");
+ return [start,Math.min(start+30,cue+8)];
+}
 export const windows={
- 194639:{s_3yY9Pp:[2810,2840]},
- 194669:{s_2K2FGk:[1483,1509],s_1gn7AT:[2610,2638],s_2PeLTy:[3199,3228],s_3KixQo:[3368,3397],s_3fQrOP:[5230,5259],s_37QGgf:[6288,6317]},
- 194675:{s_3p7Ckk:[5736,5766],s_3pi9ti:[6476,6506]},
- 194685:{s_3L8BSr:[2806,2836],s_4f1kmQ:[3519,3549],s_1oz3Xj:[6594,6621],s_10lkik:[6653,6682],
- s_1Dl1tZ:[6880,6909],s_2JFZT3:[7581,7610],s_3EWtsW:[7645,7675],s_3GYXLV:[8333,8362],s_4Iouip:[8468,8498]}
+ 194639:{s_3yY9Pp:cut(2810,2830)},
+ 194669:{s_2K2FGk:cut(1483,1496),s_1gn7AT:cut(2610,2629),s_2PeLTy:cut(3199,3210),s_3KixQo:cut(3368,3382),s_3fQrOP:cut(5230,5242),s_37QGgf:cut(6288,6301)},
+ 194675:{s_3p7Ckk:cut(5736,5753),s_3pi9ti:cut(6476,6494)},
+ 194685:{s_3L8BSr:cut(2806,2820),s_4f1kmQ:cut(3519,3533),s_1oz3Xj:cut(6594,6613),s_10lkik:cut(6653,6667),
+ s_1Dl1tZ:cut(6880,6892),s_2JFZT3:cut(7581,7598),s_3EWtsW:cut(7645,7660),s_3GYXLV:cut(8333,8354),s_4Iouip:cut(8468,8484)}
 };
+export function goalLabel(r){
+ if(!r.goal)return "";
+ return ((r.side==="for")!==Boolean(r.ownGoal))?"GOL A FAVOR":"GOL EN CONTRA";
+}
 // No shot or match minute attributed to these independently narrated restarts.
 const restarts=[
- ["194675","506","ThrowInSetPiece",2585,2607,"Saque de banda de Mumbai"],
- ["194675","506","FromCorner",2625,2653,"Córner de Mumbai y falta en el área"],
- ["194675","496","FromCorner",3717,3747,"Córner de Goa despejado"]
+ ["194675","506","ThrowInSetPiece",2585,2598,"Saque de banda de Mumbai"],
+ ["194675","506","FromCorner",2625,2639,"Córner de Mumbai y falta en el área"],
+ ["194675","496","FromCorner",3717,3728,"Córner de Goa despejado"]
 ];
 export function actions(matches,team,kind="",side=""){
  const out=[];
@@ -31,13 +40,13 @@ export function actions(matches,team,kind="",side=""){
    out.push({...shot,match:m,side:direction,key:m.id+"-"+shot.id,video: broadcasts[m.id],times});
   };
   for(const s of m.shots||[])add(s,windows[m.id]?.[s.id]);
-  for(const [id,teamId,situation,start,end,description] of restarts)
-   if(id===m.id)add({teamId,situation,id:"cue"+start,description},[start,end]);
+  for(const [id,teamId,situation,start,cue,description] of restarts)
+   if(id===m.id)add({teamId,situation,id:"cue"+start,description},cut(start,cue));
  }
  return out;
 }
 export function playlist(rows){
- return rows.filter(r=>r.video&&r.times).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.times[0]-b.times[0]);
+ return rows.filter(r=>(r.local||r.video)&&r.times).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.times[0]-b.times[0]);
 }
 export function link(r){
  return "https://www.youtube.com/watch?v="+r.video+(r.times?"&t="+r.times[0]+"s":"");
