@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ 194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"vZwGOepff0k",
  194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"UN8rjv2Azyw",194658:"b8JRpEc1BUc",
  194669:"mqe2MK5Flw0",194673:"zaCl5zbZmfc",194675:"sZXF1bHiSnY",194676:"ybWT1gaPtJw",
  194677:"dQ6H61GRvTI",194678:"PijlGBF_zV4",194680:"Xf6exBSRGvw",194681:"briFPwg1lTA",
@@ -14,6 +15,8 @@ export function cut(start,cue){
  return [start,Math.min(start+30,cue+8)];
 }
 export const windows={
+ 194642:{s_1IFZdl:cut(1491,1506),s_1UkrMC:cut(3310,3329),s_1QUctn:cut(3394,3414)},
+ 194649:{s_4c2aDU:cut(3789,3805),s_1384x0:cut(6015,6032)},
  194639:{s_3yY9Pp:cut(2810,2830)},
  194669:{s_2K2FGk:cut(1483,1496),s_1gn7AT:cut(2610,2629),s_2PeLTy:cut(3199,3210),s_3KixQo:cut(3368,3382),s_3fQrOP:cut(5230,5242),s_37QGgf:cut(6288,6301)},
  194675:{s_3p7Ckk:cut(5736,5753),s_3pi9ti:cut(6476,6494)},
@@ -27,6 +30,12 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ ["194642","505","FromCorner",6172,6186,"69′ · Córner de Chennaiyin"],
+ ["194642","505","FromCorner",6580,6594,"76′ · Córner de Chennaiyin"],
+ ["194642","656","FromCorner",7306,7322,"88′ · Córner de Bengaluru"],
+ ["194642","505","FromCorner",7589,7608,"90′ · Córner de Chennaiyin"],
+ ["194643","1101","FromCorner",3858,3873,"34′ · Córner de Churchill Brothers"],
+ ["194643","1101","FromCorner",6575,6589,"61′ · Córner de Churchill Brothers"],
  // Commentary landmarks in seconds of the official English feed, 17 Dec 2026.
  // The displayed match minute in these descriptions comes from the corner ledger.
  ["194685","1101","FromCorner",3392,3407,"33′ · Córner de Churchill Brothers"],

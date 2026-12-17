@@ -139,13 +139,13 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await set("scope","last3");assert.match(await read(),/14 a favor · 11 en contra/);
  await set("scope","last5");assert.match(await read(),/22 a favor · 23 en contra/);
  await set("team","Kerala Blasters FC");await set("scope","194649");
- assert.match(await read(),/sin recuento verificado.*1 en revisión.*4–6.*5–6/);
+ assert.match(await read(),/4 a favor · 6 en contra.*1 aviso sin sumar.*4–6.*5–6.*45′.*Revisar el 45′/);
  await set("scope","194686");
  assert.match(await read(),/5 a favor · 3 en contra.*90\+6′, 90\+7′/);
  await set("team","Punjab FC");await set("scope","194686");
  assert.match(await read(),/3 a favor · 5 en contra/);
  await set("team","Bengaluru FC");await set("scope","194642");
- assert.match(await read(),/3 a favor · 7 en contra.*Minutos pendientes/);
+ assert.match(await read(),/3 a favor · 7 en contra.*reconstruida.*9′, 10′, 88′.*38′, 40′, 41′, 69′, 76′, 83′, 90′/);
  await set("team","Inter Kashi");await set("scope","194676");
  assert.match(await read(),/0 a favor · 5 en contra.*Ninguno/);
  await set("kind","Penalty");assert.ok(await evaluate('document.querySelector("#cornerBook").hidden'));
@@ -167,10 +167,10 @@ test("ISL · control de fuentes, saques y cobertura en los 13 clubes al 16 de di
  let total=0;
  for(const c of all){
   assert.notEqual(new URL(c.url).hostname,new URL(c.second).hostname);
-  if(c.dispute)continue;
-  if(c.totals){assert.ok(!c.h&&!c.a);total+=c.totals[0]+c.totals[1];continue}
+  if(c.dispute){assert.ok(c.official&&c.review);assert.equal(c.pending,"45")}
+  assert.ok(!c.totals);
   for(const time of [...c.h,...c.a])assert.match(time,/^\d+(?:\+\d+)?$/);
   total+=c.h.length+c.a.length;
  }
- assert.equal(total,504);
+ assert.equal(total,514);
 });
