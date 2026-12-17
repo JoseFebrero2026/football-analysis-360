@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,143);
+ assert.equal(playlist(rows).length,151);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -116,7 +116,7 @@ test("Odisha · remate de Eze y gol en propia puerta, una sola secuencia",()=>{
 });
 test("Odisha · minutos independientes y cobertura de vídeo sin inventar remates",()=>{
  const recent={date:"2026-12-16",id:"IND_1_super-league_7b05fe823a9b9bc4bf7b",home:{id:"1499"},away:{id:"3234"},shots:null};
- for(const [m,a,b] of [[recent,6,2],...[[194639,4,4],[194641,5,3],[194647,4,6],[194658,5,5],[194673,2,8],[194679,3,2]].map(([id,f,c])=>[matches.find(x=>x.id===String(id)),f,c])]){
+ for(const [m,a,b] of [[recent,6,2],...[[194639,4,4],[194641,5,3],[194647,4,6],[194658,7,11],[194673,2,8],[194679,3,2]].map(([id,f,c])=>[matches.find(x=>x.id===String(id)),f,c])]){
   for(const [side,total] of [["for",a],["against",b]]){
    const q=playlist(actions([m],"1499","FromCorner",side));
    assert.equal(q.length,total);
@@ -127,4 +127,14 @@ test("Odisha · minutos independientes y cobertura de vídeo sin inventar remate
    });
   }
  }
+});
+test("Mohun Bagan–Odisha · un intervalo por saque, sin duplicar rechaces",()=>{
+ const m=matches.filter(m=>m.id==="194658");
+ const all=playlist(actions(m,"1499","FromCorner"));
+ assert.equal(all.length,18);
+ assert.equal(all.filter(r=>r.minute===23).length,1);
+ assert.equal(all.filter(r=>r.minute===26).length,1);
+ assert.equal(all.filter(r=>r.minute===90&&r.addedMinutes===1).length,1);
+ for(let i=1;i<all.length;i++)assert.ok(all[i-1].times[1]<=all[i].times[0]);
+ assert.deepEqual(all.map(r=>r.key),playlist(actions(m,"1874","FromCorner")).map(r=>r.key));
 });
