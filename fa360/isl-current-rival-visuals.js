@@ -210,15 +210,16 @@ function shotLaneSummary(model){
  const counts=[0,0,0];
  for(const shot of model.shotsFor){
   if(!coords(shot))return null;
-  counts[2-Math.min(2,Math.floor(shot.y*3/100))]++;
+  counts[Math.min(2,Math.floor(shot.y*3/100))]++;
  }
  return {counts,total:counts.reduce((a,b)=>a+b,0)};
 }
 function drawShotLaneField(p,summary){
+ // Preserve provider order in the data. PitchAPI high Y is the attacking left.
  const total=summary.total;
  const labels=["Banda izquierda","Carril central","Banda derecha"];
  for(let i=0;i<3;i++){
-  const y=18+i*364/3,amount=summary.counts[i],share=total?amount/total:0;
+  const y=18+i*364/3,amount=summary.counts[2-i],share=total?amount/total:0;
   p.append(svg("rect",{x:19,y:y+1,width:602,height:364/3-2,
    fill:i===1?"#1e5361":"#13434e",opacity:".8"}));
   if(i) p.append(svg("line",{x1:19,y1:y,x2:621,y2:y,
