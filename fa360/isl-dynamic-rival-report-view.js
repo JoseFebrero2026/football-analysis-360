@@ -25,14 +25,16 @@ const field=({name="CAMPO NORMALIZADO",width=680,height=416}={})=>{
  sv("rect",{x:width-55,y:164,width:31,height:88}));
  svg.append(g);return svg
 };
-const xy=(x,y)=>[24+(x/105)*632,24+(y/68)*368];
+const xy=(x,y)=>[24+(x/105)*632,24+(1-y/68)*368];
 function header(number,title,model,description){
  const page=made("section",undefined,"dossier-page");page.dataset.page=number;
  const top=made("div",undefined,"page-head"),intro=made("div"),crest=made("div",model.name.slice(0,2).toUpperCase(),"crest-fallback");
  const slug={ "Bengaluru FC":"Bengaluru_FC.svg","Chennaiyin FC":"Chennaiyin_FC.svg","East Bengal FC":"East_Bengal_FC.svg","Inter Kashi":"Inter_Kashi.svg",
  "Kerala Blasters FC":"Kerala_Blasters_FC.svg","Mohun Bagan Super Giant":"Mohun_Bagan_Super_Giant.svg","Mumbai City FC":"Mumbai_City_FC.svg",
  "NorthEast United FC":"NorthEast_United_FC.svg","Odisha FC":"Odisha_FC.svg","Punjab FC":"Punjab_FC.svg"}[model.name];
- if(slug){const img=made("img");img.src="./assets/isl-crests/"+slug;img.alt="Escudo de "+model.name;img.className="club-crest";crest.replaceChildren(img)}
+ const alias=model.team==="1101"?"Churchill Brothers":model.name;
+ const src=slug?"./assets/isl-crests/"+slug:globalThis.FA360ClubTheme?.identify(model.competition,alias)?.crest;
+ if(src){const img=made("img");img.onerror=()=>crest.replaceChildren(model.name.slice(0,2).toUpperCase());img.src=src;img.alt="Escudo de "+model.name;img.className="club-crest";crest.replaceChildren(img)}
  intro.append(made("span","FOOTBALL ANALYSIS 360° · ISL "+model.season,"page-eyebrow"),made("h2",title),note(description));
  top.append(crest,intro,made("span",String(number).padStart(2,"0"),"page-number"));page.append(top);
  const foot=made("footer","Informe documental · Corte "+day(model.cutoff)+" · "+model.name+" · Identificadores y fuentes al pie · Del análisis a la toma de decisiones");
@@ -47,7 +49,7 @@ function table(headers,rows){const wrapper=made("div",undefined,"table-wrap"),t=
 function heat(doc){
  if(!doc)return note("N/D · La muestra no tiene mapas de acciones con balón conciliado.");
  const svg=field({name:"Mapa de actividad con balón de "+state.model.name}),highest=Math.max(1,...doc.cells);
- for(let y=0;y<12;y++)for(let x=0;x<16;x++){const n=doc.cells[y*16+x];if(!n)continue;svg.append(sv("rect",{x:24+x*632/16,y:24+y*368/12,width:632/16+.2,height:368/12+.2,fill:"#eac460",opacity:(.14+.8*n/highest).toFixed(3)}))}
+ for(let y=0;y<12;y++)for(let x=0;x<16;x++){const n=doc.cells[y*16+x];if(!n)continue;svg.append(sv("rect",{x:24+x*632/16,y:24+(11-y)*368/12,width:632/16+.2,height:368/12+.2,fill:"#eac460",opacity:(.14+.8*n/highest).toFixed(3)}))}
  return svg
 }
 function network(n){
@@ -79,9 +81,9 @@ function shotPitch(rows,type){
  svg.append(g);
  const displayed=rows.filter(s=>s.x>=52.5),outside=rows.length-displayed.length;
  for(const shot of displayed){
-  const x=30+(shot.y/68)*620,y=46+(105-shot.x)/52.5*430,angle=shot.goal?"#ffd37a":"#dceef0";
-  const point=sv("circle",{cx:x,cy:y,r:shot.goal?7:5,fill:angle,stroke:"#114b59","stroke-width":1.4,"data-shot-id":shot.id,"data-player-id":shot.playerId});
-  const title=sv("title");title.textContent=shot.playerName+" · "+shot.minute+(shot.addedMinutes?"+"+shot.addedMinutes:"")+"′ · "+shot.outcome+" · xG "+fmt(shot.xg);
+  const x=30+(1-shot.y/68)*620,y=46+(105-shot.x)/52.5*430,angle=shot.goal?"#ffd37a":"#dceef0";
+  const point=sv("circle",{cx:x,cy:y,r:shot.goal?7:5,fill:angle,stroke:"#114b59","stroke-width":1.4,"data-match-id":shot.matchId,"data-shot-id":shot.id,"data-player-id":shot.playerId});
+  const title=sv("title");title.textContent=shot.matchId+" · "+shot.playerName+" · "+shot.minute+(shot.addedMinutes?"+"+shot.addedMinutes:"")+"′ · "+shot.outcome+" · xG "+fmt(shot.xg);
   point.append(title);svg.append(point);
  }
  const label=sv("text",{x:340,y:508,"text-anchor":"middle",fill:"#eaf5f5","font-size":13});label.textContent="PORTERÍA ARRIBA · "+displayed.length+" PUNTOS";svg.append(label);
@@ -90,7 +92,7 @@ function shotPitch(rows,type){
 function lanes(heatData){
  const host=made("div",undefined,"lanes");if(!heatData?.lanes?.total)return note("N/D · No hay acciones verificadas del último tercio en la muestra elegida.");
  for(const [i,name] of ["Banda izquierda","Carril central","Banda derecha"].entries()){
-  const n=heatData.lanes.counts[i],share=100*n/heatData.lanes.total,a=made("div",undefined,"lane");
+  const n=heatData.lanes.counts[2-i],share=100*n/heatData.lanes.total,a=made("div",undefined,"lane");
   a.append(made("span",name),made("strong",fmt(share)+" %"),made("small",n+" acciones con balón"));
   const track=made("div",undefined,"lane-track"),bar=made("div",undefined,"lane-bar");bar.style.width=share+"%";track.append(bar);a.append(track);host.append(a)
  }return host
@@ -109,12 +111,12 @@ function buildDocument(m,evidence){
  fragments.push(first);
  let second=header(2,"Construcción y circulación · muestra seleccionada",m,m.sample.title+" · "+m.sample.matchIds.length+" partido(s) · "+day(m.sample.matches.at(-1).date)+" – "+day(m.sample.matches[0].date));
  second.append(panel("Red dirigida de pases",network(m.sample.passing),
-  "Red acumulada de "+m.sample.passing.matchIds.length+" de "+m.sample.matchIds.length+" partido(s) · "+fmt(m.sample.passing.windowSeconds/60)+" min de ventanas hasta la primera sustitución · "+m.sample.passing.totalPasses+" pases. Nodos: origen medio ponderado por pases, NO posiciones medias ni tracking."));
+  "Red acumulada de "+m.sample.passing.matchIds.length+" de "+m.sample.matchIds.length+" partido(s) · "+fmt(m.sample.passing.windowSeconds/60)+" min de ventanas hasta la primera sustitución · "+m.sample.passing.totalPasses+" pases. Nodos: origen medio de pases. Ataque → · izquierda arriba. Orientación inferida, sin validación por vídeo."));
  second.append(panel("Mapa colectivo de actividad con balón",heat(m.sample.heat),m.sample.heat?
   m.sample.heat.actions+" acciones · "+m.sample.heat.players+" jugadores distintos · "+m.sample.heat.matchIds.length+" de "+m.sample.matchIds.length+" partidos con mapa. Intensidad por celdas, no tiempo de ocupación.":"Sin archivo validado para esta muestra."));
  second.append(panel("Actividad con balón en último tercio · tres carriles",lanes(m.sample.heat),"Son acciones documentadas, NO porcentajes de ataques ni progresiones ofensivas."));
  fragments.push(second);
- let third=header(3,"Finalización · remates a favor y en contra",m,"Un punto = un tiro del proveedor. Dorado = gol; coordenadas de "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos, portería arriba.");
+ let third=header(3,"Finalización · remates a favor y en contra",m,"Un punto = un tiro del proveedor. Dorado = gol; coordenadas de "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos. Portería arriba desde el punto de vista del rematador.");
  const own=m.sample.shots.filter(s=>s.side==="for"),against=m.sample.shots.filter(s=>s.side==="against");
  const p1=shotPitch(own,"a favor"),p2=shotPitch(against,"en contra");
  const grid=made("div",undefined,"shot-grid");grid.append(panel("Remates a favor",m.sample.events.matchIds.length?p1.svg:note("N/D"),p1.outside+" remate(s) desde campo propio fuera del medio campo ampliado."),panel("Remates en contra",m.sample.events.matchIds.length?p2.svg:note("N/D"),p2.outside+" remate(s) desde campo propio fuera del medio campo ampliado."));third.append(grid);

@@ -60,3 +60,22 @@ test("Informe de rival: todos, últimos cinco y últimos tres actualizan campogr
   assert.equal(await evaluate('document.querySelector("#match").disabled'),true);
  }
 }));
+
+test("Goa 194635: lateralidad del eje, mapa, carriles y escudo local",options,async()=>withPage("informe-rival-isl.html?team=FC%20Goa&match=194635",async({evaluate,wait})=>{
+ await wait(settled);
+ await wait('document.querySelector(".club-crest")?.naturalWidth>0');
+ const v=await evaluate(`(()=>{
+  const fields=document.querySelectorAll('[data-page="2"] svg');
+  const cy=name=>Number([...fields[0].querySelectorAll('circle')].find(x=>x.textContent.includes(name)).getAttribute('cy'));
+  return {left:cy("Aakash Sangwan"),right:cy("Udanta Singh"),lanes:[...document.querySelectorAll(".lane small")].map(e=>parseInt(e.textContent)),cells:[...fields[1].querySelectorAll("rect[opacity]")].map(e=>[Math.round((e.x.baseVal.value-24)*16/632),Math.round((e.y.baseVal.value-24)*12/368)])}
+ })()`);
+ assert.ok(v.left<208&&v.right>208);
+ const doc=JSON.parse(await fs.readFile(path.join(__dirname,"../data/verified/player-maps/isl-player-action-heatmaps-194635.json"),"utf8"));
+ const lanes=[0,0,0],cells=new Set();
+ for(const p of doc.teams.find(t=>t.name==="FC Goa").players)for(const [x,y,n] of p.cells){
+  if(x>=11)lanes[2-Math.floor(y/4)]+=n;
+  if(n)cells.add([x,11-y].join(","));
+ }
+ assert.deepEqual(v.lanes,lanes);
+ assert.deepEqual(new Set(v.cells.map(pair=>pair.join(","))),cells);
+}));
