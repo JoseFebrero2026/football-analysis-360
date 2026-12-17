@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,98);
+ assert.equal(playlist(rows).length,143);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -103,5 +103,28 @@ test("Goa · el número de intervalos a favor coincide por jornada con el regist
    assert.ok(r.times[1]-r.times[0]<=30);
    if(i)assert.ok(r.times[0]>=clips[i-1].times[1]);
   });
+ }
+});
+test("Odisha · remate de Eze y gol en propia puerta, una sola secuencia",()=>{
+ const m=matches.filter(m=>m.id==="194641");
+ for(const [club,side,label] of [["1499","for","GOL A FAVOR"],["2354","against","GOL EN CONTRA"]]){
+  const queue=playlist(actions(m,club,"FromCorner",side));
+  assert.equal(queue.length,5);
+  assert.deepEqual(queue.filter(r=>goalLabel(r)).map(goalLabel),[label]);
+  assert.equal(queue.find(r=>r.resultingOwnGoal).goal,false);
+ }
+});
+test("Odisha · minutos independientes y cobertura de vídeo sin inventar remates",()=>{
+ const recent={date:"2026-12-16",id:"IND_1_super-league_7b05fe823a9b9bc4bf7b",home:{id:"1499"},away:{id:"3234"},shots:null};
+ for(const [m,a,b] of [[recent,6,2],...[[194639,4,4],[194641,5,3],[194647,4,6],[194658,5,5],[194673,2,8],[194679,3,2]].map(([id,f,c])=>[matches.find(x=>x.id===String(id)),f,c])]){
+  for(const [side,total] of [["for",a],["against",b]]){
+   const q=playlist(actions([m],"1499","FromCorner",side));
+   assert.equal(q.length,total);
+   q.forEach((r,i)=>{
+    if(!m.shots)assert.ok(r.minute==null);
+    assert.ok(r.times[1]-r.times[0]<=30);
+    if(i)assert.ok(r.times[0]>=q[i-1].times[1]);
+   });
+  }
  }
 });

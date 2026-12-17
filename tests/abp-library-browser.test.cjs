@@ -138,6 +138,10 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  assert.match(await read(),/4 en contra.*45\+2′, 61′, 71′, 90\+3′/);
  await set("team","Odisha FC");await set("scope","194679");
  assert.match(await read(),/2 en contra.*33′, 88′/);
+ await set("scope","194673");assert.match(await read(),/8 en contra.*vídeo de córner · 8/);
+ await set("scope","194641");await set("side","for");
+ assert.match(await read(),/5 a favor.*vídeo de córner · 5/);
+ assert.equal(await evaluate('document.querySelector("article .goal").textContent'),"GOL A FAVOR");
  await set("team","FC Goa");await set("scope","all");await set("side","");
  assert.match(await read(),/41 a favor · 35 en contra.*9 de 9.*vídeo de córner · 75/);
  await set("side","against");assert.match(await read(),/35 en contra.*vídeo de córner · 34/);
