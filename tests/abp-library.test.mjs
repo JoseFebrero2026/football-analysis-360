@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,34);
+ assert.equal(playlist(rows).length,45);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -49,5 +49,18 @@ test("Goa · los cortes narrados no se convierten en remates",()=>{
  assert.equal(rows.filter(r=>r.minute!=null).length,9);
  for(const [id,n] of [["194685",2],["194669",5],["194675",2]]){
   assert.equal(playlist(rows.filter(r=>r.match.id===id)).length,n);
+ }
+});
+test("Octubre · cortes por partido, sin contar dos veces el saque del 40′ de Kerala",()=>{
+ for(const [id,n] of [["194642",7],["194643",2],["194649",2]]){
+  const m=matches.find(x=>x.id===id);
+  const a=playlist(actions([m],m.home.id,"FromCorner"));
+  const b=playlist(actions([m],m.away.id,"FromCorner"));
+  assert.equal(a.length,n);
+  a.forEach((r,i)=>{
+   assert.equal(r.key,b[i].key);
+   assert.notEqual(r.side,b[i].side);
+   assert.ok(r.times[1]-r.times[0]<=30);
+  });
  }
 });
