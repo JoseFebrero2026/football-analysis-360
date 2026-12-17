@@ -20,6 +20,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('document.querySelectorAll("article .goal").length'),2);
  await evaluate('document.querySelector("article .one").click()');
  await wait('document.querySelector("#now .goal")?.textContent==="GOL A FAVOR"');
+ assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal")).backgroundColor'),"rgb(57, 255, 20)");
  await evaluate("window.shotClock=3541");
  await wait('document.querySelector("#status").textContent==="Fin de la acción."');
  assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
@@ -28,6 +29,9 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('window.frameSrc.includes("autoplay")'),false);
  await evaluate('document.querySelector("#team").value="Churchill Brothers SC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
  assert.equal(await evaluate('document.querySelector("article .goal.against").textContent'),"GOL EN CONTRA");
+ assert.equal(await evaluate('getComputedStyle(document.querySelector("article .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
+ await evaluate('document.querySelector("article .goal.against").parentElement.querySelector(".one").click()');
+ assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 },`window.loaded=[];window.YT={Player:class {
  constructor(host,options){window.frameSrc=host.src;window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
  getPlayerState(){return -1}
@@ -60,7 +64,7 @@ test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproduc
  await wait('document.querySelector("#clubMark img")?.naturalWidth>0');
  const clubs=await evaluate('[...document.querySelector("#team").options].map(o=>o.value).filter(Boolean)');
  assert.equal(clubs.length,13);
- assert.equal(await evaluate('getComputedStyle(document.querySelector(".goal")).backgroundColor'),"rgb(194, 255, 41)");
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".goal")).backgroundColor'),"rgb(57, 255, 20)");
  const change=name=>evaluate('(()=>{const t=document.querySelector("#team");t.value='+JSON.stringify(name)+';t.dispatchEvent(new Event("change",{bubbles:true}))})()');
  for(const name of clubs){
   await change(name);
@@ -77,6 +81,7 @@ test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproduc
  await evaluate('document.querySelector("#screen").replaceChildren()');
  for(const width of [1024,390]){
   await send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate('Array.from(document.querySelectorAll("article>.goal")).every(g=>g.offsetWidth>=g.parentElement.offsetWidth-4 && g.offsetHeight>=40)'));
   assert.ok(await evaluate('document.querySelector("#clubMark").offsetHeight>=120 && document.documentElement.scrollWidth<=innerWidth'));
  }
  await change("");

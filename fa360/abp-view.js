@@ -213,7 +213,7 @@ async function init(){
    if(own&&!r.local||$("timed").checked&&!r.times)continue;
    const node=el("article","");node.id=r.key;
    const tag=el("div",r.match.date+" · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
-   node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(tag,r);
+   node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
    const bar=el("div","");bar.className="bar";
    if(r.times){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
