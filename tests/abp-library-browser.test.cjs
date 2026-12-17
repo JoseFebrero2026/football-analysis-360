@@ -163,8 +163,11 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  assert.match(await read(),/5 a favor · 3 en contra.*90\+6′, 90\+7′/);
  assert.match(await read(),/vídeo de córner · 8.*5 para 5 córners.*3 para 3 córners/);
  await set("team","Mumbai City FC");await set("scope","194684");
- assert.match(await read(),/3 a favor · 4 en contra.*vídeo de córner · 6.*Segundo aviso del 49′.*2 para 3 córners · Cobertura parcial/);
- await set("side","against");assert.doesNotMatch(await read(),/Segundo aviso del 49′/);
+ assert.match(await read(),/3 a favor · 4 en contra.*vídeo de córner · 7.*dos saques de Puipuia.*3 para 3 córners/);
+ assert.doesNotMatch(await read(),/Revisar vídeo|Cobertura parcial/);
+ assert.equal(await evaluate('document.getElementById("194684-s_2mQQLd")!==null'),true);
+ assert.match(await evaluate('document.getElementById("194684-cue5850").querySelector("a.jump").href'),/BFg89hcudy4&t=5850s/);
+ await set("side","against");assert.doesNotMatch(await read(),/dos saques de Puipuia/);
  await set("side","");
  await set("team","Punjab FC");await set("scope","194686");
  assert.match(await read(),/3 a favor · 5 en contra/);

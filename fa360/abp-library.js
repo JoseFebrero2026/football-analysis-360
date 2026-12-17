@@ -52,6 +52,9 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // Mumbai City match 194684: Puipuia, Majcen shot on target, Puipuia.
+ // English feed BFg89hcudy4 around 5861 s, Hindi feed PshbaHKFSnA around 3382 s.
+ ["194684","506","FromCorner",5850,5869,"49′ · Segundo córner de Mumbai · Puipuia"],
  // The save and the rebound came after the second delivery.
  ["194686","498","FromCorner",6396,6413,"58′ · Primer córner de Kerala en este minuto"],
  // Other commentary references: NCtgjRNkH_M, MJysVtEtgSU, PshbaHKFSnA,
