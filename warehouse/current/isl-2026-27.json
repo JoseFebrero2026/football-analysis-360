@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-16T19:46:39.672Z",
-  "source_results_through": "2026-12-14",
-  "latest_result_date": "2026-12-14",
-  "match_count": 53,
+  "checked_at": "2026-12-17T08:07:17.330Z",
+  "source_results_through": "2026-12-16",
+  "latest_result_date": "2026-12-16",
+  "match_count": 55,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-16T19:46:39.672Z",
-        "results_through": "2026-12-14"
+        "checked_at": "2026-12-17T08:07:17.330Z",
+        "results_through": "2026-12-16"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1529,6 +1529,62 @@
         "home_yellow": null,
         "away_yellow": null
       }
+    },
+    {
+      "id": "IND_1_super-league_25d0456c2c38f4294fb1",
+      "date": "2026-12-16",
+      "time": "12:30",
+      "home": "Chennaiyin FC",
+      "away": "Inter Kashi",
+      "home_id": "505",
+      "away_id": "2354",
+      "source_home": "Chennaiyin FC",
+      "source_away": "Inter Kashi",
+      "home_goals": 2,
+      "away_goals": 0,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
+    },
+    {
+      "id": "IND_1_super-league_7b05fe823a9b9bc4bf7b",
+      "date": "2026-12-16",
+      "time": "15:00",
+      "home": "Odisha FC",
+      "away": "Sporting Club Delhi",
+      "home_id": "1499",
+      "away_id": "3234",
+      "source_home": "Odisha FC",
+      "source_away": "Sporting Club Delhi",
+      "home_goals": 0,
+      "away_goals": 1,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
     }
   ],
   "teams": [
@@ -1546,13 +1602,13 @@
     {
       "isl_club_id": "505",
       "team": "Chennaiyin FC",
-      "played": 9,
-      "wins": 4,
+      "played": 10,
+      "wins": 5,
       "draws": 3,
       "losses": 2,
-      "goals_for": 16,
+      "goals_for": 18,
       "goals_against": 9,
-      "points": 15
+      "points": 18
     },
     {
       "isl_club_id": "1101",
@@ -1590,12 +1646,12 @@
     {
       "isl_club_id": "2354",
       "team": "Inter Kashi",
-      "played": 8,
+      "played": 9,
       "wins": 0,
       "draws": 2,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 5,
-      "goals_against": 20,
+      "goals_against": 22,
       "points": 2
     },
     {
@@ -1645,12 +1701,12 @@
     {
       "isl_club_id": "1499",
       "team": "Odisha FC",
-      "played": 6,
+      "played": 7,
       "wins": 0,
       "draws": 2,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 8,
-      "goals_against": 13,
+      "goals_against": 14,
       "points": 2
     },
     {
@@ -1667,13 +1723,13 @@
     {
       "isl_club_id": "3234",
       "team": "Sporting Club Delhi",
-      "played": 8,
-      "wins": 2,
+      "played": 9,
+      "wins": 3,
       "draws": 4,
       "losses": 2,
-      "goals_for": 14,
+      "goals_for": 15,
       "goals_against": 12,
-      "points": 10
+      "points": 13
     }
   ]
 }
