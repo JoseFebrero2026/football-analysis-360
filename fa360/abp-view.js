@@ -7,7 +7,7 @@ const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;ret
 const fixture=m=>m.home.name+" – "+m.away.name;
 const label=r=>(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map(),recordings=new Map();
-let presentation=true;
+let presentation=false;
 function showClub(club){
  const host=$("clubMark");
  if(club&&host.dataset.team===club.id)return;
@@ -196,7 +196,13 @@ async function init(){
   history.replaceState(null,"","?"+params);
   showClub(club);
   $("games").hidden=!club;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
-  $("libraryFiles").hidden=!club||!presentation;
+  $("libraryFiles").hidden=!club;
+  const hasFiles=localFiles.size+recordings.size>0;
+  if(!hasFiles)presentation=false;
+  $("mode").hidden=!club||!hasFiles;
+  $("localOnly").setAttribute("aria-pressed",String(presentation));
+  $("online").setAttribute("aria-pressed",String(!presentation));
+  $("modeInfo").textContent=!club?"":presentation?"Solo archivos del dispositivo.":"Los vídeos de YouTube pueden incluir anuncios.";
   if(!club)return;
   const scope=field("scope"),single=/^\d+$/.test(scope);
   const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":scope,focusMatchId:single?scope:null});
@@ -223,10 +229,10 @@ async function init(){
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("play").disabled=!queue.length;
-  $("now").textContent=queue.length?"Reproducción seguida · "+club.name:own?"Vincula una grabación o un corte propio para presentar sin anuncios.":"Sin intervalos localizados en esta selección";
+  $("now").textContent=queue.length?"Reproducción seguida · "+club.name:own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
   let focused;
   for(const r of rows){
-   if($("timed").checked&&!r.times)continue;
+   if($("timed").checked&&(!r.times||(own&&!r.local)))continue;
    const node=el("article","");node.id=r.key;
    const tag=el("div",r.match.date+" · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
@@ -235,7 +241,7 @@ async function init(){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
     button.onclick=()=>play(queue.indexOf(r));bar.append(button);
    }else bar.append(el("small",own?(r.times?"Tiempo localizado · falta archivo":"Sin corte propio"):r.video?"Tiempo pendiente":"Vídeo pendiente"));
-   const a=el("a",r.times?"Original sin corte ↗":r.video?"Partido completo ↗":"Acta ↗");
+   const a=el("a",r.times?"Abrir en YouTube ↗":r.video?"Partido completo ↗":"Acta ↗");
    a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own)bar.append(a);node.append(bar);
    if(r.local?.full){
     node.append(el("small","Grabación propia · "+r.local.name));
@@ -252,7 +258,7 @@ async function init(){
      const reject=()=>{URL.revokeObjectURL(url);node.append(el("p","No se puede leer el corte. Prueba otro archivo."))};
      probe.onloadedmetadata=()=>{
       if(!node.isConnected||!(probe.duration>0)){reject();return}
-      localFiles.set(r.key,{name:file.name,url,duration:probe.duration,times:[0,Math.min(30,probe.duration)]});render(r.key);
+      localFiles.set(r.key,{name:file.name,url,duration:probe.duration,times:[0,Math.min(30,probe.duration)]});presentation=true;render(r.key);
      };
      probe.onerror=reject;probe.preload="metadata";probe.src=url;
     };
@@ -266,9 +272,6 @@ async function init(){
  $("timed").onchange=()=>render();
  function mode(value){
   presentation=value;
-  $("localOnly").setAttribute("aria-pressed",String(value));
-  $("online").setAttribute("aria-pressed",String(!value));
-  $("modeInfo").textContent=value?"Solo se reproducen archivos propios. No se cargará YouTube.":"Consulta externa. YouTube puede mostrar publicidad antes o durante los vídeos.";
   render();
  }
  $("localOnly").onclick=()=>mode(true);
@@ -294,11 +297,11 @@ async function init(){
   $("loadNotice").textContent="Comprobando duración…";
   probe.onerror=()=>reject("No se puede leer esta grabación.");
   probe.onloadedmetadata=()=>{
-   if(!presentation||field("recordingMatch")!==id){URL.revokeObjectURL(url);return}
+   if(field("recordingMatch")!==id){URL.revokeObjectURL(url);return}
    let cuts;
    try{cuts=recordingCuts(match,offset,probe.duration)}catch(error){reject(error.message);return}
    stop();const previous=recordings.get(id);if(previous)URL.revokeObjectURL(previous.url);
-   recordings.set(id,{url,cuts,duration:probe.duration,name:file.name,offset});render();
+   recordings.set(id,{url,cuts,duration:probe.duration,name:file.name,offset});presentation=true;render();
   };
   probe.preload="metadata";probe.src=url;
  };

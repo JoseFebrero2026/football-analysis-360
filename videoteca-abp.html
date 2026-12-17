@@ -17,7 +17,7 @@ article.current>.goal{border-radius:8px 8px 0 0}
 #clubMark{position:relative;width:100%}
 #clubMark strong{font-size:clamp(20px,3vw,34px);color:#103748;text-align:center}
 @media(max-width:850px){#clubMark{max-height:190px}#clubMark img{padding:10px}}
-#mode{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#mode button{flex:1;font-size:14px;background:#103748;color:white}#mode button[aria-pressed=true]{background:#e2fff0;color:#074832;border-color:#77f1bb}#mode #online[aria-pressed=true]{background:#ffdf9a;color:#402500}
+#mode[hidden]{display:none}#mode{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#mode button{flex:1;font-size:14px;background:#103748;color:white}#mode button[aria-pressed=true]{background:#e2fff0;color:#074832;border-color:#77f1bb}#mode #online[aria-pressed=true]{background:#ffdf9a;color:#402500}
 #libraryFiles{background:#082c3a;padding:10px;border-radius:8px;margin:10px 0}#libraryFiles .pick{display:block;color:#ffdf9a;padding:5px 0}#libraryFiles label{display:block;margin:8px 0}#libraryFiles input[type=number]{font-size:16px;max-width:100px;padding:6px;border-radius:5px}#libraryFiles select{font-size:16px}#modeInfo{margin:6px 0}#loadNotice{color:#ffdf9a}#mode button{min-width:120px}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
@@ -30,8 +30,8 @@ article.current>.goal{border-radius:8px 8px 0 0}
 </section>
 <div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
 <div class="layout"><section class="stage">
-<div id="mode" role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="true">Presentación sin anuncios</button><button id="online" aria-pressed="false">YouTube · con posibles anuncios</button></div>
-<p class="fine" id="modeInfo">Solo se reproducen archivos propios. No se cargará YouTube.</p>
+<div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Solo mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
+<p class="fine" id="modeInfo">YouTube puede mostrar anuncios.</p>
 <details id="libraryFiles"><summary>Vincular grabación completa</summary>
 <p class="fine">Selecciona una copia autorizada del mismo montaje de la retransmisión, sin cortes internos. Si el mismo instante aparece más tarde en tu archivo, suma la diferencia en segundos. Si aparece antes, réstala.</p>
 <label>Partido con tiempos de referencia<select id="recordingMatch"></select></label>
@@ -42,9 +42,9 @@ article.current>.goal{border-radius:8px 8px 0 0}
 <div class="bar"><button id="play" disabled>▶ Ver selección</button><strong id="queue"></strong></div>
 <div id="screen"></div><div id="clubMark"></div><button hidden id="mark">Marcar remate</button><button hidden id="direct">Cargar reproductor manual</button><h2 id="now">Selecciona un equipo para empezar</h2>
 <p id="status" role="status"></p>
-<div class="bar"><button id="prev" disabled>Anterior</button><a id="source" hidden target="_blank" rel="noopener">Original sin corte ↗</a><button id="next" disabled>Siguiente</button></div>
+<div class="bar"><button id="prev" disabled>Anterior</button><a id="source" hidden target="_blank" rel="noopener">Abrir en YouTube ↗</a><button id="next" disabled>Siguiente</button></div>
 <p class="fine">«Ver acción» se detiene al terminar. «Ver selección» enlaza los cortes. Máximo 30 s por acción. Comprueba la sincronización antes de presentar. Los tiempos se estiman con la narración.</p>
-<details><summary>Usar cortes propios sin publicidad</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
+<details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
 <details><summary>Cómo interpretar la cobertura</summary><p class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Las acciones identificadas solo por narración se presentan aparte. La secuencia incluye únicamente intervalos localizados. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Acciones registradas</h2><label><input id="timed" type="checkbox"> Solo con tiempo</label></div><div id="rows"></div></section></div></main>
-<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261217-show1"></script></html>
+<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261217-play2"></script></html>
