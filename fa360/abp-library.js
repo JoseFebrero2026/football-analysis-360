@@ -1,9 +1,10 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_7b05fe823a9b9bc4bf7b":"UwwIxk0DsfU",
  194635:"cEK6dPHN9LQ",194651:"Ay1gYmJoFMk",194656:"k178PJ6DfII",
  194659:"Pk5JUphLm5o",194665:"KDvN0-x_IeM",194679:"JTWVWk4gnXU",
  194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"vZwGOepff0k",
- 194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"UN8rjv2Azyw",194658:"b8JRpEc1BUc",
+ 194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"tTd6cg2yZ78",194658:"b8JRpEc1BUc",
  194669:"mqe2MK5Flw0",194673:"zaCl5zbZmfc",194675:"sZXF1bHiSnY",194676:"ybWT1gaPtJw",
  194677:"dQ6H61GRvTI",194678:"PijlGBF_zV4",194680:"Xf6exBSRGvw",194681:"briFPwg1lTA",
  194682:"UBD9EnaK9jE",194683:"wtxmWOcBcDo",194684:"BFg89hcudy4",194685:"qg-2RG0C8Ck",194686:"tdUFnS9v_ws"
@@ -28,7 +29,10 @@ export const windows={
  194679:{s_3wiVnh:cut(2969,2985),s_2JaVwl:cut(3793,3812)},
  194642:{s_1IFZdl:cut(1491,1506),s_1UkrMC:cut(3310,3329),s_1QUctn:cut(3394,3414)},
  194649:{s_4c2aDU:cut(3789,3805),s_1384x0:cut(6015,6032)},
- 194639:{s_3yY9Pp:cut(2810,2830)},
+ 194639:{s_3yY9Pp:cut(2810,2830),s_1XsBya:cut(6652,6671)},
+ 194641:{s_3XN6Ye:cut(6210,6228)},
+ 194658:{s_0cgg4m:cut(2841,2861)},
+ 194673:{s_0pXglo:cut(1136,1155),s_0Dr48Q:cut(2499,2518),s_32eym7:cut(6480,6499)},
  194669:{s_2K2FGk:cut(1483,1496),s_1gn7AT:cut(2610,2629),s_2PeLTy:cut(3199,3210),s_3KixQo:cut(3368,3382),s_3fQrOP:cut(5230,5242),s_37QGgf:cut(6288,6301)},
  194675:{s_3p7Ckk:cut(5736,5753),s_3pi9ti:cut(6476,6494)},
  194686:{s_17tGJH:cut(4526,4541)},
@@ -36,11 +40,60 @@ export const windows={
  s_1Dl1tZ:cut(6880,6892),s_2JFZT3:cut(7581,7598),s_3EWtsW:cut(7645,7660),s_3GYXLV:cut(8333,8354),s_4Iouip:cut(8468,8484)}
 };
 export function goalLabel(r){
- if(!r.goal)return "";
+ if(!r.goal&&!r.resultingOwnGoal)return "";
  return ((r.side==="for")!==Boolean(r.ownGoal))?"GOL A FAVOR":"GOL EN CONTRA";
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ ["194639","1252","FromCorner",7590,7609,"77′ · Córner de Punjab"],
+ // Odisha, official English feeds. Hindi references for timing checks only:
+ // 8kmThm0b6eY, hje20hljneQ, UN8rjv2Azyw, T-0rvUCsj1U, W143FoAIqSM, 9WLvmO7NagQ.
+ ["194639","1252","FromCorner",3716,3737,"30 · Córner de Punjab"],
+ ["194639","1252","FromCorner",6515,6536,"59 · Córner de Punjab"],
+ ["194639","1499","FromCorner",6788,6806,"64 · Córner de Odisha"],
+ ["194639","1499","FromCorner",7813,7830,"81 · 1.º · Córner de Odisha"],
+ ["194639","1499","FromCorner",7839,7856,"81 · 2.º · Córner de Odisha"],
+ ["194641","2354","FromCorner",3458,3476,"26 · Córner de Inter Kashi"],
+ ["194641","2354","FromCorner",6386,6405,"59 · Córner de Inter Kashi"],
+ ["194641","2354","FromCorner",7751,7770,"82 · Córner de Inter Kashi"],
+ ["194641","1499","FromCorner",4223,4241,"39 · Córner de Odisha"],
+ ["194641","1499","FromCorner",4374,4391,"42 · Córner de Odisha"],
+ ["194641","1499","FromCorner",6180,6198,"56 · 1.º · Córner de Odisha"],
+ ["194641","1499","FromCorner",6599,6619,"63 · Córner de Odisha"],
+ ["194647","1499","FromCorner",1831,1849,"16 · Córner de Odisha"],
+ ["194647","1499","FromCorner",2141,2158,"21 · Córner de Odisha"],
+ ["194647","1499","FromCorner",3034,3046,"36 · 1.º · Córner de Odisha"],
+ ["194647","1499","FromCorner",3055,3070,"36 · 2.º · Córner de Odisha"],
+ ["194647","504","FromCorner",1208,1225,"5 · Córner de NorthEast United"],
+ ["194647","504","FromCorner",2327,2346,"24 · Córner de NorthEast United"],
+ ["194647","504","FromCorner",4910,4928,"48 · Córner de NorthEast United"],
+ ["194647","504","FromCorner",6721,6740,"78 · Córner de NorthEast United"],
+ ["194647","504","FromCorner",6756,6773,"79 · Córner de NorthEast United"],
+ ["194647","504","FromCorner",7711,7731,"90+5 · Córner de NorthEast United"],
+ ["194658","1874","FromCorner",1512,1533,"12 · Córner de Mohun Bagan"],
+ ["194658","1874","FromCorner",3045,3064,"37 · Córner de Mohun Bagan"],
+ ["194658","1874","FromCorner",5476,5494,"59 · Córner de Mohun Bagan"],
+ ["194658","1874","FromCorner",6242,6262,"71 · Córner de Mohun Bagan"],
+ ["194658","1499","FromCorner",3147,3165,"39 · Córner de Odisha"],
+ ["194658","1499","FromCorner",3181,3199,"40 · Córner de Odisha"],
+ ["194658","1499","FromCorner",5608,5626,"61 · 1.º · Córner de Odisha"],
+ ["194658","1499","FromCorner",5635,5653,"61 · 2.º · Córner de Odisha"],
+ ["194658","1499","FromCorner",6641,6660,"78 · Córner de Odisha"],
+ ["194673","1499","FromCorner",3206,3222,"38 · Córner de Odisha"],
+ ["194673","656","FromCorner",2705,2723,"29 · Córner de Bengaluru"],
+ ["194673","656","FromCorner",2740,2758,"30 · Córner de Bengaluru"],
+ ["194673","656","FromCorner",2970,2988,"34 · Córner de Bengaluru"],
+ ["194673","656","FromCorner",3631,3651,"45 · Córner de Bengaluru"],
+ ["194673","656","FromCorner",3818,3834,"45+3 · Córner de Bengaluru"],
+ ["194673","656","FromCorner",6716,6737,"78 · Córner de Bengaluru"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",1608,1626,"11 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",2917,2937,"32 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",3180,3198,"36 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",5085,5103,"51 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",7214,7234,"86 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","1499","FromCorner",7346,7366,"88 · Córner de Odisha"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","3234","FromCorner",1407,1423,"7 · Córner de Sporting Club Delhi · Silbato previo al envío"],
+ ["IND_1_super-league_7b05fe823a9b9bc4bf7b","3234","FromCorner",1731,1750,"12 · Córner de Sporting Club Delhi"],
  // Goa: English broadcast times. Hindi replays a6F6jtV8zT4 and V-_NwBrYaUA
  // identify the two successive Kerala clearances and Churchill's eighth concession.
  ["194659","496","FromCorner",6646,6663,"61′ · Córner de Goa"],
@@ -116,7 +169,11 @@ export function actions(matches,team,kind="",side=""){
   const add=(shot,times)=>{
    const direction=shot.teamId===team?"for":"against";
    if(!Object.hasOwn(kinds,shot.situation)||kind&&kind!==shot.situation||side&&side!==direction)return;
-   out.push({...shot,match:m,side:direction,key:m.id+"-"+shot.id,video: broadcasts[m.id],times});
+   // ISL match 194641: Eze's header led to Chaudhari's own goal.
+   // Preserve the shot outcome and attach the sequence outcome separately.
+   const resultingOwnGoal=m.id==="194641"&&shot.id==="s_3XN6Ye"&&
+    m.shots.some(s=>s.id==="s_0dgM0F"&&s.ownGoal&&s.goal&&s.teamId!==shot.teamId&&s.minute===shot.minute);
+   out.push({...shot,resultingOwnGoal,match:m,side:direction,key:m.id+"-"+shot.id,video: broadcasts[m.id],times});
   };
   for(const s of m.shots||[])add(s,windows[m.id]?.[s.id]);
   for(const [id,teamId,situation,start,cue,description] of restarts)

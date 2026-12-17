@@ -1,11 +1,11 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue6";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue7";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
-const label=r=>r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
+const label=r=>r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map(),recordings=new Map();
 let presentation=false;
 function showClub(club){
@@ -287,6 +287,8 @@ function showCorners(matches,team,kind,side,rows){
     disputed++;
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
    }
+   if(m.id==="194639")line.append(el("p","El primer córner de Odisha aparece en el 18′ del proveedor. La ISL sitúa el gol de Thoiba tras ese saque en el 15′. Se cuenta una sola vez."));
+   if(m.id==="194658")line.append(el("p","Cronología en revisión. Hay diferencias entre los minutos del proveedor y los remates. Solo se incluyen en la secuencia los intervalos localizados."));
    if(m.id==="194635"&&(!side||side===(team===c.home?"for":"against"))){
     line.append(el("p","Goa · Dos saques distintos en el 59′. Sin asignación individual del remate de Ortiz. El remate de Udanta Singh del 71′ figura como córner en los datos de remates, pero la narración en hindi indica saque de banda. Se conserva para revisión fuera del recuento de saques."));
     if(!presentation){
@@ -403,7 +405,7 @@ async function init(){
   queue=playlist(own?rows.filter(r=>r.local):rows);
   const shots=rows.filter(r=>r.minute!=null).length;
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
-  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados") :"Remates a balón parado pendientes";
+  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados") :"Remates a balón parado pendientes"+(queue.length?" · "+queue.length+" intervalos localizados":"");
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
@@ -468,7 +470,7 @@ async function init(){
   stop();recordings.delete(id);URL.revokeObjectURL(file.url);render();
  };
  $("recording").onchange=()=>{
-  const id=field("recordingMatch"),match=advanced.matches.find(m=>m.id===id);
+  const id=field("recordingMatch"),match=selectRivalSampleFixtures({advanced,team:field("team"),results,sampleMode:"all"}).find(m=>m.id===id);
   const file=$("recording").files[0],offset=$("offset").valueAsNumber;
   $("recording").value="";
   if(!file||!match)return;
