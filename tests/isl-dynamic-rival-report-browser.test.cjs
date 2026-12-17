@@ -47,3 +47,16 @@ test("Informe de rival: un mapa cuyo SHA no coincide no permite imprimir",option
 window.fetch=(input,init)=>String(input).includes("isl-player-action-heatmaps-194669.json")
  ? originalFetch(input,init).then(async response=>new Response((await response.text())+" ",{status:200,headers:{"Content-Type":"application/json"}}))
  : originalFetch(input,init);`));
+
+test("Informe de rival: todos, últimos cinco y últimos tres actualizan campogramas y cobertura sin cambiar de club",options,async()=>withPage("informe-rival-isl.html?team=FC%20Goa",async({evaluate,wait})=>{
+ await wait(settled);
+ const initial=await evaluate('({mode:document.querySelector("#report").dataset.sampleMode,count:Number(document.querySelector("#report").dataset.sampleCount),pass:Number(document.querySelector("#report").dataset.passCount),shots:Number(document.querySelector("#report").dataset.shotCount)})');
+ assert.equal(initial.mode,"all");assert.equal(initial.count,initial.pass);assert.ok(initial.count>=5);
+ for(const [mode,count] of [["last5",5],["last3",3]]){
+  await evaluate('document.querySelector("#sampleMode").value='+JSON.stringify(mode)+';document.querySelector("#sampleMode").dispatchEvent(new Event("change",{bubbles:true}))');
+  await wait('document.querySelector("#report").dataset.sampleMode==='+JSON.stringify(mode)+' && !document.querySelector("#printReport").disabled');
+  const current=await evaluate('({count:Number(document.querySelector("#report").dataset.sampleCount),pass:Number(document.querySelector("#report").dataset.passCount),shots:Number(document.querySelector("#report").dataset.shotCount),heat:Number(document.querySelector("#report").dataset.mapCount)})');
+  assert.equal(current.count,count);assert.equal(current.pass,count);assert.ok(current.shots<=initial.shots);assert.ok(current.heat<=count);
+  assert.equal(await evaluate('document.querySelector("#match").disabled'),true);
+ }
+}));

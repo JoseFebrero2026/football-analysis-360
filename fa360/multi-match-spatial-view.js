@@ -1,5 +1,5 @@
-import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261211-season-scope";
-import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from "./isl-advanced-spatial-engine.js?v=20261216-shot-passes";
+import {buildSpatialSelectionIndex, selectSpatialMatches, aggregateSpatialSelection} from "./multi-match-spatial-engine.js?v=20261217-sample";
+import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from "./isl-advanced-spatial-engine.js?v=20261217-sample";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261210-player-map-coverage";
 import {validateMatchStudyCatalog} from "./match-study-catalog.js?v=20261210-selectable-study";
 import {CURRENT_RESULTS_URLS, validateCurrentResults, validateCurrentStatus, currentResultsContext, formatCurrentStamp} from "./isl-current-results-engine.js";
@@ -27,7 +27,7 @@ function readRoute(){
  const requestedTeam=params.get("team")||"", team=requestedTeam?canonicalStudyTeam(requestedTeam):"";
  const matchKeys=params.has("matches")&&params.get("matches")!==""?params.get("matches").split(","):[];
  const basis=params.get("mapBasis")||"total";
- if(!getAnalysisCompetition(league)||!(season===SEASON||league===INDIA&&season===ARCHIVE_SEASON)||!["single","selected","all"].includes(mode)||!["total","per_match"].includes(basis)||requestedTeam&&!team||matchKeys.some(key=>!/^[A-Za-z0-9][A-Za-z0-9_:.-]{0,170}$/.test(key)))routeError="El enlace no corresponde a una competición, temporada o selección disponible. Elige un nuevo ámbito en los controles.";
+ if(!getAnalysisCompetition(league)||!(season===SEASON||league===INDIA&&season===ARCHIVE_SEASON)||!["single","selected","all","played","last5","last3"].includes(mode)||!["total","per_match"].includes(basis)||requestedTeam&&!team||matchKeys.some(key=>!/^[A-Za-z0-9][A-Za-z0-9_:.-]{0,170}$/.test(key)))routeError="El enlace no corresponde a una competición, temporada o selección disponible. Elige un nuevo ámbito en los controles.";
  return {league,season,team:team||"",mode,matchKeys,basis,routeError};
 }
 
@@ -63,7 +63,7 @@ function renderControls(){
  season.value=state.season;
  byId("analysisSeasonHeading").textContent="ANÁLISIS POR PARTIDOS · TEMPORADA "+state.season;
  byId("analysisSeasonNote").textContent=state.league===INDIA?"Cada selección pertenece a una sola temporada. El archivo 2021/22 abre su propio visor de equipos.":state.league===LIBYA?"Cada selección pertenece a una sola temporada. La temporada pública incorporada para Libia es 2026/27.":"Ámbito de consulta: 2026/27. Los partidos de otras temporadas se consultan por separado.";
- byId("analysisMode").value=["single","selected","all"].includes(state.mode)?state.mode:"all";
+ byId("analysisMode").value=["single","selected","all","played","last5","last3"].includes(state.mode)?state.mode:"all";
  byId("analysisBasis").value=state.basis==="per_match"?"per_match":"total";
  byId("analysisMode").disabled=!!state.routeError||!definition?.dataAvailable;
  byId("analysisBasis").disabled=!!state.routeError||!definition?.dataAvailable;
@@ -89,7 +89,7 @@ function renderControls(){
  byId("analysisSelectedCount").textContent=state.matchKeys.length+" de "+rows.length+" marcados";
  for(const id of ["analysisAllMatches","analysisClearMatches","analysisWithMaps"])byId(id).disabled=state.baseLoading||!rows.length;
  const scope=state.team||"Toda la competición";
- byId("analysisScopeNote").textContent=state.routeError?"Elige una competición y una temporada disponibles para consultar sus encuentros.":state.season===ARCHIVE_SEASON?"ISL 2021/22 · Archivo histórico independiente. La selección de partidos actuales se limpia al abrir el archivo.":state.league===LIBYA?"Libia · "+state.season+". El módulo de equipos ofrece sus resultados; los campogramas actuales no tienen evidencia espacial incorporada.":!definition?.dataAvailable?scope+" · "+definition?.name+" · "+state.season+" · Sin datos incorporados de este torneo.":scope+" · "+definition.name+" · "+state.season+" · "+rows.length+" encuentros de esta competición y temporada. "+(state.mode==="all"?"Se incluyen los encuentros sin resultado; cada gráfico declara su propia cobertura.":"La selección se aplica al cambiar un encuentro.");
+ byId("analysisScopeNote").textContent=state.routeError?"Elige una competición y una temporada disponibles para consultar sus encuentros.":state.season===ARCHIVE_SEASON?"ISL 2021/22 · Archivo histórico independiente. La selección de partidos actuales se limpia al abrir el archivo.":state.league===LIBYA?"Libia · "+state.season+". El módulo de equipos ofrece sus resultados; los campogramas actuales no tienen evidencia espacial incorporada.":!definition?.dataAvailable?scope+" · "+definition?.name+" · "+state.season+" · Sin datos incorporados de este torneo.":scope+" · "+definition.name+" · "+state.season+" · "+rows.length+" encuentros de esta competición y temporada. "+(state.mode==="all"?"Se incluyen los encuentros sin resultado; cada gráfico declara su propia cobertura.":["played","last5","last3"].includes(state.mode)?"Solo partidos disputados; cada gráfico declara su propia cobertura.":"La selección se aplica al cambiar un encuentro.");
  byId("analysisCompetitionNote").textContent=definition?.project==="india"&&!definition.dataAvailable?"El club se conserva como equipo de estudio. Sus partidos y mapas de la ISL quedan fuera de esta selección. La participación en este torneo está pendiente de incorporar sus registros.":"«Todos» se limita a la competición y temporada elegidas. Puedes conservar el mismo club al cambiar entre liga, copa y torneos continentales.";
  byId("analysisLeagueLink").hidden=state.league!==LIBYA||state.season!==SEASON||!!state.routeError;
  const source=byId("analysisCompetitionSource");source.hidden=!!state.routeError||!definition?.sourceUrl||definition.dataAvailable||definition.project!=="india";
@@ -100,7 +100,7 @@ function updateURL(){
  const url=new URL(location.href),query=url.searchParams;
  query.set("league",state.league);query.set("season",state.season);query.set("mode",state.mode);
  if(state.team)query.set("team",state.team);else query.delete("team");
- if(state.mode!=="all"&&state.matchKeys.length)query.set("matches",state.matchKeys.join(","));else query.delete("matches");
+ if(["single","selected"].includes(state.mode)&&state.matchKeys.length)query.set("matches",state.matchKeys.join(","));else query.delete("matches");
  if(state.basis!=="total")query.set("mapBasis",state.basis);else query.delete("mapBasis");
  if(getAnalysisCompetition(state.league)?.project!=="india"){query.delete("studyTeam");query.delete("studyFrom")}
  history.replaceState(null,"",url.pathname+url.search+url.hash);
@@ -211,12 +211,14 @@ function paintPassing(holder,passing){
  const select=byId("analysisPassingMatch");
  select.replaceChildren();
  const available=passing.perMatch||[];
+ const aggregate=available.length>1?{matchId:"aggregate",nodes:passing.nodes,links:passing.links,totalPasses:passing.totalPasses,windowSeconds:passing.windows.reduce((sum,w)=>sum+w.seconds,0),unlocatedPlayers:0}:null;
+ if(aggregate)option(select,"aggregate","Red acumulada · "+available.length+" partidos");
  for(const sample of available)option(select,sample.matchId,sample.home+" – "+sample.away+" · "+day(sample.matchDate)+" · "+number(sample.windowSeconds/60,1)+" min");
- if(!available.some(sample=>sample.matchId===state.selectedPassingMatch))state.selectedPassingMatch=available[0]?.matchId||"";
+ if(state.selectedPassingMatch!=="aggregate"||!aggregate){if(!available.some(sample=>sample.matchId===state.selectedPassingMatch))state.selectedPassingMatch=aggregate?"aggregate":available[0]?.matchId||"";}
  select.value=state.selectedPassingMatch;select.disabled=!available.length;byId("analysisPassingControls").hidden=!available.length;
- const chosen=available.find(sample=>sample.matchId===state.selectedPassingMatch)||null;
+ const chosen=state.selectedPassingMatch==="aggregate"?aggregate:available.find(sample=>sample.matchId===state.selectedPassingMatch)||null;
  if(!chosen){holder.replaceChildren();return}
- const field=pitch("Red de pases del equipo seleccionado en un partido: "+chosen.matchId);
+ const field=pitch(chosen.matchId==="aggregate"?"Red de pases acumulada del equipo seleccionado":"Red de pases del equipo seleccionado en un partido: "+chosen.matchId);
  field.dataset.passMatches=String(passing.matchIds.length);
  field.dataset.sampleMatch=chosen.matchId;
  field.dataset.edges=String(chosen.links.length);
@@ -242,7 +244,7 @@ function paintPassing(holder,passing){
   }
  }
  holder.replaceChildren(field);
- byId("analysisPassingNote").textContent="Partido "+chosen.matchId+" · "+number(chosen.totalPasses)+" pases registrados, "+number(chosen.windowSeconds/60,1)+" minutos hasta primera sustitución. "+chosen.nodes.length+" jugadores localizados."+
+ byId("analysisPassingNote").textContent=(chosen.matchId==="aggregate"?"Muestra acumulada: "+available.length+" partidos":"Partido "+chosen.matchId)+" · "+number(chosen.totalPasses)+" pases registrados, "+number(chosen.windowSeconds/60,1)+" minutos hasta primera sustitución. "+chosen.nodes.length+" jugadores localizados."+
   (chosen.unlocatedPlayers?" "+chosen.unlocatedPlayers+" sin origen medio acreditado.":"")+
   " Nodos: origen medio de pases completados; NO posiciones medias de los futbolistas.";
 }
@@ -376,7 +378,7 @@ async function loadSelection({write=true}={}){
   byId("analysisRetry").hidden=true;return;
  }
  if(state.baseLoading||!state.index){setStatus("loading","Consultando partidos y cobertura…");return}
- try{state.selection=selectSpatialMatches(state.index,{competition:state.league,season:state.season,team:state.team,mode:state.mode,matchKeys:state.mode==="all"?[]:state.matchKeys})}
+ try{state.selection=selectSpatialMatches(state.index,{competition:state.league,season:state.season,team:state.team,mode:state.mode,matchKeys:["single","selected"].includes(state.mode)?state.matchKeys:[]})}
  catch(error){setStatus("error",String(error.message||error));return}
  const selection=state.selection;updateLinks(selection);
  if(!selection.count){
@@ -505,7 +507,8 @@ byId("analysisSeason").addEventListener("change",()=>{state.season=byId("analysi
 byId("analysisTeam").addEventListener("change",()=>{state.team=byId("analysisTeam").value;state.matchKeys=[];state.playerKey="";state.routeError=null;void loadSelection()});
 byId("analysisMode").addEventListener("change",()=>{
  const previous=state.mode;state.mode=byId("analysisMode").value;
- if(state.mode==="selected"&&previous==="all")state.matchKeys=scopedRows().map(row=>row.key);
+ if(state.mode==="selected"&&["all","played","last5","last3"].includes(previous))state.matchKeys=state.selection?.matches.map(row=>row.key)||[];
+ if(["all","played","last5","last3"].includes(state.mode))state.matchKeys=[];
  if(state.mode==="single"&&state.matchKeys.length!==1)state.matchKeys=[];
  state.routeError=null;void loadSelection();
 });
