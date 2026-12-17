@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "NED_CUP_knvb-beker",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,9 +11,9 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 110,
+    "matches": 113,
     "fixtures": 8,
-    "teams": 128,
+    "teams": 131,
     "named_goal_events": 0,
     "players_identified": 0
   },
@@ -2987,18 +2987,6 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "NED_CUP_knvb-beker_c957ae64472a2d53df9c",
-      "league": "NED_CUP_knvb-beker",
-      "season": "2026/27",
-      "date": "2026-12-16",
-      "time": "18:45",
-      "round": "1",
-      "home": "GVVV",
-      "away": "Feyenoord Rotterdam"
     },
     {
       "id": "NED_CUP_knvb-beker_387bff659f12a8281272",
@@ -3008,7 +2996,24 @@
       "time": "20:00",
       "round": "1",
       "home": "HSV Hoek",
-      "away": "AZ Alkmaar"
+      "away": "AZ Alkmaar",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "NED_CUP_knvb-beker_42eecdadbb278b3f8213",
@@ -3018,8 +3023,54 @@
       "time": "21:00",
       "round": "1",
       "home": "PSV Eindhoven",
-      "away": "Vitesse"
+      "away": "Vitesse",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "NED_CUP_knvb-beker_c957ae64472a2d53df9c",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "date": "2026-12-16",
+      "time": "18:45",
+      "round": "1",
+      "home": "GVVV",
+      "away": "Feyenoord Rotterdam",
+      "home_goals": 0,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "NED_CUP_knvb-beker_e41e1e844e53d85ad86b",
       "league": "NED_CUP_knvb-beker",
@@ -3029,6 +3080,26 @@
       "round": "1",
       "home": "Excelsior '31",
       "away": "NEC Nijmegen"
+    },
+    {
+      "id": "NED_CUP_knvb-beker_8a9c56ff575f3473fff5",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "date": "2027-01-12",
+      "time": "17:00",
+      "round": "1",
+      "home": "AZ Alkmaar",
+      "away": "Utrecht"
+    },
+    {
+      "id": "NED_CUP_knvb-beker_f864411019ffb46bb924",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "date": "2027-01-12",
+      "time": "17:00",
+      "round": "1",
+      "home": "Ajax",
+      "away": "Feyenoord"
     },
     {
       "id": "NED_CUP_knvb-beker_2462fe097778355b2bfc",
@@ -3049,6 +3120,16 @@
       "round": "1",
       "home": "Cambuur",
       "away": "Purmersteijn"
+    },
+    {
+      "id": "NED_CUP_knvb-beker_77711145fea1483bcc4a",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "date": "2027-01-12",
+      "time": "17:00",
+      "round": "1",
+      "home": "Eindhoven FC",
+      "away": "PSV"
     },
     {
       "id": "NED_CUP_knvb-beker_d23f685568d85c2b239a",
@@ -3217,24 +3298,6 @@
       "points": 6
     },
     {
-      "team": "GVVV",
-      "league": "NED_CUP_knvb-beker",
-      "season": "2026/27",
-      "played": 2,
-      "wins": 2,
-      "draws": 0,
-      "losses": 0,
-      "goals_for": 7,
-      "goals_against": 0,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 6
-    },
-    {
       "team": "Kozakken Boys",
       "league": "NED_CUP_knvb-beker",
       "season": "2026/27",
@@ -3334,6 +3397,24 @@
       "losses": 0,
       "goals_for": 5,
       "goals_against": 0,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 6
+    },
+    {
+      "team": "GVVV",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "played": 3,
+      "wins": 2,
+      "draws": 0,
+      "losses": 1,
+      "goals_for": 7,
+      "goals_against": 3,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3847,6 +3928,42 @@
       "points": 3
     },
     {
+      "team": "PSV Eindhoven",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "played": 1,
+      "wins": 1,
+      "draws": 0,
+      "losses": 0,
+      "goals_for": 3,
+      "goals_against": 0,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 3
+    },
+    {
+      "team": "Feyenoord Rotterdam",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "played": 1,
+      "wins": 1,
+      "draws": 0,
+      "losses": 0,
+      "goals_for": 3,
+      "goals_against": 0,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 3
+    },
+    {
       "team": "AFC '34",
       "league": "NED_CUP_knvb-beker",
       "season": "2026/27",
@@ -3883,24 +4000,6 @@
       "points": 3
     },
     {
-      "team": "Vitesse",
-      "league": "NED_CUP_knvb-beker",
-      "season": "2026/27",
-      "played": 1,
-      "wins": 1,
-      "draws": 0,
-      "losses": 0,
-      "goals_for": 2,
-      "goals_against": 0,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 3
-    },
-    {
       "team": "Quick Boys",
       "league": "NED_CUP_knvb-beker",
       "season": "2026/27",
@@ -3919,15 +4018,15 @@
       "points": 3
     },
     {
-      "team": "HSV Hoek",
+      "team": "AZ Alkmaar",
       "league": "NED_CUP_knvb-beker",
       "season": "2026/27",
       "played": 1,
       "wins": 1,
       "draws": 0,
       "losses": 0,
-      "goals_for": 4,
-      "goals_against": 2,
+      "goals_for": 3,
+      "goals_against": 1,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3946,6 +4045,24 @@
       "losses": 1,
       "goals_for": 3,
       "goals_against": 3,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 3
+    },
+    {
+      "team": "HSV Hoek",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "played": 2,
+      "wins": 1,
+      "draws": 0,
+      "losses": 1,
+      "goals_for": 5,
+      "goals_against": 5,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4036,6 +4153,24 @@
       "losses": 1,
       "goals_for": 7,
       "goals_against": 8,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 3
+    },
+    {
+      "team": "Vitesse",
+      "league": "NED_CUP_knvb-beker",
+      "season": "2026/27",
+      "played": 2,
+      "wins": 1,
+      "draws": 0,
+      "losses": 1,
+      "goals_for": 2,
+      "goals_against": 3,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 53,
-    "fixtures": 103,
+    "matches": 55,
+    "fixtures": 101,
     "teams": 13,
     "named_goal_events": 0,
     "players_identified": 0
@@ -1448,9 +1448,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "IND_1_super-league_25d0456c2c38f4294fb1",
       "league": "IND_1_super-league",
@@ -1459,7 +1457,24 @@
       "time": "12:30",
       "round": "10",
       "home": "Chennaiyin FC",
-      "away": "Inter Kashi"
+      "away": "Inter Kashi",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     },
     {
       "id": "IND_1_super-league_7b05fe823a9b9bc4bf7b",
@@ -1469,8 +1484,27 @@
       "time": "15:00",
       "round": "10",
       "home": "Odisha FC",
-      "away": "Sporting Club Delhi"
-    },
+      "away": "Sporting Club Delhi",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "IND_1_super-league_bcec4f584b4bb143bdd8",
       "league": "IND_1_super-league",
@@ -2541,11 +2575,11 @@
       "team": "Chennaiyin FC",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 9,
-      "wins": 4,
+      "played": 10,
+      "wins": 5,
       "draws": 3,
       "losses": 2,
-      "goals_for": 16,
+      "goals_for": 18,
       "goals_against": 9,
       "shots": 0,
       "shots_matches": 0,
@@ -2553,7 +2587,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 15
+      "points": 18
     },
     {
       "team": "FC GOA",
@@ -2572,6 +2606,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 15
+    },
+    {
+      "team": "Sporting Club Delhi",
+      "league": "IND_1_super-league",
+      "season": "2026/27",
+      "played": 9,
+      "wins": 3,
+      "draws": 4,
+      "losses": 2,
+      "goals_for": 15,
+      "goals_against": 12,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 13
     },
     {
       "team": "Kerala Blasters FC",
@@ -2628,24 +2680,6 @@
       "points": 10
     },
     {
-      "team": "Sporting Club Delhi",
-      "league": "IND_1_super-league",
-      "season": "2026/27",
-      "played": 8,
-      "wins": 2,
-      "draws": 4,
-      "losses": 2,
-      "goals_for": 14,
-      "goals_against": 12,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 10
-    },
-    {
       "team": "Churchill Brothers",
       "league": "IND_1_super-league",
       "season": "2026/27",
@@ -2667,12 +2701,12 @@
       "team": "Odisha FC",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 6,
+      "played": 7,
       "wins": 0,
       "draws": 2,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 8,
-      "goals_against": 13,
+      "goals_against": 14,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -2703,12 +2737,12 @@
       "team": "Inter Kashi",
       "league": "IND_1_super-league",
       "season": "2026/27",
-      "played": 8,
+      "played": 9,
       "wins": 0,
       "draws": 2,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 5,
-      "goals_against": 20,
+      "goals_against": 22,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

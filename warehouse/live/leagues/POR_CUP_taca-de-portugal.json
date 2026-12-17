@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "POR_CUP_taca-de-portugal",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 129,
-    "fixtures": 8,
+    "matches": 132,
+    "fixtures": 5,
     "teams": 145,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3500,9 +3500,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "POR_CUP_taca-de-portugal_3971cf4e627ff116defd",
       "league": "POR_CUP_taca-de-portugal",
@@ -3511,17 +3509,24 @@
       "time": "15:00",
       "round": "1",
       "home": "SC Vianense",
-      "away": "Mafra"
-    },
-    {
-      "id": "POR_CUP_taca-de-portugal_f212ec4d192064c5ac1f",
-      "league": "POR_CUP_taca-de-portugal",
-      "season": "2026/27",
-      "date": "2026-12-16",
-      "time": "19:00",
-      "round": "1",
-      "home": "Maritimo",
-      "away": "Lusitania FC"
+      "away": "Mafra",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "POR_CUP_taca-de-portugal_c8d319e7c94dd93801b3",
@@ -3531,8 +3536,54 @@
       "time": "21:45",
       "round": "1",
       "home": "Sporting CP",
-      "away": "Atletico CP"
+      "away": "Atletico CP",
+      "home_goals": 7,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
+    {
+      "id": "POR_CUP_taca-de-portugal_f212ec4d192064c5ac1f",
+      "league": "POR_CUP_taca-de-portugal",
+      "season": "2026/27",
+      "date": "2026-12-16",
+      "time": "19:00",
+      "round": "1",
+      "home": "Maritimo",
+      "away": "Lusitania FC",
+      "home_goals": 4,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "POR_CUP_taca-de-portugal_18548cfc471a1d835a4b",
       "league": "POR_CUP_taca-de-portugal",
@@ -3589,9 +3640,9 @@
       "team": "SC Vianense",
       "league": "POR_CUP_taca-de-portugal",
       "season": "2026/27",
-      "played": 4,
+      "played": 5,
       "wins": 4,
-      "draws": 0,
+      "draws": 1,
       "losses": 0,
       "goals_for": 13,
       "goals_against": 1,
@@ -3601,18 +3652,18 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 12
+      "points": 13
     },
     {
       "team": "Atletico CP",
       "league": "POR_CUP_taca-de-portugal",
       "season": "2026/27",
-      "played": 4,
+      "played": 5,
       "wins": 4,
       "draws": 0,
-      "losses": 0,
-      "goals_for": 10,
-      "goals_against": 1,
+      "losses": 1,
+      "goals_for": 11,
+      "goals_against": 8,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3620,6 +3671,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 12
+    },
+    {
+      "team": "Mafra",
+      "league": "POR_CUP_taca-de-portugal",
+      "season": "2026/27",
+      "played": 5,
+      "wins": 3,
+      "draws": 2,
+      "losses": 0,
+      "goals_for": 10,
+      "goals_against": 7,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 11
     },
     {
       "team": "Paredes",
@@ -3631,24 +3700,6 @@
       "losses": 0,
       "goals_for": 10,
       "goals_against": 3,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 10
-    },
-    {
-      "team": "Mafra",
-      "league": "POR_CUP_taca-de-portugal",
-      "season": "2026/27",
-      "played": 4,
-      "wins": 3,
-      "draws": 1,
-      "losses": 0,
-      "goals_for": 10,
-      "goals_against": 7,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -3805,9 +3856,27 @@
       "team": "Lusitania FC",
       "league": "POR_CUP_taca-de-portugal",
       "season": "2026/27",
-      "played": 3,
+      "played": 4,
       "wins": 3,
       "draws": 0,
+      "losses": 1,
+      "goals_for": 7,
+      "goals_against": 6,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 9
+    },
+    {
+      "team": "Maritimo",
+      "league": "POR_CUP_taca-de-portugal",
+      "season": "2026/27",
+      "played": 3,
+      "wins": 2,
+      "draws": 1,
       "losses": 0,
       "goals_for": 6,
       "goals_against": 2,
@@ -3817,7 +3886,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 9
+      "points": 7
     },
     {
       "team": "Salgueiros",
@@ -3890,6 +3959,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 7
+    },
+    {
+      "team": "Sporting CP",
+      "league": "POR_CUP_taca-de-portugal",
+      "season": "2026/27",
+      "played": 2,
+      "wins": 2,
+      "draws": 0,
+      "losses": 0,
+      "goals_for": 11,
+      "goals_against": 1,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 6
     },
     {
       "team": "GD Alcochetense",
@@ -4180,24 +4267,6 @@
       "points": 4
     },
     {
-      "team": "Maritimo",
-      "league": "POR_CUP_taca-de-portugal",
-      "season": "2026/27",
-      "played": 2,
-      "wins": 1,
-      "draws": 1,
-      "losses": 0,
-      "goals_for": 2,
-      "goals_against": 1,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 4
-    },
-    {
       "team": "Florgrade",
       "league": "POR_CUP_taca-de-portugal",
       "season": "2026/27",
@@ -4333,24 +4402,6 @@
       "losses": 1,
       "goals_for": 5,
       "goals_against": 1,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 3
-    },
-    {
-      "team": "Sporting CP",
-      "league": "POR_CUP_taca-de-portugal",
-      "season": "2026/27",
-      "played": 1,
-      "wins": 1,
-      "draws": 0,
-      "losses": 0,
-      "goals_for": 4,
-      "goals_against": 0,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

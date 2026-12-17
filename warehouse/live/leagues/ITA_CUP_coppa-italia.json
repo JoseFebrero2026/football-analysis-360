@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ITA_CUP_coppa-italia",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,9 +11,9 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 32,
-    "fixtures": 5,
-    "teams": 40,
+    "matches": 33,
+    "fixtures": 4,
+    "teams": 41,
     "named_goal_events": 0,
     "players_identified": 0
   },
@@ -881,9 +881,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ITA_CUP_coppa-italia_e08978bbb65f08a59492",
       "league": "ITA_CUP_coppa-italia",
@@ -892,8 +890,27 @@
       "time": "21:00",
       "round": "1",
       "home": "Napoli",
-      "away": "Fiorentina"
-    },
+      "away": "Fiorentina",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ITA_CUP_coppa-italia_7810234a4ee8b4429c6d",
       "league": "ITA_CUP_coppa-italia",
@@ -958,19 +975,19 @@
       "team": "Fiorentina",
       "league": "ITA_CUP_coppa-italia",
       "season": "2026/27",
-      "played": 2,
+      "played": 3,
       "wins": 2,
-      "draws": 0,
+      "draws": 1,
       "losses": 0,
-      "goals_for": 7,
-      "goals_against": 1,
+      "goals_for": 8,
+      "goals_against": 2,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 6
+      "points": 7
     },
     {
       "team": "Monza",
@@ -1342,6 +1359,24 @@
       "losses": 0,
       "goals_for": 2,
       "goals_against": 2,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 1
+    },
+    {
+      "team": "Napoli",
+      "league": "ITA_CUP_coppa-italia",
+      "season": "2026/27",
+      "played": 1,
+      "wins": 0,
+      "draws": 1,
+      "losses": 0,
+      "goals_for": 1,
+      "goals_against": 1,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

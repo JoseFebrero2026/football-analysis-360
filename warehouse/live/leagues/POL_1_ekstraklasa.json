@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "POL_1_ekstraklasa",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,67 +11,13 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 104,
-    "fixtures": 110,
+    "matches": 103,
+    "fixtures": 118,
     "teams": 18,
     "named_goal_events": 0,
     "players_identified": 0
   },
   "matches": [
-    {
-      "id": "POL_1_ekstraklasa_571927f9bec6eb0066e4",
-      "league": "POL_1_ekstraklasa",
-      "season": "2026/27",
-      "date": "2026-09-07",
-      "time": "19:30",
-      "round": "7",
-      "home": "Pogon Szczecin",
-      "away": "Wisla Plock",
-      "home_goals": 1,
-      "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
-      "stats": {
-        "home_shots": null,
-        "away_shots": null,
-        "home_target": null,
-        "away_target": null,
-        "home_corners": null,
-        "away_corners": null,
-        "home_fouls": null,
-        "away_fouls": null,
-        "home_yellow": null,
-        "away_yellow": null
-      },
-      "original_provider": "soccerway"
-    },
-    {
-      "id": "POL_1_ekstraklasa_ec92e19501112678a7f6",
-      "league": "POL_1_ekstraklasa",
-      "season": "2026/27",
-      "date": "2026-09-07",
-      "time": "17:00",
-      "round": "7",
-      "home": "Wieczysta Krakow",
-      "away": "Zaglebie",
-      "home_goals": 1,
-      "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
-      "stats": {
-        "home_shots": null,
-        "away_shots": null,
-        "home_target": null,
-        "away_target": null,
-        "home_corners": null,
-        "away_corners": null,
-        "home_fouls": null,
-        "away_fouls": null,
-        "home_yellow": null,
-        "away_yellow": null
-      },
-      "original_provider": "soccerway"
-    },
     {
       "id": "POL_1_ekstraklasa_65d034bd82b40eafa551",
       "league": "POL_1_ekstraklasa",
@@ -2825,9 +2771,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "POL_1_ekstraklasa_9bfce0584d2a0beafe57",
       "league": "POL_1_ekstraklasa",
@@ -2836,8 +2780,27 @@
       "time": "20:00",
       "round": "4",
       "home": "Jagiellonia",
-      "away": "Pogon Szczecin"
-    },
+      "away": "Pogon Szczecin",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "POL_1_ekstraklasa_036052b7de686b145b3c",
       "league": "POL_1_ekstraklasa",
@@ -3927,6 +3890,96 @@
       "round": "30",
       "home": "Wisla",
       "away": "Lech Poznan"
+    },
+    {
+      "id": "POL_1_ekstraklasa_fe73b9bd5eaadf9608ec",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Cracovia",
+      "away": "Wisla"
+    },
+    {
+      "id": "POL_1_ekstraklasa_445ceccd16d44ec03ddf",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "GKS Katowice",
+      "away": "Jagiellonia"
+    },
+    {
+      "id": "POL_1_ekstraklasa_7c2f0460d367a8c780c4",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Piast Gliwice",
+      "away": "Slask Wroclaw"
+    },
+    {
+      "id": "POL_1_ekstraklasa_64b92a478678a80c5d11",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Pogon Szczecin",
+      "away": "Widzew Lodz"
+    },
+    {
+      "id": "POL_1_ekstraklasa_98cb462d1373af56d3e7",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Radomiak Radom",
+      "away": "Korona Kielce"
+    },
+    {
+      "id": "POL_1_ekstraklasa_408fdcb05d9e5b09f141",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Rakow",
+      "away": "Legia"
+    },
+    {
+      "id": "POL_1_ekstraklasa_5e368c7dbf7b8c9920e6",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Wieczysta Krakow",
+      "away": "Gornik Zabrze"
+    },
+    {
+      "id": "POL_1_ekstraklasa_adcedd9486a94bf92b3f",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Wisla Plock",
+      "away": "Motor Lublin"
+    },
+    {
+      "id": "POL_1_ekstraklasa_412d5a5708b591081e6e",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "date": "2027-05-01",
+      "time": "17:00",
+      "round": "31",
+      "home": "Zaglebie",
+      "away": "Lech Poznan"
     }
   ],
   "teams": [
@@ -4006,30 +4059,12 @@
       "team": "Zaglebie",
       "league": "POL_1_ekstraklasa",
       "season": "2026/27",
-      "played": 13,
-      "wins": 6,
-      "draws": 3,
-      "losses": 4,
-      "goals_for": 17,
-      "goals_against": 18,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 21
-    },
-    {
-      "team": "Pogon Szczecin",
-      "league": "POL_1_ekstraklasa",
-      "season": "2026/27",
       "played": 12,
       "wins": 6,
       "draws": 2,
       "losses": 4,
-      "goals_for": 18,
-      "goals_against": 16,
+      "goals_for": 16,
+      "goals_against": 17,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -4055,6 +4090,42 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 19
+    },
+    {
+      "team": "Pogon Szczecin",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "played": 12,
+      "wins": 6,
+      "draws": 1,
+      "losses": 5,
+      "goals_for": 17,
+      "goals_against": 16,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 19
+    },
+    {
+      "team": "Jagiellonia",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "played": 12,
+      "wins": 6,
+      "draws": 0,
+      "losses": 6,
+      "goals_for": 13,
+      "goals_against": 16,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 18
     },
     {
       "team": "Legia",
@@ -4111,24 +4182,6 @@
       "points": 15
     },
     {
-      "team": "Jagiellonia",
-      "league": "POL_1_ekstraklasa",
-      "season": "2026/27",
-      "played": 11,
-      "wins": 5,
-      "draws": 0,
-      "losses": 6,
-      "goals_for": 12,
-      "goals_against": 16,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 15
-    },
-    {
       "team": "Korona Kielce",
       "league": "POL_1_ekstraklasa",
       "season": "2026/27",
@@ -4147,24 +4200,6 @@
       "points": 15
     },
     {
-      "team": "Wisla Plock",
-      "league": "POL_1_ekstraklasa",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 4,
-      "draws": 2,
-      "losses": 6,
-      "goals_for": 15,
-      "goals_against": 17,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 14
-    },
-    {
       "team": "Widzew Lodz",
       "league": "POL_1_ekstraklasa",
       "season": "2026/27",
@@ -4173,6 +4208,24 @@
       "draws": 4,
       "losses": 4,
       "goals_for": 17,
+      "goals_against": 16,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 13
+    },
+    {
+      "team": "Wisla Plock",
+      "league": "POL_1_ekstraklasa",
+      "season": "2026/27",
+      "played": 11,
+      "wins": 4,
+      "draws": 1,
+      "losses": 6,
+      "goals_for": 14,
       "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
@@ -4204,19 +4257,19 @@
       "team": "Wieczysta Krakow",
       "league": "POL_1_ekstraklasa",
       "season": "2026/27",
-      "played": 13,
+      "played": 12,
       "wins": 3,
-      "draws": 2,
+      "draws": 1,
       "losses": 8,
-      "goals_for": 16,
-      "goals_against": 23,
+      "goals_for": 15,
+      "goals_against": 22,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 11
+      "points": 10
     },
     {
       "team": "Slask Wroclaw",

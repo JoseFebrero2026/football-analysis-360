@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "COL_1_primera-a",
   "season": "2026/27",
-  "updated_at": "2026-12-16T19:26:55.863Z",
+  "updated_at": "2026-12-17T14:25:44.669Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 419,
-    "fixtures": 1,
+    "matches": 420,
+    "fixtures": 0,
     "teams": 20,
     "named_goal_events": 0,
     "players_identified": 0
@@ -11330,9 +11330,7 @@
         "away_yellow": null
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "COL_1_primera-a_3c5d2d4e4bf000fb5ee9",
       "league": "COL_1_primera-a",
@@ -11341,9 +11339,27 @@
       "time": "01:30",
       "round": "43",
       "home": "Atlético Bucaramanga",
-      "away": "Independiente Santa Fe"
+      "away": "Independiente Santa Fe",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "espn"
     }
   ],
+  "fixtures": [],
   "teams": [
     {
       "team": "Atlético Nacional",
@@ -11367,19 +11383,19 @@
       "team": "Independiente Santa Fe",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 49,
-      "wins": 21,
+      "played": 50,
+      "wins": 22,
       "draws": 17,
       "losses": 11,
-      "goals_for": 73,
-      "goals_against": 47,
+      "goals_for": 76,
+      "goals_against": 48,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 80
+      "points": 83
     },
     {
       "team": "América de Cali",
@@ -11403,12 +11419,12 @@
       "team": "Atlético Bucaramanga",
       "league": "COL_1_primera-a",
       "season": "2026/27",
-      "played": 45,
+      "played": 46,
       "wins": 18,
       "draws": 18,
-      "losses": 9,
-      "goals_for": 70,
-      "goals_against": 46,
+      "losses": 10,
+      "goals_for": 71,
+      "goals_against": 49,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
