@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,188);
+ assert.equal(playlist(rows).length,189);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -140,7 +140,7 @@ test("Mohun Bagan–Odisha · un intervalo por saque, sin duplicar rechaces",()=
 });
 test("Diciembre · intervalos de córner por equipo, sin duplicar la segunda jugada",()=>{
  const daily={id:"IND_1_super-league_25d0456c2c38f4294fb1",date:"2026-12-16",home:{id:"505"},away:{id:"2354"},shots:null};
- for(const [id,h,a] of [[194681,4,7],[194682,3,6],[194683,1,6],[194684,2,4],[194686,5,3],[daily.id,1,3]]){
+ for(const [id,h,a] of [[194681,4,7],[194682,3,6],[194683,1,6],[194684,3,4],[194686,5,3],[daily.id,1,3]]){
   const m=id===daily.id?daily:matches.find(x=>x.id===String(id));
   const all=playlist(actions([m],m.home.id,"FromCorner"));
   const reverse=playlist(actions([m],m.away.id,"FromCorner"));
@@ -157,5 +157,17 @@ test("Diciembre · intervalos de córner por equipo, sin duplicar la segunda jug
    assert.equal(goalLabel(all[goal]),id===194682?"GOL A FAVOR":"GOL EN CONTRA");
    assert.notEqual(goalLabel(reverse[goal]),goalLabel(all[goal]));
   }
+ }
+});
+test("Mumbai · dos saques de Puipuia y un solo remate de Majcen en el 49′",()=>{
+ const ms=matches.filter(m=>m.id==="194684");
+ for(const [club,side] of [["506","for"],["1102","against"]]){
+  const q=playlist(actions(ms,club,"FromCorner",side));
+  assert.deepEqual(q.map(r=>r.times[0]),[2497,5821,5850]);
+  assert.equal(q[1].playerName,"Luka Majcen");
+  assert.equal(q[1].minute,49);
+  assert.ok(q[2].minute==null);
+  assert.match(q[2].description,/Segundo córner de Mumbai · Puipuia/);
+  assert.equal(q[2].video,"BFg89hcudy4");
  }
 });

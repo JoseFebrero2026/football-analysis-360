@@ -1,11 +1,11 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue9";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue10";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
-const label=r=>r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
+const label=r=>r.key==="194684-s_2mQQLd"?"49′ · Primer córner de Mumbai · Puipuia · Remate de "+r.playerName:r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map(),recordings=new Map();
 let presentation=false;
 function showClub(club){
@@ -256,7 +256,7 @@ const cornerBook={
  "194681":{"date":"2026-12-10","home":"498","away":"3234","h":["9","28","60","60"],"a":["16","37","44","45+3","62","65","90"],"url":"https://www.totalcorner.com/stats/kerala-blasters-vs-sporting-club-delhi/204346156","second":"https://www.besoccer.com/match/kerala-blasters-fc/hyderabad-fc/2027244209","score":[1,1]},
  "194682":{"date":"2026-12-10","home":"505","away":"1101","h":["11","26","52"],"a":["31","45","45","45+2","90","90"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-churchill-brothers-sc/204346158","second":"https://www.besoccer.com/match/chennaiyin-fc/churchill-brothers/2027244210","score":[4,0]},
  "194683":{"date":"2026-12-12","home":"2354","away":"504","h":["86"],"a":["45+1","53","61","61","64","65"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-northeast-united/204741643","second":"https://betmaansports.com/match/football/17212475/inter-kashi-fc-vs-northeast-united-fc/","score":[0,4]},
- "194684":{"date":"2026-12-13","home":"506","away":"1102","h":["12","49","49"],"a":["16","17","63","90"],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-east-bengal-club/204741646","second":"https://www.besoccer.com/match/mumbai-city-fc/east-bengal-club/2027244212","score":[0,2]},
+ "194684":{"date":"2026-12-13","home":"506","away":"1102","h":["12","49","49"],"a":["16","17","63","90"],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-east-bengal-club/204741646","second":"https://www.besoccer.com/match/mumbai-city-fc/east-bengal-club/2027244212","official":"https://www.mumbaicityfc.com/schedule-fixtures-results/india-sl-mumbai-city-fc-vs-east-bengal-fc-live-score-match-194684","score":[0,2]},
  "194685":{"date":"2026-12-13","home":"1101","away":"496","h":["33","45"],"a":["35","66","67","71","74","82","83","89","90+7"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-fc-goa/204741648","second":"https://gioscore.com/football/match/churchill-brothers-goa/19888241","score":[2,2]},
  "194686":{"date":"2026-12-14","home":"498","away":"1252","h":["24","58","58","90+6","90+7"],"a":["19","22","45"],"url":"https://www.netscores.com/football/punjab-fc-kerala-blasters-live-126695","second":"https://betmaansports.com/match/football/17212472/kerala-blasters-vs-punjab-fc/","score":[0,0]},
  "IND_1_super-league_25d0456c2c38f4294fb1":{"date":"2026-12-16","home":"505","away":"2354","score":[2,0],"h":["24"],"a":["56","85","86"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-inter-kashi-fc/204741658","second":"https://scorwave.com/football/match/chennaiyin-vs-inter-kashi-2026-12-16/"},
@@ -294,6 +294,9 @@ function showCorners(matches,team,kind,side,rows){
    if(c.dispute){
     disputed++;
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
+   }
+   if(m.id==="194684"&&(!side||side===(team===c.home?"for":"against"))){
+    line.append(el("p","El club registra dos saques de Puipuia en el 48′ de su reloj, con un remate a puerta de Majcen entre ambos. TotalCorner los sitúa en el 49′."));
    }
    if(m.id==="194682")line.append(el("p","El primer córner de Chennaiyin figura en el 11′ de TotalCorner. El remate de gol de Imanishimwe figura en el 9′. Se conserva una sola jugada."));
    if(m.id==="194639")line.append(el("p","El primer córner de Odisha aparece en el 18′ del proveedor. La ISL sitúa el gol de Thoiba tras ese saque en el 15′. Se cuenta una sola vez."));
@@ -340,8 +343,7 @@ function showCorners(matches,team,kind,side,rows){
  // Manual review windows must never enter playlist() or change the totals.
  for(const [id,title,start] of [
   ["194679","Odisha–Goa · 90+3′",7723],
-  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239],
-  ["194684","Mumbai–East Bengal · Segundo aviso del 49′",5850]
+  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239]
  ]){
   const review=matches.find(m=>m.id===id&&cornerEntry(m));
   if(!review||presentation||(side&&side!==(team===review.home.id?"for":"against")))continue;
