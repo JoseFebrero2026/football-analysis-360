@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue8";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue9";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -276,6 +276,14 @@ function showCorners(matches,team,kind,side,rows){
  panel.hidden=!!kind&&kind!=="FromCorner";
  if(panel.hidden)return;
  const list=el("details",""),body=el("div","");
+ const byMatch=new Map();
+ let clips=0;
+ for(const r of rows){
+  if(r.situation!=="FromCorner"||!r.times||!(r.local||r.video)||(presentation&&!r.local))continue;
+  const key=r.match.id+"/"+r.side;
+  byMatch.set(key,(byMatch.get(key)||0)+1);
+  clips++;
+ }
  let count=0,won=0,against=0,dated=0,disputed=0;
  for(const m of matches){
   const c=cornerEntry(m),line=el("div","");
@@ -287,6 +295,7 @@ function showCorners(matches,team,kind,side,rows){
     disputed++;
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
    }
+   if(m.id==="194682")line.append(el("p","El primer córner de Chennaiyin figura en el 11′ de TotalCorner. El remate de gol de Imanishimwe figura en el 9′. Se conserva una sola jugada."));
    if(m.id==="194639")line.append(el("p","El primer córner de Odisha aparece en el 18′ del proveedor. La ISL sitúa el gol de Thoiba tras ese saque en el 15′. Se cuenta una sola vez."));
    if(m.id==="194658")line.append(el("p","BeSoccer registra 9–4 córners en la primera parte y 3–3 en la segunda (local–visitante). TotalCorner agrupa cuatro en el 32′. Los minutos de esa fuente están en revisión. El minuto del remate puede diferir del saque."));
    if(m.id==="194635"&&(!side||side===(team===c.home?"for":"against"))){
@@ -306,6 +315,8 @@ function showCorners(matches,team,kind,side,rows){
      if(side&&side!==key)continue;
      const times=c.totals?"Minutos pendientes":(i?c.a:c.h).map(x=>x+"′").join(", ")||"Ninguno";
      line.append(el("p",name+" ("+pair[i]+")"+(c.unreliableMinutes?" · minutos del proveedor en revisión":" · "+times)));
+     const linked=byMatch.get(m.id+"/"+key)||0;
+     if(pair[i]||linked)line.append(el("p",(presentation?"Cortes propios":"Intervalos estimados o propios")+" · "+linked+" para "+pair[i]+(pair[i]===1?" córner":" córners")+(linked<pair[i]?" · Cobertura parcial":"")));
      if(c.unreliableMinutes){
       const raw=el("details","");
       raw.append(el("summary","Ver minutos originales de TotalCorner · "+name),el("p",times));
@@ -324,12 +335,13 @@ function showCorners(matches,team,kind,side,rows){
  const full=count===matches.length;
  panel.append(el("h2",count?(full?"Córners":"Córners · recuento parcial")+" · "+totals:"Córners · sin recuento verificado"));
  panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" aviso sin sumar en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
- const clips=rows.filter(r=>r.situation==="FromCorner"&&r.times&&(r.video||r.local)&&(!presentation||r.local)).length;
+
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
  // Manual review windows must never enter playlist() or change the totals.
  for(const [id,title,start] of [
   ["194679","Odisha–Goa · 90+3′",7723],
-  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239]
+  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239],
+  ["194684","Mumbai–East Bengal · Segundo aviso del 49′",5850]
  ]){
   const review=matches.find(m=>m.id===id&&cornerEntry(m));
   if(!review||presentation||(side&&side!==(team===review.home.id?"for":"against")))continue;
@@ -349,7 +361,7 @@ function showCorners(matches,team,kind,side,rows){
   panel.append(block);
  }
  if(count||disputed){
-  list.append(el("summary","Minutos y fuentes por partido"),body);list.open=matches.length===1;
+  list.append(el("summary","Minutos, vídeos y fuentes por partido"),body);list.open=matches.length===1;
   panel.append(list);
  }
 }
