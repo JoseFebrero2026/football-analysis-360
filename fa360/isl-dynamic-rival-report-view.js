@@ -154,19 +154,22 @@ function buildDocument(m,evidence){
    .map(s=>[s.side+" · "+s.kind,s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′",s.playerName,s.outcome,safeLink(s.sourceUrl,"Acta") ])),
   note("Se muestran hasta 12 remates ABP del partido seleccionado. Los eventos completos permanecen en la evidencia del proveedor.")
  ]));
+ fragments.push(fifth);
+ let sixth=header(6,"Fuentes audiovisuales y límites de observación",m,
+ "Publicaciones verificadas por metadatos cuando existen; sin clips ni marcas de reproducción acreditadas.");
  if(evidence.videos.length){
-  fifth.append(panel("Vídeo oficial · enlaces de publicación (no clips)",[
+  sixth.append(panel("Vídeo oficial · enlaces de publicación (no clips)",[
    table(["Partido","Tipo","Verificación","Abrir publicación"],evidence.videos.map(v=>[v.matchId,v.kind==="full-replay"?"Repetición publicada":"Enlace retransmisión","Metadatos "+day(v.verifiedOn),safeLink(v.url,"YouTube oficial")])),
    note("Ningún segundo de reproducción se ha confirmado. Los enlaces son a publicaciones completas; no se presenta un minuto de partido como marca de vídeo.")
   ]));
- }else fifth.append(panel("Vídeo oficial",note("N/D · No se dispone de enlaces de vídeo contrastados para este club en el catálogo revisado. No se fabrican clips ni enlaces temporizados.")));
+ }else sixth.append(panel("Vídeo oficial",note("N/D · No se dispone de enlaces de vídeo contrastados para este club en el catálogo revisado. No se fabrican clips ni enlaces temporizados.")));
  if(evidence.descriptions.length){
-  fifth.append(panel("Acciones cruzadas con descripción oficial",evidence.descriptions.map(x=>{
+  sixth.append(panel("Acciones cruzadas con descripción oficial",evidence.descriptions.map(x=>{
     const row=made("p",undefined,"fine");row.append(document.createTextNode(x.matchId+" · "+x.minute+(x.addedMinutes?"+"+x.addedMinutes:"")+"′ · "+x.playerName+" · "+x.description+" "),safeLink(x.source,"Publicación original"));return row
   }),"Descripción y remate cotejados, sin confirmación por visionado ni reproducción."));
  }
- fifth.append(panel("Límites de interpretación",[...evidence.limitations,...evidence.notes].map(x=>note("• "+x))));
- fragments.push(fifth);
+ sixth.append(panel("Límites de interpretación",[...evidence.limitations,...evidence.notes].map(x=>note("• "+x))));
+ fragments.push(sixth);
  root.replaceChildren(...fragments);
  root.dataset.teamId=m.team;root.dataset.matchId=m.sample.id;root.dataset.shotCount=String(m.events.shotsFor);
  document.title="Informe rival · "+m.name+" · FOOTBALL ANALYSIS 360°";
