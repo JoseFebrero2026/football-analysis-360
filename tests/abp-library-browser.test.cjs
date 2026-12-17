@@ -20,6 +20,18 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate("window.loaded[1].videoId"),"sZXF1bHiSnY");
  await evaluate("window.finish()");
  assert.equal(await evaluate("window.loaded[2].videoId"),"qg-2RG0C8Ck");
+ for(const [index,start] of [6594,6653,6880,7581,7645,8468].entries()){
+  await evaluate("window.finish()");
+  await wait("window.jumps.length==="+(index+1));
+  assert.deepEqual(await evaluate("window.jumps.at(-1)"),[start,true]);
+  await evaluate("window.shotClock="+(start+1));
+  await wait('document.querySelector("#status").textContent==="Córner · A favor" && window.shotClock==='+ (start+1));
+  await wait('window.lastTick==='+ (start+1));
+ }
+ assert.equal(await evaluate("window.loaded.length"),3);
+ await evaluate("window.shotClock=8492");
+ await wait('document.querySelector("#status").textContent==="Fin de la selección."');
+ await evaluate("window.shotClock=0");
  await evaluate('document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
  assert.ok(await evaluate('Array.from(document.querySelectorAll("article")).every(n=>n.innerText.includes("En contra"))'));
  assert.ok(await evaluate('document.querySelector("#source").hidden'));
@@ -47,11 +59,12 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  await evaluate('document.querySelector("article .goal.against").parentElement.querySelector(".one").click()');
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 
-},`window.loaded=[];window.YT={Player:class {
+},`window.loaded=[];window.jumps=[];window.YT={Player:class {
  constructor(host,options){window.frameSrc=host.src;window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ seekTo(t,allow){window.jumps.push([t,allow]);window.shotClock=t}
  mute(){window.mutedFirst=true}
  getPlayerState(){return -1}
- getCurrentTime(){return window.shotClock||0}
+ getCurrentTime(){window.lastTick=window.shotClock;return window.shotClock||0}
  pauseVideo(){this.events.onStateChange({target:this,data:2})}
  playVideo(){window.startedMuted=window.mutedFirst===true;this.events.onStateChange({target:this,data:1})}
  loadVideoById(args){window.loaded.push(args);this.events.onStateChange({target:this,data:1})}

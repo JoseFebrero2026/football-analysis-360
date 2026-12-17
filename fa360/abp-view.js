@@ -117,11 +117,19 @@ async function play(i,automatic=true,sequence=false){
  const current=()=>token===generation;
  const hint=message=>{if(current())$("status").textContent=message};
  const fail=()=>hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶ dentro del visor.");
- let started=false,finished=false;
+ let started=false,finished=false,seeking=null;
+ function reloadCut(p,r){
+  if(!current()||queue[pos]!==r)return;
+  seeking=null;started=false;monitor();
+  p.loadVideoById({videoId:r.video,startSeconds:r.times[0],endSeconds:r.times[1]});
+ }
  const manualStart=()=>{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo para iniciar la jugada.")}};
  function monitor(){
   clearTimeout(timer);clearInterval(watch);
-  timer=setTimeout(fail,9000);
+  timer=setTimeout(()=>{
+   if(current()&&seeking&&player)reloadCut(player,seeking);
+   else fail();
+  },9000);
  }
  function advance(p){
   if(!current()||!started||finished)return;
@@ -131,21 +139,38 @@ async function play(i,automatic=true,sequence=false){
    $("status").textContent=sequence?"Fin de la selección.":"Fin de la acción.";return
   }
   if(queue[pos+1].local){play(pos+1,true,true);return}
-  select(pos+1);monitor();
+  const previous=queue[pos];
+  select(pos+1);
   const r=queue[pos];
-  p.loadVideoById({videoId:r.video,startSeconds:r.times[0],endSeconds:r.times[1]});
+  if($("reuse").checked && previous.video===r.video && r.times[0]>=previous.times[1] && typeof p.seekTo==="function"){
+   seeking=r;monitor();
+   try{
+    p.seekTo(r.times[0],true);
+    p.playVideo();
+    return;
+   }catch{/* Fall back to the original bounded load. */}
+  }
+  reloadCut(p,r);
  }
  function stateChanged(e){
     if(!current()||finished)return;
     const p=e.target,r=queue[pos];
     if(e.data===1){
-     started=true;clearTimeout(timer);clearInterval(watch);
+     started=!seeking;clearTimeout(timer);clearInterval(watch);
      const desc=kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra");
      hint(desc);
      let last=p.getCurrentTime(),since=Date.now();
      watch=setInterval(()=>{
       if(!current()||queue[pos]!==r)return;
       const t=p.getCurrentTime();
+      // After seekTo YouTube ignores endSeconds. Check the clock even on the last cut.
+      if(seeking===r){
+       if(t<r.times[0]-2 || t>=r.times[1]){
+        if(Date.now()-since>3500)reloadCut(p,r);
+        return;
+       }
+       seeking=null;started=true;
+      }
       if(t>=r.times[1]-0.15){p.pauseVideo();advance(p);return}
       if(t>last){since=Date.now();last=t;hint(desc)}
       else if(Date.now()-since>10000)fail();
@@ -197,7 +222,7 @@ async function init(){
  }
  scopes();restore("scope");
  function render(focus){
-  stop();$("rows").replaceChildren();queue=[];$("queue").textContent="";$("play").disabled=true;
+  stop();$("rows").replaceChildren();queue=[];$("reuseOption").hidden=true;$("queue").textContent="";$("play").disabled=true;
   const club=clubs.find(c=>c.name===field("team"));
   $("summary").textContent="";$("notice").textContent="";$("now").textContent="Selecciona un equipo para empezar";
   const params=new URLSearchParams(["team","scope","kind","side"].map(k=>[k,field(k)]));
@@ -237,6 +262,7 @@ async function init(){
   $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" sin remate asociado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados"):"Datos de balón parado pendientes";
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
+  $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
   $("play").disabled=!queue.length;
   $("now").textContent=queue.length?"Reproducción seguida · "+club.name:own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
   let focused;
