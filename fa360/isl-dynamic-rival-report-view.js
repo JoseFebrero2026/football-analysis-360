@@ -1,3 +1,5 @@
+import {shotCode,shotSet,shotControl,shotCaption} from "./isl-shot-filter.js?v=20261217-1";
+let targetOnly=false;
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
 import {buildDynamicRivalReport,rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-sample-daily";
 import {buildSetPieceAndMediaEvidence} from "./isl-set-piece-media-evidence.js?v=20261217-sample";
@@ -83,7 +85,7 @@ function shotPitch(rows,type){
  for(const shot of displayed){
   const x=30+(1-shot.y/68)*620,y=46+(105-shot.x)/52.5*430,angle=shot.goal?"#ffd37a":"#dceef0";
   const point=sv("circle",{cx:x,cy:y,r:shot.goal?7:5,fill:angle,stroke:"#114b59","stroke-width":1.4,"data-match-id":shot.matchId,"data-shot-id":shot.id,"data-player-id":shot.playerId});
-  const title=sv("title");title.textContent=shot.matchId+" · "+shot.playerName+" · "+shot.minute+(shot.addedMinutes?"+"+shot.addedMinutes:"")+"′ · "+shot.outcome+" · xG "+fmt(shot.xg);
+  const title=sv("title");title.textContent=shot.matchId+" · "+shot.playerName+" · "+shot.minute+(shot.addedMinutes?"+"+shot.addedMinutes:"")+"′ · "+(shotCode(shot)==="B"?"Bloqueado":shotCode(shot)==="L"?"Despejado sobre la línea":shot.outcome)+" · xG "+fmt(shot.xg);
   point.append(title);svg.append(point);
  }
  const label=sv("text",{x:340,y:508,"text-anchor":"middle",fill:"#eaf5f5","font-size":13});label.textContent="PORTERÍA ARRIBA · "+displayed.length+" PUNTOS";svg.append(label);
@@ -118,9 +120,21 @@ function buildDocument(m,evidence){
  fragments.push(second);
  let third=header(3,"Finalización · remates a favor y en contra",m,"Un punto = un tiro del proveedor. Dorado = gol; coordenadas de "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos. Portería arriba desde el punto de vista del rematador.");
  const own=m.sample.shots.filter(s=>s.side==="for"),against=m.sample.shots.filter(s=>s.side==="against");
- const p1=shotPitch(own,"a favor"),p2=shotPitch(against,"en contra");
- const grid=made("div",undefined,"shot-grid");grid.append(panel("Remates a favor",m.sample.events.matchIds.length?p1.svg:note("N/D"),p1.outside+" remate(s) desde campo propio fuera del medio campo ampliado."),panel("Remates en contra",m.sample.events.matchIds.length?p2.svg:note("N/D"),p2.outside+" remate(s) desde campo propio fuera del medio campo ampliado."));third.append(grid);
- third.append(panel("Rematadores documentados · muestra seleccionada",table(["Jugador","Remates","Goles sin propia puerta","xG"],players.map(p=>[p.name,p.shots,p.goals,fmt(p.xg)]))));
+ const filter=shotControl(targetOnly,value=>{targetOnly=value;drawShots()});
+ const grid=made("div",undefined,"shot-grid");
+ function drawShots(){
+  grid.replaceChildren();
+  for(const [rows,side] of [[own,"a favor"],[against,"en contra"]]){
+   const set=shotSet(rows,targetOnly),covered=m.sample.events.matchIds.length>0;
+   const title=(targetOnly?"A portería ":"Remates ")+side;
+   if(!covered||!set.rows){grid.append(panel(title,note("N/D")));continue}
+   const pitch=shotPitch(set.rows,side);
+   grid.append(panel(title+" · "+shotCaption(set),pitch.svg,pitch.outside+" remate(s) desde campo propio fuera del medio campo ampliado."));
+  }
+ }
+ drawShots();
+ third.append(filter,grid);
+ third.append(panel("Rematadores documentados · todos los remates de la muestra",table(["Jugador","Remates","Goles sin propia puerta","xG"],players.map(p=>[p.name,p.shots,p.goals,fmt(p.xg)]))));
  fragments.push(third);
  let fourth=header(4,"Evidencia, límites y tareas de visionado",m,"Separa lo publicado de las hipótesis de trabajo; no se atribuyen comportamientos sin vídeo observado.");
  fourth.append(panel("Cobertura de la muestra seleccionada",[
