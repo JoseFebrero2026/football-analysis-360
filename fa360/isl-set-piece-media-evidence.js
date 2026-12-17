@@ -59,8 +59,10 @@ export function buildSetPieceAndMediaEvidence({advanced,report,media=null}={}){
  requireValid(advanced?.schema==="fa360.isl-advanced-spatial-v1"&&advanced.season==="2026/27"&&
   report?.schema==="fa360.isl.dynamic-rival-dossier-v1"&&report.cutoff===advanced.cutoff&&
   report.competition===advanced.competition,"corte o informe incompatible");
- const club=report.team,fixtures=advanced.matches.filter(m=>m.home.id===club||m.away.id===club);
- requireValid(fixtures.length===report.coverage.fixtures,"número de partidos distinto");
+ const club=report.team,all=advanced.matches.filter(m=>m.home.id===club||m.away.id===club);
+ const ids=report.selection?new Set(report.selection.matches.map(x=>x.id)):new Set(all.map(x=>x.id));
+ const fixtures=all.filter(m=>ids.has(m.id));
+ requireValid(fixtures.length===report.coverage.fixtures&&ids.size===fixtures.length,"muestra de partidos no conciliada");
  const sourceShots=fixtures.flatMap(m=>m.shots.map(s=>({...s,matchId:m.id,sourceUrl:m.sourceUrl})));
  const own=sourceShots.filter(s=>s.teamId===club),against=sourceShots.filter(s=>s.teamId!==club);
  const summarize=rows=>CATEGORIES.map(c=>{
@@ -73,9 +75,9 @@ export function buildSetPieceAndMediaEvidence({advanced,report,media=null}={}){
  return {schema:"fa360.isl.set-piece-and-video-evidence-v1",team:club,season:report.season,
   cutoff:report.cutoff,source:"PitchAPI · clasificación de situación del remate",matches:fixtures.length,
   for:summarize(own),against:summarize(against),
-  selectedMatchId:report.sample.id,
-  selectedFor:summarize(own.filter(s=>s.matchId===report.sample.id)),
-  selectedAgainst:summarize(against.filter(s=>s.matchId===report.sample.id)),
+  selectedMatchId:report.selection?null:report.sample.id,
+  selectedFor:summarize(own.filter(s=>ids.has(s.matchId))),
+  selectedAgainst:summarize(against.filter(s=>ids.has(s.matchId))),
   videos:observations.videos.filter(v=>fixtures.some(m=>m.id===v.matchId)),
   descriptions:observations.descriptions.filter(e=>fixtures.some(m=>m.id===e.matchId)),
   notes:observations.notes,limitations:[
