@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue10";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=season12";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -393,6 +393,7 @@ async function init(){
   const params=new URLSearchParams(["team","scope","kind","side"].map(k=>[k,field(k)]));
   if(focus)params.set("event",focus);
   history.replaceState(null,"","?"+params);
+  $("seasonVideos").href="partidos-isl.html?"+new URLSearchParams({team:field("team"),scope:field("scope")});
   $("cornerBook").hidden=true;showClub(club);
   $("games").hidden=!club;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
   $("libraryFiles").hidden=!club;
