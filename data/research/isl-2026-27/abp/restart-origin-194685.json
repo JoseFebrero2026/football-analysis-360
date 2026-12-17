@@ -1,0 +1,37 @@
+{
+  "schema": "fa360.isl.restart-origin-evidence.v1",
+  "season": "2026/27",
+  "verified_on": "2026-12-17",
+  "records": [
+    {
+      "key": "194685-s_16k4YA",
+      "isl_match_id": 194685,
+      "match_date": "2026-12-13",
+      "provider_event_id": "s_16k4YA",
+      "team_id": 1101,
+      "opponent_id": 496,
+      "match_minute": 41,
+      "provider_situation": "RegularPlay",
+      "restart_origin": "ThrowIn",
+      "restart_phase": "restart-origin-known; direct restart timing not verified",
+      "actor_chain": [
+        "Sebastián Gutiérrez",
+        "Bogdan Mandić"
+      ],
+      "thrower": null,
+      "score_after": {
+        "home": 2,
+        "away": 1
+      },
+      "source_url": "https://www.indiansuperleague.com/news/fc-goa-fight-back-twice-to-hold-churchill-brothers-in-thrilling-goa-derby",
+      "event_source_path": "data/verified/isl-advanced-spatial-2026-12-16.json",
+      "verification": "League recap confirms the throw-in origin and subsequent pass and finish. The provider confirms the match minute and shot identity. No footage or video times verified.",
+      "video": {
+        "start_s": null,
+        "end_s": null,
+        "verified": false
+      }
+    }
+  ],
+  "integration": "Join by ISL match ID and provider event ID; annotate origin without changing the raw provider category, duplicating the goal, or counting the annotation as another throw-in."
+}
