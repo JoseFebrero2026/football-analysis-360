@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,45);
+ assert.equal(playlist(rows).length,62);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -45,9 +45,9 @@ test("Una grabación autorizada cubre las acciones del partido sin mezclar encue
 });
 test("Goa · los cortes narrados no se convierten en remates",()=>{
  const rows=actions(matches.filter(m=>m.date>="2026-11-06"),"496","FromCorner","against");
- assert.equal(playlist(rows).length,9);
+ assert.equal(playlist(rows).length,24);
  assert.equal(rows.filter(r=>r.minute!=null).length,9);
- for(const [id,n] of [["194685",2],["194669",5],["194675",2]]){
+ for(const [id,n] of [["194685",2],["194669",5],["194675",5],["194659",2],["194665",7],["194679",3]]){
   assert.equal(playlist(rows.filter(r=>r.match.id===id)).length,n);
  }
 });
@@ -63,4 +63,12 @@ test("Octubre · cortes por partido, sin contar dos veces el saque del 40′ de 
    assert.ok(r.times[1]-r.times[0]<=30);
   });
  }
+});
+
+test("Goa · Mumbai, perspectiva y saques consecutivos del 31′ y 32′",()=>{
+ const ms=matches.filter(m=>m.id==="194675");
+ for(const [team,side] of [["496","for"],["506","against"]]){
+  assert.deepEqual(playlist(actions(ms,team,"FromCorner",side)).map(r=>r.times[0]),[3717,3773,4285]);
+ }
+ assert.deepEqual(playlist(actions(ms,"496","FromCorner","against")).map(r=>r.times[0]),[2228,2625,6476,6986,7863]);
 });

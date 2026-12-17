@@ -1,11 +1,11 @@
-import {actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue3";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue4";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
-const label=r=>(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
+const label=r=>r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map(),recordings=new Map();
 let presentation=false;
 function showClub(club){
@@ -312,6 +312,23 @@ function showCorners(matches,team,kind,side,rows){
  panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" aviso sin sumar en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
  const clips=rows.filter(r=>r.situation==="FromCorner"&&r.times&&(r.video||r.local)&&(!presentation||r.local)).length;
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
+ const review=matches.find(m=>m.id==="194679"&&cornerEntry(m)?.h.includes("90+3"));
+ if(review&&!presentation&&(!side||side===(team===review.home.id?"for":"against"))){
+  const block=el("details","");
+  block.append(el("summary","Odisha–Goa · 90+3′ · Revisar vídeo (30 s)"));
+  block.append(el("p","Córner de Odisha registrado. El tramo es aproximado y queda fuera de la reproducción automática porque la narración no precisa el saque."));
+  const r={match:review,video:broadcasts[review.id],times:[7723,7753],description:"90+3′ · Tramo por revisar"};
+  const a=el("a","Abrir el tramo en YouTube ↗");a.href=link(r);a.target="_blank";a.rel="noopener";block.append(a);
+  block.ontoggle=()=>{
+   block.querySelector("iframe")?.remove();
+   if(block.open&&block.isConnected){
+    const frame=frameFor(r,false);
+    frame.style.cssText="display:block;width:100%;max-width:720px;aspect-ratio:16/9;height:auto;border:0";
+    block.append(frame);
+   }
+  };
+  panel.append(block);
+ }
  if(count||disputed){
   list.append(el("summary","Minutos y fuentes por partido"),body);list.open=matches.length===1;
   panel.append(list);

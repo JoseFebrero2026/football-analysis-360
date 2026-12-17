@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ 194659:"Pk5JUphLm5o",194665:"KDvN0-x_IeM",194679:"JTWVWk4gnXU",
  194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"vZwGOepff0k",
  194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"UN8rjv2Azyw",194658:"b8JRpEc1BUc",
  194669:"mqe2MK5Flw0",194673:"zaCl5zbZmfc",194675:"sZXF1bHiSnY",194676:"ybWT1gaPtJw",
@@ -15,6 +16,10 @@ export function cut(start,cue){
  return [start,Math.min(start+30,cue+8)];
 }
 export const windows={
+ // One window for both Embalo attempts from the same restart.
+ 194659:{s_0ZfOmg:cut(3180,3200),s_1V8FQL:cut(8080,8098)},
+ 194665:{s_3Fr6DT:cut(2981,2998),s_2g8kss:cut(5909,5930)},
+ 194679:{s_3wiVnh:cut(2969,2985),s_2JaVwl:cut(3793,3812)},
  194642:{s_1IFZdl:cut(1491,1506),s_1UkrMC:cut(3310,3329),s_1QUctn:cut(3394,3414)},
  194649:{s_4c2aDU:cut(3789,3805),s_1384x0:cut(6015,6032)},
  194639:{s_3yY9Pp:cut(2810,2830)},
@@ -30,6 +35,19 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // English feed. Additional commentary checked in Hindi (Pg41sd6K0b8,
+ // ih8UUSfLiq8, Fp03xDLay20). Different broadcast clocks.
+ ["194665","504","FromCorner",1634,1652,"5′ · Córner de NorthEast United"],
+ ["194665","504","FromCorner",3091,3109,"29′ · Córner de NorthEast United"],
+ ["194665","504","FromCorner",3636,3655,"38′ · Córner de NorthEast United"],
+ ["194665","504","FromCorner",6081,6099,"55′ · Córner de NorthEast United"],
+ ["194665","504","FromCorner",6758,6774,"67′ · Córner de NorthEast United"],
+ ["194675","506","FromCorner",2228,2245,"7′ · Córner de Mumbai"],
+ ["194675","506","FromCorner",6986,7002,"67′ · Córner de Mumbai"],
+ ["194675","506","FromCorner",7863,7884,"82′ · Córner de Mumbai"],
+ ["194675","496","FromCorner",4285,4303,"41′ · Córner de Goa"],
+ ["194679","1499","FromCorner",5766,5786,"61′ · Córner en corto de Odisha"],
+ ["194679","1499","FromCorner",6402,6421,"71′ · Córner de Odisha tras el penalti"],
  ["194642","505","FromCorner",6172,6186,"69′ · Córner de Chennaiyin"],
  ["194642","505","FromCorner",6580,6594,"76′ · Córner de Chennaiyin"],
  ["194642","656","FromCorner",7306,7322,"88′ · Córner de Bengaluru"],
@@ -51,7 +69,7 @@ const restarts=[
  ["194686","1252","FromCorner",3171,3183,"22′ · Córner de Punjab"],
  ["194686","498","FromCorner",3276,3290,"24′ · Córner de Kerala"],
  ["194675","506","ThrowInSetPiece",2585,2598,"Saque de banda de Mumbai"],
- ["194675","506","FromCorner",2625,2639,"Córner de Mumbai y falta en el área"],
+ ["194675","506","FromCorner",2625,2639,"13′ · Córner de Mumbai y falta en el área"],
  ["194675","496","FromCorner",3717,3728,"Córner de Goa despejado"]
 ];
 export function actions(matches,team,kind="",side=""){
