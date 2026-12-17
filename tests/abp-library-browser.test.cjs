@@ -30,8 +30,12 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  await wait('document.querySelector("#status").textContent==="Fin de la acción."');
  assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
  await evaluate('window.shotClock=0;document.querySelector("#play").click();document.querySelector("#direct").click()');
- assert.match(await evaluate('window.frameSrc'),/qg-2RG0C8Ck.*start=3519&end=3541&playsinline=1/);
- assert.equal(await evaluate('window.frameSrc.includes("autoplay")'),false);
+ const manual=await evaluate('document.querySelector("#screen iframe").src');
+ assert.equal(new URL(manual).hostname,"www.youtube.com");
+ assert.match(manual,/qg-2RG0C8Ck.*start=3519&end=3541&playsinline=1/);
+ assert.doesNotMatch(manual,/autoplay|enablejsapi/);
+ assert.match(await evaluate('document.querySelector("#source").href'),/qg-2RG0C8Ck&t=3519s/);
+ assert.equal(await evaluate('document.querySelector("article .jump").href'),await evaluate('document.querySelector("#source").href'));
  await evaluate('document.querySelector("#team").value="Churchill Brothers SC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
  assert.equal(await evaluate('document.querySelector("article .goal.against").textContent'),"GOL EN CONTRA");
  assert.equal(await evaluate('getComputedStyle(document.querySelector("article .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
