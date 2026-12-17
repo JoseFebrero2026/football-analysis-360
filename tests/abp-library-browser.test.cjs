@@ -11,6 +11,11 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"mqe2MK5Flw0");
+ await wait('window.startedMuted===true');
+ assert.equal(await evaluate('new URL(window.frameSrc).hostname'),"www.youtube.com");
+ assert.equal(await evaluate('new URL(window.frameSrc).searchParams.has("autoplay")'),false);
+ await evaluate("window.blockStart()");
+ assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
  await evaluate("window.finish()");
  assert.equal(await evaluate("window.loaded[1].videoId"),"sZXF1bHiSnY");
  await evaluate("window.finish()");
@@ -43,11 +48,12 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 
 },`window.loaded=[];window.YT={Player:class {
- constructor(host,options){window.frameSrc=host.src;window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ constructor(host,options){window.frameSrc=host.src;window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ mute(){window.mutedFirst=true}
  getPlayerState(){return -1}
  getCurrentTime(){return window.shotClock||0}
  pauseVideo(){this.events.onStateChange({target:this,data:2})}
- playVideo(){this.events.onStateChange({target:this,data:1})}
+ playVideo(){window.startedMuted=window.mutedFirst===true;this.events.onStateChange({target:this,data:1})}
  loadVideoById(args){window.loaded.push(args);this.events.onStateChange({target:this,data:1})}
  destroy(){}
 }};window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
