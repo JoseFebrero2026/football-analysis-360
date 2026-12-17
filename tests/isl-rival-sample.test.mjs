@@ -53,3 +53,18 @@ test("FC Goa: las rejillas acumuladas suman exactamente acciones y celdas, sin m
   assert.equal(cells.reduce((a,b)=>a+b,0),total);
  }
 });
+
+test("Los partidos nuevos sin evidencia espacial ocupan su plaza en últimas muestras y no aportan ceros",()=>{
+ const results=read("tests/fixtures/isl-rival-results-2026-12-17.json");
+ for(const team of ["Odisha FC","Sporting Club Delhi","Inter Kashi","Chennaiyin FC"]){
+  const report=buildDynamicRivalReport({advanced,totals,catalog,team,sampleMode:"last3",results});
+  assert.equal(report.sample.matchIds.length,3);
+  assert.equal(report.sample.events.matchIds.length,2);
+  assert.equal(report.sample.passing.matchIds.length,2);
+  assert.equal(report.sample.matches[0].date,"2026-12-16");
+  assert.equal(report.sample.matches[0].shotsFor,null);
+  assert.equal(report.sample.matches[0].xgFor,null);
+  assert.ok(report.sample.shots.every(s=>report.sample.events.matchIds.includes(s.matchId)));
+  assert.equal(report.sample.resultCutoff,"2026-12-16");
+ }
+});

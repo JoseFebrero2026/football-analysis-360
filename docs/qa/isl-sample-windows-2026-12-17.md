@@ -8,3 +8,6 @@
 - Las cifras oficiales de temporada permanecen separadas de las métricas de muestra. ABP y referencias audiovisuales respetan la selección visible.
 - Pruebas locales de rival y ABP: 10 correctas, incluyendo 13 clubes y tres muestras; nuevas pruebas de regresión de selección y navegador incorporadas para CI. El binario Chromium del entorno local no estaba disponible; no se declara validación visual local.
 - Corte de eventos de red/remate: 14/12/2026. No implica actualización de fuentes desde ese corte.
+
+- Integración de los resultados diarios: 55 encuentros disputados al 16/12. En los dos encuentros posteriores al corte espacial, el resultado ocupa su lugar en la selección, pero los remates, redes y mapas son N/D. Prueba reproducible con copia de la fuente diaria de 17/12 en tests/fixtures. Si la fuente diaria no está accesible, el informe indica el corte local de 14/12.
+- Validación adicional local del visor: 39 selecciones (13 clubes x 3 intervalos) con resultados diarios y calendario. En Goa: 9/5/3 partidos, 135/71/46 remates localizados.

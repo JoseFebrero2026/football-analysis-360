@@ -1,6 +1,7 @@
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
-import {buildDynamicRivalReport,rivalsAvailable} from "./isl-dynamic-rival-report-engine.js?v=20261217-sample";
+import {buildDynamicRivalReport,rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-sample-daily";
 import {buildSetPieceAndMediaEvidence} from "./isl-set-piece-media-evidence.js?v=20261217-sample";
+import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 import {validateAdvancedSpatial} from "./isl-advanced-spatial-engine.js?v=20261216";
 import {validatePlayerMapCatalog,validatePlayerMapEvidence} from "./isl-player-map-catalog.js?v=20261216";
 const by=id=>document.getElementById(id),made=(tag,text,klass)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(klass)e.className=klass;return e};
@@ -9,7 +10,7 @@ const fmt=n=>typeof n==="number"?n.toLocaleString("es-ES",{maximumFractionDigits
 const day=d=>d.slice(8)+"/"+d.slice(5,7)+"/"+d.slice(0,4);
 const safeLink=(url,label)=>{const a=made("a",label);a.href=url;a.rel="noopener noreferrer";a.target="_blank";return a};
 const note=t=>made("p",t,"fine");
-const state={advanced:null,totals:null,catalog:null,media:null,team:"",matchId:"",sampleMode:"all",mapCache:new Map(),map:null,model:null,loading:false,sequence:0};
+const state={advanced:null,results:null,totals:null,catalog:null,media:null,team:"",matchId:"",sampleMode:"all",mapCache:new Map(),map:null,model:null,loading:false,sequence:0};
 const fetchJson=async url=>{const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Fuente HTTP "+response.status);return response.json()};
 const field=({name="CAMPO NORMALIZADO",width=680,height=416}={})=>{
  const svg=sv("svg",{viewBox:"0 0 "+width+" "+height,role:"img","aria-label":name});
@@ -50,6 +51,7 @@ function heat(doc){
  return svg
 }
 function network(n){
+ if(!n.matchIds.length)return note("N/D · Sin redes verificadas en la muestra.");
  const svg=field({name:"Red de pases dirigida · "+state.model.sample.title});
  const nodes=new Map(n.nodes.map(x=>[x.id,x])),top=n.links.filter(e=>nodes.has(e.from)&&nodes.has(e.to)).sort((a,b)=>b.count-a.count).slice(0,42);
  const max=Math.max(1,...top.map(e=>e.count));
@@ -98,29 +100,29 @@ function buildDocument(m,evidence){
  let first=header(1,"Informe de análisis · "+m.name,m,"Datos de la ISL 2026/27 · corte deportivo "+day(m.cutoff)+" · Fuente verificada "+day(m.reviewedOn));
  first.append(figures([["Posición oficial",m.official.rank],["Partidos",m.official.played],["V–E–D",[m.official.won,m.official.drawn,m.official.lost].join("–")],["GF / GC",m.official.gf+" / "+m.official.ga],["Remates oficiales",m.official.shots],["Ocasiones creadas oficiales",m.official.chancesCreated]]));
  first.append(panel("Resumen de rendimiento",[
-  note("Indicadores oficiales de temporada arriba. Resumen de la muestra: "+m.sample.title+" · "+m.sample.matchIds.length+" partidos disputados."),
-  figures([["Remates localizados (muestra)",m.sample.events.shotsFor],["Remates recibidos localizados",m.sample.events.shotsAgainst],
+  note("Indicadores oficiales de temporada arriba. Resumen de la muestra: "+m.sample.title+" · "+m.sample.matchIds.length+" partidos disputados · "+m.sample.events.matchIds.length+" con remates localizados. Resultados hasta "+day(m.sample.resultCutoff)+"."),
+  figures([["Remates localizados (muestra)",fmt(m.sample.events.shotsFor)],["Remates recibidos localizados",fmt(m.sample.events.shotsAgainst)],
    ["xG a favor (proveedor)",fmt(m.sample.events.xgFor)],["xG en contra (proveedor)",fmt(m.sample.events.xgAgainst)]])
  ]));
- first.append(panel("Resultados de la muestra",table(["Partido / fecha","Rival","V/E/D","GF–GC","Tiros F / C","xG F / C","Acta"],m.sample.matches.map(x=>[day(x.date)+" · "+x.id,x.opponent,x.result,x.score.join("–"),
- x.shotsFor+" / "+x.shotsAgainst,fmt(x.xgFor)+" / "+fmt(x.xgAgainst),safeLink(x.source,"Abrir")]))));
+ first.append(panel("Resultados de la muestra",table(["Partido / fecha","Rival","V/E/D","GF–GC","Tiros F / C","xG F / C","Fuente"],m.sample.matches.map(x=>[day(x.date)+" · "+x.id,x.opponent,x.result,x.score.join("–"),
+ fmt(x.shotsFor)+" / "+fmt(x.shotsAgainst),fmt(x.xgFor)+" / "+fmt(x.xgAgainst),safeLink(x.source,x.resultOnly?"Resultado":"Acta")]))));
  fragments.push(first);
  let second=header(2,"Construcción y circulación · muestra seleccionada",m,m.sample.title+" · "+m.sample.matchIds.length+" partido(s) · "+day(m.sample.matches.at(-1).date)+" – "+day(m.sample.matches[0].date));
  second.append(panel("Red dirigida de pases",network(m.sample.passing),
-  "Red acumulada de "+m.sample.passing.matchIds.length+" partido(s) · "+fmt(m.sample.passing.windowSeconds/60)+" min de ventanas hasta la primera sustitución · "+m.sample.passing.totalPasses+" pases. Nodos: origen medio ponderado por pases, NO posiciones medias ni tracking."));
+  "Red acumulada de "+m.sample.passing.matchIds.length+" de "+m.sample.matchIds.length+" partido(s) · "+fmt(m.sample.passing.windowSeconds/60)+" min de ventanas hasta la primera sustitución · "+m.sample.passing.totalPasses+" pases. Nodos: origen medio ponderado por pases, NO posiciones medias ni tracking."));
  second.append(panel("Mapa colectivo de actividad con balón",heat(m.sample.heat),m.sample.heat?
   m.sample.heat.actions+" acciones · "+m.sample.heat.players+" jugadores distintos · "+m.sample.heat.matchIds.length+" de "+m.sample.matchIds.length+" partidos con mapa. Intensidad por celdas, no tiempo de ocupación.":"Sin archivo validado para esta muestra."));
  second.append(panel("Actividad con balón en último tercio · tres carriles",lanes(m.sample.heat),"Son acciones documentadas, NO porcentajes de ataques ni progresiones ofensivas."));
  fragments.push(second);
- let third=header(3,"Finalización · remates a favor y en contra",m,"Un punto = un tiro del proveedor. Dorado = gol; coordenadas de los partidos de la muestra, portería arriba.");
+ let third=header(3,"Finalización · remates a favor y en contra",m,"Un punto = un tiro del proveedor. Dorado = gol; coordenadas de "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos, portería arriba.");
  const own=m.sample.shots.filter(s=>s.side==="for"),against=m.sample.shots.filter(s=>s.side==="against");
  const p1=shotPitch(own,"a favor"),p2=shotPitch(against,"en contra");
- const grid=made("div",undefined,"shot-grid");grid.append(panel("Remates a favor",p1.svg,p1.outside+" remate(s) desde campo propio fuera del medio campo ampliado."),panel("Remates en contra",p2.svg,p2.outside+" remate(s) desde campo propio fuera del medio campo ampliado."));third.append(grid);
+ const grid=made("div",undefined,"shot-grid");grid.append(panel("Remates a favor",m.sample.events.matchIds.length?p1.svg:note("N/D"),p1.outside+" remate(s) desde campo propio fuera del medio campo ampliado."),panel("Remates en contra",m.sample.events.matchIds.length?p2.svg:note("N/D"),p2.outside+" remate(s) desde campo propio fuera del medio campo ampliado."));third.append(grid);
  third.append(panel("Rematadores documentados · muestra seleccionada",table(["Jugador","Remates","Goles sin propia puerta","xG"],players.map(p=>[p.name,p.shots,p.goals,fmt(p.xg)]))));
  fragments.push(third);
  let fourth=header(4,"Evidencia, límites y tareas de visionado",m,"Separa lo publicado de las hipótesis de trabajo; no se atribuyen comportamientos sin vídeo observado.");
  fourth.append(panel("Cobertura de la muestra seleccionada",[
-  figures([["Partidos",m.sample.matchIds.length],["Remates",m.sample.shots.length],["Redes acreditadas",m.sample.passing.matchIds.length],["Mapas de balón",(m.sample.heat?.matchIds.length||0)+" / "+m.sample.matchIds.length]]),
+  figures([["Partidos",m.sample.matchIds.length],["Remates",m.sample.events.matchIds.length?m.sample.shots.length:"N/D"],["Redes acreditadas",m.sample.passing.matchIds.length],["Mapas de balón",(m.sample.heat?.matchIds.length||0)+" / "+m.sample.matchIds.length]]),
   safeLink("./analisis-partidos.html?"+new URLSearchParams({team:m.name,league:"IND_1_super-league",season:"2026/27",mode:m.sample.mode==="single"?"single":m.sample.mode==="all"?"played":m.sample.mode,...(m.sample.id?{matches:m.sample.id}:{})}),"Abrir campogramas interactivos de esta muestra")
  ]));
  fourth.append(panel("Qué revisar antes de decidir",[
@@ -139,10 +141,10 @@ function buildDocument(m,evidence){
  ]));
  fragments.push(fourth);
  let fifth=header(5,"Balón parado · remates y referencias audiovisuales",m,
- "Eventos de remate clasificados por el proveedor · "+m.sample.matchIds.length+" partidos de la muestra · ISL "+m.season);
+ "Eventos de remate clasificados por el proveedor · "+m.sample.events.matchIds.length+" de "+m.sample.matchIds.length+" partidos con remates clasificados · ISL "+m.season);
  fifth.append(panel("ABP: remates a favor y recibidos · muestra seleccionada",[
   table(["Tipo de situación","A favor (remates)","A favor (goles)","En contra (remates)","En contra (goles)"],
-   evidence.selectedFor.map((kind,i)=>[kind.label,kind.shots,kind.goals,evidence.selectedAgainst[i].shots,evidence.selectedAgainst[i].goals])),
+   evidence.selectedFor.map((kind,i)=>[kind.label,...(m.sample.events.matchIds.length?[kind.shots,kind.goals,evidence.selectedAgainst[i].shots,evidence.selectedAgainst[i].goals]:["N/D","N/D","N/D","N/D"])])),
   note("Recuentos exclusivamente de remates, no de córners, faltas ni saques ejecutados. No prueban mecanismos de marcaje ni patrones repetidos.")
  ]));
  fifth.append(panel("Acciones a revisar en la muestra",[
@@ -195,8 +197,7 @@ async function loadMatch(current=++state.sequence){
  by("reportStatus").textContent="Verificando selección y huellas SHA256 de los mapas individuales…";
  by("printReport").disabled=true;
  try{
-  const fixtures=state.advanced.matches.filter(m=>m.home.name===team||m.away.name===team).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-  const selected=mode==="single"?fixtures.filter(m=>m.id===matchId):mode==="all"?fixtures:fixtures.slice(0,mode==="last5"?5:3);
+  const selected=selectRivalSampleFixtures({advanced:state.advanced,catalog:state.catalog,team,sampleMode:mode,focusMatchId:mode==="single"?matchId:null,results:state.results});
   const ids=new Set(selected.map(m=>m.id));
   const entries=state.catalog.matches.filter(x=>ids.has(x.id)&&x.teams.some(t=>t.name===team));
   const mapEvidence=await Promise.all(entries.map(async entry=>{
@@ -214,13 +215,13 @@ async function loadMatch(current=++state.sequence){
   }));
   if(current!==state.sequence)return;
   state.model=buildDynamicRivalReport({advanced:state.advanced,totals:state.totals,catalog:state.catalog,team,
-   sampleMode:mode,focusMatchId:mode==="single"?matchId:null,mapEvidence});
+   sampleMode:mode,focusMatchId:mode==="single"?matchId:null,mapEvidence,results:state.results});
   const media=team==="Odisha FC"?state.media:null;
   const evidence=buildSetPieceAndMediaEvidence({advanced:state.advanced,report:state.model,media});
   buildDocument(state.model,evidence);
   const url=new URL(location.href);url.searchParams.set("team",team);url.searchParams.set("scope",mode);if(mode==="single")url.searchParams.set("match",matchId);else url.searchParams.delete("match");
   history.replaceState(null,"",url.pathname+url.search);
-  by("reportStatus").textContent="Informe listo · "+team+" · "+state.model.sample.matchIds.length+" partidos seleccionados · "+(state.model.sample.heat?.matchIds.length||0)+" con mapa individual · ABP verificadas por situación de remate. Las fuentes y sus límites están dentro del documento.";
+  by("reportStatus").textContent="Informe listo · "+team+" · "+state.model.sample.matchIds.length+" partidos seleccionados · "+(state.model.sample.heat?.matchIds.length||0)+" con mapa individual · "+state.model.sample.events.matchIds.length+" con remates. Resultados hasta "+day(state.model.sample.resultCutoff)+". Las fuentes y sus límites están dentro del documento.";
   by("printReport").disabled=false;
  }catch(error){if(current!==state.sequence)return;state.model=null;by("report").replaceChildren(made("p","No se puede generar el informe con esta evidencia: "+String(error.message||error),"error"));
   by("reportStatus").textContent="Informe no disponible · la información contradictoria se descarta.";by("printReport").disabled=true}
@@ -232,6 +233,7 @@ async function init(){
    fetchJson("./data/verified/isl-player-map-catalog.json")]);
   state.advanced=validateAdvancedSpatial(sources[0]);state.totals=sources[1];state.catalog=validatePlayerMapCatalog(sources[2]);
   state.media=await fetchJson("./data/verified/odisha-media-2026-12-06.json");
+  try{const response=await fetch(CURRENT_RESULTS_URLS.data,{cache:"no-store",signal:AbortSignal.timeout(3500)});if(response.ok)state.results=validateCurrentResults(await response.json())}catch{state.results=null}
   const clubs=rivalsAvailable(state.advanced),select=by("team"),query=new URLSearchParams(location.search);
   if(query.getAll("team").length>1||query.getAll("match").length>1||query.getAll("scope").length>1)throw Error("Selección duplicada.");
   select.replaceChildren();select.append((()=>{const x=made("option","Selecciona club");x.value="";return x})());
