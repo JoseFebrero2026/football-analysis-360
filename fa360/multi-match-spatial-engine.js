@@ -134,10 +134,10 @@ export function selectSpatialMatches(index, {competition = INDIA, season = SEASO
   requireValue(index.matches.every(currentRow), "el índice contiene partidos de otra competición o temporada.");
   const competitionInfo = getAnalysisCompetition(competition);
   requireValue(competitionInfo && season === SEASON, "competición o temporada no admitida.");
-  requireValue(["single", "selected", "all"].includes(mode) && Array.isArray(matchKeys) &&
+  requireValue(["single", "selected", "all", "played", "last5", "last3"].includes(mode) && Array.isArray(matchKeys) &&
     matchKeys.every(key => typeof key === "string" && key.length > 0 && key.length <= 200) &&
     new Set(matchKeys).size === matchKeys.length && (mode !== "single" || matchKeys.length <= 1) &&
-    (mode !== "all" || matchKeys.length === 0), "modo, claves repetidas o selección de partidos incompatible.");
+    (!["all","played","last5","last3"].includes(mode) || matchKeys.length === 0), "modo, claves repetidas o selección de partidos incompatible.");
   const noTeam = team === null || team === undefined || team === "";
   const selectedTeam = noTeam ? null : index.teams.find(item => item.id === team || item.name === team);
   requireValue(noTeam || selectedTeam && CLUB_NAMES.get(selectedTeam.id) === selectedTeam.name, "equipo ajeno al registro del proyecto.");
@@ -152,7 +152,12 @@ export function selectSpatialMatches(index, {competition = INDIA, season = SEASO
   const eligible = index.matches.filter(row => !selectedTeam || row.homeId === selectedTeam.id || row.awayId === selectedTeam.id);
   const allowed = new Map(eligible.map(row => [row.key, row]));
   requireValue(matchKeys.every(key => allowed.has(key)), "partido desconocido o ajeno al equipo seleccionado.");
-  const requested = new Set(matchKeys), matches = eligible.filter(row => mode === "all" || requested.has(row.key));
+  const requested = new Set(matchKeys);
+  const completed=eligible.filter(row=>row.kind==="played");
+  const recent=completed.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.key.localeCompare(a.key));
+  const recentKeys=new Set(recent.slice(0,mode==="last5"?5:3).map(row=>row.key));
+  const matches = eligible.filter(row => mode==="all"||mode==="played"&&row.kind==="played"||
+   ["last5","last3"].includes(mode)&&recentKeys.has(row.key)||["single","selected"].includes(mode)&&requested.has(row.key));
   const playedCount = matches.filter(row => row.kind === "played").length;
   return {schema: SELECTION_SCHEMA, competition, season, teamId: selectedTeam?.id ?? null,
     teamName: selectedTeam?.name ?? null, mode, matchKeys: matches.map(row => row.key), matches,
@@ -163,10 +168,12 @@ export function selectSpatialMatches(index, {competition = INDIA, season = SEASO
 function validateSelection(selection) {
   const competitionInfo = getAnalysisCompetition(selection?.competition);
   requireValue(selection?.schema === SELECTION_SCHEMA && competitionInfo &&
-    selection.season === SEASON && ["single", "selected", "all"].includes(selection.mode) &&
+    selection.season === SEASON && ["single", "selected", "all", "played", "last5", "last3"].includes(selection.mode) &&
     Array.isArray(selection.matches) && Array.isArray(selection.matchKeys) &&
     selection.count === selection.matches.length && selection.matchKeys.length === selection.count &&
-    new Set(selection.matchKeys).size === selection.count && (selection.mode !== "single" || selection.count <= 1),
+    new Set(selection.matchKeys).size === selection.count && (selection.mode !== "single" || selection.count <= 1) &&
+    (!["played","last5","last3"].includes(selection.mode)||selection.scheduledCount===0)&&
+    (selection.mode!=="last5"||selection.count<=5)&&(selection.mode!=="last3"||selection.count<=3),
   "selección modificada o fuera del ámbito acreditado.");
   requireValue(selection.teamId === null || typeof selection.teamId === "string" && /^[1-9]\d*$/.test(selection.teamId), "ID del equipo inválido.");
   requireValue(selection.teamId === null ? selection.teamName === null : CLUB_NAMES.get(selection.teamId) === selection.teamName,

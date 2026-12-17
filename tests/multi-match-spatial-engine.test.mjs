@@ -382,3 +382,16 @@ test("la red de pases es un indicador espacial independiente: sin pases verifica
  const blank=aggregate(data,selectSpatialMatches(buildSpatialSelectionIndex(data),{mode:"selected",matchKeys:[]}));
  assert.equal(blank.passing.available,false);assert.equal(blank.passing.links.length,0);
 });
+
+test("Los intervalos automáticos toman solo los últimos partidos disputados del club, nunca pendientes ni otras competiciones",()=>{
+ const index=punjabIndex(),team="Punjab FC";
+ const expected=index.matches.filter(row=>row.kind==="played"&&[row.home,row.away].includes(team))
+   .sort((a,b)=>b.date.localeCompare(a.date)||b.key.localeCompare(a.key));
+ for(const [mode,limit] of [["played",Infinity],["last5",5],["last3",3]]){
+  const selection=selectSpatialMatches(index,{team,mode});
+  assert.equal(selection.scheduledCount,0);
+  assert.deepEqual([...selection.matchKeys].sort(),expected.slice(0,limit).map(row=>row.key).sort());
+  assert.equal(selection.count,Math.min(expected.length,limit));
+ }
+ assert.throws(()=>selectSpatialMatches(index,{team,mode:"last3",matchKeys:[expected[0].key]}));
+});

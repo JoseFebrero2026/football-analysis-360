@@ -132,15 +132,13 @@ export function enrichSpatialSelection(model,doc){
  for(const {match:m,network:n} of networks){
   for(const player of n.nodes){
    if(player.x===null||player.y===null)continue;
-   const key=player.id,acc=totalPlayers.get(key)||{id:key,name:player.name,shirt:player.shirt,x:0,y:0,weight:0,appearances:0};
+   const key=player.id,acc=totalPlayers.get(key)||{id:key,name:player.name,shirt:player.shirt,x:0,y:0,weight:0,passes:0,appearances:0};
    requireTrue(acc.name===player.name,"ID de jugador con distintos nombres entre redes");
    const weight=player.passes||1;
-   acc.x+=player.x*weight;acc.y+=player.y*weight;acc.weight+=weight;acc.appearances++;
+   acc.x+=player.x*weight;acc.y+=player.y*weight;acc.weight+=weight;acc.passes+=player.passes;acc.appearances++;
    totalPlayers.set(key,acc);
   }
   for(const edge of n.links){
-   if(!totalPlayers.has(edge.from)&&!n.nodes.some(p=>p.id===edge.from&&p.x!==null))continue;
-   if(!totalPlayers.has(edge.to)&&!n.nodes.some(p=>p.id===edge.to&&p.x!==null))continue;
    const key=edge.from+":"+edge.to,acc=connections.get(key)||{from:edge.from,to:edge.to,count:0};
    acc.count+=edge.count;connections.set(key,acc);
   }

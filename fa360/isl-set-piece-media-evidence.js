@@ -74,8 +74,8 @@ export function buildSetPieceAndMediaEvidence({advanced,report,media=null}={}){
   cutoff:report.cutoff,source:"PitchAPI · clasificación de situación del remate",matches:fixtures.length,
   for:summarize(own),against:summarize(against),
   selectedMatchId:report.sample.id,
-  selectedFor:summarize(own.filter(s=>s.matchId===report.sample.id)),
-  selectedAgainst:summarize(against.filter(s=>s.matchId===report.sample.id)),
+  selectedFor:summarize(own.filter(s=>(report.sample.matchIds||[report.sample.id]).includes(s.matchId))),
+  selectedAgainst:summarize(against.filter(s=>(report.sample.matchIds||[report.sample.id]).includes(s.matchId))),
   videos:observations.videos.filter(v=>fixtures.some(m=>m.id===v.matchId)),
   descriptions:observations.descriptions.filter(e=>fixtures.some(m=>m.id===e.matchId)),
   notes:observations.notes,limitations:[
