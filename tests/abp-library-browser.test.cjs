@@ -121,3 +121,22 @@ test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproduc
  await change("");
  assert.equal(await evaluate('document.querySelector("#clubMark").childElementCount'),0);
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+test("Córners · recuento independiente de remates, intervalos y localía",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=against&scope=last6",async({evaluate,wait})=>{
+ await wait('document.querySelector("#cornerBook h2")!==null');
+ const read=()=>evaluate('document.querySelector("#cornerBook").textContent');
+ const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+ assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 4/);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),4);
+ await evaluate('document.querySelector("#timed").click()');
+ assert.match(await read(),/25 en contra/);
+ await set("scope","194679");
+ assert.match(await read(),/4 en contra.*45\+2′, 61′, 71′, 90\+3′/);
+ await set("team","Odisha FC");await set("scope","194679");
+ assert.match(await read(),/2 en contra.*33′, 88′/);
+ await set("team","FC Goa");await set("scope","all");await set("side","");
+ assert.match(await read(),/41 a favor · 35 en contra.*9 de 9/);
+ await set("scope","last1");assert.match(await read(),/9 a favor · 2 en contra/);
+ await set("scope","last3");assert.match(await read(),/14 a favor · 11 en contra/);
+ await set("scope","last5");assert.match(await read(),/22 a favor · 23 en contra/);
+ await set("kind","Penalty");assert.ok(await evaluate('document.querySelector("#cornerBook").hidden'));
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));

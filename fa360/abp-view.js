@@ -202,6 +202,56 @@ async function play(i,automatic=true,sequence=false){
 $("direct").onclick=()=>play(pos,false);
 $("play").onclick=()=>play(0,true,true);$("prev").onclick=()=>play(pos-1);$("next").onclick=()=>play(pos+1);
 const json=async path=>{const r=await fetch(path,{signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();return r.json()};
+// ISL 2026/27 · checked 17 Dec 2026. Minutes from TotalCorner, totals cross-checked.
+// h/a are home/away in fixture order. Repeated minutes are distinct restarts.
+// Never convert a match minute to a broadcast time or infer corners from shots.
+const cornerBook={
+ 194635:{"date":"2026-10-10","home":"496","away":"505","h":["14","25","45","47","56","59","59"],"a":["17","90+7"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-chennaiyin-fc/201970134","second":"https://gioscore.com/football/match/chennaiyin-goa/19888233"},
+ 194651:{"date":"2026-10-28","home":"496","away":"3234","h":["24","79","80","88"],"a":["30","34","46","47","90+4"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-sporting-club-delhi/202427429","second":"https://gioscore.com/football/match/goa-sporting-delhi/19888205"},
+ 194656:{"date":"2026-11-01","home":"2354","away":"496","h":["10","16","88"],"a":["23","30","64","65","73"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-fc-goa/202427464","second":"https://gioscore.com/football/match/goa-inter-kashi/19888197"},
+ 194659:{"date":"2026-11-06","home":"496","away":"656","h":["61","70","90+7"],"a":["21","85"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-bengaluru/203203048","second":"https://www.besoccer.com/match/fc-goa/bengaluru-fc/2027244187"},
+ 194665:{"date":"2026-11-21","home":"504","away":"496","h":["5","27","29","38","52","55","67"],"a":["3","82","90+1"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-fc-goa/203964217","second":"https://gioscore.com/football/match/goa-northeast-united/19665498"},
+ 194669:{"date":"2026-11-29","home":"496","away":"498","h":["9","11","49","88","88"],"a":["37","40","42","45","56"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-kerala-blasters/203964225","second":"https://gioscore.com/football/match/goa-kerala-blasters/19676262"},
+ 194675:{"date":"2026-12-05","home":"496","away":"506","h":["31","32","41"],"a":["7","13","59","67","82"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-mumbai-city-fc/204346138","second":"https://gioscore.com/football/match/goa-mumbai-city/19665503"},
+ 194679:{"date":"2026-12-09","home":"1499","away":"496","h":["45+2","61","71","90+3"],"a":["33","88"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-fc-goa/204346148","second":"https://gioscore.com/football/match/goa-odisha-fc/19665513"},
+ 194685:{"date":"2026-12-13","home":"1101","away":"496","h":["33","45"],"a":["35","66","67","71","74","82","83","89","90+7"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-fc-goa/204741648","second":"https://gioscore.com/football/match/churchill-brothers-goa/19888241"}
+};
+function showCorners(matches,team,kind,side,rows){
+ const panel=$("cornerBook");
+ panel.replaceChildren();
+ panel.hidden=!!kind&&kind!=="FromCorner";
+ if(panel.hidden)return;
+ const list=el("details",""),body=el("div","");
+ let count=0,won=0,against=0;
+ for(const m of matches){
+  const c=cornerBook[m.id],line=el("div","");
+  line.append(el("strong",m.date+" · "+fixture(m)));
+  if(!c||m.date!==c.date||m.home.id!==c.home||m.away.id!==c.away){
+   line.append(el("p","Recuento de córners no disponible"));
+  }else{
+   const [a,b]=team===c.home?[c.h,c.a]:[c.a,c.h];
+   count++;won+=a.length;against+=b.length;
+   for(const [key,name,minutes] of [["for","A favor",a],["against","En contra",b]]){
+    if(side&&side!==key)continue;
+    line.append(el("p",name+" ("+minutes.length+") · "+(minutes.map(x=>x+"′").join(", ")||"Ninguno")));
+   }
+   for(const [url,name] of [[c.url,"TotalCorner · minutos"],[c.second,c.second.includes("gioscore")?"GioScore · total":"BeSoccer · total"]]){
+    const a=el("a",name+" ↗");a.href=url;a.target="_blank";a.rel="noopener";line.append(a);
+   }
+  }
+  body.append(line);
+ }
+ const totals=[side!=="against"?won+" a favor":"",side!=="for"?against+" en contra":""].filter(Boolean).join(" · ");
+ const full=count===matches.length;
+ panel.append(el("h2",count?(full?"Córners":"Córners · recuento parcial")+" · "+totals:"Córners · sin recuento verificado"));
+ panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga"+(!full?" · Los partidos sin datos quedan fuera del recuento.":"")));
+ const clips=rows.filter(r=>r.situation==="FromCorner"&&r.times&&(r.video||r.local)&&(!presentation||r.local)).length;
+ panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
+ if(count){
+  list.append(el("summary","Minutos y fuentes por partido"),body);list.open=matches.length===1;
+  panel.append(list);
+ }
+}
 async function init(){
  const manifest=await json("./data/verified/isl-advanced-spatial-current.json");
  const advanced=await json(manifest.path),clubs=rivalsAvailable(advanced);
@@ -214,8 +264,8 @@ async function init(){
  restore("team");restore("kind");restore("side");
  function scopes(){
   const previous=field("scope");
-  $("scope").length=4;
-  $("scope").value=["all","last3","last5","last1"].includes(previous)?previous:"all";
+  $("scope").length=5;
+  $("scope").value=["all","last6","last3","last5","last1"].includes(previous)?previous:"all";
   const club=clubs.find(c=>c.name===field("team"));
   if(club)for(const m of advanced.matches.filter(m=>[m.home.id,m.away.id].includes(club.id)).sort((a,b)=>b.date.localeCompare(a.date)))
    $("scope").add(new Option(m.date+" · "+fixture(m),m.id));
@@ -228,7 +278,7 @@ async function init(){
   const params=new URLSearchParams(["team","scope","kind","side"].map(k=>[k,field(k)]));
   if(focus)params.set("event",focus);
   history.replaceState(null,"","?"+params);
-  showClub(club);
+  $("cornerBook").hidden=true;showClub(club);
   $("games").hidden=!club;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
   $("libraryFiles").hidden=!club;
   const hasFiles=localFiles.size+recordings.size>0;
@@ -239,8 +289,9 @@ async function init(){
   $("modeInfo").textContent=!club?"":presentation?"Solo archivos del dispositivo.":"Los vídeos de YouTube pueden incluir anuncios.";
   if(!club)return;
   const scope=field("scope"),single=/^\d+$/.test(scope);
-  const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":scope,focusMatchId:single?scope:null});
-  $("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":scope,...single?{match:scope}:{}});
+  const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":scope==="last6"?"all":scope,focusMatchId:single?scope:null});
+  if(scope==="last6")matches.splice(6);
+  $("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":scope==="last6"?"all":scope,...single?{match:scope}:{}});
   for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+m.score.join("–")+(m.resultOnly?" · ABP pendientes":"")));
   const before=field("recordingMatch");
   $("recordingMatch").replaceChildren(new Option("Selecciona el partido",""));
@@ -255,11 +306,12 @@ async function init(){
    const file=localFiles.get(r.key)||(times?{...recording,times,full:true}:null);
    if(file){r.times=file.times;r.local=file}
   }
+  showCorners(matches,club.id,field("kind"),field("side"),rows);
   const own=presentation;
   queue=playlist(own?rows.filter(r=>r.local):rows);
   const shots=rows.filter(r=>r.minute!=null).length;
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
-  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" sin remate asociado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados"):"Datos de balón parado pendientes";
+  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados"):"Datos de balón parado pendientes";
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
@@ -269,7 +321,7 @@ async function init(){
   for(const r of rows){
    if($("timed").checked&&(!r.times||(own&&!r.local)))continue;
    const node=el("article","");node.id=r.key;
-   const tag=el("div",r.match.date+" · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
+   const tag=el("div",r.match.date+" · "+(r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
    const bar=el("div","");bar.className="bar";
    if(r.times&&(!own||r.local)){
