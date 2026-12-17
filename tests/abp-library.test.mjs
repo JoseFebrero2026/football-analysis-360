@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,88);
+ assert.equal(playlist(rows).length,98);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -32,7 +32,7 @@ test("Cortes de 30 s como máximo · final por referencia y sentido del gol",()=
 test("Una grabación autorizada cubre las acciones del partido sin mezclar encuentros",()=>{
  const match=matches.find(m=>m.id==="194685");
  const map=recordingCuts(match,5,10000);
- assert.equal(map.size,12);
+ assert.equal(map.size,13);
  assert.deepEqual(map.get("194685-s_4f1kmQ"),[3524,3546]);
  for(const [key,[a,b]] of map){
   assert.ok(key.startsWith(match.id+"-"));
@@ -91,5 +91,17 @@ test("Goa · cobertura de las nueve jornadas y dos saques distintos en el 59′"
  const against=playlist(actions(matches,team,"FromCorner","against"));
  assert.equal(against.length,34);
  assert.equal(new Set(against.map(x=>x.match.id)).size,9);
- assert.equal(playlist(actions(matches,team,"FromCorner","for")).length,31);
+ assert.equal(playlist(actions(matches,team,"FromCorner","for")).length,41);
+});
+test("Goa · el número de intervalos a favor coincide por jornada con el registro de saques",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ for(const m of matches.filter(m=>[m.home.id,m.away.id].includes("496"))){
+  const clips=playlist(actions([m],"496","FromCorner","for"));
+  const c=ledger[m.id];
+  assert.equal(clips.length,(c.home==="496"?c.h:c.a).length);
+  clips.forEach((r,i)=>{
+   assert.ok(r.times[1]-r.times[0]<=30);
+   if(i)assert.ok(r.times[0]>=clips[i-1].times[1]);
+  });
+ }
 });

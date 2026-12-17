@@ -23,7 +23,7 @@ export const windows={
  194651:{s_0xwYGR:cut(3312,3328),s_191fbi:cut(7809,7826),s_3Eidu2:cut(8311,8333)},
  194656:{s_2rRWHP:cut(5735,5753),s_4g42br:cut(7089,7106)},
  // One window for both Embalo attempts from the same restart.
- 194659:{s_0ZfOmg:cut(3180,3200),s_1V8FQL:cut(8080,8098)},
+ 194659:{s_0oLQ5l:cut(8796,8814),s_0ZfOmg:cut(3180,3200),s_1V8FQL:cut(8080,8098)},
  194665:{s_3Fr6DT:cut(2981,2998),s_2g8kss:cut(5909,5930)},
  194679:{s_3wiVnh:cut(2969,2985),s_2JaVwl:cut(3793,3812)},
  194642:{s_1IFZdl:cut(1491,1506),s_1UkrMC:cut(3310,3329),s_1QUctn:cut(3394,3414)},
@@ -41,6 +41,17 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // Goa: English broadcast times. Hindi replays a6F6jtV8zT4 and V-_NwBrYaUA
+ // identify the two successive Kerala clearances and Churchill's eighth concession.
+ ["194659","496","FromCorner",6646,6663,"61′ · Córner de Goa"],
+ ["194659","496","FromCorner",7178,7195,"70′ · Córner de Goa"],
+ ["194665","496","FromCorner",1538,1556,"3′ · Córner de Goa"],
+ ["194665","496","FromCorner",7671,7688,"82′ · Córner de Goa"],
+ ["194665","496","FromCorner",8207,8224,"90+1′ · Córner en corto de Goa"],
+ ["194669","496","FromCorner",7286,7299,"88′ · Primer córner de Goa en este minuto"],
+ ["194669","496","FromCorner",7309,7325,"88′ · Segundo córner de Goa en este minuto"],
+ ["194679","496","FromCorner",7432,7453,"88′ · Córner en corto de Goa"],
+ ["194685","496","FromCorner",7987,8005,"89′ · Córner de Goa"],
  // Separate launches at 59′. The commentary does not identify which produced
  // the Ortiz attempt. Do not assign that shot to either clip by inference.
  ["194635","496","FromCorner",2431,2449,"25′ · Córner de Goa"],
