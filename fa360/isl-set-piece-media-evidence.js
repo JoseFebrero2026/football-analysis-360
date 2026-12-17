@@ -68,6 +68,7 @@ export function buildSetPieceAndMediaEvidence({advanced,report,media=null}={}){
   return {id:c.id,label:c.label,shots:selected.length,goals:selected.filter(s=>s.goal&&!s.ownGoal).length,
    events:selected.map(byShot).sort((a,b)=>a.matchId.localeCompare(b.matchId)||a.minute-b.minute)};
  });
+ requireValid(media===null||media.team===report.name,"catálogo audiovisual de un club distinto");
  const observations=validateMedia(media,advanced);
  return {schema:"fa360.isl.set-piece-and-video-evidence-v1",team:club,season:report.season,
   cutoff:report.cutoff,source:"PitchAPI · clasificación de situación del remate",matches:fixtures.length,
