@@ -47,7 +47,7 @@ function stop(){
  $("mark").hidden=true;$("mark").onclick=null;
  const video=$("screen").querySelector("video");if(video)video.pause();
  generation++;player?.destroy?.();player=null;pos=-1;
- $("screen").replaceChildren();$("source").hidden=true;
+ $("screen").replaceChildren();$("source").hidden=true;$("source").removeAttribute("href");
  $("prev").disabled=$("next").disabled=true;
  $("status").textContent="";
 }
