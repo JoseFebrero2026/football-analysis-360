@@ -16,9 +16,10 @@ export function rivalsAvailable(advanced){validateAdvancedSpatial(advanced);retu
  * Post-cutoff results occupy a place in recent samples, never a zero event.
  */
 export function selectRivalSampleFixtures({advanced,team,catalog,sampleMode="single",focusMatchId=null,results=null}){
+ must(advanced.competition==="IND_1_super-league"&&advanced.season==="2026/27","solo liga ISL 2026/27");
  const base=advanced.matches.filter(m=>[m.home.name,m.away.name].includes(team));
  const id=base[0]?.home.name===team?base[0].home.id:base[0]?.away.id;
- must(id&&["single","all","last5","last3"].includes(sampleMode),"equipo o muestra desconocidos");
+ must(id&&["single","all","last5","last3","last1"].includes(sampleMode),"equipo o muestra desconocidos");
  const sort=(a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id);
  base.sort(sort);
  if(sampleMode==="single"){
@@ -41,7 +42,7 @@ export function selectRivalSampleFixtures({advanced,team,catalog,sampleMode="sin
   }
  }
  played.sort(sort);
- return sampleMode==="all"?played:played.slice(0,sampleMode==="last5"?5:3);
+ return sampleMode==="all"?played:played.slice(0,sampleMode==="last5"?5:sampleMode==="last3"?3:1);
 }
 export function buildDynamicRivalReport({advanced,totals,catalog,team,focusMatchId=null,sampleMode="single",mapEntry=null,mapDocument=null,mapEvidence=[],results=null}={}){
  validateAdvancedSpatial(advanced);
@@ -59,11 +60,12 @@ export function buildDynamicRivalReport({advanced,totals,catalog,team,focusMatch
   const m=fixtures.find(m=>m.id===entry.id);
   must(m&&m.date===entry.date&&same(m.score,entry.score)&&m.home.name===entry.home&&m.away.name===entry.away,"mapa sin acta coincidente");
  }
- must(["single","all","last5","last3"].includes(sampleMode),"ámbito de la muestra desconocido");
+ must(["single","all","last5","last3","last1"].includes(sampleMode),"ámbito de la muestra desconocido");
  must(focusMatchId===null||sampleMode==="single"&&fixtures.some(m=>m.id===focusMatchId),"partido seleccionado ajeno al club o incompatible con la muestra");
- const chosen=fixtures.find(m=>m.id===focusMatchId)||fixtures.find(m=>entries.some(e=>e.id===m.id))||fixtures[0];
+ const preferred=fixtures.find(m=>m.id===focusMatchId)||fixtures.find(m=>entries.some(e=>e.id===m.id))||fixtures[0];
  const selected=selectRivalSampleFixtures({advanced,team,catalog,sampleMode,focusMatchId,results});
- const selectedIds=selected.map(m=>m.id), title=sampleMode==="single"?chosen.home.name+" – "+chosen.away.name:sampleMode==="all"?"Todos los partidos de liga":sampleMode==="last5"?"Últimos 5 partidos":"Últimos 3 partidos";
+ const chosen=sampleMode==="last1"?selected[0]:preferred;
+ const selectedIds=selected.map(m=>m.id), title=sampleMode==="single"?chosen.home.name+" – "+chosen.away.name:sampleMode==="all"?"Todos los partidos de liga":sampleMode==="last5"?"Últimos 5 partidos":sampleMode==="last3"?"Últimos 3 partidos":"Último partido de liga · "+chosen.home.name+" – "+chosen.away.name;
  must(Array.isArray(mapEvidence),"mapas de muestra inválidos");
  const docs=[...mapEvidence];
  if(mapEntry!==null||mapDocument!==null){
