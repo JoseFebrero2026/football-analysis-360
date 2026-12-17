@@ -6,11 +6,11 @@ const fs=require("node:fs/promises"),path=require("node:path");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 const options={skip:!chrome&&"Requires Chromium",timeout:120000};
 const route="informe-rival-isl.html?team="+encodeURIComponent("FC Goa")+"&match=194669";
-const settled='document.querySelector("#report")?.dataset.teamId==="496" && document.querySelectorAll(".dossier-page").length===4 && !document.querySelector("#printReport").disabled';
+const settled='document.querySelector("#report")?.dataset.teamId==="496" && document.querySelectorAll(".dossier-page").length===5 && !document.querySelector("#printReport").disabled';
 test("Informe multiclub: fuente oficial, redes, remates, tres carriles y PDF imprimible sin mezclar temporada",options,async()=>withPage(route,async({send,evaluate,wait})=>{
  await wait(settled);
  const initial=await evaluate('({name:document.title,match:document.querySelector("#report").dataset.matchId,shots:document.querySelector("#report").dataset.shotCount,pages:document.querySelectorAll(".dossier-page").length,fields:document.querySelectorAll(".dossier-page svg").length,lanes:[...document.querySelectorAll(".lane span")].map(x=>x.textContent),links:[...document.querySelectorAll("#report a")].map(x=>x.href),text:document.querySelector("#report").textContent})');
- assert.equal(initial.match,"194669");assert.equal(initial.pages,4);
+ assert.equal(initial.match,"194669");assert.equal(initial.pages,5);
  assert.ok(initial.fields>=3,"Red, mapas y disparos conservan coordenadas");
  assert.deepEqual(initial.lanes,["Banda izquierda","Carril central","Banda derecha"]);
  assert.match(initial.text,/NODOS|Nodos/);
@@ -21,7 +21,7 @@ test("Informe multiclub: fuente oficial, redes, remates, tres carriles y PDF imp
  const printed=await send("Page.printToPDF",{preferCSSPageSize:true,printBackground:true});
  const pdf=Buffer.from(printed.data,"base64"),info=execFileSync("pdfinfo",["-"],{input:pdf,encoding:"utf8"});
  const pages=Number(info.match(/^Pages:\s*(\d+)/m)?.[1]);
- assert.equal(pages,4,"Cada bloque profesional cabe en una sola página A4 horizontal");
+ assert.equal(pages,5,"Cada bloque profesional cabe en una sola página A4 horizontal");
  const content=execFileSync("pdftotext",["-layout","-","-"],{input:pdf,encoding:"utf8"});
  for(const name of ["FC Goa","Construcción y circulación","Finalización","Banda izquierda","Banda derecha","Remates en contra","Fuente","Evidencia"])
   assert.ok(content.includes(name),"PDF sin "+name);
@@ -33,7 +33,7 @@ test("Informe multiclub: fuente oficial, redes, remates, tres carriles y PDF imp
  await wait('document.querySelector("#report")?.dataset.teamId==="1499" && !document.querySelector("#printReport").disabled');
  const newTeam=await evaluate('({id:document.querySelector("#report").dataset.teamId,title:document.title,href:location.search,rows:document.querySelectorAll(".dossier-page").length,text:document.querySelector("#report").textContent})');
  assert.equal(newTeam.id,"1499");assert.match(newTeam.title,/Odisha/);
- assert.equal(newTeam.rows,4);assert.match(newTeam.href,/Odisha/);
+ assert.equal(newTeam.rows,5);assert.match(newTeam.href,/Odisha/);
  assert.doesNotMatch(newTeam.text,/FC Goa · ISL 2021\/22/);
  const unknown=await evaluate('new URL("./informe-rival-isl.html?team=FC+Goa&match=7777777",location.href).href');
  assert.ok(unknown.includes("7777777"));
