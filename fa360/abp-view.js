@@ -7,6 +7,20 @@ const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;ret
 const fixture=m=>m.home.name+" – "+m.away.name;
 const label=r=>(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map();
+function showClub(club){
+ const host=$("clubMark");
+ if(club&&host.dataset.team===club.id)return;
+ host.replaceChildren();host.dataset.team=club?.id||"";
+ if(!club)return;
+ const alias=club.id==="1101"?"Churchill Brothers":club.name;
+ const src=globalThis.FA360ClubTheme?.identify("IND_1_super-league",alias)?.crest;
+ const fallback=()=>host.replaceChildren(el("strong",club.name));
+ if(!src){fallback();return}
+ const img=new Image();
+ img.alt="Escudo de "+club.name;img.decoding="async";
+ img.onerror=()=>{if(host.firstChild===img)fallback()};
+ host.append(img);img.src=src;
+}
 function badge(node,r){
  const name=goalLabel(r);if(!name)return;
  const chip=el("span",name);chip.className="goal"+(name==="GOL EN CONTRA"?" against":"");
@@ -173,6 +187,7 @@ async function init(){
   const params=new URLSearchParams(["team","scope","kind","side"].map(k=>[k,field(k)]));
   if(focus)params.set("event",focus);
   history.replaceState(null,"","?"+params);
+  showClub(club);
   $("games").hidden=!club;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
   if(!club)return;
   const scope=field("scope"),single=/^\d+$/.test(scope);
@@ -198,7 +213,7 @@ async function init(){
    if(own&&!r.local||$("timed").checked&&!r.times)continue;
    const node=el("article","");node.id=r.key;
    const tag=el("div",r.match.date+" · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
-   node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
+   node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(tag,r);
    const bar=el("div","");bar.className="bar";
    if(r.times){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";

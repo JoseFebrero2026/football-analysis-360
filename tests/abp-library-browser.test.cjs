@@ -56,3 +56,29 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
  assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
  await wait('document.querySelector("#status").textContent==="Fin de la selección."');
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproductor",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&scope=last1",async({evaluate,wait,send})=>{
+ await wait('document.querySelector("#clubMark img")?.naturalWidth>0');
+ const clubs=await evaluate('[...document.querySelector("#team").options].map(o=>o.value).filter(Boolean)');
+ assert.equal(clubs.length,13);
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".goal")).backgroundColor'),"rgb(194, 255, 41)");
+ const change=name=>evaluate('(()=>{const t=document.querySelector("#team");t.value='+JSON.stringify(name)+';t.dispatchEvent(new Event("change",{bubbles:true}))})()');
+ for(const name of clubs){
+  await change(name);
+  if(["Sporting Club Delhi","Churchill Brothers SC"].includes(name)){
+   assert.equal(await evaluate('document.querySelector("#clubMark img")?.alt||"Escudo de "+document.querySelector("#clubMark").textContent'),"Escudo de "+name);
+  }else{
+   await wait('document.querySelector("#clubMark img")?.naturalWidth>0');
+   assert.equal(await evaluate('document.querySelector("#clubMark img").alt'),"Escudo de "+name);
+  }
+ }
+ await change("FC Goa");
+ await evaluate('document.querySelector("#screen").append(document.createElement("video"))');
+ assert.equal(await evaluate('document.querySelector("#clubMark").offsetHeight'),0);
+ await evaluate('document.querySelector("#screen").replaceChildren()');
+ for(const width of [1024,390]){
+  await send("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate('document.querySelector("#clubMark").offsetHeight>=120 && document.documentElement.scrollWidth<=innerWidth'));
+ }
+ await change("");
+ assert.equal(await evaluate('document.querySelector("#clubMark").childElementCount'),0);
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
