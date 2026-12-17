@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,62);
+ assert.equal(playlist(rows).length,88);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -41,7 +41,7 @@ test("Una grabación autorizada cubre las acciones del partido sin mezclar encue
  assert.throws(()=>recordingCuts(match,-4000,10000));
  assert.throws(()=>recordingCuts(match,0,500));
  assert.throws(()=>recordingCuts(match,NaN,10000));
- assert.throws(()=>recordingCuts(matches.find(m=>m.id==="194635"),0,10000));
+ assert.throws(()=>recordingCuts(matches.find(m=>m.id==="194635"),0,7900));
 });
 test("Goa · los cortes narrados no se convierten en remates",()=>{
  const rows=actions(matches.filter(m=>m.date>="2026-11-06"),"496","FromCorner","against");
@@ -71,4 +71,25 @@ test("Goa · Mumbai, perspectiva y saques consecutivos del 31′ y 32′",()=>{
   assert.deepEqual(playlist(actions(ms,team,"FromCorner",side)).map(r=>r.times[0]),[3717,3773,4285]);
  }
  assert.deepEqual(playlist(actions(ms,"496","FromCorner","against")).map(r=>r.times[0]),[2228,2625,6476,6986,7863]);
+});
+test("Goa · cobertura de las nueve jornadas y dos saques distintos en el 59′",()=>{
+ const team="496";
+ for(const [id,nFor,nAgainst] of [["194635",7,2],["194651",4,5],["194656",5,3]]){
+  const m=matches.find(x=>x.id===id);
+  const opponent=m.home.id===team?m.away.id:m.home.id;
+  const clips=(club,side)=>playlist(actions([m],club,"FromCorner",side));
+  assert.equal(clips(team,"for").length,nFor);
+  assert.equal(clips(team,"against").length,nAgainst);
+  assert.deepEqual(clips(team,"against").map(x=>x.key),clips(opponent,"for").map(x=>x.key));
+  const all=playlist(actions([m],team,"FromCorner"));
+  all.forEach(({times:[a,b]},i)=>{
+   assert.ok(a>=0&&b>a&&b-a<=30);
+   if(i)assert.ok(a>=all[i-1].times[1]);
+  });
+  assert.equal(recordingCuts(m,0,10000).size,nFor+nAgainst);
+ }
+ const against=playlist(actions(matches,team,"FromCorner","against"));
+ assert.equal(against.length,34);
+ assert.equal(new Set(against.map(x=>x.match.id)).size,9);
+ assert.equal(playlist(actions(matches,team,"FromCorner","for")).length,31);
 });
