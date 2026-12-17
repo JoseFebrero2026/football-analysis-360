@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue4";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=cue5";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -287,6 +287,13 @@ function showCorners(matches,team,kind,side,rows){
     disputed++;
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
    }
+   if(m.id==="194635"&&(!side||side===(team===c.home?"for":"against"))){
+    line.append(el("p","Goa · Dos saques distintos en el 59′. Sin asignación individual del remate de Ortiz. El remate de Udanta Singh del 71′ figura como córner en los datos de remates, pero la narración en hindi indica saque de banda. Se conserva para revisión fuera del recuento de saques."));
+    if(!presentation){
+     const a=el("a","Revisar el 71′ · narración en hindi ↗");
+     a.href="https://www.youtube.com/watch?v=wSlqW9VBdec&t=6370s";a.target="_blank";a.rel="noopener";line.append(a);
+    }
+   }
    if(c.reconstructed)line.append(el("p","Asignación por equipo reconstruida a partir de los minutos de SoccerTonic, el reparto por partes de BeSoccer y la narración de la ISL."));
    {
     const home=team===c.home;
@@ -406,7 +413,7 @@ async function init(){
   for(const r of rows){
    if($("timed").checked&&(!r.times||(own&&!r.local)))continue;
    const node=el("article","");node.id=r.key;
-   const tag=el("div",r.match.date+" · "+(r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
+   const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
    if(r.times&&!r.local)node.append(el("small","Vídeo · intervalo estimado por narración"));
    const bar=el("div","");bar.className="bar";

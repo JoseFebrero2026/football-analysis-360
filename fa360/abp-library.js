@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ 194635:"cEK6dPHN9LQ",194651:"Ay1gYmJoFMk",194656:"k178PJ6DfII",
  194659:"Pk5JUphLm5o",194665:"KDvN0-x_IeM",194679:"JTWVWk4gnXU",
  194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"vZwGOepff0k",
  194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"UN8rjv2Azyw",194658:"b8JRpEc1BUc",
@@ -16,6 +17,11 @@ export function cut(start,cue){
  return [start,Math.min(start+30,cue+8)];
 }
 export const windows={
+ // Official English replay clocks, cross-checked against the separate Hindi
+ // broadcasts wSlqW9VBdec, U1_pCu910Ps and B_2U_UrRayI (clock offsets differ).
+ 194635:{s_46NMgw:cut(1778,1795),s_4OmJrN:cut(1988,2005),s_2FBtE7:cut(7914,7931)},
+ 194651:{s_0xwYGR:cut(3312,3328),s_191fbi:cut(7809,7826),s_3Eidu2:cut(8311,8333)},
+ 194656:{s_2rRWHP:cut(5735,5753),s_4g42br:cut(7089,7106)},
  // One window for both Embalo attempts from the same restart.
  194659:{s_0ZfOmg:cut(3180,3200),s_1V8FQL:cut(8080,8098)},
  194665:{s_3Fr6DT:cut(2981,2998),s_2g8kss:cut(5909,5930)},
@@ -35,6 +41,26 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // Separate launches at 59′. The commentary does not identify which produced
+ // the Ortiz attempt. Do not assign that shot to either clip by inference.
+ ["194635","496","FromCorner",2431,2449,"25′ · Córner de Goa"],
+ ["194635","496","FromCorner",3639,3656,"45′ · Córner de Goa"],
+ ["194635","496","FromCorner",4951,4968,"47′ · Córner de Goa"],
+ ["194635","496","FromCorner",5494,5511,"56′ · Córner de Goa"],
+ ["194635","496","FromCorner",5623,5642,"59′ · Primer córner de Goa en este minuto"],
+ ["194635","496","FromCorner",5656,5677,"59′ · Segundo córner de Goa en este minuto"],
+ ["194651","3234","FromCorner",3640,3660,"30′ · Córner de Sporting Club Delhi"],
+ ["194651","3234","FromCorner",3895,3911,"34′ · Córner en corto de Sporting Club Delhi"],
+ ["194651","3234","FromCorner",5824,5843,"46′ · Córner de Sporting Club Delhi"],
+ ["194651","3234","FromCorner",5860,5876,"47′ · Córner de Sporting Club Delhi"],
+ ["194651","496","FromCorner",7782,7799,"79′ · Córner de Goa"],
+ ["194651","3234","FromCorner",8656,8675,"90+4′ · Córner de Sporting Club Delhi"],
+ ["194656","2354","FromCorner",1455,1471,"10′ · Córner de Inter Kashi"],
+ ["194656","2354","FromCorner",1827,1844,"16′ · Córner de Inter Kashi"],
+ ["194656","496","FromCorner",2233,2250,"23′ · Córner de Goa"],
+ ["194656","496","FromCorner",2677,2695,"30′ · Córner de Goa"],
+ ["194656","496","FromCorner",5657,5675,"64′ · Córner de Goa"],
+ ["194656","496","FromCorner",6208,6226,"73′ · Córner de Goa"],
  // English feed. Additional commentary checked in Hindi (Pg41sd6K0b8,
  // ih8UUSfLiq8, Fp03xDLay20). Different broadcast clocks.
  ["194665","504","FromCorner",1634,1652,"5′ · Córner de NorthEast United"],
