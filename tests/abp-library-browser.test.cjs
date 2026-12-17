@@ -138,5 +138,39 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await set("scope","last1");assert.match(await read(),/9 a favor · 2 en contra/);
  await set("scope","last3");assert.match(await read(),/14 a favor · 11 en contra/);
  await set("scope","last5");assert.match(await read(),/22 a favor · 23 en contra/);
+ await set("team","Kerala Blasters FC");await set("scope","194649");
+ assert.match(await read(),/sin recuento verificado.*1 en revisión.*4–6.*5–6/);
+ await set("scope","194686");
+ assert.match(await read(),/5 a favor · 3 en contra.*90\+6′, 90\+7′/);
+ await set("team","Punjab FC");await set("scope","194686");
+ assert.match(await read(),/3 a favor · 5 en contra/);
+ await set("team","Bengaluru FC");await set("scope","194642");
+ assert.match(await read(),/3 a favor · 7 en contra.*Minutos pendientes/);
+ await set("team","Inter Kashi");await set("scope","194676");
+ assert.match(await read(),/0 a favor · 5 en contra.*Ninguno/);
  await set("kind","Penalty");assert.ok(await evaluate('document.querySelector("#cornerBook").hidden'));
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+test("ISL · control de fuentes, saques y cobertura en los 13 clubes al 16 de diciembre",()=>{
+ const fs=require("node:fs"),path=require("node:path");
+ const src=fs.readFileSync(path.join(__dirname,"../fa360/abp-view.js"),"utf8");
+ const ledger=JSON.parse(src.split("const cornerBook=")[1].split(";")[0]);
+ const fixtures=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified/isl-advanced-spatial-2026-12-16.json"))).matches;
+ for(const m of fixtures){
+  const c=ledger[m.id];assert.deepEqual([c.date,c.home,c.away,c.score],[m.date,m.home.id,m.away.id,m.score]);
+ }
+ const all=Object.values(ledger).filter(c=>c.date<="2026-12-16");
+ assert.equal(new Set(all.map(c=>[c.date,c.home,c.away].join())).size,55);
+ assert.equal(all.length,55);
+ assert.equal(new Set(all.flatMap(c=>[c.home,c.away])).size,13);
+ assert.equal(all.filter(c=>c.dispute).length,1);
+ let total=0;
+ for(const c of all){
+  assert.notEqual(new URL(c.url).hostname,new URL(c.second).hostname);
+  if(c.dispute)continue;
+  if(c.totals){assert.ok(!c.h&&!c.a);total+=c.totals[0]+c.totals[1];continue}
+  for(const time of [...c.h,...c.a])assert.match(time,/^\d+(?:\+\d+)?$/);
+  total+=c.h.length+c.a.length;
+ }
+ assert.equal(total,504);
+});

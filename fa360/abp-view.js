@@ -202,41 +202,104 @@ async function play(i,automatic=true,sequence=false){
 $("direct").onclick=()=>play(pos,false);
 $("play").onclick=()=>play(0,true,true);$("prev").onclick=()=>play(pos-1);$("next").onclick=()=>play(pos+1);
 const json=async path=>{const r=await fetch(path,{signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();return r.json()};
-// ISL 2026/27 · checked 17 Dec 2026. Minutes from TotalCorner, totals cross-checked.
-// h/a are home/away in fixture order. Repeated minutes are distinct restarts.
-// Never convert a match minute to a broadcast time or infer corners from shots.
+// ISL 2026/27 · checked 17 Dec 2026. Minutes supplied by the first source.
+// h and a preserve repeated restarts within the same minute. totals means no chronology.
+// An unresolved conflict is displayed separately, never counted in either direction.
 const cornerBook={
- 194635:{"date":"2026-10-10","home":"496","away":"505","h":["14","25","45","47","56","59","59"],"a":["17","90+7"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-chennaiyin-fc/201970134","second":"https://gioscore.com/football/match/chennaiyin-goa/19888233"},
- 194651:{"date":"2026-10-28","home":"496","away":"3234","h":["24","79","80","88"],"a":["30","34","46","47","90+4"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-sporting-club-delhi/202427429","second":"https://gioscore.com/football/match/goa-sporting-delhi/19888205"},
- 194656:{"date":"2026-11-01","home":"2354","away":"496","h":["10","16","88"],"a":["23","30","64","65","73"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-fc-goa/202427464","second":"https://gioscore.com/football/match/goa-inter-kashi/19888197"},
- 194659:{"date":"2026-11-06","home":"496","away":"656","h":["61","70","90+7"],"a":["21","85"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-bengaluru/203203048","second":"https://www.besoccer.com/match/fc-goa/bengaluru-fc/2027244187"},
- 194665:{"date":"2026-11-21","home":"504","away":"496","h":["5","27","29","38","52","55","67"],"a":["3","82","90+1"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-fc-goa/203964217","second":"https://gioscore.com/football/match/goa-northeast-united/19665498"},
- 194669:{"date":"2026-11-29","home":"496","away":"498","h":["9","11","49","88","88"],"a":["37","40","42","45","56"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-kerala-blasters/203964225","second":"https://gioscore.com/football/match/goa-kerala-blasters/19676262"},
- 194675:{"date":"2026-12-05","home":"496","away":"506","h":["31","32","41"],"a":["7","13","59","67","82"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-mumbai-city-fc/204346138","second":"https://gioscore.com/football/match/goa-mumbai-city/19665503"},
- 194679:{"date":"2026-12-09","home":"1499","away":"496","h":["45+2","61","71","90+3"],"a":["33","88"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-fc-goa/204346148","second":"https://gioscore.com/football/match/goa-odisha-fc/19665513"},
- 194685:{"date":"2026-12-13","home":"1101","away":"496","h":["33","45"],"a":["35","66","67","71","74","82","83","89","90+7"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-fc-goa/204741648","second":"https://gioscore.com/football/match/churchill-brothers-goa/19888241"}
+ "194634":{"date":"2026-10-10","home":"656","away":"3234","h":["30","36","43","51","79","87","89"],"a":["45"],"url":"https://www.totalcorner.com/stats/bengaluru-vs-sporting-club-delhi/201970132","second":"https://gioscore.com/football/match/bengaluru-sporting-delhi/19888234","score":[3,2]},
+ "194635":{"date":"2026-10-10","home":"496","away":"505","h":["14","25","45","47","56","59","59"],"a":["17","90+7"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-chennaiyin-fc/201970134","second":"https://gioscore.com/football/match/chennaiyin-goa/19888233","score":[1,1]},
+ "194636":{"date":"2026-10-11","home":"2354","away":"498","h":["20","23","25","28","84"],"a":["64","80"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-kerala-blasters/201970136","second":"https://gioscore.com/football/match/inter-kashi-kerala-blasters/19888231","score":[0,2]},
+ "194637":{"date":"2026-10-11","home":"1101","away":"506","h":["12","21","45+2","56"],"a":["5","8","10","10","29","80","81","90+2","90+3","90+6"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-mumbai-city-fc/201970139","second":"https://gioscore.com/football/match/churchill-brothers-mumbai-city/19888229","score":[2,1]},
+ "194638":{"date":"2026-10-12","home":"504","away":"1874","h":["28","56","64","72"],"a":["5","7","24","33","42","45+3","76","80"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-mohun-bagan-sg/201970143","second":"https://gioscore.com/football/match/atk-mohun-bagan-northeast-united/19888227","score":[1,0]},
+ "194639":{"date":"2026-10-14","home":"1252","away":"1499","h":["30","59","61","77"],"a":["18","64","81","81"],"url":"https://www.totalcorner.com/stats/punjab-fc-vs-odisha-fc/201970146","second":"https://www.besoccer.com/match/minerva/delhi-dynamos-fc/2027244167","score":[2,1]},
+ "194640":{"date":"2026-10-16","home":"3234","away":"1874","h":["8"],"a":["11","51","63","86","90+2"],"url":"https://www.totalcorner.com/stats/sporting-club-delhi-vs-mohun-bagan-sg/201970148","second":"https://gioscore.com/football/match/atk-mohun-bagan-sporting-delhi/19888224","score":[1,2]},
+ "194641":{"date":"2026-10-17","home":"2354","away":"1499","h":["26","59","82"],"a":["39","42","56","56","63"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-odisha-fc/201970150","second":"https://gioscore.com/football/match/inter-kashi-odisha-fc/19888222","score":[1,1]},
+ "194642":{"date":"2026-10-17","home":"656","away":"505","totals":[3,7],"url":"https://www.netscores.com/football/bengaluru-chennaiyin-fc-live-112010","second":"https://www.besoccer.com/match/chennaiyin-fc/bengaluru-fc/2027244170","score":[2,0]},
+ "194643":{"date":"2026-10-18","home":"1101","away":"1102","totals":[3,1],"url":"https://www.netscores.com/football/east-bengal-club-churchill-brothers-sc-live-288706","second":"https://www.besoccer.com/match/churchill-brothers/east-bengal-club/2027244171","score":[0,4]},
+ "194644":{"date":"2026-10-18","home":"504","away":"498","h":["7","19","47","48","57","75","86","86","90+6"],"a":["9","12","13","38","50","72","90+4"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-kerala-blasters/201970171","second":"https://gioscore.com/football/match/kerala-blasters-northeast-united/19888217","score":[4,1]},
+ "194645":{"date":"2026-10-19","home":"1252","away":"506","h":["4","58","79","90+3"],"a":["11","27","56","74"],"url":"https://www.totalcorner.com/stats/punjab-fc-vs-mumbai-city-fc/201970173","second":"https://www.besoccer.com/match/minerva/mumbai-city-fc/2027244173","score":[1,1]},
+ "194646":{"date":"2026-10-23","home":"2354","away":"1102","h":["12","40"],"a":["90+5"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-east-bengal-club/202427405","second":"https://gioscore.com/football/match/east-bengal-inter-kashi/19888214","score":[1,5]},
+ "194647":{"date":"2026-10-24","home":"1499","away":"504","h":["16","21","36","36"],"a":["5","24","48","78","79","90+5"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-northeast-united/202427407","second":"https://gioscore.com/football/match/northeast-united-odisha-fc/19888212","score":[0,0]},
+ "194648":{"date":"2026-10-25","home":"1101","away":"1252","h":["54","59","60"],"a":["2","28","67"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-punjab-fc/202427416","second":"https://www.besoccer.com/match/churchill-brothers/minerva/2027244176","score":[2,3]},
+ "194649":{"date":"2026-10-25","home":"498","away":"506","h":["14","16","19","40"],"a":["3","24","35","59","72","88"],"url":"https://www.totalcorner.com/stats/kerala-blasters-vs-mumbai-city-fc/202427420","second":"https://gioscore.com/football/match/kerala-blasters-mumbai-city/19888209","dispute":"https://www.besoccer.com/match/kerala-blasters-fc/mumbai-city-fc/2027244177","alt":[5,6],"score":[0,0]},
+ "194650":{"date":"2026-10-26","home":"1874","away":"505","h":["10","11","13","45","65","69","69"],"a":["25","42","50","59","81","90+4","90+5"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-chennaiyin-fc/202427425","second":"https://www.besoccer.com/match/mohun-bagan-sg/chennaiyin-fc/2027244178","score":[1,0]},
+ "194651":{"date":"2026-10-28","home":"496","away":"3234","h":["24","79","80","88"],"a":["30","34","46","47","90+4"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-sporting-club-delhi/202427429","second":"https://gioscore.com/football/match/goa-sporting-delhi/19888205","score":[1,1]},
+ "194652":{"date":"2026-10-30","home":"504","away":"656","h":["69"],"a":["6","14","19","37","38","38","45+1","45+2","49","75","79"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-bengaluru/202427431","second":"https://gioscore.com/football/match/bengaluru-northeast-united/19888204","score":[1,1]},
+ "194653":{"date":"2026-10-31","home":"505","away":"498","h":["4","17","18","32","46","46","46","65"],"a":["45","54","62"],"url":"https://www.netscores.com/football/kerala-blasters-chennaiyin-fc-live-115147","second":"https://gioscore.com/football/match/chennaiyin-kerala-blasters/19888202","score":[0,0]},
+ "194654":{"date":"2026-10-31","home":"1874","away":"1252","h":["22","63","74","83","86","86","86"],"a":["8","28","66","68","90+4","90+6"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-punjab-fc/202427460","second":"https://www.besoccer.com/match/minerva/mohun-bagan-sg/2027244182","score":[2,1]},
+ "194655":{"date":"2026-11-01","home":"506","away":"3234","h":["23","54","82","87"],"a":["41","45+1","52","61","65","73"],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-sporting-club-delhi/202427462","second":"https://gioscore.com/football/match/mumbai-city-sporting-delhi/19888198","score":[2,3]},
+ "194656":{"date":"2026-11-01","home":"2354","away":"496","h":["10","16","88"],"a":["23","30","64","65","73"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-fc-goa/202427464","second":"https://gioscore.com/football/match/goa-inter-kashi/19888197","score":[1,2]},
+ "194657":{"date":"2026-11-05","home":"1101","away":"504","h":["15","35"],"a":["12","23","72"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-northeast-united/203203043","second":"https://www.besoccer.com/match/churchill-brothers/northeast-united-fc/2027244185","score":[0,2]},
+ "194658":{"date":"2026-11-05","home":"1874","away":"1499","h":["1","12","18","32","32","34","35","37","41","59","71","90+5"],"a":["32","32","39","40","61","61","78"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-odisha-fc/203203046","second":"https://gioscore.com/football/match/atk-mohun-bagan-odisha-fc/19888193","score":[3,2]},
+ "194659":{"date":"2026-11-06","home":"496","away":"656","h":["61","70","90+7"],"a":["21","85"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-bengaluru/203203048","second":"https://www.besoccer.com/match/fc-goa/bengaluru-fc/2027244187","score":[1,2]},
+ "194660":{"date":"2026-11-07","home":"2354","away":"3234","h":["16","17","23","56","71","45+39","90+3"],"a":["5","50","62"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-sporting-club-delhi/203203050","second":"https://gioscore.com/football/match/inter-kashi-sporting-delhi/19888190","score":[0,3]},
+ "194661":{"date":"2026-11-07","home":"505","away":"1102","h":["7","17","21","22","31","72","82","90+2"],"a":["14","23","45+3","55","69","70","77","78","78"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-east-bengal-club/203203052","second":"https://gioscore.com/football/match/chennaiyin-east-bengal/19888187","score":[5,3]},
+ "194662":{"date":"2026-11-20","home":"1102","away":"3234","h":["9","20","28","34","38","38","74","76","90+3"],"a":["49","56","67"],"url":"https://www.totalcorner.com/stats/east-bengal-club-vs-sporting-club-delhi/203964202","second":"https://www.besoccer.com/match/east-bengal-club/hyderabad-fc/2027244190","score":[2,2]},
+ "194663":{"date":"2026-11-20","home":"656","away":"506","h":["7","10","22","27"],"a":["15","39","44","76"],"url":"https://www.totalcorner.com/stats/bengaluru-vs-mumbai-city-fc/203964211","second":"https://gioscore.com/football/match/bengaluru-mumbai-city/19665496","score":[2,0]},
+ "194664":{"date":"2026-11-21","home":"505","away":"1252","h":["6","34","45+2","49","52"],"a":["22","41","88"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-punjab-fc/203964215","second":"https://www.besoccer.com/match/chennaiyin-fc/minerva/2027244192","score":[1,1]},
+ "194665":{"date":"2026-11-21","home":"504","away":"496","h":["5","27","29","38","52","55","67"],"a":["3","82","90+1"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-fc-goa/203964217","second":"https://gioscore.com/football/match/goa-northeast-united/19665498","score":[0,1]},
+ "194666":{"date":"2026-11-22","home":"1101","away":"1874","h":["29","40","45+3","60","71"],"a":["44","90+5"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-mohun-bagan-sg/203964219","second":"https://gioscore.com/football/match/atk-mohun-bagan-churchill-brothers/19888260","score":[1,2]},
+ "194667":{"date":"2026-11-24","home":"504","away":"3234","h":["2","2","22","33","47","68","68","70","87"],"a":["11","12","13","19","65"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-sporting-club-delhi/203964221","second":"https://www.besoccer.com/match/northeast-united-fc/hyderabad-fc/2027244195","score":[1,1]},
+ "194668":{"date":"2026-11-27","home":"2354","away":"1101","h":["81"],"a":["45+1","57"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-churchill-brothers-sc/203964223","second":"https://gioscore.com/football/match/churchill-brothers-inter-kashi/19325151","score":[0,1]},
+ "194669":{"date":"2026-11-29","home":"496","away":"498","h":["9","11","49","88","88"],"a":["37","40","42","45","56"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-kerala-blasters/203964225","second":"https://gioscore.com/football/match/goa-kerala-blasters/19676262","score":[2,3]},
+ "194670":{"date":"2026-11-29","home":"1102","away":"1874","h":["23","47","48","55","71","84","90+1"],"a":["6","26","33","64","88"],"url":"https://www.totalcorner.com/stats/east-bengal-club-vs-mohun-bagan-sg/203964227","second":"https://www.besoccer.com/match/east-bengal-club/mohun-bagan-sg/2027244198","score":[0,1]},
+ "194671":{"date":"2026-11-28","home":"505","away":"506","h":["13","55","60","66","90"],"a":["26","33","52","74","83","90+6"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-mumbai-city-fc/205115038","second":"https://gioscore.com/football/match/chennaiyin-mumbai-city/19665556","score":[2,0]},
+ "194672":{"date":"2026-11-30","home":"504","away":"1252","h":["5","60","73","74","90+4"],"a":["66","80","86"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-punjab-fc/203964238","second":"https://www.netscores.com/football/punjab-fc-northeast-united-live-105490","score":[3,0]},
+ "194673":{"date":"2026-12-04","home":"1499","away":"656","h":["26","38"],"a":["3","29","30","34","45","45+3","74","78"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-bengaluru/204346128","second":"https://gioscore.com/football/match/bengaluru-odisha-fc/19665486","score":[1,2]},
+ "194674":{"date":"2026-12-04","home":"1102","away":"1252","h":["6","7","9","16","18","46","46","57","58","59","67","68","82","90+5"],"a":["8","29","44","72"],"url":"https://www.totalcorner.com/stats/east-bengal-club-vs-punjab-fc/204346136","second":"https://www.besoccer.com/match/minerva/east-bengal-club/2027244202","score":[0,1]},
+ "194675":{"date":"2026-12-05","home":"496","away":"506","h":["31","32","41"],"a":["7","13","59","67","82"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-mumbai-city-fc/204346138","second":"https://gioscore.com/football/match/goa-mumbai-city/19665503","score":[2,0]},
+ "194676":{"date":"2026-12-05","home":"2354","away":"1874","h":[],"a":["8","12","82","84","90+4"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-mohun-bagan-sg/204346140","second":"https://www.netscores.com/football/mohun-bagan-sg-inter-kashi-fc-live-259524","score":[2,2]},
+ "194677":{"date":"2026-12-06","home":"498","away":"1101","h":["7","7","36","43","44","49","89"],"a":["28","47","63","69","70","84"],"url":"https://www.totalcorner.com/stats/kerala-blasters-vs-churchill-brothers-sc/204346143","second":"https://gioscore.com/football/match/churchill-brothers-kerala-blasters/19888249","score":[4,1]},
+ "194678":{"date":"2026-12-06","home":"504","away":"505","h":[],"a":["2","4","7","44","81"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-chennaiyin-fc/204346145","second":"https://gioscore.com/football/match/chennaiyin-northeast-united/19665480","score":[1,3]},
+ "194679":{"date":"2026-12-09","home":"1499","away":"496","h":["45+2","61","71","90+3"],"a":["33","88"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-fc-goa/204346148","second":"https://gioscore.com/football/match/goa-odisha-fc/19665513","score":[3,5]},
+ "194680":{"date":"2026-12-09","home":"1874","away":"656","h":["20","21","58","74","75","86"],"a":["7","15","34"],"url":"https://www.totalcorner.com/stats/mohun-bagan-sg-vs-bengaluru/204346150","second":"https://www.besoccer.com/match/mohun-bagan-sg/bengaluru-fc/2027244208","score":[0,1]},
+ "194681":{"date":"2026-12-10","home":"498","away":"3234","h":["9","28","60","60"],"a":["16","37","44","45+3","62","65","90"],"url":"https://www.totalcorner.com/stats/kerala-blasters-vs-sporting-club-delhi/204346156","second":"https://www.besoccer.com/match/kerala-blasters-fc/hyderabad-fc/2027244209","score":[1,1]},
+ "194682":{"date":"2026-12-10","home":"505","away":"1101","h":["11","26","52"],"a":["31","45","45","45+2","90","90"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-churchill-brothers-sc/204346158","second":"https://www.besoccer.com/match/chennaiyin-fc/churchill-brothers/2027244210","score":[4,0]},
+ "194683":{"date":"2026-12-12","home":"2354","away":"504","h":["86"],"a":["45+1","53","61","61","64","65"],"url":"https://www.totalcorner.com/stats/inter-kashi-fc-vs-northeast-united/204741643","second":"https://betmaansports.com/match/football/17212475/inter-kashi-fc-vs-northeast-united-fc/","score":[0,4]},
+ "194684":{"date":"2026-12-13","home":"506","away":"1102","h":["12","49","49"],"a":["16","17","63","90"],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-east-bengal-club/204741646","second":"https://www.besoccer.com/match/mumbai-city-fc/east-bengal-club/2027244212","score":[0,2]},
+ "194685":{"date":"2026-12-13","home":"1101","away":"496","h":["33","45"],"a":["35","66","67","71","74","82","83","89","90+7"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-fc-goa/204741648","second":"https://gioscore.com/football/match/churchill-brothers-goa/19888241","score":[2,2]},
+ "194686":{"date":"2026-12-14","home":"498","away":"1252","h":["24","58","58","90+6","90+7"],"a":["19","22","45"],"url":"https://www.netscores.com/football/punjab-fc-kerala-blasters-live-126695","second":"https://betmaansports.com/match/football/17212472/kerala-blasters-vs-punjab-fc/","score":[0,0]},
+ "IND_1_super-league_25d0456c2c38f4294fb1":{"date":"2026-12-16","home":"505","away":"2354","score":[2,0],"h":["24"],"a":["56","85","86"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-inter-kashi-fc/204741658","second":"https://scorwave.com/football/match/chennaiyin-vs-inter-kashi-2026-12-16/"},
+ "IND_1_super-league_7b05fe823a9b9bc4bf7b":{"date":"2026-12-16","home":"1499","away":"3234","score":[0,1],"h":["11","32","36","51","86","88"],"a":["7","12"],"url":"https://www.netscores.com/football/odisha-fc-sporting-club-delhi-live-249923","second":"https://www.scorestv.com/en/match/odisha-fc-sc-delhi-2749878/stats"}
 };
+const sourceNames={"www.totalcorner.com":"TotalCorner","gioscore.com":"GioScore","www.netscores.com":"NetScores","www.besoccer.com":"BeSoccer","betmaansports.com":"Betmaan Sports","www.scorestv.com":"ScoresTV","scorwave.com":"Scorwave"};
+const sourceName=url=>sourceNames[new URL(url).hostname]||new URL(url).hostname;
+function cornerEntry(m){
+ const same=c=>c.date===m.date&&c.home===m.home.id&&c.away===m.away.id;
+ // Result-only fixtures receive a different identifier when spatial data arrive.
+ const c=cornerBook[m.id]||Object.values(cornerBook).find(same);
+ return c&&same(c)&&c.score.join()===m.score.join()?c:null;
+}
 function showCorners(matches,team,kind,side,rows){
  const panel=$("cornerBook");
  panel.replaceChildren();
  panel.hidden=!!kind&&kind!=="FromCorner";
  if(panel.hidden)return;
  const list=el("details",""),body=el("div","");
- let count=0,won=0,against=0;
+ let count=0,won=0,against=0,dated=0,disputed=0;
  for(const m of matches){
-  const c=cornerBook[m.id],line=el("div","");
+  const c=cornerEntry(m),line=el("div","");
   line.append(el("strong",m.date+" · "+fixture(m)));
-  if(!c||m.date!==c.date||m.home.id!==c.home||m.away.id!==c.away){
+  if(!c){
    line.append(el("p","Recuento de córners no disponible"));
   }else{
-   const [a,b]=team===c.home?[c.h,c.a]:[c.a,c.h];
-   count++;won+=a.length;against+=b.length;
-   for(const [key,name,minutes] of [["for","A favor",a],["against","En contra",b]]){
-    if(side&&side!==key)continue;
-    line.append(el("p",name+" ("+minutes.length+") · "+(minutes.map(x=>x+"′").join(", ")||"Ninguno")));
+   if(c.dispute){
+    disputed++;
+    line.append(el("p","En revisión · excluido del acumulado. Córners de local y visitante según "+sourceName(c.url)+" y "+sourceName(c.second)+" "+c.h.length+"–"+c.a.length+", según "+sourceName(c.dispute)+" "+c.alt.join("–")+"."));
+   }else{
+    const home=team===c.home;
+    const pair=c.totals||[c.h.length,c.a.length];
+    count++;won+=pair[home?0:1];against+=pair[home?1:0];
+    if(!c.totals)dated++;
+    for(const [key,name,i] of [["for","A favor",home?0:1],["against","En contra",home?1:0]]){
+     if(side&&side!==key)continue;
+     const times=c.totals?"Minutos pendientes":(i?c.a:c.h).map(x=>x+"′").join(", ")||"Ninguno";
+     line.append(el("p",name+" ("+pair[i]+") · "+times));
+    }
    }
-   for(const [url,name] of [[c.url,"TotalCorner · minutos"],[c.second,c.second.includes("gioscore")?"GioScore · total":"BeSoccer · total"]]){
-    const a=el("a",name+" ↗");a.href=url;a.target="_blank";a.rel="noopener";line.append(a);
+   for(const url of [c.url,c.second,c.dispute].filter(Boolean)){
+    const a=el("a",sourceName(url)+(url===c.url&&!c.totals?" · minutos":" · total")+" ↗");
+    a.href=url;a.target="_blank";a.rel="noopener";line.append(a);
    }
   }
   body.append(line);
@@ -244,10 +307,10 @@ function showCorners(matches,team,kind,side,rows){
  const totals=[side!=="against"?won+" a favor":"",side!=="for"?against+" en contra":""].filter(Boolean).join(" · ");
  const full=count===matches.length;
  panel.append(el("h2",count?(full?"Córners":"Córners · recuento parcial")+" · "+totals:"Córners · sin recuento verificado"));
- panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga"+(!full?" · Los partidos sin datos quedan fuera del recuento.":"")));
+ panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
  const clips=rows.filter(r=>r.situation==="FromCorner"&&r.times&&(r.video||r.local)&&(!presentation||r.local)).length;
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
- if(count){
+ if(count||disputed){
   list.append(el("summary","Minutos y fuentes por partido"),body);list.open=matches.length===1;
   panel.append(list);
  }
@@ -267,7 +330,7 @@ async function init(){
   $("scope").length=5;
   $("scope").value=["all","last6","last3","last5","last1"].includes(previous)?previous:"all";
   const club=clubs.find(c=>c.name===field("team"));
-  if(club)for(const m of advanced.matches.filter(m=>[m.home.id,m.away.id].includes(club.id)).sort((a,b)=>b.date.localeCompare(a.date)))
+  if(club)for(const m of selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:"all"}))
    $("scope").add(new Option(m.date+" · "+fixture(m),m.id));
  }
  scopes();restore("scope");
@@ -288,11 +351,12 @@ async function init(){
   $("online").setAttribute("aria-pressed",String(!presentation));
   $("modeInfo").textContent=!club?"":presentation?"Solo archivos del dispositivo.":"Los vídeos de YouTube pueden incluir anuncios.";
   if(!club)return;
-  const scope=field("scope"),single=/^\d+$/.test(scope);
-  const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":scope==="last6"?"all":scope,focusMatchId:single?scope:null});
+  const scope=field("scope"),single=/^\d+$/.test(scope),daily=scope.startsWith("IND_1_");
+  const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":daily||scope==="last6"?"all":scope,focusMatchId:single?scope:null});
+  if(daily)matches.splice(0,matches.length,...matches.filter(m=>m.id===scope));
   if(scope==="last6")matches.splice(6);
-  $("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":scope==="last6"?"all":scope,...single?{match:scope}:{}});
-  for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+m.score.join("–")+(m.resultOnly?" · ABP pendientes":"")));
+  $("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":daily||scope==="last6"?"all":scope,...single?{match:scope}:{}});
+  for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+m.score.join("–")+(m.resultOnly?" · Remates pendientes":"")));
   const before=field("recordingMatch");
   $("recordingMatch").replaceChildren(new Option("Selecciona el partido",""));
   for(const m of matches)if(actions([m],club.id).some(r=>r.times))
@@ -311,7 +375,7 @@ async function init(){
   queue=playlist(own?rows.filter(r=>r.local):rows);
   const shots=rows.filter(r=>r.minute!=null).length;
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
-  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados"):"Datos de balón parado pendientes";
+  $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados") :"Remates a balón parado pendientes";
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
@@ -352,7 +416,7 @@ async function init(){
    }$("rows").append(node);
    if(r.key===focus)focused=node;
   }
-  if(!$("rows").children.length)$("rows").textContent=covered?"Sin acciones para estos filtros.":"El resultado está registrado. Aún no hay acciones disponibles de este partido.";
+  if(!$("rows").children.length)$("rows").textContent=covered?"Sin acciones para estos filtros.":"Sin remates ni cortes disponibles para estos filtros.";
   if(focused){focused.classList.add("current");focused.scrollIntoView({block:"center"})}
  }
  $("filters").onchange=e=>{if(e.target.id==="team")scopes();render()};
