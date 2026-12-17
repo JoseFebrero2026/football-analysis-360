@@ -68,3 +68,19 @@ test("Los partidos nuevos sin evidencia espacial ocupan su plaza en últimas mue
   assert.equal(report.sample.resultCutoff,"2026-12-16");
  }
 });
+
+test("Último partido de liga · sin sustituir el último resultado por un partido con vídeo",()=>{
+ const results=read("tests/fixtures/isl-rival-results-2026-12-17.json");
+ for(const club of rivalsAvailable(advanced)){
+  const team=club.name;
+  const report=buildDynamicRivalReport({advanced,totals,catalog,team,sampleMode:"last1",results});
+  assert.equal(report.sample.matchIds.length,1);
+  const latest=results.matches.filter(m=>[m.home_id,m.away_id].includes(club.id)).map(m=>m.date).sort().at(-1);
+  assert.equal(report.sample.date,latest);
+  if(latest>advanced.cutoff){
+   assert.equal(report.sample.events.shotsFor,null);
+   assert.deepEqual(report.sample.shots,[]);
+  }
+ }
+ assert.throws(()=>buildDynamicRivalReport({advanced,totals,catalog,team:"FC Goa",sampleMode:"last1",results:{...results,competition:"Durand Cup"}}));
+});

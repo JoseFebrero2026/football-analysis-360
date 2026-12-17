@@ -2,7 +2,7 @@ import {windows,broadcasts,link as videoLink} from "./abp-library.js";
 import {shotCode,shotSet,shotControl,shotCaption} from "./isl-shot-filter.js?v=20261217-1";
 let targetOnly=false;
 /* FOOTBALL ANALYSIS 360° — dynamic multi-club rival dossier; print is identical to browser evidence. */
-import {buildDynamicRivalReport,rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-sample-daily";
+import {buildDynamicRivalReport,rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {buildSetPieceAndMediaEvidence} from "./isl-set-piece-media-evidence.js?v=20261217-sample";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 import {validateAdvancedSpatial} from "./isl-advanced-spatial-engine.js?v=20261216";
@@ -267,7 +267,7 @@ async function init(){
   if(requested&&!clubs.some(x=>x.name===requested))throw Error("El enlace contiene un club no reconocido");
   state.matchId=query.get("match")||"";
   state.sampleMode=query.get("scope")||(state.matchId?"single":"all");
-  if(!["single","all","last5","last3"].includes(state.sampleMode))throw Error("Ámbito de selección no reconocido.");
+  if(!["single","all","last5","last3","last1"].includes(state.sampleMode))throw Error("Ámbito de selección no reconocido.");
   by("sampleMode").value=state.sampleMode;
   if(requested){select.value=requested;await loadTeam()}else by("reportStatus").textContent="Selecciona un equipo para generar su informe de rival con datos verificados de la ISL 2026/27.";
   select.addEventListener("change",()=>loadTeam({preserveMatch:false}));
