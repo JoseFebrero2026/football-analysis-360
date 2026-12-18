@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=kerala13";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=league16";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -394,7 +394,7 @@ async function init(){
   leagueMatches.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  }catch{} // The event feed is still usable independently.
  const sample=club=>leagueMatches.filter(m=>!club||[m.home.id,m.away.id].includes(club.id));
- const resultText=m=>m.score?m.score.join("–"):"Datos de acciones pendientes";
+ const resultText=m=>m.score?m.score.join("–"):"Marcador pendiente";
  function scopes(){
   const previous=field("scope");
   $("scope").length=5;
