@@ -202,3 +202,15 @@ test("ISL · control de fuentes, saques y cobertura en los 13 clubes al 16 de di
  }
  assert.equal(total,514);
 });
+test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el vídeo completo",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html",async({evaluate,wait})=>{
+ await wait('document.querySelector("#clipKinds button")!==null');
+ assert.equal(await evaluate('document.querySelector("#timed").checked'),true);
+ assert.equal(await evaluate('document.querySelectorAll("article:not(:has(.one))").length'),0);
+ assert.ok(await evaluate('document.querySelectorAll("article .one").length>=197'));
+ assert.equal(await evaluate('new Set([...document.querySelectorAll("article")].map(a=>a.id)).size===document.querySelectorAll("article").length'),true);
+ assert.equal(await evaluate('new URL(document.querySelector("#seasonVideos").href).searchParams.get("view")'),"full");
+ await evaluate('document.querySelectorAll("#clipKinds button")[2].click()');
+ assert.equal(await evaluate('document.querySelector("#kind").value'),"ThrowInSetPiece");
+ assert.ok(await evaluate('document.querySelectorAll("article .one").length>=2'));
+ assert.ok(await evaluate('[...document.querySelectorAll("article .tag")].every(x=>x.innerText.includes("Saque de banda"))'));
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
