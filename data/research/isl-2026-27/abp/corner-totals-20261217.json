@@ -1,0 +1,72 @@
+{
+  "schema": "fa360.isl.corner-totals.reconciliation.v1",
+  "season": "2026/27",
+  "checked_on": "2026-12-18",
+  "manifest_commit": "4dea4dfe9ceb95c0fbac64da25e30421b25a6c2c",
+  "records": [
+    {
+      "date": "2026-12-17",
+      "internal_id": "IND_1_super-league_bcec4f584b4bb143bdd8",
+      "isl_match_id": 194689,
+      "home_id": 506,
+      "away_id": 1874,
+      "final": [
+        2,
+        2
+      ],
+      "corners": [
+        8,
+        10
+      ],
+      "estimated_intervals": [
+        4,
+        4
+      ],
+      "visually_verified_intervals": null,
+      "minutes": null,
+      "sources": {
+        "identity": "https://www.indiansuperleague.com/matchcentre/194689",
+        "total": [
+          "https://www.livescore.mobi/football/india/indian-super-league/mumbai-city-fc-vs-mohun-bagan-super-giant/1900697/?tz=-8",
+          "https://www.totalcorner.com/stats/mumbai-city-fc-vs-mohun-bagan-sg/204741666"
+        ]
+      },
+      "keep_event_key": "IND_1_super-league_bcec4f584b4bb143bdd8-cue2111"
+    },
+    {
+      "date": "2026-12-17",
+      "internal_id": "IND_1_super-league_ff1a7d04921efd0f2628",
+      "isl_match_id": 194691,
+      "home_id": 656,
+      "away_id": 1102,
+      "final": [
+        3,
+        3
+      ],
+      "corners": [
+        10,
+        4
+      ],
+      "estimated_intervals": [
+        1,
+        2
+      ],
+      "visually_verified_intervals": null,
+      "minutes": null,
+      "sources": {
+        "identity": "https://www.indiansuperleague.com/matchcentre/194691",
+        "total": [
+          "https://www.livescore.mobi/football/india/indian-super-league/bengaluru-fc-vs-east-bengal-club/1900691/?tz=-8",
+          "https://www.totalcorner.com/stats/bengaluru-vs-east-bengal-club/204741668"
+        ]
+      }
+    }
+  ],
+  "rules": [
+    "Pair numerical arrays in home/away order.",
+    "Total counts are cross-checked from two sports data pages, not attributed to the league's acta.",
+    "Preserve internal IDs for video windows and deep links; attach ISL aliases to the same fixture after a unique date, ordered team and final-score check.",
+    "Regression: fixture resolved by either ID keeps exactly 8 (Mumbai–Mohun) or 3 (Bengaluru–East Bengal) estimated corner intervals, with the original event keys. No duplicate fixture. Unmatched fixture identity must not inherit windows.",
+    "Do not subtract the estimates as verified coverage without a one-to-one visual audit. No seconds, minutes, new windows or playback claims are introduced."
+  ]
+}
