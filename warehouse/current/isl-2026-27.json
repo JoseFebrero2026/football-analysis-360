@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-17T19:46:24.225Z",
-  "source_results_through": "2026-12-16",
-  "latest_result_date": "2026-12-16",
-  "match_count": 55,
+  "checked_at": "2026-12-18T08:13:17.266Z",
+  "source_results_through": "2026-12-17",
+  "latest_result_date": "2026-12-17",
+  "match_count": 57,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-17T19:46:24.225Z",
-        "results_through": "2026-12-16"
+        "checked_at": "2026-12-18T08:13:17.266Z",
+        "results_through": "2026-12-17"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1585,19 +1585,75 @@
         "home_yellow": null,
         "away_yellow": null
       }
+    },
+    {
+      "id": "IND_1_super-league_bcec4f584b4bb143bdd8",
+      "date": "2026-12-17",
+      "time": "12:30",
+      "home": "Mumbai City FC",
+      "away": "Mohun Bagan Super Giant",
+      "home_id": "506",
+      "away_id": "1874",
+      "source_home": "Mumbai City FC",
+      "source_away": "Mohun Bagan Super Giant",
+      "home_goals": 2,
+      "away_goals": 2,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
+    },
+    {
+      "id": "IND_1_super-league_ff1a7d04921efd0f2628",
+      "date": "2026-12-17",
+      "time": "15:00",
+      "home": "Bengaluru FC",
+      "away": "East Bengal FC",
+      "home_id": "656",
+      "away_id": "1102",
+      "source_home": "Bengaluru FC",
+      "source_away": "East Bengal FC",
+      "home_goals": 3,
+      "away_goals": 3,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      }
     }
   ],
   "teams": [
     {
       "isl_club_id": "656",
       "team": "Bengaluru FC",
-      "played": 7,
+      "played": 8,
       "wins": 6,
-      "draws": 1,
+      "draws": 2,
       "losses": 0,
-      "goals_for": 13,
-      "goals_against": 5,
-      "points": 19
+      "goals_for": 16,
+      "goals_against": 8,
+      "points": 20
     },
     {
       "isl_club_id": "505",
@@ -1624,13 +1680,13 @@
     {
       "isl_club_id": "1102",
       "team": "East Bengal FC",
-      "played": 7,
+      "played": 8,
       "wins": 3,
-      "draws": 1,
+      "draws": 2,
       "losses": 3,
-      "goals_for": 16,
-      "goals_against": 10,
-      "points": 10
+      "goals_for": 19,
+      "goals_against": 13,
+      "points": 11
     },
     {
       "isl_club_id": "496",
@@ -1668,24 +1724,24 @@
     {
       "isl_club_id": "1874",
       "team": "Mohun Bagan Super Giant",
-      "played": 9,
+      "played": 10,
       "wins": 6,
-      "draws": 1,
+      "draws": 2,
       "losses": 2,
-      "goals_for": 13,
-      "goals_against": 9,
-      "points": 19
+      "goals_for": 15,
+      "goals_against": 11,
+      "points": 20
     },
     {
       "isl_club_id": "506",
       "team": "Mumbai City FC",
-      "played": 8,
+      "played": 9,
       "wins": 0,
-      "draws": 2,
+      "draws": 3,
       "losses": 6,
-      "goals_for": 4,
-      "goals_against": 14,
-      "points": 2
+      "goals_for": 6,
+      "goals_against": 16,
+      "points": 3
     },
     {
       "isl_club_id": "504",
