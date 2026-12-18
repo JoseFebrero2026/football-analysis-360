@@ -205,6 +205,8 @@ test("ISL · control de fuentes, saques y cobertura en los 13 clubes al 16 de di
 test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el vídeo completo",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html",async({evaluate,wait})=>{
  await wait('document.querySelector("#clipKinds button")!==null');
  assert.equal(await evaluate('document.querySelector("#timed").checked'),true);
+ assert.ok(await evaluate('document.querySelectorAll("#fixtures li").length>=57'));
+ assert.ok(await evaluate('document.querySelector("#fixtures").textContent.includes("2026-12-17")'));
  assert.equal(await evaluate('document.querySelectorAll("article:not(:has(.one))").length'),0);
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=197'));
  assert.equal(await evaluate('new Set([...document.querySelectorAll("article")].map(a=>a.id)).size===document.querySelectorAll("article").length'),true);
