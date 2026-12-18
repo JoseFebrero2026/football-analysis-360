@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,197);
+ assert.equal(playlist(rows).length,331);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -183,4 +183,31 @@ test("Kerala–Mumbai · señal horizontal, dos remates en el 40′ y diez saque
   assert.deepEqual(clips.map(r=>r.times[0]),starts);
   assert.ok(clips.every(r=>r.video===broadcasts[m.id]&&r.times[1]-r.times[0]<=30));
  }
+});
+
+test("ISL · cada una de las 57 retransmisiones hasta el 17/12 tiene cortes para ambos clubes",()=>{
+ const catalog=JSON.parse(readFileSync(new URL("../data/verified/isl-streams.json",import.meta.url)));
+ const clubs=new Map(matches.flatMap(m=>[m.home,m.away]).map(t=>[t.name,t]));
+ const games=catalog.matches.filter(m=>m.replay&&m.date<="2026-12-17");
+ assert.equal(games.length,57);
+ const keys=new Set();
+ for(const item of games){
+  const m=matches.find(x=>x.id===item.id)??{...item,home:clubs.get(item.home),away:clubs.get(item.away),shots:null};
+  assert.equal(broadcasts[m.id],item.video);
+  const home=playlist(actions([m],m.home.id)),away=playlist(actions([m],m.away.id));
+  assert.ok(home.length>0,m.id);
+  assert.deepEqual(home.map(r=>r.key),away.map(r=>r.key));
+  for(const [i,r] of home.entries()){
+   const [start,end]=r.times;
+   assert.ok(start>0&&end>start&&end-start<=30);
+   assert.ok([m.home.id,m.away.id].includes(r.teamId));
+   assert.notEqual(r.side,away[i].side);
+   if(goalLabel(r))assert.deepEqual([goalLabel(r),goalLabel(away[i])].sort(),["GOL A FAVOR","GOL EN CONTRA"]);
+   const key=r.video+"-"+start;
+   assert.ok(!keys.has(key),key);
+   keys.add(key);
+  }
+  if(m.date==="2026-12-17")assert.deepEqual(home.map(goalLabel).filter(Boolean),["GOL EN CONTRA"]);
+ }
+ assert.ok(keys.size>=354);
 });
