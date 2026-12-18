@@ -22,6 +22,7 @@ function showClub(club){
  img.onerror=()=>{if(host.firstChild===img)fallback()};
  host.append(img);img.src=src;
 }
+const direction=r=>r.leagueTeam||(r.side==="for"?"A favor":"En contra");
 function badge(node,r){
  const name=goalLabel(r);if(!name)return;
  const chip=el("span",name);chip.className="goal"+(name==="GOL EN CONTRA"?" against":"");
@@ -58,7 +59,7 @@ function select(i){
  if(!r.local){$("source").textContent="Abrir en YouTube · "+clock(r.times[0])+" ↗";$("source").href=link(r);$("source").hidden=false}
  $("prev").disabled=i===0;$("next").disabled=i===queue.length-1;
  document.querySelectorAll("article").forEach(n=>n.classList.toggle("current",n.id===r.key));
- $("status").textContent="Cargando · "+kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra");
+ $("status").textContent="Cargando · "+kinds[r.situation]+" · "+direction(r);
 }
 function frameFor(r,automatic){
  const frame=document.createElement("iframe");
@@ -157,7 +158,7 @@ async function play(i,automatic=true,sequence=false){
     const p=e.target,r=queue[pos];
     if(e.data===1){
      started=!seeking;clearTimeout(timer);clearInterval(watch);
-     const desc=kinds[r.situation]+" · "+(r.side==="for"?"A favor":"En contra");
+     const desc=kinds[r.situation]+" · "+direction(r);
      hint(desc);
      let last=p.getCurrentTime(),since=Date.now();
      watch=setInterval(()=>{
@@ -377,23 +378,29 @@ async function init(){
  const field=id=>$(id).value;
  const restore=id=>{if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id)};
  restore("team");restore("kind");restore("side");
+ const leagueMatches=[...new Map(clubs.flatMap(c=>selectRivalSampleFixtures({advanced,team:c.name,results,sampleMode:"all"})).map(m=>[m.id,m])).values()].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  function scopes(){
   const previous=field("scope");
   $("scope").length=5;
   $("scope").value=["all","last6","last3","last5","last1"].includes(previous)?previous:"all";
   const club=clubs.find(c=>c.name===field("team"));
-  if(club)for(const m of selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:"all"}))
+  for(const m of leagueMatches.filter(m=>!club||[m.home.id,m.away.id].includes(club.id)))
    $("scope").add(new Option(m.date+" · "+fixture(m),m.id));
  }
  scopes();restore("scope");
+ if(query.get("event")||query.get("pending")==="1")$("timed").checked=false;
  function render(focus){
   stop();$("rows").replaceChildren();queue=[];$("reuseOption").hidden=true;$("queue").textContent="";$("play").disabled=true;
   const club=clubs.find(c=>c.name===field("team"));
   $("summary").textContent="";$("notice").textContent="";$("now").textContent="Selecciona un equipo para empezar";
+  $("side").disabled=!club;
+  if(!club)$("side").value="";
+  $("side").closest("label").hidden=!club;
   const params=new URLSearchParams(["team","scope","kind","side"].map(k=>[k,field(k)]));
+  if(!$("timed").checked)params.set("pending","1");
   if(focus)params.set("event",focus);
   history.replaceState(null,"","?"+params);
-  $("seasonVideos").href="partidos-isl.html?"+new URLSearchParams({team:field("team"),scope:field("scope")});
+  $("seasonVideos").href="partidos-isl.html?view=full&"+new URLSearchParams({team:field("team"),scope:field("scope")});
   $("cornerBook").hidden=true;showClub(club);
   $("games").hidden=!club;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
   $("libraryFiles").hidden=!club;
@@ -402,28 +409,37 @@ async function init(){
   $("mode").hidden=!club||!hasFiles;
   $("localOnly").setAttribute("aria-pressed",String(presentation));
   $("online").setAttribute("aria-pressed",String(!presentation));
-  $("modeInfo").textContent=!club?"":presentation?"Solo archivos del dispositivo.":"Los vídeos de YouTube pueden incluir anuncios.";
-  if(!club)return;
+  $("modeInfo").textContent=presentation?"Solo archivos del dispositivo.":"Los vídeos de YouTube pueden incluir anuncios.";
   const scope=field("scope"),single=/^\d+$/.test(scope),daily=scope.startsWith("IND_1_");
-  const matches=selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":daily||scope==="last6"?"all":scope,focusMatchId:single?scope:null});
+  const matches=!club?(single||daily?leagueMatches.filter(m=>m.id===scope):leagueMatches.slice(0,Number(scope.slice(4))||leagueMatches.length)):selectRivalSampleFixtures({advanced,team:club.name,results,sampleMode:single?"single":daily||scope==="last6"?"all":scope,focusMatchId:single?scope:null});
   if(daily)matches.splice(0,matches.length,...matches.filter(m=>m.id===scope));
   if(scope==="last6")matches.splice(6);
-  $("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":daily||scope==="last6"?"all":scope,...single?{match:scope}:{}});
+  if(club)$("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":daily||scope==="last6"?"all":scope,...single?{match:scope}:{}});
   for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+m.score.join("–")+(m.resultOnly?" · Remates pendientes":"")));
   const before=field("recordingMatch");
   $("recordingMatch").replaceChildren(new Option("Selecciona el partido",""));
-  for(const m of matches)if(actions([m],club.id).some(r=>r.times))
+  if(club)for(const m of matches)if(actions([m],club.id).some(r=>r.times))
    $("recordingMatch").add(new Option(m.date+" · "+fixture(m),m.id));
   $("recordingMatch").value=before;
   recordingInfo();
-  const rows=actions(matches,club.id,field("kind"),field("side"));
-  for(const r of rows){
+  const allRows=club?actions(matches,club.id,"",field("side")):matches.flatMap(m=>[m.home,m.away].flatMap(t=>actions([m],t.id,"","for").map(r=>({...r,leagueTeam:t.name}))));
+  for(const r of allRows){
    const recording=recordings.get(r.match.id);
    const times=recording?.cuts.get(r.key);
    const file=localFiles.get(r.key)||(times?{...recording,times,full:true}:null);
    if(file){r.times=file.times;r.local=file}
   }
-  showCorners(matches,club.id,field("kind"),field("side"),rows);
+  const rows=allRows.filter(r=>!field("kind")||r.situation===field("kind"));
+  const available=playlist(allRows.filter(r=>!presentation||r.local));
+  $("clipKinds").replaceChildren();
+  for(const [key,name] of Object.entries({"":"Todas",FromCorner:"Córners",ThrowInSetPiece:"Saques de banda",FreeKick:"Faltas directas",SetPiece:"Otras ABP",Penalty:"Penaltis"})){
+   const n=available.filter(r=>!key||r.situation===key).length;
+   const button=el("button",name+" · "+n);
+   button.setAttribute("aria-pressed",String(key===field("kind")));
+   button.onclick=()=>{$("kind").value=key;$("timed").checked=true;render()};
+   $("clipKinds").append(button);
+  }
+  if(club)showCorners(matches,club.id,field("kind"),field("side"),rows);
   // Keep the sporting list in fixture order, then by time for consecutive clips.
   rows.sort((a,b)=>b.match.date.localeCompare(a.match.date)||(a.times?.[0]??Infinity)-(b.times?.[0]??Infinity));
   const own=presentation;
@@ -431,16 +447,17 @@ async function init(){
   const shots=rows.filter(r=>r.minute!=null).length;
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
   $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados") :"Remates a balón parado pendientes"+(queue.length?" · "+queue.length+" intervalos localizados":"");
+  if($("timed").checked)$("summary").textContent=queue.length+" cortes · "+new Set(queue.map(r=>r.match.id)).size+" de "+matches.length+" partidos de la selección con cortes · Máximo 30 s por acción";
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+matches[0].score.join("–"):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Sin actualización diaria. Datos disponibles hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
   $("play").disabled=!queue.length;
-  $("now").textContent=queue.length?"Reproducción seguida · "+club.name:own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
+  $("now").textContent=queue.length?"Reproducción seguida · "+(club?.name||"Toda la liga"):own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
   let focused;
   for(const r of rows){
-   if($("timed").checked&&(!r.times||(own&&!r.local)))continue;
+   if($("timed").checked&&!own&&!r.times)continue;
    const node=el("article","");node.id=r.key;
-   const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+(r.side==="for"?"A favor":"En contra"));tag.className="tag";
+   const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+direction(r));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
    if(r.times&&!r.local)node.append(el("small","Vídeo · intervalo estimado por narración"));
    const bar=el("div","");bar.className="bar";
@@ -448,8 +465,9 @@ async function init(){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
     button.onclick=()=>play(queue.indexOf(r));bar.append(button);
    }else bar.append(el("small",own?(r.times?"Tiempo localizado · falta archivo":"Sin corte propio"):r.video?"Tiempo pendiente":"Vídeo pendiente"));
-   const a=el("a",r.times?"YouTube · "+clock(r.times[0])+" ↗":r.video?"Partido completo ↗":"Acta ↗");
-   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own){if(r.times)a.className="jump";bar.append(a)}node.append(bar);
+   const a=el("a",r.times?"Vídeo continuo en YouTube ↗":r.video?"Partido completo ↗":"Acta ↗");
+   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own){if(r.times){a.className="jump";const more=el("details","");more.append(el("summary","Vídeo original"),a);bar.append(more)}else bar.append(a)}node.append(bar);
+   if(!club){$("rows").append(node);if(r.key===focus)focused=node;continue}
    if(r.local?.full){
     node.append(el("small","Grabación propia · "+r.local.name));
    }else if(r.local){
@@ -472,7 +490,7 @@ async function init(){
    }$("rows").append(node);
    if(r.key===focus)focused=node;
   }
-  if(!$("rows").children.length)$("rows").textContent=covered?"Sin acciones para estos filtros.":"Sin remates ni cortes disponibles para estos filtros.";
+  if(!$("rows").children.length)$("rows").textContent=rows.length?"Hay acciones registradas sin corte. Desmarca «Solo acciones con corte» para consultarlas.":"Sin acciones registradas para estos filtros.";;
   if(focused){focused.classList.add("current");focused.scrollIntoView({block:"center"})}
  }
  $("filters").onchange=e=>{if(e.target.id==="team")scopes();render()};

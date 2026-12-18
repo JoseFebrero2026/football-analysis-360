@@ -1,10 +1,16 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Partidos completos · FOOTBALL ANALYSIS 360°</title>
-<style>
+<script>
+const route=new URLSearchParams(location.search);
+if(route.get("view")!=="full"){
+ route.delete("v");
+ location.replace("videoteca-abp.html?"+route);
+}
+</script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#102c40;font:16px/1.45 system-ui}header{background:#0b283c;color:white;border-bottom:4px solid #ffc859}main,nav{max-width:1120px;margin:auto;padding:18px}nav,.bar,article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#124b59;font-weight:650}nav a{color:white}small,label{font-weight:700;font-size:13px}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 16px}select,button{font:inherit;font-weight:650;border-radius:8px;min-height:44px;border:1px solid #aec5ce;padding:9px;color:#124b59;background:white;max-width:100%}select{display:block;width:100%}label{flex:1 1 210px;min-width:0}button{cursor:pointer;background:#124b59;color:white}article{background:white;border-radius:12px;margin:9px 0;padding:16px}article small{display:block;color:#426477;margin-bottom:4px}#viewer{background:#0b283c;color:white;padding:14px;border-radius:12px;margin:14px 0}iframe{display:block;border:0;width:100%;aspect-ratio:16/9;max-height:68vh;margin:12px 0}#viewer a{color:#ffc859}#count{font-weight:bold}details{margin:20px 0}summary{cursor:pointer;font-weight:bold}
 </style>
-<header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="videoteca-abp.html">Acciones a balón parado</a></nav></header>
+<header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="videoteca-abp.html">▶ Cortes de balón parado</a></nav></header>
 <main><small>INDIAN SUPER LEAGUE · 2026/27</small><h1>Partidos completos y directos</h1>
 <div class="bar"><label>Equipo<select id="club"><option value="">Toda la liga</option></select></label>
 <label>Partidos hasta hoy<select id="range"><option value="0">Todos</option><option value="5">Últimos 5</option><option value="3">Últimos 3</option><option value="1">Último partido</option></select></label>
