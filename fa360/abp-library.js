@@ -31,7 +31,7 @@ export const broadcasts={
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":"UwwIxk0DsfU",
  194635:"cEK6dPHN9LQ",194651:"Ay1gYmJoFMk",194656:"k178PJ6DfII",
  194659:"Pk5JUphLm5o",194665:"KDvN0-x_IeM",194679:"JTWVWk4gnXU",
- 194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"vZwGOepff0k",
+ 194642:"0XReoY9GNr4",194643:"b4Xo33p3SXo",194649:"FgVvdqYDmW4",
  194639:"8VoKMQAmAbo",194641:"DdsyDa5Tils",194647:"tTd6cg2yZ78",194658:"b8JRpEc1BUc",
  194669:"mqe2MK5Flw0",194673:"zaCl5zbZmfc",194675:"sZXF1bHiSnY",194676:"ybWT1gaPtJw",
  194677:"dQ6H61GRvTI",194678:"PijlGBF_zV4",194680:"Xf6exBSRGvw",194681:"briFPwg1lTA",
@@ -62,7 +62,11 @@ export const windows={
  194665:{s_3Fr6DT:cut(2981,2998),s_2g8kss:cut(5909,5930)},
  194679:{s_3wiVnh:cut(2969,2985),s_2JaVwl:cut(3793,3812)},
  194642:{s_1IFZdl:cut(1491,1506),s_1UkrMC:cut(3310,3329),s_1QUctn:cut(3394,3414)},
- 194649:{s_4c2aDU:cut(3789,3805),s_1384x0:cut(6015,6032)},
+ // 18 Dec: horizontal English replay FgVvdqYDmW4, cross-checked against
+ // _fsWOwZIdSg (Hindi). Do not reuse the vertical broadcast clock.
+ // Two attempts follow Luna's delivery at 40′. Only the first starts a clip.
+ 194649:{s_28Hq6i:cut(1631,1647),s_0M7vM9:cut(2838,2856),
+  s_4c2aDU:cut(3836,3852),s_1384x0:cut(6061,6078),s_05MNIX:cut(6836,6856)},
  194639:{s_3yY9Pp:cut(2810,2830),s_1XsBya:cut(6652,6671)},
  194641:{s_3XN6Ye:cut(6210,6228)},
  194658:{s_4WiIeg:cut(2176,2197),s_11H5rU:cut(2366,2384),s_0cgg4m:cut(2845,2864),s_3rVoEy:cut(7404,7424)},
@@ -79,6 +83,11 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ ["194649","498","FromCorner",2263,2278,"14′ · Córner de Kerala · Adrián Luna"],
+ ["194649","498","FromCorner",2359,2378,"16′ · Córner de Kerala · Adrián Luna"],
+ ["194649","498","FromCorner",2535,2550,"19′ · Córner de Kerala · Adrián Luna"],
+ ["194649","506","FromCorner",3540,3556,"35′ · Córner de Mumbai · Otormín"],
+ ["194649","506","FromCorner",7834,7850,"88′ · Córner de Mumbai · Sergio Llamas"],
  // Mumbai City match 194684: Puipuia, Majcen shot on target, Puipuia.
  // English feed BFg89hcudy4 around 5861 s, Hindi feed PshbaHKFSnA around 3382 s.
  ["194684","506","FromCorner",5850,5869,"49′ · Segundo córner de Mumbai · Puipuia"],
@@ -233,7 +242,7 @@ const restarts=[
  ["194686","498","FromCorner",3276,3290,"24′ · Córner de Kerala"],
  ["194675","506","ThrowInSetPiece",2585,2598,"Saque de banda de Mumbai"],
  ["194675","506","FromCorner",2625,2639,"13′ · Córner de Mumbai y falta en el área"],
- ["194675","496","FromCorner",3717,3728,"Córner de Goa despejado"]
+ ["194675","496","FromCorner",3717,3728,"31′ · Córner de Goa despejado"]
 ];
 export function actions(matches,team,kind="",side=""){
  const out=[];

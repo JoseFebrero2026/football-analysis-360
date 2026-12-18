@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,189);
+ assert.equal(playlist(rows).length,197);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -52,7 +52,7 @@ test("Goa · los cortes narrados no se convierten en remates",()=>{
  }
 });
 test("Octubre · cortes por partido, sin contar dos veces el saque del 40′ de Kerala",()=>{
- for(const [id,n] of [["194642",7],["194643",2],["194649",2]]){
+ for(const [id,n] of [["194642",7],["194643",2],["194649",10]]){
   const m=matches.find(x=>x.id===id);
   const a=playlist(actions([m],m.home.id,"FromCorner"));
   const b=playlist(actions([m],m.away.id,"FromCorner"));
@@ -169,5 +169,18 @@ test("Mumbai · dos saques de Puipuia y un solo remate de Majcen en el 49′",()
   assert.ok(q[2].minute==null);
   assert.match(q[2].description,/Segundo córner de Mumbai · Puipuia/);
   assert.equal(q[2].video,"BFg89hcudy4");
+ }
+});
+test("Kerala–Mumbai · señal horizontal, dos remates en el 40′ y diez saques",()=>{
+ const catalog=JSON.parse(readFileSync(new URL("../data/verified/isl-streams.json",import.meta.url)));
+ const m=matches.find(x=>x.id==="194649");
+ assert.equal(catalog.matches.find(x=>x.id===m.id).video,broadcasts[m.id]);
+ assert.equal(broadcasts[m.id],"FgVvdqYDmW4");
+ const rows=actions([m],m.home.id,"FromCorner");
+ assert.equal(rows.filter(x=>x.minute===40).length,2);
+ for(const [side,starts] of [["for",[2263,2359,2535,3836]],["against",[1631,2838,3540,6061,6836,7834]]]){
+  const clips=playlist(rows.filter(r=>r.side===side));
+  assert.deepEqual(clips.map(r=>r.times[0]),starts);
+  assert.ok(clips.every(r=>r.video===broadcasts[m.id]&&r.times[1]-r.times[0]<=30));
  }
 });

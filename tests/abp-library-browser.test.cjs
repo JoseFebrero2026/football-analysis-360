@@ -159,6 +159,7 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await set("scope","last5");assert.match(await read(),/22 a favor · 23 en contra/);
  await set("team","Kerala Blasters FC");await set("scope","194649");
  assert.match(await read(),/4 a favor · 6 en contra.*1 aviso sin sumar.*4–6.*5–6.*45′.*Revisar el 45′/);
+ assert.match(await read(),/vídeo de córner · 10.*4 para 4 córners.*6 para 6 córners/);
  await set("scope","194686");
  assert.match(await read(),/5 a favor · 3 en contra.*90\+6′, 90\+7′/);
  assert.match(await read(),/vídeo de córner · 8.*5 para 5 córners.*3 para 3 córners/);
