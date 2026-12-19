@@ -1,4 +1,4 @@
-import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=league16";
+import {broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=corners19";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -285,6 +285,7 @@ function showCorners(matches,team,kind,side,rows){
   byMatch.set(key,(byMatch.get(key)||0)+1);
   clips++;
  }
+ let pending=0,unmatched=0,wonClips=0,againstClips=0;
  let count=0,won=0,against=0,dated=0,disputed=0;
  for(const m of matches){
   const c=cornerEntry(m),line=el("div","");
@@ -320,6 +321,9 @@ function showCorners(matches,team,kind,side,rows){
      const times=c.totals?"Minutos pendientes":(i?c.a:c.h).map(x=>x+"′").join(", ")||"Ninguno";
      line.append(el("p",name+" ("+pair[i]+")"+(c.unreliableMinutes?" · minutos del proveedor en revisión":" · "+times)));
      const linked=byMatch.get(m.id+"/"+key)||0;
+     pending+=Math.max(0,pair[i]-linked);
+     unmatched+=Math.max(0,linked-pair[i]);
+     if(key==="for")wonClips+=linked;else againstClips+=linked;
      if(pair[i]||linked)line.append(el("p",(presentation?"Cortes propios":"Intervalos estimados o propios")+" · "+linked+" para "+pair[i]+(pair[i]===1?" córner":" córners")+(linked<pair[i]?" · Cobertura parcial":"")));
      if(c.unreliableMinutes){
       const raw=el("details","");
@@ -341,6 +345,14 @@ function showCorners(matches,team,kind,side,rows){
  panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" aviso sin sumar en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
 
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
+ if(count){
+  const progress=[side!=="against"?wonClips+" de "+won+" a favor":"",side!=="for"?againstClips+" de "+against+" en contra":""].filter(Boolean).join(" · ");
+  panel.append(el("strong",(presentation?"Cortes propios":"Cortes en partidos con recuento")+" · "+progress));
+  if(pending)panel.append(el("p",pending+(pending===1?" córner pendiente de vídeo":" córners pendientes de vídeo")+" en estos partidos."));
+  if(unmatched)panel.append(el("p",unmatched+" cortes por contrastar con el recuento."));
+  const other=clips-wonClips-againstClips;
+  if(other)panel.append(el("p",other+(other===1?" corte adicional en partidos sin recuento.":" cortes adicionales en partidos sin recuento.")));
+ }
  // Manual review windows must never enter playlist() or change the totals.
  for(const [id,title,start] of [
   ["194679","Odisha–Goa · 90+3′",7723],
