@@ -1,0 +1,55 @@
+{
+  "schema": "fa360.isl.corner-book.review-input.v1",
+  "season": "2026/27",
+  "companion": "corner-totals-20261217.json",
+  "target": "fa360/abp-view.js: cornerBook",
+  "rows": {
+    "IND_1_super-league_bcec4f584b4bb143bdd8": {
+      "date": "2026-12-17",
+      "home": "506",
+      "away": "1874",
+      "score": [
+        2,
+        2
+      ],
+      "totals": [
+        8,
+        10
+      ],
+      "url": "https://www.totalcorner.com/stats/mumbai-city-fc-vs-mohun-bagan-sg/204741666",
+      "second": "https://www.livescore.mobi/football/india/indian-super-league/mumbai-city-fc-vs-mohun-bagan-super-giant/1900697/?tz=-8"
+    },
+    "IND_1_super-league_ff1a7d04921efd0f2628": {
+      "date": "2026-12-17",
+      "home": "656",
+      "away": "1102",
+      "score": [
+        3,
+        3
+      ],
+      "totals": [
+        10,
+        4
+      ],
+      "url": "https://www.totalcorner.com/stats/bengaluru-vs-east-bengal-club/204741668",
+      "second": "https://www.livescore.mobi/football/india/indian-super-league/bengaluru-fc-vs-east-bengal-club/1900691/?tz=-8"
+    }
+  },
+  "acceptance": {
+    "checked_fixture_count": 2,
+    "recorded_corners": 32,
+    "existing_estimated_windows": 11,
+    "additional_pending": 21,
+    "verified_playback": false,
+    "expected_preserved_key": "IND_1_super-league_bcec4f584b4bb143bdd8-cue2111",
+    "expected_preserved_window_s": [
+      2111,
+      2136
+    ]
+  },
+  "notes": [
+    "Use the current internal ID as the only cornerBook key per fixture. It is also needed by the result-only fixture path to populate the score. Date, ordered club IDs and full-time score match the official alias without adding a second fixture.",
+    "Official-ID lookup finds the denominator, but the current video library resolves windows by exact internal ID. Do not change the fixture ID without preserving the old event keys and source video through a tested alias.",
+    "Totals only. Do not generate times, modify existing video windows or mark them verified."
+  ]
+}
