@@ -50,17 +50,17 @@ export function cut(start,cue){
 export const windows={
  // ISL 18 Dec · broadcast commentary cues matched to shot IDs. One window per restart.
  194634:{s_0ygcGW:cut(3593,3610),s_0AehWn:cut(4380,4397),s_2iZh27:cut(8293,8314)},
- 194636:{s_1moxTi:cut(7774,7791),s_2RoBeM:cut(4079,4096)},
+ 194636:{s_12ecSF:cut(6829,6844),s_1moxTi:cut(7774,7791),s_2RoBeM:cut(4079,4096)},
  194637:{s_1e2yKw:cut(5122,5139),s_0Gsdk0:cut(7402,7419)},
  194638:{s_17ebAl:cut(7885,7902),s_2fOFFC:cut(4806,4821),s_1eKLqV:cut(3873,3888),s_2shxH0:cut(2322,2337),s_3L0EbW:cut(6935,6952),s_2O7c4g:cut(7638,7655)},
  194640:{s_18JiqI:cut(2255,2272),s_4anfhR:cut(8082,8099)},
  194644:{s_19Mitn:cut(3139,3156),s_3TiAGF:cut(5162,5179),s_1kfE9r:cut(6468,6485),s_1iuTfn:cut(1208,1225)},
- 194645:{s_0UU4Qa:cut(1924,1941),s_0ROaG0:cut(6620,6637)},
+ 194645:{s_45EIA5:cut(7967,7982),s_1PWwAG:cut(7583,7598),s_2deLZ9:cut(7172,7187),s_11TGIh:cut(6130,6145),s_0UU4Qa:cut(1924,1941),s_0ROaG0:cut(6620,6637)},
  194646:{s_2QHPqH:cut(3179,3196)},
  194648:{s_1Y1epS:cut(1978,1995),s_09eGrx:cut(3574,3591),s_2OCR0r:cut(2647,2664),s_2ZnFke:cut(6422,6439)},
  194650:{s_3vh3SS:cut(6496,6510),s_1bI7Xc:cut(2486,2503)},
  194652:{s_1iGjZx:cut(7124,7139),s_1ub41W:cut(2697,2714),s_3wHESN:cut(7706,7723)},
- 194653:{s_3wHTzb:cut(2132,2149),s_01juE7:cut(5152,5169),s_4HmCzx:cut(1777,1794),s_4UtPR3:cut(5292,5309)},
+ 194653:{s_26UnLq:cut(6404,6419),s_18zKCW:cut(6103,6118),s_2XMYvF:cut(3582,3601),s_3wHTzb:cut(2132,2149),s_01juE7:cut(5152,5169),s_4HmCzx:cut(1777,1794),s_4UtPR3:cut(5292,5309)},
  194654:{s_4REJaN:cut(8050,8065),s_0TnPMw:cut(8015,8027),s_0cmL1U:cut(6934,6949),s_4R2ezx:cut(3177,3192),s_0itBci:cut(2834,2851),s_3RG6Y8:cut(6615,6632)},
  194655:{s_29W5sM:cut(6071,6088),s_3ZUsBG:cut(7331,7348),s_46O8p8:cut(5835,5852),s_1UcXII:cut(6822,6839)},
  194660:{s_2dtz4V:cut(2024,2041),s_3CTwvZ:cut(5203,5220)},
@@ -73,12 +73,12 @@ export const windows={
  194668:{s_0A0jbf:cut(3694,3711)},
  194670:{s_2rh1uf:cut(7924,7939),s_08Q3xQ:cut(6895,6910),s_2LTvmN:cut(5483,5498),s_2oduqG:cut(3001,3016),s_4N4NEl:cut(7692,7709),s_0zjsMx:cut(5707,5724)},
  194671:{s_37KIjH:cut(1572,1589),s_0AYqSC:cut(2482,2499),s_4Wz3G4:cut(5985,6002),s_3RWCiC:cut(7010,7027)},
- 194672:{s_4WgV85:cut(6047,6064),s_0nabDv:cut(7657,7674)},
+ 194672:{s_2z0ezf:cut(2831,2848),s_17sh6x:cut(6822,6837),s_2aNJAs:cut(6438,6453),s_4WgV85:cut(6047,6064),s_0nabDv:cut(7657,7674)},
  194674:{s_1FkrKB:cut(7027,7044),s_4845qe:cut(6153,6170),s_0WAqKB:cut(6118,6135),s_4YzcaU:cut(8363,8380),s_1JlVeP:cut(2596,2613),s_2ieJYC:cut(3306,3323)},
  194676:{s_04JVvS:cut(7696,7713),s_0TPfP2:cut(7485,7502)},
- 194677:{s_4cPjb9:cut(3125,3142),s_1f6IJK:cut(5888,5905),s_01ifc0:cut(7400,7417)},
+ 194677:{s_0lhWPX:cut(1371,1381),s_4cPjb9:cut(3125,3142),s_1f6IJK:cut(5888,5905),s_01ifc0:cut(7400,7417)},
  194678:{s_15UJb1:cut(1243,1260),s_1jP0ZL:cut(3442,3459)},
- 194680:{s_3qRDgB:cut(3431,3448),s_0Kw39o:cut(7694,7711)},
+ 194680:{s_1oTw4C:cut(2277,2292),s_3qRDgB:cut(3431,3448),s_0Kw39o:cut(7694,7711)},
  // English commentary, 10–14 December. Multiple attempts after the same
  // restart share one interval. The opening goal of 194682 is at 9′ in the ISL feed.
  194681:{s_393jRR:cut(4055,4075),s_2E91ph:cut(6535,6554),s_1VSGjU:cut(6671,6689)},
@@ -116,6 +116,24 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // ISL 19 Dec · broadcast cues. Keep disputed minutes separate from the event feed.
+ ["194636","2354","FromCorner",3364,3379,"23′ · Córner de Inter Kashi"],
+ ["194636","2354","FromCorner",3496,3511,"25′ · Córner de Inter Kashi"],
+ ["194637","1101","FromCorner",1935,1950,"21′ · Córner de Churchill Brothers SC"],
+ ["194645","506","FromCorner",3296,3311,"27′ · Córner de Mumbai City FC"],
+ ["194645","1252","FromCorner",6238,6253,"58′ · Córner de Punjab FC"],
+ ["194645","1252","FromCorner",8346,8361,"90+3′ · Córner de Punjab FC"],
+ ["194653","505","FromCorner",3235,3250,"Córner de Chennaiyin FC · minuto en revisión"],
+ ["194653","505","FromCorner",3515,3530,"Córner de Chennaiyin FC · minuto en revisión"],
+ ["194672","504","FromCorner",7264,7279,"Córner de NorthEast United FC · minuto en revisión"],
+ ["194677","1101","FromCorner",2659,2674,"28′ · Córner de Churchill Brothers SC"],
+ ["194677","498","FromCorner",3538,3553,"44′ · Córner de Kerala Blasters FC"],
+ ["194677","1101","FromCorner",4877,4892,"47′ · Córner de Churchill Brothers SC"],
+ ["194677","1101","FromCorner",7149,7164,"84′ · Córner de Churchill Brothers SC"],
+ ["194680","656","FromCorner",1788,1803,"7′ · Córner de Bengaluru FC"],
+ ["194680","1874","FromCorner",2649,2664,"21′ · Córner de Mohun Bagan Super Giant"],
+ ["194680","1874","FromCorner",6967,6982,"74′ · Córner de Mohun Bagan Super Giant"],
+ ["194680","1874","FromCorner",7047,7062,"75′ · Córner de Mohun Bagan Super Giant"],
  // ISL 19 Dec · timings from broadcast commentary, cross-checked against corner log.
  ["194638","1874","FromCorner",2191,2206,"5′ · Córner de Mohun Bagan Super Giant"],
  ["194638","1874","FromCorner",3329,3344,"24′ · Córner de Mohun Bagan Super Giant"],
@@ -452,4 +470,31 @@ export function recordingCuts(match,offset,duration){
  }
  if(!cuts.size)throw Error("No hay tiempos de referencia para este partido.");
  return cuts;
+}
+
+export function cornerCoverage(matches,clips,lookup){
+ const counts=new Map();
+ for(const r of clips){
+  if(r.situation!=="FromCorner"||!r.times||!(r.local||r.video))continue;
+  const k=r.match.id+"/"+r.teamId;
+  counts.set(k,(counts.get(k)||0)+1);
+ }
+ const result={total:0,linked:0,missing:0,withoutCount:0,known:0,fixtures:[]};
+ for(const m of matches){
+  const c=lookup(m);
+  const totals=c?(c.totals||[c.h.length,c.a.length]):null;
+  if(c)result.known++;
+  const sides=[m.home,m.away].map((team,i)=>{
+   const n=counts.get(m.id+"/"+team.id)||0;
+   if(!totals){result.withoutCount+=n;return {team,n,total:null}}
+   result.total+=totals[i];
+   result.linked+=Math.min(n,totals[i]);
+   result.missing+=Math.max(0,totals[i]-n);
+   return {team,n,total:totals[i]};
+  });
+  const missing=totals?sides.reduce((sum,s)=>sum+Math.max(0,s.total-s.n),0):null;
+  result.fixtures.push({m,sides,missing});
+ }
+ result.fixtures.sort((a,b)=>(b.missing??-1)-(a.missing??-1));
+ return result;
 }

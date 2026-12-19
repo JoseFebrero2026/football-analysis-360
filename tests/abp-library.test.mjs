@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
+import {cornerCoverage,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,418);
+ assert.equal(playlist(rows).length,448);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -209,11 +209,11 @@ test("ISL · cada una de las 57 retransmisiones hasta el 17/12 tiene cortes para
   }
   if(m.date==="2026-12-17")assert.deepEqual(home.map(goalLabel).filter(Boolean),["GOL EN CONTRA"]);
  }
- assert.ok(keys.size>=441);
+ assert.ok(keys.size>=471);
 });
 
 test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
- for(const [id,home,away] of [["194637",3,5],["194644",6,6],["194661",6,6],["194674",11,2]]){
+ for(const [id,home,away] of [["194637",4,5],["194644",6,6],["194661",6,6],["194674",11,2]]){
   const m=matches.find(x=>x.id===id);
   for(const [club,total] of [[m.home,home],[m.away,away]]){
    const clips=playlist(actions([m],club.id,"FromCorner","for"));
@@ -231,4 +231,12 @@ test("ISL · siete partidos, intervalos separados para los saques sucesivos",()=
   assert.equal(corners.filter(r=>r.side==="against").length,a,id);
   for(let i=1;i<corners.length;i++)assert.ok(corners[i-1].times[1]<=corners[i].times[0],id);
  }
+});
+
+test("Cobertura · los cortes sin recuento y los excesos no compensan saques pendientes",()=>{
+ const [m,other]=matches;
+ const clip=(match,team)=>({match,teamId:team.id,video:"video",times:[10,30],situation:"FromCorner"});
+ const report=cornerCoverage([m,other],[clip(m,m.home),clip(m,m.home),clip(other,other.away),{...clip(m,m.away),times:null}],x=>x===m?{h:["7"],a:["8","9"]}:null);
+ assert.deepEqual([report.known,report.total,report.linked,report.missing,report.withoutCount],[1,3,1,2,1]);
+ assert.equal(report.fixtures[1].missing,null);
 });
