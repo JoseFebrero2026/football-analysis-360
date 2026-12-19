@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,331);
+ assert.equal(playlist(rows).length,365);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -209,5 +209,16 @@ test("ISL · cada una de las 57 retransmisiones hasta el 17/12 tiene cortes para
   }
   if(m.date==="2026-12-17")assert.deepEqual(home.map(goalLabel).filter(Boolean),["GOL EN CONTRA"]);
  }
- assert.ok(keys.size>=354);
+ assert.ok(keys.size>=388);
+});
+
+test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
+ for(const [id,home,away] of [["194637",3,5],["194644",6,6],["194661",6,6],["194674",11,2]]){
+  const m=matches.find(x=>x.id===id);
+  for(const [club,total] of [[m.home,home],[m.away,away]]){
+   const clips=playlist(actions([m],club.id,"FromCorner","for"));
+   assert.equal(clips.length,total,id+" "+club.name);
+   assert.deepEqual(clips.map(c=>c.key),playlist(actions([m],club===m.home?m.away.id:m.home.id,"FromCorner","against")).map(c=>c.key));
+  }
+ }
 });
