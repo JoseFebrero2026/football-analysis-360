@@ -451,7 +451,7 @@ export function actions(matches,team,kind="",side=""){
  return out;
 }
 export function playlist(rows){
- return rows.filter(r=>(r.local||r.video)&&r.times).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.times[0]-b.times[0]);
+ return rows.filter(r=>(r.local||r.video)&&r.times).sort((a,b)=>a.match.date.localeCompare(b.match.date)||String(a.match.id).localeCompare(String(b.match.id))||a.times[0]-b.times[0]);
 }
 export function link(r){
  return "https://www.youtube.com/watch?v="+r.video+(r.times?"&t="+r.times[0]+"s":"");
@@ -473,13 +473,22 @@ export function recordingCuts(match,offset,duration){
 }
 
 export function cornerCoverage(matches,clips,lookup){
- const counts=new Map();
+ const counts=new Map(),seen=new Set(),fixtures=new Map(matches.map(m=>[m.id,m]));
+ const result={total:0,linked:0,missing:0,withoutCount:0,known:0,fixtures:[],unmatched:0,duplicates:0,invalid:0};
  for(const r of clips){
   if(r.situation!=="FromCorner"||!r.times||!(r.local||r.video))continue;
+  const match=fixtures.get(r.match?.id);
+  if(!match)continue;
+  const [start,end]=r.times;
+  if(![match.home.id,match.away.id].includes(r.teamId)||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end-start>30){
+   result.invalid++;continue;
+  }
   const k=r.match.id+"/"+r.teamId;
+  const identity=JSON.stringify([k,r.local?.url||r.video,start,end]);
+  if(seen.has(identity)){result.duplicates++;continue}
+  seen.add(identity);
   counts.set(k,(counts.get(k)||0)+1);
  }
- const result={total:0,linked:0,missing:0,withoutCount:0,known:0,fixtures:[]};
  for(const m of matches){
   const c=lookup(m);
   const totals=c?(c.totals||[c.h.length,c.a.length]):null;
@@ -490,10 +499,12 @@ export function cornerCoverage(matches,clips,lookup){
    result.total+=totals[i];
    result.linked+=Math.min(n,totals[i]);
    result.missing+=Math.max(0,totals[i]-n);
+   result.unmatched+=Math.max(0,n-totals[i]);
    return {team,n,total:totals[i]};
   });
   const missing=totals?sides.reduce((sum,s)=>sum+Math.max(0,s.total-s.n),0):null;
-  result.fixtures.push({m,sides,missing});
+  const unmatched=totals?sides.reduce((sum,s)=>sum+Math.max(0,s.n-s.total),0):null;
+  result.fixtures.push({m,sides,missing,unmatched});
  }
  result.fixtures.sort((a,b)=>(b.missing??-1)-(a.missing??-1));
  return result;

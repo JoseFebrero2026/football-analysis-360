@@ -240,3 +240,27 @@ test("Cobertura · los cortes sin recuento y los excesos no compensan saques pen
  assert.deepEqual([report.known,report.total,report.linked,report.missing,report.withoutCount],[1,3,1,2,1]);
  assert.equal(report.fixtures[1].missing,null);
 });
+
+
+test("17/12 · recuento final de los dos partidos sin inventar minutos ni remates",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const inputs=[["IND_1_super-league_bcec4f584b4bb143bdd8","506","1874",[2,2],[8,10],8],["IND_1_super-league_ff1a7d04921efd0f2628","656","1102",[3,3],[10,4],3]];
+ const games=inputs.map(([id,h,a,score,totals,n])=>{
+  const entry=ledger[id];assert.equal(entry.date,"2026-12-17");assert.equal(entry.home,h);assert.equal(entry.away,a);assert.deepEqual(entry.score,score);assert.deepEqual(entry.totals,totals);assert.equal(entry.h,undefined);assert.equal(entry.a,undefined);
+  const m={id,date:entry.date,home:{id:h},away:{id:a},score,shots:null};assert.equal(playlist(actions([m],h,"FromCorner")).length,n);return m;
+ });
+ const report=cornerCoverage(games,games.flatMap(m=>playlist(actions([m],m.home.id))),m=>ledger[m.id]);
+ assert.deepEqual([report.known,report.total,report.linked,report.missing],[2,32,11,21]);
+});
+test("Cobertura · duplicados exactos, exceso e intervalo inválido no ocultan pendientes",()=>{
+ const m=matches[0];const clip=(team,start,end)=>({match:m,teamId:team.id,video:"video",times:[start,end],situation:"FromCorner"});
+ const a=clip(m.home,100,120),b=clip(m.home,200,220),bad=clip(m.away,300,331);
+ const report=cornerCoverage([m],[a,{...a},b,bad],()=>({totals:[1,2]}));
+ assert.deepEqual([report.total,report.linked,report.missing,report.unmatched,report.duplicates,report.invalid],[3,1,2,1,1,1]);
+ assert.equal(report.fixtures[0].unmatched,1);
+});
+test("Reproducción · agrupa por partido y mantiene el orden de cada retransmisión",()=>{
+ const m={id:"a",date:"2026-12-17"},n={id:"b",date:m.date};
+ const clip=(match,start)=>({match,video:"video",times:[start,start+10]});
+ assert.deepEqual(playlist([clip(n,20),clip(m,40),clip(m,10),clip(n,5)]).map(r=>[r.match.id,r.times[0]]),[["a",10],["a",40],["b",5],["b",20]]);
+});

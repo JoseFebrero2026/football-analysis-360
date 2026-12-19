@@ -1,4 +1,4 @@
-import {cornerCoverage,broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=corners19c";
+import {cornerCoverage,broadcasts,actions,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=corners19e";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -261,9 +261,11 @@ const cornerBook={
  "194685":{"date":"2026-12-13","home":"1101","away":"496","h":["33","45"],"a":["35","66","67","71","74","82","83","89","90+7"],"url":"https://www.totalcorner.com/stats/churchill-brothers-sc-vs-fc-goa/204741648","second":"https://gioscore.com/football/match/churchill-brothers-goa/19888241","score":[2,2]},
  "194686":{"date":"2026-12-14","home":"498","away":"1252","h":["24","58","58","90+6","90+7"],"a":["19","22","45"],"url":"https://www.netscores.com/football/punjab-fc-kerala-blasters-live-126695","second":"https://betmaansports.com/match/football/17212472/kerala-blasters-vs-punjab-fc/","score":[0,0]},
  "IND_1_super-league_25d0456c2c38f4294fb1":{"date":"2026-12-16","home":"505","away":"2354","score":[2,0],"h":["24"],"a":["56","85","86"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-inter-kashi-fc/204741658","second":"https://scorwave.com/football/match/chennaiyin-vs-inter-kashi-2026-12-16/"},
- "IND_1_super-league_7b05fe823a9b9bc4bf7b":{"date":"2026-12-16","home":"1499","away":"3234","score":[0,1],"h":["11","32","36","51","86","88"],"a":["7","12"],"url":"https://www.netscores.com/football/odisha-fc-sporting-club-delhi-live-249923","second":"https://www.scorestv.com/en/match/odisha-fc-sc-delhi-2749878/stats"}
+ "IND_1_super-league_7b05fe823a9b9bc4bf7b":{"date":"2026-12-16","home":"1499","away":"3234","score":[0,1],"h":["11","32","36","51","86","88"],"a":["7","12"],"url":"https://www.netscores.com/football/odisha-fc-sporting-club-delhi-live-249923","second":"https://www.scorestv.com/en/match/odisha-fc-sc-delhi-2749878/stats"},
+ "IND_1_super-league_bcec4f584b4bb143bdd8":{"date":"2026-12-17","home":"506","away":"1874","score":[2,2],"totals":[8,10],"url":"https://www.totalcorner.com/stats/mumbai-city-fc-vs-mohun-bagan-sg/204741666","second":"https://slott.com/bets/soccer/india/indian-super-league/1970324854689543-mumbai-city-mohun-bagan-sg","official":"https://www.indiansuperleague.com/matchcentre/194689"},
+ "IND_1_super-league_ff1a7d04921efd0f2628":{"date":"2026-12-17","home":"656","away":"1102","score":[3,3],"totals":[10,4],"url":"https://www.totalcorner.com/stats/bengaluru-vs-east-bengal-club/204741668","second":"https://www.flashscore.com/match/football/bengaluru-fc-tCnsmWKr/east-bengal-hh02MvfE/summary/stats/","official":"https://www.indiansuperleague.com/matchcentre/194691"}
 };
-const sourceNames={"www.mumbaicityfc.com":"Mumbai City FC","soccertonic.com":"SoccerTonic","www.youtube.com":"ISL","www.totalcorner.com":"TotalCorner","gioscore.com":"GioScore","www.netscores.com":"NetScores","www.besoccer.com":"BeSoccer","betmaansports.com":"Betmaan Sports","www.scorestv.com":"ScoresTV","scorwave.com":"Scorwave"};
+const sourceNames={"www.mumbaicityfc.com":"Mumbai City FC","soccertonic.com":"SoccerTonic","www.youtube.com":"ISL","www.totalcorner.com":"TotalCorner","gioscore.com":"GioScore","www.netscores.com":"NetScores","www.besoccer.com":"BeSoccer","betmaansports.com":"Betmaan Sports","www.scorestv.com":"ScoresTV","scorwave.com":"Scorwave","slott.com":"Slott","www.flashscore.com":"Flashscore","www.indiansuperleague.com":"ISL · Acta oficial"};
 const sourceName=url=>sourceNames[new URL(url).hostname]||new URL(url).hostname;
 function cornerEntry(m){
  const same=c=>c.date===m.date&&c.home===m.home.id&&c.away===m.away.id;
@@ -276,11 +278,12 @@ function leagueCorners(matches,clips,kind){
  if(kind&&kind!=="FromCorner")return;
  const report=cornerCoverage(matches,clips,cornerEntry);
  const detail=el("details",""),grid=el("div","");
- detail.append(el("summary",report.known?"Córners por partido · "+report.linked+" de "+report.total+" con corte estimado · "+report.missing+" pendientes":"Córners por partido · recuento pendiente"));
- detail.append(el("p","Recuento disponible en "+report.known+" de "+matches.length+" partidos. "+(report.withoutCount?report.withoutCount+" cortes adicionales sin recuento de referencia. ":"")+"Las cifras comparan cantidades por equipo. Los tiempos se estiman con la narración."));
- for(const {m,sides,missing} of report.fixtures){
+ detail.append(el("summary",report.known?"Córners por partido · "+report.linked+" de "+report.total+" por cantidad · "+report.missing+" pendientes":"Córners por partido · recuento pendiente"));
+ detail.append(el("p","Recuento disponible en "+report.known+" de "+matches.length+" partidos. "+(report.withoutCount?report.withoutCount+" cortes adicionales sin recuento de referencia. ":"")+"Las cifras comparan cantidades por equipo, no prueban una correspondencia individual. Los intervalos estimados están pendientes de revisión visual."));
+ if(report.unmatched||report.duplicates||report.invalid)detail.append(el("p",report.unmatched+" intervalos excedentes · "+report.duplicates+" duplicados exactos · "+report.invalid+" intervalos inválidos (no sumados)."));
+ for(const {m,sides,missing,unmatched} of report.fixtures){
   const card=el("div","");
-  card.append(el("strong",m.date+" · "+(missing===null?"Sin recuento":missing?missing+(missing===1?" pendiente":" pendientes"):"Cifras coincidentes")));
+  card.append(el("strong",m.date+" · "+(missing===null?"Sin recuento":missing?missing+(missing===1?" pendiente":" pendientes") :unmatched?"Exceso por contrastar":"Cantidad coincidente · pendiente de revisión")));
   if(m.id==="194653")card.append(el("p","Minutos y total local en revisión"));
   for(const {team,n,total} of sides){
    const link=el("a",team.name+" · "+n+(total===null?" cortes":" de "+total)+" ↗");
@@ -354,7 +357,7 @@ function showCorners(matches,team,kind,side,rows){
     }
    }
    for(const url of [c.url,c.second,c.halvesUrl,c.official,c.dispute,c.timeline,c.replay,c.review].filter(Boolean)){
-    const a=el("a",(url===c.review?"Revisar el "+c.pending+"′ en la retransmisión":sourceName(url)+(url===c.halvesUrl?" · por partes":url===c.official?" · lanzadores":url===c.replay?" · partido":url===c.timeline||url===c.url&&!c.totals&&!c.reconstructed?" · minutos":" · total"))+" ↗");
+    const a=el("a",(url===c.review?"Revisar el "+c.pending+"′ en la retransmisión":sourceName(url)+(url===c.halvesUrl?" · por partes":url===c.official?(c.dispute?" · lanzadores":" · resultado oficial"):url===c.replay?" · partido":url===c.timeline||url===c.url&&!c.totals&&!c.reconstructed?" · minutos":" · total"))+" ↗");
     a.href=url;a.target="_blank";a.rel="noopener";line.append(a);
    }
   }
@@ -419,7 +422,7 @@ async function init(){
   if(catalog.season==="2026/27")for(const item of catalog.matches){
    if(!item.replay||item.date<=advanced.cutoff||!item.video)continue;
    const home=clubs.find(c=>c.name===item.home),away=clubs.find(c=>c.name===item.away);
-   if(!home||!away||leagueMatches.some(m=>m.id===item.id||(m.home.id===home.id&&m.away.id===away.id)))continue;
+   if(!home||!away||leagueMatches.some(m=>m.id===item.id||(m.date===item.date&&m.home.id===home.id&&m.away.id===away.id)))continue;
    const known=cornerBook[item.id];
    const score=known?.date===item.date&&known.home===home.id&&known.away===away.id?known.score:null;
    leagueMatches.push({id:item.id,date:item.date,home,away,score,shots:null,resultOnly:true});
@@ -507,7 +510,7 @@ async function init(){
    const node=el("article","");node.id=r.key;
    const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":kinds[r.situation])+" · "+direction(r));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
-   if(r.times&&!r.local)node.append(el("small","Vídeo · intervalo estimado por narración"));
+   if(r.times&&!r.local)node.append(el("small","Vídeo · intervalo estimado por narración · revisión visual pendiente"));
    const bar=el("div","");bar.className="bar";
    if(r.times&&(!own||r.local)){
     const button=el("button","▶ Ver acción · "+displayTime(r.times[1]-r.times[0]));button.className="one";
@@ -561,10 +564,11 @@ async function init(){
   stop();recordings.delete(id);URL.revokeObjectURL(file.url);render();
  };
  $("recording").onchange=()=>{
-  const id=field("recordingMatch"),match=selectRivalSampleFixtures({advanced,team:field("team"),results,sampleMode:"all"}).find(m=>m.id===id);
+  const id=field("recordingMatch"),club=clubs.find(c=>c.name===field("team")),match=club?sample(club).find(m=>m.id===id):null;
   const file=$("recording").files[0],offset=$("offset").valueAsNumber;
   $("recording").value="";
-  if(!file||!match)return;
+  if(!file)return;
+  if(!match){$("loadNotice").textContent="Selecciona de nuevo el partido correspondiente.";return}
   const url=URL.createObjectURL(file),probe=document.createElement("video");
   const reject=message=>{URL.revokeObjectURL(url);$("loadNotice").textContent=message};
   $("loadNotice").textContent="Comprobando duración…";
