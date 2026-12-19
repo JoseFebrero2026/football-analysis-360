@@ -271,9 +271,9 @@ function cornerEntry(m){
  const c=cornerBook[m.id]||Object.values(cornerBook).find(same);
  return c&&m.score&&same(c)&&c.score.join()===m.score.join()?c:null;
 }
-function leagueCorners(matches,clips){
+function leagueCorners(matches,clips,kind){
  const panel=$("cornerBook");
- if(field("kind")&&field("kind")!=="FromCorner")return;
+ if(kind&&kind!=="FromCorner")return;
  const report=cornerCoverage(matches,clips,cornerEntry);
  const detail=el("details",""),grid=el("div","");
  detail.append(el("summary",report.known?"Córners por partido · "+report.linked+" de "+report.total+" con corte estimado · "+report.missing+" pendientes":"Córners por partido · recuento pendiente"));
@@ -487,7 +487,7 @@ async function init(){
    button.onclick=()=>{$("kind").value=key;$("timed").checked=true;render()};
    $("clipKinds").append(button);
   }
-  if(club)showCorners(matches,club.id,field("kind"),field("side"),rows);else leagueCorners(matches,available);
+  if(club)showCorners(matches,club.id,field("kind"),field("side"),rows);else leagueCorners(matches,available,field("kind"));
   // Keep the sporting list in fixture order, then by time for consecutive clips.
   rows.sort((a,b)=>b.match.date.localeCompare(a.match.date)||(a.times?.[0]??Infinity)-(b.times?.[0]??Infinity));
   const own=presentation;
