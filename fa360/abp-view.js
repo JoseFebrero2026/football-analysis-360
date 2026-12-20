@@ -1,4 +1,4 @@
-import {cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20b";
+import {cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20c";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -101,21 +101,28 @@ function frameFor(r,automatic){
  frame.src="https://www.youtube-nocookie.com/embed/"+r.video+"?"+params;
  return frame;
 }
-function localPlay(i,sequence,token){
- const r=queue[i],video=document.createElement("video");
- video.controls=true;video.playsInline=true;video.src=r.local.url;
+function localPlay(i,sequence,token,existing=null){
+ const r=queue[i],video=existing||document.createElement("video");
  const start=r.times[0];
- if(start>0){
-  video.currentTime=start;
-  video.onloadedmetadata=()=>{if(token===generation)video.currentTime=start};
-  video.onseeking=()=>{if(token===generation&&video.currentTime<start-0.1)video.currentTime=start};
+ if(!existing){
+  video.controls=true;video.playsInline=true;video.src=r.local.url;
+  $("screen").replaceChildren(video);$("screen").scrollIntoView({block:"center"});
  }
- $("screen").replaceChildren(video);$("screen").scrollIntoView({block:"center"});
+ video.onloadedmetadata=()=>{if(token===generation)video.currentTime=start};
+ video.onseeking=()=>{if(token===generation&&video.currentTime<start-0.1)video.currentTime=start};
+ if(existing||start>0)video.currentTime=start;
  $("status").textContent="Corte propio · "+displayTime(r.times[1]-start);
  let done=false;
  function finish(){
   if(done||token!==generation)return;
-  done=true;clearInterval(watch);video.pause();$("mark").hidden=true;
+  done=true;clearInterval(watch);$("mark").hidden=true;
+  // Keep the playing element and its user activation across cuts of the same file.
+  if(sequence&&queue[i+1]?.local?.url===r.local.url){
+   generation++;select(i+1);
+   localPlay(i+1,true,generation,video);
+   return;
+  }
+  video.pause();
   if(sequence&&queue[i+1])play(i+1,true,true);
   else {video.remove();$("status").textContent=sequence?"Fin de la selección.":"Fin de la acción."}
  }
@@ -132,6 +139,7 @@ function localPlay(i,sequence,token){
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,x)=>n+x.times[1]-x.times[0],0)));
   const button=document.getElementById(r.key)?.querySelector(".one");if(button)button.textContent="▶ Ver acción · "+displayTime(r.times[1]-start);
  };
+ if(existing&&!video.paused&&!video.ended){video.onplay();return}
  video.play().catch(()=>{if(token===generation&&!done)$("status").textContent="Toca ▶ para reproducir tu corte."});
 }
 async function play(i,automatic=true,sequence=false){

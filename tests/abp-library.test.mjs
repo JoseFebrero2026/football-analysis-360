@@ -276,6 +276,10 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
  assert.ok(report.linked>=477);
  assert.equal(report.missing,546-report.linked);
  for(const m of games){
+  const corners=playlist(actions([m],m.home.id,"FromCorner"));
+  for(let j=1;j<corners.length;j++){
+   assert.ok(corners[j-1].times[1]<=corners[j].times[0],"Solapamiento en "+m.id+" · "+corners[j].key);
+  }
   const local=recordingCuts(m,0,12000,(ms,t)=>[...actions(ms,t),...goals(ms,t)]);
   for(const g of goals([m],m.away.id)){
    assert.ok(g.times);
