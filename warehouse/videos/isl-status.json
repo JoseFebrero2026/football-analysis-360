@@ -2,14 +2,14 @@
   "schema": "fa360.isl-video-status-v1",
   "source": "Official ISL YouTube channel",
   "channel_id": "UCJk-aQ7NZtqYtpcqKDt_vZg",
-  "status": "ok",
-  "checked_at": "2026-12-19T19:41:59.141Z",
-  "last_attempt_at": "2026-12-19T19:41:59.141Z",
+  "status": "stale",
+  "checked_at": "2026-12-20T07:55:11.414Z",
+  "last_attempt_at": "2026-12-20T07:55:11.414Z",
   "last_success_at": "2026-12-19T19:41:59.141Z",
   "method": "official-channel-feed",
   "video_links": 154,
-  "metadata_rechecked": 15,
-  "retained": 139,
+  "metadata_rechecked": 0,
+  "retained": 154,
   "metadata_only": true,
   "playback_verified": false,
   "coverage": {
@@ -28,10 +28,10 @@
   "attempts": [
     {
       "method": "official-channel-feed",
-      "status": "ok",
-      "metadata_items": 15
+      "status": "unavailable",
+      "error": "YouTube metadata source HTTP 503"
     }
   ],
   "fallback_used": false,
-  "error": null
+  "error": "official-channel-feed: YouTube metadata source HTTP 503"
 }
