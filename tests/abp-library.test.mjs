@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
+import {pendingCorners,cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
@@ -286,4 +286,25 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
    assert.deepEqual(local.get(g.key),g.times);
   }
  }
+});
+
+test("Revisión móvil · separa las narraciones de los cortes y respeta edición, club y fase",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-17").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
+ const rows=games.flatMap(m=>actions([m],m.home.id));
+ const report=cornerCoverage(games,rows,m=>ledger[m.id]);
+ const all=pendingCorners(report);
+ assert.equal(new Set(all.map(x=>x.match.id)).size,33);
+ assert.equal(all.flatMap(x=>x.minutes).length,69);
+ assert.equal(all.flatMap(x=>x.refs).length,9);
+ assert.equal(playlist(all).length,0);
+ for(const entry of all)for(const [,lang,video,cue] of entry.refs){
+  assert.equal(video===broadcasts[entry.match.id],lang==="en");
+  assert.ok(Number.isInteger(cue)&&cue>0);
+ }
+ assert.equal(pendingCorners(report,"496","for").length,0);
+ assert.deepEqual(pendingCorners(report,"496","against").map(x=>x.match.id),["194679"]);
+ const fixture=report.fixtures.find(x=>x.m.id==="194679");
+ fixture.sides[0].n++;
+ assert.equal(pendingCorners(report,"496").length,0);
 });

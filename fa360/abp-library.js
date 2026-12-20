@@ -711,3 +711,68 @@ export function goals(matches,team,kind="",side=""){
  }
  return out;
 }
+
+// ISL audit 20 Dec 2026 · references for manual review only, separate from the playlist.
+// Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
+const reviewGroups=[
+ ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."],["82′","en","rU8gyfRF1ig",7636,"El narrador comenta el saque después de la contra."]]],
+ ["194674","1252",4,["8′","44′"],[["44′","en","rU8gyfRF1ig",4183,"Raposo prepara el envío."]]],
+ ["194637","506",10,["10′","10′","81′","90+3′"],[]],
+ ["194644","504",9,["19′","57′","90+6′"],[]],
+ ["194644","498",7,["90+4′"],[]],
+ ["194661","505",8,["90+2′"],[]],
+ ["194661","1102",9,["23′","55′","78′"],[]],
+ ["194660","2354",7,["minuto sin confirmar","90+3′"],[]],
+ ["194660","3234",3,["50′"],[]],
+ ["194666","1101",5,["29′","71′"],[]],
+ ["194666","1874",2,["90+5′"],[]],
+ ["194667","504",9,["47′","87′","68′ o 70′"],[]],
+ ["194671","505",5,["55′","60′"],[["55′","en","xwF77FCduk4",5356,"Envío de Stojanović."],["60′","en","xwF77FCduk4",5687,"Envío directo de Bhutia."]]],
+ ["194671","506",6,["90+6′"],[]],
+ ["194672","504",5,["5′","74′ o 90+4′"],[]],
+ ["194672","1252",3,["80′"],[]],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506",8,["66′"],[["66′","hi","6k4nJwr_Z-g",6685,"Remate de Čirković y parada de Kaith."]]],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","28′"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."],["28′","hi","6k4nJwr_Z-g",3316,"Remate de Thapa bloqueado por Čirković."]]],
+ ["194634","656",7,["87′"],[]],
+ ["194634","3234",1,["45′"],[]],
+ ["194636","2354",5,["28′","84′"],[]],
+ ["194640","1874",5,["63′","90+2′"],[]],
+ ["194642","656",3,["9′"],[]],
+ ["194642","505",7,["83′"],[]],
+ ["194643","1101",3,["15′"],[]],
+ ["194643","1102",1,["70′"],[]],
+ ["194652","656",11,["38′","49′"],[]],
+ ["194655","506",4,["87′"],[]],
+ ["194655","3234",6,["65′"],[]],
+ ["194663","506",4,["15′","44′"],[]],
+ ["194670","1102",7,["90+1′"],[]],
+ ["194670","1874",5,["26′"],[]],
+ ["194676","1874",5,["12′","84′"],[]],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′","87′"],[["87′","hi","cpv0NRryD3g",7868,"El narrador anuncia el córner antes del remate."]]],
+ ["194645","1252",4,["79′"],[]],
+ ["194648","1252",3,["67′"],[]],
+ ["194650","505",7,["81′"],[]],
+ ["194653","498",3,["54′"],[]],
+ ["194657","504",3,["72′"],[]],
+ ["194658","1874",12,["minuto sin confirmar"],[]],
+ ["194662","1102",9,["90+3′"],[]],
+ ["194664","505",5,["49′"],[]],
+ ["194668","1101",2,["57′"],[]],
+ ["194677","1101",6,["70′"],[]],
+ ["194679","1499",4,["90+3′ o 90+4′"],[]],
+ ["194680","1874",6,["58′"],[]]
+];
+export function pendingCorners(report,club="",side=""){
+ const fixtures=new Map(report.fixtures.map(f=>[f.m.id,f]));
+ const entries=[];
+ for(const [id,teamId,expected,minutes,refs] of reviewGroups){
+  const f=fixtures.get(id);
+  if(!f||club&&![f.m.home.id,f.m.away.id].includes(club))continue;
+  const attack=f.sides.find(s=>s.team.id===teamId);
+  if(!attack||attack.total!==expected||attack.total-attack.n!==minutes.length)continue;
+  const direction=teamId===club?"for":"against";
+  if(club&&side&&side!==direction)continue;
+  entries.push({match:f.m,team:attack.team,minutes,refs});
+ }
+ return entries;
+}

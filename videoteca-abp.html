@@ -26,7 +26,15 @@ article.current>.goal{border-radius:8px 8px 0 0}
 #rows article .jump{background:transparent;font-size:13px;font-weight:500;color:#45616e}
 #rows article .one{font-size:16px;padding:11px 16px}
 #rows article .bar{justify-content:flex-start}
-#cornerBook>details>summary{cursor:pointer;line-height:1.55;font-weight:700;color:#124b59}#cornerBook>details>div>div>a[href^="videoteca-abp"]{display:flex;align-items:center;min-height:44px;background:#eff6f7;padding:0 10px;border-radius:8px;margin-right:0;color:#124b59}</style>
+#cornerBook>details>summary{cursor:pointer;line-height:1.55;font-weight:700;color:#124b59}#cornerBook>details>div>div>a[href^="videoteca-abp"]{display:flex;align-items:center;min-height:44px;background:#eff6f7;padding:0 10px;border-radius:8px;margin-right:0;color:#124b59}
+#pendingReview{background:white;border-radius:12px;margin:12px 0;padding:6px 14px;color:#124b59}
+#pendingReview summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:700}
+#pendingReview>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;margin:10px 0}
+#pendingReview section{padding:12px;background:#eff6f7;border-radius:8px;overflow-wrap:anywhere}
+#pendingReview strong{display:block;margin-top:4px}
+#pendingReview iframe{width:100%;aspect-ratio:16/9;border:0}
+#pendingReview p{font-size:15px;margin:4px 0 10px}
+</style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="switchView" href="?view=goals" style="color:#ffda74">Ver goles</a><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
 <main><small>ISL · SOLO LIGA · 2026/27</small><h1>Cortes de balón parado</h1>
 <section id="filters">
@@ -35,7 +43,7 @@ article.current>.goal{border-radius:8px 8px 0 0}
 <label>Tipo de acción<select id="kind"><option value="">Todas las ABP</option></select></label>
 <label>Fase<select id="side"><option value="">Ambas</option><option value="for">A favor</option><option value="against">En contra</option></select></label>
 </section>
-<div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
+<div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><details id="pendingReview" hidden></details><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
 <div class="layout"><section class="stage">
 <div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Sin anuncios · mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
 <p class="fine" id="modeInfo">YouTube puede mostrar anuncios.</p>
@@ -54,4 +62,4 @@ article.current>.goal{border-radius:8px 8px 0 0}
 <details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
 <details><summary>Cómo interpretar la cobertura</summary><p id="coverageText" class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Las acciones identificadas solo por narración se presentan aparte. La secuencia incluye únicamente intervalos localizados. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Jugadas de la selección</h2><label><input id="timed" type="checkbox" checked> Solo acciones con corte</label></div><div id="rows"></div></section></div></main>
-<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261220-goals3"></script></html>
+<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261220-goals4"></script></html>

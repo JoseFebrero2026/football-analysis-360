@@ -1,4 +1,4 @@
-import {cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20c";
+import {pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20d";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -144,6 +144,7 @@ function localPlay(i,sequence,token,existing=null){
 }
 async function play(i,automatic=true,sequence=false){
  if(!queue[i]||(presentation&&!queue[i].local))return;
+ for(const open of document.querySelectorAll("#pendingReview details[open]"))open.open=false;
  stop();select(i);
  const token=generation;
  if(queue[i].local){localPlay(i,sequence,token);return}
@@ -308,6 +309,53 @@ function cornerEntry(m){
  // Result-only fixtures receive a different identifier when spatial data arrive.
  const c=cornerBook[m.id]||Object.values(cornerBook).find(same);
  return c&&m.score&&same(c)&&c.score.join()===m.score.join()?c:null;
+}
+function reviewPanel(matches,club,side,kind){
+ const panel=$("pendingReview");
+ panel.hidden=true;panel.replaceChildren();
+ if(goalMode||presentation||kind&&kind!=="FromCorner")return;
+ const report=cornerCoverage(matches,matches.flatMap(m=>actions([m],m.home.id,"FromCorner")),cornerEntry);
+ const entries=pendingCorners(report,club?.id,side);
+ if(!entries.length)return;
+ panel.hidden=false;
+ const n=entries.reduce((sum,e)=>sum+e.minutes.length,0);
+ const count=entries.filter(e=>e.refs.length).length;
+ panel.append(el("summary","Revisar córneres pendientes · "+n),
+  el("p","Minutos candidatos según los recuentos por equipo. Las referencias de narración están fuera de la secuencia automática."));
+ const grid=el("div","");
+ if(count&&count<entries.length){
+  const only=el("button","Grupos con narración · "+count);
+  only.setAttribute("aria-pressed","false");
+  only.onclick=()=>{
+   const enabled=only.getAttribute("aria-pressed")!=="true";
+   only.setAttribute("aria-pressed",String(enabled));
+   only.textContent=enabled?"Mostrar todos · "+entries.length:"Grupos con narración · "+count;
+   for(const card of grid.children)card.hidden=enabled&&card.dataset.narrated==="0";
+  };
+  panel.append(only);
+ }
+ for(const {match,team,minutes,refs} of entries){
+  const card=el("section","");
+  card.dataset.narrated=String(refs.length);
+  card.append(el("small",match.date+" · "+fixture(match)),el("strong",team.name+" · "+minutes.join(", ")));
+  for(const [minute,lang,video,cue,note] of refs){
+   const details=el("details","");
+   const title=minute+" · "+(lang==="hi"?"Hindi":"Inglés")+" · "+clock(cue);
+   details.append(el("summary","Revisar "+title),el("p",note+" Tramo orientativo de 30 s."));
+   details.ontoggle=()=>{
+    details.querySelector("iframe")?.remove();
+    if(!details.open||!details.isConnected||presentation)return;
+    stop();
+    for(const other of panel.querySelectorAll("details[open]"))if(other!==details)other.open=false;
+    const start=cue-(cue===7636?27:cue===7868?5:12);
+    details.append(frameFor({match,video,times:[start,start+30],description:title},false));
+   };
+   card.append(details);
+  }
+  grid.append(card);
+ }
+ panel.append(grid);
+ panel.ontoggle=()=>{if(!panel.open)for(const child of panel.querySelectorAll("details[open]"))child.open=false};
 }
 function leagueCorners(matches,clips,kind){
  const panel=$("cornerBook");
@@ -534,6 +582,7 @@ async function init(){
     button.onclick=()=>{$("side").value=value;render()};$("clipKinds").append(button);
    }
   }
+  reviewPanel(matches,club,field("side"),field("kind"));
   if(!goalMode && club)showCorners(matches,club.id,field("kind"),field("side"),rows);else if(!goalMode)leagueCorners(matches,available,field("kind"));
   // Keep the sporting list in fixture order, then by time for consecutive clips.
   rows.sort((a,b)=>b.match.date.localeCompare(a.match.date)||(a.times?.[0]??Infinity)-(b.times?.[0]??Infinity));
