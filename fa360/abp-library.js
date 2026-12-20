@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_377a1af9f62427b4eda8":"MTG0nBl4shk","IND_1_super-league_8a38b2e8562b367b8387":"v5Md055MEQo",
  "IND_1_super-league_bcec4f584b4bb143bdd8":"A-s9HrFOYUg",
  "IND_1_super-league_ff1a7d04921efd0f2628":"X4_IUjmxNNQ",
  194634:"gDI508P5F3g",
@@ -117,6 +118,32 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // 20/12 · Estimated from English commentary and match event logs.
+ ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",2741,2758,"30′ · Córner de Sporting Club Delhi"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",6653,6670,"76′ · Córner de Sporting Club Delhi"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",3612,3629,"44′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",5201,5218,"52′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",6165,6182,"68′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",6904,6921,"80′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7017,7034,"82′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7238,7255,"86′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7306,7323,"87′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","Penalty",7853,7870,"90+6′ · Penalti de Sebastián Gutiérrez",true],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",1076,1093,"5′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",2290,2307,"25′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",3443,3460,"44′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5020,5037,"54′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5722,5739,"65′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",2173,2190,"23′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",4632,4649,"48′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",6844,6861,"84′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",7011,7028,"87′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",7306,7323,"90+2′ · Córner de Kerala Blasters FC"],
+ ["194674","1252","FromCorner",4169,4186,"44′ · Córner de Punjab FC"],
+ ["194671","505","FromCorner",5340,5357,"55′ · Córner de Chennaiyin FC"],
+ ["194671","505","FromCorner",5670,5687,"60′ · Córner de Chennaiyin FC"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",6700,6717,"66′ · Córner de Mumbai City FC"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",7863,7880,"87′ · Córner de Bengaluru FC"],
  // 20 Dec · English commentary. Independent deliveries, no inferred shot.
  ["194640","1874","FromCorner",5978,5995,"51′ · Córner de Mohun Bagan · Dražić"],
  ["194642","505","FromCorner",3194,3213,"38′ · Córner de Chennaiyin"],
@@ -628,6 +655,7 @@ const goalStarts={
 };
 // Beneficiary, official title/description credit and start for games awaiting shot data.
 const recentGoals={
+ "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","71′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
  "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
  "IND_1_super-league_bcec4f584b4bb143bdd8": [
@@ -715,8 +743,9 @@ export function goals(matches,team,kind="",side=""){
 // ISL audit 20 Dec 2026 · references for manual review only, separate from the playlist.
 // Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
 const reviewGroups=[
- ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."],["82′","en","rU8gyfRF1ig",7636,"El narrador comenta el saque después de la contra."]]],
- ["194674","1252",4,["8′","44′"],[["44′","en","rU8gyfRF1ig",4183,"Raposo prepara el envío."]]],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499",6,["66′"],[]],
+ ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
+ ["194674","1252",4,["8′"],[]],
  ["194637","506",10,["10′","10′","81′","90+3′"],[]],
  ["194644","504",9,["19′","57′","90+6′"],[]],
  ["194644","498",7,["90+4′"],[]],
@@ -727,12 +756,10 @@ const reviewGroups=[
  ["194666","1101",5,["29′","71′"],[]],
  ["194666","1874",2,["90+5′"],[]],
  ["194667","504",9,["47′","87′","68′ o 70′"],[]],
- ["194671","505",5,["55′","60′"],[["55′","en","xwF77FCduk4",5356,"Envío de Stojanović."],["60′","en","xwF77FCduk4",5687,"Envío directo de Bhutia."]]],
  ["194671","506",6,["90+6′"],[]],
  ["194672","504",5,["5′","74′ o 90+4′"],[]],
  ["194672","1252",3,["80′"],[]],
- ["IND_1_super-league_bcec4f584b4bb143bdd8","506",8,["66′"],[["66′","hi","6k4nJwr_Z-g",6685,"Remate de Čirković y parada de Kaith."]]],
- ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","28′"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."],["28′","hi","6k4nJwr_Z-g",3316,"Remate de Thapa bloqueado por Čirković."]]],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","minuto sin confirmar"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."]]],
  ["194634","656",7,["87′"],[]],
  ["194634","3234",1,["45′"],[]],
  ["194636","2354",5,["28′","84′"],[]],
@@ -748,7 +775,7 @@ const reviewGroups=[
  ["194670","1102",7,["90+1′"],[]],
  ["194670","1874",5,["26′"],[]],
  ["194676","1874",5,["12′","84′"],[]],
- ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′","87′"],[["87′","hi","cpv0NRryD3g",7868,"El narrador anuncia el córner antes del remate."]]],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′"],[]],
  ["194645","1252",4,["79′"],[]],
  ["194648","1252",3,["67′"],[]],
  ["194650","505",7,["81′"],[]],
