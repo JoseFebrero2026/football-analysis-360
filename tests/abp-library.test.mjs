@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,448);
+ assert.equal(playlist(rows).length,469);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -52,7 +52,7 @@ test("Goa · los cortes narrados no se convierten en remates",()=>{
  }
 });
 test("Octubre · cortes por partido, sin contar dos veces el saque del 40′ de Kerala",()=>{
- for(const [id,n] of [["194642",7],["194643",2],["194649",10]]){
+ for(const [id,n] of [["194642",8],["194643",2],["194649",10]]){
   const m=matches.find(x=>x.id===id);
   const a=playlist(actions([m],m.home.id,"FromCorner"));
   const b=playlist(actions([m],m.away.id,"FromCorner"));
@@ -213,7 +213,7 @@ test("ISL · cada una de las 57 retransmisiones hasta el 17/12 tiene cortes para
 });
 
 test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
- for(const [id,home,away] of [["194637",4,5],["194644",6,6],["194661",6,6],["194674",11,2]]){
+ for(const [id,home,away] of [["194637",4,6],["194644",6,6],["194661",7,6],["194674",11,2]]){
   const m=matches.find(x=>x.id===id);
   for(const [club,total] of [[m.home,home],[m.away,away]]){
    const clips=playlist(actions([m],club.id,"FromCorner","for"));
@@ -253,7 +253,7 @@ test("Goles ISL · cada tanto se contabiliza una vez y cambia de sentido para el
   clips.push(...playlist(home));
  }
  assert.equal(games.length,57);
- assert.ok(clips.length>=64);
+ assert.equal(clips.length,165);
  assert.equal(new Set(clips.map(r=>r.video+"-"+r.times[0])).size,clips.length);
  for(const {times:[a,b]} of clips)assert.ok(a>=0&&b>a&&b-a<=30);
 });
@@ -265,4 +265,21 @@ test("Goa · las nueve jornadas tienen 17 goles a favor y 13 en contra con víde
   for(const r of rows)assert.deepEqual(recordingCuts(r.match,0,12000,goals).get(r.key),r.times);
  }
  assert.equal(new Set(goals(matches,"496").map(r=>r.match.id)).size,9);
+});
+
+test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-17").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
+ const rows=games.flatMap(m=>actions([m],m.home.id));
+ const report=cornerCoverage(games,rows,m=>ledger[m.id]);
+ assert.equal(report.total,546);
+ assert.ok(report.linked>=477);
+ assert.equal(report.missing,546-report.linked);
+ for(const m of games){
+  const local=recordingCuts(m,0,12000,(ms,t)=>[...actions(ms,t),...goals(ms,t)]);
+  for(const g of goals([m],m.away.id)){
+   assert.ok(g.times);
+   assert.deepEqual(local.get(g.key),g.times);
+  }
+ }
 });
