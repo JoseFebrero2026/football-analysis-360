@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {cornerCoverage,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
+import {cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
@@ -239,4 +239,30 @@ test("Cobertura · los cortes sin recuento y los excesos no compensan saques pen
  const report=cornerCoverage([m,other],[clip(m,m.home),clip(m,m.home),clip(other,other.away),{...clip(m,m.away),times:null}],x=>x===m?{h:["7"],a:["8","9"]}:null);
  assert.deepEqual([report.known,report.total,report.linked,report.missing,report.withoutCount],[1,3,1,2,1]);
  assert.equal(report.fixtures[1].missing,null);
+});
+
+test("Goles ISL · cada tanto se contabiliza una vez y cambia de sentido para el rival",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-17").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
+ const clips=[];
+ for(const m of games){
+  const home=goals([m],m.home.id),away=goals([m],m.away.id);
+  assert.deepEqual(["for","against"].map(side=>home.filter(r=>r.side===side).length),m.score,m.id);
+  assert.deepEqual(home.map(r=>r.key),away.map(r=>r.key));
+  for(const [i,r] of home.entries())assert.notEqual(goalLabel(r),goalLabel(away[i]));
+  clips.push(...playlist(home));
+ }
+ assert.equal(games.length,57);
+ assert.ok(clips.length>=64);
+ assert.equal(new Set(clips.map(r=>r.video+"-"+r.times[0])).size,clips.length);
+ for(const {times:[a,b]} of clips)assert.ok(a>=0&&b>a&&b-a<=30);
+});
+test("Goa · las nueve jornadas tienen 17 goles a favor y 13 en contra con vídeo",()=>{
+ for(const [side,n] of [["for",17],["against",13]]){
+  const rows=goals(matches,"496","",side);
+  assert.equal(rows.length,n);
+  assert.equal(playlist(rows).length,n);
+  for(const r of rows)assert.deepEqual(recordingCuts(r.match,0,12000,goals).get(r.key),r.times);
+ }
+ assert.equal(new Set(goals(matches,"496").map(r=>r.match.id)).size,9);
 });

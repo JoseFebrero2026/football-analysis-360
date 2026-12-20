@@ -116,6 +116,24 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // ISL 20 Dec · English replay commentary, 17 Dec fixtures. Estimated intervals.
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",3114,3132,"23′ · Mumbai"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",3977,3997,"37′ · Mumbai"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",6145,6165,"57′ · Mumbai"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",3339,3358,"27′ · Mohun Bagan"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",3716,3732,"33′ · Mohun Bagan"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",8549,8570,"90+7′ · Mohun Bagan"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",2564,2583,"19′ · Bengaluru"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",6224,6243,"60′ · Bengaluru"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",6276,6296,"61′ · Bengaluru"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",7770,7789,"86′ · Bengaluru"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",7814,7835,"86′ · Bengaluru"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","1102","FromCorner",4411,4431,"45+4′ · East Bengal"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","1102","FromCorner",7516,7536,"82′ · East Bengal"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FreeKick",1921,1941,"Mumbai · Disparo a puerta"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FreeKick",3688,3707,"Mohun Bagan · Disparo directo"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FreeKick",7584,7603,"Mohun Bagan · Disparo a la barrera"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","SetPiece",8262,8283,"Bengaluru · Centro de Martínez"],
  // ISL 19 Dec · broadcast cues. Keep disputed minutes separate from the event feed.
  ["194636","2354","FromCorner",3364,3379,"23′ · Córner de Inter Kashi"],
  ["194636","2354","FromCorner",3496,3511,"25′ · Córner de Inter Kashi"],
@@ -459,10 +477,10 @@ export function link(r){
 
 // Match only a user-selected recording of the same broadcast. Never extrapolate
 // from the game clock or substitute another fixture when a source is missing.
-export function recordingCuts(match,offset,duration){
+export function recordingCuts(match,offset,duration,select=actions){
  if(!Number.isSafeInteger(offset)||!Number.isFinite(duration)||duration<=0)throw Error("Comprueba la duración del archivo y la diferencia de tiempo.");
  const cuts=new Map();
- for(const row of actions([match],match.home.id)){
+ for(const row of select([match],match.home.id)){
   if(!row.times)continue;
   const [start,end]=row.times.map(t=>t+offset);
   if(start<0||end>duration||end<=start||end-start>30)throw Error("Los tiempos no encajan en el archivo. Comprueba el partido y la diferencia en segundos.");
@@ -497,4 +515,139 @@ export function cornerCoverage(matches,clips,lookup){
  }
  result.fixtures.sort((a,b)=>(b.missing??-1)-(a.missing??-1));
  return result;
+}
+
+// Official English ISL replays, reviewed 20 Dec. Start seconds from commentary,
+// never calculated from match minutes. Keep goal-only windows out of ABP counts.
+const goalStarts={
+ "194635": {
+  "s_22ewuU": 5900,
+  "s_40v8an": 6601
+ },
+ "194651": {
+  "s_3jYn47": 6116,
+  "s_2MA9sK": 8728
+ },
+ "194656": {
+  "s_21p7CP": 2940,
+  "s_4QjNiP": 4913,
+  "s_4VLaL2": 5800
+ },
+ "194659": {
+  "s_2Otvup": 2638,
+  "s_0FTLaz": 2944,
+  "s_133b8n": 8541
+ },
+ "194665": {
+  "s_2gxlJw": 1410
+ },
+ "194669": {
+  "s_4ZmiU8": 4772,
+  "s_1y72I1": 6034,
+  "s_1qINQa": 6813,
+  "s_0r5BuC": 7628
+ },
+ "194675": {
+  "s_3Vm4U0": 7580,
+  "s_1ChLva": 8514
+ },
+ "194679": {
+  "s_00yDGX": 1428,
+  "s_3H5ZEM": 1844,
+  "s_16efyf": 2504,
+  "s_3MMr9g": 3570,
+  "s_3lhv9r": 5935,
+  "s_2AGJR2": 6226,
+  "s_15WWQr": 6540,
+  "s_0Ielwm": 7208
+ },
+ "194685": {
+  "s_04tWK5": 2365,
+  "s_16k4YA": 3895
+ }
+};
+// Beneficiary, official title/description credit and start for games awaiting shot data.
+const recentGoals={
+ "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
+ "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
+ "IND_1_super-league_bcec4f584b4bb143bdd8": [
+  [
+   "1874",
+   "7′ · Mehtab Singh",
+   2111
+  ],
+  [
+   "506",
+   "9′ · Mehtab Singh · propia puerta",
+   2281
+  ],
+  [
+   "506",
+   "24′ · Wilmar Jordán Gil",
+   3156
+  ],
+  [
+   "1874",
+   "61′ · Miguel Figueira",
+   6431
+  ]
+ ],
+ "IND_1_super-league_ff1a7d04921efd0f2628": [
+  [
+   "656",
+   "15′ · Mihailo Perović",
+   2357
+  ],
+  [
+   "1102",
+   "23′ · Dani Ramírez",
+   2836
+  ],
+  [
+   "1102",
+   "29′ · Raynier Fernandes",
+   3199
+  ],
+  [
+   "1102",
+   "37′ · Mohammed Asif Khan",
+   3652
+  ],
+  [
+   "656",
+   "45+4′ · Vinith Venkatesh",
+   4157
+  ],
+  [
+   "656",
+   "71′ · Mihailo Perović",
+   6895
+  ]
+ ]
+};
+export function goals(matches,team,kind="",side=""){
+ const out=[];
+ for(const m of matches){
+  if(![m.home.id,m.away.id].includes(team))continue;
+  const add=(id,beneficiary,description,times)=>{
+   const direction=beneficiary===team?"for":"against";
+   if(side&&side!==direction)return;
+   out.push({id,key:m.id+"-goal-"+id,teamId:beneficiary,side:direction,description,match:m,video:broadcasts[m.id],times,goal:true,situation:"Goal"});
+  };
+  const pending=recentGoals[m.id];
+  if(pending&&!m.shots?.length){
+   for(const [club,title,start] of pending)add("cue"+start,club,title,[start,start+30]);
+   continue;
+  }
+  for(const s of m.shots||[]){
+   if(!s.goal)continue;
+   const club=s.ownGoal?(s.teamId===m.home.id?m.away.id:m.home.id):s.teamId;
+   const start=goalStarts[m.id]?.[s.id];
+   const key=m.id==="194641"&&s.id==="s_0dgM0F"?"s_3XN6Ye":s.id;
+   const times=start!=null?[start,start+30]:windows[m.id]?.[key];
+   const title=s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′ · "+(s.playerName||"Autor sin confirmar")+(s.ownGoal?" · propia puerta":"");
+   add(s.id,club,title,times);
+  }
+ }
+ return out;
 }
