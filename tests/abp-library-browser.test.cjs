@@ -12,7 +12,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"Pk5JUphLm5o");
  await wait('window.startedMuted===true');
- assert.equal(await evaluate('new URL(window.frameSrc).hostname'),"www.youtube.com");
+ assert.equal(await evaluate('new URL(window.frameSrc).hostname'),"www.youtube-nocookie.com");
  assert.equal(await evaluate('new URL(window.frameSrc).searchParams.has("autoplay")'),false);
  await evaluate("window.blockStart()");
  assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
@@ -48,7 +48,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
  await evaluate('window.shotClock=0;document.querySelector("#play").click();document.querySelector("#direct").click()');
  const manual=await evaluate('document.querySelector("#screen iframe").src');
- assert.equal(new URL(manual).hostname,"www.youtube.com");
+ assert.equal(new URL(manual).hostname,"www.youtube-nocookie.com");
  assert.match(manual,/qg-2RG0C8Ck.*start=3519&end=3541&playsinline=1/);
  assert.doesNotMatch(manual,/autoplay|enablejsapi/);
  assert.match(await evaluate('document.querySelector("#source").href'),/qg-2RG0C8Ck&t=3519s/);
@@ -216,3 +216,14 @@ test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el v
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=2'));
  assert.ok(await evaluate('[...document.querySelectorAll("article .tag")].every(x=>x.innerText.includes("Saque de banda"))'));
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+test("Videoteca · goles de Goa y filtros por sentido",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa",async({evaluate,wait})=>{
+ await wait('document.querySelector("article .one")!==null');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),30);
+ for(const [side,n] of [["for",17],["against",13]]){
+  await evaluate('document.getElementById("side").value="'+side+'";document.getElementById("side").dispatchEvent(new Event("change",{bubbles:true}));true');
+  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),n);
+  assert.equal(await evaluate('document.querySelectorAll("article .goal.against").length'),side==="for"?0:n);
+ }
+ assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube]").length'),0);
+}));
