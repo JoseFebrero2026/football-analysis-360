@@ -315,3 +315,50 @@ test("Goles tras córner · móvil, propia puerta, enlaces y selección de Goa",
  assert.equal(await count(),0);
  assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube], .jump, .actionLink").length'),0);
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+const offlineISL=`window.fetch=new Proxy(window.fetch,{apply(target,self,args){
+ return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)
+}});
+Object.defineProperty(navigator,"clipboard",{value:{writeText:async url=>{window.copied=url}}});`;
+test("Móvil · repetición sin tiempo, 0–0 sin goles y copia con inicio sin salir de la página",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=Mumbai+City+FC&scope=last1",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:375,height:812,deviceScaleFactor:2,mobile:true});
+ const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+ await wait('document.querySelector("#uncovered button")!=null');
+ assert.match(await evaluate('document.querySelector("#uncovered").innerText'),/38′ · Noufal/);
+ assert.match(await evaluate('document.querySelector("#summary").innerText'),/0 cortes de 1 gol/);
+ assert.ok(await evaluate('document.querySelector("#play").disabled'));
+ await evaluate('document.querySelector("#uncovered button").click()');
+ assert.equal(await evaluate('window.copied'),"https://www.youtube.com/watch?v=SxeRmJxI30c");
+ assert.equal(await evaluate('document.querySelector("iframe")'),null);
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.ok(await evaluate('document.querySelector("#uncovered").hidden && !document.querySelector(".browserCopy")'));
+ await evaluate('document.querySelector("#online").click()');
+ await set("team","Odisha FC");
+ assert.match(await evaluate('document.querySelector("#uncovered").innerText'),/Partido sin goles/);
+ await set("team","FC Goa");
+ await evaluate('document.querySelector("article details").open=true;document.querySelector("article .browserCopy button").click()');
+ assert.equal(await evaluate('window.copied'),await evaluate('document.querySelector("article .jump").href'));
+ assert.match(await evaluate('window.copied'),/&t=\d+s$/);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ await set("team","");await set("scope","all");
+ assert.match(await evaluate('document.querySelector("#summary").textContent'),/168 cortes de 169 goles registrados/);
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.match(await evaluate('document.querySelector("#summary").textContent'),/59 de 60 partidos/);
+ assert.match(await evaluate('document.querySelector("#cornerBook").textContent'),/511 de 569/);
+},offlineISL));
+
+test("Partidos completos · fecha fija, restablecer filtros y copia manual si se deniega el portapapeles",{skip:!chrome,timeout:60000},async()=>withPage("partidos-isl.html?view=full&scope=IND_1_super-league_3a9fc810405b0ac899ef",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:375,height:812,deviceScaleFactor:2,mobile:true});
+ await wait('document.querySelector("#list .browserCopy button")!=null');
+ assert.equal(await evaluate('document.querySelector("#day").value'),"2026-12-21");
+ assert.equal(await evaluate('document.querySelectorAll("#list article").length'),1);
+ assert.match(await evaluate('document.querySelector("#list").textContent'),/Mumbai City FC.*Inter Kashi.*Ver partido/);
+ await evaluate('document.querySelector("#list .browserCopy button").click()');
+ await wait('document.querySelector("#list input[readonly]")!=null');
+ assert.equal(await evaluate('document.querySelector("#list input").value'),"https://www.youtube.com/watch?v=SxeRmJxI30c");
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ await evaluate('document.querySelector("#clear").click()');
+ assert.equal(await evaluate('document.querySelectorAll("#list article").length'),60);
+ assert.match(await evaluate('document.querySelector("#count").textContent'),/60 de 60.*60 repeticiones/);
+},`const RealDate=Date;window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:["2026-12-21T16:00:00Z"]))}};
+ Object.defineProperty(navigator,"clipboard",{value:{writeText:async()=>{throw Error("denied")}}});`));

@@ -405,3 +405,26 @@ test("NorthEast–Punjab · falta del 72′, dos saques locales y dos saques vis
  assert.equal(actions([m],"1252","FromCorner","for").filter(x=>x.minute===86&&!x.times).length,2);
  assert.deepEqual(m.shots,before);
 });
+
+test("21/12 · 60 repeticiones y el acta de Mumbai sin inventar segundos de vídeo",()=>{
+ const catalog=JSON.parse(readFileSync(new URL("../data/verified/isl-streams.json",import.meta.url)));
+ const games=catalog.matches.filter(m=>m.replay&&m.date<="2026-12-21");
+ assert.equal(games.length,60);
+ assert.equal(new Set(games.map(m=>m.video)).size,60);
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const item=games.find(m=>m.video==="SxeRmJxI30c");
+ const c=ledger[item.id];
+ assert.deepEqual([c.home,c.away,c.score,c.h,c.a],["506","2354",[1,0],["2","88"],["90"]]);
+ const m={...item,home:{id:c.home},away:{id:c.away},score:c.score,shots:null};
+ const rows=goals([m],c.home);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].video,item.video);
+ assert.equal(rows[0].side,"for");
+ assert.match(rows[0].description,/38′ · Noufal/);
+ assert.equal(goals([m],c.away)[0].side,"against");
+ assert.equal(playlist(rows).length,0);
+ assert.equal(playlist(actions([m],c.home)).length,0);
+ const report=cornerCoverage([m],[],()=>c);
+ assert.deepEqual([report.total,report.missing],[3,3]);
+ assert.deepEqual(pendingCorners(report,c.home).map(x=>x.minutes.length),[2,1]);
+});

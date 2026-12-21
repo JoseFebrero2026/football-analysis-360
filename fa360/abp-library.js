@@ -1,5 +1,6 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_3a9fc810405b0ac899ef":"SxeRmJxI30c",
  "IND_1_super-league_377a1af9f62427b4eda8":"MTG0nBl4shk","IND_1_super-league_8a38b2e8562b367b8387":"v5Md055MEQo",
  "IND_1_super-league_bcec4f584b4bb143bdd8":"A-s9HrFOYUg",
  "IND_1_super-league_ff1a7d04921efd0f2628":"X4_IUjmxNNQ",
@@ -687,6 +688,7 @@ const goalStarts={
 };
 // Beneficiary, official title/description credit and start for games awaiting shot data.
 const recentGoals={
+ "IND_1_super-league_3a9fc810405b0ac899ef":[["506","38′ · Noufal P. N. · Asistencia de Puipuia",null]],
  "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","71′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
  "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
@@ -756,7 +758,10 @@ export function goals(matches,team,kind="",side=""){
   };
   const pending=recentGoals[m.id];
   if(pending&&!m.shots?.length){
-   for(const [club,title,start] of pending)add("cue"+start,club,title,[start,start+30]);
+   for(const [i,[club,title,start]] of pending.entries()){
+    const timed=Number.isInteger(start)&&start>=0;
+    add(timed?"cue"+start:"pending"+i,club,title,timed?[start,start+30]:undefined);
+   }
    continue;
   }
   for(const s of m.shots||[]){
@@ -777,6 +782,8 @@ export function goals(matches,team,kind="",side=""){
 // Each broadcast has its own clock. Never carry an offset across languages.
 // Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
 const reviewGroups=[
+ ["IND_1_super-league_3a9fc810405b0ac899ef","506",2,["2′","88′"],[]],
+ ["IND_1_super-league_3a9fc810405b0ac899ef","2354",1,["90′"],[]],
  ["194674","1102",14,["46′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
  ["194674","1252",4,["8′"],[]],
  ["194637","506",10,["10′","10′","90+3′"],[
