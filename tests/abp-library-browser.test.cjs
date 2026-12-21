@@ -233,3 +233,19 @@ test("Videoteca · goles de Goa y filtros por sentido",{skip:!chrome,timeout:600
  }
  assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube]").length'),0);
 }));
+
+test("Videoteca · retomar respeta los filtros y el origen del vídeo",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("article .one").length===30');
+ const click=selector=>evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
+ await click("#play");
+ await click("#next");
+ assert.equal(await evaluate('document.querySelector("#resume").textContent'),"▶ Retomar · 2 / 30");
+ await click("#localOnly");
+ assert.ok(await evaluate('document.querySelector("#resume").hidden'));
+ await click("#online");
+ await evaluate('document.querySelector("#side").value="for";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}));true');
+ assert.ok(await evaluate('document.querySelector("#resume").hidden'));
+ await evaluate('document.querySelector("#side").value="";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}));true');
+ await click("#resume");
+ assert.match(await evaluate('document.querySelector("#now").textContent'),/^2 \/ 30/);
+}, "window.YT={Player:class {destroy(){}}}"));

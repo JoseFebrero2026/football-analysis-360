@@ -81,8 +81,25 @@ function stop(){
  $("prev").disabled=$("next").disabled=true;
  $("status").textContent="";
 }
+// Store only the action ID and source type. Never persist files or blob URLs.
+let progressKey="";
+function updateResume(row){
+ const button=$("resume");
+ button.hidden=true;button.onclick=null;
+ try{
+  if(row===null){sessionStorage.removeItem(progressKey);return}
+  if(row)sessionStorage.setItem(progressKey,JSON.stringify([row.key,!!row.local]));
+  const saved=JSON.parse(sessionStorage.getItem(progressKey));
+  if(!Array.isArray(saved))return;
+  const index=queue.findIndex(r=>r.key===saved[0]&&!!r.local===saved[1]);
+  if(index<0||queue.length<2)return;
+  button.textContent="▶ Retomar · "+(index+1)+" / "+queue.length;
+  button.onclick=()=>play(index,true,true);
+  button.hidden=false;
+ }catch{/* Storage may be disabled in private browsing. */}
+}
 function select(i){
- pos=i;const r=queue[i];
+ pos=i;const r=queue[i];updateResume(r);
  $("now").textContent=(i+1)+" / "+queue.length+" · "+fixture(r.match)+" · "+label(r);
  badge($("now"),r);
  if(!r.local){$("source").textContent="Abrir en YouTube · "+clock(r.times[0])+" ↗";$("source").href=link(r);$("source").hidden=false}
@@ -124,7 +141,7 @@ function localPlay(i,sequence,token,existing=null){
   }
   video.pause();
   if(sequence&&queue[i+1])play(i+1,true,true);
-  else {video.remove();$("status").textContent=sequence?"Fin de la selección.":"Fin de la acción."}
+  else {if(sequence)updateResume(null);video.remove();$("status").textContent=sequence?"Fin de la selección.":"Fin de la acción."}
  }
  function check(){if(video.currentTime>=r.times[1]-0.05)finish()}
  video.ontimeupdate=check;video.onended=finish;
@@ -174,6 +191,7 @@ async function play(i,automatic=true,sequence=false){
   if(!current()||!started||finished)return;
   started=false;clearTimeout(timer);clearInterval(watch);
   if(!sequence||pos+1>=queue.length){
+   if(sequence)updateResume(null);
    finished=true;generation++;player=null;p.destroy();$("screen").replaceChildren();$("direct").hidden=true;
    $("status").textContent=sequence?"Fin de la selección.":"Fin de la acción.";return
   }
@@ -597,6 +615,8 @@ async function init(){
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+resultText(matches[0]):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Datos de remate hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
+  progressKey="fa360.isl.resume."+JSON.stringify([goalMode,presentation,field("team"),field("scope"),field("kind"),field("side"),$("timed").checked]);
+  updateResume();
   $("play").disabled=!queue.length;
   $("now").textContent=queue.length?"Reproducción seguida · "+(club?.name||"Toda la liga"):own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
   let focused;
