@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-20T19:45:20.552Z",
-  "source_results_through": "2026-12-17",
-  "latest_result_date": "2026-12-17",
-  "match_count": 57,
+  "checked_at": "2026-12-21T08:29:12.322Z",
+  "source_results_through": "2026-12-20",
+  "latest_result_date": "2026-12-20",
+  "match_count": 59,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-20T19:45:20.552Z",
-        "results_through": "2026-12-17"
+        "checked_at": "2026-12-21T08:29:12.322Z",
+        "results_through": "2026-12-20"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1641,6 +1641,62 @@
         "home_yellow": 3,
         "away_yellow": 3
       }
+    },
+    {
+      "id": "IND_1_super-league_377a1af9f62427b4eda8",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "home": "Sporting Club Delhi",
+      "away": "Churchill Brothers SC",
+      "home_id": "3234",
+      "away_id": "1101",
+      "source_home": "Sporting Club Delhi",
+      "source_away": "Churchill Brothers",
+      "home_goals": 1,
+      "away_goals": 2,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": 12,
+        "away_shots": 20,
+        "home_target": 3,
+        "away_target": 8,
+        "home_corners": 2,
+        "away_corners": 7,
+        "home_fouls": 18,
+        "away_fouls": 14,
+        "home_yellow": 2,
+        "away_yellow": 3
+      }
+    },
+    {
+      "id": "IND_1_super-league_8a38b2e8562b367b8387",
+      "date": "2026-12-20",
+      "time": "15:00",
+      "home": "Odisha FC",
+      "away": "Kerala Blasters FC",
+      "home_id": "1499",
+      "away_id": "498",
+      "source_home": "Odisha FC",
+      "source_away": "Kerala Blasters FC",
+      "home_goals": 0,
+      "away_goals": 0,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 10,
+        "home_target": 6,
+        "away_target": 3,
+        "home_corners": 6,
+        "away_corners": 5,
+        "home_fouls": 17,
+        "away_fouls": 14,
+        "home_yellow": 4,
+        "away_yellow": 2
+      }
     }
   ],
   "teams": [
@@ -1669,13 +1725,13 @@
     {
       "isl_club_id": "1101",
       "team": "Churchill Brothers SC",
-      "played": 9,
-      "wins": 2,
+      "played": 10,
+      "wins": 3,
       "draws": 1,
       "losses": 6,
-      "goals_for": 9,
-      "goals_against": 22,
-      "points": 7
+      "goals_for": 11,
+      "goals_against": 23,
+      "points": 10
     },
     {
       "isl_club_id": "1102",
@@ -1713,13 +1769,13 @@
     {
       "isl_club_id": "498",
       "team": "Kerala Blasters FC",
-      "played": 8,
+      "played": 9,
       "wins": 3,
-      "draws": 4,
+      "draws": 5,
       "losses": 1,
       "goals_for": 11,
       "goals_against": 8,
-      "points": 13
+      "points": 14
     },
     {
       "isl_club_id": "1874",
@@ -1757,13 +1813,13 @@
     {
       "isl_club_id": "1499",
       "team": "Odisha FC",
-      "played": 7,
+      "played": 8,
       "wins": 0,
-      "draws": 2,
+      "draws": 3,
       "losses": 5,
       "goals_for": 8,
       "goals_against": 14,
-      "points": 2
+      "points": 3
     },
     {
       "isl_club_id": "1252",
@@ -1779,12 +1835,12 @@
     {
       "isl_club_id": "3234",
       "team": "Sporting Club Delhi",
-      "played": 9,
+      "played": 10,
       "wins": 3,
       "draws": 4,
-      "losses": 2,
-      "goals_for": 15,
-      "goals_against": 12,
+      "losses": 3,
+      "goals_for": 16,
+      "goals_against": 14,
       "points": 13
     }
   ]
