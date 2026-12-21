@@ -1,4 +1,4 @@
-import {pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20e";
+import {recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals20f";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -543,12 +543,12 @@ async function init(){
   $("seasonVideos").href="partidos-isl.html?view=full&"+new URLSearchParams({team:field("team"),scope:field("scope")});
   $("cornerBook").hidden=true;showClub(club);
   $("games").hidden=false;$("fixtures").replaceChildren();$("back").href="informe-rival-isl.html";
-  $("libraryFiles").hidden=!club;
+  $("libraryFiles").hidden=false;
   const hasFiles=localFiles.size+recordings.size>0;
   $("mode").hidden=false;
   $("localOnly").setAttribute("aria-pressed",String(presentation));
   $("online").setAttribute("aria-pressed",String(!presentation));
-  $("modeInfo").textContent=presentation?(hasFiles?"Solo archivos del dispositivo. Las jugadas sin archivo quedan fuera de la reproducción.":club?"Sin anuncios de YouTube. Vincula una grabación autorizada o un corte para empezar.":"Sin anuncios de YouTube. Elige un equipo y vincula una grabación autorizada."):"YouTube con privacidad mejorada puede mostrar anuncios. Para ver sin anuncios de YouTube, selecciona un equipo y vincula una grabación propia.";
+  $("modeInfo").textContent=presentation?(hasFiles?"Solo archivos del dispositivo. Las jugadas sin archivo quedan fuera de la reproducción.":club?"Sin anuncios de YouTube. Vincula una grabación autorizada o un corte para empezar.":"Sin anuncios de YouTube. Vincula una grabación autorizada."):"YouTube con privacidad mejorada puede mostrar anuncios. Para ver sin anuncios de YouTube, vincula una grabación propia.";
   const scope=field("scope"),single=/^\d+$/.test(scope),daily=scope.startsWith("IND_1_");
   const pool=sample(club);
   const matches=single||daily?pool.filter(m=>m.id===scope):pool.slice(0,Number(scope.slice(4))||pool.length);
@@ -556,8 +556,8 @@ async function init(){
   for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+resultText(m)+(m.resultOnly&&m.score?" · Remates pendientes":"")));
   const before=field("recordingMatch");
   $("recordingMatch").replaceChildren(new Option("Selecciona el partido",""));
-  if(club)for(const m of matches)if(recordings.has(m.id)||selectRows([m],club.id).some(r=>r.times))
-   $("recordingMatch").add(new Option(m.date+" · "+fixture(m),m.id));
+  for(const m of matches)if(recordings.has(m.id)||selectRows([m],m.home.id).some(r=>r.times))
+   $("recordingMatch").add(new Option((recordings.has(m.id)?"✓ ":"")+m.date+" · "+fixture(m)+" · "+broadcasts[m.id],m.id));
   $("recordingMatch").value=before;
   recordingInfo();
   const allRows=club?selectRows(matches,club.id,"",field("side")):matches.flatMap(m=>[m.home,m.away].flatMap(t=>selectRows([m],t.id,"","for").map(r=>({...r,leagueTeam:t.name}))));
@@ -654,7 +654,7 @@ async function init(){
   render();
  };
  function mode(value){
-  if(value&&field("team")&&!localFiles.size&&!recordings.size)$("libraryFiles").open=true;
+  if(value&&!localFiles.size&&!recordings.size)$("libraryFiles").open=true;
   presentation=value;
   render();
  }
@@ -670,6 +670,34 @@ async function init(){
  $("unlink").onclick=()=>{
   const id=field("recordingMatch"),file=recordings.get(id);if(!file)return;
   stop();recordings.delete(id);URL.revokeObjectURL(file.url);render();
+ };
+ $("batch").onchange=async()=>{
+  const input=$("batch"),notice=$("batchNotice");
+  const ids=new Set([...$("recordingMatch").options].map(o=>o.value));
+  const {accepted,skipped}=recordingBatch(input.files,leagueMatches.filter(m=>ids.has(m.id)),recordings);
+  input.value="";input.disabled=true;
+  let count=0;
+  try{
+   for(const {file,match} of accepted){
+    notice.textContent="Comprobando "+file.name;
+    const url=URL.createObjectURL(file),probe=document.createElement("video");
+    try{
+     await new Promise((resolve,reject)=>{
+      const timer=setTimeout(reject,15000);
+      probe.onerror=()=>{clearTimeout(timer);reject()};
+      probe.onloadedmetadata=()=>{clearTimeout(timer);resolve()};
+      probe.preload="metadata";probe.src=url;
+     });
+     const cuts=recordingCuts(match,0,probe.duration,(ms,t)=>[...actions(ms,t),...goals(ms,t)]);
+     if(recordings.has(match.id))throw Error();
+     recordings.set(match.id,{url,cuts,duration:probe.duration,name:file.name,offset:0});
+     count++;
+    }catch{URL.revokeObjectURL(url);skipped.push(file.name)}
+    finally{probe.removeAttribute("src");probe.load()}
+   }
+   if(count){presentation=true;render()}
+   notice.textContent="Partidos vinculados en esta pestaña · "+count+(skipped.length?" · Revisa el nombre, duplicados o duración de "+skipped.join(", "):"");
+  }finally{input.disabled=false}
  };
  $("recording").onchange=()=>{
   const id=field("recordingMatch"),match=leagueMatches.find(m=>m.id===id);

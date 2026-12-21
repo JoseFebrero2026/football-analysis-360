@@ -133,7 +133,10 @@ const restarts=[
  ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",2290,2307,"25′ · Córner de Odisha FC"],
  ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",3443,3460,"44′ · Córner de Odisha FC"],
  ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5020,5037,"54′ · Córner de Odisha FC"],
- ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5722,5739,"65′ · Córner de Odisha FC"],
+ // Hindi replay Wn2-CTzre8A (5718) distinguishes Green's clearance from Eze's header.
+ // Times below use the English replay v5Md055MEQo, not the Hindi clock.
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5705,5721,"65′ · Córner de Odisha FC · Despeje de André Green"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5729,5743,"66′ · Córner de Odisha FC · Remate de Stephen Eze"],
  ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",2173,2190,"23′ · Córner de Kerala Blasters FC"],
  ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",4632,4649,"48′ · Córner de Kerala Blasters FC"],
  ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",6844,6861,"84′ · Córner de Kerala Blasters FC"],
@@ -235,6 +238,8 @@ const restarts=[
  ["194637","1101","FromCorner",3477,3494,"45+2′ · Córner de Churchill Brothers SC"],
  ["194637","506","FromCorner",2444,2461,"29′ · Córner de Mumbai City FC"],
  ["194637","506","FromCorner",6535,6552,"80′ · Córner de Mumbai City FC"],
+ // Mumbai City match centre 194637, elapsed 80' · second corner before Jordan's foul.
+ ["194637","506","FromCorner",6592,6610,"81′ · Córner de Mumbai City FC · Falta de Jordan"],
  ["194637","506","FromCorner",7289,7306,"90+2′ · Córner de Mumbai City FC"],
  ["194637","506","FromCorner",7504,7521,"90+6′ · Córner de Mumbai City FC"],
  ["194644","498","FromCorner",1418,1435,"9′ · Córner de Kerala Blasters FC"],
@@ -743,10 +748,9 @@ export function goals(matches,team,kind="",side=""){
 // ISL audit 20 Dec 2026 · references for manual review only, separate from the playlist.
 // Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
 const reviewGroups=[
- ["IND_1_super-league_8a38b2e8562b367b8387","1499",6,["66′"],[]],
  ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
  ["194674","1252",4,["8′"],[]],
- ["194637","506",10,["10′","10′","81′","90+3′"],[]],
+ ["194637","506",10,["10′","10′","90+3′"],[]],
  ["194644","504",9,["19′","57′","90+6′"],[]],
  ["194644","498",7,["90+4′"],[]],
  ["194661","505",8,["90+2′"],[]],
@@ -802,4 +806,26 @@ export function pendingCorners(report,club="",side=""){
   entries.push({match:f.m,team:attack.team,minutes,refs});
  }
  return entries;
+}
+
+// Only match an exact broadcast ID, never infer a fixture from a date or team name.
+export function recordingBatch(files,matches,linked){
+ const byId=new Map(),skipped=[];
+ for(const file of files){
+  const name=file.name.replace(/\.[^.]+$/,"");
+  const hits=matches.filter(m=>{
+   const video=broadcasts[m.id];
+   return video&&(name===video||name.endsWith("["+video+"]"));
+  });
+  if(hits.length!==1||linked.has(hits[0].id)){skipped.push(file.name);continue}
+  const match=hits[0];
+  if(!byId.has(match.id))byId.set(match.id,[]);
+  byId.get(match.id).push({file,match});
+ }
+ const accepted=[];
+ for(const group of byId.values()){
+  if(group.length===1)accepted.push(group[0]);
+  else skipped.push(...group.map(x=>x.file.name));
+ }
+ return {accepted,skipped};
 }

@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {pendingCorners,cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
+import {recordingBatch,pendingCorners,cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,472);
+ assert.equal(playlist(rows).length,473);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -213,7 +213,7 @@ test("ISL · cada una de las 59 retransmisiones hasta el 20/12 tiene cortes para
 });
 
 test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
- for(const [id,home,away] of [["194637",4,6],["194644",6,6],["194661",7,6],["194674",11,3]]){
+ for(const [id,home,away] of [["194637",4,7],["194644",6,6],["194661",7,6],["194674",11,3]]){
   const m=matches.find(x=>x.id===id);
   for(const [club,total] of [[m.home,home],[m.away,away]]){
    const clips=playlist(actions([m],club.id,"FromCorner","for"));
@@ -273,7 +273,7 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  assert.equal(report.total,566);
- assert.ok(report.linked>=501);
+ assert.ok(report.linked>=503);
  assert.equal(report.missing,566-report.linked);
  for(const m of games){
   const corners=playlist(actions([m],m.home.id,"FromCorner"));
@@ -294,8 +294,8 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  const all=pendingCorners(report);
- assert.equal(new Set(all.map(x=>x.match.id)).size,34);
- assert.equal(all.flatMap(x=>x.minutes).length,65);
+ assert.equal(new Set(all.map(x=>x.match.id)).size,33);
+ assert.equal(all.flatMap(x=>x.minutes).length,63);
  assert.equal(all.flatMap(x=>x.refs).length,2);
  assert.equal(playlist(all).length,0);
  for(const entry of all)for(const [,lang,video,cue] of entry.refs){
@@ -309,7 +309,7 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  assert.equal(pendingCorners(report,"496").length,0);
 });
 
-test("20/12 · el penalti aparece en ambas vistas y el saque del 66′ de Odisha queda pendiente",()=>{
+test("20/12 · el penalti aparece en ambas vistas y los saques de Odisha tienen intervalos distintos",()=>{
  const catalog=JSON.parse(readFileSync(new URL("../data/verified/isl-streams.json",import.meta.url)));
  const clubs=new Map(matches.flatMap(m=>[m.home,m.away]).map(t=>[t.name,t]));
  const games=catalog.matches.filter(m=>m.date==="2026-12-20"&&m.replay).map(m=>({...m,home:clubs.get(m.home),away:clubs.get(m.away)}));
@@ -318,7 +318,17 @@ test("20/12 · el penalti aparece en ambas vistas y el saque del 66′ de Odisha
  assert.equal(penalty.length,1);
  assert.equal(penalty[0].times[0],goals([delhi],delhi.home.id,"","against").at(-1).times[0]);
  assert.equal(goals([odisha],odisha.home.id).length,0);
- for(const [game,counts] of [[delhi,[2,7]],[odisha,[5,5]]]){
+ for(const [game,counts] of [[delhi,[2,7]],[odisha,[6,5]]]){
   assert.deepEqual(["for","against"].map(side=>playlist(actions([game],game.home.id,"FromCorner",side)).length),counts);
  }
+});
+
+test("Grabaciones por lote · omite duplicados, otros partidos y archivos ya vinculados",()=>{
+ const [a,b,c,d]=matches;
+ const video=m=>broadcasts[m.id];
+ const files=[video(a),"Goa ["+video(b)+"]",video(b),video(c),video(d),"otro"+video(a)].map(name=>({name:name+".mp4"}));
+ const {accepted,skipped}=recordingBatch(files,[a,b,c],new Map([[c.id,{}]]));
+ assert.deepEqual(accepted,[{file:files[0],match:a}]);
+ assert.equal(skipped.length,5);
+ assert.equal(recordingBatch([files[1]],[b],new Map()).accepted[0].match,b);
 });
