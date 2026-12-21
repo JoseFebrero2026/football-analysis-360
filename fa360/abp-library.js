@@ -118,6 +118,8 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // 21 Dec · TXFuTctMNss, 45:07 announces the 23′ corner, defence at 45:33.
+ ["194661","1102","FromCorner",2704,2726,"23′ · Córner de East Bengal FC"],
  // 20/12 · Estimated from English commentary and match event logs.
  ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",2741,2758,"30′ · Córner de Sporting Club Delhi"],
  ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",6653,6670,"76′ · Córner de Sporting Club Delhi"],
@@ -569,6 +571,10 @@ export function cornerCoverage(matches,clips,lookup){
 
 // Official English ISL replays, reviewed 20 Dec. Start seconds from commentary,
 // never calculated from match minutes. Keep goal-only windows out of ABP counts.
+// 21 Dec: checked the English commentary of all eight East Bengal matches.
+// The calls at 2328/3963 (Kashi), 8027 (Delhi) and 6635 (derby) refer to
+// the live action. Later analysis or preceding attempts are not the goal.
+// These offsets remain commentary estimates pending visual validation.
 const goalStarts={
  // 20 Dec · English ISL replay commentary. Starts in seconds, 30 s per goal.
  // Match and shot IDs are from the event feed. Timings await visual review.
@@ -583,7 +589,7 @@ const goalStarts={
  194643:{"s_0hFrJS":1949,"s_18wJxU":4539,"s_33cVmh":8011,"s_1yORxc":8351},
  194644:{"s_155kIR":1729,"s_2TTrAA":3760,"s_4UKe0o":5703,"s_2Pcxtb":6321,"s_4Ha43a":7028},
  194645:{"s_3cIpcy":8116},
- 194646:{"s_4BNy3S":2360,"s_19q8XT":2788,"s_2x8mTr":3531,"s_137qyf":3961,"s_3zWRoe":7845},
+ 194646:{"s_4BNy3S":2313,"s_19q8XT":2788,"s_2x8mTr":3531,"s_137qyf":3947,"s_3zWRoe":7845},
  194648:{"s_14mSCK":4066,"s_18Wbhm":4275,"s_0z7Twa":4691,"s_4aLURQ":8683},
  194650:{"s_2VCHIu":8048},
  194652:{"s_1uGuLS":2711,"s_2rl8Np":8516},
@@ -593,13 +599,13 @@ const goalStarts={
  194658:{"s_0Xmhr5":4765,"s_2PFzkl":5076,"s_3jX9qh":6380,"s_3NzEPG":6700,"s_0DeqAB":7199},
  194660:{"s_19C2kl":1313,"s_0yzHIG":6269,"s_10ey1Z":7140},
  194661:{"s_40abga":1561,"s_0D2HqH":2412,"s_0gRlqh":3072,"s_3XMGYS":3796,"s_30CrOX":5320,"s_2iGCOP":5999,"s_4gWDWR":6477,"s_43epDA":7903},
- 194662:{"s_4ZPtDe":4207,"s_30Ujrj":7987},
+ 194662:{"s_4ZPtDe":4207,"s_30Ujrj":8012},
  194663:{"s_0ePxGf":7052},
  194664:{"s_4YJMNL":2644},
  194666:{"s_4UHG8e":3466,"s_1fLdvG":6802},
  194667:{"s_2QmBVG":1281,"s_3AWAkC":2616},
  194668:{"s_1AxNt0":5398},
- 194670:{"s_3HOdxW":6641},
+ 194670:{"s_3HOdxW":6616},
  194671:{"s_123rKT":2678},
  194672:{"s_1Y2W9U":3322,"s_3W1dqL":8534},
  194673:{"s_1u19nm":1262,"s_1d7yDv":1460,"s_2U95DG":1833},
@@ -748,13 +754,13 @@ export function goals(matches,team,kind="",side=""){
 // ISL audit 20 Dec 2026 · references for manual review only, separate from the playlist.
 // Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
 const reviewGroups=[
- ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
+ ["194674","1102",14,["46′","67′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."],["67′","en","rU8gyfRF1ig",6713,"La narración comenta la disputa del remate. Distinguir la repetición de la acción original."]]],
  ["194674","1252",4,["8′"],[]],
  ["194637","506",10,["10′","10′","90+3′"],[]],
  ["194644","504",9,["19′","57′","90+6′"],[]],
  ["194644","498",7,["90+4′"],[]],
- ["194661","505",8,["90+2′"],[]],
- ["194661","1102",9,["23′","55′","78′"],[]],
+ ["194661","505",8,["90+2′"],[["90+2′","en","TXFuTctMNss",8000,"El narrador indica la concesión. Después hay un silencio y falta localizar el saque."]]],
+ ["194661","1102",9,["55′","78′"],[["55′","en","TXFuTctMNss",5787,"Se escucha el envío de Rashid. Hay que confirmar cómo se reanuda el juego."],["78′","en","TXFuTctMNss",7105,"Revisar el remate de David entre dos saques ya localizados. Evitar un duplicado."]]],
  ["194660","2354",7,["minuto sin confirmar","90+3′"],[]],
  ["194660","3234",3,["50′"],[]],
  ["194666","1101",5,["29′","71′"],[]],
@@ -776,7 +782,7 @@ const reviewGroups=[
  ["194655","506",4,["87′"],[]],
  ["194655","3234",6,["65′"],[]],
  ["194663","506",4,["15′","44′"],[]],
- ["194670","1102",7,["90+1′"],[]],
+ ["194670","1102",7,["90+1′"],[["90+1′","en","Dz8xmnFSQJs",8093,"Envío de Rashid al inicio del añadido. Confirmar el lugar del saque."]]],
  ["194670","1874",5,["26′"],[]],
  ["194676","1874",5,["12′","84′"],[]],
  ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′"],[]],
@@ -786,7 +792,7 @@ const reviewGroups=[
  ["194653","498",3,["54′"],[]],
  ["194657","504",3,["72′"],[]],
  ["194658","1874",12,["minuto sin confirmar"],[]],
- ["194662","1102",9,["90+3′"],[]],
+ ["194662","1102",9,["90+3′"],[["90+3′","en","xVLnRfZ2Mh0",8651,"Despeje de Mehta tras la llegada de Vishnu. Falta identificar la reanudación."]]],
  ["194664","505",5,["49′"],[]],
  ["194668","1101",2,["57′"],[]],
  ["194677","1101",6,["70′"],[]],
