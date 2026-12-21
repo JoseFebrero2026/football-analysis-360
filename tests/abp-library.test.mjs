@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,479);
+ assert.equal(playlist(rows).length,482);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -273,7 +273,7 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  assert.equal(report.total,566);
- assert.ok(report.linked>=509);
+ assert.ok(report.linked>=511);
  assert.equal(report.missing,566-report.linked);
  for(const m of games){
   const corners=playlist(actions([m],m.home.id,"FromCorner"));
@@ -295,8 +295,8 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  const all=pendingCorners(report);
  assert.equal(new Set(all.map(x=>x.match.id)).size,32);
- assert.equal(all.flatMap(x=>x.minutes).length,57);
- assert.equal(all.flatMap(x=>x.refs).length,13);
+ assert.equal(all.flatMap(x=>x.minutes).length,55);
+ assert.equal(all.flatMap(x=>x.refs).length,15);
  assert.equal(playlist(all).length,0);
  for(const entry of all)for(const [minute,lang,video,cue,,start=cue-12] of entry.refs){
   assert.ok(entry.minutes.includes(minute));
@@ -386,4 +386,22 @@ test("Goles tras córner · mismo vídeo y beneficiario que en goles, incluso en
   assert.equal(goalLabel(reverse),"GOL EN CONTRA");
  }
  assert.deepEqual(["for","against"].map(side=>actions(games,"496","CornerGoal",side).length),[2,1]);
+});
+
+test("NorthEast–Punjab · falta del 72′, dos saques locales y dos saques visitantes separados",()=>{
+ const m=matches.find(x=>x.id==="194672");
+ const before=structuredClone(m.shots);
+ const q=(kind,side)=>playlist(actions([m],"504",kind,side));
+ const kick=q("SetPiece","for").find(x=>x.id==="s_1pJSG9");
+ assert.equal(kick.reportedSituation,"FromCorner");
+ assert.deepEqual(kick.times,[7187,7213]);
+ assert.ok(!actions([m],"504","FromCorner").some(x=>x.id===kick.id));
+ assert.deepEqual(q("FromCorner","for").map(x=>x.times[0]),[2039,6438,7226,7264]);
+ const visitors=q("FromCorner","against");
+ assert.deepEqual(visitors.map(x=>x.times[0]),[6822,7657,8008]);
+ assert.equal(visitors[1].playerName,"Muhammad Suhail");
+ assert.equal(visitors[1].minute,80);
+ assert.equal(visitors[2].playerName,undefined);
+ assert.equal(actions([m],"1252","FromCorner","for").filter(x=>x.minute===86&&!x.times).length,2);
+ assert.deepEqual(m.shots,before);
 });

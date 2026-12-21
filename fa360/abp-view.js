@@ -1,4 +1,4 @@
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals21b";
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals21c";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
@@ -30,7 +30,7 @@ function configureView(){
 configureView();
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
-const label=r=>r.key==="194684-s_2mQQLd"?"49′ · Primer córner de Mumbai · Puipuia · Remate de "+r.playerName:r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
+const label=r=>r.key==="194672-s_1pJSG9"?"72′ · Falta de Gogoi · remate de Ajaraie":r.key==="194672-s_0t3Uk5"?"5′ · Córner en corto de NorthEast · rematador en revisión":r.key==="194684-s_2mQQLd"?"49′ · Primer córner de Mumbai · Puipuia · Remate de "+r.playerName:r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
 const localFiles=new Map(),recordings=new Map();
 // Keep the source preference only. Files and their object URLs stay in memory.
 let presentation=query.get("source")==="local";
@@ -305,7 +305,7 @@ const cornerBook={
  "194669":{"date":"2026-11-29","home":"496","away":"498","h":["9","11","49","88","88"],"a":["37","40","42","45","56"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-kerala-blasters/203964225","second":"https://gioscore.com/football/match/goa-kerala-blasters/19676262","score":[2,3]},
  "194670":{"date":"2026-11-29","home":"1102","away":"1874","h":["23","47","48","55","71","84","90+1"],"a":["6","26","33","64","88"],"url":"https://www.totalcorner.com/stats/east-bengal-club-vs-mohun-bagan-sg/203964227","second":"https://www.besoccer.com/match/east-bengal-club/mohun-bagan-sg/2027244198","score":[0,1]},
  "194671":{"date":"2026-11-28","home":"505","away":"506","h":["13","55","60","66","90"],"a":["26","33","52","74","83","90+6"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-mumbai-city-fc/205115038","second":"https://gioscore.com/football/match/chennaiyin-mumbai-city/19665556","score":[2,0]},
- "194672":{"date":"2026-11-30","home":"504","away":"1252","h":["5","60","73","74","90+4"],"a":["66","80","86"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-punjab-fc/203964238","second":"https://www.netscores.com/football/punjab-fc-northeast-united-live-105490","score":[3,0]},
+ "194672":{"date":"2026-11-30","home":"504","away":"1252","h":["5","60","73","74","90+4"],"a":["66","80","86"],"url":"https://www.totalcorner.com/stats/northeast-united-vs-punjab-fc/203964238","second":"https://www.netscores.com/football/punjab-fc-northeast-united-live-105490","timeline":"https://www.sportytrader.com/en/results-live/northeast-united-punjfc-8861450/","score":[3,0]},
  "194673":{"date":"2026-12-04","home":"1499","away":"656","h":["26","38"],"a":["3","29","30","34","45","45+3","74","78"],"url":"https://www.totalcorner.com/stats/odisha-fc-vs-bengaluru/204346128","second":"https://gioscore.com/football/match/bengaluru-odisha-fc/19665486","score":[1,2]},
  "194674":{"date":"2026-12-04","home":"1102","away":"1252","h":["6","7","9","16","18","46","46","57","58","59","67","68","82","90+5"],"a":["8","29","44","72"],"url":"https://www.totalcorner.com/stats/east-bengal-club-vs-punjab-fc/204346136","second":"https://www.besoccer.com/match/minerva/east-bengal-club/2027244202","score":[0,1]},
  "194675":{"date":"2026-12-05","home":"496","away":"506","h":["31","32","41"],"a":["7","13","59","67","82"],"url":"https://www.totalcorner.com/stats/fc-goa-vs-mumbai-city-fc/204346138","second":"https://gioscore.com/football/match/goa-mumbai-city/19665503","score":[2,0]},
@@ -323,7 +323,7 @@ const cornerBook={
  "IND_1_super-league_25d0456c2c38f4294fb1":{"date":"2026-12-16","home":"505","away":"2354","score":[2,0],"h":["24"],"a":["56","85","86"],"url":"https://www.totalcorner.com/stats/chennaiyin-fc-vs-inter-kashi-fc/204741658","second":"https://scorwave.com/football/match/chennaiyin-vs-inter-kashi-2026-12-16/"},
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":{"date":"2026-12-16","home":"1499","away":"3234","score":[0,1],"h":["11","32","36","51","86","88"],"a":["7","12"],"url":"https://www.netscores.com/football/odisha-fc-sporting-club-delhi-live-249923","second":"https://www.scorestv.com/en/match/odisha-fc-sc-delhi-2749878/stats"}
 };
-const sourceNames={"www.mykhel.com":"myKhel","www.indiansuperleague.com":"ISL","www.mumbaicityfc.com":"Mumbai City FC","soccertonic.com":"SoccerTonic","www.youtube.com":"ISL","www.totalcorner.com":"TotalCorner","gioscore.com":"GioScore","www.netscores.com":"NetScores","www.besoccer.com":"BeSoccer","betmaansports.com":"Betmaan Sports","www.scorestv.com":"ScoresTV","scorwave.com":"Scorwave"};
+const sourceNames={"www.sportytrader.com":"SportyTrader","www.mykhel.com":"myKhel","www.indiansuperleague.com":"ISL","www.mumbaicityfc.com":"Mumbai City FC","soccertonic.com":"SoccerTonic","www.youtube.com":"ISL","www.totalcorner.com":"TotalCorner","gioscore.com":"GioScore","www.netscores.com":"NetScores","www.besoccer.com":"BeSoccer","betmaansports.com":"Betmaan Sports","www.scorestv.com":"ScoresTV","scorwave.com":"Scorwave"};
 const sourceName=url=>sourceNames[new URL(url).hostname]||new URL(url).hostname;
 function cornerEntry(m){
  const same=c=>c.date===m.date&&c.home===m.home.id&&c.away===m.away.id;
@@ -425,6 +425,20 @@ function showCorners(matches,team,kind,side,rows){
    if(c.dispute){
     disputed++;
     line.append(el("p","Local–visitante · "+sourceName(c.official)+" identifica los lanzadores de los "+(c.h.length+c.a.length)+" saques ("+c.h.length+"–"+c.a.length+"). "+sourceName(c.dispute)+" registra "+c.alt.join("–")+". SoccerTonic señala un córner adicional en el "+c.pending+"′ sin confirmar equipo ni ejecución. Su resumen coincide con el club. Se conserva el aviso sin sumarlo."));
+   }
+   if(m.id==="194672"){
+    if(!side||side===(team===c.home?"for":"against")){
+     line.append(el("p","NorthEast · La narración en hindi y el registro de eventos sitúan una falta antes de los córneres del 73′ y el 74′. El cabezazo de Ajaraie del 72′ figura en Otras ABP, aunque PitchAPI lo clasifica como córner."));
+    }
+    if(!side||side===(team===c.away?"for":"against")){
+     line.append(el("p","Punjab · Suhail remata en el 80′. En el 86′ se cuentan un saque y dos intentos registrados, sin asignar el primer contacto."));
+    }
+    if(!presentation){
+     const homeSide=side?side===(team===c.home?"for":"against"):team===c.home;
+     const a=el("a","Contrastar en hindi · "+(homeSide?"falta del 72′":"córner del 80′")+" ↗");
+     a.href="https://www.youtube.com/watch?v=m6rWnGAeT6U&t="+(homeSide?7180:7653)+"s";
+     a.target="_blank";a.rel="noopener";line.append(a);
+    }
    }
    if(m.id==="194684"&&(!side||side===(team===c.home?"for":"against"))){
     line.append(el("p","El club registra dos saques de Puipuia en el 48′ de su reloj, con un remate a puerta de Majcen entre ambos. TotalCorner los sitúa en el 49′."));

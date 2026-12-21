@@ -77,7 +77,10 @@ export const windows={
  194668:{s_0A0jbf:cut(3694,3711)},
  194670:{s_2rh1uf:cut(7924,7939),s_08Q3xQ:cut(6895,6910),s_2LTvmN:cut(5483,5498),s_2oduqG:cut(3001,3016),s_4N4NEl:cut(7692,7709),s_0zjsMx:cut(5707,5724)},
  194671:{s_3CnE6K:cut(2937,2955),s_37KIjH:cut(1572,1589),s_0AYqSC:cut(2482,2499),s_4Wz3G4:cut(5985,6002),s_3RWCiC:cut(7010,7027)},
- 194672:{s_1pJSG9:cut(7187,7205),s_2z0ezf:cut(2831,2848),s_17sh6x:cut(6822,6837),s_2aNJAs:cut(6438,6453),s_4WgV85:cut(6047,6064),s_0nabDv:cut(7657,7674)},
+ // NorthEast–Punjab: the English commentary follows the ball. Hindi
+ // (m6rWnGAeT6U) identifies the short corner, Gogoi's free kick at 7193
+ // and Suhail at 7665. Only English clocks are used for these windows.
+ 194672:{s_0t3Uk5:cut(2039,2059),s_1pJSG9:cut(7187,7205),s_2z0ezf:cut(2831,2848),s_17sh6x:cut(6822,6837),s_2aNJAs:cut(6438,6453),s_4WgV85:cut(6047,6064),s_1uFwAX:cut(7657,7676)},
  194674:{s_4CDdo3:cut(6697,6722),s_1FkrKB:cut(7027,7044),s_4845qe:cut(6153,6170),s_0WAqKB:cut(6118,6135),s_4YzcaU:cut(8363,8380),s_1JlVeP:cut(2596,2613),s_2ieJYC:cut(3306,3323)},
  194676:{s_04JVvS:cut(7696,7713),s_0TPfP2:cut(7485,7502)},
  194677:{s_0lhWPX:cut(1371,1381),s_4cPjb9:cut(3125,3142),s_1f6IJK:cut(5888,5905),s_01ifc0:cut(7400,7417)},
@@ -196,7 +199,10 @@ const restarts=[
  ["194645","1252","FromCorner",8346,8361,"90+3′ · Córner de Punjab FC"],
  ["194653","505","FromCorner",3235,3250,"Córner de Chennaiyin FC · minuto en revisión"],
  ["194653","505","FromCorner",3515,3530,"Córner de Chennaiyin FC · minuto en revisión"],
- ["194672","504","FromCorner",7264,7279,"Córner de NorthEast United FC · minuto en revisión"],
+ ["194672","504","FromCorner",7226,7243,"73′ · Córner corto de NorthEast · salida de Arshdeep"],
+ ["194672","504","FromCorner",7264,7282,"74′ · NorthEast · combinación con Moyano"],
+ // One delivery, two attempts in the feed. Do not assign either as first touch.
+ ["194672","1252","FromCorner",8008,8029,"86′ · Córner de Punjab · disputa en el área"],
  ["194677","1101","FromCorner",2659,2674,"28′ · Córner de Churchill Brothers SC"],
  ["194677","498","FromCorner",3538,3553,"44′ · Córner de Kerala Blasters FC"],
  ["194677","1101","FromCorner",4877,4892,"47′ · Córner de Churchill Brothers SC"],
@@ -524,7 +530,12 @@ export function actions(matches,team,kind="",side=""){
    const row={...shot,resultingOwnGoal,match:m,side:direction,key:m.id+"-"+shot.id,video:broadcasts[m.id],times};
    if(matchesKind(row,kind))out.push(row);
   };
-  for(const s of m.shots||[])add(s,windows[m.id]?.[s.id]);
+  for(const s of m.shots||[]){
+   // Keep the original event feed intact. The timeline and the Hindi call
+   // put the 72′ header before the two corners at 73′ and 74′.
+   const freeKick=m.id==="194672"&&s.id==="s_1pJSG9"&&s.situation==="FromCorner";
+   add(freeKick?{...s,situation:"SetPiece",reportedSituation:s.situation}:s,windows[m.id]?.[s.id]);
+  }
   for(const [id,teamId,situation,start,cue,description,goal=false] of restarts)
    if(id===m.id)add({teamId,situation,id:"cue"+start,description,goal},cut(start,cue));
  }
@@ -785,8 +796,10 @@ const reviewGroups=[
  ]],
  ["194667","504",9,["47′","87′"],[]],
  ["194671","506",6,["90+6′"],[]],
- ["194672","504",5,["5′","74′ o 90+4′"],[]],
- ["194672","1252",3,["80′"],[]],
+ ["194672","504",5,["90+4′"],[
+  ["90+4′","hi","m6rWnGAeT6U",8462,"Se anuncia otro córner para NorthEast. Falta localizar el saque antes de la posesión de Rabeeh.",8459],
+  ["90+4′","en","5axKMopyqOw",8492,"Rabeeh y Moyano tienen el balón antes de la jugada del tercer gol. No se identifica el inicio del córner.",8475]
+ ]],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","minuto sin confirmar"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."]]],
  ["194634","656",7,["87′"],[]],
  ["194634","3234",1,["45′"],[]],
