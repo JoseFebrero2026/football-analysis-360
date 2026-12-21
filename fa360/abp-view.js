@@ -55,7 +55,7 @@ const direction=r=>r.leagueTeam||(r.side==="for"?"A favor":"En contra");
 function badge(node,r){
  const name=goalLabel(r);if(!name)return;
  const chip=el("span",name);chip.className="goal"+(name==="GOL EN CONTRA"?" against":"");
- node.prepend(chip);
+ node.prepend(chip," ");
 }
 function displayTime(n){return Number(n.toFixed(1)).toLocaleString("es-ES")+" s"}
 
@@ -536,10 +536,11 @@ async function init(){
  function scopes(){
   const previous=field("scope");
   $("scope").length=5;
-  $("scope").value=["all","last6","last3","last5","last1"].includes(previous)?previous:"all";
   const club=clubs.find(c=>c.name===field("team"));
   for(const m of sample(club))
    $("scope").add(new Option(m.date+" · "+fixture(m),m.id));
+  // An explicit fixture survives a change of perspective to the other club.
+  $("scope").value=[...$("scope").options].some(o=>o.value===previous)?previous:"all";
  }
  scopes();restore("scope");
  if(query.get("event")||query.get("pending")==="1")$("timed").checked=false;
@@ -578,14 +579,14 @@ async function init(){
    $("recordingMatch").add(new Option((recordings.has(m.id)?"✓ ":"")+m.date+" · "+fixture(m)+" · "+broadcasts[m.id],m.id));
   $("recordingMatch").value=before;
   recordingInfo();
-  const allRows=club?selectRows(matches,club.id,"",field("side")):matches.flatMap(m=>[m.home,m.away].flatMap(t=>selectRows([m],t.id,"","for").map(r=>({...r,leagueTeam:t.name}))));
+  const allRows=club?selectRows(matches,club.id,"",goalMode?"":field("side")):matches.flatMap(m=>[m.home,m.away].flatMap(t=>selectRows([m],t.id,"","for").map(r=>({...r,leagueTeam:t.name}))));
   for(const r of allRows){
    const recording=recordings.get(r.match.id);
    const times=recording?.cuts.get(r.key);
    const file=localFiles.get(r.key)||(times?{...recording,times,full:true}:null);
    if(file){r.times=file.times;r.local=file}
   }
-  const rows=allRows.filter(r=>!field("kind")||r.situation===field("kind"));
+  const rows=allRows.filter(r=>goalMode?(!field("side")||r.side===field("side")):(!field("kind")||r.situation===field("kind")));
   const available=playlist(allRows.filter(r=>!presentation||r.local));
   $("clipKinds").replaceChildren();
   if(!goalMode)for(const [key,name] of Object.entries({"":"Todas",FromCorner:"Córners",ThrowInSetPiece:"Saques de banda",FreeKick:"Faltas directas",SetPiece:"Otras ABP",Penalty:"Penaltis"})){
@@ -597,7 +598,8 @@ async function init(){
   }
   if(goalMode && club){
    for(const [value,title] of [["","Todos"],["for","Marcados"],["against","Encajados"]]){
-    const button=el("button",title);button.setAttribute("aria-pressed",String(field("side")===value));
+    const n=available.filter(r=>!value||r.side===value).length;
+    const button=el("button",title+" · "+n);button.setAttribute("aria-pressed",String(field("side")===value));
     button.onclick=()=>{$("side").value=value;render()};$("clipKinds").append(button);
    }
   }
@@ -633,7 +635,20 @@ async function init(){
     button.onclick=()=>play(queue.indexOf(r));bar.append(button);
    }else bar.append(el("small",own?(r.times?"Tiempo localizado · falta archivo":"Sin corte propio"):r.video?"Tiempo pendiente":"Vídeo pendiente"));
    const a=el("a",r.times?"Vídeo continuo en YouTube ↗":r.video?"Partido completo ↗":"Acta ↗");
-   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own){if(r.times){a.className="jump";const more=el("details","");more.append(el("summary","Vídeo original"),a);bar.append(more)}else bar.append(a)}node.append(bar);
+   a.href=r.video?link(r):r.match.sourceUrl;a.target="_blank";a.rel="noopener";if(!r.local&&!own){
+    if(r.times){
+     a.className="jump";
+     // The link identifies a single action in a fixed fixture. Never serialize files,
+     // an evolving "last N" filter, the player position or the source page query.
+     const ref=el("a","Enlace a la jugada en FA360 ↗");
+     ref.className="actionLink";ref.target="_blank";ref.rel="noopener";
+     ref.href="?"+new URLSearchParams({team:club?.name||r.leagueTeam,scope:r.match.id,
+      ...(goalMode?{view:"goals"}:{kind:r.situation}),side:club?r.side:"for",event:r.key});
+     const more=el("details","");
+     more.append(el("summary","Enlaces de vídeo"),ref,a);bar.append(more);
+    }else bar.append(a);
+   }
+   node.append(bar);
    if(!club){$("rows").append(node);if(r.key===focus)focused=node;continue}
    if(r.local?.full){
     node.append(el("small","Grabación propia · "+r.local.name));
@@ -658,7 +673,13 @@ async function init(){
    if(r.key===focus)focused=node;
   }
   if(!$("rows").children.length)$("rows").textContent=own&&!club?"Selecciona un equipo para vincular archivos.":rows.length?"Hay acciones registradas sin corte. Desmarca «Solo acciones con corte» para consultarlas.":"Sin acciones registradas para estos filtros.";;
-  if(focused){focused.classList.add("current");focused.scrollIntoView({block:"center"})}
+  if(focused){
+   focused.classList.add("current");
+   focused.querySelector(".one")?.focus({preventScroll:true});
+   focused.scrollIntoView({block:"center"});
+  }else if(focus){
+   $("notice").textContent+=" · La jugada solicitada no está disponible con estos filtros.";
+  }
  }
  $("filters").onchange=e=>{if(e.target.id==="team")scopes();render()};
  $("timed").onchange=()=>render();

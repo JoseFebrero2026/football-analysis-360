@@ -53,7 +53,11 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.doesNotMatch(manual,/autoplay|enablejsapi/);
  assert.match(await evaluate('document.querySelector("#source").href'),/qg-2RG0C8Ck&t=3519s/);
  assert.equal(await evaluate('document.querySelector("article .jump").href'),await evaluate('document.querySelector("#source").href'));
+ // The last match changes after a new round. Pin the derby before flipping sides.
+ await evaluate('document.querySelector("#scope").value="194685";document.querySelector("#scope").dispatchEvent(new Event("change",{bubbles:true}))');
  await evaluate('document.querySelector("#team").value="Churchill Brothers SC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.equal(await evaluate('document.querySelector("#scope").value'),"194685");
+ assert.equal(await evaluate('document.querySelectorAll("article .goal.against").length'),2);
  assert.equal(await evaluate('document.querySelector("article .goal.against").textContent'),"GOL EN CONTRA");
  assert.equal(await evaluate('getComputedStyle(document.querySelector("article .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
  await evaluate('document.querySelector("article .goal.against").parentElement.querySelector(".one").click()');
@@ -247,5 +251,29 @@ test("Videoteca · retomar respeta los filtros y el origen del vídeo",{skip:!ch
  assert.ok(await evaluate('document.querySelector("#resume").hidden'));
  await evaluate('document.querySelector("#side").value="";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}));true');
  await click("#resume");
- assert.match(await evaluate('document.querySelector("#now").textContent'),/^2 \/ 30/);
+ assert.equal(await evaluate('document.querySelector("#now .goal").textContent'),"GOL A FAVOR");
+ assert.match(await evaluate('document.querySelector("#now").textContent'),/^GOL A FAVOR 2 \/ 30 · FC Goa – Chennaiyin FC · 75′ · Chiki$/);
+ assert.equal(await evaluate('document.querySelector("article.current .one")!==null'),true);
 }, "window.YT={Player:class {destroy(){}}}"));
+
+test("Videoteca · East Bengal mantiene los totales por sentido y el enlace identifica una sola jugada",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=East+Bengal+FC&scope=last3&side=against",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("#clipKinds button").length===3');
+ const counts=()=>evaluate('[...document.querySelectorAll("#clipKinds button")].map(b=>b.textContent)');
+ const expected=["Todos · 9","Marcados · 5","Encajados · 4"];
+ assert.deepEqual(await counts(),expected);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),4);
+ await evaluate('document.querySelectorAll("#clipKinds button")[1].click()');
+ assert.deepEqual(await counts(),expected);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),5);
+ const id="194684-goal-s_2YLkPA";
+ const url=new URL(await evaluate('document.getElementById("'+id+'").querySelector(".actionLink").href'));
+ assert.deepEqual(Object.fromEntries(url.searchParams),{team:"East Bengal FC",scope:"194684",view:"goals",side:"for",event:id});
+ await evaluate('setTimeout(()=>location.assign('+JSON.stringify(url.href)+'),0);true');
+ await wait('document.querySelector("article.current .one")===document.activeElement && document.activeElement?.classList.contains("one")');
+ assert.equal(await evaluate('document.querySelector("article.current").id'),id);
+ assert.equal(await evaluate('document.querySelectorAll("article").length'),2);
+ assert.equal(await evaluate('document.querySelectorAll("iframe,script[src*=youtube]").length'),0);
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.deepEqual(await counts(),["Todos · 0","Marcados · 0","Encajados · 0"]);
+ assert.equal(await evaluate('document.querySelectorAll(".actionLink, .jump").length'),0);
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
