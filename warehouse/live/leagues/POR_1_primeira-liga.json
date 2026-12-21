@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "POR_1_primeira-liga",
   "season": "2026/27",
-  "updated_at": "2026-12-17T14:25:44.669Z",
+  "updated_at": "2026-12-21T08:31:50.967Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 125,
-    "fixtures": 181,
+    "matches": 130,
+    "fixtures": 176,
     "teams": 18,
-    "named_goal_events": 0,
-    "players_identified": 0
+    "named_goal_events": 290,
+    "players_identified": 148
   },
   "matches": [
     {
@@ -35,7 +35,7 @@
         "home_shots": 14,
         "away_shots": 6,
         "home_target": 3,
-        "away_target": 3,
+        "away_target": 2,
         "home_corners": 7,
         "away_corners": 6,
         "home_fouls": 12,
@@ -68,7 +68,7 @@
         "home_fouls": 9,
         "away_fouls": 7,
         "home_yellow": 2,
-        "away_yellow": 5
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -392,7 +392,7 @@
         "home_fouls": 13,
         "away_fouls": 13,
         "home_yellow": 2,
-        "away_yellow": 4
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -472,7 +472,7 @@
         "away_corners": 3,
         "home_fouls": 11,
         "away_fouls": 13,
-        "home_yellow": 3,
+        "home_yellow": 1,
         "away_yellow": 0
       },
       "original_provider": "fixturedl"
@@ -603,7 +603,7 @@
         "away_shots": 9,
         "home_target": 2,
         "away_target": 3,
-        "home_corners": 1,
+        "home_corners": 2,
         "away_corners": 9,
         "home_fouls": 16,
         "away_fouls": 16,
@@ -1310,7 +1310,7 @@
         "home_fouls": 14,
         "away_fouls": 12,
         "home_yellow": 3,
-        "away_yellow": 5
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -1391,7 +1391,7 @@
         "home_fouls": 9,
         "away_fouls": 12,
         "home_yellow": 0,
-        "away_yellow": 4
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -1764,7 +1764,7 @@
         "away_shots": 15,
         "home_target": 6,
         "away_target": 9,
-        "home_corners": 2,
+        "home_corners": 3,
         "away_corners": 5,
         "home_fouls": 24,
         "away_fouls": 9,
@@ -2169,7 +2169,7 @@
         "away_shots": 9,
         "home_target": 4,
         "away_target": 3,
-        "home_corners": 10,
+        "home_corners": 11,
         "away_corners": 0,
         "home_fouls": 14,
         "away_fouls": 9,
@@ -2390,7 +2390,7 @@
         "home_fouls": 24,
         "away_fouls": 9,
         "home_yellow": 5,
-        "away_yellow": 5
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -2497,8 +2497,8 @@
         "away_corners": 4,
         "home_fouls": 10,
         "away_fouls": 8,
-        "home_yellow": 3,
-        "away_yellow": 1
+        "home_yellow": 0,
+        "away_yellow": 0
       },
       "original_provider": "fixturedl"
     },
@@ -2524,7 +2524,7 @@
         "away_corners": 2,
         "home_fouls": 16,
         "away_fouls": 13,
-        "home_yellow": 1,
+        "home_yellow": 3,
         "away_yellow": 1
       },
       "original_provider": "fixturedl"
@@ -2548,7 +2548,7 @@
         "home_target": 6,
         "away_target": 6,
         "home_corners": 6,
-        "away_corners": 5,
+        "away_corners": 4,
         "home_fouls": 8,
         "away_fouls": 9,
         "home_yellow": 3,
@@ -2686,7 +2686,7 @@
         "away_corners": 1,
         "home_fouls": 18,
         "away_fouls": 11,
-        "home_yellow": 5,
+        "home_yellow": 3,
         "away_yellow": 5
       },
       "original_provider": "fixturedl"
@@ -2736,7 +2736,7 @@
         "away_shots": 10,
         "home_target": 3,
         "away_target": 3,
-        "home_corners": 5,
+        "home_corners": 6,
         "away_corners": 6,
         "home_fouls": 9,
         "away_fouls": 26,
@@ -2795,7 +2795,7 @@
         "home_fouls": 16,
         "away_fouls": 15,
         "home_yellow": 6,
-        "away_yellow": 5
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -2875,8 +2875,8 @@
         "away_corners": 12,
         "home_fouls": 9,
         "away_fouls": 14,
-        "home_yellow": 3,
-        "away_yellow": 2
+        "home_yellow": 1,
+        "away_yellow": 0
       },
       "original_provider": "fixturedl"
     },
@@ -3037,7 +3037,7 @@
         "away_corners": 4,
         "home_fouls": 21,
         "away_fouls": 17,
-        "home_yellow": 4,
+        "home_yellow": 2,
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
@@ -3392,18 +3392,6 @@
         "away_yellow": 4
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "POR_1_primeira-liga_c1f18561a67951baee5d",
-      "league": "POR_1_primeira-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "19:00",
-      "round": "15",
-      "home": "FC Alverca",
-      "away": "Gil Vicente FC"
     },
     {
       "id": "POR_1_primeira-liga_7398de3d27e724a8d2ec",
@@ -3413,7 +3401,51 @@
       "time": "21:30",
       "round": "15",
       "home": "FC Arouca",
-      "away": "Casa Pia AC"
+      "away": "Casa Pia AC",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 23,
+        "away_shots": 13,
+        "home_target": 4,
+        "away_target": 5,
+        "home_corners": 9,
+        "away_corners": 3,
+        "home_fouls": 17,
+        "away_fouls": 11,
+        "home_yellow": 0,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "POR_1_primeira-liga_c1f18561a67951baee5d",
+      "league": "POR_1_primeira-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "19:00",
+      "round": "15",
+      "home": "FC Alverca",
+      "away": "Gil Vicente FC",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 10,
+        "home_target": 3,
+        "away_target": 4,
+        "home_corners": 5,
+        "away_corners": 6,
+        "home_fouls": 17,
+        "away_fouls": 14,
+        "home_yellow": 2,
+        "away_yellow": 1
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "POR_1_primeira-liga_4e7e343fda1400eb2e1a",
@@ -3423,7 +3455,24 @@
       "time": "16:30",
       "round": "15",
       "home": "CD Nacional",
-      "away": "Moreirense FC"
+      "away": "Moreirense FC",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 19,
+        "away_shots": 10,
+        "home_target": 3,
+        "away_target": 4,
+        "home_corners": 6,
+        "away_corners": 2,
+        "home_fouls": 17,
+        "away_fouls": 12,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "POR_1_primeira-liga_53c8eede2b40775db8ee",
@@ -3433,7 +3482,24 @@
       "time": "19:00",
       "round": "15",
       "home": "Estrela Amadora",
-      "away": "Marítimo M."
+      "away": "Marítimo M.",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 11,
+        "away_shots": 13,
+        "home_target": 5,
+        "away_target": 5,
+        "home_corners": 6,
+        "away_corners": 1,
+        "home_fouls": 17,
+        "away_fouls": 10,
+        "home_yellow": 1,
+        "away_yellow": 2
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "POR_1_primeira-liga_ce16d90d08d9ad922cad",
@@ -3443,8 +3509,27 @@
       "time": "21:30",
       "round": "15",
       "home": "Santa Clara",
-      "away": "Vitória SC"
-    },
+      "away": "Vitória SC",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 18,
+        "home_target": 5,
+        "away_target": 3,
+        "home_corners": 10,
+        "away_corners": 7,
+        "home_fouls": 14,
+        "away_fouls": 20,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "POR_1_primeira-liga_5199ccdd02f484f0f70a",
       "league": "POR_1_primeira-liga",
@@ -5257,7 +5342,7 @@
       "shots_matches": 14,
       "target": 85,
       "target_matches": 14,
-      "corners": 75,
+      "corners": 76,
       "corners_matches": 14,
       "points": 30
     },
@@ -5265,37 +5350,55 @@
       "team": "Santa Clara",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 7,
-      "draws": 4,
+      "draws": 5,
       "losses": 3,
-      "goals_for": 20,
-      "goals_against": 12,
-      "shots": 185,
-      "shots_matches": 14,
-      "target": 50,
-      "target_matches": 14,
-      "corners": 59,
-      "corners_matches": 14,
-      "points": 25
+      "goals_for": 21,
+      "goals_against": 13,
+      "shots": 200,
+      "shots_matches": 15,
+      "target": 55,
+      "target_matches": 15,
+      "corners": 70,
+      "corners_matches": 15,
+      "points": 26
+    },
+    {
+      "team": "Gil Vicente FC",
+      "league": "POR_1_primeira-liga",
+      "season": "2026/27",
+      "played": 15,
+      "wins": 7,
+      "draws": 3,
+      "losses": 5,
+      "goals_for": 15,
+      "goals_against": 14,
+      "shots": 200,
+      "shots_matches": 15,
+      "target": 54,
+      "target_matches": 15,
+      "corners": 57,
+      "corners_matches": 15,
+      "points": 24
     },
     {
       "team": "FC Arouca",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 6,
-      "draws": 4,
+      "draws": 5,
       "losses": 4,
-      "goals_for": 16,
-      "goals_against": 12,
-      "shots": 153,
-      "shots_matches": 14,
-      "target": 51,
-      "target_matches": 14,
-      "corners": 49,
-      "corners_matches": 14,
-      "points": 22
+      "goals_for": 17,
+      "goals_against": 13,
+      "shots": 176,
+      "shots_matches": 15,
+      "target": 55,
+      "target_matches": 15,
+      "corners": 58,
+      "corners_matches": 15,
+      "points": 23
     },
     {
       "team": "SC Braga",
@@ -5312,24 +5415,6 @@
       "target": 59,
       "target_matches": 14,
       "corners": 77,
-      "corners_matches": 14,
-      "points": 21
-    },
-    {
-      "team": "Gil Vicente FC",
-      "league": "POR_1_primeira-liga",
-      "season": "2026/27",
-      "played": 14,
-      "wins": 6,
-      "draws": 3,
-      "losses": 5,
-      "goals_for": 14,
-      "goals_against": 14,
-      "shots": 190,
-      "shots_matches": 14,
-      "target": 50,
-      "target_matches": 14,
-      "corners": 51,
       "corners_matches": 14,
       "points": 21
     },
@@ -5355,18 +5440,18 @@
       "team": "FC Alverca",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 5,
       "draws": 3,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 21,
-      "goals_against": 20,
-      "shots": 170,
-      "shots_matches": 14,
-      "target": 57,
-      "target_matches": 14,
-      "corners": 61,
-      "corners_matches": 14,
+      "goals_against": 21,
+      "shots": 185,
+      "shots_matches": 15,
+      "target": 60,
+      "target_matches": 15,
+      "corners": 66,
+      "corners_matches": 15,
       "points": 18
     },
     {
@@ -5381,7 +5466,7 @@
       "goals_against": 21,
       "shots": 139,
       "shots_matches": 14,
-      "target": 48,
+      "target": 47,
       "target_matches": 14,
       "corners": 71,
       "corners_matches": 14,
@@ -5391,73 +5476,73 @@
       "team": "CD Nacional",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 5,
-      "draws": 1,
+      "draws": 2,
       "losses": 8,
-      "goals_for": 14,
-      "goals_against": 24,
-      "shots": 142,
-      "shots_matches": 14,
-      "target": 45,
-      "target_matches": 14,
-      "corners": 55,
-      "corners_matches": 14,
-      "points": 16
+      "goals_for": 15,
+      "goals_against": 25,
+      "shots": 161,
+      "shots_matches": 15,
+      "target": 48,
+      "target_matches": 15,
+      "corners": 61,
+      "corners_matches": 15,
+      "points": 17
     },
     {
       "team": "Moreirense FC",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 4,
-      "draws": 3,
+      "draws": 4,
       "losses": 7,
-      "goals_for": 17,
-      "goals_against": 26,
-      "shots": 130,
-      "shots_matches": 14,
-      "target": 41,
-      "target_matches": 14,
-      "corners": 43,
-      "corners_matches": 14,
-      "points": 15
+      "goals_for": 18,
+      "goals_against": 27,
+      "shots": 140,
+      "shots_matches": 15,
+      "target": 45,
+      "target_matches": 15,
+      "corners": 46,
+      "corners_matches": 15,
+      "points": 16
     },
     {
       "team": "Vitória SC",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 3,
-      "draws": 5,
+      "draws": 6,
       "losses": 6,
-      "goals_for": 14,
-      "goals_against": 14,
-      "shots": 226,
-      "shots_matches": 14,
-      "target": 59,
-      "target_matches": 14,
-      "corners": 79,
-      "corners_matches": 14,
-      "points": 14
+      "goals_for": 15,
+      "goals_against": 15,
+      "shots": 244,
+      "shots_matches": 15,
+      "target": 62,
+      "target_matches": 15,
+      "corners": 86,
+      "corners_matches": 15,
+      "points": 15
     },
     {
       "team": "Estrela Amadora",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 3,
-      "draws": 5,
+      "draws": 6,
       "losses": 6,
-      "goals_for": 21,
-      "goals_against": 26,
-      "shots": 162,
-      "shots_matches": 14,
-      "target": 50,
-      "target_matches": 14,
-      "corners": 51,
-      "corners_matches": 14,
-      "points": 14
+      "goals_for": 22,
+      "goals_against": 27,
+      "shots": 173,
+      "shots_matches": 15,
+      "target": 55,
+      "target_matches": 15,
+      "corners": 57,
+      "corners_matches": 15,
+      "points": 15
     },
     {
       "team": "Rio Ave FC",
@@ -5481,37 +5566,37 @@
       "team": "Casa Pia AC",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 14,
+      "played": 15,
       "wins": 2,
-      "draws": 4,
+      "draws": 5,
       "losses": 8,
-      "goals_for": 9,
-      "goals_against": 24,
-      "shots": 145,
-      "shots_matches": 14,
-      "target": 41,
-      "target_matches": 14,
-      "corners": 54,
-      "corners_matches": 14,
-      "points": 10
+      "goals_for": 10,
+      "goals_against": 25,
+      "shots": 158,
+      "shots_matches": 15,
+      "target": 46,
+      "target_matches": 15,
+      "corners": 57,
+      "corners_matches": 15,
+      "points": 11
     },
     {
       "team": "Marítimo M.",
       "league": "POR_1_primeira-liga",
       "season": "2026/27",
-      "played": 13,
+      "played": 14,
       "wins": 2,
-      "draws": 2,
+      "draws": 3,
       "losses": 9,
-      "goals_for": 13,
-      "goals_against": 28,
-      "shots": 149,
-      "shots_matches": 13,
-      "target": 44,
-      "target_matches": 13,
-      "corners": 57,
-      "corners_matches": 13,
-      "points": 8
+      "goals_for": 14,
+      "goals_against": 29,
+      "shots": 162,
+      "shots_matches": 14,
+      "target": 49,
+      "target_matches": 14,
+      "corners": 58,
+      "corners_matches": 14,
+      "points": 9
     },
     {
       "team": "Estoril Praia",
@@ -5532,6 +5617,3216 @@
       "points": 6
     }
   ],
-  "scorers": [],
-  "named_goal_events": []
+  "scorers": [
+    {
+      "name": "Vangelis Pavlidis",
+      "team": null,
+      "goals": 15,
+      "club_unknown": true
+    },
+    {
+      "name": "Gianluca Prestianni",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
+      "name": "Luis Suárez",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
+      "name": "Georgios Koutsias",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Gabri Veiga",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Borja Sainz",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Pau Víctor",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Barbero",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Rodrigo Zalazar",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "André Silva",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Hector Hernández",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Abraham Marcus",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Ianis Stoica",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Dawda Camara",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Leonardo Vonic",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Victor Froholdt",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Yanis Begraoui",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Leandro Antonetti",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Gonçalo Paciência",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Flávio Gonçalves",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Soufiane Messeguem",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Lucas Figueiredo",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Brenner",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Fernando",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "João Guilherme",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Gabri Martínez",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Jalen Blesa",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Tiago Andrade",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Silvi Clua",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Lovro Zvonarek",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Ricardo Horta",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Fotis Ioannidis",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Rui Silva",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Nile John",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Miguel Baeza",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Samu",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Vivaldo Semedo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "José Fontán",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Dylan Nandín",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Simo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Rafa Silva",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Lawrence Ofori",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Paulo Henrique",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Maxi Araújo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Geny Catamo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "William Gomes",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Tiago Ribeiro",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Vinícius Lopes",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Andreas Schjelderup",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Gonçalo Nogueira",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Gonçalo Inácio",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Manuel Mendonça",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Sorriso",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Murilo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "André Clóvis",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Walace França",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "André Vidigal",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Óscar Aranda",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Markus Jensen",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Samuel Bamba",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Paulinho",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Gustavo da Silva",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Samu Aghehowa",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Claudio Echeverri",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Luis Guilherme",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Tamble",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Fran Navarro",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "João Veloso",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Liziero",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Sergi Altimira",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Zé Vitor",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jóbson Maracás",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Maurice Boakye",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jhon Durán",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Adrián Butzke",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Matheus Mendes",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gil Martins",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Martín Tejón",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Espen Van Ee",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pablo Ruan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Kiko",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Diego Rodrigues",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Clément Lenglet",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dinis Pinto",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Max Scholze",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Chiquinho",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Leandro Barreiro",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Fredrik Aursnes",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Chissumba",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Matchoi Djoló",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Henrique Araújo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Santiago Gimenez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Lorougnon Gohi",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mohamed Bouldini",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Djé",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Roland Galcik",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Alexandre Parsemain",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jonas Wind",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Israel Ayuma",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Toni Borevkovic",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ricard Sánchez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Benjamin Pauwels",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Hwang In-Beom",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Bernardo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gábor Szalai",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Oskar Pietuszewski",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Cihan Kahraman",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Rafik Guitane",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "João Gonçalves",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Sebastian Clemmensen",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Diogo Bezerra",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Njoya Kader",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Samuel Dahl",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Georgiy Sudakov",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Diogo Travassos",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Oumar Camara",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Arnel Jakupovic",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "João Rêgo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Taichi Fukui",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Roméo Beney",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pedro Santos",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pedro Lima",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Landerson",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Víctor Rofino",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Paulo Moreira",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Antonio Espigares",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Alan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Martim Fernandes",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Bernardo Schappo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Song Min-Kyu",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gilberto Batista",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Joan Jordán",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Santi García",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mohamed Salah El Boukammiri",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Iván Fresneda",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Vladan Danilovic",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Leo Jacó",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Alfonso Trezza",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gabriel Silva",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Sebastián Pérez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Tamás Szücs",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Matheus França",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jordan Holsgrove",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Songa Chipyoka",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Kevin Höög Jansson",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "João Palhinha",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jeremy Livolant",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Allen Obando",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    }
+  ],
+  "named_goal_events": [
+    {
+      "match_id": "POR_1_primeira-liga_f77da0e49a8b2b2a1ffd",
+      "minute": 32,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f77da0e49a8b2b2a1ffd",
+      "minute": 72,
+      "scorer": "Yanis Begraoui",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9fc584165fdf1f88a150",
+      "minute": 53,
+      "scorer": "Barbero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1ae0b48ff9e1f25a5e9",
+      "minute": 46,
+      "scorer": "Rodrigo Zalazar",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1ae0b48ff9e1f25a5e9",
+      "minute": 59,
+      "scorer": "Fotis Ioannidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1ae0b48ff9e1f25a5e9",
+      "minute": 72,
+      "scorer": "Leandro Antonetti",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1ae0b48ff9e1f25a5e9",
+      "minute": 84,
+      "scorer": "Rui Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b4ecab9b1db930eb06ad",
+      "minute": 9,
+      "scorer": "André Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b4ecab9b1db930eb06ad",
+      "minute": 44,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_e701cad568bc6f3e8971",
+      "minute": 87,
+      "scorer": "Hector Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7724759fdd2703b0367c",
+      "minute": 7,
+      "scorer": "Fran Navarro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7724759fdd2703b0367c",
+      "minute": 8,
+      "scorer": "Nile John",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7724759fdd2703b0367c",
+      "minute": 66,
+      "scorer": "Pau Víctor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7724759fdd2703b0367c",
+      "minute": 91,
+      "scorer": "João Veloso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_91b6a1540084f4bf9e2d",
+      "minute": 10,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_91b6a1540084f4bf9e2d",
+      "minute": 58,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_15604d863bb03b42f041",
+      "minute": 19,
+      "scorer": "Gonçalo Paciência",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_15604d863bb03b42f041",
+      "minute": 36,
+      "scorer": "Liziero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_15604d863bb03b42f041",
+      "minute": 45,
+      "scorer": "Miguel Baeza",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dd3c2d7578bf5a252eed",
+      "minute": 9,
+      "scorer": "Flávio Gonçalves",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dd3c2d7578bf5a252eed",
+      "minute": 22,
+      "scorer": "Fotis Ioannidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dd3c2d7578bf5a252eed",
+      "minute": 41,
+      "scorer": "Sergi Altimira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dd3c2d7578bf5a252eed",
+      "minute": 66,
+      "scorer": "Samu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d3773be438cb68d6ec39",
+      "minute": 62,
+      "scorer": "Vivaldo Semedo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d3773be438cb68d6ec39",
+      "minute": 69,
+      "scorer": "Abraham Marcus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_42fab998a931d8d2b3ad",
+      "minute": 14,
+      "scorer": "Gonçalo Paciência",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bf0ae80590a3e507cccd",
+      "minute": 82,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_2c62204cf7d1efd526cc",
+      "minute": 68,
+      "scorer": "Zé Vitor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7fe8c8975472a403e564",
+      "minute": 23,
+      "scorer": "Jóbson Maracás",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7fe8c8975472a403e564",
+      "minute": 30,
+      "scorer": "José Fontán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7fe8c8975472a403e564",
+      "minute": 91,
+      "scorer": "Dylan Nandín",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_a3df04cd5e9849debe42",
+      "minute": 21,
+      "scorer": "Simo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_a3df04cd5e9849debe42",
+      "minute": 94,
+      "scorer": "Maurice Boakye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 3,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 14,
+      "scorer": "Rafa Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 47,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 49,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 54,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 58,
+      "scorer": "Lawrence Ofori",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5fbab2928ec63f2ab823",
+      "minute": 61,
+      "scorer": "Jhon Durán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d20f529336a09c7848e7",
+      "minute": 46,
+      "scorer": "Soufiane Messeguem",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d20f529336a09c7848e7",
+      "minute": 70,
+      "scorer": "Paulo Henrique",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d20f529336a09c7848e7",
+      "minute": 88,
+      "scorer": "Adrián Butzke",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_74d28d9fec4d17adc3e6",
+      "minute": 2,
+      "scorer": "Maxi Araújo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_74d28d9fec4d17adc3e6",
+      "minute": 55,
+      "scorer": "Matheus Mendes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_74d28d9fec4d17adc3e6",
+      "minute": 60,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_74d28d9fec4d17adc3e6",
+      "minute": 88,
+      "scorer": "Lucas Figueiredo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_97f21bcae5f5da784584",
+      "minute": 67,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_97f21bcae5f5da784584",
+      "minute": 86,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_1a688290a067bbc412e3",
+      "minute": 20,
+      "scorer": "Gil Martins",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_1a688290a067bbc412e3",
+      "minute": 45,
+      "scorer": "Hector Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bd962f0e74235a1e1515",
+      "minute": 5,
+      "scorer": "Flávio Gonçalves",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bd962f0e74235a1e1515",
+      "minute": 19,
+      "scorer": "Geny Catamo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bd962f0e74235a1e1515",
+      "minute": 26,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bd962f0e74235a1e1515",
+      "minute": 37,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3e435e5587b75f22ffce",
+      "minute": 87,
+      "scorer": "Brenner",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1e17ae5d05513a4dc4e",
+      "minute": 27,
+      "scorer": "Martín Tejón",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d1e17ae5d05513a4dc4e",
+      "minute": 44,
+      "scorer": "Espen Van Ee",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0fad99df14f917693ba3",
+      "minute": 5,
+      "scorer": "André Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0fad99df14f917693ba3",
+      "minute": 20,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0fad99df14f917693ba3",
+      "minute": 38,
+      "scorer": "William Gomes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_aaafac74a4f6e9a9958c",
+      "minute": 46,
+      "scorer": "Ianis Stoica",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_aaafac74a4f6e9a9958c",
+      "minute": 62,
+      "scorer": "Abraham Marcus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_aaafac74a4f6e9a9958c",
+      "minute": 66,
+      "scorer": "Pablo Ruan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e5942f5b2c9f5714505",
+      "minute": 24,
+      "scorer": "Kiko",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5cfdc14b0b01ad10a746",
+      "minute": 79,
+      "scorer": "Diego Rodrigues",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8efd0a3c4835e54651de",
+      "minute": 40,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8efd0a3c4835e54651de",
+      "minute": 51,
+      "scorer": "Clément Lenglet",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8efd0a3c4835e54651de",
+      "minute": 82,
+      "scorer": "Yanis Begraoui",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3206ee11d3bc41f28305",
+      "minute": 20,
+      "scorer": "Dinis Pinto",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3206ee11d3bc41f28305",
+      "minute": 58,
+      "scorer": "William Gomes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53cf8cbb0b96b2f81e50",
+      "minute": 2,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53cf8cbb0b96b2f81e50",
+      "minute": 57,
+      "scorer": "Leandro Antonetti",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53cf8cbb0b96b2f81e50",
+      "minute": 69,
+      "scorer": "Max Scholze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53cf8cbb0b96b2f81e50",
+      "minute": 80,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90cf8a76349e6e200312",
+      "minute": 27,
+      "scorer": "Chiquinho",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90cf8a76349e6e200312",
+      "minute": 50,
+      "scorer": "Pau Víctor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90cf8a76349e6e200312",
+      "minute": 57,
+      "scorer": "Pau Víctor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ff783e9525d8143a2069",
+      "minute": 7,
+      "scorer": "Leandro Barreiro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ff783e9525d8143a2069",
+      "minute": 82,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dc34abc17ed3aba1d0bc",
+      "minute": 32,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dc34abc17ed3aba1d0bc",
+      "minute": 49,
+      "scorer": "Flávio Gonçalves",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e73fcadd1963853c28d",
+      "minute": 3,
+      "scorer": "Brenner",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e73fcadd1963853c28d",
+      "minute": 47,
+      "scorer": "Tiago Ribeiro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e73fcadd1963853c28d",
+      "minute": 52,
+      "scorer": "Vinícius Lopes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e73fcadd1963853c28d",
+      "minute": 90,
+      "scorer": "Fernando",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_326337ed4c5e966068bb",
+      "minute": 4,
+      "scorer": "João Guilherme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5698822979779e0f82b1",
+      "minute": 49,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5698822979779e0f82b1",
+      "minute": 55,
+      "scorer": "Andreas Schjelderup",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5698822979779e0f82b1",
+      "minute": 59,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5698822979779e0f82b1",
+      "minute": 72,
+      "scorer": "Fredrik Aursnes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4ecfecb70c19248904be",
+      "minute": 5,
+      "scorer": "Gabri Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4ecfecb70c19248904be",
+      "minute": 45,
+      "scorer": "Ianis Stoica",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3c521da40699bd436c1a",
+      "minute": 34,
+      "scorer": "Chissumba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3c521da40699bd436c1a",
+      "minute": 42,
+      "scorer": "Dawda Camara",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3c521da40699bd436c1a",
+      "minute": 81,
+      "scorer": "Matchoi Djoló",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b9ff8dddacd96e470bc9",
+      "minute": 43,
+      "scorer": "Henrique Araújo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b9ff8dddacd96e470bc9",
+      "minute": 48,
+      "scorer": "André Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b9ff8dddacd96e470bc9",
+      "minute": 66,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_b9ff8dddacd96e470bc9",
+      "minute": 91,
+      "scorer": "Santiago Gimenez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_50fc8fa0f9ce3ceb506b",
+      "minute": 53,
+      "scorer": "Lorougnon Gohi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_50fc8fa0f9ce3ceb506b",
+      "minute": 67,
+      "scorer": "Gonçalo Nogueira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_50fc8fa0f9ce3ceb506b",
+      "minute": 93,
+      "scorer": "Mohamed Bouldini",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0ac37f674bb8f58814a8",
+      "minute": 22,
+      "scorer": "Gonçalo Paciência",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0ac37f674bb8f58814a8",
+      "minute": 36,
+      "scorer": "Djé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ac914827d058791c00e4",
+      "minute": 7,
+      "scorer": "Hector Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ac914827d058791c00e4",
+      "minute": 29,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ac914827d058791c00e4",
+      "minute": 87,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ac914827d058791c00e4",
+      "minute": 93,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0c41f5c54a0c9f155715",
+      "minute": 81,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0c41f5c54a0c9f155715",
+      "minute": 91,
+      "scorer": "Gonçalo Inácio",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f675379a0b24c7cfa683",
+      "minute": 21,
+      "scorer": "Ianis Stoica",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f675379a0b24c7cfa683",
+      "minute": 53,
+      "scorer": "Abraham Marcus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f675379a0b24c7cfa683",
+      "minute": 56,
+      "scorer": "Roland Galcik",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f675379a0b24c7cfa683",
+      "minute": 61,
+      "scorer": "Abraham Marcus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f675379a0b24c7cfa683",
+      "minute": 78,
+      "scorer": "Jalen Blesa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_a05e5c300003c3856ebe",
+      "minute": 17,
+      "scorer": "Manuel Mendonça",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_a05e5c300003c3856ebe",
+      "minute": 28,
+      "scorer": "Leonardo Vonic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_a05e5c300003c3856ebe",
+      "minute": 86,
+      "scorer": "Alexandre Parsemain",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_2616abf76ccf09217d2f",
+      "minute": 83,
+      "scorer": "Jonas Wind",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_be365153bb3af3a31d11",
+      "minute": 7,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_be365153bb3af3a31d11",
+      "minute": 13,
+      "scorer": "Sorriso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_be365153bb3af3a31d11",
+      "minute": 40,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_be365153bb3af3a31d11",
+      "minute": 67,
+      "scorer": "Sorriso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3cbc8c4084fe1ab2c0b6",
+      "minute": 7,
+      "scorer": "Murilo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3cbc8c4084fe1ab2c0b6",
+      "minute": 93,
+      "scorer": "Israel Ayuma",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_65fa71797c2e9bb80c3e",
+      "minute": 3,
+      "scorer": "Dawda Camara",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_89d0f5a978a08e450592",
+      "minute": 17,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_89d0f5a978a08e450592",
+      "minute": 81,
+      "scorer": "José Fontán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_89d0f5a978a08e450592",
+      "minute": 87,
+      "scorer": "Dylan Nandín",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_62f0d070feb738680dee",
+      "minute": 24,
+      "scorer": "André Clóvis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_747978bd14ec93bb62e1",
+      "minute": 52,
+      "scorer": "Tiago Andrade",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_747978bd14ec93bb62e1",
+      "minute": 96,
+      "scorer": "Toni Borevkovic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7d09197908a48dadaa06",
+      "minute": 70,
+      "scorer": "Ricard Sánchez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7d09197908a48dadaa06",
+      "minute": 72,
+      "scorer": "Silvi Clua",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7d09197908a48dadaa06",
+      "minute": 89,
+      "scorer": "Benjamin Pauwels",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6b99711add6deaee95c8",
+      "minute": 31,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6b99711add6deaee95c8",
+      "minute": 54,
+      "scorer": "Victor Froholdt",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6b99711add6deaee95c8",
+      "minute": 60,
+      "scorer": "Hwang In-Beom",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_04db019d70194a5b8292",
+      "minute": 90,
+      "scorer": "Walace França",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_da2b33a2723ea7bd485b",
+      "minute": 41,
+      "scorer": "Rui Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_da2b33a2723ea7bd485b",
+      "minute": 71,
+      "scorer": "Bernardo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_da2b33a2723ea7bd485b",
+      "minute": 82,
+      "scorer": "Rodrigo Zalazar",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bf7756a8f8fcfc3a5867",
+      "minute": 16,
+      "scorer": "Gábor Szalai",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bf7756a8f8fcfc3a5867",
+      "minute": 42,
+      "scorer": "Victor Froholdt",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_bf7756a8f8fcfc3a5867",
+      "minute": 84,
+      "scorer": "Oskar Pietuszewski",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e53a5a382686a0f8681",
+      "minute": 29,
+      "scorer": "Cihan Kahraman",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e53a5a382686a0f8681",
+      "minute": 56,
+      "scorer": "Rafik Guitane",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_9e53a5a382686a0f8681",
+      "minute": 88,
+      "scorer": "Soufiane Messeguem",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dd3785aac46e9c9717b2",
+      "minute": 92,
+      "scorer": "João Gonçalves",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90f630c0271f430a2398",
+      "minute": 39,
+      "scorer": "Sebastian Clemmensen",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90f630c0271f430a2398",
+      "minute": 57,
+      "scorer": "Diogo Bezerra",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90f630c0271f430a2398",
+      "minute": 59,
+      "scorer": "Njoya Kader",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90f630c0271f430a2398",
+      "minute": 72,
+      "scorer": "Jalen Blesa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7ac05fd778f717f6e004",
+      "minute": 24,
+      "scorer": "Samuel Dahl",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7ac05fd778f717f6e004",
+      "minute": 75,
+      "scorer": "Georgiy Sudakov",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_eb4fb6c0577a1445c443",
+      "minute": 56,
+      "scorer": "Lucas Figueiredo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_eb4fb6c0577a1445c443",
+      "minute": 77,
+      "scorer": "Vivaldo Semedo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_eb4fb6c0577a1445c443",
+      "minute": 85,
+      "scorer": "André Vidigal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8bdc687eb95441bb45b9",
+      "minute": 33,
+      "scorer": "Pau Víctor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8bdc687eb95441bb45b9",
+      "minute": 49,
+      "scorer": "Walace França",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8bdc687eb95441bb45b9",
+      "minute": 72,
+      "scorer": "Diogo Travassos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d3b03f7df0628e5a7a03",
+      "minute": 48,
+      "scorer": "Paulo Henrique",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d3b03f7df0628e5a7a03",
+      "minute": 60,
+      "scorer": "Oumar Camara",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d3b03f7df0628e5a7a03",
+      "minute": 76,
+      "scorer": "Arnel Jakupovic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_55c19ea3adf94e11f1c2",
+      "minute": 31,
+      "scorer": "João Rêgo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_55c19ea3adf94e11f1c2",
+      "minute": 92,
+      "scorer": "Lawrence Ofori",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_280d252bc09c303b2002",
+      "minute": 24,
+      "scorer": "Taichi Fukui",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_e9384f6a609a6e945bad",
+      "minute": 63,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_34d4af9f8cca1fe73b34",
+      "minute": 12,
+      "scorer": "Manuel Mendonça",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_34d4af9f8cca1fe73b34",
+      "minute": 15,
+      "scorer": "Tiago Andrade",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_31d982c20c2e950e5966",
+      "minute": 19,
+      "scorer": "Miguel Baeza",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_07001119bc27b8fc6f41",
+      "minute": 48,
+      "scorer": "Roméo Beney",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_07001119bc27b8fc6f41",
+      "minute": 80,
+      "scorer": "Pedro Santos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_07001119bc27b8fc6f41",
+      "minute": 85,
+      "scorer": "Óscar Aranda",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_07001119bc27b8fc6f41",
+      "minute": 95,
+      "scorer": "Óscar Aranda",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8d416a5e64ab70d1e303",
+      "minute": 24,
+      "scorer": "João Guilherme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8d416a5e64ab70d1e303",
+      "minute": 62,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e98cf4abaddf0d7a52b",
+      "minute": 32,
+      "scorer": "Fernando",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e98cf4abaddf0d7a52b",
+      "minute": 62,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e98cf4abaddf0d7a52b",
+      "minute": 68,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f0cd75d122b8fdbfd176",
+      "minute": 13,
+      "scorer": "Pedro Lima",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f0cd75d122b8fdbfd176",
+      "minute": 94,
+      "scorer": "Geny Catamo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_45ef12096325b11b4d90",
+      "minute": 50,
+      "scorer": "Landerson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_45ef12096325b11b4d90",
+      "minute": 57,
+      "scorer": "Lovro Zvonarek",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_45ef12096325b11b4d90",
+      "minute": 95,
+      "scorer": "Nile John",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c7d77c67b31c9db40a21",
+      "minute": 4,
+      "scorer": "Victor Froholdt",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c7d77c67b31c9db40a21",
+      "minute": 64,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c7d77c67b31c9db40a21",
+      "minute": 70,
+      "scorer": "André Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c7d77c67b31c9db40a21",
+      "minute": 73,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_63715f5c11dcdc8c5414",
+      "minute": 69,
+      "scorer": "Soufiane Messeguem",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_63715f5c11dcdc8c5414",
+      "minute": 77,
+      "scorer": "André Clóvis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_1c0853165121c14fd574",
+      "minute": 36,
+      "scorer": "Tiago Ribeiro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_1c0853165121c14fd574",
+      "minute": 60,
+      "scorer": "Vinícius Lopes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f3ba0ebbd4af361c66af",
+      "minute": 53,
+      "scorer": "Ricardo Horta",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f3ba0ebbd4af361c66af",
+      "minute": 67,
+      "scorer": "Víctor Rofino",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_f3ba0ebbd4af361c66af",
+      "minute": 88,
+      "scorer": "Pau Víctor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_1f094aae99ec643b4448",
+      "minute": 51,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_13a2d16489d096d7802a",
+      "minute": 96,
+      "scorer": "Paulo Moreira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53b7fdb804046396a783",
+      "minute": 36,
+      "scorer": "Silvi Clua",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0aa7d44798e75745998f",
+      "minute": 61,
+      "scorer": "Luis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_2b17e9c943e679222aad",
+      "minute": 29,
+      "scorer": "Antonio Espigares",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dc7a58161ecf683313df",
+      "minute": 38,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dc7a58161ecf683313df",
+      "minute": 77,
+      "scorer": "Alan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_dc7a58161ecf683313df",
+      "minute": 86,
+      "scorer": "Martim Fernandes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7db819b78df911525e45",
+      "minute": 26,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7db819b78df911525e45",
+      "minute": 48,
+      "scorer": "Lovro Zvonarek",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7db819b78df911525e45",
+      "minute": 68,
+      "scorer": "Bernardo Schappo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7db819b78df911525e45",
+      "minute": 94,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_d825e38b813ff2fa052e",
+      "minute": 67,
+      "scorer": "Ricardo Horta",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c2160240b4c56721f7a2",
+      "minute": 36,
+      "scorer": "Song Min-Kyu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c2160240b4c56721f7a2",
+      "minute": 51,
+      "scorer": "Markus Jensen",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c2160240b4c56721f7a2",
+      "minute": 94,
+      "scorer": "Samuel Bamba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_66163f0b980e163c0172",
+      "minute": 38,
+      "scorer": "Gilberto Batista",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_66163f0b980e163c0172",
+      "minute": 64,
+      "scorer": "Brenner",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8c45b8e49714660fc57a",
+      "minute": 43,
+      "scorer": "Dawda Camara",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8c45b8e49714660fc57a",
+      "minute": 89,
+      "scorer": "Paulinho",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_fd94112cab98367db16f",
+      "minute": 14,
+      "scorer": "Gustavo da Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_fd94112cab98367db16f",
+      "minute": 38,
+      "scorer": "Joan Jordán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_216b8d4367e62398cdc3",
+      "minute": 51,
+      "scorer": "Murilo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_216b8d4367e62398cdc3",
+      "minute": 53,
+      "scorer": "Yanis Begraoui",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_216b8d4367e62398cdc3",
+      "minute": 71,
+      "scorer": "Hector Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_216b8d4367e62398cdc3",
+      "minute": 75,
+      "scorer": "Santi García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8683e3b7ae45d39ab073",
+      "minute": 13,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8683e3b7ae45d39ab073",
+      "minute": 17,
+      "scorer": "Samu Aghehowa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_8e09d68671388d521672",
+      "minute": 41,
+      "scorer": "Mohamed Salah El Boukammiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c8d10b44372f62840d1e",
+      "minute": 7,
+      "scorer": "Claudio Echeverri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c8d10b44372f62840d1e",
+      "minute": 75,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c8d10b44372f62840d1e",
+      "minute": 78,
+      "scorer": "Rafa Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_de929abe24b52d409ebd",
+      "minute": 21,
+      "scorer": "Luis Guilherme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_de929abe24b52d409ebd",
+      "minute": 35,
+      "scorer": "Iván Fresneda",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_de929abe24b52d409ebd",
+      "minute": 45,
+      "scorer": "Vladan Danilovic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_de929abe24b52d409ebd",
+      "minute": 54,
+      "scorer": "Luis Guilherme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_de929abe24b52d409ebd",
+      "minute": 60,
+      "scorer": "Maxi Araújo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_595df75898f87c2e23ed",
+      "minute": 3,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_595df75898f87c2e23ed",
+      "minute": 21,
+      "scorer": "Gianluca Prestianni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_595df75898f87c2e23ed",
+      "minute": 53,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_595df75898f87c2e23ed",
+      "minute": 84,
+      "scorer": "Vangelis Pavlidis",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ce80f97f845b66987ba4",
+      "minute": 47,
+      "scorer": "Gabri Veiga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ce80f97f845b66987ba4",
+      "minute": 78,
+      "scorer": "Borja Sainz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ce80f97f845b66987ba4",
+      "minute": 85,
+      "scorer": "Leo Jacó",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90c5541954cda01e599a",
+      "minute": 17,
+      "scorer": "Gabri Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90c5541954cda01e599a",
+      "minute": 26,
+      "scorer": "Alfonso Trezza",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90c5541954cda01e599a",
+      "minute": 35,
+      "scorer": "Gabri Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90c5541954cda01e599a",
+      "minute": 79,
+      "scorer": "Gabriel Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_90c5541954cda01e599a",
+      "minute": 85,
+      "scorer": "Barbero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_24621e459ce7a6ba41ee",
+      "minute": 31,
+      "scorer": "Lovro Zvonarek",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0ec3b6cdbf4884607063",
+      "minute": 13,
+      "scorer": "Sebastián Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0ec3b6cdbf4884607063",
+      "minute": 21,
+      "scorer": "Silvi Clua",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0ec3b6cdbf4884607063",
+      "minute": 46,
+      "scorer": "Tamble",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6c5eaadd8072bd39e02f",
+      "minute": 48,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6c5eaadd8072bd39e02f",
+      "minute": 75,
+      "scorer": "Georgios Koutsias",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6c5eaadd8072bd39e02f",
+      "minute": 79,
+      "scorer": "Paulinho",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_6c5eaadd8072bd39e02f",
+      "minute": 94,
+      "scorer": "Tamás Szücs",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_901eaafee461770f6f90",
+      "minute": 28,
+      "scorer": "André Vidigal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_901eaafee461770f6f90",
+      "minute": 46,
+      "scorer": "Lucas Figueiredo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_901eaafee461770f6f90",
+      "minute": 54,
+      "scorer": "Tiago Andrade",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_901eaafee461770f6f90",
+      "minute": 74,
+      "scorer": "Leonardo Vonic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_901eaafee461770f6f90",
+      "minute": 79,
+      "scorer": "Matheus França",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0d05563aac7bfe12808a",
+      "minute": 20,
+      "scorer": "Barbero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_0d05563aac7bfe12808a",
+      "minute": 81,
+      "scorer": "João Guilherme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_3e67d934ec3880f95186",
+      "minute": 91,
+      "scorer": "Jordan Holsgrove",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5f504762d5305761be7a",
+      "minute": 19,
+      "scorer": "Tamble",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5f504762d5305761be7a",
+      "minute": 51,
+      "scorer": "Samuel Bamba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_5f504762d5305761be7a",
+      "minute": 91,
+      "scorer": "Jalen Blesa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_59112c7240a35d154261",
+      "minute": 68,
+      "scorer": "Gonçalo Inácio",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_59112c7240a35d154261",
+      "minute": 73,
+      "scorer": "Rodrigo Zalazar",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_59112c7240a35d154261",
+      "minute": 77,
+      "scorer": "Rodrigo Zalazar",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c31fd79ea3ecf2d2386b",
+      "minute": 45,
+      "scorer": "Markus Jensen",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c079c047f73071c5ea31",
+      "minute": 9,
+      "scorer": "Songa Chipyoka",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_c079c047f73071c5ea31",
+      "minute": 47,
+      "scorer": "Leonardo Vonic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_92cc5af2e3e324c6c155",
+      "minute": 10,
+      "scorer": "Gonçalo Nogueira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_92cc5af2e3e324c6c155",
+      "minute": 37,
+      "scorer": "Samu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_92cc5af2e3e324c6c155",
+      "minute": 52,
+      "scorer": "Dawda Camara",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_141d234afaf4807c2f87",
+      "minute": 30,
+      "scorer": "Kevin Höög Jansson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_141d234afaf4807c2f87",
+      "minute": 48,
+      "scorer": "Victor Froholdt",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_141d234afaf4807c2f87",
+      "minute": 67,
+      "scorer": "Ianis Stoica",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_141d234afaf4807c2f87",
+      "minute": 85,
+      "scorer": "Samu Aghehowa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_48a581344424ef006317",
+      "minute": 23,
+      "scorer": "Andreas Schjelderup",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_48a581344424ef006317",
+      "minute": 58,
+      "scorer": "Claudio Echeverri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_48a581344424ef006317",
+      "minute": 62,
+      "scorer": "Ricardo Horta",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_48a581344424ef006317",
+      "minute": 95,
+      "scorer": "João Palhinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7398de3d27e724a8d2ec",
+      "minute": 4,
+      "scorer": "Jeremy Livolant",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_7398de3d27e724a8d2ec",
+      "minute": 14,
+      "scorer": "Barbero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e7e343fda1400eb2e1a",
+      "minute": 2,
+      "scorer": "Leonardo Vonic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_4e7e343fda1400eb2e1a",
+      "minute": 71,
+      "scorer": "Allen Obando",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53c8eede2b40775db8ee",
+      "minute": 29,
+      "scorer": "Simo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_53c8eede2b40775db8ee",
+      "minute": 47,
+      "scorer": "Leandro Antonetti",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ce16d90d08d9ad922cad",
+      "minute": 63,
+      "scorer": "Gustavo da Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "POR_1_primeira-liga_ce16d90d08d9ad922cad",
+      "minute": 96,
+      "scorer": "Fernando",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    }
+  ]
 }

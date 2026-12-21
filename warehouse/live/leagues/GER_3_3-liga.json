@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "GER_3_3-liga",
   "season": "2026/27",
-  "updated_at": "2026-12-17T14:25:44.669Z",
+  "updated_at": "2026-12-21T08:31:50.967Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 170,
-    "fixtures": 210,
+    "matches": 180,
+    "fixtures": 200,
     "teams": 20,
-    "named_goal_events": 438,
-    "players_identified": 231
+    "named_goal_events": 465,
+    "players_identified": 240
   },
   "matches": [
     {
@@ -4607,9 +4607,7 @@
         "away_yellow": null
       },
       "original_provider": "openligadb"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "GER_3_3-liga_48226d0a22b7df372ab9",
       "league": "GER_3_3-liga",
@@ -4618,47 +4616,24 @@
       "time": "19:00",
       "round": "18",
       "home": "Viktoria Köln",
-      "away": "SV Waldhof Mannheim"
-    },
-    {
-      "id": "GER_3_3-liga_aeda096d346eb79aec2a",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "round": "18",
-      "home": "Hansa Rostock",
-      "away": "Preußen Münster"
-    },
-    {
-      "id": "GER_3_3-liga_9ebb001db5982a3ba49a",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "round": "18",
-      "home": "Jahn Regensburg",
-      "away": "Fortuna Köln"
-    },
-    {
-      "id": "GER_3_3-liga_559511fe430ac4954a03",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "round": "18",
-      "home": "MSV Duisburg",
-      "away": "Alemannia Aachen"
-    },
-    {
-      "id": "GER_3_3-liga_7e8964796a8ba1ee53e8",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "round": "18",
-      "home": "TSG 1899 Hoffenheim II",
-      "away": "SV Wehen Wiesbaden"
+      "away": "SV Waldhof Mannheim",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": 0,
+      "half_away": 0,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_3_3-liga_4092eb7ef7a54ef94e82",
@@ -4668,7 +4643,132 @@
       "time": "14:00",
       "round": "18",
       "home": "Würzburger Kickers",
-      "away": "SG Sonnenhof Großaspach"
+      "away": "SG Sonnenhof Großaspach",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": 1,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_3_3-liga_559511fe430ac4954a03",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "14:00",
+      "round": "18",
+      "home": "MSV Duisburg",
+      "away": "Alemannia Aachen",
+      "home_goals": 3,
+      "away_goals": 3,
+      "half_home": 2,
+      "half_away": 1,
+      "stats": {
+        "home_shots": 11,
+        "away_shots": 11,
+        "home_target": 5,
+        "away_target": 7,
+        "home_corners": 8,
+        "away_corners": 5,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 2,
+        "away_yellow": 2
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_3_3-liga_7e8964796a8ba1ee53e8",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "14:00",
+      "round": "18",
+      "home": "TSG 1899 Hoffenheim II",
+      "away": "SV Wehen Wiesbaden",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": 0,
+      "half_away": 0,
+      "stats": {
+        "home_shots": 16,
+        "away_shots": 11,
+        "home_target": 8,
+        "away_target": 3,
+        "home_corners": 6,
+        "away_corners": 6,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 1,
+        "away_yellow": 2
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_3_3-liga_9ebb001db5982a3ba49a",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "14:00",
+      "round": "18",
+      "home": "Jahn Regensburg",
+      "away": "Fortuna Köln",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": 1,
+      "half_away": 2,
+      "stats": {
+        "home_shots": 23,
+        "away_shots": 9,
+        "home_target": 6,
+        "away_target": 5,
+        "home_corners": 7,
+        "away_corners": 5,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 1,
+        "away_yellow": 3
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_3_3-liga_aeda096d346eb79aec2a",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "14:00",
+      "round": "18",
+      "home": "Hansa Rostock",
+      "away": "Preußen Münster",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": 0,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_3_3-liga_e268f8218c241ce3b621",
@@ -4678,17 +4778,24 @@
       "time": "16:30",
       "round": "18",
       "home": "SV Meppen",
-      "away": "FC Ingolstadt 04"
-    },
-    {
-      "id": "GER_3_3-liga_6fd623f4789f904192ec",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "date": "2026-12-20",
-      "time": "13:30",
-      "round": "18",
-      "home": "VfB Stuttgart II",
-      "away": "1. FC Saarbrücken"
+      "away": "FC Ingolstadt 04",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": 0,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_3_3-liga_11d682329d01f453bf7b",
@@ -4698,7 +4805,51 @@
       "time": "16:30",
       "round": "18",
       "home": "SC Verl",
-      "away": "TSV Havelse"
+      "away": "TSV Havelse",
+      "home_goals": 4,
+      "away_goals": 3,
+      "half_home": 0,
+      "half_away": 0,
+      "stats": {
+        "home_shots": 12,
+        "away_shots": 14,
+        "home_target": 7,
+        "away_target": 6,
+        "home_corners": 4,
+        "away_corners": 0,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 1,
+        "away_yellow": 0
+      },
+      "original_provider": "openligadb"
+    },
+    {
+      "id": "GER_3_3-liga_6fd623f4789f904192ec",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "date": "2026-12-20",
+      "time": "13:30",
+      "round": "18",
+      "home": "VfB Stuttgart II",
+      "away": "1. FC Saarbrücken",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": 0,
+      "half_away": 2,
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 15,
+        "home_target": 3,
+        "away_target": 6,
+        "home_corners": 5,
+        "away_corners": 6,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 2,
+        "away_yellow": 1
+      },
+      "original_provider": "openligadb"
     },
     {
       "id": "GER_3_3-liga_955f121b7a3f3571efbe",
@@ -4708,8 +4859,27 @@
       "time": "19:30",
       "round": "18",
       "home": "Fortuna Düsseldorf",
-      "away": "Rot-Weiss Essen"
-    },
+      "away": "Rot-Weiss Essen",
+      "home_goals": 2,
+      "away_goals": 1,
+      "half_home": 1,
+      "half_away": 1,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "openligadb"
+    }
+  ],
+  "fixtures": [
     {
       "id": "GER_3_3-liga_774b433fd72f085dfffa",
       "league": "GER_3_3-liga",
@@ -6716,11 +6886,11 @@
       "team": "Viktoria Köln",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 13,
+      "played": 18,
+      "wins": 14,
       "draws": 2,
       "losses": 2,
-      "goals_for": 51,
+      "goals_for": 52,
       "goals_against": 21,
       "shots": 0,
       "shots_matches": 0,
@@ -6728,18 +6898,36 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 41
+      "points": 44
+    },
+    {
+      "team": "MSV Duisburg",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 12,
+      "draws": 3,
+      "losses": 3,
+      "goals_for": 44,
+      "goals_against": 25,
+      "shots": 11,
+      "shots_matches": 1,
+      "target": 5,
+      "target_matches": 1,
+      "corners": 8,
+      "corners_matches": 1,
+      "points": 39
     },
     {
       "team": "Rot-Weiss Essen",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 12,
       "draws": 3,
-      "losses": 2,
-      "goals_for": 29,
-      "goals_against": 14,
+      "losses": 3,
+      "goals_for": 30,
+      "goals_against": 16,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6749,87 +6937,105 @@
       "points": 39
     },
     {
-      "team": "MSV Duisburg",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 12,
-      "draws": 2,
-      "losses": 3,
-      "goals_for": 41,
-      "goals_against": 22,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 38
-    },
-    {
       "team": "Alemannia Aachen",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 10,
-      "draws": 2,
+      "draws": 3,
       "losses": 5,
-      "goals_for": 29,
-      "goals_against": 20,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 32
-    },
-    {
-      "team": "SV Wehen Wiesbaden",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 7,
-      "draws": 5,
-      "losses": 5,
-      "goals_for": 31,
-      "goals_against": 21,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 26
+      "goals_for": 32,
+      "goals_against": 23,
+      "shots": 11,
+      "shots_matches": 1,
+      "target": 7,
+      "target_matches": 1,
+      "corners": 5,
+      "corners_matches": 1,
+      "points": 33
     },
     {
       "team": "1. FC Saarbrücken",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 8,
+      "played": 18,
+      "wins": 9,
       "draws": 2,
       "losses": 7,
-      "goals_for": 37,
+      "goals_for": 39,
       "goals_against": 31,
+      "shots": 15,
+      "shots_matches": 1,
+      "target": 6,
+      "target_matches": 1,
+      "corners": 6,
+      "corners_matches": 1,
+      "points": 29
+    },
+    {
+      "team": "TSG 1899 Hoffenheim II",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 9,
+      "draws": 1,
+      "losses": 8,
+      "goals_for": 29,
+      "goals_against": 24,
+      "shots": 16,
+      "shots_matches": 1,
+      "target": 8,
+      "target_matches": 1,
+      "corners": 6,
+      "corners_matches": 1,
+      "points": 28
+    },
+    {
+      "team": "FC Ingolstadt 04",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 8,
+      "draws": 4,
+      "losses": 6,
+      "goals_for": 25,
+      "goals_against": 27,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
+      "points": 28
+    },
+    {
+      "team": "SV Wehen Wiesbaden",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 7,
+      "draws": 5,
+      "losses": 6,
+      "goals_for": 31,
+      "goals_against": 22,
+      "shots": 11,
+      "shots_matches": 1,
+      "target": 3,
+      "target_matches": 1,
+      "corners": 6,
+      "corners_matches": 1,
       "points": 26
     },
     {
       "team": "Hansa Rostock",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 7,
       "draws": 5,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 27,
-      "goals_against": 26,
+      "goals_against": 27,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6839,51 +7045,51 @@
       "points": 26
     },
     {
-      "team": "TSG 1899 Hoffenheim II",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 8,
-      "draws": 1,
-      "losses": 8,
-      "goals_for": 28,
-      "goals_against": 24,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 25
-    },
-    {
-      "team": "FC Ingolstadt 04",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 7,
-      "draws": 4,
-      "losses": 6,
-      "goals_for": 23,
-      "goals_against": 27,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 25
-    },
-    {
       "team": "SV Waldhof Mannheim",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 7,
       "draws": 2,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 26,
-      "goals_against": 27,
+      "goals_against": 28,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 23
+    },
+    {
+      "team": "Fortuna Düsseldorf",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 6,
+      "draws": 5,
+      "losses": 7,
+      "goals_for": 21,
+      "goals_against": 23,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 23
+    },
+    {
+      "team": "Preußen Münster",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 6,
+      "draws": 5,
+      "losses": 7,
+      "goals_for": 25,
+      "goals_against": 31,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6896,66 +7102,48 @@
       "team": "VfB Stuttgart II",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 6,
       "draws": 4,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 29,
-      "goals_against": 31,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
+      "goals_against": 33,
+      "shots": 15,
+      "shots_matches": 1,
+      "target": 3,
+      "target_matches": 1,
+      "corners": 5,
+      "corners_matches": 1,
       "points": 22
     },
     {
-      "team": "Fortuna Düsseldorf",
+      "team": "SC Verl",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 5,
       "draws": 5,
-      "losses": 7,
-      "goals_for": 19,
-      "goals_against": 22,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 20
-    },
-    {
-      "team": "Preußen Münster",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 5,
-      "draws": 5,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 24,
-      "goals_against": 31,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
+      "goals_against": 35,
+      "shots": 12,
+      "shots_matches": 1,
+      "target": 7,
+      "target_matches": 1,
+      "corners": 4,
+      "corners_matches": 1,
       "points": 20
     },
     {
       "team": "SV Meppen",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 5,
       "draws": 4,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 21,
-      "goals_against": 24,
+      "goals_against": 26,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6968,12 +7156,30 @@
       "team": "Jahn Regensburg",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 4,
       "draws": 6,
-      "losses": 7,
-      "goals_for": 27,
-      "goals_against": 27,
+      "losses": 8,
+      "goals_for": 28,
+      "goals_against": 30,
+      "shots": 23,
+      "shots_matches": 1,
+      "target": 6,
+      "target_matches": 1,
+      "corners": 7,
+      "corners_matches": 1,
+      "points": 18
+    },
+    {
+      "team": "SG Sonnenhof Großaspach",
+      "league": "GER_3_3-liga",
+      "season": "2026/27",
+      "played": 18,
+      "wins": 5,
+      "draws": 3,
+      "losses": 10,
+      "goals_for": 22,
+      "goals_against": 36,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -6983,33 +7189,15 @@
       "points": 18
     },
     {
-      "team": "SC Verl",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 4,
-      "draws": 5,
-      "losses": 8,
-      "goals_for": 20,
-      "goals_against": 32,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 17
-    },
-    {
       "team": "Würzburger Kickers",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 5,
       "draws": 2,
-      "losses": 10,
-      "goals_for": 23,
-      "goals_against": 36,
+      "losses": 11,
+      "goals_for": 24,
+      "goals_against": 39,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -7017,59 +7205,41 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 17
-    },
-    {
-      "team": "SG Sonnenhof Großaspach",
-      "league": "GER_3_3-liga",
-      "season": "2026/27",
-      "played": 17,
-      "wins": 4,
-      "draws": 3,
-      "losses": 10,
-      "goals_for": 19,
-      "goals_against": 35,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 15
     },
     {
       "team": "Fortuna Köln",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 3,
+      "played": 18,
+      "wins": 4,
       "draws": 4,
       "losses": 10,
-      "goals_for": 14,
-      "goals_against": 25,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 13
+      "goals_for": 17,
+      "goals_against": 26,
+      "shots": 9,
+      "shots_matches": 1,
+      "target": 5,
+      "target_matches": 1,
+      "corners": 5,
+      "corners_matches": 1,
+      "points": 16
     },
     {
       "team": "TSV Havelse",
       "league": "GER_3_3-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 3,
       "draws": 4,
-      "losses": 10,
-      "goals_for": 20,
-      "goals_against": 42,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
+      "losses": 11,
+      "goals_for": 23,
+      "goals_against": 46,
+      "shots": 14,
+      "shots_matches": 1,
+      "target": 6,
+      "target_matches": 1,
       "corners": 0,
-      "corners_matches": 0,
+      "corners_matches": 1,
       "points": 13
     }
   ],
@@ -7096,6 +7266,12 @@
       "name": "Yasin Zor",
       "team": null,
       "goals": 9,
+      "club_unknown": true
+    },
+    {
+      "name": "D. Kother",
+      "team": null,
+      "goals": 8,
       "club_unknown": true
     },
     {
@@ -7129,13 +7305,13 @@
       "club_unknown": true
     },
     {
-      "name": "F. Pick",
+      "name": "O. Ugondu",
       "team": null,
       "goals": 6,
       "club_unknown": true
     },
     {
-      "name": "D. Kother",
+      "name": "F. Pick",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -7165,7 +7341,7 @@
       "club_unknown": true
     },
     {
-      "name": "O. Ugondu",
+      "name": "Louis Köster",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -7177,7 +7353,19 @@
       "club_unknown": true
     },
     {
+      "name": "Loris Maier",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
       "name": "S. Telalovic",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Ivan Franjic",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -7213,7 +7401,19 @@
       "club_unknown": true
     },
     {
+      "name": "F. Eisele",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
       "name": "Tarsis Bonga",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Schlicke",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7232,18 +7432,6 @@
     },
     {
       "name": "Adrian Fein",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "Loris Maier",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "Ivan Franjic",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7274,12 +7462,6 @@
     },
     {
       "name": "A. Guiddir",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "Louis Köster",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7321,12 +7503,6 @@
       "club_unknown": true
     },
     {
-      "name": "F. Eisele",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
       "name": "T. Duman",
       "team": null,
       "goals": 3,
@@ -7345,13 +7521,19 @@
       "club_unknown": true
     },
     {
-      "name": "Liam Omore",
+      "name": "K. Bennetts",
       "team": null,
-      "goals": 2,
+      "goals": 3,
       "club_unknown": true
     },
     {
-      "name": "Schlicke",
+      "name": "M. Kaube",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Liam Omore",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -7465,6 +7647,12 @@
       "club_unknown": true
     },
     {
+      "name": "Hingerl",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "C. Makridis",
       "team": null,
       "goals": 2,
@@ -7519,6 +7707,12 @@
       "club_unknown": true
     },
     {
+      "name": "T. Heike",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "J. Hendrix",
       "team": null,
       "goals": 2,
@@ -7544,6 +7738,12 @@
     },
     {
       "name": "A. Mesanovic",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "K. Schumacher",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -7621,7 +7821,19 @@
       "club_unknown": true
     },
     {
-      "name": "K. Bennetts",
+      "name": "J. Fields",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "R. Velasco",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "S.-J. Lee",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -7855,12 +8067,6 @@
       "club_unknown": true
     },
     {
-      "name": "Hingerl",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Hamadi Al Ghaddioui",
       "team": null,
       "goals": 1,
@@ -7934,12 +8140,6 @@
     },
     {
       "name": "T. Oberdorf",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "T. Heike",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -8090,12 +8290,6 @@
     },
     {
       "name": "C. Noß",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "K. Schumacher",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -8269,12 +8463,6 @@
       "club_unknown": true
     },
     {
-      "name": "J. Fields",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "K. Izekor",
       "team": null,
       "goals": 1,
@@ -8371,12 +8559,6 @@
       "club_unknown": true
     },
     {
-      "name": "M. Kaube",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "M. Kunde",
       "team": null,
       "goals": 1,
@@ -8437,12 +8619,6 @@
       "club_unknown": true
     },
     {
-      "name": "R. Velasco",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "N. Varelmann",
       "team": null,
       "goals": 1,
@@ -8456,6 +8632,54 @@
     },
     {
       "name": "B. Kanuric",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "M. Demirhan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "J. Mause",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "R. Afamefuna",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "A. Stanilewicz",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "K. Koscierski",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "N. Pollex",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "L. Paldino",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "P. Lehmann",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -11962,6 +12186,222 @@
       "match_id": "GER_3_3-liga_d81488c843fb234f182c",
       "minute": 53,
       "scorer": "B. Kanuric",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_aeda096d346eb79aec2a",
+      "minute": 16,
+      "scorer": "M. Demirhan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_9ebb001db5982a3ba49a",
+      "minute": 3,
+      "scorer": "J. Mause",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_9ebb001db5982a3ba49a",
+      "minute": 45,
+      "scorer": "R. Afamefuna",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_9ebb001db5982a3ba49a",
+      "minute": 45,
+      "scorer": "Hingerl",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_9ebb001db5982a3ba49a",
+      "minute": 84,
+      "scorer": "A. Stanilewicz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 18,
+      "scorer": "Schlicke",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 28,
+      "scorer": "Louis Köster",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 32,
+      "scorer": "D. Kother",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 49,
+      "scorer": "K. Koscierski",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 52,
+      "scorer": "D. Kother",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_559511fe430ac4954a03",
+      "minute": 64,
+      "scorer": "Louis Köster",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_7e8964796a8ba1ee53e8",
+      "minute": 90,
+      "scorer": "J. Fields",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_4092eb7ef7a54ef94e82",
+      "minute": 14,
+      "scorer": "Ivan Franjic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_4092eb7ef7a54ef94e82",
+      "minute": 30,
+      "scorer": "N. Pollex",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_4092eb7ef7a54ef94e82",
+      "minute": 50,
+      "scorer": "F. Eisele",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_4092eb7ef7a54ef94e82",
+      "minute": 85,
+      "scorer": "Loris Maier",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_e268f8218c241ce3b621",
+      "minute": 31,
+      "scorer": "O. Ugondu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_e268f8218c241ce3b621",
+      "minute": 49,
+      "scorer": "K. Bennetts",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_6fd623f4789f904192ec",
+      "minute": 10,
+      "scorer": "S.-J. Lee",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_6fd623f4789f904192ec",
+      "minute": 45,
+      "scorer": "S.-J. Lee",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 8,
+      "scorer": "K. Schumacher",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 12,
+      "scorer": "T. Heike",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 14,
+      "scorer": "L. Paldino",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 23,
+      "scorer": "M. Kaube",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 54,
+      "scorer": "M. Kaube",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 62,
+      "scorer": "P. Lehmann",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
+      "minute": 92,
+      "scorer": "R. Velasco",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

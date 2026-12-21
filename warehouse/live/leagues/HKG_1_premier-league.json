@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "HKG_1_premier-league",
   "season": "2026/27",
-  "updated_at": "2026-12-17T14:25:44.669Z",
+  "updated_at": "2026-12-21T08:31:50.967Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 50,
-    "fixtures": 60,
+    "matches": 53,
+    "fixtures": 57,
     "teams": 11,
     "named_goal_events": 0,
     "players_identified": 0
@@ -1367,9 +1367,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "HKG_1_premier-league_8fbde1421ca3cd580286",
       "league": "HKG_1_premier-league",
@@ -1378,17 +1376,24 @@
       "time": "08:00",
       "round": "10",
       "home": "Eastern AA",
-      "away": "Lee Man Warriors"
-    },
-    {
-      "id": "HKG_1_premier-league_e5b95e7857dc239a902c",
-      "league": "HKG_1_premier-league",
-      "season": "2026/27",
-      "date": "2026-12-20",
-      "time": "08:00",
-      "round": "14",
-      "home": "Hong Kong Rangers",
-      "away": "Tai Po"
+      "away": "Lee Man Warriors",
+      "home_goals": 2,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
     {
       "id": "HKG_1_premier-league_72dabbc2a622420e12e3",
@@ -1398,8 +1403,54 @@
       "time": "09:30",
       "round": "16",
       "home": "Hong Kong FC",
-      "away": "Kitchee"
+      "away": "Kitchee",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
     },
+    {
+      "id": "HKG_1_premier-league_e5b95e7857dc239a902c",
+      "league": "HKG_1_premier-league",
+      "season": "2026/27",
+      "date": "2026-12-20",
+      "time": "08:00",
+      "round": "14",
+      "home": "Hong Kong Rangers",
+      "away": "Tai Po",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 8,
+        "away_shots": 7,
+        "home_target": 8,
+        "away_target": 5,
+        "home_corners": 2,
+        "away_corners": 2,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": 3,
+        "away_yellow": 3
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "HKG_1_premier-league_07062b699f398d8403f9",
       "league": "HKG_1_premier-league",
@@ -1976,12 +2027,12 @@
       "team": "Lee Man Warriors",
       "league": "HKG_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 8,
       "draws": 0,
-      "losses": 1,
-      "goals_for": 19,
-      "goals_against": 7,
+      "losses": 2,
+      "goals_for": 20,
+      "goals_against": 9,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
@@ -1989,6 +2040,24 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 24
+    },
+    {
+      "team": "Kitchee",
+      "league": "HKG_1_premier-league",
+      "season": "2026/27",
+      "played": 9,
+      "wins": 7,
+      "draws": 2,
+      "losses": 0,
+      "goals_for": 26,
+      "goals_against": 9,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 23
     },
     {
       "team": "North District",
@@ -2009,40 +2078,40 @@
       "points": 23
     },
     {
-      "team": "Kitchee",
-      "league": "HKG_1_premier-league",
-      "season": "2026/27",
-      "played": 8,
-      "wins": 6,
-      "draws": 2,
-      "losses": 0,
-      "goals_for": 24,
-      "goals_against": 9,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 20
-    },
-    {
       "team": "Tai Po",
       "league": "HKG_1_premier-league",
       "season": "2026/27",
-      "played": 9,
+      "played": 10,
       "wins": 4,
       "draws": 1,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 17,
-      "goals_against": 14,
+      "goals_against": 15,
+      "shots": 7,
+      "shots_matches": 1,
+      "target": 5,
+      "target_matches": 1,
+      "corners": 2,
+      "corners_matches": 1,
+      "points": 13
+    },
+    {
+      "team": "Eastern AA",
+      "league": "HKG_1_premier-league",
+      "season": "2026/27",
+      "played": 10,
+      "wins": 3,
+      "draws": 2,
+      "losses": 5,
+      "goals_for": 18,
+      "goals_against": 19,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 13
+      "points": 11
     },
     {
       "team": "Eastern District",
@@ -2081,32 +2150,32 @@
       "points": 10
     },
     {
-      "team": "Hong Kong FC",
+      "team": "Hong Kong Rangers",
       "league": "HKG_1_premier-league",
       "season": "2026/27",
-      "played": 8,
+      "played": 12,
       "wins": 2,
-      "draws": 3,
-      "losses": 3,
-      "goals_for": 10,
-      "goals_against": 16,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 9
+      "draws": 4,
+      "losses": 6,
+      "goals_for": 12,
+      "goals_against": 22,
+      "shots": 8,
+      "shots_matches": 1,
+      "target": 8,
+      "target_matches": 1,
+      "corners": 2,
+      "corners_matches": 1,
+      "points": 10
     },
     {
-      "team": "Eastern AA",
+      "team": "Hong Kong FC",
       "league": "HKG_1_premier-league",
       "season": "2026/27",
       "played": 9,
       "wins": 2,
-      "draws": 2,
-      "losses": 5,
-      "goals_for": 16,
+      "draws": 3,
+      "losses": 4,
+      "goals_for": 10,
       "goals_against": 18,
       "shots": 0,
       "shots_matches": 0,
@@ -2114,7 +2183,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 8
+      "points": 9
     },
     {
       "team": "Shatin",
@@ -2133,24 +2202,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 8
-    },
-    {
-      "team": "Hong Kong Rangers",
-      "league": "HKG_1_premier-league",
-      "season": "2026/27",
-      "played": 11,
-      "wins": 1,
-      "draws": 4,
-      "losses": 6,
-      "goals_for": 11,
-      "goals_against": 22,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 7
     },
     {
       "team": "Kowloon City",

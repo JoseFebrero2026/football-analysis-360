@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ESP_1_la-liga",
   "season": "2026/27",
-  "updated_at": "2026-12-17T14:25:44.669Z",
+  "updated_at": "2026-12-21T08:31:50.967Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 162,
-    "fixtures": 218,
+    "matches": 171,
+    "fixtures": 209,
     "teams": 20,
-    "named_goal_events": 0,
-    "players_identified": 0
+    "named_goal_events": 446,
+    "players_identified": 187
   },
   "matches": [
     {
@@ -90,7 +90,7 @@
         "away_shots": 4,
         "home_target": 6,
         "away_target": 0,
-        "home_corners": 0,
+        "home_corners": 1,
         "away_corners": 1,
         "home_fouls": 17,
         "away_fouls": 7,
@@ -145,7 +145,7 @@
         "home_target": 3,
         "away_target": 6,
         "home_corners": 2,
-        "away_corners": 6,
+        "away_corners": 7,
         "home_fouls": 17,
         "away_fouls": 12,
         "home_yellow": 2,
@@ -414,7 +414,7 @@
         "away_shots": 6,
         "home_target": 2,
         "away_target": 4,
-        "home_corners": 7,
+        "home_corners": 8,
         "away_corners": 4,
         "home_fouls": 12,
         "away_fouls": 12,
@@ -526,7 +526,7 @@
         "away_corners": 3,
         "home_fouls": 7,
         "away_fouls": 16,
-        "home_yellow": 0,
+        "home_yellow": 1,
         "away_yellow": 1
       },
       "original_provider": "fixturedl"
@@ -608,7 +608,7 @@
         "home_fouls": 15,
         "away_fouls": 8,
         "home_yellow": 3,
-        "away_yellow": 1
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -684,7 +684,7 @@
         "away_shots": 20,
         "home_target": 10,
         "away_target": 6,
-        "home_corners": 5,
+        "home_corners": 6,
         "away_corners": 8,
         "home_fouls": 9,
         "away_fouls": 7,
@@ -715,7 +715,7 @@
         "away_corners": 5,
         "home_fouls": 14,
         "away_fouls": 5,
-        "home_yellow": 2,
+        "home_yellow": 0,
         "away_yellow": 1
       },
       "original_provider": "fixturedl"
@@ -878,7 +878,7 @@
         "home_fouls": 11,
         "away_fouls": 13,
         "home_yellow": 3,
-        "away_yellow": 5
+        "away_yellow": 4
       },
       "original_provider": "fixturedl"
     },
@@ -1009,7 +1009,7 @@
         "home_target": 7,
         "away_target": 5,
         "home_corners": 4,
-        "away_corners": 1,
+        "away_corners": 2,
         "home_fouls": 14,
         "away_fouls": 13,
         "home_yellow": 1,
@@ -1120,7 +1120,7 @@
         "away_corners": 5,
         "home_fouls": 8,
         "away_fouls": 9,
-        "home_yellow": 4,
+        "home_yellow": 2,
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
@@ -1363,7 +1363,7 @@
         "away_corners": 3,
         "home_fouls": 13,
         "away_fouls": 9,
-        "home_yellow": 3,
+        "home_yellow": 2,
         "away_yellow": 1
       },
       "original_provider": "fixturedl"
@@ -1579,8 +1579,8 @@
         "away_corners": 8,
         "home_fouls": 17,
         "away_fouls": 10,
-        "home_yellow": 0,
-        "away_yellow": 0
+        "home_yellow": 5,
+        "away_yellow": 1
       },
       "original_provider": "fixturedl"
     },
@@ -1606,8 +1606,8 @@
         "away_corners": 3,
         "home_fouls": 13,
         "away_fouls": 24,
-        "home_yellow": 0,
-        "away_yellow": 0
+        "home_yellow": 1,
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -1652,7 +1652,7 @@
       "half_home": 1,
       "half_away": 0,
       "stats": {
-        "home_shots": 10,
+        "home_shots": 9,
         "away_shots": 19,
         "home_target": 3,
         "away_target": 2,
@@ -1927,7 +1927,7 @@
         "home_target": 8,
         "away_target": 1,
         "home_corners": 9,
-        "away_corners": 2,
+        "away_corners": 3,
         "home_fouls": 9,
         "away_fouls": 11,
         "home_yellow": 2,
@@ -2281,7 +2281,7 @@
         "away_corners": 5,
         "home_fouls": 4,
         "away_fouls": 9,
-        "home_yellow": 1,
+        "home_yellow": 0,
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
@@ -2524,7 +2524,7 @@
         "away_corners": 9,
         "home_fouls": 18,
         "away_fouls": 9,
-        "home_yellow": 5,
+        "home_yellow": 3,
         "away_yellow": 3
       },
       "original_provider": "fixturedl"
@@ -2732,10 +2732,10 @@
       "half_home": 2,
       "half_away": 0,
       "stats": {
-        "home_shots": 24,
+        "home_shots": 23,
         "away_shots": 10,
         "home_target": 6,
-        "away_target": 5,
+        "away_target": 4,
         "home_corners": 10,
         "away_corners": 3,
         "home_fouls": 10,
@@ -2790,7 +2790,7 @@
         "away_shots": 7,
         "home_target": 7,
         "away_target": 3,
-        "home_corners": 3,
+        "home_corners": 4,
         "away_corners": 3,
         "home_fouls": 14,
         "away_fouls": 11,
@@ -2903,7 +2903,7 @@
         "home_fouls": 11,
         "away_fouls": 13,
         "home_yellow": 2,
-        "away_yellow": 4
+        "away_yellow": 3
       },
       "original_provider": "fixturedl"
     },
@@ -2983,7 +2983,7 @@
         "away_corners": 4,
         "home_fouls": 14,
         "away_fouls": 19,
-        "home_yellow": 2,
+        "home_yellow": 1,
         "away_yellow": 3
       },
       "original_provider": "fixturedl"
@@ -3010,7 +3010,7 @@
         "away_corners": 3,
         "home_fouls": 11,
         "away_fouls": 5,
-        "home_yellow": 6,
+        "home_yellow": 4,
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
@@ -3415,7 +3415,7 @@
         "away_corners": 1,
         "home_fouls": 15,
         "away_fouls": 11,
-        "home_yellow": 4,
+        "home_yellow": 2,
         "away_yellow": 0
       },
       "original_provider": "fixturedl"
@@ -3443,7 +3443,7 @@
         "home_fouls": 11,
         "away_fouls": 19,
         "home_yellow": 2,
-        "away_yellow": 6
+        "away_yellow": 4
       },
       "original_provider": "fixturedl"
     },
@@ -3604,7 +3604,7 @@
         "away_corners": 1,
         "home_fouls": 9,
         "away_fouls": 11,
-        "home_yellow": 4,
+        "home_yellow": 2,
         "away_yellow": 3
       },
       "original_provider": "fixturedl"
@@ -3842,13 +3842,13 @@
         "home_shots": 19,
         "away_shots": 15,
         "home_target": 5,
-        "away_target": 5,
+        "away_target": 4,
         "home_corners": 9,
         "away_corners": 7,
         "home_fouls": 15,
         "away_fouls": 12,
         "home_yellow": 4,
-        "away_yellow": 3
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -3901,7 +3901,7 @@
         "away_corners": 11,
         "home_fouls": 10,
         "away_fouls": 10,
-        "home_yellow": 1,
+        "home_yellow": 0,
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
@@ -4063,7 +4063,7 @@
         "away_corners": 1,
         "home_fouls": 14,
         "away_fouls": 15,
-        "home_yellow": 4,
+        "home_yellow": 2,
         "away_yellow": 1
       },
       "original_provider": "fixturedl"
@@ -4109,16 +4109,16 @@
       "half_home": null,
       "half_away": null,
       "stats": {
-        "home_shots": null,
-        "away_shots": null,
-        "home_target": null,
-        "away_target": null,
-        "home_corners": null,
-        "away_corners": null,
-        "home_fouls": null,
-        "away_fouls": null,
-        "home_yellow": null,
-        "away_yellow": null
+        "home_shots": 15,
+        "away_shots": 9,
+        "home_target": 6,
+        "away_target": 6,
+        "home_corners": 3,
+        "away_corners": 7,
+        "home_fouls": 8,
+        "away_fouls": 18,
+        "home_yellow": 1,
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -4172,7 +4172,7 @@
         "home_fouls": 13,
         "away_fouls": 15,
         "home_yellow": 2,
-        "away_yellow": 4
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
     },
@@ -4388,21 +4388,9 @@
         "home_fouls": 18,
         "away_fouls": 13,
         "home_yellow": 1,
-        "away_yellow": 4
+        "away_yellow": 2
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "round": "17",
-      "home": "Sevilla FC",
-      "away": "R. Racing Club"
     },
     {
       "id": "ESP_1_la-liga_6b9b3956ef83d1a7be43",
@@ -4412,7 +4400,51 @@
       "time": "16:15",
       "round": "17",
       "home": "Valencia CF",
-      "away": "RCD Espanyol de Barcelona"
+      "away": "RCD Espanyol de Barcelona",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 14,
+        "away_shots": 13,
+        "home_target": 4,
+        "away_target": 6,
+        "home_corners": 7,
+        "away_corners": 7,
+        "home_fouls": 19,
+        "away_fouls": 10,
+        "home_yellow": 5,
+        "away_yellow": 2
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2026-12-19",
+      "time": "14:00",
+      "round": "17",
+      "home": "Sevilla FC",
+      "away": "R. Racing Club",
+      "home_goals": 4,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 23,
+        "away_shots": 11,
+        "home_target": 10,
+        "away_target": 3,
+        "home_corners": 6,
+        "away_corners": 2,
+        "home_fouls": 19,
+        "away_fouls": 7,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "ESP_1_la-liga_8c990551b7eda319ddac",
@@ -4422,7 +4454,24 @@
       "time": "18:30",
       "round": "17",
       "home": "CA Osasuna",
-      "away": "Villarreal CF"
+      "away": "Villarreal CF",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 15,
+        "home_target": 6,
+        "away_target": 6,
+        "home_corners": 3,
+        "away_corners": 5,
+        "home_fouls": 11,
+        "away_fouls": 17,
+        "home_yellow": 4,
+        "away_yellow": 4
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "ESP_1_la-liga_a3628877abb0750a256d",
@@ -4432,27 +4481,24 @@
       "time": "21:00",
       "round": "17",
       "home": "FC Barcelona",
-      "away": "Real Sociedad"
-    },
-    {
-      "id": "ESP_1_la-liga_3e818befb2cc6269f733",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2026-12-20",
-      "time": "14:00",
-      "round": "17",
-      "home": "Rayo Vallecano",
-      "away": "Málaga CF"
-    },
-    {
-      "id": "ESP_1_la-liga_6d48c44d26ae0ee1b476",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2026-12-20",
-      "time": "16:15",
-      "round": "17",
-      "home": "Celta",
-      "away": "Atlético de Madrid"
+      "away": "Real Sociedad",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 20,
+        "away_shots": 11,
+        "home_target": 7,
+        "away_target": 4,
+        "home_corners": 6,
+        "away_corners": 4,
+        "home_fouls": 8,
+        "away_fouls": 12,
+        "home_yellow": 0,
+        "away_yellow": 1
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "ESP_1_la-liga_038d108921e65cf89610",
@@ -4462,17 +4508,51 @@
       "time": "18:30",
       "round": "17",
       "home": "Deportivo Alavés",
-      "away": "Elche CF"
+      "away": "Elche CF",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 18,
+        "away_shots": 7,
+        "home_target": 7,
+        "away_target": 2,
+        "home_corners": 6,
+        "away_corners": 1,
+        "home_fouls": 17,
+        "away_fouls": 13,
+        "home_yellow": 4,
+        "away_yellow": 1
+      },
+      "original_provider": "fixturedl"
     },
     {
-      "id": "ESP_1_la-liga_ecdb84d01e404c36d4ad",
+      "id": "ESP_1_la-liga_3e818befb2cc6269f733",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "18:30",
+      "time": "14:00",
       "round": "17",
-      "home": "Getafe CF",
-      "away": "Levante UD"
+      "home": "Rayo Vallecano",
+      "away": "Málaga CF",
+      "home_goals": 3,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 17,
+        "home_target": 8,
+        "away_target": 4,
+        "home_corners": 12,
+        "away_corners": 7,
+        "home_fouls": 6,
+        "away_fouls": 7,
+        "home_yellow": 3,
+        "away_yellow": 2
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "ESP_1_la-liga_522fc2a4aa622cdf71a4",
@@ -4482,8 +4562,81 @@
       "time": "21:00",
       "round": "17",
       "home": "RC Deportivo",
-      "away": "Real Madrid"
+      "away": "Real Madrid",
+      "home_goals": 0,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 14,
+        "away_shots": 14,
+        "home_target": 7,
+        "away_target": 6,
+        "home_corners": 4,
+        "away_corners": 6,
+        "home_fouls": 17,
+        "away_fouls": 10,
+        "home_yellow": 3,
+        "away_yellow": 2
+      },
+      "original_provider": "fixturedl"
     },
+    {
+      "id": "ESP_1_la-liga_6d48c44d26ae0ee1b476",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2026-12-20",
+      "time": "16:15",
+      "round": "17",
+      "home": "Celta",
+      "away": "Atlético de Madrid",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 13,
+        "away_shots": 17,
+        "home_target": 3,
+        "away_target": 6,
+        "home_corners": 6,
+        "away_corners": 8,
+        "home_fouls": 19,
+        "away_fouls": 9,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "ESP_1_la-liga_ecdb84d01e404c36d4ad",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2026-12-20",
+      "time": "18:30",
+      "round": "17",
+      "home": "Getafe CF",
+      "away": "Levante UD",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 16,
+        "away_shots": 5,
+        "home_target": 2,
+        "away_target": 2,
+        "home_corners": 4,
+        "away_corners": 2,
+        "home_fouls": 15,
+        "away_fouls": 13,
+        "home_yellow": 4,
+        "away_yellow": 2
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ESP_1_la-liga_808f347ded755014610d",
       "league": "ESP_1_la-liga",
@@ -4595,104 +4748,104 @@
       "away": "Deportivo Alavés"
     },
     {
-      "id": "ESP_1_la-liga_c7163c2636490e616c47",
+      "id": "ESP_1_la-liga_2deee1801f137539689e",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
+      "date": "2027-01-08",
+      "time": "21:00",
       "round": "19",
-      "home": "Athletic Club",
-      "away": "Villarreal CF"
+      "home": "Elche CF",
+      "away": "Getafe CF"
     },
     {
-      "id": "ESP_1_la-liga_c46af4d2299a1b68b8f1",
+      "id": "ESP_1_la-liga_5cf7bcf9e550e3219f7f",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
+      "date": "2027-01-09",
+      "time": "14:00",
       "round": "19",
       "home": "Atlético de Madrid",
       "away": "R. Racing Club"
     },
     {
-      "id": "ESP_1_la-liga_51c1b8b2ab61530551f0",
+      "id": "ESP_1_la-liga_180edf84e71d9458eacf",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
+      "date": "2027-01-09",
+      "time": "16:15",
       "round": "19",
-      "home": "CA Osasuna",
-      "away": "FC Barcelona"
+      "home": "RC Deportivo",
+      "away": "Rayo Vallecano"
+    },
+    {
+      "id": "ESP_1_la-liga_3d134577338ed2caefda",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2027-01-09",
+      "time": "18:30",
+      "round": "19",
+      "home": "Valencia CF",
+      "away": "Málaga CF"
+    },
+    {
+      "id": "ESP_1_la-liga_f097368300b319899a18",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2027-01-09",
+      "time": "21:00",
+      "round": "19",
+      "home": "Real Madrid",
+      "away": "Levante UD"
     },
     {
       "id": "ESP_1_la-liga_f18de3890a5435ae0f86",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
       "date": "2027-01-10",
-      "time": "01:00",
+      "time": "14:00",
       "round": "19",
       "home": "Deportivo Alavés",
       "away": "Real Sociedad"
-    },
-    {
-      "id": "ESP_1_la-liga_371f66a12b70a622a015",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
-      "round": "19",
-      "home": "Elche CF",
-      "away": "Getafe CF"
-    },
-    {
-      "id": "ESP_1_la-liga_f43abfb39127e7883fec",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
-      "round": "19",
-      "home": "RC Deportivo",
-      "away": "Rayo Vallecano"
     },
     {
       "id": "ESP_1_la-liga_9ab179c6e40d9d296465",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
       "date": "2027-01-10",
-      "time": "01:00",
+      "time": "16:15",
       "round": "19",
       "home": "RCD Espanyol de Barcelona",
       "away": "Real Betis"
     },
     {
-      "id": "ESP_1_la-liga_04e18d207f9bed5f0efd",
+      "id": "ESP_1_la-liga_c7163c2636490e616c47",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
       "date": "2027-01-10",
-      "time": "01:00",
+      "time": "18:30",
       "round": "19",
-      "home": "Real Madrid",
-      "away": "Levante UD"
+      "home": "Athletic Club",
+      "away": "Villarreal CF"
     },
     {
-      "id": "ESP_1_la-liga_a123cb9b57427375f77a",
+      "id": "ESP_1_la-liga_51c1b8b2ab61530551f0",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
       "date": "2027-01-10",
-      "time": "01:00",
+      "time": "21:00",
+      "round": "19",
+      "home": "CA Osasuna",
+      "away": "FC Barcelona"
+    },
+    {
+      "id": "ESP_1_la-liga_166ae8e41c07f2a99a2e",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "date": "2027-01-11",
+      "time": "21:00",
       "round": "19",
       "home": "Sevilla FC",
       "away": "Celta"
-    },
-    {
-      "id": "ESP_1_la-liga_bbdbf2fcc7469725e89b",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "date": "2027-01-10",
-      "time": "01:00",
-      "round": "19",
-      "home": "Valencia CF",
-      "away": "Málaga CF"
     },
     {
       "id": "ESP_1_la-liga_804a169263a37709e698",
@@ -6580,55 +6733,55 @@
       "team": "FC Barcelona",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 16,
+      "played": 18,
+      "wins": 17,
       "draws": 0,
       "losses": 1,
-      "goals_for": 68,
+      "goals_for": 71,
       "goals_against": 18,
-      "shots": 349,
-      "shots_matches": 17,
-      "target": 139,
-      "target_matches": 17,
-      "corners": 107,
-      "corners_matches": 17,
-      "points": 48
+      "shots": 369,
+      "shots_matches": 18,
+      "target": 146,
+      "target_matches": 18,
+      "corners": 114,
+      "corners_matches": 18,
+      "points": 51
     },
     {
       "team": "Real Madrid",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 13,
+      "played": 18,
+      "wins": 14,
       "draws": 1,
       "losses": 3,
-      "goals_for": 44,
+      "goals_for": 47,
       "goals_against": 14,
-      "shots": 311,
-      "shots_matches": 17,
-      "target": 124,
-      "target_matches": 17,
-      "corners": 122,
-      "corners_matches": 17,
-      "points": 40
+      "shots": 325,
+      "shots_matches": 18,
+      "target": 130,
+      "target_matches": 18,
+      "corners": 128,
+      "corners_matches": 18,
+      "points": 43
     },
     {
       "team": "Atlético de Madrid",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 17,
-      "wins": 11,
+      "played": 18,
+      "wins": 12,
       "draws": 2,
       "losses": 4,
-      "goals_for": 37,
+      "goals_for": 39,
       "goals_against": 22,
-      "shots": 271,
-      "shots_matches": 17,
-      "target": 99,
-      "target_matches": 17,
-      "corners": 93,
-      "corners_matches": 17,
-      "points": 35
+      "shots": 288,
+      "shots_matches": 18,
+      "target": 105,
+      "target_matches": 18,
+      "corners": 101,
+      "corners_matches": 18,
+      "points": 38
     },
     {
       "team": "Real Betis",
@@ -6640,7 +6793,7 @@
       "losses": 3,
       "goals_for": 28,
       "goals_against": 23,
-      "shots": 261,
+      "shots": 260,
       "shots_matches": 16,
       "target": 97,
       "target_matches": 16,
@@ -6652,36 +6805,54 @@
       "team": "Sevilla FC",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
-      "wins": 7,
+      "played": 17,
+      "wins": 8,
       "draws": 5,
       "losses": 4,
-      "goals_for": 28,
+      "goals_for": 32,
       "goals_against": 23,
-      "shots": 208,
-      "shots_matches": 16,
-      "target": 78,
-      "target_matches": 16,
-      "corners": 57,
-      "corners_matches": 16,
-      "points": 26
+      "shots": 231,
+      "shots_matches": 17,
+      "target": 88,
+      "target_matches": 17,
+      "corners": 63,
+      "corners_matches": 17,
+      "points": 29
+    },
+    {
+      "team": "Villarreal CF",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 8,
+      "draws": 3,
+      "losses": 6,
+      "goals_for": 29,
+      "goals_against": 21,
+      "shots": 268,
+      "shots_matches": 17,
+      "target": 95,
+      "target_matches": 17,
+      "corners": 113,
+      "corners_matches": 17,
+      "points": 27
     },
     {
       "team": "Real Sociedad",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 17,
+      "played": 18,
       "wins": 8,
       "draws": 1,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 28,
-      "goals_against": 34,
-      "shots": 259,
-      "shots_matches": 17,
-      "target": 86,
-      "target_matches": 17,
-      "corners": 116,
-      "corners_matches": 17,
+      "goals_against": 37,
+      "shots": 270,
+      "shots_matches": 18,
+      "target": 90,
+      "target_matches": 18,
+      "corners": 120,
+      "corners_matches": 18,
       "points": 25
     },
     {
@@ -6694,29 +6865,11 @@
       "losses": 4,
       "goals_for": 26,
       "goals_against": 17,
-      "shots": 239,
-      "shots_matches": 15,
-      "target": 68,
-      "target_matches": 15,
-      "corners": 93,
-      "corners_matches": 15,
-      "points": 24
-    },
-    {
-      "team": "Villarreal CF",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 7,
-      "draws": 3,
-      "losses": 6,
-      "goals_for": 26,
-      "goals_against": 20,
-      "shots": 253,
+      "shots": 248,
       "shots_matches": 16,
-      "target": 89,
+      "target": 74,
       "target_matches": 16,
-      "corners": 108,
+      "corners": 100,
       "corners_matches": 16,
       "points": 24
     },
@@ -6724,219 +6877,4911 @@
       "team": "Deportivo Alavés",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
-      "wins": 5,
+      "played": 17,
+      "wins": 6,
       "draws": 6,
       "losses": 5,
-      "goals_for": 25,
+      "goals_for": 27,
       "goals_against": 24,
-      "shots": 206,
-      "shots_matches": 16,
-      "target": 71,
-      "target_matches": 16,
-      "corners": 68,
-      "corners_matches": 16,
+      "shots": 224,
+      "shots_matches": 17,
+      "target": 78,
+      "target_matches": 17,
+      "corners": 74,
+      "corners_matches": 17,
+      "points": 24
+    },
+    {
+      "team": "RCD Espanyol de Barcelona",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 5,
+      "draws": 6,
+      "losses": 6,
+      "goals_for": 19,
+      "goals_against": 17,
+      "shots": 208,
+      "shots_matches": 17,
+      "target": 63,
+      "target_matches": 17,
+      "corners": 69,
+      "corners_matches": 17,
+      "points": 21
+    },
+    {
+      "team": "Rayo Vallecano",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 6,
+      "draws": 3,
+      "losses": 8,
+      "goals_for": 21,
+      "goals_against": 32,
+      "shots": 261,
+      "shots_matches": 17,
+      "target": 85,
+      "target_matches": 17,
+      "corners": 98,
+      "corners_matches": 17,
       "points": 21
     },
     {
       "team": "R. Racing Club",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 6,
       "draws": 3,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 25,
-      "goals_against": 36,
-      "shots": 211,
-      "shots_matches": 16,
-      "target": 83,
-      "target_matches": 16,
-      "corners": 79,
-      "corners_matches": 16,
+      "goals_against": 40,
+      "shots": 222,
+      "shots_matches": 17,
+      "target": 86,
+      "target_matches": 17,
+      "corners": 81,
+      "corners_matches": 17,
       "points": 21
     },
     {
       "team": "RC Deportivo",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 4,
       "draws": 7,
-      "losses": 5,
+      "losses": 6,
       "goals_for": 20,
-      "goals_against": 24,
-      "shots": 174,
-      "shots_matches": 16,
-      "target": 65,
-      "target_matches": 16,
-      "corners": 83,
-      "corners_matches": 16,
+      "goals_against": 27,
+      "shots": 188,
+      "shots_matches": 17,
+      "target": 72,
+      "target_matches": 17,
+      "corners": 87,
+      "corners_matches": 17,
       "points": 19
     },
     {
       "team": "CA Osasuna",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 5,
       "draws": 4,
-      "losses": 7,
-      "goals_for": 16,
-      "goals_against": 29,
-      "shots": 177,
-      "shots_matches": 16,
-      "target": 59,
-      "target_matches": 16,
-      "corners": 54,
-      "corners_matches": 16,
-      "points": 19
-    },
-    {
-      "team": "RCD Espanyol de Barcelona",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 4,
-      "draws": 6,
-      "losses": 6,
-      "goals_for": 17,
-      "goals_against": 17,
-      "shots": 195,
-      "shots_matches": 16,
-      "target": 58,
-      "target_matches": 16,
-      "corners": 61,
-      "corners_matches": 16,
-      "points": 18
-    },
-    {
-      "team": "Rayo Vallecano",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 5,
-      "draws": 3,
       "losses": 8,
-      "goals_for": 18,
-      "goals_against": 30,
-      "shots": 229,
-      "shots_matches": 15,
-      "target": 71,
-      "target_matches": 15,
-      "corners": 83,
-      "corners_matches": 15,
-      "points": 18
+      "goals_for": 17,
+      "goals_against": 32,
+      "shots": 191,
+      "shots_matches": 17,
+      "target": 65,
+      "target_matches": 17,
+      "corners": 58,
+      "corners_matches": 17,
+      "points": 19
     },
     {
       "team": "Valencia CF",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 4,
       "draws": 5,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 15,
-      "goals_against": 23,
-      "shots": 151,
-      "shots_matches": 16,
-      "target": 45,
-      "target_matches": 16,
-      "corners": 60,
-      "corners_matches": 16,
+      "goals_against": 25,
+      "shots": 165,
+      "shots_matches": 17,
+      "target": 49,
+      "target_matches": 17,
+      "corners": 67,
+      "corners_matches": 17,
       "points": 17
+    },
+    {
+      "team": "Getafe CF",
+      "league": "ESP_1_la-liga",
+      "season": "2026/27",
+      "played": 17,
+      "wins": 4,
+      "draws": 4,
+      "losses": 9,
+      "goals_for": 9,
+      "goals_against": 26,
+      "shots": 194,
+      "shots_matches": 17,
+      "target": 44,
+      "target_matches": 17,
+      "corners": 67,
+      "corners_matches": 17,
+      "points": 16
     },
     {
       "team": "Celta",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 2,
       "draws": 8,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 14,
-      "goals_against": 19,
-      "shots": 171,
-      "shots_matches": 16,
-      "target": 57,
-      "target_matches": 16,
-      "corners": 53,
-      "corners_matches": 16,
+      "goals_against": 21,
+      "shots": 184,
+      "shots_matches": 17,
+      "target": 60,
+      "target_matches": 17,
+      "corners": 59,
+      "corners_matches": 17,
       "points": 14
     },
     {
       "team": "Levante UD",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 2,
       "draws": 7,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 22,
-      "goals_against": 30,
-      "shots": 209,
-      "shots_matches": 16,
-      "target": 61,
-      "target_matches": 16,
-      "corners": 62,
-      "corners_matches": 16,
-      "points": 13
-    },
-    {
-      "team": "Getafe CF",
-      "league": "ESP_1_la-liga",
-      "season": "2026/27",
-      "played": 16,
-      "wins": 3,
-      "draws": 4,
-      "losses": 9,
-      "goals_for": 8,
-      "goals_against": 26,
-      "shots": 178,
-      "shots_matches": 16,
-      "target": 42,
-      "target_matches": 16,
-      "corners": 62,
-      "corners_matches": 16,
+      "goals_against": 31,
+      "shots": 214,
+      "shots_matches": 17,
+      "target": 63,
+      "target_matches": 17,
+      "corners": 65,
+      "corners_matches": 17,
       "points": 13
     },
     {
       "team": "Elche CF",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 2,
       "draws": 6,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 17,
-      "goals_against": 26,
-      "shots": 187,
-      "shots_matches": 16,
-      "target": 64,
-      "target_matches": 16,
-      "corners": 82,
-      "corners_matches": 16,
+      "goals_against": 28,
+      "shots": 194,
+      "shots_matches": 17,
+      "target": 66,
+      "target_matches": 17,
+      "corners": 84,
+      "corners_matches": 17,
       "points": 12
     },
     {
       "team": "Málaga CF",
       "league": "ESP_1_la-liga",
       "season": "2026/27",
-      "played": 16,
+      "played": 17,
       "wins": 0,
       "draws": 5,
-      "losses": 11,
-      "goals_for": 13,
-      "goals_against": 40,
-      "shots": 174,
-      "shots_matches": 16,
-      "target": 51,
-      "target_matches": 16,
-      "corners": 77,
-      "corners_matches": 16,
+      "losses": 12,
+      "goals_for": 15,
+      "goals_against": 43,
+      "shots": 191,
+      "shots_matches": 17,
+      "target": 54,
+      "target_matches": 17,
+      "corners": 85,
+      "corners_matches": 17,
       "points": 5
     }
   ],
-  "scorers": [],
-  "named_goal_events": []
+  "scorers": [
+    {
+      "name": "Raphinha",
+      "team": null,
+      "goals": 20,
+      "club_unknown": true
+    },
+    {
+      "name": "Kylian Mbappé",
+      "team": null,
+      "goals": 17,
+      "club_unknown": true
+    },
+    {
+      "name": "Yassir Zabiri",
+      "team": null,
+      "goals": 12,
+      "club_unknown": true
+    },
+    {
+      "name": "Lamine Yamal",
+      "team": null,
+      "goals": 12,
+      "club_unknown": true
+    },
+    {
+      "name": "Roberto Fernández",
+      "team": null,
+      "goals": 9,
+      "club_unknown": true
+    },
+    {
+      "name": "Fermín López",
+      "team": null,
+      "goals": 9,
+      "club_unknown": true
+    },
+    {
+      "name": "Georges Mikautadze",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
+      "name": "Ante Budimir",
+      "team": null,
+      "goals": 8,
+      "club_unknown": true
+    },
+    {
+      "name": "Alejandro Grimaldo",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Adrián Niño",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Sergio Camello",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Luka Sucic",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Álex Baena",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Toni Martínez",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Giuliano Simeone",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Lucas Boyé",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Jude Bellingham",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Álex Berenguer",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Fer Niño",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Jonathan David",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Gabriel Jesus",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Abde Ezzalzouli",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Jorge de Frutos",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Mariano Díaz",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Álvaro García",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Pape Gueye",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Isaac Romero",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Carlos Espí",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Pierre-Emerick Aubameyang",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Pablo García",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Roger Brugué",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Orri Óskarsson",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Arda Güler",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Iván Romero",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Isco",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Mikel Oyarzabal",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
+      "name": "Nicolas Pépé",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Lee Kang-In",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Enes Ünal",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Karim Adeyemi",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Vinícius Júnior",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Umar Sadiq",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Oihan Sancet",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Ferran Jutglà",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Cucho Hernández",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Pablo Durán",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Anthony Gordon",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Gonçalo Guedes",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Felix Correia",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Bil Nsongo",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Carlos Romero",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Arnaut Danjuma",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Rubén Vargas",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Peque",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Marc Pubill",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Gerard Moreno",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Buba Sangaré",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Ander Barrenetxea",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Alfonso Herrero",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Robert Navarro",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Troy Parrott",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Martín Satriano",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Iñaki Williams",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Adrià Pedrosa",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "João Cancelo",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Carlos Dotor",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Alberto Moleiro",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Germán Valera",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Ilaix Moriba",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Ayoze Pérez",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Carlos Soler",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Yan Diomande",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Robbie Ure",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Pepelu",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Julián Álvarez",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Nico Williams",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Tajon Buchanan",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Ángel Pérez",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Enrique Salas",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Sergio Canales",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Youssouf Fofana",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Aimar Oroz",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Petar Ratkov",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Copete",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Mikel Rodriguez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jon Guridi",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Andrés Martín",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Sergio Martínez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Tyrhys Dolan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Oso",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Chidera Ejuke",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Cala",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Chupete",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Iago Aspas",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Enrique Barja",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Marc Bartra",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Enzo Bardeli",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ademola Lookman",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "César Tárrega",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mouctar Diakhaby",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Florian Lejeune",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Andrei Ratiu",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Luismi Cruz",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Adama Traoré",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Zakaria Eddahchouri",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pedri",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Job Ochieng",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Yangel Herrera",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Thomas Lemar",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ville Koski",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Facundo Buonanotte",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Álvaro Carreras",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Xavi Espart",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ramón Terrats",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Natan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Luis Rioja",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Matías Dituro",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Robin Le Normand",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Miguel Sierra",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Maguette Gueye",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Asier Villalibre",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Víctor Chust",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Hugo González",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Miguel Román",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ivan Azón",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Aaron Mayol",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Luken Beitia",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Bryan Zaragoza",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jules Koundé",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Arsen Zakharyan",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mario Soriano Carreno",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Yeremay Hernández",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "José Morante",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dani Raba",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "David Otorbi",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Adrián de la Fuente",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ifeanyi Ndukwe",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dani Requena",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Eric García",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dani Olmo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Javi Rodríguez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Hugo Novoa",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Takefusa Kubo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Manu Bueno",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Etta Eyong",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Aitor Mañas",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Federico Redondo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Edu Expósito",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jeanuël Belocian",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Yuri Berchiche",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Nacho Pérez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Beñat Turrientes",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Leandro Cabrera",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Unai López",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pablo Fornals",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Orel Mangala",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Iker Luque",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Alejandro Catena",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Federico Valverde",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Rodrigo Riquelme",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Nahuel Tenaglia",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Denis Suárez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Antony",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Tani Oluwaseyi",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Pau Navarro",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Johnny Cardoso",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Roy Revivo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jens Cajuste",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Hugo Rincón",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Martim Neto",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Rubén García",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Daniel Díaz",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Eduardo Camavinga",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Giacomo Quagliata",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gavi",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Williot Swedberg",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dean Huijsen",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Nelson Deossa",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Gabriel Suazo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Beñat Gerenabarrena",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Diego Villares",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Bernardo Silva",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Javi Hernandez",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Giorgi Kochorashvili",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Marc Scuri",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Marcos Llorente",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Dávid Hancko",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    }
+  ],
+  "named_goal_events": [
+    {
+      "match_id": "ESP_1_la-liga_784c809ed4d8ef23fe57",
+      "minute": 91,
+      "scorer": "Mariano Díaz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_784c809ed4d8ef23fe57",
+      "minute": 94,
+      "scorer": "Mikel Rodriguez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e330ead5ec254e240af7",
+      "minute": 4,
+      "scorer": "Álvaro García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e330ead5ec254e240af7",
+      "minute": 52,
+      "scorer": "Jon Guridi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e330ead5ec254e240af7",
+      "minute": 97,
+      "scorer": "Peque",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5f8ecea3c46610f0538",
+      "minute": 21,
+      "scorer": "Andrés Martín",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5f8ecea3c46610f0538",
+      "minute": 34,
+      "scorer": "Sergio Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5f8ecea3c46610f0538",
+      "minute": 45,
+      "scorer": "Pape Gueye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5f8ecea3c46610f0538",
+      "minute": 46,
+      "scorer": "Nicolas Pépé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_133de87f2fc213e73bfa",
+      "minute": 5,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_133de87f2fc213e73bfa",
+      "minute": 40,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_133de87f2fc213e73bfa",
+      "minute": 80,
+      "scorer": "Tyrhys Dolan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ac32b369abf0661534b3",
+      "minute": 70,
+      "scorer": "Lee Kang-In",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fbc6acb27f03be384098",
+      "minute": 48,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fbc6acb27f03be384098",
+      "minute": 84,
+      "scorer": "Mariano Díaz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3b2a18ee89c61143ec6b",
+      "minute": 15,
+      "scorer": "Oso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3b2a18ee89c61143ec6b",
+      "minute": 50,
+      "scorer": "Chidera Ejuke",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3b2a18ee89c61143ec6b",
+      "minute": 57,
+      "scorer": "Isaac Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fe431793e1cab10de803",
+      "minute": 30,
+      "scorer": "Cala",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fe431793e1cab10de803",
+      "minute": 90,
+      "scorer": "Carlos Espí",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_71d4580adbd2a1de2cbd",
+      "minute": 59,
+      "scorer": "Marc Pubill",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_71d4580adbd2a1de2cbd",
+      "minute": 66,
+      "scorer": "Gerard Moreno",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_71d4580adbd2a1de2cbd",
+      "minute": 78,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_71d4580adbd2a1de2cbd",
+      "minute": 85,
+      "scorer": "Giuliano Simeone",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f66a8fae1ab90aaa915",
+      "minute": 81,
+      "scorer": "Enes Ünal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_eb56a0a6651c45abbb29",
+      "minute": 14,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_eb56a0a6651c45abbb29",
+      "minute": 48,
+      "scorer": "Karim Adeyemi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_eb56a0a6651c45abbb29",
+      "minute": 67,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_eb56a0a6651c45abbb29",
+      "minute": 71,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_eb56a0a6651c45abbb29",
+      "minute": 79,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ea5cb1d68001c0639d3",
+      "minute": 21,
+      "scorer": "Pierre-Emerick Aubameyang",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ea5cb1d68001c0639d3",
+      "minute": 34,
+      "scorer": "Chupete",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4e10162ed5a556a60ac6",
+      "minute": 83,
+      "scorer": "Pablo García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_66930e7e8c92a3789d0b",
+      "minute": 40,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_66930e7e8c92a3789d0b",
+      "minute": 44,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_66930e7e8c92a3789d0b",
+      "minute": 60,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_66930e7e8c92a3789d0b",
+      "minute": 68,
+      "scorer": "Vinícius Júnior",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_66930e7e8c92a3789d0b",
+      "minute": 80,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9140e38ee9a047b24b0e",
+      "minute": 14,
+      "scorer": "Iago Aspas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9140e38ee9a047b24b0e",
+      "minute": 54,
+      "scorer": "Enrique Barja",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9140e38ee9a047b24b0e",
+      "minute": 64,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f095fda63ba66217c47c",
+      "minute": 37,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f095fda63ba66217c47c",
+      "minute": 82,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a2ad9d462e2f511cdbfd",
+      "minute": 15,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a2ad9d462e2f511cdbfd",
+      "minute": 21,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a2ad9d462e2f511cdbfd",
+      "minute": 78,
+      "scorer": "Buba Sangaré",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28af4016ede036c6c80",
+      "minute": 31,
+      "scorer": "Lucas Boyé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8758c8d253073cd2387e",
+      "minute": 34,
+      "scorer": "Marc Bartra",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8758c8d253073cd2387e",
+      "minute": 46,
+      "scorer": "Enzo Bardeli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8758c8d253073cd2387e",
+      "minute": 70,
+      "scorer": "Roger Brugué",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5cc28b6d8334588622be",
+      "minute": 4,
+      "scorer": "Ander Barrenetxea",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5cc28b6d8334588622be",
+      "minute": 45,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5cc28b6d8334588622be",
+      "minute": 61,
+      "scorer": "Orri Óskarsson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5d744933f31db53cb72e",
+      "minute": 4,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5d744933f31db53cb72e",
+      "minute": 26,
+      "scorer": "Ademola Lookman",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5d744933f31db53cb72e",
+      "minute": 33,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f58d99d3bb90deaf083c",
+      "minute": 19,
+      "scorer": "Jude Bellingham",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f58d99d3bb90deaf083c",
+      "minute": 26,
+      "scorer": "Alfonso Herrero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f58d99d3bb90deaf083c",
+      "minute": 30,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f58d99d3bb90deaf083c",
+      "minute": 91,
+      "scorer": "Arda Güler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4cae308aa010f0e2bdb8",
+      "minute": 13,
+      "scorer": "César Tárrega",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4cae308aa010f0e2bdb8",
+      "minute": 17,
+      "scorer": "Pierre-Emerick Aubameyang",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4cae308aa010f0e2bdb8",
+      "minute": 26,
+      "scorer": "Umar Sadiq",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4cae308aa010f0e2bdb8",
+      "minute": 59,
+      "scorer": "Mouctar Diakhaby",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f44110f1b9b47775f5f4",
+      "minute": 20,
+      "scorer": "Álex Berenguer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f44110f1b9b47775f5f4",
+      "minute": 22,
+      "scorer": "Robert Navarro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ebe24e64aa4537c5fc12",
+      "minute": 47,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 12,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 19,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 21,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 51,
+      "scorer": "Florian Lejeune",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 71,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_dd63c11d02832677ac73",
+      "minute": 90,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4c542d89652749df241c",
+      "minute": 81,
+      "scorer": "Troy Parrott",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ed3b8a4526c30ce0560e",
+      "minute": 48,
+      "scorer": "Robert Navarro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ed3b8a4526c30ce0560e",
+      "minute": 90,
+      "scorer": "Oihan Sancet",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28f85a30e14d2fbd7d8",
+      "minute": 17,
+      "scorer": "Andrei Ratiu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28f85a30e14d2fbd7d8",
+      "minute": 28,
+      "scorer": "Pablo García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28f85a30e14d2fbd7d8",
+      "minute": 43,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28f85a30e14d2fbd7d8",
+      "minute": 47,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_442edef8364d786c15bb",
+      "minute": 19,
+      "scorer": "Nicolas Pépé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_442edef8364d786c15bb",
+      "minute": 43,
+      "scorer": "Luismi Cruz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_442edef8364d786c15bb",
+      "minute": 76,
+      "scorer": "Adama Traoré",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_442edef8364d786c15bb",
+      "minute": 79,
+      "scorer": "Zakaria Eddahchouri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_442edef8364d786c15bb",
+      "minute": 88,
+      "scorer": "Pierre-Emerick Aubameyang",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a4bf464e3f46236d37e8",
+      "minute": 6,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a4bf464e3f46236d37e8",
+      "minute": 22,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a4bf464e3f46236d37e8",
+      "minute": 50,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a4bf464e3f46236d37e8",
+      "minute": 79,
+      "scorer": "Pedri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a4bf464e3f46236d37e8",
+      "minute": 84,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bd2d03853edf0d41e9db",
+      "minute": 27,
+      "scorer": "Lucas Boyé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bd2d03853edf0d41e9db",
+      "minute": 36,
+      "scorer": "Mariano Díaz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bd2d03853edf0d41e9db",
+      "minute": 51,
+      "scorer": "Lucas Boyé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bd2d03853edf0d41e9db",
+      "minute": 64,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5468b27040937628b66f",
+      "minute": 21,
+      "scorer": "Martín Satriano",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3c19095c91837e5b12f2",
+      "minute": 11,
+      "scorer": "Job Ochieng",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3c19095c91837e5b12f2",
+      "minute": 31,
+      "scorer": "Yangel Herrera",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3c19095c91837e5b12f2",
+      "minute": 67,
+      "scorer": "Thomas Lemar",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3c19095c91837e5b12f2",
+      "minute": 74,
+      "scorer": "Fer Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3c19095c91837e5b12f2",
+      "minute": 90,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8aebbac70b375070223b",
+      "minute": 18,
+      "scorer": "Ville Koski",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8aebbac70b375070223b",
+      "minute": 38,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8aebbac70b375070223b",
+      "minute": 53,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1497e3a9c8998510affe",
+      "minute": 3,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1497e3a9c8998510affe",
+      "minute": 17,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_beb4d419563ac5e4732b",
+      "minute": 50,
+      "scorer": "Facundo Buonanotte",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_beb4d419563ac5e4732b",
+      "minute": 79,
+      "scorer": "Iñaki Williams",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_be33ccefac07d7538674",
+      "minute": 14,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_be33ccefac07d7538674",
+      "minute": 17,
+      "scorer": "Álvaro Carreras",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_be33ccefac07d7538674",
+      "minute": 35,
+      "scorer": "Jude Bellingham",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_be33ccefac07d7538674",
+      "minute": 51,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_be33ccefac07d7538674",
+      "minute": 91,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b04bcb66f4676b4c017f",
+      "minute": 41,
+      "scorer": "Ferran Jutglà",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 5,
+      "scorer": "Xavi Espart",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 19,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 48,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 79,
+      "scorer": "Iván Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 88,
+      "scorer": "Roger Brugué",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_59c0efeb8cc4dfbcd660",
+      "minute": 93,
+      "scorer": "Karim Adeyemi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_696a6587bd1c8b27533c",
+      "minute": 66,
+      "scorer": "Ramón Terrats",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7fc46d0862724142c09",
+      "minute": 84,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7fc46d0862724142c09",
+      "minute": 90,
+      "scorer": "Jonathan David",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7fc46d0862724142c09",
+      "minute": 95,
+      "scorer": "Giuliano Simeone",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e1de724fcd8c09e4ecef",
+      "minute": 29,
+      "scorer": "Gerard Moreno",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e1de724fcd8c09e4ecef",
+      "minute": 39,
+      "scorer": "Cucho Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e1de724fcd8c09e4ecef",
+      "minute": 43,
+      "scorer": "Natan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc5ef9d1129c92ba864f",
+      "minute": 3,
+      "scorer": "Álvaro García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc5ef9d1129c92ba864f",
+      "minute": 26,
+      "scorer": "Adrià Pedrosa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc5ef9d1129c92ba864f",
+      "minute": 54,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_0c8e59d0ec7f99a50ffd",
+      "minute": 78,
+      "scorer": "Luis Rioja",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_41596c7d717bfeeb8786",
+      "minute": 25,
+      "scorer": "Matías Dituro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_41596c7d717bfeeb8786",
+      "minute": 33,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_41596c7d717bfeeb8786",
+      "minute": 83,
+      "scorer": "Fer Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_41596c7d717bfeeb8786",
+      "minute": 91,
+      "scorer": "Carlos Espí",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7f71cdf4c6bbbbc1046d",
+      "minute": 24,
+      "scorer": "Jonathan David",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7f71cdf4c6bbbbc1046d",
+      "minute": 54,
+      "scorer": "Lee Kang-In",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7f71cdf4c6bbbbc1046d",
+      "minute": 63,
+      "scorer": "Robin Le Normand",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7f71cdf4c6bbbbc1046d",
+      "minute": 82,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5f4e5076ce18d136a114",
+      "minute": 52,
+      "scorer": "Miguel Sierra",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 8,
+      "scorer": "João Cancelo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 25,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 30,
+      "scorer": "Maguette Gueye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 36,
+      "scorer": "Asier Villalibre",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 42,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 65,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 67,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 79,
+      "scorer": "Gabriel Jesus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a060a1d3cdc72f473d",
+      "minute": 89,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_93a3df79144dc1718ace",
+      "minute": 45,
+      "scorer": "Abde Ezzalzouli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43af40ca4d4a07229617",
+      "minute": 12,
+      "scorer": "Carlos Dotor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43af40ca4d4a07229617",
+      "minute": 40,
+      "scorer": "Alberto Moleiro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43af40ca4d4a07229617",
+      "minute": 47,
+      "scorer": "Pape Gueye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43af40ca4d4a07229617",
+      "minute": 86,
+      "scorer": "Pape Gueye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_507e188ebc5a26af42f4",
+      "minute": 26,
+      "scorer": "Fer Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_507e188ebc5a26af42f4",
+      "minute": 29,
+      "scorer": "Fer Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_507e188ebc5a26af42f4",
+      "minute": 72,
+      "scorer": "Víctor Chust",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_507e188ebc5a26af42f4",
+      "minute": 78,
+      "scorer": "Germán Valera",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_19aded3c47e35e9175ec",
+      "minute": 50,
+      "scorer": "Sergio Camello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9ae02dea65ff519d7991",
+      "minute": 32,
+      "scorer": "Hugo González",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9ae02dea65ff519d7991",
+      "minute": 43,
+      "scorer": "Ilaix Moriba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9ae02dea65ff519d7991",
+      "minute": 69,
+      "scorer": "Miguel Román",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9ae02dea65ff519d7991",
+      "minute": 78,
+      "scorer": "Pablo Durán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_9ae02dea65ff519d7991",
+      "minute": 92,
+      "scorer": "Pablo Durán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c8a9434df268f89483a0",
+      "minute": 22,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c8a9434df268f89483a0",
+      "minute": 69,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_e9e703086d8fecc84eeb",
+      "minute": 85,
+      "scorer": "Ivan Azón",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c9f50ec5a8c9f9da88bb",
+      "minute": 53,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c9f50ec5a8c9f9da88bb",
+      "minute": 59,
+      "scorer": "Jonathan David",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b28433652f0ab3570b97",
+      "minute": 43,
+      "scorer": "Cucho Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c7495231e5efe433ef3b",
+      "minute": 41,
+      "scorer": "Ayoze Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c7495231e5efe433ef3b",
+      "minute": 42,
+      "scorer": "Iván Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c7495231e5efe433ef3b",
+      "minute": 54,
+      "scorer": "Alberto Moleiro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c7495231e5efe433ef3b",
+      "minute": 86,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_57236b86bbd20dec8528",
+      "minute": 26,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_57236b86bbd20dec8528",
+      "minute": 57,
+      "scorer": "Aaron Mayol",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_57236b86bbd20dec8528",
+      "minute": 75,
+      "scorer": "Carlos Soler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_57236b86bbd20dec8528",
+      "minute": 84,
+      "scorer": "Luken Beitia",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_57236b86bbd20dec8528",
+      "minute": 91,
+      "scorer": "Ander Barrenetxea",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d0e98d6279731b7f49fb",
+      "minute": 13,
+      "scorer": "Bryan Zaragoza",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b44b0b739c7b2a8fd2ec",
+      "minute": 33,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b44b0b739c7b2a8fd2ec",
+      "minute": 51,
+      "scorer": "Lucas Boyé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_281dd1fe550cd7b90c1a",
+      "minute": 2,
+      "scorer": "Anthony Gordon",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_281dd1fe550cd7b90c1a",
+      "minute": 30,
+      "scorer": "Gabriel Jesus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_281dd1fe550cd7b90c1a",
+      "minute": 73,
+      "scorer": "Jules Koundé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d5905103ee9a2ae4883e",
+      "minute": 62,
+      "scorer": "Yan Diomande",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8cf01ec8ff6fb38b7e12",
+      "minute": 34,
+      "scorer": "Arsen Zakharyan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8cf01ec8ff6fb38b7e12",
+      "minute": 54,
+      "scorer": "Gonçalo Guedes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8cf01ec8ff6fb38b7e12",
+      "minute": 61,
+      "scorer": "Mario Soriano Carreno",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8cf01ec8ff6fb38b7e12",
+      "minute": 69,
+      "scorer": "Yeremay Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 10,
+      "scorer": "Isco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 31,
+      "scorer": "Abde Ezzalzouli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 48,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 51,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 67,
+      "scorer": "Isco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_17d6721a8e76fb07151f",
+      "minute": 96,
+      "scorer": "José Morante",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_334782a6aaf1f9f0b8ee",
+      "minute": 2,
+      "scorer": "Dani Raba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_334782a6aaf1f9f0b8ee",
+      "minute": 32,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_334782a6aaf1f9f0b8ee",
+      "minute": 65,
+      "scorer": "David Otorbi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 13,
+      "scorer": "Robbie Ure",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 54,
+      "scorer": "Felix Correia",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 57,
+      "scorer": "Iván Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 92,
+      "scorer": "Adrián de la Fuente",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 95,
+      "scorer": "Isaac Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a94a4b2aead5989a4432",
+      "minute": 100,
+      "scorer": "Ifeanyi Ndukwe",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_431facc648bb5581aaa9",
+      "minute": 63,
+      "scorer": "Bil Nsongo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_431facc648bb5581aaa9",
+      "minute": 82,
+      "scorer": "Dani Requena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bcc0e0e17e9258690bd2",
+      "minute": 89,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6995a18d6cdda52ec5a4",
+      "minute": 10,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6995a18d6cdda52ec5a4",
+      "minute": 51,
+      "scorer": "Gabriel Jesus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6995a18d6cdda52ec5a4",
+      "minute": 53,
+      "scorer": "Abde Ezzalzouli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6995a18d6cdda52ec5a4",
+      "minute": 62,
+      "scorer": "Eric García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6995a18d6cdda52ec5a4",
+      "minute": 81,
+      "scorer": "Dani Olmo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7cd2dbbce6b2fb8fec7e",
+      "minute": 9,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_94cd992e1de68488f7a0",
+      "minute": 53,
+      "scorer": "Ferran Jutglà",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_94cd992e1de68488f7a0",
+      "minute": 71,
+      "scorer": "Javi Rodríguez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_94cd992e1de68488f7a0",
+      "minute": 87,
+      "scorer": "Hugo Novoa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 3,
+      "scorer": "Takefusa Kubo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 26,
+      "scorer": "Orri Óskarsson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 54,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 59,
+      "scorer": "Mikel Oyarzabal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 67,
+      "scorer": "Mikel Oyarzabal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_29ed7357320c3a13d1ce",
+      "minute": 73,
+      "scorer": "Gonçalo Guedes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc77a84f53f5bc405819",
+      "minute": 30,
+      "scorer": "Arda Güler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc77a84f53f5bc405819",
+      "minute": 37,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc77a84f53f5bc405819",
+      "minute": 63,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc77a84f53f5bc405819",
+      "minute": 80,
+      "scorer": "Manu Bueno",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fc77a84f53f5bc405819",
+      "minute": 82,
+      "scorer": "Yan Diomande",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c2ad063e10829c74f709",
+      "minute": 11,
+      "scorer": "Álvaro García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f1cc93cc904d0eeee6c8",
+      "minute": 20,
+      "scorer": "Roger Brugué",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f1cc93cc904d0eeee6c8",
+      "minute": 22,
+      "scorer": "Roger Brugué",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f1cc93cc904d0eeee6c8",
+      "minute": 67,
+      "scorer": "Álex Berenguer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f1cc93cc904d0eeee6c8",
+      "minute": 98,
+      "scorer": "Etta Eyong",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2db5a6f44e11977ed275",
+      "minute": 44,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2db5a6f44e11977ed275",
+      "minute": 89,
+      "scorer": "Aitor Mañas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5992da172e4fb249b87",
+      "minute": 23,
+      "scorer": "Federico Redondo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5992da172e4fb249b87",
+      "minute": 36,
+      "scorer": "Fer Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5992da172e4fb249b87",
+      "minute": 68,
+      "scorer": "Germán Valera",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f94830ae9de33e9d273b",
+      "minute": 62,
+      "scorer": "Edu Expósito",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f94830ae9de33e9d273b",
+      "minute": 69,
+      "scorer": "Jeanuël Belocian",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f94830ae9de33e9d273b",
+      "minute": 84,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f11b965e70e91e9ae446",
+      "minute": 38,
+      "scorer": "Pepelu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f11b965e70e91e9ae446",
+      "minute": 96,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_75c9ad121bc3c471d627",
+      "minute": 48,
+      "scorer": "Julián Álvarez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_afe992a057c020737832",
+      "minute": 35,
+      "scorer": "Iñaki Williams",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_afe992a057c020737832",
+      "minute": 88,
+      "scorer": "Yuri Berchiche",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa402d4046bff9ae4293",
+      "minute": 6,
+      "scorer": "Orri Óskarsson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa402d4046bff9ae4293",
+      "minute": 22,
+      "scorer": "Nacho Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa402d4046bff9ae4293",
+      "minute": 27,
+      "scorer": "Beñat Turrientes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bff70ad6319b9d61ef22",
+      "minute": 41,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bff70ad6319b9d61ef22",
+      "minute": 61,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_bff70ad6319b9d61ef22",
+      "minute": 87,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d5764c16eac374ec96c8",
+      "minute": 24,
+      "scorer": "Isaac Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d5764c16eac374ec96c8",
+      "minute": 82,
+      "scorer": "Felix Correia",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5e3af259601f5fc8a3df",
+      "minute": 60,
+      "scorer": "Leandro Cabrera",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7ef31c5d44a8d7d8f349",
+      "minute": 36,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7ef31c5d44a8d7d8f349",
+      "minute": 62,
+      "scorer": "Giuliano Simeone",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5620a075a44780bdcfa",
+      "minute": 36,
+      "scorer": "Jorge de Frutos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5620a075a44780bdcfa",
+      "minute": 55,
+      "scorer": "Jorge de Frutos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f5620a075a44780bdcfa",
+      "minute": 73,
+      "scorer": "Unai López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47161748f2c1c175737d",
+      "minute": 47,
+      "scorer": "Pablo Fornals",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47161748f2c1c175737d",
+      "minute": 68,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 8,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 23,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 41,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 46,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 64,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 81,
+      "scorer": "Anthony Gordon",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_acd69af85cabdc413dbd",
+      "minute": 84,
+      "scorer": "Mariano Díaz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_0eed9759b21402067062",
+      "minute": 68,
+      "scorer": "Enes Ünal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_0eed9759b21402067062",
+      "minute": 73,
+      "scorer": "Martín Satriano",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_0eed9759b21402067062",
+      "minute": 94,
+      "scorer": "Orel Mangala",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ffd23a90cf86f1b10596",
+      "minute": 11,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ffd23a90cf86f1b10596",
+      "minute": 21,
+      "scorer": "Jude Bellingham",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_07a29fe0a3c085290ced",
+      "minute": 69,
+      "scorer": "Umar Sadiq",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5c3dfb1881ffd9c8f97d",
+      "minute": 30,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_5c3dfb1881ffd9c8f97d",
+      "minute": 47,
+      "scorer": "Álex Berenguer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_95afb4bd64547f5c8d97",
+      "minute": 32,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_95afb4bd64547f5c8d97",
+      "minute": 87,
+      "scorer": "Bil Nsongo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4545ed9f77d607812d1d",
+      "minute": 28,
+      "scorer": "Carlos Dotor",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4545ed9f77d607812d1d",
+      "minute": 50,
+      "scorer": "Iker Luque",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4545ed9f77d607812d1d",
+      "minute": 60,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d78210f58eda9b2d6c7d",
+      "minute": 84,
+      "scorer": "Nico Williams",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d78210f58eda9b2d6c7d",
+      "minute": 90,
+      "scorer": "Alejandro Catena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5f9107512e91e6d4311",
+      "minute": 28,
+      "scorer": "Federico Valverde",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5f9107512e91e6d4311",
+      "minute": 36,
+      "scorer": "Arda Güler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b5f9107512e91e6d4311",
+      "minute": 75,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_abce6eaa6373eee44587",
+      "minute": 81,
+      "scorer": "Rodrigo Riquelme",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_234679c7bca02d267b69",
+      "minute": 67,
+      "scorer": "Orri Óskarsson",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_33872d32ead43d46b7d7",
+      "minute": 80,
+      "scorer": "Tajon Buchanan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_33872d32ead43d46b7d7",
+      "minute": 91,
+      "scorer": "Carlos Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f2ccd47fbf55e2fa40d8",
+      "minute": 10,
+      "scorer": "Giuliano Simeone",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f2ccd47fbf55e2fa40d8",
+      "minute": 45,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f2ccd47fbf55e2fa40d8",
+      "minute": 66,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_79070ae9ea62e9ab3258",
+      "minute": 66,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7a4de0a2d86263e6f1bc",
+      "minute": 2,
+      "scorer": "Ángel Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7a4de0a2d86263e6f1bc",
+      "minute": 41,
+      "scorer": "Nahuel Tenaglia",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_7a4de0a2d86263e6f1bc",
+      "minute": 90,
+      "scorer": "Denis Suárez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fcefe23637ae28f1638b",
+      "minute": 50,
+      "scorer": "Antony",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fcefe23637ae28f1638b",
+      "minute": 91,
+      "scorer": "Enrique Salas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6dd4b5e2aad0690a2e98",
+      "minute": 6,
+      "scorer": "Pablo Durán",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6dd4b5e2aad0690a2e98",
+      "minute": 66,
+      "scorer": "Jude Bellingham",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6dd4b5e2aad0690a2e98",
+      "minute": 85,
+      "scorer": "Carlos Espí",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c67cafaf0b931efe751c",
+      "minute": 5,
+      "scorer": "Tajon Buchanan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c67cafaf0b931efe751c",
+      "minute": 7,
+      "scorer": "Tani Oluwaseyi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c67cafaf0b931efe751c",
+      "minute": 61,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_c67cafaf0b931efe751c",
+      "minute": 67,
+      "scorer": "Pau Navarro",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa0d6db7a2bb730cf92f",
+      "minute": 6,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa0d6db7a2bb730cf92f",
+      "minute": 8,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa0d6db7a2bb730cf92f",
+      "minute": 46,
+      "scorer": "Mikel Oyarzabal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa0d6db7a2bb730cf92f",
+      "minute": 60,
+      "scorer": "Gonçalo Guedes",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa0d6db7a2bb730cf92f",
+      "minute": 68,
+      "scorer": "Sergio Canales",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4613f44ea960083016e4",
+      "minute": 10,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4613f44ea960083016e4",
+      "minute": 30,
+      "scorer": "Johnny Cardoso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_4613f44ea960083016e4",
+      "minute": 92,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1081979e96ad56847d0c",
+      "minute": 62,
+      "scorer": "Roy Revivo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ca306b315e64c004d49",
+      "minute": 42,
+      "scorer": "Iván Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ca306b315e64c004d49",
+      "minute": 66,
+      "scorer": "Pablo García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ca306b315e64c004d49",
+      "minute": 81,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1ca306b315e64c004d49",
+      "minute": 95,
+      "scorer": "Pablo García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_404c964bc0b980cf1cc6",
+      "minute": 72,
+      "scorer": "Jorge de Frutos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 27,
+      "scorer": "Oihan Sancet",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 34,
+      "scorer": "Álex Berenguer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 36,
+      "scorer": "Jens Cajuste",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 38,
+      "scorer": "Nico Williams",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 44,
+      "scorer": "Hugo Rincón",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 49,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6a3faeb4f44ad31bcffd",
+      "minute": 82,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2731c6415d529ff4a012",
+      "minute": 5,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2731c6415d529ff4a012",
+      "minute": 7,
+      "scorer": "Lee Kang-In",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2731c6415d529ff4a012",
+      "minute": 26,
+      "scorer": "Martim Neto",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2731c6415d529ff4a012",
+      "minute": 41,
+      "scorer": "Julián Álvarez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_2731c6415d529ff4a012",
+      "minute": 48,
+      "scorer": "Buba Sangaré",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43a803fa8f0bfa831b3a",
+      "minute": 22,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43a803fa8f0bfa831b3a",
+      "minute": 61,
+      "scorer": "Ángel Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_43a803fa8f0bfa831b3a",
+      "minute": 69,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8f2aec841b3cf66b3fe8",
+      "minute": 63,
+      "scorer": "Rubén García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b593380cadbc7899a21a",
+      "minute": 2,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b593380cadbc7899a21a",
+      "minute": 9,
+      "scorer": "Pierre-Emerick Aubameyang",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b593380cadbc7899a21a",
+      "minute": 91,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ff52a19a8d1a3a329e53",
+      "minute": 3,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ff52a19a8d1a3a329e53",
+      "minute": 30,
+      "scorer": "Ferran Jutglà",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ff52a19a8d1a3a329e53",
+      "minute": 54,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_966bc9718f0ca42c3199",
+      "minute": 2,
+      "scorer": "Felix Correia",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_966bc9718f0ca42c3199",
+      "minute": 49,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_966bc9718f0ca42c3199",
+      "minute": 84,
+      "scorer": "Youssouf Fofana",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_966bc9718f0ca42c3199",
+      "minute": 90,
+      "scorer": "Daniel Díaz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_966bc9718f0ca42c3199",
+      "minute": 96,
+      "scorer": "Isaac Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3acea13a682da2ac8ac1",
+      "minute": 51,
+      "scorer": "Eduardo Camavinga",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3acea13a682da2ac8ac1",
+      "minute": 76,
+      "scorer": "Vinícius Júnior",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8bdc1086edf106745f0d",
+      "minute": 27,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8bdc1086edf106745f0d",
+      "minute": 50,
+      "scorer": "Lamine Yamal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8bdc1086edf106745f0d",
+      "minute": 88,
+      "scorer": "Jonathan David",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_418feac212e10bcec245",
+      "minute": 11,
+      "scorer": "Lucas Boyé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_418feac212e10bcec245",
+      "minute": 76,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_418feac212e10bcec245",
+      "minute": 94,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d80c75b40f968dde4a75",
+      "minute": 26,
+      "scorer": "Sergio Canales",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_d80c75b40f968dde4a75",
+      "minute": 38,
+      "scorer": "Giacomo Quagliata",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f188b0d459369b61b4fd",
+      "minute": 24,
+      "scorer": "Jorge de Frutos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f188b0d459369b61b4fd",
+      "minute": 57,
+      "scorer": "Álvaro García",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a5cf390a2a8007ad8e",
+      "minute": 57,
+      "scorer": "Carlos Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a5cf390a2a8007ad8e",
+      "minute": 67,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a5cf390a2a8007ad8e",
+      "minute": 78,
+      "scorer": "Luka Sucic",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_30a5cf390a2a8007ad8e",
+      "minute": 89,
+      "scorer": "Ayoze Pérez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f9fa14ae9cbee528540e",
+      "minute": 42,
+      "scorer": "Gavi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f9fa14ae9cbee528540e",
+      "minute": 57,
+      "scorer": "Anthony Gordon",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f9fa14ae9cbee528540e",
+      "minute": 68,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f9fa14ae9cbee528540e",
+      "minute": 81,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f9fa14ae9cbee528540e",
+      "minute": 89,
+      "scorer": "Williot Swedberg",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1e4b386e5443daf94237",
+      "minute": 3,
+      "scorer": "Aimar Oroz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_1e4b386e5443daf94237",
+      "minute": 50,
+      "scorer": "Ante Budimir",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_37e8cead0086354b57d5",
+      "minute": 56,
+      "scorer": "Dean Huijsen",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7418d47b5df86b50fa2",
+      "minute": 65,
+      "scorer": "Pepelu",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7418d47b5df86b50fa2",
+      "minute": 68,
+      "scorer": "Arnaut Danjuma",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_f7418d47b5df86b50fa2",
+      "minute": 78,
+      "scorer": "Arnaut Danjuma",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 6,
+      "scorer": "Marc Pubill",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 31,
+      "scorer": "Giuliano Simeone",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 39,
+      "scorer": "Isco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 46,
+      "scorer": "Abde Ezzalzouli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 51,
+      "scorer": "Cucho Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 55,
+      "scorer": "Nelson Deossa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 64,
+      "scorer": "Álex Baena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 67,
+      "scorer": "Jonathan David",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 81,
+      "scorer": "Alejandro Grimaldo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 86,
+      "scorer": "Troy Parrott",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_89d2cd94fd0146c67e29",
+      "minute": 99,
+      "scorer": "Abde Ezzalzouli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 8,
+      "scorer": "Rubén Vargas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 13,
+      "scorer": "Enrique Salas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 30,
+      "scorer": "Gabriel Suazo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 50,
+      "scorer": "Youssouf Fofana",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 68,
+      "scorer": "Rubén Vargas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_47625975e16812f3e2bb",
+      "minute": 81,
+      "scorer": "Peque",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_af13b558bee1b79bf997",
+      "minute": 37,
+      "scorer": "Beñat Gerenabarrena",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_af13b558bee1b79bf997",
+      "minute": 47,
+      "scorer": "Oihan Sancet",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_af13b558bee1b79bf997",
+      "minute": 92,
+      "scorer": "Álex Berenguer",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_add82a9e88a867e331dd",
+      "minute": 5,
+      "scorer": "Petar Ratkov",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_add82a9e88a867e331dd",
+      "minute": 18,
+      "scorer": "Petar Ratkov",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_add82a9e88a867e331dd",
+      "minute": 56,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_add82a9e88a867e331dd",
+      "minute": 64,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_add82a9e88a867e331dd",
+      "minute": 102,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_204ee789e823d3a53592",
+      "minute": 18,
+      "scorer": "Nicolas Pépé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_204ee789e823d3a53592",
+      "minute": 91,
+      "scorer": "Pape Gueye",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f5b947b2d61d8b06c21",
+      "minute": 15,
+      "scorer": "Fermín López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f5b947b2d61d8b06c21",
+      "minute": 49,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f5b947b2d61d8b06c21",
+      "minute": 76,
+      "scorer": "Gabriel Jesus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f5b947b2d61d8b06c21",
+      "minute": 80,
+      "scorer": "Gabriel Jesus",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6f5b947b2d61d8b06c21",
+      "minute": 85,
+      "scorer": "Karim Adeyemi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_237be2a5418356b58bbf",
+      "minute": 30,
+      "scorer": "Yassir Zabiri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_237be2a5418356b58bbf",
+      "minute": 66,
+      "scorer": "Isco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_84c4e71b6761e67e478e",
+      "minute": 18,
+      "scorer": "Copete",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_84c4e71b6761e67e478e",
+      "minute": 29,
+      "scorer": "Umar Sadiq",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_84c4e71b6761e67e478e",
+      "minute": 44,
+      "scorer": "Arnaut Danjuma",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a6ac128f8d53c3b93cc3",
+      "minute": 19,
+      "scorer": "Bil Nsongo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a6ac128f8d53c3b93cc3",
+      "minute": 85,
+      "scorer": "Diego Villares",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa584989f793a5145e6a",
+      "minute": 36,
+      "scorer": "Carlos Soler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_fa584989f793a5145e6a",
+      "minute": 63,
+      "scorer": "Mikel Oyarzabal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_de4f0ef69473cd01b303",
+      "minute": 23,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_de4f0ef69473cd01b303",
+      "minute": 51,
+      "scorer": "Bernardo Silva",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_de4f0ef69473cd01b303",
+      "minute": 69,
+      "scorer": "Arda Güler",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_de4f0ef69473cd01b303",
+      "minute": 77,
+      "scorer": "Vinícius Júnior",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_de4f0ef69473cd01b303",
+      "minute": 87,
+      "scorer": "Carlos Espí",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b0a859a35000bc520f7f",
+      "minute": 16,
+      "scorer": "Javi Hernandez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_b0a859a35000bc520f7f",
+      "minute": 84,
+      "scorer": "Ilaix Moriba",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
+      "minute": 14,
+      "scorer": "Robbie Ure",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
+      "minute": 34,
+      "scorer": "Rubén Vargas",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
+      "minute": 83,
+      "scorer": "Giorgi Kochorashvili",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6bb4e69482f21bf5f5aa",
+      "minute": 90,
+      "scorer": "Marc Scuri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6b9b3956ef83d1a7be43",
+      "minute": 9,
+      "scorer": "Roberto Fernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6b9b3956ef83d1a7be43",
+      "minute": 46,
+      "scorer": "Copete",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8c990551b7eda319ddac",
+      "minute": 5,
+      "scorer": "Aimar Oroz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8c990551b7eda319ddac",
+      "minute": 8,
+      "scorer": "Carlos Romero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8c990551b7eda319ddac",
+      "minute": 31,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_8c990551b7eda319ddac",
+      "minute": 35,
+      "scorer": "Georges Mikautadze",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a3628877abb0750a256d",
+      "minute": 1,
+      "scorer": "Raphinha",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_a3628877abb0750a256d",
+      "minute": 51,
+      "scorer": "João Cancelo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3e818befb2cc6269f733",
+      "minute": 3,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3e818befb2cc6269f733",
+      "minute": 23,
+      "scorer": "Alfonso Herrero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3e818befb2cc6269f733",
+      "minute": 50,
+      "scorer": "Adrià Pedrosa",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3e818befb2cc6269f733",
+      "minute": 52,
+      "scorer": "Jorge de Frutos",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_3e818befb2cc6269f733",
+      "minute": 82,
+      "scorer": "Adrián Niño",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6d48c44d26ae0ee1b476",
+      "minute": 47,
+      "scorer": "Marcos Llorente",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_6d48c44d26ae0ee1b476",
+      "minute": 84,
+      "scorer": "Dávid Hancko",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_038d108921e65cf89610",
+      "minute": 59,
+      "scorer": "Toni Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_ecdb84d01e404c36d4ad",
+      "minute": 91,
+      "scorer": "Enes Ünal",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_522fc2a4aa622cdf71a4",
+      "minute": 20,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_522fc2a4aa622cdf71a4",
+      "minute": 65,
+      "scorer": "Kylian Mbappé",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_1_la-liga_522fc2a4aa622cdf71a4",
+      "minute": 78,
+      "scorer": "Jude Bellingham",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    }
+  ]
 }
