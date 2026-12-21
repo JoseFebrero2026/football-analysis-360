@@ -137,11 +137,20 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
  assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 24/);
  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),24);
- assert.match(await read(),/90\+3′ · Revisar vídeo/);
- await evaluate('document.querySelector("#cornerBook summary").click()');
- await wait('document.querySelector("#cornerBook iframe")!==null');
- assert.match(await evaluate('document.querySelector("#cornerBook iframe").src'),/JTWVWk4gnXU.*start=7723&end=7753/);
- await evaluate('document.querySelector("#cornerBook summary").click()');
+ const review=()=>evaluate('document.querySelector("#pendingReview").textContent');
+ assert.match(await review(),/90\+3′ o 90\+4′.*Inglés.*Hindi/);
+ await evaluate('document.querySelector("#pendingReview summary").click()');
+ for(const [i,video,start] of [[0,"JTWVWk4gnXU",7726],[1,"Fp03xDLay20",7732]]){
+  await evaluate('document.querySelectorAll("#pendingReview details summary")['+i+'].click()');
+  await wait('document.querySelectorAll("#pendingReview iframe").length===1 && document.querySelector("#pendingReview iframe").src.includes("'+video+'")');
+  const url=new URL(await evaluate('document.querySelector("#pendingReview iframe").src'));
+  assert.equal(url.hostname,"www.youtube-nocookie.com");
+  assert.equal(url.searchParams.get("start"),String(start));
+  assert.equal(url.searchParams.get("end"),String(start+30));
+  assert.equal(await evaluate('document.querySelector("#pendingReview details[open] a").href'),"https://www.youtube.com/watch?v="+video+"&t="+start+"s");
+ }
+ await evaluate('document.querySelector("#pendingReview summary").click()');
+ await wait('!document.querySelector("#pendingReview iframe")');
  await evaluate('document.querySelector("#timed").click()');
  assert.match(await read(),/25 en contra/);
  await set("scope","194679");
@@ -149,10 +158,11 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await set("team","Odisha FC");await set("scope","194679");
  assert.match(await read(),/2 en contra.*33′, 88′/);
  await set("scope","194658");
- assert.match(await read(),/12 en contra.*vídeo de córner · 11.*41′ según el proveedor.*minutos del proveedor en revisión/);
+ assert.match(await read(),/12 en contra.*vídeo de córner · 11.*minutos del proveedor en revisión/);
+ assert.match(await review(),/41′ según el proveedor/);
  await set("side","for");
  assert.match(await read(),/7 a favor.*vídeo de córner · 7/);
- assert.doesNotMatch(await read(),/Revisar vídeo/);
+ assert.equal(await evaluate('document.querySelector("#pendingReview").hidden'),true);
  await set("side","against");
  await set("scope","194673");assert.match(await read(),/8 en contra.*vídeo de córner · 8/);
  await set("scope","194641");await set("side","for");
@@ -221,7 +231,7 @@ test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el v
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=197'));
  assert.equal(await evaluate('new Set([...document.querySelectorAll("article")].map(a=>a.id)).size===document.querySelectorAll("article").length'),true);
  assert.equal(await evaluate('new URL(document.querySelector("#seasonVideos").href).searchParams.get("view")'),"full");
- await evaluate('document.querySelectorAll("#clipKinds button")[2].click()');
+ await evaluate('[...document.querySelectorAll("#clipKinds button")].find(b=>b.textContent.startsWith("Saques de banda")).click()');
  assert.equal(await evaluate('document.querySelector("#kind").value'),"ThrowInSetPiece");
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=2'));
  assert.ok(await evaluate('[...document.querySelectorAll("article .tag")].every(x=>x.innerText.includes("Saque de banda"))'));
@@ -276,4 +286,32 @@ test("Videoteca · East Bengal mantiene los totales por sentido y el enlace iden
  await evaluate('document.querySelector("#localOnly").click()');
  assert.deepEqual(await counts(),["Todos · 0","Marcados · 0","Encajados · 0"]);
  assert.equal(await evaluate('document.querySelectorAll(".actionLink, .jump").length'),0);
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+test("Goles tras córner · móvil, propia puerta, enlaces y selección de Goa",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?kind=CornerGoal",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+ await wait('document.querySelector("article .one")!==null');
+ const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+ const count=()=>evaluate('document.querySelectorAll("article .one").length');
+ assert.equal(await count(),18);
+ assert.match(await evaluate('document.querySelector("#clipKinds [aria-pressed=true]").textContent'),/Goles tras córner · 18/);
+ assert.ok(await evaluate('document.querySelector("#pendingReview").hidden && document.querySelector("#cornerBook").hidden'));
+ assert.equal(await evaluate('document.querySelectorAll("article .goal").length'),18);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ const url=new URL(await evaluate('document.getElementById("194641-s_3XN6Ye").querySelector(".actionLink").href'));
+ assert.deepEqual(Object.fromEntries(url.searchParams),{team:"Odisha FC",scope:"194641",kind:"CornerGoal",side:"for",event:"194641-s_3XN6Ye"});
+ await set("team","FC Goa");
+ assert.equal(await count(),3);
+ await set("side","against");
+ assert.equal(await count(),1);
+ assert.match(await evaluate('document.querySelector("article").textContent'),/GOL EN CONTRA.*Freddy/);
+ await set("side","for");
+ assert.equal(await count(),2);
+ await evaluate('document.querySelector("#switchView").click()');
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.equal(await count(),2);
+ assert.equal(await evaluate('document.querySelector("#kind").value'),"CornerGoal");
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.equal(await count(),0);
+ assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube], .jump, .actionLink").length'),0);
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));

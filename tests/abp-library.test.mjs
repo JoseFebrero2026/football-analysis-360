@@ -7,7 +7,7 @@ test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
  const rows=[...teams].flatMap(t=>actions(matches,t,"","for"));
  assert.equal(rows.filter(r=>r.minute!=null).length,371);
- assert.equal(playlist(rows).length,474);
+ assert.equal(playlist(rows).length,479);
  assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
  for(const [id,byId] of Object.entries(windows)){
   assert.match(broadcasts[id],/^[A-Za-z0-9_-]{11}$/);
@@ -213,7 +213,7 @@ test("ISL · cada una de las 59 retransmisiones hasta el 20/12 tiene cortes para
 });
 
 test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
- for(const [id,home,away] of [["194637",4,7],["194644",6,6],["194661",7,7],["194674",11,3]]){
+ for(const [id,home,away] of [["194637",4,7],["194644",6,6],["194661",7,7],["194674",12,3]]){
   const m=matches.find(x=>x.id===id);
   for(const [club,total] of [[m.home,home],[m.away,away]]){
    const clips=playlist(actions([m],club.id,"FromCorner","for"));
@@ -224,7 +224,7 @@ test("19/12 · saques consecutivos y reparto de córners por equipo",()=>{
 });
 
 test("ISL · siete partidos, intervalos separados para los saques sucesivos",()=>{
- for(const [id,h,a] of [["194638",4,8],["194650",7,6],["194652",1,9],["194654",7,6],["194662",8,3],["194667",6,5],["194670",6,4]]){
+ for(const [id,h,a] of [["194638",4,8],["194650",7,6],["194652",1,9],["194654",7,6],["194662",8,3],["194667",7,5],["194670",6,4]]){
   const m=matches.find(x=>x.id===id);
   const corners=playlist(actions([m],m.home.id,"FromCorner"));
   assert.equal(corners.filter(r=>r.side==="for").length,h,id);
@@ -273,7 +273,7 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  assert.equal(report.total,566);
- assert.ok(report.linked>=504);
+ assert.ok(report.linked>=509);
  assert.equal(report.missing,566-report.linked);
  for(const m of games){
   const corners=playlist(actions([m],m.home.id,"FromCorner"));
@@ -294,11 +294,13 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  const all=pendingCorners(report);
- assert.equal(new Set(all.map(x=>x.match.id)).size,33);
- assert.equal(all.flatMap(x=>x.minutes).length,62);
- assert.equal(all.flatMap(x=>x.refs).length,8);
+ assert.equal(new Set(all.map(x=>x.match.id)).size,32);
+ assert.equal(all.flatMap(x=>x.minutes).length,57);
+ assert.equal(all.flatMap(x=>x.refs).length,13);
  assert.equal(playlist(all).length,0);
- for(const entry of all)for(const [,lang,video,cue] of entry.refs){
+ for(const entry of all)for(const [minute,lang,video,cue,,start=cue-12] of entry.refs){
+  assert.ok(entry.minutes.includes(minute));
+  assert.ok(Number.isInteger(start)&&start>=0&&start<=cue&&cue<start+30);
   assert.equal(video===broadcasts[entry.match.id],lang==="en");
   assert.ok(Number.isInteger(cue)&&cue>0);
  }
@@ -343,4 +345,45 @@ test("East Bengal · los intervalos cubren la acción narrada y dejan fuera los 
  const rows=playlist(actions([match],"1102","FromCorner","for"));
  assert.equal(rows.filter(r=>r.times[0]<=2707&&r.times[1]>=2733).length,1);
  assert.equal(rows.filter(r=>r.times[0]<=5787&&r.times[1]>5787).length,0);
+});
+
+test("21/12 · cinco secuencias por narración, tres con remate y dos sin remate atribuido",()=>{
+ const examples=[
+  ["194660","2354","s_2K2VW4",7439,7469,"Ayush Chhikara"],
+  ["194664","505","cue5937",5937,5960],
+  ["194666","1101","s_1j09AE",3618,3648,"Kingslee Fernandes"],
+  ["194667","504","cue6056",6056,6086],
+  ["194674","1102","s_4CDdo3",6697,6727,"P V Vishnu"]
+ ];
+ for(const [id,club,key,start,end,player] of examples){
+  const m=matches.find(x=>x.id===id);
+  const rival=club===m.home.id?m.away.id:m.home.id;
+  for(const [team,side] of [[club,"for"],[rival,"against"]]){
+   const clips=playlist(actions([m],team,"FromCorner",side)).filter(r=>r.times[0]===start);
+   assert.equal(clips.length,1);
+   assert.equal(clips[0].id,key);
+   assert.equal(clips[0].playerName,player);
+   assert.deepEqual(clips[0].times,[start,end]);
+  }
+ }
+});
+
+test("Goles tras córner · mismo vídeo y beneficiario que en goles, incluso en propia puerta",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-20").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
+ const sequences=games.flatMap(m=>actions([m],m.home.id,"CornerGoal"));
+ assert.equal(sequences.length,18);
+ assert.equal(new Set(sequences.map(r=>r.video+"-"+r.times[0])).size,18);
+ assert.equal(sequences.filter(r=>r.resultingOwnGoal).length,1);
+ for(const r of sequences){
+  assert.equal(r.situation,"FromCorner");
+  const m=r.match, other=m.home.id===r.teamId?m.away.id:m.home.id;
+  const goal=goals([m],r.teamId,"","for").filter(g=>g.video===r.video&&g.times[0]===r.times[0]);
+  assert.equal(goal.length,1);
+  if(r.description)assert.equal(goal[0].description,r.description);
+  const reverse=actions([m],other,"CornerGoal","against").find(x=>x.key===r.key);
+  assert.deepEqual(reverse.times,r.times);
+  assert.equal(goalLabel(reverse),"GOL EN CONTRA");
+ }
+ assert.deepEqual(["for","against"].map(side=>actions(games,"496","CornerGoal",side).length),[2,1]);
 });

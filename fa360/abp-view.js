@@ -1,11 +1,12 @@
-import {recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals21a";
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=goals21b";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 let goalMode=query.get("view")==="goals";
 const selectRows=(...args)=>(goalMode?goals:actions)(...args);
-const actionName=r=>goalMode?"Gol":kinds[r.situation];
+const actionName=r=>goalMode?"Gol":matchesKind(r,"CornerGoal")?"Gol tras córner":kinds[r.situation];
+const cornerGoalTitle="Goles tras córner";
 const abpTitle=document.title,abpHelp=$("coverageText").textContent;
 function configureView(){
  $("kind").closest("label").hidden=goalMode;
@@ -162,6 +163,7 @@ function localPlay(i,sequence,token,existing=null){
 async function play(i,automatic=true,sequence=false){
  if(!queue[i]||(presentation&&!queue[i].local))return;
  for(const open of document.querySelectorAll("#pendingReview details[open]"))open.open=false;
+ for(const review of $("pendingReview").querySelectorAll("details[open]"))review.open=false;
  stop();select(i);
  const token=generation;
  if(queue[i].local){localPlay(i,sequence,token);return}
@@ -340,34 +342,36 @@ function reviewPanel(matches,club,side,kind){
  const n=entries.reduce((sum,e)=>sum+e.minutes.length,0);
  const count=entries.filter(e=>e.refs.length).length;
  panel.append(el("summary","Revisar córneres pendientes · "+n),
-  el("p","Minutos candidatos según los recuentos por equipo. Las referencias de narración están fuera de la secuencia automática."));
+  el("p","Minutos candidatos según los recuentos por equipo. Las referencias de vídeo están fuera de la secuencia automática."));
  const grid=el("div","");
  if(count&&count<entries.length){
-  const only=el("button","Grupos con narración · "+count);
+  const only=el("button","Grupos con vídeo de revisión · "+count);
   only.setAttribute("aria-pressed","false");
   only.onclick=()=>{
    const enabled=only.getAttribute("aria-pressed")!=="true";
    only.setAttribute("aria-pressed",String(enabled));
-   only.textContent=enabled?"Mostrar todos · "+entries.length:"Grupos con narración · "+count;
-   for(const card of grid.children)card.hidden=enabled&&card.dataset.narrated==="0";
+   only.textContent=enabled?"Mostrar todos · "+entries.length:"Grupos con vídeo de revisión · "+count;
+   for(const card of grid.children)card.hidden=enabled&&card.dataset.hasReview==="0";
   };
   panel.append(only);
  }
  for(const {match,team,minutes,refs} of entries){
   const card=el("section","");
-  card.dataset.narrated=String(refs.length);
+  card.dataset.hasReview=String(refs.length);
   card.append(el("small",match.date+" · "+fixture(match)),el("strong",team.name+" · "+minutes.join(", ")));
-  for(const [minute,lang,video,cue,note] of refs){
+  for(const [minute,lang,video,cue,note,start=cue-12] of refs){
    const details=el("details","");
    const title=minute+" · "+(lang==="hi"?"Hindi":"Inglés")+" · "+clock(cue);
-   details.append(el("summary","Revisar "+title),el("p",note+" Tramo orientativo de 30 s."));
+   const r={match,video,times:[start,start+30],description:title};
+   const jump=el("a","Abrir en YouTube desde "+clock(start)+" ↗");
+   jump.href=link(r);jump.rel="noopener";jump.target="_blank";
+   details.append(el("summary","Revisar "+title),el("p",note+" Tramo orientativo de 30 s."),jump);
    details.ontoggle=()=>{
     details.querySelector("iframe")?.remove();
     if(!details.open||!details.isConnected||presentation)return;
     stop();
     for(const other of panel.querySelectorAll("details[open]"))if(other!==details)other.open=false;
-    const start=cue-(cue===7636?27:cue===7868?5:12);
-    details.append(frameFor({match,video,times:[start,start+30],description:title},false));
+    details.append(frameFor(r,false));
    };
    card.append(details);
   }
@@ -479,28 +483,6 @@ function showCorners(matches,team,kind,side,rows){
   const other=clips-wonClips-againstClips;
   if(other)panel.append(el("p",other+(other===1?" corte adicional en partidos sin recuento.":" cortes adicionales en partidos sin recuento.")));
  }
- // Manual review windows must never enter playlist() or change the totals.
- for(const [id,title,start] of [
-  ["194679","Odisha–Goa · 90+3′",7723],
-  ["194658","Mohun Bagan–Odisha · 41′ según el proveedor",3239]
- ]){
-  const review=matches.find(m=>m.id===id&&cornerEntry(m));
-  if(!review||presentation||(side&&side!==(team===review.home.id?"for":"against")))continue;
-  const block=el("details","");
-  block.append(el("summary",title+" · Revisar vídeo (30 s)"));
-  block.append(el("p","Córner registrado. El tramo es aproximado y queda fuera de la reproducción automática porque la narración no precisa el saque."));
-  const r={match:review,video:broadcasts[id],times:[start,start+30],description:title+" · Tramo por revisar"};
-  const a=el("a","Abrir el tramo en YouTube ↗");a.href=link(r);a.target="_blank";a.rel="noopener";block.append(a);
-  block.ontoggle=()=>{
-   block.querySelector("iframe")?.remove();
-   if(block.open&&block.isConnected){
-    const frame=frameFor(r,false);
-    frame.style.cssText="display:block;width:100%;max-width:720px;aspect-ratio:16/9;height:auto;border:0";
-    block.append(frame);
-   }
-  };
-  panel.append(block);
- }
  if(count||disputed){
   list.append(el("summary","Minutos, vídeos y fuentes por partido"),body);list.open=matches.length===1;
   panel.append(list);
@@ -512,7 +494,10 @@ async function init(){
  let results=null;
  try{results=validateCurrentResults(await json(CURRENT_RESULTS_URLS.data))}catch{}
  for(const c of clubs)$("team").add(new Option(c.name,c.name));
- for(const [key,name] of Object.entries(kinds))$("kind").add(new Option(name,key));
+ for(const [key,name] of Object.entries(kinds)){
+  $("kind").add(new Option(name,key));
+  if(key==="FromCorner")$("kind").add(new Option(cornerGoalTitle,"CornerGoal"));
+ }
  const field=id=>$(id).value;
  const restore=id=>{if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id)};
  restore("team");if(!goalMode)restore("kind");restore("side");
@@ -586,11 +571,11 @@ async function init(){
    const file=localFiles.get(r.key)||(times?{...recording,times,full:true}:null);
    if(file){r.times=file.times;r.local=file}
   }
-  const rows=allRows.filter(r=>goalMode?(!field("side")||r.side===field("side")):(!field("kind")||r.situation===field("kind")));
+  const rows=allRows.filter(r=>goalMode?(!field("side")||r.side===field("side")):matchesKind(r,field("kind")));
   const available=playlist(allRows.filter(r=>!presentation||r.local));
   $("clipKinds").replaceChildren();
-  if(!goalMode)for(const [key,name] of Object.entries({"":"Todas",FromCorner:"Córners",ThrowInSetPiece:"Saques de banda",FreeKick:"Faltas directas",SetPiece:"Otras ABP",Penalty:"Penaltis"})){
-   const n=available.filter(r=>!key||r.situation===key).length;
+  if(!goalMode)for(const [key,name] of Object.entries({"":"Todas",FromCorner:"Córners",CornerGoal:cornerGoalTitle,ThrowInSetPiece:"Saques de banda",FreeKick:"Faltas directas",SetPiece:"Otras ABP",Penalty:"Penaltis"})){
+   const n=available.filter(r=>matchesKind(r,key)).length;
    const button=el("button",name+" · "+n);
    button.setAttribute("aria-pressed",String(key===field("kind")));
    button.onclick=()=>{$("kind").value=key;$("timed").checked=true;render()};
@@ -613,7 +598,7 @@ async function init(){
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
   $("summary").textContent=covered?shots+(shots===1?" remate":" remates")+" · "+extras+(extras===1?" saque":" saques")+" de narración sin remate vinculado · "+queue.length+(own?" cortes propios":queue.length===1?" intervalo localizado":" intervalos localizados") :"Remates a balón parado pendientes"+(queue.length?" · "+queue.length+" intervalos localizados":"");
   if($("timed").checked)$("summary").textContent=queue.length+" cortes · "+new Set(queue.map(r=>r.match.id)).size+" de "+matches.length+" partidos de la selección con cortes · Máximo 30 s por acción";
-  if(goalMode)$("summary").textContent=queue.length+" cortes de "+rows.length+" goles registrados · "+new Set(queue.map(r=>r.match.id)).size+" de "+matches.length+" partidos con cortes · Máximo 30 s";
+  if(goalMode||field("kind")==="CornerGoal")$("summary").textContent=queue.length+" cortes de "+rows.length+(goalMode?" goles registrados":" goles tras córner")+" · "+new Set(queue.map(r=>r.match.id)).size+" de "+matches.length+" partidos con cortes · Máximo 30 s";
   $("notice").textContent=(matches.length===1?matches[0].date+" · "+fixture(matches[0])+" · "+resultText(matches[0]):covered+" de "+matches.length+" partidos con datos de remate")+(results?" · Resultados hasta "+results.latest_result_date:" · Datos de remate hasta "+advanced.cutoff);
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,r)=>n+r.times[1]-r.times[0],0)));
   $("reuseOption").hidden=!queue.some((r,i)=>i>0&&!r.local&&!queue[i-1].local&&r.video===queue[i-1].video);
@@ -626,7 +611,7 @@ async function init(){
    if($("timed").checked&&!own&&!r.times)continue;
    if(own&&!club&&!r.local)continue;
    const node=el("article","");node.id=r.key;
-   const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null?"Remate tras córner":actionName(r))+" · "+direction(r));tag.className="tag";
+   const tag=el("div",r.match.date+" · "+(r.key==="194635-s_3dPkM6"?"Remate · origen en revisión":r.situation==="FromCorner"&&r.minute!=null&&!matchesKind(r,"CornerGoal")?"Remate tras córner":actionName(r))+" · "+direction(r));tag.className="tag";
    node.append(tag,el("h2",fixture(r.match)),el("p",label(r)));badge(node,r);
    if(r.times&&!r.local&&!own)node.append(el("small","Vídeo · intervalo estimado por narración"));
    const bar=el("div","");bar.className="bar";
@@ -643,7 +628,7 @@ async function init(){
      const ref=el("a","Enlace a la jugada en FA360 ↗");
      ref.className="actionLink";ref.target="_blank";ref.rel="noopener";
      ref.href="?"+new URLSearchParams({team:club?.name||r.leagueTeam,scope:r.match.id,
-      ...(goalMode?{view:"goals"}:{kind:r.situation}),side:club?r.side:"for",event:r.key});
+      ...(goalMode?{view:"goals"}:{kind:field("kind")==="CornerGoal"?"CornerGoal":r.situation}),side:club?r.side:"for",event:r.key});
      const more=el("details","");
      more.append(el("summary","Enlaces de vídeo"),ref,a);bar.append(more);
     }else bar.append(a);
