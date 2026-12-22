@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-21T19:52:10.252Z",
-  "source_results_through": "2026-12-20",
-  "latest_result_date": "2026-12-20",
-  "match_count": 59,
+  "checked_at": "2026-12-22T08:17:38.918Z",
+  "source_results_through": "2026-12-21",
+  "latest_result_date": "2026-12-21",
+  "match_count": 60,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-21T19:52:10.252Z",
-        "results_through": "2026-12-20"
+        "checked_at": "2026-12-22T08:17:38.918Z",
+        "results_through": "2026-12-21"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1697,6 +1697,34 @@
         "home_yellow": 4,
         "away_yellow": 2
       }
+    },
+    {
+      "id": "IND_1_super-league_3a9fc810405b0ac899ef",
+      "date": "2026-12-21",
+      "time": "15:00",
+      "home": "Mumbai City FC",
+      "away": "Inter Kashi",
+      "home_id": "506",
+      "away_id": "2354",
+      "source_home": "Mumbai City FC",
+      "source_away": "Inter Kashi",
+      "home_goals": 1,
+      "away_goals": 0,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": 12,
+        "away_shots": 5,
+        "home_target": 4,
+        "away_target": 1,
+        "home_corners": 2,
+        "away_corners": 1,
+        "home_fouls": 13,
+        "away_fouls": 23,
+        "home_yellow": 3,
+        "away_yellow": 4
+      }
     }
   ],
   "teams": [
@@ -1758,12 +1786,12 @@
     {
       "isl_club_id": "2354",
       "team": "Inter Kashi",
-      "played": 9,
+      "played": 10,
       "wins": 0,
       "draws": 2,
-      "losses": 7,
+      "losses": 8,
       "goals_for": 5,
-      "goals_against": 22,
+      "goals_against": 23,
       "points": 2
     },
     {
@@ -1791,13 +1819,13 @@
     {
       "isl_club_id": "506",
       "team": "Mumbai City FC",
-      "played": 9,
-      "wins": 0,
+      "played": 10,
+      "wins": 1,
       "draws": 3,
       "losses": 6,
-      "goals_for": 6,
+      "goals_for": 7,
       "goals_against": 16,
-      "points": 3
+      "points": 6
     },
     {
       "isl_club_id": "504",
