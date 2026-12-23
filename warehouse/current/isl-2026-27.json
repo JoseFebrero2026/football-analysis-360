@@ -2,10 +2,10 @@
   "schema": "fa360.isl-current-results-v1",
   "competition": "IND_1_super-league",
   "season": "2026/27",
-  "checked_at": "2026-12-22T19:55:55.898Z",
-  "source_results_through": "2026-12-21",
-  "latest_result_date": "2026-12-21",
-  "match_count": 60,
+  "checked_at": "2026-12-23T08:18:22.890Z",
+  "source_results_through": "2026-12-22",
+  "latest_result_date": "2026-12-22",
+  "match_count": 62,
   "provenance": {
     "provider": "open-matchday + Indian Super League",
     "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
@@ -18,8 +18,8 @@
       {
         "provider": "open-matchday",
         "url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
-        "checked_at": "2026-12-22T19:55:55.898Z",
-        "results_through": "2026-12-21"
+        "checked_at": "2026-12-23T08:18:22.890Z",
+        "results_through": "2026-12-22"
       },
       {
         "provider": "Indian Super League · Matchcentre",
@@ -1725,19 +1725,75 @@
         "home_yellow": 3,
         "away_yellow": 4
       }
+    },
+    {
+      "id": "IND_1_super-league_105bcfa4a8697e84fa18",
+      "date": "2026-12-22",
+      "time": "15:00",
+      "home": "FC Goa",
+      "away": "Mohun Bagan Super Giant",
+      "home_id": "496",
+      "away_id": "1874",
+      "source_home": "FC GOA",
+      "source_away": "Mohun Bagan Super Giant",
+      "home_goals": 2,
+      "away_goals": 1,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": 16,
+        "away_shots": 21,
+        "home_target": 7,
+        "away_target": 5,
+        "home_corners": 6,
+        "away_corners": 9,
+        "home_fouls": 9,
+        "away_fouls": 4,
+        "home_yellow": 2,
+        "away_yellow": 1
+      }
+    },
+    {
+      "id": "IND_1_super-league_f03656e75e4efcfd8dc3",
+      "date": "2026-12-22",
+      "time": "12:30",
+      "home": "Bengaluru FC",
+      "away": "Punjab FC",
+      "home_id": "656",
+      "away_id": "1252",
+      "source_home": "Bengaluru FC",
+      "source_away": "Punjab FC",
+      "home_goals": 0,
+      "away_goals": 0,
+      "source_url": "https://raw.githubusercontent.com/oladeeayo/open-matchday/master/data/IND_1_super-league/results_2627.csv",
+      "sourceMatchId": null,
+      "original_provider": "espn",
+      "stats": {
+        "home_shots": 20,
+        "away_shots": 10,
+        "home_target": 3,
+        "away_target": 2,
+        "home_corners": 5,
+        "away_corners": 4,
+        "home_fouls": 12,
+        "away_fouls": 4,
+        "home_yellow": 5,
+        "away_yellow": 2
+      }
     }
   ],
   "teams": [
     {
       "isl_club_id": "656",
       "team": "Bengaluru FC",
-      "played": 8,
+      "played": 9,
       "wins": 6,
-      "draws": 2,
+      "draws": 3,
       "losses": 0,
       "goals_for": 16,
       "goals_against": 8,
-      "points": 20
+      "points": 21
     },
     {
       "isl_club_id": "505",
@@ -1775,13 +1831,13 @@
     {
       "isl_club_id": "496",
       "team": "FC Goa",
-      "played": 9,
-      "wins": 4,
+      "played": 10,
+      "wins": 5,
       "draws": 3,
       "losses": 2,
-      "goals_for": 17,
-      "goals_against": 13,
-      "points": 15
+      "goals_for": 19,
+      "goals_against": 14,
+      "points": 18
     },
     {
       "isl_club_id": "2354",
@@ -1808,12 +1864,12 @@
     {
       "isl_club_id": "1874",
       "team": "Mohun Bagan Super Giant",
-      "played": 10,
+      "played": 11,
       "wins": 6,
       "draws": 2,
-      "losses": 2,
-      "goals_for": 15,
-      "goals_against": 11,
+      "losses": 3,
+      "goals_for": 16,
+      "goals_against": 13,
       "points": 20
     },
     {
@@ -1852,13 +1908,13 @@
     {
       "isl_club_id": "1252",
       "team": "Punjab FC",
-      "played": 8,
+      "played": 9,
       "wins": 3,
-      "draws": 3,
+      "draws": 4,
       "losses": 2,
       "goals_for": 9,
       "goals_against": 10,
-      "points": 12
+      "points": 13
     },
     {
       "isl_club_id": "3234",
