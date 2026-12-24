@@ -1,5 +1,9 @@
+import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js";
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_f03656e75e4efcfd8dc3":"68BKuJP5UNg",
+ "IND_1_super-league_105bcfa4a8697e84fa18":"q31odCjdzVo",
+
  "IND_1_super-league_3a9fc810405b0ac899ef":"SxeRmJxI30c",
  "IND_1_super-league_377a1af9f62427b4eda8":"MTG0nBl4shk","IND_1_super-league_8a38b2e8562b367b8387":"v5Md055MEQo",
  "IND_1_super-league_bcec4f584b4bb143bdd8":"A-s9HrFOYUg",
@@ -537,6 +541,9 @@ export function actions(matches,team,kind="",side=""){
    const freeKick=m.id==="194672"&&s.id==="s_1pJSG9"&&s.situation==="FromCorner";
    add(freeKick?{...s,situation:"SetPiece",reportedSituation:s.situation}:s,windows[m.id]?.[s.id]);
   }
+  for(const [id,officialId,eventNo,teamId,stamp,start,end] of cornerIntervals)
+   if(id===m.id)add({teamId,situation:"FromCorner",id:"isl"+eventNo,officialId,eventNo,
+    description:stamp+"′ · Córner · Acta ISL",clockReview:true},[start,end]);
   for(const [id,teamId,situation,start,cue,description,goal=false] of restarts)
    if(id===m.id)add({teamId,situation,id:"cue"+start,description,goal},cut(start,cue));
  }
@@ -688,7 +695,8 @@ const goalStarts={
 };
 // Beneficiary, official title/description credit and start for games awaiting shot data.
 const recentGoals={
- "IND_1_super-league_3a9fc810405b0ac899ef":[["506","38′ · Noufal P. N. · Asistencia de Puipuia",null]],
+ "IND_1_super-league_105bcfa4a8697e84fa18":[["496","7′ · Chiki",2075],["496","45+4′ · Muhammed Nemil",4636],["1874","51′ · Dejan Dražić",5910]],
+ "IND_1_super-league_3a9fc810405b0ac899ef":[["506","38′ · Noufal P. N. · Asistencia de Puipuia",4140]],
  "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","71′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
  "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
@@ -760,7 +768,9 @@ export function goals(matches,team,kind="",side=""){
   if(pending&&!m.shots?.length){
    for(const [i,[club,title,start]] of pending.entries()){
     const timed=Number.isInteger(start)&&start>=0;
+    const before=out.length;
     add(timed?"cue"+start:"pending"+i,club,title,timed?[start,start+30]:undefined);
+    if(out.length>before&&m.date>="2026-12-21")out.at(-1).clockReview=true;
    }
    continue;
   }
@@ -777,70 +787,13 @@ export function goals(matches,team,kind="",side=""){
  return out;
 }
 
-// ISL audit 21 Dec 2026 · review references stay separate from the playlist.
-// [candidate minute, language, broadcast, cue, note, optional review start].
-// Each broadcast has its own clock. Never carry an offset across languages.
-// Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
-const reviewGroups=[
- ["IND_1_super-league_3a9fc810405b0ac899ef","506",2,["2′","88′"],[]],
- ["IND_1_super-league_3a9fc810405b0ac899ef","2354",1,["90′"],[]],
- ["194674","1102",14,["46′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
- ["194674","1252",4,["8′"],[]],
- ["194637","506",10,["10′","10′","90+3′"],[
-  ["90+3′","en","ug5A-PvAtuE",7366,"El árbitro señala penalti. La narración identifica después un córner, pero falta localizar el envío.",7353]
- ]],
- ["194644","504",9,["19′","57′","90+6′"],[]],
- ["194644","498",7,["90+4′"],[
-  ["90+4′","en","fp_7X3VWIuA",7779,"Se concede el córner a Kerala. Dos cambios interrumpen la acción antes del saque."]
- ]],
- ["194661","505",8,["90+2′"],[["90+2′","en","TXFuTctMNss",8000,"El narrador indica la concesión. Después hay un silencio y falta localizar el saque."]]],
- ["194661","1102",9,["55′","78′"],[["55′","en","TXFuTctMNss",5787,"Se escucha el envío de Rashid. Hay que confirmar cómo se reanuda el juego."],["78′","en","TXFuTctMNss",7105,"Revisar el remate de David entre dos saques ya localizados. Evitar un duplicado."]]],
- ["194660","2354",7,["minuto sin confirmar"],[]],
- ["194660","3234",3,["50′"],[]],
- ["194666","1101",5,["71′"],[]],
- ["194666","1874",2,["90+5′"],[
-  ["90+5′","en","WCpIrGN_dxs",8801,"El comentarista anuncia el córner y la demora de Mohun Bagan. Falta ver cómo se reanuda el juego.",8798]
- ]],
- ["194667","504",9,["47′","87′"],[]],
- ["194671","506",6,["90+6′"],[]],
- ["194672","504",5,["90+4′"],[
-  ["90+4′","hi","m6rWnGAeT6U",8462,"Se anuncia otro córner para NorthEast. Falta localizar el saque antes de la posesión de Rabeeh.",8459],
-  ["90+4′","en","5axKMopyqOw",8492,"Rabeeh y Moyano tienen el balón antes de la jugada del tercer gol. No se identifica el inicio del córner.",8475]
- ]],
- ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","minuto sin confirmar"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."]]],
- ["194634","656",7,["87′"],[]],
- ["194634","3234",1,["45′"],[]],
- ["194636","2354",5,["28′","84′"],[]],
- ["194640","1874",5,["63′","90+2′"],[]],
- ["194642","656",3,["9′"],[]],
- ["194642","505",7,["83′"],[]],
- ["194643","1101",3,["15′"],[]],
- ["194643","1102",1,["70′"],[]],
- ["194652","656",11,["38′","49′"],[]],
- ["194655","506",4,["87′"],[]],
- ["194655","3234",6,["65′"],[]],
- ["194663","506",4,["15′","44′"],[]],
- ["194670","1102",7,["90+1′"],[["90+1′","en","Dz8xmnFSQJs",8093,"Envío de Rashid al inicio del añadido. Confirmar el lugar del saque."]]],
- ["194670","1874",5,["26′"],[]],
- ["194676","1874",5,["12′","84′"],[]],
- ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′"],[]],
- ["194645","1252",4,["79′"],[]],
- ["194648","1252",3,["67′"],[]],
- ["194650","505",7,["81′"],[]],
- ["194653","498",3,["54′"],[]],
- ["194657","504",3,["72′"],[]],
- ["194658","1874",12,["minuto sin confirmar"],[
-  ["minuto sin confirmar","en","b8JRpEc1BUc",3239,"41′ según el proveedor. El tramo es aproximado y la narración no precisa el saque.",3239]
- ]],
- ["194662","1102",9,["90+3′"],[["90+3′","en","xVLnRfZ2Mh0",8651,"Despeje de Mehta tras la llegada de Vishnu. Falta identificar la reanudación."]]],
- ["194668","1101",2,["57′"],[]],
- ["194677","1101",6,["70′"],[]],
- ["194679","1499",4,["90+3′ o 90+4′"],[
-  ["90+3′ o 90+4′","en","JTWVWk4gnXU",7743,"Jhingan cubre a Akash y Goa sale a la contra. Falta identificar el saque de Odisha.",7726],
-  ["90+3′ o 90+4′","hi","Fp03xDLay20",7745,"La narración sitúa el despeje de Jhingan y la recuperación de Goa. El saque sigue sin localizarse.",7732]
- ]],
- ["194680","1874",6,["58′"],[]]
-];
+// Actas sin un saque independiente identificable. Las referencias no son cortes.
+const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
+ const stamp=minute+"′";
+ const refs=[[stamp,"en",broadcasts[id],start+12,reason,start]];
+ if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"Otra narración de la transición de Goa. El saque continúa en revisión.",7732]);
+ return [id,club,({194653:10,194679:4,194696:4})[mid],[stamp],refs];
+});
 export function pendingCorners(report,club="",side=""){
  const fixtures=new Map(report.fixtures.map(f=>[f.m.id,f]));
  const entries=[];
