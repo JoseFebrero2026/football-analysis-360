@@ -123,21 +123,22 @@ function frameFor(r,automatic){
 }
 function localPlay(i,sequence,token,existing=null){
  const r=queue[i],video=existing||document.createElement("video");
- const start=r.times[0];
+ const start=r.times[0],sameFile=video.src===r.local.url;
  if(!existing){
-  video.controls=true;video.playsInline=true;video.src=r.local.url;
+  video.controls=true;video.playsInline=true;
   $("screen").replaceChildren(video);$("screen").scrollIntoView({block:"center"});
  }
  video.onloadedmetadata=()=>{if(token===generation)video.currentTime=start};
  video.onseeking=()=>{if(token===generation&&video.currentTime<start-0.1)video.currentTime=start};
- if(existing||start>0)video.currentTime=start;
+ // WebKit grants playback with sound to the element, even across source changes.
+ if(!sameFile)video.src=r.local.url;
+ if(sameFile||start>0)video.currentTime=start;
  $("status").textContent="Corte propio · "+displayTime(r.times[1]-start);
  let done=false;
  function finish(){
   if(done||token!==generation)return;
   done=true;clearInterval(watch);$("mark").hidden=true;
-  // Keep the playing element and its user activation across cuts of the same file.
-  if(sequence&&queue[i+1]?.local?.url===r.local.url){
+  if(sequence&&queue[i+1]?.local){
    generation++;select(i+1);
    localPlay(i+1,true,generation,video);
    return;
@@ -146,10 +147,14 @@ function localPlay(i,sequence,token,existing=null){
   if(sequence&&queue[i+1])play(i+1,true,true);
   else {if(sequence)updateResume(null);video.remove();$("status").textContent=sequence?"Fin de la selección.":"Fin de la acción."}
  }
- function check(){if(video.currentTime>=r.times[1]-0.05)finish()}
- video.ontimeupdate=check;video.onended=finish;
+ function check(){
+  const end=Math.min(start+30,r.times[1]);
+  if(video.currentTime>=end-0.075*video.playbackRate)finish();
+ }
+ video.ontimeupdate=check;
+ video.onended=()=>{if(video.ended)finish()};
  video.onplay=()=>{if(token!==generation||done)return;clearInterval(watch);watch=setInterval(check,50)};
- video.onpause=()=>{if(token===generation)clearInterval(watch)};
+ video.onpause=()=>{if(token===generation&&video.paused)clearInterval(watch)};
  video.onerror=()=>{if(token===generation)$("status").textContent="Archivo incompatible. Selecciona otro vídeo."};
  $("mark").hidden=false;$("mark").onclick=()=>{
   const cue=video.currentTime;
@@ -159,7 +164,7 @@ function localPlay(i,sequence,token,existing=null){
   $("queue").textContent=clock(Math.ceil(queue.reduce((n,x)=>n+x.times[1]-x.times[0],0)));
   const button=document.getElementById(r.key)?.querySelector(".one");if(button)button.textContent="▶ Ver acción · "+displayTime(r.times[1]-start);
  };
- if(existing&&!video.paused&&!video.ended){video.onplay();return}
+ if(sameFile&&!video.paused&&!video.ended){video.onplay();return}
  video.play().catch(()=>{if(token===generation&&!done)$("status").textContent="Toca ▶ para reproducir tu corte."});
 }
 async function play(i,automatic=true,sequence=false){

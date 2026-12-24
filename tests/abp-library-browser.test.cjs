@@ -83,8 +83,11 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
   const completed=new Promise(resolve=>recorder.onstop=resolve);
   recorder.start();for(let i=0;i<10;i++){ctx.fillRect(i,0,1,1);await new Promise(r=>setTimeout(r,90))}
   recorder.stop();await completed;stream.getTracks().forEach(t=>t.stop());
-  const dt=new DataTransfer();dt.items.add(new File(chunks,"prueba.webm",{type:"video/webm"}));
-  const input=document.querySelector("article input[type=file]");input.files=dt.files;input.dispatchEvent(new Event("change"));
+  window.attachCut=name=>{
+   const dt=new DataTransfer();dt.items.add(new File(chunks,name,{type:"video/webm"}));
+   const input=document.querySelector("article input[type=file]");input.files=dt.files;input.dispatchEvent(new Event("change"));
+  };
+  window.attachCut("primero.webm");
  })()`);
  await wait('document.querySelector(".remove")!==null');
  assert.equal(await evaluate('document.querySelectorAll("iframe, a[href*=youtube]").length'),0);
@@ -97,6 +100,19 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
  await evaluate('document.querySelector("#switchView").click()');
  assert.equal(await evaluate('document.querySelectorAll("iframe,article .one").length'),0);
  await evaluate('document.querySelector("#switchView").click()');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
+ await evaluate('window.attachCut("segundo.webm")');
+ await wait('document.querySelectorAll("article .one").length===2');
+ await evaluate(`window.screens=new Set();window.sources=new Set();
+  document.addEventListener("playing",({target})=>{
+   if(target.matches("#screen video[playsinline]")){
+    screens.add(target);sources.add(target.currentSrc);
+   }
+  },true);`);
+ await send("Runtime.evaluate",{expression:'document.querySelector("#play").click()',userGesture:true});
+ await wait('document.querySelector("#status").textContent==="Fin de la selección."');
+ assert.deepEqual(await evaluate('[screens.size,sources.size,document.querySelector("#resume").hidden]'),[1,2,true]);
+ await evaluate('document.querySelector(".remove").click()');
  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
  await evaluate('document.querySelector(".remove").click()');
  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),0);
