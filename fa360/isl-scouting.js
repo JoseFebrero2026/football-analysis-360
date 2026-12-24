@@ -1,3 +1,4 @@
+import {expanded,additions,chartsByRole,enrich} from './isl-scouting-metrics.js';
 import {dataset} from './isl-scouting-data.js';
 
 export const profiles={
@@ -38,7 +39,7 @@ export const metrics={
  vol:['Pases /90','Pases totales intentados de la ISL por 90.'],
  passP:['Pase preciso %','Pases acertados entre ejecutados, por 100. Leer junto al volumen y al riesgo del pase.'],
  rec90:['Recuperaciones /90','Recuperaciones registradas por FotMob. Pueden producirse sin una entrada previa.'],
- tk90:['Entradas ISL /90','Entradas del registro ISL por 90. Para medir eficacia se utilizan los dos recuentos de StepOut.'],
+ tk90:['Entradas /90','Entradas de FotMob por 90. Para medir eficacia se utilizan los dos recuentos de StepOut.'],
  tatt:['Entradas StepOut','Intentos de entrada de StepOut. Es el denominador del porcentaje de robo.','context'],
  tsucc:['Robo por entrada %','Entradas en las que el defensor quita el balón al rival entre intentos de entrada, por 100. Ambos datos de StepOut.'],
  duN:['Duelos disputados','Duelos ganados más perdidos en FotMob.','context'],
@@ -61,10 +62,15 @@ export const metrics={
  eff:['Paradas de alto xG %','Paradas de alto xG entre ocasiones de alto xG a puerta, por 100. Una muestra escasa impide conclusiones firmes.','context']
 };
 export const extra={K:['ga','inGa','insideP','highN','high','eff','shf90','ga90'],L:['tatt','tsucc','crP'],C:['daN','tatt','tsucc'],M:['duN','tatt','tsucc'],W:['datt','drP','cr90','crP'],A:['pai90','pap'],D:['gw','eq','first','goals','dif','gplay','xplay']};
+Object.assign(metrics,expanded);
+for(const r of Object.keys(profiles)){
+ profiles[r].push(...chartsByRole[r]);
+ extra[r].push(...additions[r]);
+}
 export function rank(role,accuracy=false){
  const weights={...dataset.weights[role]};
  if(accuracy&&weights.tk90){weights.tk90-=10;weights.tsucc=10}
- const rows=dataset.rows[role].map(q=>({...q,ngcper:q.gcper,parts:{},score:q.mins>=180?50:null,power:0}));
+ const rows=dataset.rows[role].map(q=>({...q,...enrich(q),ngcper:q.gcper,parts:{},score:q.mins>=180?50:null,power:0}));
  const eligible=rows.filter(q=>q.score!==null);
  for(const [key,weight] of Object.entries(weights)){
   const sample=eligible.map(q=>q[key]).filter(Number.isFinite);

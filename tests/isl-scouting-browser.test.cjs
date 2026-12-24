@@ -27,3 +27,20 @@ test('Scouting · siete posiciones en móvil y tableta, dispersión, mercado y c
   }
  }
 }));
+test('Ficha · cobertura, filtros, enlace a vídeo sin carga previa y cierre al cambiar de jugador',{skip:!chrome,timeout:45000},async()=>withPage('scouting-posiciones.html',async({wait,evaluate})=>{
+ await wait('document.querySelector("#clips button")!==null');
+ assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
+ await evaluate('document.querySelector("#metric").value="new";document.querySelector("#metric").dispatchEvent(new Event("change"))');
+ assert.match(await evaluate('document.querySelector("#parts").innerText'),/37,1/);
+ await evaluate('document.querySelector("[data-role=D]").click()');
+ assert.equal(await evaluate('document.querySelectorAll("#clips button").length'),9);
+ await evaluate('document.querySelector("#clipFilter").value="direct";document.querySelector("#clipFilter").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll("#clips button").length'),4);
+ await evaluate('document.querySelector("#clips button").click()');
+ assert.match(await evaluate('document.querySelector("#player iframe").src'),/youtube-nocookie.com.*start=\d+&end=\d+/);
+ assert.match(await evaluate('document.querySelector("#player a:last-of-type").href'),/videoteca-abp.html.*event=/);
+ await evaluate('document.querySelector("#cards button:nth-child(2)").click()');
+ assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
+ await evaluate('document.querySelector("[data-role=C]").click();document.querySelector("#lookup").value="envío largo preciso";document.querySelector("#lookup").dispatchEvent(new Event("input"))');
+ assert.match(await evaluate('document.querySelector("#weights").innerText'),/25 \/ 42 con dato/);
+},'window.fetch=async()=>{throw Error("offline")}'));

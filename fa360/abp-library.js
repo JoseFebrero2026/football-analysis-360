@@ -697,7 +697,7 @@ const goalStarts={
 const recentGoals={
  "IND_1_super-league_105bcfa4a8697e84fa18":[["496","7′ · Chiki",2075],["496","45+4′ · Muhammed Nemil",4636],["1874","51′ · Dejan Dražić",5910]],
  "IND_1_super-league_3a9fc810405b0ac899ef":[["506","38′ · Noufal P. N. · Asistencia de Puipuia",4140]],
- "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","71′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
+ "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","74′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
  "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
  "IND_1_super-league_bcec4f584b4bb143bdd8": [
@@ -745,7 +745,7 @@ const recentGoals={
   ],
   [
    "656",
-   "45+4′ · Vinith Venkatesh",
+   "45′ · Vinith Venkatesh",
    4157
   ],
   [

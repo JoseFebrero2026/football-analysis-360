@@ -1,3 +1,6 @@
+import {totals,matchIndex} from './isl-scouting-evidence.js';
+import {dataset} from './isl-scouting-data.js';
+import {additions,expanded,gaps,videoFor,reconcile} from './isl-scouting-metrics.js';
 import {profiles,metrics,rank,extra} from './isl-scouting.js';
 const $=id=>document.getElementById(id);
 const fmt=(x,n=2)=>Number.isFinite(x)?x.toLocaleString('es-ES',{minimumFractionDigits:n,maximumFractionDigits:n}):'N/D';
@@ -12,6 +15,7 @@ const notes={
  L:'La relación entre centros al área y remates describe la producción ofensiva. El porcentaje depende también de los rematadores.',
  K:'El xG mide el peligro previo y el xGOT incorpora la colocación del remate. Solo hubo diez paradas de alto xG en este corte. Se presentan como contexto, sin peso en el índice.'
 };
+let baseFields,allFields;
 let role='K',data,fields,chosen,sort='score',asc=false;
 const option=(v,t)=>new Option(t,v);
 const goa=q=>q.club==='FCG';
@@ -23,7 +27,9 @@ function init(r,reset=true){
  if(reset){$('scope').value='25';$('search').value='';$('model').value='base'}
  $('model').hidden=!'MCL'.includes(r);
  data=rank(r,$('model').value==='robos');
- fields=uniq([...Object.keys(data.weights),...extra[r]]);
+ allFields=uniq([...Object.keys(data.weights),...extra[r]]);
+ baseFields=allFields.filter(k=>!expanded[k]);selectFields();
+ $('lookup').value='';
  chosen=data.eligible.find(goa)||data.eligible[0];
  $('roles').innerHTML=Object.keys(profiles).map(k=>'<button data-role="'+k+'" aria-pressed="'+(r===k)+'">'+profiles[k][0]+'</button>').join('');
  $('question').textContent=profiles[r][1];
@@ -31,8 +37,28 @@ function init(r,reset=true){
  $('cards').innerHTML=button(chosen,'REFERENCIA GOA')+data.market.map((q,i)=>button(q,'MERCADO 0'+(i+1))).join('');
  $('axes').replaceChildren(...profiles[r].slice(2).map(([x,y],i)=>option(i,label(x)+' → '+label(y))));
  $('context').textContent=notes[r];
- $('weights').innerHTML=fields.map(k=>'<div class="item"><span class="pill">'+(data.weights[k]?data.weights[k]+' %':'Contexto')+'</span><b>'+label(k)+'</b><p>'+metrics[k][1]+'</p></div>').join('');
+ $('gaps').textContent=gaps[r];
+ glossary();
  paint();
+}
+function selectFields(){
+ const mode=$('metric').value;
+ fields=mode==='base'?baseFields:mode==='new'?additions[role]:allFields;
+}
+const simplify=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function glossary(){
+ const query=simplify($('lookup').value.trim());
+ const keys=allFields.filter(k=>simplify(metrics[k].join(' ')).includes(query));
+ const n=data.eligible.length;
+ $('glossCount').textContent=keys.length+' de '+allFields.length+' indicadores · '+profiles[role][0];
+ $('weights').innerHTML=keys.map(k=>{
+  const count=data.eligible.filter(q=>Number.isFinite(q[k])).length;
+  const source=metrics[k][3]||(['tatt','tsucc','pap','pa90','pai90'].includes(k)?'StepOut':
+   ['vol','passP','int90','cr90','ch90','crP','a90','cc90','dec90','gw','eq','kp90'].includes(k)?'ISL':
+   k==='first'?'FotMob y revisión de acciones':'FotMob');
+  const weight=data.weights[k]?data.weights[k]+' %':'Contexto';
+  return '<div class="item"><span class="pill">'+weight+'</span><b>'+label(k)+'</b><small>'+source+' · '+count+' / '+n+' con dato</small><p>'+metrics[k][1]+'</p></div>';
+ }).join('');
 }
 function table(){
  const s=$('scope').value;
@@ -77,7 +103,7 @@ function chart(){
 function detail(){
  const q=chosen;
  $('name').textContent=q.disp+' · '+q.club+' #'+q.no;
- $('detail').textContent=q.mins+' minutos · '+q.gp+' partidos · '+(q.rank?'Puesto '+q.rank+' · Índice '+fmt(q.score,1)+' · Cobertura '+q.power+' %':'Sin clasificación');
+ $('detail').textContent=q.mins+' minutos · '+q.gp+' partidos · '+(q.rank?'Puesto '+q.rank+' · Índice '+fmt(q.score,1)+' · Datos para el '+q.power+' % del índice':'Sin clasificación');
  $('parts').innerHTML='<div class="scroll"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Percentil</th><th>Aporte</th></tr></thead><tbody>'+fields.map(k=>{
   const v=q.parts[k];return '<tr><td>'+label(k)+'</td><td>'+value(q,k)+'</td><td>'+(v?fmt(v.pct,0):'–')+'</td><td class="'+(v?.delta>0?'positive':'negative')+'">'+(v?(v.delta>0?'+':'')+fmt(v.delta,2):'–')+'</td></tr>';
  }).join('')+'</tbody></table></div>';
@@ -85,10 +111,22 @@ function detail(){
  const counts=[...(pairs[role]||[])];
  if('MCL'.includes(role))counts.push(['Robos','twon','tatt'],['Pases','good_passes','total_passes']);
  if('WL'.includes(role))counts.push(['Centros con remate','ch','cr']);
- const events=(q.examples||[]).map(([game,min,v,url])=>'<p><a href="'+url+'" target="_blank" rel="noopener">'+game+' · '+min+'′ · '+(role==='K'?'xG '+fmt(v,3):v==='V'?'Victoria':v==='E'?'Empate':'Gol')+'</a></p>').join('');
- $('events').innerHTML='<p class="muted">'+counts.map(([l,n,t])=>l+' '+(q[n]==null||q[t]==null?'N/D':q[n]+'/'+q[t])).join(' · ')+'</p>'+(events?'<details><summary>'+(role==='K'?'Paradas de alto xG':'Goles sin penalti')+'</summary>'+events+'</details>':'')+'<a target="_blank" rel="noopener" href="'+q.url+'">Ficha de la fuente ↗</a>';
+ const t=totals[q.pid];
+ if(role==='K')counts.push(['Sin encajar ajustado',t.clean,q.gp],['Juego largo',t.lb,t.la]);
+ if('AWD'.includes(role))counts.push(['A puerta',t.sot,t.sh]);
+ const ratios=counts.map(([l,n,d])=>{
+  const a=typeof n==='string'?q[n]:n,b=typeof d==='string'?q[d]:d;
+  return l+' '+(a==null||b==null?'N/D':a+'/'+b);
+ });
+ const partial=[];
+ if(fields.includes('third90')&&t.third==null)partial.push('Último tercio '+t.tgames+'/'+q.gp);
+ if(fields.includes('longPct')&&t.la==null)partial.push('Envíos largos '+t.lgames+'/'+q.gp);
+ $('events').innerHTML='<p class="muted">'+ratios.join(' · ')+'</p>'+(partial.length?'<p class="note">Registro parcial en partidos jugados · '+partial.join(' · ')+'</p>':'')+
+  '<a target="_blank" rel="noopener" href="'+q.url+'">Ficha de origen ↗</a>'+(q.url===t.stat?'':' · <a target="_blank" rel="noopener" href="'+t.stat+'">FotMob ↗</a>');
 }
-function paint(){chart();detail();table()}
+function paint(){chart();detail();table();film(true)}
+$('lookup').oninput=glossary;
+$('metric').onchange=()=>{selectFields();sort='score';asc=false;detail();table()};
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-role],[data-sort],[data-id]');if(!t)return;
  const {role:r,sort:k,id}=t.dataset;
@@ -99,4 +137,78 @@ document.addEventListener('click',e=>{
 $('plot').onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.dataset.id){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 $('model').onchange=()=>init(role,false);
 $('scope').onchange=table;$('search').oninput=table;$('axes').onchange=chart;
+const footballers=new Map(Object.values(dataset.rows).flat().map(q=>[q.pid,q.disp]));
+const squadCodes=new Map(Object.values(dataset.rows).flat().map(q=>[totals[q.pid].clubId,q.club]));
+function film(reset){
+ const q=chosen,all=videoFor(q),keeper=role==='K';
+ $('player').replaceChildren();
+ const filter=$('clipFilter');
+ if(reset){
+  filter.replaceChildren(option('all','Todas las acciones'),option('goals',keeper?'Goles encajados':'Goles marcados'),option('saves',keeper?'Paradas de alto xG':'Tiros de alto xG parados'));
+  if(!keeper)filter.add(option('direct','A un toque · mínimo'));
+  filter.hidden=!all.length;
+ }
+ const items=all.filter(e=>filter.value==='all'||(filter.value==='direct'?e.contact:filter.value==='goals'?e.outcome!=='P':e.outcome==='P'));
+ $('filmTitle').textContent=q.disp+' · '+items.length+(items.length===1?' acción':' acciones');
+ $('filmNote').textContent=(items.length?'Intervalos orientativos de hasta 30 s. Se necesita conexión para ver el vídeo.':'Sin acciones enlazadas en esta selección.')+' Se incluyen goles sin penalti y paradas con xG ≥ 0,30. El marcador conserva todos los goles.';
+ $('clips').replaceChildren();
+ for(const e of items){
+  const [,date,h,a]=matchIndex.find(m=>m[0]===e.id);
+  const game=squadCodes.get(h)+' '+e.h+'–'+e.a+' '+squadCodes.get(a);
+  const b=document.createElement('button');
+  const title=e.title+' · '+e.minute+'′ · '+footballers.get(e.opponent)+(e.contact?' · '+e.contact:'');
+  const sub=document.createElement('small');
+  sub.textContent=date.slice(8)+'/'+date.slice(5,7)+' · '+game+' · xG '+fmt(e.xg,3);
+  b.textContent=title;b.append(sub);
+  if(keeper&&e.outcome!=='P')b.className='bad';
+  b.onclick=()=>{
+   const group=$('player'),info=document.createElement('p');
+   info.textContent=title+' · '+game;
+   const frame=document.createElement('iframe');
+   frame.title=info.textContent;frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+   frame.src='https://www.youtube-nocookie.com/embed/'+e.video+'?start='+e.start+'&end='+e.end+'&playsinline=1&rel=0';
+   const nav=document.createElement('div');nav.className='bar';
+   const links=[['Emisión desde la acción ↗','https://www.youtube.com/watch?v='+e.video+'&t='+e.start+'s'],['Acta ↗','https://www.indiansuperleague.com/matchcentre/'+e.id],['Tiros ↗',e.url]];
+   if(e.key&&/^https?:$/.test(location.protocol))links.push(['Videoteca', 'videoteca-abp.html?'+new URLSearchParams({view:'goals',event:e.key,scope:e.key.split('-goal-')[0]})]);
+   for(const [title,url] of links){
+    const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noopener';nav.append(a);
+   }
+   const close=document.createElement('button');close.textContent='Cerrar vídeo';close.onclick=()=>{group.replaceChildren();b.focus()};
+   nav.append(close);group.replaceChildren(info,frame,nav);group.scrollIntoView({block:'nearest'});
+  };
+  $('clips').append(b);
+ }
+}
+$('clipFilter').onchange=()=>film(false);
+async function monitor(){
+ if(!/^https?:$/.test(location.protocol)){
+  $('fresh').textContent='Copia autónoma · corte verificado del 22/12/2026';return;
+ }
+ try{
+  const {createCurrentResultsStore,formatCurrentDay}=await import('./isl-current-results-engine.js');
+  const store=createCurrentResultsStore({includeAdvanced:false,onUpdate:s=>{
+   $('refresh').disabled=s.loading;
+   if(s.loading){$('fresh').textContent='Contrastando el calendario de liga…';return}
+   const list=$('syncList');list.replaceChildren();
+   if(!s.data||s.dataError){$('fresh').textContent='No se pudo verificar el calendario. Se mantiene la muestra del 22/12/2026.';return}
+   const {extra,changed,missing}=reconcile(s.data);
+   const fresh=s.status?.status==='ok'&&!s.statusError&&s.status?.last_success_at===s.data.checked_at;
+   const prefix=(fresh?'Resultados':'Última copia disponible')+' hasta el '+formatCurrentDay(s.data.latest_result_date)+' · ';
+   $('fresh').textContent=prefix+(extra.length+changed.length+missing.length===0?'Coinciden los '+matchIndex.length+' partidos y marcadores.':
+    extra.length+' partidos por incorporar · '+changed.length+' correcciones · '+missing.length+' ausentes de la copia. El índice conserva su fecha de corte.');
+   for(const m of extra.concat(changed)){
+    const li=document.createElement('li');
+    li.textContent=formatCurrentDay(m.date)+' · '+m.home+' '+m.home_goals+'–'+m.away_goals+' '+m.away;
+    list.append(li);
+   }
+  }});
+  $('refresh').hidden=false;$('refresh').onclick=()=>store.refresh();
+  store.refresh();
+  setInterval(()=>{if(!document.hidden)store.refresh()},15*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)store.refresh()});
+ }catch{$('fresh').textContent='Comprobación no disponible · datos de scouting del 22/12/2026'}
+}
+monitor();
+
 init('K');
+

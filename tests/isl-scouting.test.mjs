@@ -48,3 +48,68 @@ test('Mediapuntas, delanteros y eficacia defensiva · casos de control',()=>{
   assert.equal(p(true).tsucc,p(true).twon*100/p(true).tatt);
  }
 });
+
+import {totals,highlights,matchIndex} from '../fa360/isl-scouting-evidence.js';
+import {additions,expanded,enrich,reconcile,videoFor} from '../fa360/isl-scouting-metrics.js';
+import {goals as extractGoals} from '../fa360/abp-library.js';
+import {readFileSync} from 'node:fs';
+test('Glosario · 23 métricas, coberturas y denominadores observados',()=>{
+ assert.equal(Object.keys(expanded).length,23);
+ assert.equal(Object.keys(totals).length,293);
+ assert.equal(new Set(Object.values(additions).flat()).size,23);
+ for(const r in additions){
+  const {rows,eligible}=rank(r);
+  for(const q of rows){
+   const t=totals[q.pid];assert.ok(t.g<=t.sot&&t.sot<=t.sh);
+   if(t.lgames<q.gp)assert.equal(q.longPct,null);
+   if(t.tgames<q.gp)assert.equal(q.third90,null);
+   if(!t.sot)assert.equal(q.finishing,null);
+   for(const k of additions[r]){
+    assert.ok(q[k]===null||Number.isFinite(q[k]),k);
+    assert.ok(!q.parts[k]);
+   }
+  }
+  for(const k of additions[r])assert.ok(eligible.some(q=>Number.isFinite(q[k])));
+ }
+ const keeper=rank('K').eligible.find(q=>q.club==='FCG');
+ assert.equal(keeper.longPct,39*100/105);
+ assert.equal(keeper.cleanPct,20);
+ assert.equal(keeper.save90,3.2);
+ assert.equal(rank('C').eligible.filter(q=>q.longPct!=null).length,25);
+ assert.equal(rank('K').eligible.filter(q=>q.longPct!=null).length,18);
+ assert.equal(enrich(rank('D').eligible[0]).sotPct,14*100/29);
+});
+test('Vídeos · cada gol y parada enlaza una sola vez con cada participante',()=>{
+ const matches=JSON.parse(readFileSync(new URL('../data/verified/isl-advanced-spatial-2026-12-16.json',import.meta.url))).matches;
+ const catalog=JSON.parse(readFileSync(new URL('../data/verified/isl-streams.json',import.meta.url))).matches;
+ const ledger=JSON.parse(readFileSync(new URL('../fa360/abp-view.js',import.meta.url),'utf8').split('const cornerBook=')[1].split(';')[0]);
+ const map=new Map();
+ for(const [id,c] of Object.entries(ledger)){
+  const m=matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score};
+  for(const g of extractGoals([m],m.home.id))map.set(g.key,g);
+ }
+ assert.equal(highlights.filter(e=>e[7]==='P').length,10);
+ assert.equal(highlights.filter(e=>e[7]!=='P').length,153);
+ assert.equal(new Set(highlights.map(e=>e[0]+'/'+e[4])).size,163);
+ for(const [mid,att,gk,minute,start,end,xg,outcome,contact,key] of highlights){
+  const [,date,home,away,,,vid]=matchIndex.find(m=>m[0]===mid);
+  assert.ok(catalog.some(c=>c.date===date&&c.video===vid&&c.replay));
+  assert.ok(start>0&&end>start&&end-start<=30);
+  assert.deepEqual(new Set([totals[att].clubId,totals[gk].clubId]),new Set([home,away]));
+  if(outcome==='P'){assert.ok(xg>=0.30);assert.equal(key,null);continue}
+  const g=map.get(key);assert.equal(g.video,vid);assert.deepEqual(g.times,[start,end]);
+  assert.equal(g.teamId,String(totals[att].clubId));
+ }
+ for(const [role,rows] of Object.entries(dataset.rows))for(const q of rows){
+  const v=videoFor(q);
+  assert.equal(v.filter(e=>e.outcome!=='P').length,role==='K'?q.ga:totals[q.pid].g);
+  if(role==='K')assert.equal(v.filter(e=>e.outcome==='P').length,q.high);
+ }
+});
+test('Actualización · distingue un partido nuevo de una corrección y de una ausencia',()=>{
+ const rows=matchIndex.map(([,date,home_id,away_id,home_goals,away_goals])=>({date,home_id,away_id,home_goals,away_goals}));
+ assert.deepEqual(reconcile({matches:rows}),{extra:[],changed:[],missing:[]});
+ rows.shift();rows[0].away_goals++;rows.push({...rows[0],date:'2027-01-01'});
+ const diff=reconcile({matches:rows});
+ assert.deepEqual([diff.extra.length,diff.changed.length,diff.missing.length],[1,1,1]);
+});
