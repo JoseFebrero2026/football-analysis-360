@@ -9,16 +9,24 @@ if(route.get("view")!=="full"){
 }
 </script><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#102c40;font:16px/1.45 system-ui}header{background:#0b283c;color:white;border-bottom:4px solid #ffc859}main,nav{max-width:1120px;margin:auto;padding:18px}nav,.bar,article{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#124b59;font-weight:650}nav a{color:white}small,label{font-weight:700;font-size:13px}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 16px}select,button{font:inherit;font-weight:650;border-radius:8px;min-height:44px;border:1px solid #aec5ce;padding:9px;color:#124b59;background:white;max-width:100%}select{display:block;width:100%}label{flex:1 1 210px;min-width:0}button{cursor:pointer;background:#124b59;color:white}article{background:white;border-radius:12px;margin:9px 0;padding:16px}article small{display:block;color:#426477;margin-bottom:4px}#viewer{background:#0b283c;color:white;padding:14px;border-radius:12px;margin:14px 0}iframe{display:block;border:0;width:100%;aspect-ratio:16/9;max-height:68vh;margin:12px 0}#viewer a{color:#ffc859}#count{font-weight:bold}details{margin:20px 0}summary{cursor:pointer;font-weight:bold}
+.browserCopy{max-width:100%;min-width:0}.browserCopy button{font-size:14px;min-height:44px;color:#124b59;background:#edf6f6;border:1px solid #a6c7cd;border-radius:8px;padding:8px 10px}
+.browserCopy small:not(:empty){display:block;font-size:14px;line-height:1.45;max-width:26em;color:inherit;margin:6px 0;font-weight:500}
+.browserCopy input{width:100%;display:block;font:16px system-ui;padding:8px}
+#day{font:inherit;display:block;width:100%;max-width:100%;min-height:44px;padding:8px;border:1px solid #aec5ce;background:white;color:#124b59;border-radius:8px}
+#list .bar,#future .bar{min-width:0;max-width:100%}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="videoteca-abp.html">▶ Cortes de balón parado</a></nav></header>
 <main><small>INDIAN SUPER LEAGUE · 2026/27</small><h1>Partidos completos y directos</h1>
 <div class="bar"><label>Equipo<select id="club"><option value="">Toda la liga</option></select></label>
-<label>Partidos hasta hoy<select id="range"><option value="0">Todos</option><option value="5">Últimos 5</option><option value="3">Últimos 3</option><option value="1">Último partido</option></select></label>
+<label>Partidos hasta hoy<select id="range"><option value="0">Todos</option><option value="6">Últimos 6</option><option value="5">Últimos 5</option><option value="3">Últimos 3</option><option value="1">Último partido</option></select></label>
+<label>Fecha del partido<input type="date" id="day"></label><button id="clear">Ver toda la liga</button>
 <a href="https://www.youtube.com/@IndianSuperLeague/streams" target="_blank" rel="noopener">Canal oficial ↗</a></div>
+<p>«Ver partido» reproduce aquí. Si se abre la app de YouTube, usa «Copiar para Safari» y pega el enlace en la barra de direcciones. El navegador puede mostrar anuncios.</p>
 <div id="viewer" hidden></div><p id="count" role="status">Cargando calendario…</p>
 <details id="upcoming" open><summary id="next"></summary><div id="future"></div></details>
 <div id="list"></div></main>
 <script type="module">
+import {browserCopy} from "./fa360/browser-link.js";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const club=$("club"),range=$("range"),viewer=$("viewer");
@@ -38,25 +46,29 @@ function row(m){
   exit.onclick=close;frame.title=title;frame.allowFullscreen=true;
   frame.allow="autoplay; encrypted-media; picture-in-picture";
   frame.referrerPolicy="strict-origin-when-cross-origin";
-  frame.src="https://www.youtube.com/embed/"+m.video+"?playsinline=1&autoplay=1";
+  frame.src="https://www.youtube-nocookie.com/embed/"+m.video+"?playsinline=1&autoplay=1";
   const bar=node("div","");bar.className="bar";bar.append(node("strong",title),exit);
   viewer.append(bar,frame,link(),node("small"," · YouTube puede mostrar publicidad."));
   viewer.scrollIntoView({block:"start"});
  };
- const controls=node("div","");controls.className="bar";controls.append(btn,link());card.append(controls);return card;
+ const controls=node("div","");controls.className="bar";controls.append(btn,browserCopy(url),link());card.append(controls);return card;
 }
 function render(){
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata"}).format(new Date());
- const all=games.filter(m=>!club.value||m.home===club.value||m.away===club.value);
+ const day=$("day").value;
+ const all=games.filter(m=>(!day||day===m.date)&&(!club.value||m.home===club.value||m.away===club.value));
  const past=all.filter(m=>m.date<=today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,+range.value||all.length);
  const future=all.filter(m=>m.date>today&&m.video).sort((a,b)=>a.date.localeCompare(b.date));
- $("count").textContent=past.filter(m=>m.video).length+" de "+past.length+" partidos hasta hoy con enlace · Hora de India · Revisión "+stamp;
+ $("count").textContent=past.filter(m=>m.video).length+" de "+past.length+" partidos hasta hoy con enlace · "+past.filter(m=>m.video&&m.replay).length+" repeticiones · Hora de India · Revisión "+stamp;
+ if(day&&!all.length)$("count").textContent="Sin partidos para esta fecha y equipo. Pulsa «Ver toda la liga» para borrar los filtros.";
+ if(day&&all.length&&!past.length)$("count").textContent=future.length?"Emisiones previstas para esa fecha.":"Partido previsto · enlace pendiente.";
  $("next").textContent="Próximas emisiones con enlace ("+future.length+")";
  $("upcoming").hidden=!future.length;
  $("future").replaceChildren(...future.map(row));$("list").replaceChildren(...past.map(row));
  $("back").href="videoteca-abp.html?team="+encodeURIComponent(club.value)+"&scope="+(range.value==="0"?"all":"last"+range.value);
 }
-club.onchange=range.onchange=()=>{close();render()};
+club.onchange=range.onchange=$("day").onchange=()=>{close();render()};
+$("clear").onclick=()=>{close();club.value="";range.value="0";$("day").value="";render()};
 async function refresh(){
  try{
  const r=await fetch("./data/verified/isl-streams.json",{cache:"no-store"});
@@ -68,7 +80,9 @@ async function refresh(){
  for(const name of [...new Set(games.flatMap(m=>[m.home,m.away]))].sort())club.add(new Option(name,name));
  const q=new URLSearchParams(location.search);
  if([...club.options].some(o=>o.value===q.get("team")))club.value=q.get("team");
- if(/^last[135]$/.test(q.get("scope")))range.value=q.get("scope").slice(4);
+ if(/^last[1356]$/.test(q.get("scope")))range.value=q.get("scope").slice(4);
+ const fixed=games.find(m=>m.id===q.get("scope"));
+ if(fixed)$("day").value=fixed.date;
  }
  render();
  }catch{$("count").textContent=games.length?"Se conserva el último calendario disponible.":"No se pudo cargar el calendario. Consulta el canal oficial."}

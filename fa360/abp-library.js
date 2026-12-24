@@ -1,5 +1,7 @@
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
+ "IND_1_super-league_3a9fc810405b0ac899ef":"SxeRmJxI30c",
+ "IND_1_super-league_377a1af9f62427b4eda8":"MTG0nBl4shk","IND_1_super-league_8a38b2e8562b367b8387":"v5Md055MEQo",
  "IND_1_super-league_bcec4f584b4bb143bdd8":"A-s9HrFOYUg",
  "IND_1_super-league_ff1a7d04921efd0f2628":"X4_IUjmxNNQ",
  194634:"gDI508P5F3g",
@@ -40,7 +42,7 @@ export const broadcasts={
  194682:"UBD9EnaK9jE",194683:"wtxmWOcBcDo",194684:"BFg89hcudy4",194685:"qg-2RG0C8Ck",194686:"tdUFnS9v_ws"
 };
 export const kinds={FromCorner:"Córner",ThrowInSetPiece:"Saque de banda",FreeKick:"Falta directa",SetPiece:"Otra ABP",Penalty:"Penalti"};
-// Cue times in the English YouTube transcripts, checked 2026-12-17.
+// Cue times in the English YouTube transcripts, reviewed through 2026-12-21.
 // These are viewing windows around commentary, never frame-verified edits.
 // Second value is a commentary cue near the finish, not a measured contact time.
 export function cut(start,cue){
@@ -64,18 +66,23 @@ export const windows={
  194653:{s_26UnLq:cut(6404,6419),s_18zKCW:cut(6103,6118),s_2XMYvF:cut(3582,3601),s_3wHTzb:cut(2132,2149),s_01juE7:cut(5152,5169),s_4HmCzx:cut(1777,1794),s_4UtPR3:cut(5292,5309)},
  194654:{s_4REJaN:cut(8050,8065),s_0TnPMw:cut(8015,8027),s_0cmL1U:cut(6934,6949),s_4R2ezx:cut(3177,3192),s_0itBci:cut(2834,2851),s_3RG6Y8:cut(6615,6632)},
  194655:{s_29W5sM:cut(6071,6088),s_3ZUsBG:cut(7331,7348),s_46O8p8:cut(5835,5852),s_1UcXII:cut(6822,6839)},
- 194660:{s_36Szio:cut(2326,2344),s_2dtz4V:cut(2024,2041),s_3CTwvZ:cut(5203,5220)},
+ // Chhikara's late header, Fernandes after a short restart and the aerial duel
+ // before the next East Bengal delivery. The event feed supplies shot identity.
+ 194660:{s_2K2VW4:cut(7439,7463),s_36Szio:cut(2326,2344),s_2dtz4V:cut(2024,2041),s_3CTwvZ:cut(5203,5220)},
  194661:{s_3IscLj:cut(2627,2645),s_22TQpi:cut(6792,6809),s_3OEWdu:cut(6605,6622),s_4IyWo3:cut(3180,3197),s_34YK0S:cut(1766,1783),s_3WNqoz:cut(2601,2618)},
  194662:{s_43KvaY:cut(3869,3884),s_1Z6B0V:cut(3030,3050),s_125udn:cut(2341,2358),s_22ZzWs:cut(3524,3541),s_0daX5f:cut(6413,6430),s_3UIFOE:cut(7070,7087),s_2vgh4y:cut(3663,3680)},
  194663:{s_42rlRX:cut(2195,2212),s_32fZTA:cut(6513,6530),s_2Yu2IY:cut(5403,5420)},
  194664:{s_0tRpVE:cut(4321,4338)},
- 194666:{s_3Kxl2S:cut(6667,6684),s_4FC9Gu:cut(8220,8237)},
+ 194666:{s_1j09AE:cut(3618,3642),s_3Kxl2S:cut(6667,6684),s_4FC9Gu:cut(8220,8237)},
  194667:{s_3dwEiZ:cut(6124,6139),s_4EF3sa:cut(6021,6036),s_4PBORO:cut(2242,2257),s_0FBJhE:cut(2082,2097),s_0jQFCh:cut(2899,2916),s_4e1We2:cut(1052,1069)},
  194668:{s_0A0jbf:cut(3694,3711)},
  194670:{s_2rh1uf:cut(7924,7939),s_08Q3xQ:cut(6895,6910),s_2LTvmN:cut(5483,5498),s_2oduqG:cut(3001,3016),s_4N4NEl:cut(7692,7709),s_0zjsMx:cut(5707,5724)},
  194671:{s_3CnE6K:cut(2937,2955),s_37KIjH:cut(1572,1589),s_0AYqSC:cut(2482,2499),s_4Wz3G4:cut(5985,6002),s_3RWCiC:cut(7010,7027)},
- 194672:{s_1pJSG9:cut(7187,7205),s_2z0ezf:cut(2831,2848),s_17sh6x:cut(6822,6837),s_2aNJAs:cut(6438,6453),s_4WgV85:cut(6047,6064),s_0nabDv:cut(7657,7674)},
- 194674:{s_1FkrKB:cut(7027,7044),s_4845qe:cut(6153,6170),s_0WAqKB:cut(6118,6135),s_4YzcaU:cut(8363,8380),s_1JlVeP:cut(2596,2613),s_2ieJYC:cut(3306,3323)},
+ // NorthEast–Punjab: the English commentary follows the ball. Hindi
+ // (m6rWnGAeT6U) identifies the short corner, Gogoi's free kick at 7193
+ // and Suhail at 7665. Only English clocks are used for these windows.
+ 194672:{s_0t3Uk5:cut(2039,2059),s_1pJSG9:cut(7187,7205),s_2z0ezf:cut(2831,2848),s_17sh6x:cut(6822,6837),s_2aNJAs:cut(6438,6453),s_4WgV85:cut(6047,6064),s_1uFwAX:cut(7657,7676)},
+ 194674:{s_4CDdo3:cut(6697,6722),s_1FkrKB:cut(7027,7044),s_4845qe:cut(6153,6170),s_0WAqKB:cut(6118,6135),s_4YzcaU:cut(8363,8380),s_1JlVeP:cut(2596,2613),s_2ieJYC:cut(3306,3323)},
  194676:{s_04JVvS:cut(7696,7713),s_0TPfP2:cut(7485,7502)},
  194677:{s_0lhWPX:cut(1371,1381),s_4cPjb9:cut(3125,3142),s_1f6IJK:cut(5888,5905),s_01ifc0:cut(7400,7417)},
  194678:{s_15UJb1:cut(1243,1260),s_1jP0ZL:cut(3442,3459)},
@@ -117,6 +124,37 @@ export function goalLabel(r){
 }
 // No inferred shot is added for independently narrated restarts.
 const restarts=[
+ // 21 Dec · TXFuTctMNss, 45:07 announces the 23′ corner, defence at 45:33.
+ ["194661","1102","FromCorner",2704,2726,"23′ · Córner de East Bengal FC"],
+ // 20/12 · Estimated from English commentary and match event logs.
+ ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",2741,2758,"30′ · Córner de Sporting Club Delhi"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","3234","FromCorner",6653,6670,"76′ · Córner de Sporting Club Delhi"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",3612,3629,"44′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",5201,5218,"52′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",6165,6182,"68′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",6904,6921,"80′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7017,7034,"82′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7238,7255,"86′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","FromCorner",7306,7323,"87′ · Córner de Churchill Brothers SC"],
+ ["IND_1_super-league_377a1af9f62427b4eda8","1101","Penalty",7853,7870,"90+6′ · Penalti de Sebastián Gutiérrez",true],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",1076,1093,"5′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",2290,2307,"25′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",3443,3460,"44′ · Córner de Odisha FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5020,5037,"54′ · Córner de Odisha FC"],
+ // Hindi replay Wn2-CTzre8A (5718) distinguishes Green's clearance from Eze's header.
+ // Times below use the English replay v5Md055MEQo, not the Hindi clock.
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5705,5721,"65′ · Córner de Odisha FC · Despeje de André Green"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","1499","FromCorner",5729,5743,"66′ · Córner de Odisha FC · Remate de Stephen Eze"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",2173,2190,"23′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",4632,4649,"48′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",6844,6861,"84′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",7011,7028,"87′ · Córner de Kerala Blasters FC"],
+ ["IND_1_super-league_8a38b2e8562b367b8387","498","FromCorner",7306,7323,"90+2′ · Córner de Kerala Blasters FC"],
+ ["194674","1252","FromCorner",4169,4186,"44′ · Córner de Punjab FC"],
+ ["194671","505","FromCorner",5340,5357,"55′ · Córner de Chennaiyin FC"],
+ ["194671","505","FromCorner",5670,5687,"60′ · Córner de Chennaiyin FC"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",6700,6717,"66′ · Córner de Mumbai City FC"],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",7863,7880,"87′ · Córner de Bengaluru FC"],
  // 20 Dec · English commentary. Independent deliveries, no inferred shot.
  ["194640","1874","FromCorner",5978,5995,"51′ · Córner de Mohun Bagan · Dražić"],
  ["194642","505","FromCorner",3194,3213,"38′ · Córner de Chennaiyin"],
@@ -126,6 +164,7 @@ const restarts=[
  ["194655","3234","FromCorner",4628,4647,"45+1′ · Córner de Sporting Club Delhi"],
  ["194655","3234","FromCorner",6610,6629,"61′ · Córner de Sporting Club Delhi"],
  ["194663","506","FromCorner",3499,3518,"39′ · Córner de Mumbai City"],
+ ["194664","505","FromCorner",5937,5952,"49′ · Córner de Chennaiyin FC"],
  ["194664","505","FromCorner",6072,6090,"52′ · Córner de Chennaiyin"],
  ["194666","1874","FromCorner",4499,4518,"44′ · Córner de Mohun Bagan"],
  ["194668","2354","FromCorner",7061,7079,"81′ · Córner de Inter Kashi · Panicker"],
@@ -161,7 +200,10 @@ const restarts=[
  ["194645","1252","FromCorner",8346,8361,"90+3′ · Córner de Punjab FC"],
  ["194653","505","FromCorner",3235,3250,"Córner de Chennaiyin FC · minuto en revisión"],
  ["194653","505","FromCorner",3515,3530,"Córner de Chennaiyin FC · minuto en revisión"],
- ["194672","504","FromCorner",7264,7279,"Córner de NorthEast United FC · minuto en revisión"],
+ ["194672","504","FromCorner",7226,7243,"73′ · Córner corto de NorthEast · salida de Arshdeep"],
+ ["194672","504","FromCorner",7264,7282,"74′ · NorthEast · combinación con Moyano"],
+ // One delivery, two attempts in the feed. Do not assign either as first touch.
+ ["194672","1252","FromCorner",8008,8029,"86′ · Córner de Punjab · disputa en el área"],
  ["194677","1101","FromCorner",2659,2674,"28′ · Córner de Churchill Brothers SC"],
  ["194677","498","FromCorner",3538,3553,"44′ · Córner de Kerala Blasters FC"],
  ["194677","1101","FromCorner",4877,4892,"47′ · Córner de Churchill Brothers SC"],
@@ -208,6 +250,8 @@ const restarts=[
  ["194637","1101","FromCorner",3477,3494,"45+2′ · Córner de Churchill Brothers SC"],
  ["194637","506","FromCorner",2444,2461,"29′ · Córner de Mumbai City FC"],
  ["194637","506","FromCorner",6535,6552,"80′ · Córner de Mumbai City FC"],
+ // Mumbai City match centre 194637, elapsed 80' · second corner before Jordan's foul.
+ ["194637","506","FromCorner",6592,6610,"81′ · Córner de Mumbai City FC · Falta de Jordan"],
  ["194637","506","FromCorner",7289,7306,"90+2′ · Córner de Mumbai City FC"],
  ["194637","506","FromCorner",7504,7521,"90+6′ · Córner de Mumbai City FC"],
  ["194644","498","FromCorner",1418,1435,"9′ · Córner de Kerala Blasters FC"],
@@ -225,7 +269,7 @@ const restarts=[
  ["194661","1102","FromCorner",7131,7148,"78′ · Córner de East Bengal FC"],
  ["194661","505","FromCorner",7384,7401,"82′ · Córner de Chennaiyin FC"],
  ["194674","1102","FromCorner",1941,1958,"6′ · Córner de East Bengal FC"],
- ["194674","1102","FromCorner",1964,1981,"7′ · Córner de East Bengal FC"],
+ ["194674","1102","FromCorner",1966,1981,"7′ · Córner de East Bengal FC"],
  ["194674","1102","FromCorner",2120,2137,"9′ · Córner de East Bengal FC"],
  ["194674","1102","FromCorner",2508,2525,"16′ · Córner de East Bengal FC"],
  ["194674","1102","FromCorner",2625,2642,"18′ · Córner de East Bengal FC"],
@@ -279,6 +323,7 @@ const restarts=[
  ["194664","1252","FromCorner",8244,8261,"88′ · Córner de Punjab FC"],
  ["194666","1101","FromCorner",4260,4277,"40′ · Córner de Churchill Brothers SC"],
  ["194666","1101","FromCorner",4754,4771,"45+3′ · Córner de Churchill Brothers SC"],
+ ["194667","504","FromCorner",6056,6079,"68′ · NorthEast · Segundo saque de esquina · Moyano"],
  ["194667","504","FromCorner",1024,1041,"2′ · Córner de NorthEast United FC"],
  ["194667","3234","FromCorner",1581,1598,"11′ · Córner de Sporting Club Delhi"],
  ["194668","1101","FromCorner",3730,3747,"45+1′ · Córner de Churchill Brothers SC"],
@@ -297,14 +342,14 @@ const restarts=[
  ["194680","1874","FromCorner",2593,2610,"20′ · Córner de Mohun Bagan Super Giant"],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",1799,1816,"Córner de Mohun Bagan Super Giant"],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",2061,2078,"Córner de Mohun Bagan Super Giant"],
- ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",2111,2128,"Córner de Mohun Bagan Super Giant",true],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",2111,2128,"7′ · Mehtab Singh",true],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",2634,2651,"Córner de Mumbai City FC"],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","1874","FromCorner",2959,2976,"Córner de Mohun Bagan Super Giant"],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",7149,7166,"Córner de Mumbai City FC"],
  ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",7193,7210,"Córner de Mumbai City FC"],
- ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",7216,7233,"Córner de Mumbai City FC"],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","506","FromCorner",7218,7233,"Córner de Mumbai City FC"],
  ["IND_1_super-league_ff1a7d04921efd0f2628","656","FromCorner",2330,2347,"Córner de Bengaluru FC"],
- ["IND_1_super-league_ff1a7d04921efd0f2628","1102","FromCorner",3652,3669,"Córner de East Bengal FC",true],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","1102","FromCorner",3652,3669,"37′ · Mohammed Asif Khan",true],
  ["IND_1_super-league_ff1a7d04921efd0f2628","1102","FromCorner",4116,4133,"Córner de East Bengal FC"],
  ["194649","498","FromCorner",2263,2278,"14′ · Córner de Kerala · Adrián Luna"],
  ["194649","498","FromCorner",2359,2378,"16′ · Córner de Kerala · Adrián Luna"],
@@ -467,20 +512,31 @@ const restarts=[
  ["194675","506","FromCorner",2625,2639,"13′ · Córner de Mumbai y falta en el área"],
  ["194675","496","FromCorner",3717,3728,"31′ · Córner de Goa despejado"]
 ];
+// A filter on existing corner sequences, never a new event or a second goal.
+export function matchesKind(r,kind){
+ if(kind==="CornerGoal")return r.situation==="FromCorner"&&Boolean(r.goal||r.resultingOwnGoal);
+ return !kind||r.situation===kind;
+}
 export function actions(matches,team,kind="",side=""){
  const out=[];
  for(const m of matches){
   if(![m.home.id,m.away.id].includes(team))continue;
   const add=(shot,times)=>{
    const direction=shot.teamId===team?"for":"against";
-   if(!Object.hasOwn(kinds,shot.situation)||kind&&kind!==shot.situation||side&&side!==direction)return;
+   if(!Object.hasOwn(kinds,shot.situation)||side&&side!==direction)return;
    // ISL match 194641: Eze's header led to Chaudhari's own goal.
    // Preserve the shot outcome and attach the sequence outcome separately.
    const resultingOwnGoal=m.id==="194641"&&shot.id==="s_3XN6Ye"&&
     m.shots.some(s=>s.id==="s_0dgM0F"&&s.ownGoal&&s.goal&&s.teamId!==shot.teamId&&s.minute===shot.minute);
-   out.push({...shot,resultingOwnGoal,match:m,side:direction,key:m.id+"-"+shot.id,video: broadcasts[m.id],times});
+   const row={...shot,resultingOwnGoal,match:m,side:direction,key:m.id+"-"+shot.id,video:broadcasts[m.id],times};
+   if(matchesKind(row,kind))out.push(row);
   };
-  for(const s of m.shots||[])add(s,windows[m.id]?.[s.id]);
+  for(const s of m.shots||[]){
+   // Keep the original event feed intact. The timeline and the Hindi call
+   // put the 72′ header before the two corners at 73′ and 74′.
+   const freeKick=m.id==="194672"&&s.id==="s_1pJSG9"&&s.situation==="FromCorner";
+   add(freeKick?{...s,situation:"SetPiece",reportedSituation:s.situation}:s,windows[m.id]?.[s.id]);
+  }
   for(const [id,teamId,situation,start,cue,description,goal=false] of restarts)
    if(id===m.id)add({teamId,situation,id:"cue"+start,description,goal},cut(start,cue));
  }
@@ -537,6 +593,10 @@ export function cornerCoverage(matches,clips,lookup){
 
 // Official English ISL replays, reviewed 20 Dec. Start seconds from commentary,
 // never calculated from match minutes. Keep goal-only windows out of ABP counts.
+// 21 Dec: checked the English commentary of all eight East Bengal matches.
+// The calls at 2328/3963 (Kashi), 8027 (Delhi) and 6635 (derby) refer to
+// the live action. Later analysis or preceding attempts are not the goal.
+// These offsets remain commentary estimates pending visual validation.
 const goalStarts={
  // 20 Dec · English ISL replay commentary. Starts in seconds, 30 s per goal.
  // Match and shot IDs are from the event feed. Timings await visual review.
@@ -551,7 +611,7 @@ const goalStarts={
  194643:{"s_0hFrJS":1949,"s_18wJxU":4539,"s_33cVmh":8011,"s_1yORxc":8351},
  194644:{"s_155kIR":1729,"s_2TTrAA":3760,"s_4UKe0o":5703,"s_2Pcxtb":6321,"s_4Ha43a":7028},
  194645:{"s_3cIpcy":8116},
- 194646:{"s_4BNy3S":2360,"s_19q8XT":2788,"s_2x8mTr":3531,"s_137qyf":3961,"s_3zWRoe":7845},
+ 194646:{"s_4BNy3S":2313,"s_19q8XT":2788,"s_2x8mTr":3531,"s_137qyf":3947,"s_3zWRoe":7845},
  194648:{"s_14mSCK":4066,"s_18Wbhm":4275,"s_0z7Twa":4691,"s_4aLURQ":8683},
  194650:{"s_2VCHIu":8048},
  194652:{"s_1uGuLS":2711,"s_2rl8Np":8516},
@@ -561,13 +621,13 @@ const goalStarts={
  194658:{"s_0Xmhr5":4765,"s_2PFzkl":5076,"s_3jX9qh":6380,"s_3NzEPG":6700,"s_0DeqAB":7199},
  194660:{"s_19C2kl":1313,"s_0yzHIG":6269,"s_10ey1Z":7140},
  194661:{"s_40abga":1561,"s_0D2HqH":2412,"s_0gRlqh":3072,"s_3XMGYS":3796,"s_30CrOX":5320,"s_2iGCOP":5999,"s_4gWDWR":6477,"s_43epDA":7903},
- 194662:{"s_4ZPtDe":4207,"s_30Ujrj":7987},
+ 194662:{"s_4ZPtDe":4207,"s_30Ujrj":8012},
  194663:{"s_0ePxGf":7052},
  194664:{"s_4YJMNL":2644},
  194666:{"s_4UHG8e":3466,"s_1fLdvG":6802},
  194667:{"s_2QmBVG":1281,"s_3AWAkC":2616},
  194668:{"s_1AxNt0":5398},
- 194670:{"s_3HOdxW":6641},
+ 194670:{"s_3HOdxW":6616},
  194671:{"s_123rKT":2678},
  194672:{"s_1Y2W9U":3322,"s_3W1dqL":8534},
  194673:{"s_1u19nm":1262,"s_1d7yDv":1460,"s_2U95DG":1833},
@@ -628,6 +688,8 @@ const goalStarts={
 };
 // Beneficiary, official title/description credit and start for games awaiting shot data.
 const recentGoals={
+ "IND_1_super-league_3a9fc810405b0ac899ef":[["506","38′ · Noufal P. N. · Asistencia de Puipuia",null]],
+ "IND_1_super-league_377a1af9f62427b4eda8":[["1101","23′ · Bogdan Mandić",2320],["3234","71′ · Rodriguinho",6519],["1101","90+6′ · Sebastián Gutiérrez · penalti",7853]],
  "IND_1_super-league_25d0456c2c38f4294fb1":[["505","34′ · Irfan Yadwad",2829],["505","45′ · Brison Fernandes",3487]],
  "IND_1_super-league_7b05fe823a9b9bc4bf7b":[["3234","45′ · Mohammed Aimen",3651]],
  "IND_1_super-league_bcec4f584b4bb143bdd8": [
@@ -696,7 +758,10 @@ export function goals(matches,team,kind="",side=""){
   };
   const pending=recentGoals[m.id];
   if(pending&&!m.shots?.length){
-   for(const [club,title,start] of pending)add("cue"+start,club,title,[start,start+30]);
+   for(const [i,[club,title,start]] of pending.entries()){
+    const timed=Number.isInteger(start)&&start>=0;
+    add(timed?"cue"+start:"pending"+i,club,title,timed?[start,start+30]:undefined);
+   }
    continue;
   }
   for(const s of m.shots||[]){
@@ -710,4 +775,105 @@ export function goals(matches,team,kind="",side=""){
   }
  }
  return out;
+}
+
+// ISL audit 21 Dec 2026 · review references stay separate from the playlist.
+// [candidate minute, language, broadcast, cue, note, optional review start].
+// Each broadcast has its own clock. Never carry an offset across languages.
+// Fixture, attacking team, ledger count, candidate minutes, commentary (edition-specific).
+const reviewGroups=[
+ ["IND_1_super-league_3a9fc810405b0ac899ef","506",2,["2′","88′"],[]],
+ ["IND_1_super-league_3a9fc810405b0ac899ef","2354",1,["90′"],[]],
+ ["194674","1102",14,["46′","82′"],[["46′","en","rU8gyfRF1ig",5453,"Dos córneres en el mismo minuto. Falta confirmar el orden."]]],
+ ["194674","1252",4,["8′"],[]],
+ ["194637","506",10,["10′","10′","90+3′"],[
+  ["90+3′","en","ug5A-PvAtuE",7366,"El árbitro señala penalti. La narración identifica después un córner, pero falta localizar el envío.",7353]
+ ]],
+ ["194644","504",9,["19′","57′","90+6′"],[]],
+ ["194644","498",7,["90+4′"],[
+  ["90+4′","en","fp_7X3VWIuA",7779,"Se concede el córner a Kerala. Dos cambios interrumpen la acción antes del saque."]
+ ]],
+ ["194661","505",8,["90+2′"],[["90+2′","en","TXFuTctMNss",8000,"El narrador indica la concesión. Después hay un silencio y falta localizar el saque."]]],
+ ["194661","1102",9,["55′","78′"],[["55′","en","TXFuTctMNss",5787,"Se escucha el envío de Rashid. Hay que confirmar cómo se reanuda el juego."],["78′","en","TXFuTctMNss",7105,"Revisar el remate de David entre dos saques ya localizados. Evitar un duplicado."]]],
+ ["194660","2354",7,["minuto sin confirmar"],[]],
+ ["194660","3234",3,["50′"],[]],
+ ["194666","1101",5,["71′"],[]],
+ ["194666","1874",2,["90+5′"],[
+  ["90+5′","en","WCpIrGN_dxs",8801,"El comentarista anuncia el córner y la demora de Mohun Bagan. Falta ver cómo se reanuda el juego.",8798]
+ ]],
+ ["194667","504",9,["47′","87′"],[]],
+ ["194671","506",6,["90+6′"],[]],
+ ["194672","504",5,["90+4′"],[
+  ["90+4′","hi","m6rWnGAeT6U",8462,"Se anuncia otro córner para NorthEast. Falta localizar el saque antes de la posesión de Rabeeh.",8459],
+  ["90+4′","en","5axKMopyqOw",8492,"Rabeeh y Moyano tienen el balón antes de la jugada del tercer gol. No se identifica el inicio del córner.",8475]
+ ]],
+ ["IND_1_super-league_bcec4f584b4bb143bdd8","1874",10,["6′","minuto sin confirmar"],[["6′","hi","6k4nJwr_Z-g",2040,"Dos saques seguidos. Falta identificar cuál se ha catalogado."]]],
+ ["194634","656",7,["87′"],[]],
+ ["194634","3234",1,["45′"],[]],
+ ["194636","2354",5,["28′","84′"],[]],
+ ["194640","1874",5,["63′","90+2′"],[]],
+ ["194642","656",3,["9′"],[]],
+ ["194642","505",7,["83′"],[]],
+ ["194643","1101",3,["15′"],[]],
+ ["194643","1102",1,["70′"],[]],
+ ["194652","656",11,["38′","49′"],[]],
+ ["194655","506",4,["87′"],[]],
+ ["194655","3234",6,["65′"],[]],
+ ["194663","506",4,["15′","44′"],[]],
+ ["194670","1102",7,["90+1′"],[["90+1′","en","Dz8xmnFSQJs",8093,"Envío de Rashid al inicio del añadido. Confirmar el lugar del saque."]]],
+ ["194670","1874",5,["26′"],[]],
+ ["194676","1874",5,["12′","84′"],[]],
+ ["IND_1_super-league_ff1a7d04921efd0f2628","656",10,["70′"],[]],
+ ["194645","1252",4,["79′"],[]],
+ ["194648","1252",3,["67′"],[]],
+ ["194650","505",7,["81′"],[]],
+ ["194653","498",3,["54′"],[]],
+ ["194657","504",3,["72′"],[]],
+ ["194658","1874",12,["minuto sin confirmar"],[
+  ["minuto sin confirmar","en","b8JRpEc1BUc",3239,"41′ según el proveedor. El tramo es aproximado y la narración no precisa el saque.",3239]
+ ]],
+ ["194662","1102",9,["90+3′"],[["90+3′","en","xVLnRfZ2Mh0",8651,"Despeje de Mehta tras la llegada de Vishnu. Falta identificar la reanudación."]]],
+ ["194668","1101",2,["57′"],[]],
+ ["194677","1101",6,["70′"],[]],
+ ["194679","1499",4,["90+3′ o 90+4′"],[
+  ["90+3′ o 90+4′","en","JTWVWk4gnXU",7743,"Jhingan cubre a Akash y Goa sale a la contra. Falta identificar el saque de Odisha.",7726],
+  ["90+3′ o 90+4′","hi","Fp03xDLay20",7745,"La narración sitúa el despeje de Jhingan y la recuperación de Goa. El saque sigue sin localizarse.",7732]
+ ]],
+ ["194680","1874",6,["58′"],[]]
+];
+export function pendingCorners(report,club="",side=""){
+ const fixtures=new Map(report.fixtures.map(f=>[f.m.id,f]));
+ const entries=[];
+ for(const [id,teamId,expected,minutes,refs] of reviewGroups){
+  const f=fixtures.get(id);
+  if(!f||club&&![f.m.home.id,f.m.away.id].includes(club))continue;
+  const attack=f.sides.find(s=>s.team.id===teamId);
+  if(!attack||attack.total!==expected||attack.total-attack.n!==minutes.length)continue;
+  const direction=teamId===club?"for":"against";
+  if(club&&side&&side!==direction)continue;
+  entries.push({match:f.m,team:attack.team,minutes,refs});
+ }
+ return entries;
+}
+
+// Only match an exact broadcast ID, never infer a fixture from a date or team name.
+export function recordingBatch(files,matches,linked){
+ const byId=new Map(),skipped=[];
+ for(const file of files){
+  const name=file.name.replace(/\.[^.]+$/,"");
+  const hits=matches.filter(m=>{
+   const video=broadcasts[m.id];
+   return video&&(name===video||name.endsWith("["+video+"]"));
+  });
+  if(hits.length!==1||linked.has(hits[0].id)){skipped.push(file.name);continue}
+  const match=hits[0];
+  if(!byId.has(match.id))byId.set(match.id,[]);
+  byId.get(match.id).push({file,match});
+ }
+ const accepted=[];
+ for(const group of byId.values()){
+  if(group.length===1)accepted.push(group[0]);
+  else skipped.push(...group.map(x=>x.file.name));
+ }
+ return {accepted,skipped};
 }
