@@ -22,7 +22,7 @@ test('Registro nominal sin duplicar apariciones ni asignar un puesto a un suplen
  assert.equal(data.rows.length,293);
  for(const p of data.rows)assert.equal(totals(sample({pid:p.pid})).minutes,p.mins);
  const s=totals(all);
- assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,34904,2307]);
+ assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,37828,2361]);
  assert.equal(s.pending+s.documented,s.minutes);
  assert.equal(sample({status:'review'}).length,4);
  assert.ok(sample({status:'review'}).every(r=>r.doc?.focus&&r.channels));
@@ -31,7 +31,7 @@ test('Registro nominal sin duplicar apariciones ni asignar un puesto a un suplen
 });
 test('Los cambios conservan los cuatro recuentos StepOut y los minutos de cada partido',()=>{
  const changes=sample({status:'change'});
- assert.equal(changes.length,44);
+ assert.equal(changes.length,45);
  for(const r of all.filter(r=>r.doc)){
   const a=r.p.apps.find(a=>a[0]===r.mid);
   assert.deepEqual([3,4,5,6].map(i=>r.segments.reduce((s,v)=>s+v[i],0)),[a[3],a[4],a[12],a[13]]);
@@ -67,13 +67,13 @@ test('Las seis tablas de jugadores cuadran con los PJ y la clasificación del 22
 test('Revisión por imágenes · el margen temporal queda fuera de los puestos documentados',()=>{
  const scope=status=>{const {minutes,documented,pending}=totals(sample({status}));return [minutes,documented,pending];};
  assert.deepEqual(scope('review'),[327,294,33]);
- assert.deepEqual(scope('video'),[25868,23564,2304]);
- assert.deepEqual(scope('documented'),[34904,34904,0]);
- assert.deepEqual(scope('pending'),[87841,0,87841]);
+ assert.deepEqual(scope('video'),[28846,26488,2358]);
+ assert.deepEqual(scope('documented'),[37828,37828,0]);
+ assert.deepEqual(scope('pending'),[84917,0,84917]);
  assert.equal(sample({role:'ND',status:'documented'}).length,0);
  assert.equal(totals(sample({role:'LW',pid:212702,mid:194654})).documented,60);
  assert.equal(sample({mid:194692,pid:184686})[0].segments[0][0],'CB0');
- assert.equal(sample({status:'video'}).length,342);
+ assert.equal(sample({status:'video'}).length,387);
  for(const r of sample({status:'video'})){
   assert.ok(r.doc.sources.every(u=>u.startsWith('https://www.youtube.com/watch?v=')&&u.includes('&t=')));
   if(r.doc.check||r.doc.clockIssue||[31875,18408].includes(r.p.pid)&&r.doc.unit){
@@ -178,7 +178,7 @@ test('Líneas defensivas · solo se acredita la nueva revisión y se preservan l
   const t=totals(sample({status}));
   assert.deepEqual([t.minutes,t.documented,t.pending],[min,doc,pend]);
  }
- assert.equal(totals(all.filter(r=>!r.doc?.unit&&!r.doc?.wave)).documented,22892);
+ assert.equal(totals(all.filter(r=>!r.doc?.unit&&!r.doc?.wave&&!r.doc?.attack)).documented,22892);
  assert.deepEqual(rows.filter(r=>r.doc.change).map(r=>r.p.pid),[182725]);
  assert.equal(sample({status:'switch',mid:194640}).length,5);
  assert.equal(sample({status:'switch',mid:194684,pid:63446}).length,1);
@@ -204,7 +204,7 @@ test('Bandas y medios · cuantías y márgenes de las permutas posibles',()=>{
  for(const [status,min,doc,pend] of [['wave',6996,6540,456],['flanks',6082,5732,350],['middle',914,808,106],['wideSubs',234,193,41]]){
   const t=totals(sample({status}));assert.deepEqual([t.minutes,t.documented,t.pending],[min,doc,pend]);
  }
- assert.equal(totals(all.filter(r=>!r.doc?.wave)).documented,28364);
+ assert.equal(totals(all.filter(r=>!r.doc?.wave&&!r.doc?.attack)).documented,28364);
  assert.equal(totals(rows.filter(r=>r.doc.clockIssue)).pending,269);
  for(const r of rows){
   assert.ok(r.bins?.length===18&&r.doc.starts.length>=3);
@@ -240,4 +240,14 @@ test('Inicios de tres · tres orígenes distintos, ninguna reasignación de pues
  assert.deepEqual([n,mids],[70,42]);
  assert.equal(totals(sample({mid:194660,pid:31825,role:'CB'})).minutes,0);
  assert.equal(totals(sample({mid:194660,pid:31825,role:'DM'})).minutes,67);
+});
+test('Ataque · lados cruzados en Goa y Bengaluru y saldos separados',()=>{
+ const r=sample({status:'attack'}),t=totals(r);
+ assert.deepEqual([r.length,new Set(r.map(x=>x.mid)).size,new Set(r.map(x=>x.p.pid)).size,t.minutes,t.documented,t.pending],[45,19,27,2978,2924,54]);
+ assert.equal(totals(all.filter(x=>!x.doc?.attack)).documented,34904);
+ assert.deepEqual(r.filter(x=>x.doc.change).map(x=>x.p.pid),[157105]);
+ for(const [pid,seq]of [[157105,[['RW',45],['ND',3],['LW',12],['ND',1]]],[192321,[['ND',2],['RW',42]]],[229288,[['LW',29]]]]){
+  assert.deepEqual(sample({mid:194659,pid})[0].segments.map(s=>s.slice(0,2)),seq);
+ }
+ assert.ok(r.every(x=>x.bins?.length===18&&x.doc.starts.length>=3));
 });

@@ -62,6 +62,9 @@ body.room{overflow:hidden;background:#071c28}
 body:not(.room) .stage:has(details[open]){position:static}
 #roomIntro,#extraRows:empty{display:none}
 .room .stage:has(#screen:empty) #roomIntro{display:grid;place-items:center;height:40vh;text-align:center;background:#0e3543;font-size:clamp(17px,2vw,28px);border-radius:12px;margin-top:14px;padding:20px}
+#access textarea{font:15px/1.45 system-ui;width:100%;height:180px;border:0;border-radius:8px;padding:12px;color:#082c3a;background:#f3fafb}
+#access a,#boardLink{color:#ffdd89}#access{padding-block:10px;border-top:1px solid #447781}#access summary{cursor:pointer;font-weight:700}
+#access .pick{display:block;color:white}#access p{overflow-wrap:anywhere}#access .bar{margin-top:10px}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="switchView" href="?view=goals" style="color:#ffda74">Ver goles</a><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
 <main><small>ISL · SOLO LIGA · 2026/27</small><h1>Cortes de balón parado</h1>
@@ -74,6 +77,7 @@ body:not(.room) .stage:has(details[open]){position:static}
 <div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><details id="pendingReview" hidden></details><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="uncovered" hidden></details><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
 <div class="layout"><section class="stage">
 <div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Sin anuncios · mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
+<p class="fine"><a id="boardLink" href="pizarra-goa.html?gol=194669-67">▶ Pizarra de Goa · 25 goles sin anuncios</a> · Datos animados, sin imágenes de TV</p>
 <p class="fine" id="modeInfo">YouTube puede mostrar anuncios.</p>
 <details id="setup"><summary>Preparar la sesión <span id="sourceBreakdown"></span></summary>
 <p id="sourceNote" class="fine" role="status"></p>
@@ -83,6 +87,15 @@ body:not(.room) .stage:has(details[open]){position:static}
 <div id="accountOption"><label><input type="checkbox" id="useAccount"> Usar el reproductor estándar de YouTube en esta página</label>
 <p class="fine">Opcional si tienes Premium. Al reproducir, YouTube podrá usar cookies y reconocer tu sesión si el navegador lo permite. En Safari puede ser necesario abrir la jugada en la aplicación con tu cuenta. Al recargar se recupera el modo de privacidad. <a id="accountHelp" rel="noopener" target="_blank">Ayuda de YouTube</a></p></div>
 </details>
+<details id="access"><summary>Solicitar grabaciones y vincular clips</summary>
+<p class="fine">Puedes pedir permiso gratuito a la <a href="https://www.indiansuperleague.com/contact-us" target="_blank" rel="noopener">ISL</a> en media@theindiansuperleague.com. El borrador prioriza los dos córneres pendientes. Revísalo y añade tu firma. FA360 no envía la solicitud.</p>
+<textarea readonly id="letter" aria-label="Solicitud en inglés"></textarea>
+<div class="bar"><button id="copyLetter">Copiar solicitud</button><button id="clipSheet">CSV de cortes por solicitar</button></div>
+<small id="copied" role="status"></small>
+<p class="fine">El CSV recoge solo cortes de la selección que dependen de YouTube. Los tiempos corresponden a esa edición. Si recibes clips autorizados, usa el nombre exacto del CSV para cada MP4 de hasta 30 segundos. Comprueba la jugada antes de proyectar.</p>
+<label class="pick">Vincular varios clips autorizados<input type="file" accept="video/mp4" multiple id="clipFiles"></label>
+<p class="fine" id="clipReport" role="status"></p>
+<p class="fine">Los archivos permanecen en el dispositivo durante esta sesión. Al vincularlos se activa el modo local. Para un partido completo usa el apartado siguiente.</p></details>
 <details id="libraryFiles"><summary>Vincular grabación para goles y balón parado</summary>
 <p class="fine">Selecciona una copia autorizada del mismo montaje de la retransmisión, sin cortes internos. Si el mismo instante aparece más tarde en tu archivo, suma la diferencia en segundos. Si aparece antes, réstala.</p>
 <label class="pick">Vincular varios partidos del dispositivo<input type="file" multiple accept="video/*" id="batch"></label>
@@ -101,4 +114,4 @@ body:not(.room) .stage:has(details[open]){position:static}
 <details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
 <details><summary>Cómo interpretar la cobertura</summary><p id="coverageText" class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Los intervalos son aproximados. Las nuevas ventanas usan el acta y muestras de vídeo separadas diez segundos. Las referencias sin un saque independiente identificado quedan fuera de la cola. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Jugadas de la selección</h2><label><input id="timed" type="checkbox" checked> Solo acciones con corte</label></div><div id="rows"></div></section></div></main>
-<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261225g-isl"></script></html>
+<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261225h-isl"></script></html>

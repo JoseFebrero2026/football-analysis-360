@@ -1,9 +1,12 @@
+import {draft,bindClips} from './isl-clip-request.js';
 import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25g";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
+const showAccess=location.hash==="#access"||query.get("panel")==="access";
+if(showAccess)$("access").open=true;
 let goalMode=query.get("view")==="goals";
 const selectRows=(...args)=>(goalMode?goals:actions)(...args);
 const actionName=r=>goalMode?"Gol":matchesKind(r,"CornerGoal")?"Gol tras córner":kinds[r.situation];
@@ -29,6 +32,11 @@ function configureView(){
  $("coverageText").textContent="Cada gol se asigna al equipo que suma el tanto, incluso en propia puerta. Los minutos son del partido. Los intervalos se estiman por narración o por el reloj y las imágenes de la emisión. Desmarca «Solo acciones con corte» para ver también los goles registrados sin tiempo de vídeo.";
 }
 configureView();
+$("letter").value=draft;
+$("copyLetter").onclick=async()=>{
+ try{await navigator.clipboard.writeText(draft);$("copied").textContent="Solicitud copiada."}
+ catch{$("letter").focus();$("letter").select();$("copied").textContent="Selecciona Copiar en el menú del dispositivo."}
+};
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
 const label=r=>r.key==="194672-s_1pJSG9"?"72′ · Falta de Gogoi · remate de Ajaraie":r.key==="194672-s_0t3Uk5"?"5′ · Córner en corto de NorthEast · rematador en revisión":r.key==="194684-s_2mQQLd"?"49′ · Primer córner de Mumbai · Puipuia · Remate de "+r.playerName:r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
@@ -688,7 +696,7 @@ async function init(){
    const recording=recordings.get(r.match.id);
    const times=recording?.cuts.get(r.key);
    const file=localFiles.get(r.key)||(times?{...recording,times,full:true}:null);
-   if(file){r.times=file.times;r.local=file}
+   if(file){r.referenceStart=r.times?.[0];r.times=file.times;r.local=file}
   }
   const rows=allRows.filter(r=>goalMode?(!field("side")||r.side===field("side")):matchesKind(r,field("kind")));
   const available=playlist(allRows.filter(r=>!presentation||r.local));
@@ -712,8 +720,10 @@ async function init(){
   // Keep the sporting list in fixture order, then by time for consecutive clips.
   rows.sort((a,b)=>b.match.date.localeCompare(a.match.date)||(a.times?.[0]??Infinity)-(b.times?.[0]??Infinity));
   const own=presentation;
-  queue=playlist(own?rows.filter(r=>r.local):rows);
+  // Local clips all start at zero. Preserve the broadcast order within a fixture.
+  queue=playlist(own?rows.filter(r=>r.local):rows).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.match.id.localeCompare(b.match.id)||(a.referenceStart??a.times[0])-(b.referenceStart??b.times[0]));
   preparation(rows);
+  bindClips(rows,localFiles,()=>{presentation=true;render()});
   showUncovered(matches,rows,queue);
   const shots=rows.filter(r=>r.minute!=null).length;
   const extras=rows.length-shots,covered=matches.filter(m=>m.shots).length;
@@ -756,7 +766,7 @@ async function init(){
     }else{bar.append(a);if(r.video)bar.append(browserCopy(link(r)))}
    }
    node.append(bar);
-   if(!club){$("rows").append(node);if(r.key===focus)focused=node;continue}
+   if(!club&&!r.local){$("rows").append(node);if(r.key===focus)focused=node;continue}
    if(r.local?.full){
     node.append(el("small","Grabación propia · "+r.local.name));
    }else if(r.local){
@@ -876,5 +886,6 @@ async function init(){
   probe.preload="metadata";probe.src=url;
  };
  render(query.get("event"));
+ if(showAccess)$("access").scrollIntoView({block:"start"});
 }
 init().catch(()=>{$("summary").textContent="No se pudo cargar la videoteca. Vuelve a abrir la página."});
