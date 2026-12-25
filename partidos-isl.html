@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Partidos completos · FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225k"></script>
+<title>Partidos completos · FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225p"></script>
 <script>
 const route=new URLSearchParams(location.search);
 if(route.get("view")!=="full"){
@@ -14,6 +14,9 @@ if(route.get("view")!=="full"){
 .browserCopy input{width:100%;display:block;font:16px system-ui;padding:8px}
 #day{font:inherit;display:block;width:100%;max-width:100%;min-height:44px;padding:8px;border:1px solid #aec5ce;background:white;color:#124b59;border-radius:8px}
 #list .bar,#future .bar{min-width:0;max-width:100%}
+#requestBox{background:white;border-inline-start:5px solid #ffc859;border-radius:10px;padding:18px;margin-block:18px;overflow-wrap:anywhere}
+#requestBox h2{margin:0;font-size:20px}#requestBox textarea{width:100%;min-height:245px;color:#102c40;background:#f4f9fb;font:15px/1.5 system-ui;border:1px solid #aec5ce;border-radius:8px;padding:12px;margin-block:12px;text-align:left}
+#requestBox .bar{justify-content:flex-start}.request{background:#fff;color:#124b59}#list button{white-space:normal;overflow-wrap:anywhere}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="videoteca-abp.html">▶ Cortes de balón parado</a></nav></header>
 <main><small>INDIAN SUPER LEAGUE · 2026/27</small><h1>Partidos completos y directos</h1>
@@ -22,16 +25,42 @@ if(route.get("view")!=="full"){
 <label>Fecha del partido<input type="date" id="day"></label><button id="clear">Ver toda la liga</button>
 <a href="https://www.youtube.com/@IndianSuperLeague/streams" target="_blank" rel="noopener">Canal oficial ↗</a></div>
 <p>«Ver partido» reproduce aquí. Si se abre la app de YouTube, usa «Copiar para Safari» y pega el enlace en la barra de direcciones. El navegador puede mostrar anuncios.</p>
-<div id="viewer" hidden></div><p id="count" role="status">Cargando calendario…</p>
+<section id="requestBox" hidden aria-labelledby="requestHeading">
+<div class="bar"><h2 id="requestHeading">Solicitud de grabación sin coste</h2><button type="button" class="request" id="dismissRequest">Cerrar</button></div>
+<p><strong id="requestMatch"></strong></p>
+<p>Texto en inglés para solicitar permiso de análisis privado. Revisa las condiciones y añade tu firma. No se envía ningún mensaje.</p>
+<p id="requestReview" hidden><a href="progresion-isl.html#corners">Ver la revisión de ambos córneres</a></p>
+<textarea id="requestText" lang="en" dir="ltr" aria-label="Solicitud en inglés" readonly></textarea>
+<div class="bar"><button id="copyRequest" type="button">Copiar solicitud</button><a href="https://www.indiansuperleague.com/contact-us" target="_blank" rel="noopener">ISL · media@theindiansuperleague.com</a><span id="copyState" role="status"></span></div>
+</section>
+<div id="viewer"  hidden></div><p id="count" role="status">Cargando calendario…</p>
 <details id="upcoming" open><summary id="next"></summary><div id="future"></div></details>
 <div id="list"></div></main>
 <script type="module">
+import {matchRequest} from "./fa360/isl-clip-request.js?v=20261225p";
 import {browserCopy} from "./fa360/browser-link.js";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const club=$("club"),range=$("range"),viewer=$("viewer");
 let games=[],selected="",stamp="";
 function close(){viewer.replaceChildren();viewer.hidden=true;selected=""}
+let lastTrigger;
+function dismiss(){
+ $("requestBox").hidden=true;$("requestText").value="";$("copyState").textContent="";
+}
+$("dismissRequest").onclick=()=>{dismiss();if(lastTrigger?.isConnected)lastTrigger.focus()};
+$("copyRequest").onclick=async()=>{
+ const field=$("requestText"),value=field.value;
+ if(!value)return;
+ try{
+  await navigator.clipboard.writeText(value);
+  if(field.value===value)$("copyState").textContent="Solicitud copiada.";
+ }catch{
+  if(field.value!==value)return;
+  field.focus();field.select();field.setSelectionRange(0,value.length);
+  $("copyState").textContent="Texto seleccionado. Mantén pulsado y elige Copiar.";
+ }
+};
 function row(m){
  const title=m.home+" – "+m.away,card=node("article",""),info=node("div","");
  info.append(node("small",m.date.split("-").reverse().join("/")),node("strong",title));
@@ -41,7 +70,7 @@ function row(m){
  const link=()=>{const a=node("a","YouTube ↗");a.href=url;a.target="_blank";a.rel="noopener";return a};
  const btn=node("button",m.replay?"▶ Ver partido":"▶ Ver emisión");
  btn.onclick=()=>{
-  close();selected=m.video;viewer.hidden=false;
+  dismiss();close();selected=m.video;viewer.hidden=false;
   const frame=document.createElement("iframe"),exit=node("button","Cerrar");
   exit.onclick=close;frame.title=title;frame.allowFullscreen=true;
   frame.allow="autoplay; encrypted-media; picture-in-picture";
@@ -51,7 +80,19 @@ function row(m){
   viewer.append(bar,frame,link(),node("small"," · YouTube puede mostrar publicidad."));
   viewer.scrollIntoView({block:"start"});
  };
- const controls=node("div","");controls.className="bar";controls.append(btn,browserCopy(url),link());card.append(controls);return card;
+ const controls=node("div","");controls.className="bar";controls.append(btn,browserCopy(url),link());
+ const draft=matchRequest(m);
+ if(draft){
+  const request=node("button","Solicitar grabación");request.className="request";request.setAttribute("aria-controls","requestBox");
+  request.onclick=()=>{
+   close();lastTrigger=request;$("copyState").textContent="";
+   $("requestMatch").textContent=title+" · "+m.date+" · ISL "+draft.id;
+   $("requestText").value=draft.text;$("requestReview").hidden=!draft.check;
+   $("requestBox").hidden=false;$("dismissRequest").focus({preventScroll:true});$("requestBox").scrollIntoView({block:"start"});
+  };
+  controls.append(request);
+ }
+ card.append(controls);return card;
 }
 function render(){
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata"}).format(new Date());
@@ -59,7 +100,8 @@ function render(){
  const all=games.filter(m=>(!day||day===m.date)&&(!club.value||m.home===club.value||m.away===club.value));
  const past=all.filter(m=>m.date<=today).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,+range.value||all.length);
  const future=all.filter(m=>m.date>today&&m.video).sort((a,b)=>a.date.localeCompare(b.date));
- $("count").textContent=past.filter(m=>m.video).length+" de "+past.length+" partidos hasta hoy con enlace · "+past.filter(m=>m.video&&m.replay).length+" repeticiones · Hora de India · Revisión "+stamp;
+ const links=past.filter(m=>m.video).length,replays=past.filter(m=>m.video&&m.replay).length;
+ $("count").textContent=links+" de "+past.length+(past.length===1?" partido hasta hoy con enlace":" partidos hasta hoy con enlace")+" · "+replays+(replays===1?" repetición":" repeticiones")+" · Hora de India · Revisión "+stamp;
  if(day&&!all.length)$("count").textContent="Sin partidos para esta fecha y equipo. Pulsa «Ver toda la liga» para borrar los filtros.";
  if(day&&all.length&&!past.length)$("count").textContent=future.length?"Emisiones previstas para esa fecha.":"Partido previsto · enlace pendiente.";
  $("next").textContent="Próximas emisiones con enlace ("+future.length+")";
@@ -67,8 +109,8 @@ function render(){
  $("future").replaceChildren(...future.map(row));$("list").replaceChildren(...past.map(row));
  $("back").href="videoteca-abp.html?team="+encodeURIComponent(club.value)+"&scope="+(range.value==="0"?"all":"last"+range.value);
 }
-club.onchange=range.onchange=$("day").onchange=()=>{close();render()};
-$("clear").onclick=()=>{close();club.value="";range.value="0";$("day").value="";render()};
+club.onchange=range.onchange=$("day").onchange=()=>{dismiss();close();render()};
+$("clear").onclick=()=>{dismiss();close();club.value="";range.value="0";$("day").value="";render()};
 async function refresh(){
  try{
  const r=await fetch("./data/verified/isl-streams.json",{cache:"no-store"});
@@ -82,7 +124,10 @@ async function refresh(){
  if([...club.options].some(o=>o.value===q.get("team")))club.value=q.get("team");
  if(/^last[1356]$/.test(q.get("scope")))range.value=q.get("scope").slice(4);
  const fixed=games.find(m=>m.id===q.get("scope"));
- if(fixed)$("day").value=fixed.date;
+ if(fixed){
+  $("day").value=fixed.date;
+  if(club.value!==fixed.home&&club.value!==fixed.away)club.value=fixed.home;
+ }
  }
  render();
  }catch{$("count").textContent=games.length?"Se conserva el último calendario disponible.":"No se pudo cargar el calendario. Consulta el canal oficial."}
