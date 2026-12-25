@@ -108,7 +108,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
     scope=id;fixtureDay=null;view='tactics';draw();
     one('.fa-tactics')?.scrollIntoView({block:'start'});
    };
-   import('./isl-team-fields.js?v=209e').then(({showTactics})=>{
+   import('./isl-team-fields.js?v=209f').then(({showTactics})=>{
     if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games,chooseMatch},{tr,lang,day},fieldState);
    }).catch(()=>{fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
   }

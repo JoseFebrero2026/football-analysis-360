@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fromReports,record,leagueOverview} from '../fa360/isl-summary.js';
+import {selectedRows,compose,shotPoint,fullStudy,filterShots} from '../fa360/isl-team-tactics.js';
+const get=file=>JSON.parse(readFileSync(new URL('../'+file,import.meta.url)));
+const verified=name=>get('data/verified/isl-'+name+'.json');
+const results=fromReports(verified('goal-events-2026-12-22'));
+const teams=leagueOverview(results).teams;
+const mapCatalog=verified('player-map-catalog'),studyCatalog=verified('match-study-catalog');
+const advanced=verified('advanced-spatial-2026-12-16');
+const docs=Object.fromEntries(mapCatalog.matches.map(m=>[m.id,get(m.path)]));
+function study(t,scope='all'){
+ const selection=selectedRows({results,team:t.id,games:record(t,scope).games,mapCatalog,studyCatalog});
+ const mapEvidence=Object.fromEntries(selection.matches.filter(r=>r.mapId).map(r=>[r.mapId,docs[r.mapId]]));
+ return compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
+}
+import {validatePhases,attachPhases,comparison} from '../fa360/isl-phases.js';
+const doc=verified('team-phases-2026-12-22'),ledger=validatePhases(doc);
+const goa=teams.find(t=>t.id==='496');
+const panel=(m,phase,key)=>comparison(m,phase).find(r=>r.key===key);
+test('ISL · 62 actas, coberturas separadas, situaciones y dos correcciones de córner',()=>{
+ let shots=0,classified=0,extras=0,located=0,corners=0,fast=0,set=0,networks=0;
+ for(const t of teams){
+  const m=attachPhases(study(t),ledger);
+  assert.equal(m.phaseGames.length,t.played);
+  assert.equal(m.shotsFor.matchIds.length,t.played);
+  assert.equal(m.coverage.shotCount,t.played);
+  assert.equal(new Set(m.shotsAgainst.matchIds).size,t.played);
+  classified+=m.coverage.classifiedCount;
+  networks+=m.passing.matchIds.length;
+  const extra=m.shotsFor.events.filter(e=>e.isl);
+  assert.ok(extra.every(e=>e.teamId===t.id&&e.xg===null));
+  extras+=extra.length;located+=extra.filter(shotPoint).length;
+  shots+=panel(m,'attack','shots').values[0]*t.played;
+  corners+=panel(m,'set','corners').values[0]*t.played;
+  fast+=filterShots(m.shotsFor,'break').length;
+  set+=filterShots(m.shotsFor,'set').length;
+  assert.equal(panel(m,'break','shots').n,m.coverage.classifiedCount);
+  assert.equal(panel(m,'attack','xg').n,m.phaseGames.filter(g=>!g.sides.some(s=>s.penalties)).length);
+ }
+ assert.deepEqual([Math.round(shots),classified,networks,extras,located,Math.round(corners),fast,set],[1787,106,106,273,261,594,74,357]);
+});
+test('Goa · 22/12, los datos sin tipo de jugada no se convierten en ceros',()=>{
+ const m=attachPhases(study(goa,'1'),ledger);
+ assert.deepEqual(panel(m,'attack','shots').values,[16,21]);
+ assert.deepEqual(panel(m,'defence','on').values,[5,7]);
+ assert.deepEqual(panel(m,'attack','xg').values,[1.38,1.69]);
+ assert.deepEqual(panel(m,'set','corners').values,[6,9]);
+ assert.deepEqual(panel(m,'set','shots').values,[null,null]);
+ assert.deepEqual(panel(m,'break','goals').values,[null,null]);
+ assert.deepEqual([m.shotsFor,m.shotsAgainst].map(g=>filterShots(g,'target').length),[7,5]);
+ assert.equal(m.shotsFor.xg,null);
+ assert.equal(m.passing.available,false);
+ assert.equal(shotPoint({x:60,y:null}),null);
+});
+test('ISL · rechaza eventos duplicados, equipos ajenos, marcador distinto y enlaces externos',()=>{
+ for(const change of [f=>f.events.push(f.events[0]),f=>f.events[0][1]='999',f=>f.sides[0].gf++,f=>f.espn='https://example.org']){
+  const data=structuredClone(doc);change(data.matches.at(-1));assert.throws(()=>validatePhases(data));
+ }
+ const m=study(goa,'1');m.covered[0].score=[0,0];
+ assert.equal(attachPhases(m,ledger).phaseGames.length,0);
+});

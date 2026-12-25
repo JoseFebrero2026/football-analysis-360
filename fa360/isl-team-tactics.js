@@ -6,6 +6,7 @@ import {validateMatchStudyCatalog} from './match-study-catalog.js';
 import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from './isl-advanced-spatial-engine.js';
 import {shotSet} from './isl-shot-filter.js';
 
+import {validatePhases,attachPhases,setPiece,fastBreak} from './isl-phases.js';
 const files=new Map();
 function memo(key,load){
  if(!files.has(key))files.set(key,load().catch(error=>{files.delete(key);throw error}));
@@ -74,10 +75,11 @@ export function documentedFixtures(input,mapCatalog,advanced){
 }
 export async function loadTactics(input){
  const optional=p=>p.catch(()=>null);
- const [mapCatalog,studyCatalog,advanced]=await Promise.all([
+ const [mapCatalog,studyCatalog,advanced,phases]=await Promise.all([
   optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
   optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
-  optional(memo('events',advancedBatch))
+  optional(memo('events',advancedBatch)),
+  optional(memo('phases',async()=>validatePhases(await read('./data/verified/isl-team-phases-2026-12-22.json'))))
  ]);
  const selection=selectedRows({...input,mapCatalog,studyCatalog});
  const mapEvidence={};
@@ -88,18 +90,23 @@ export async function loadTactics(input){
  const resolved=await Promise.allSettled(jobs);
  const model=compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
  model.documented=documentedFixtures(input,mapCatalog,advanced);
- model.failed=!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
+ attachPhases(model,phases||[]);
+ model.failed=!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
  return model;
 }
 export function filterShots(group,key){
  if(!group.available)return null;
- if(key==='target')return shotSet(group.events,true).rows;
- if(key==='set')return group.events.filter(s=>['FromCorner','FreeKick','SetPiece','ThrowInSetPiece','Penalty'].includes(s.situation));
+ if(key==='target'){
+  const rows=shotSet(group.events.filter(s=>!s.isl),true).rows;
+  return rows&&rows.concat(group.events.filter(s=>s.isl&&s.onTarget));
+ }
+ if(key==='break')return group.events.filter(fastBreak);
+ if(key==='set')return group.events.filter(setPiece);
  if(key==='corner')return group.events.filter(s=>s.situation==='FromCorner');
  return group.events;
 }
 export function shotPoint(event){
- return event.x<50?null:[(100-event.y)*6.8,(100-event.x)*10.5];
+ return !Number.isFinite(event.x)||!Number.isFinite(event.y)||event.x<50?null:[(100-event.y)*6.8,(100-event.x)*10.5];
 }
 export function fullStudy(selection,language){
  return './analisis-partidos.html?'+new URLSearchParams({league:selection.competition,season:selection.season,team:selection.teamName,

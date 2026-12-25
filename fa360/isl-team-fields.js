@@ -1,4 +1,5 @@
-import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js';
+import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209f';
+import {comparison} from './isl-phases.js';
 import {shotCode} from './isl-shot-filter.js';
 
 const svg=(name,props={},text)=>{
@@ -110,6 +111,69 @@ function paintNetwork(title,network,player,selectPlayer){
  return {root,links,rows,nodes};
 }
 
+function phasePanel(m,state,tr,format,change){
+ const panel=html('section',null,'fa-card fp-panel'),nav=html('div',null,'fp-nav'),body=html('div');
+ const phases={
+  attack:tr('Ataque','Attack','Attaque','Angriff','الهجوم'),
+  defence:tr('Defensa','Defence','Défense','Abwehr','الدفاع'),
+  break:tr('Transiciones','Transitions','Transitions','Umschalten','التحولات'),
+  set:tr('Balón parado','Set pieces','Phases arrêtées','Standards','الكرات الثابتة')
+ };
+ const names={
+  goals:tr('Goles sin penaltis','Non-penalty goals','Buts hors penalty','Tore ohne Elfmeter','أهداف دون جزاء'),
+  xg:'xG',xga:'xGA',shots:tr('Remates','Shots','Tirs','Schüsse','تسديدات'),
+  target:tr('A puerta','On target','Cadrés','Aufs Tor','على المرمى'),
+  possession:tr('Posesión','Possession','Possession','Ballbesitz','الاستحواذ'),
+  pass:tr('Precisión de pase','Pass accuracy','Précision des passes','Passquote','دقة التمرير'),
+  crosses:tr('Centros','Crosses','Centres','Flanken','عرضيات'),
+  completed:tr('Pases completados','Completed passes','Passes réussies','Angekommene Pässe','تمريرات مكتملة'),
+  conceded:tr('GC sin penaltis','Non-penalty GA','Buts subis hors penalty','Gegentore ohne Elfmeter','أهداف مستقبلة دون جزاء'),
+  faced:tr('Remates recibidos','Shots faced','Tirs subis','Schüsse gegen','تسديدات ضد'),
+  on:tr('A puerta recibidos','On target faced','Cadrés subis','Aufs eigene Tor','على مرمانا'),
+  tackles:tr('Entradas','Tackles','Tacles','Tacklings','تدخلات'),
+  interceptions:tr('Intercepciones','Interceptions','Interceptions','Abgefangene Bälle','اعتراضات'),
+  clearances:tr('Despejes','Clearances','Dégagements','Klärungen','تشتيت'),
+  saves:tr('Paradas','Saves','Arrêts','Paraden','تصديات'),
+  corners:tr('Córneres revisados','Reviewed corners','Corners revus','Geprüfte Ecken','ركنيات مراجعة'),
+  after:tr('Remates tras córner','Shots from corners','Tirs sur corner','Abschlüsse nach Ecke','تسديدات من ركنيات')
+ };
+ const legends=[m.teamName,tr('Rivales','Opponents','Adversaires','Gegner','المنافسون')];
+ if(m.phaseGames.length===1&&m.covered.length===1){
+  const r=m.covered[0];legends[1]=m.teamId===r.homeId?r.away:r.home;
+ }
+ const key=html('div',null,'fp-key');
+ legends.forEach((name,i)=>key.append(html('b',name+(m.covered.length===1&&m.phaseGames[0]?.sides[i].shape?' · '+m.phaseGames[0].sides[i].shape:''))));
+ key.append(html('small',tr('Por partido · cobertura por indicador','Per match · coverage per metric','Par match · couverture par indicateur','Pro Spiel · Abdeckung je Kennzahl','لكل مباراة · تغطية كل مؤشر')));
+ for(const [id,title] of Object.entries(phases)){
+  const b=button(title,()=>{select(id);change(id==='break'||id==='set'?id:'all')});
+  b.dataset.phase=id;nav.append(b);
+ }
+ panel.append(nav,key,body);
+ function select(id){
+  state.phase=id;
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.phase===id));
+  const grid=html('div',null,'fp-stats');body.replaceChildren(grid);
+  for(const {key:k,n,values,percent} of comparison(m,id)){
+   const cell=html('div'),head=html('div');cell.dataset.stat=k;
+   head.append(html('b',names[k]),html('small',n+'/'+m.selection.count));cell.append(head);
+   if(!n)cell.append(html('small','N/D'));
+   else values.forEach((v,i)=>{
+    const track=html('div'),fill=html('i'),label=html('strong',format(v,percent?1:2)+(percent?' %':''));
+    label.setAttribute('aria-label',legends[i]+' · '+label.textContent);
+    fill.style.width=(100*v/(percent?100:Math.max(...values)||1))+'%';
+    const axis=html("span");axis.append(fill);track.append(axis,label);cell.append(track);
+   });
+   grid.append(cell);
+  }
+  const note=id==='break'?tr('Solo contraataques que acaban en remate, a favor y en contra.','Only counters ending in shots, for and against.','Contres avec tir, pour et contre.','Nur Konter mit Abschluss auf beiden Seiten.','هجمات مرتدة بتسديدة للفريق وضده فقط.'):
+   id==='set'?tr('Córneres revisados por separado. Remates de córner, falta y saque de banda, sin penaltis.','Corners reviewed separately. Shots from corners, free kicks and throws, excluding penalties.','Corners vérifiés séparément. Tirs sur corner, coup franc et touche, hors penalty.','Ecken separat geprüft. Abschlüsse nach Ecken, Freistößen und Einwürfen ohne Elfmeter.','ركنيات مراجعة منفصلة. تسديدات الركنيات والمخالفات والتماس دون جزاء.'):
+   tr('ISL · xG de FotMob solo en partidos sin penaltis para ambos equipos.','ISL · FotMob xG only for games with no penalties by either side.','ISL · xG FotMob sur les matchs sans penalty.','ISL · FotMob-xG nur für Spiele ohne Elfmeter.','ISL · أهداف متوقعة من FotMob للمباريات دون جزاء للفريقين.');
+  body.append(html('small',note));
+ }
+ select(state.phase||'attack');
+ return {panel,select};
+}
+
 export async function showTactics(host,input,{tr,lang,day},state){
  const loading=tr('Comprobando campogramas…','Checking pitch maps…','Vérification des cartes…','Feldkarten werden geprüft…','جارٍ التحقق من الخرائط');
  const retry=()=>button(tr('Reintentar','Retry','Réessayer','Erneut versuchen','إعادة المحاولة'),()=>showTactics(host,input,{tr,lang,day},state));
@@ -171,10 +235,14 @@ export async function showTactics(host,input,{tr,lang,day},state){
  if(m.heat.available)paintActivity(heat,activity,m.heat);
  const filterLabel=tr('Remates','Shots','Tirs','Schüsse','التسديدات');
  const choices=[['all',tr('Todos los remates','All shots','Tous les tirs','Alle Schüsse','كل التسديدات')],['target',tr('A portería','On target','Cadrés','Aufs Tor','على المرمى')],
-  ['set',tr('Balón parado','Set pieces','Phases arrêtées','Standards','كرات ثابتة')],['corner',tr('Tras córner','From corners','Sur corner','Nach Ecke','من ركنية')]];
- const events=pick(filterLabel,choices,value=>{state.shots=value;drawShots()});
+  ['break',tr('Contraataque','Fast break','Contre','Konter','هجمة مرتدة')],['set',tr('Balón parado','Set pieces','Phases arrêtées','Standards','كرات ثابتة')],['corner',tr('Tras córner','From corners','Sur corner','Nach Ecke','من ركنية')]];
+ const events=pick(filterLabel,choices,value=>{state.shots=value;
+  phases.select(value==='corner'?'set':['set','break'].includes(value)?value:state.phase==='defence'?'defence':'attack');
+  drawShots()});
  events.value=state.shots||'all';events.disabled=!m.coverage.shotCount;
  selectors.append(html('small',tr('Cobertura por gráfico · partidos con datos / seleccionados','Chart coverage · matches with data / selected','Couverture · matchs documentés / sélectionnés','Abdeckung · erfasst / ausgewählt','التغطية · مباريات موثقة / مختارة')),events);
+ const phases=phasePanel(m,state,tr,format,value=>{events.value=state.shots=value;drawShots()});
+ selectors.before(phases.panel);
  const titles=[tr('Remates a favor','Shots for','Tirs pour','Eigene Schüsse','تسديدات الفريق'),tr('Remates en contra','Shots against','Tirs contre','Gegnerische Schüsse','تسديدات الخصم')];
  const goals=tr('goles','goals','buts','Tore','أهداف');
  const groups=[m.shotsFor,m.shotsAgainst];
@@ -183,16 +251,23 @@ export async function showTactics(host,input,{tr,lang,day},state){
   groups.forEach((group,i)=>{
    if(!group.available)return;
    const body=holders[i],rows=filterShots(group,events.value);
-   if(!rows){body.replaceChildren(html('p',notAvailable));return}
+   const n=['set','corner','break'].includes(events.value)?m.coverage.classifiedCount:group.matchIds.length;
+   const badge=body.parentNode.querySelector('.ft-count');
+   badge.textContent=n+'/'+pitchCount;badge.dataset.partial=String(n<pitchCount);
+   if(!rows||!n){body.replaceChildren(html('p',tr('N/D · Sin clasificación de la jugada','N/A · Play type unavailable','N/D · Type indisponible','k. A. · Spielart fehlt','نوع اللعب غير متاح'),'ft-empty'));return}
    const {root}=field(titles[i],true),detail=html('p',null,'ft-detail');
-   const tally=rows.filter(e=>e.goal&&!e.ownGoal).length;
-   const total=rows.reduce((s,e)=>s+e.xg,0);
-   const meta=html('p',rows.length+' '+filterLabel.toLocaleLowerCase(lang())+' · '+tally+' '+goals+' · '+format(total,2)+' xG');
-   const credited=groups[1-i].events.filter(e=>e.ownGoal&&e.goal).length;
+   const ordinary=rows.filter(e=>!e.ownGoal&&e.situation!=='Penalty');
+   const tally=ordinary.filter(e=>e.goal).length;
+   const total=ordinary.every(e=>Number.isFinite(e.xg))?format(ordinary.reduce((s,e)=>s+e.xg,0),2):'N/D';
+   const meta=html('p',rows.filter(e=>!e.ownGoal).length+' '+filterLabel.toLocaleLowerCase(lang())+' · '+tally+' '+goals+' · '+total+' xG '+tr('(goles y xG sin penaltis)','(goals and xG excl. pens)','(buts et xG hors penalty)','(Tore und xG ohne Elfmeter)','(دون جزاء)'));
+   const credited=(group.ownAwarded||0)+groups[1-i].events.filter(e=>e.ownGoal&&e.goal).length;
    if(events.value==='all'&&credited)meta.append(' · +'+credited+' '+tr('en propia puerta','own goal','c. s. c.','Eigentor','هدف عكسي'));
    const initial=tr('Ver rematador y minuto','Shooter and minute','Tireur et minute','Schütze und Minute','المسدد والدقيقة');
    const options=[['',initial]],markers=new Map();let outside=0;
    const explain=(e)=>{
+    if(e.situation==='Penalty'&&e.goal)return tr('Gol de penalti','Penalty goal','But sur penalty','Elfmetertor','هدف جزاء');
+    if(e.outcome==='Block')return tr('Bloqueado','Blocked','Contré','Geblockt','محجوبة');
+    if(e.outcome==='Saved')return tr('A puerta','On target','Cadré','Aufs Tor','على المرمى');
     switch(shotCode(e)){
      case 'B':return tr('Bloqueado','Blocked','Contré','Geblockt','محجوبة');
      case 'L':return tr('Despeje en la línea','Off the line','Sauvé sur la ligne','Auf der Linie','إبعاد من الخط');
@@ -208,7 +283,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
     if(e){
      const a=html('a',day(e.matchDate)+' ↗');a.href=e.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
      const match=m.covered.find(row=>row.date===e.matchDate);
-     detail.append(a,' · '+match.home+' – '+match.away+' · '+e.playerName+' '+e.minuteLabel+' · '+explain(e)+' · '+format(e.xg,2)+' xG');
+     detail.append(a,' · '+match.home+' – '+match.away+' · '+e.playerName+' '+e.minuteLabel+' · '+explain(e)+' · '+(e.xg==null?'N/D':format(e.xg,2))+' xG');
      if(markers.has(id))root.append(markers.get(id));
     }else detail.textContent=tr('Portería arriba · círculo lleno = gol','Goal at top · filled = goal','But en haut · plein = but','Tor oben · gefüllt = Tor','المرمى في الأعلى · دائرة ممتلئة = هدف');
    }
@@ -218,12 +293,14 @@ export async function showTactics(host,input,{tr,lang,day},state){
     if(!pt){outside++;continue}
     const goal=e.goal&&!e.ownGoal,color=i?'#b23146':'#087450';
     const dot=svg('circle',{cx:pt[0],cy:pt[1],r:goal?11:7,fill:goal?color:'#ffffffcc',stroke:color,'stroke-width':3,'data-shot':e.id,'data-player':e.playerId});
+    if(e.isl)dot.setAttribute("stroke-dasharray","5 2");
     interactive(dot,text,()=>focus(e.id));root.append(dot);markers.set(e.id,dot);
    }
    const chooser=pick(initial,options,focus);chooser.disabled=!rows.length;
    detail.setAttribute('aria-live','polite');focus('');
    body.replaceChildren(meta,root,chooser,detail);
-   if(outside)body.append(html('small','↙ '+outside+' · '+tr('Desde campo propio, solo en la lista','Own half, list only','Camp propre, liste seule','Eigene Hälfte, nur Liste','من نصف الملعب الدفاعي، في القائمة فقط')));
+   if(rows.some(e=>e.isl))body.append(html('small',tr('ISL · borde discontinuo, ubicación orientativa','ISL · dashed outline, approximate position','ISL · pointillés, position indicative','ISL · gestrichelt, ungefähre Position','ISL · إطار متقطع، موقع تقريبي')));
+   if(outside)body.append(html('small','↙ '+outside+' · '+tr('Solo en lista por ubicación dudosa o fuera de campo','Unlocated or off chart, list only','Position inconnue ou hors cadre, liste seule','Unklar oder außerhalb, nur Liste','الموقع غير معروف أو خارج الرسم، في القائمة فقط')));
   });
  }
  drawShots();
@@ -275,13 +352,22 @@ export async function showTactics(host,input,{tr,lang,day},state){
   personal.append(body,choose);draw(state.player);
  }
  const sources=html('details',null,'ft-sources');
- sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · PitchAPI · '+pitchCount+' PJ'));
+ sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · ISL / FotMob / ESPN / PitchAPI · '+pitchCount+' PJ'));
  sources.append(html('p',tr('Los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
+ sources.append(html('p',tr('Las cifras de equipo proceden de ISL, las entradas, despejes y paradas de FotMob y ESPN. Los campogramas usan PitchAPI o el acta ISL. ≠ indica diferencias entre proveedores.','Team totals from ISL, tackles, clearances and saves from FotMob and ESPN. Charts from PitchAPI or ISL. ≠ indicates provider differences.','Totaux ISL, tacles, dégagements et arrêts FotMob et ESPN. Cartes PitchAPI ou ISL. ≠ écart entre sources.','Summen ISL, Tacklings, Klärungen und Paraden FotMob und ESPN. Karten PitchAPI oder ISL. ≠ Abweichung.','المجاميع من ISL والتدخلات والتشتيت والتصديات من FotMob وESPN والخرائط من PitchAPI أو ISL. ≠ اختلاف المصادر.')));
  for(const row of m.covered){
   const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');
   a.href=row.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
   const line=html('div');
-  line.append(a,html('span',activity+' '+(row.grid?'✓':'N/D')),html('span',filterLabel+' / '+networkTitle+' '+(row.spatial?'✓':'N/D')));sources.append(line);
+  line.append(a,html('span',activity+' '+(row.grid?'✓':'N/D')),html('span',filterLabel+' '+(row.spatial?'PitchAPI':row.extra?'ISL':'N/D')+' · '+networkTitle+' '+(row.spatial?'✓':'N/D')));
+  if(row.phase){
+   const f=row.phase,links=html('span',f.sides.some(s=>s.differences.length)?'≠ ':'');
+   for(const [name,url] of [['ISL','https://www.indiansuperleague.com/matchcentre/'+f.id],['FotMob',f.fotmob],['ESPN',f.espn]]){
+    const link=html('a',name+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link,' ');
+   }
+   line.append(links);
+  }
+  sources.append(line);
  }
  host.append(sources);host.dataset.ready='true';host.dataset.club=m.teamId;
 }
