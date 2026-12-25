@@ -85,7 +85,12 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   const latest=await evaluate('document.querySelector(".ft-picker").options[1].value');
   await change('.ft-picker',latest);await ready('496');
   assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),7);
-  assert.equal(await evaluate('new URL(location.href).searchParams.get("matchDate")'),'2026-12-09');
+  assert.equal(await evaluate('new URL(location.href).searchParams.get("matchDate")'),'2026-12-13');
   assert.equal(await evaluate('document.querySelector("#fa-scope").value'),latest);
+  assert.match(await evaluate('document.querySelector("[data-field=heat] .ft-body").textContent'),/780/);
+  await send('Emulation.setDeviceMetricsOverride',{width:1366,height:900,mobile:false,deviceScaleFactor:1});
+  const view=await evaluate('(()=>{const b=document.querySelector(".fa-tactics").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
+  const saved=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:view});
+  await fs.writeFile('warehouse-qa/csu16-recovered.png',Buffer.from(saved.data,'base64'));
  },'const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
 });

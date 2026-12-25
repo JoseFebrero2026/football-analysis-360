@@ -1,3 +1,4 @@
+import {validateRecovered,addRecovered,agrees} from './isl-recovered-grids.js';
 import {reviewModel,validateReview} from './isl-transition-review.js';
 // The dashboard owns the selected result rows. Never fill a missing match
 // with an older one from the spatial catalogue.
@@ -64,22 +65,23 @@ export function compose({selection,mapCatalog,studyCatalog,mapEvidence,advanced}
 }
 // Offer documented alternatives explicitly. A late result without coordinates
 // stays selected until the analyst chooses a different match.
-export function documentedFixtures(input,mapCatalog,advanced){
+export function documentedFixtures(input,mapCatalog,advanced,recovered=[]){
  if(!advanced||!mapCatalog)return [];
  return input.results.matches.filter(r=>{
   if(![String(r.home_id),String(r.away_id)].includes(input.team))return false;
   const m=advanced.matches.find(item=>item.date===r.date&&item.home.id===String(r.home_id)&&item.away.id===String(r.away_id));
   if(!m||m.score[0]!==r.home_goals||m.score[1]!==r.away_goals||r.sourceMatchId&&r.sourceMatchId!==m.id)return false;
-  return mapCatalog.matches.some(entry=>entry.id===m.id&&entry.date===m.date&&entry.providerMatchId===m.providerMatchId&&
+  return recovered.some(f=>agrees(f,m))||mapCatalog.matches.some(entry=>entry.id===m.id&&entry.date===m.date&&entry.providerMatchId===m.providerMatchId&&
    entry.teams[0].islClubId===m.home.id&&entry.teams[1].islClubId===m.away.id&&entry.score.every((v,i)=>v===m.score[i]));
  }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 export async function loadTactics(input){
  const optional=p=>p.catch(()=>null);
- const [mapCatalog,studyCatalog,advanced,phases,review]=await Promise.all([
+ const [mapCatalog,studyCatalog,advanced,phases,review,recovered]=await Promise.all([
   optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
   optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
   optional(memo('events',advancedBatch)),
+  optional(memo('recovered',async()=>validateRecovered(await read('./data/verified/isl-recovered-grids-2026-12-25.json')))),
   optional(memo('review',async()=>validateReview(await read('./data/verified/isl-transition-review-2026-12-22.json')))),
   optional(memo('phases',async()=>validatePhases(await read('./data/verified/isl-team-phases-2026-12-22.json'))))
  ]);
@@ -91,10 +93,11 @@ export async function loadTactics(input){
  });
  const resolved=await Promise.allSettled(jobs);
  const model=compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
- model.documented=documentedFixtures(input,mapCatalog,advanced);
+ addRecovered(model,recovered,advanced);
+ model.documented=documentedFixtures(input,mapCatalog,advanced,recovered||[]);
  attachPhases(model,phases||[]);
  model.review=reviewModel(model,review||[]);
- model.failed=!review||!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
+ model.failed=!recovered||!review||!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
  return model;
 }
 export function filterShots(group,key){

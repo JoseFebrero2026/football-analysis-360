@@ -77,3 +77,24 @@ test('ISL · lanzadores de córner y rematadores de contras por perspectiva y pa
  const [player]=phasePlayers(attachPhases(study(goa,'1'),ledger),'set',0);
  assert.match(player.name,/Feuillassier/);assert.equal(player.events.length,4);
 });
+import {addRecovered,validateRecovered} from '../fa360/isl-recovered-grids.js';
+import {documentedFixtures} from '../fa360/isl-team-tactics.js';
+test('ISL · 53 cuadrículas colectivas, conservar puntos sin jugador y eliminar el duplicado de Odisha',()=>{
+ const data=verified('recovered-grids-2026-12-25'),maps=validateRecovered(data);
+ let teamsCovered=0,total=0,raw=0,missing=0;
+ for(const t of teams){
+  const m=study(t);
+  addRecovered(m,maps,advanced);addRecovered(m,maps,advanced);
+  assert.equal(m.coverage.heatCount,m.coverage.shotCount);
+  assert.equal(m.heat.actions,m.heat.field.reduce((a,b)=>a+b,0));
+  teamsCovered+=m.coverage.heatCount;total+=m.heat.actions;
+  raw+=m.players.reduce((a,p)=>a+p.actions,0);missing+=m.covered.reduce((a,r)=>a+(r.unassigned||0),0);
+ }
+ assert.deepEqual([teamsCovered,total,missing,total-raw],[106,72083,348,348]);
+ assert.equal(documentedFixtures({results,team:'496'},mapCatalog,advanced,maps)[0].date,'2026-12-13');
+ const odisha=study(teams.find(t=>t.id==='1499'),'194641');addRecovered(odisha,maps,advanced);
+ assert.equal(odisha.heat.actions,579);assert.equal(odisha.players.filter(p=>p.name==='Mahmoud Eid').length,1);
+ const goaMatch=study(goa,'194651');addRecovered(goaMatch,maps,advanced);
+ assert.equal(goaMatch.heat.actions,852);assert.equal(goaMatch.covered[0].unassigned,22);
+ data.matches[0].sides[0].field[0]++;assert.throws(()=>validateRecovered(data));
+});

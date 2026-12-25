@@ -537,6 +537,8 @@ export async function showTactics(host,input,{tr,lang,day},state){
    paintActivity(body,person,p);
   }
   personal.append(body,choose);draw(state.player);
+  const excluded=m.covered.reduce((v,r)=>v+(r.unassigned||0),0);
+  if(excluded)personal.append(html('p',format(excluded)+' · '+tr('acciones solo en el mapa colectivo','team-only actions','actions collectives non attribuées','nur im Team erfasst','إجراءات جماعية غير منسوبة')));
  }
  moreFields(m,card,tr,day,format);
  for(const id of ['heat','passes','lanes','individual']){
