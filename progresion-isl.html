@@ -325,6 +325,43 @@
       margin-right: 16px;
       font-size: 14px;
     }
+    .agree {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    .agree input {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: #124b59;
+    }
+    #contextNote {
+      margin-bottom: 0;
+    }
+    .tactical {
+      font-size: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .tactical button {
+      font-size: 13px;
+      padding: 7px;
+      background: #eaf4f3;
+      color: #124b59;
+    }
+    #detail td small {
+      display: block;
+      color: #4b6478;
+    }
+    #detail td:nth-child(2) {
+      text-align: left;
+    }
     .return {
       margin-top: 12px;
     }
@@ -392,7 +429,10 @@
   <main>
     <section>
       <div class="filters">
-        <label>Posición<select id="role"></select></label
+        <label>Grupo de posición<select id="role"></select></label>
+        <label>Posición de salida<select id="slot"></select></label>
+        <label>Sistema propio · FotMob<select id="shape"></select></label>
+        <label>Sistema rival · FotMob<select id="opponent"></select></label
         ><label
           >Partidos del equipo<select id="range">
             <option value="0">Toda la liga</option>
@@ -431,6 +471,10 @@
         <label>Localizar por club<select id="club"></select></label
         ><label>Jugador<input id="search" placeholder="Buscar por nombre" /></label>
       </div>
+      <label class="agree"
+        ><input type="checkbox" id="agreement" />Solo si ISL y FotMob coinciden en el sistema propio</label
+      >
+      <p id="contextNote" class="muted"></p>
       <div class="rankbar">
         <label id="rankLabel">Clasificar por<select id="ref"></select></label>
         <p id="why"></p>
@@ -493,8 +537,8 @@
           <b>En revisión</b>
           <h3>Chennaiyin – Kerala · 17′</h3>
           La ISL recoge 16:43, 16:44 y 17:08. StepOut distingue dos centros, a 16:41 y 17:05. El registro
-          parcial de TotalCorner recoge el 17′ y el 18′. Ambos tienen ventana. Falta evidencia de un tercer
-          saque.
+          parcial de TotalCorner recoge el 17′ y el 18′. Ambos tienen ventana. FotMob cuenta cinco saques de
+          Stojanović en el partido y la ISL le atribuye cuatro. No se ha aislado otro golpeo en este tramo.
           <p>
             <a href="https://www.youtube.com/watch?v=raS61rqsQQI&t=2107s">Revisar en inglés</a
             ><a href="https://www.youtube.com/watch?v=eyp-0lqcYeE&t=2090s">En hindi</a>
@@ -504,13 +548,17 @@
             >StepOut</a
           ><a href="https://www.totalcorner.com/stats/chennaiyin-fc-vs-kerala-blasters/202427444"
             >TotalCorner</a
+          ><a href="https://www.fotmob.com/matches/chennaiyin-fc-vs-kerala-blasters-fc/8jna1365#6362009"
+            >FotMob</a
           >
         </div>
         <div>
           <b>En revisión</b>
           <h3>Odisha – Goa · 90+3′</h3>
           ISL y TotalCorner recogen el córner de Odisha. Las imágenes de la transición y la secuencia de
-          StepOut tras el remate de Ortiz no permiten aislar el saque. Sin lanzador confirmado.
+          StepOut tras el remate de Ortiz no permiten aislar el saque. FotMob atribuye un córner a Eid,
+          sustituido al descanso, y tres a Aburjania. El acta sí identifica a Puitea en el 71′. Sin lanzador
+          confirmado en el añadido.
           <p>
             <a href="https://www.youtube.com/watch?v=JTWVWk4gnXU&t=7692s">Revisar en inglés</a
             ><a href="https://www.youtube.com/watch?v=Fp03xDLay20&t=7732s">En hindi</a>
@@ -519,7 +567,8 @@
           ><a href="https://www.totalcorner.com/stats/odisha-fc-vs-fc-goa/204346148">TotalCorner</a
           ><a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/13050"
             >StepOut</a
-          ><a href="https://scoremondo.com/en/match/odisha-fc-fc-goa-31745081">Scoremondo</a>
+          ><a href="https://scoremondo.com/en/match/odisha-fc-fc-goa-31745081">Scoremondo</a
+          ><a href="https://www.fotmob.com/matches/fc-goa-vs-odisha-fc/8jn7yo81#6362035">FotMob</a>
         </div>
       </div>
       <p class="muted">
@@ -531,12 +580,18 @@
     <details>
       <summary>Cómo interpretar los datos y sus límites</summary>
       <p>
-        La clasificación agrupa por posición principal en esta temporada de la ISL. Se toma el tramo de cada
-        club y después se aplican localía, participación y minutos. No se infiere el rol táctico en cada
-        jugada. Cada indicador se clasifica por separado. Dos valores idénticos comparten puesto. El percentil
-        cuenta a los jugadores por debajo y la mitad de los demás empatados sobre el resto con dato. Con menos
-        de dos observaciones no se asigna puesto. Los porteros se evalúan en el índice específico de portería.
-        Los ejes solo cambian la visualización.
+        Por defecto se agrupa por posición habitual. Al elegir una posición de salida se reúnen las
+        titularidades en ese puesto, con independencia del puesto habitual. El criterio de posición se basa en
+        el dibujo inicial de FotMob y distingue los lados según el sentido de ataque. Los sistemas de FotMob
+        se muestran con el portero. El acta ISL se conserva para contrastar ambos equipos. En 62 de 124
+        alineaciones coincide el sistema propio, lo que no acredita la misma distribución de los jugadores.
+        Los 544 cambios muestran el reloj y marcador local–visitante del acta. Las entradas como suplente
+        carecen de posición de salida. Los minutos y acciones se refieren a toda la participación, incluidos
+        posibles cambios de función. Se toma el tramo de cada club y después se aplican localía, participación
+        y minutos. No se infiere el rol táctico en cada jugada. Cada indicador se clasifica por separado. Dos
+        valores idénticos comparten puesto. El percentil cuenta a los jugadores por debajo y la mitad de los
+        demás empatados sobre el resto con dato. Con menos de dos observaciones no se asigna puesto. Los
+        porteros se evalúan en el índice específico de portería. Los ejes solo cambian la visualización.
       </p>
       <p>
         La ISL aporta los minutos reglamentarios, los dorsales, las asistencias y las ocasiones creadas. Cada

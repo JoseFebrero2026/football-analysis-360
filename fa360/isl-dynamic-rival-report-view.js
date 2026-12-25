@@ -198,7 +198,7 @@ function buildDocument(m,evidence){
  sixth.append(panel("Límites de interpretación",[...evidence.limitations,...evidence.notes].map(x=>note("• "+x))));
  fragments.push(sixth);
  root.replaceChildren(...fragments);
- root.dataset.teamId=m.team;root.dataset.matchId=m.sample.id||"";root.dataset.sampleMode=m.sample.mode;root.dataset.sampleCount=String(m.sample.matchIds.length);root.dataset.mapCount=String(m.sample.heat?.matchIds.length||0);root.dataset.passCount=String(m.sample.passing.matchIds.length);root.dataset.shotCount=String(m.sample.events.shotsFor);
+ root.dataset.teamId=m.team;root.dataset.matchId=m.sample.id||"";root.dataset.sampleMode=m.sample.mode;root.dataset.sampleIds=JSON.stringify(m.sample.matchIds);root.dataset.networkIds=JSON.stringify(m.sample.passing.matchIds);root.dataset.sampleCount=String(m.sample.matchIds.length);root.dataset.mapCount=String(m.sample.heat?.matchIds.length||0);root.dataset.passCount=String(m.sample.passing.matchIds.length);root.dataset.shotCount=String(m.sample.events.shotsFor);
  document.title="Informe rival · "+m.name+" · FOOTBALL ANALYSIS 360°";
 }
 async function loadTeam({preserveMatch=true}={}){

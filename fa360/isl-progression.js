@@ -1,5 +1,6 @@
 import { data } from './isl-progression-data.js';
 
+import { slots, systems, context } from './isl-tactics.js';
 // Los identificadores remiten a data.keys. 22 y 23 son razones sobre totales.
 export const positions = {
   C: {
@@ -53,10 +54,24 @@ export function aggregate(p, apps) {
   }
   return { ...p, apps, mins, sums, rates, place: null, percentile: null };
 }
-export function compare({ role, metric, range = 0, minimum = 180, venue = 'all', usage = 'all' }) {
+export function compare({
+  role,
+  metric,
+  range = 0,
+  minimum = 180,
+  venue = 'all',
+  usage = 'all',
+  slot = '',
+  shape = '',
+  opponent = '',
+  agreement = false,
+}) {
   const config = Object.hasOwn(positions, role) && positions[role];
   if (
     !config ||
+    (slot !== '' && (!Object.hasOwn(slots, slot) || slots[slot][0] !== role || usage === 'sub')) ||
+    (shape !== '' && !systems.includes(shape)) ||
+    (opponent !== '' && !systems.includes(opponent)) ||
     ![0, 1, 3, 5].includes(range) ||
     !Number.isInteger(minimum) ||
     minimum < 1 ||
@@ -76,14 +91,24 @@ export function compare({ role, metric, range = 0, minimum = 180, venue = 'all',
     );
   }
   const rows = data.rows
-    .filter((p) => p.pos === role)
+    .filter((p) => slot || p.pos === role)
     .map((p) =>
       aggregate(
         p,
-        p.apps.filter(
-          (a) =>
-            calendar.get(p.club).has(a[0]) && (usage === 'all' || a.at(-1) === (usage === 'start' ? 1 : 0)),
-        ),
+        p.apps.filter((a) => {
+          if (
+            !calendar.get(p.club).has(a[0]) ||
+            (usage !== 'all' && a.at(-1) !== (usage === 'start' ? 1 : 0))
+          )
+            return false;
+          const t = context(a[0], p.club, p.pid);
+          return (
+            (!slot || t.slot === slot) &&
+            (!shape || shape === t.fm) &&
+            (!opponent || opponent === t.opp) &&
+            (!agreement || t.fm === t.isl)
+          );
+        }),
       ),
     )
     .filter((p) => p.mins >= minimum);
