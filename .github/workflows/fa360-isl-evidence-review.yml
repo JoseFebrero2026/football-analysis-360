@@ -2,10 +2,10 @@ name: FA360 | Adquisición ISL para revisión de enero
 on:
   workflow_dispatch:
   push:
-    branches: [feature/data-enrichment-20261216]
+    branches: [codex/isl-7-partidos-20261226]
     paths:
       - pipeline/acquire-isl-evidence.mjs
-      - data/candidates/isl-acquisition-baseline-2026-12-16.json
+      - data/candidates/isl-acquisition-pending-2026-12-26.json
       - .github/workflows/fa360-isl-evidence-review.yml
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - name: Capturar evidencia con la clave protegida
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
-        run: node pipeline/acquire-isl-evidence.mjs data/candidates/isl-acquisition-baseline-2026-12-16.json "$RUNNER_TEMP/fa360-isl-evidence"
+        run: node pipeline/acquire-isl-evidence.mjs data/candidates/isl-acquisition-pending-2026-12-26.json "$RUNNER_TEMP/fa360-isl-evidence"
       - name: Conservar datos y errores para revisión
         if: always()
         uses: actions/upload-artifact@v4
