@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225e';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225f';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -89,10 +89,51 @@ function pairEvidence(r){
     [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
 }
 const priority=r=>r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+// Vista colectiva. Las barras representan solo los tramos seleccionados y no suman compañeros.
+function structures(state){
+  const target=$('structures');
+  const visible=['defense','switch','dismissal','timing'].includes(state.status)||state.mid||state.pid;
+  const groups=new Map();
+  if(visible) for(const r of rows)if(r.unit){
+    if(!groups.has(r.unit))groups.set(r.unit,[]);
+    groups.get(r.unit).push(r);
+  }
+  target.hidden=!groups.size;
+  if(target.hidden){target.replaceChildren();return;}
+  const teamCards=Array.from(groups,([unit,list])=>{
+    const r=list[0], red=unit.red, t=totals(list);
+    const event=red?'<span class="redcard">'+esc(red[1])+' · '+red[2]+'′</span> '+esc(red[3])+' · ISL #'+red[4]:'';
+    const marks=list.map(g=>{
+      const played=g.t.slot?0:90-g.minutes;
+      let start=played;
+      const blocks=g.doc.segments.map(seg=>{
+        const [k,n]=seg;
+        const text=label(k)+' · '+n+'′';
+        const bar=g.segments.includes(seg)?'<span class="'+(k==='ND'?'gap':'known')+'" title="'+esc(text)+'" style="left:'+start*100/90+'%;width:'+n*100/90+'%"></span>':'';
+        start+=n;
+        return bar;
+      }).join('');
+      return '<div class="trackrow"><a href="?pid='+g.p.pid+'&amp;mid='+g.mid+'">'+esc(g.p.name)+'</a>'+
+        '<div class="track" aria-hidden="true">'+blocks+'</div><small>'+g.segments.map(([k,n])=>label(k)+' '+n+'′').join(' · ')+'</small></div>';
+    }).join('');
+    return '<details class="unit"'+(groups.size===1||unit.red&&state.status==='dismissal'||state.status==='switch'?' open':'')+'>'+
+      '<summary><small>'+esc(data.clubs[r.p.club])+' · '+match(r.fixture)+'</small>'+esc(unit.title)+
+      (event?'<small>'+event+'</small>':'')+'<small>'+num(t.documented)+'′ documentados · '+num(t.pending)+'′ por confirmar</small></summary>'+
+      '<p>'+esc(unit.reading)+'</p><div class="ruler"><span>0′</span><span>45′</span><span>90′</span></div>'+marks+
+      '<div class="unitlinks">'+(unit.clip?link('https://www.youtube.com/watch?v='+r.doc.video+'&t='+unit.clip+'s','Revisar secuencia'):'')+link(source(r)[0],'Acta ISL')+link(source(r)[1],'Alineación')+link(source(r)[2],'Acciones')+
+      '<a href="?mid='+r.mid+'&amp;club='+r.p.club+'">Todo el equipo</a></div></details>';
+  }).join('');
+  const staff=state.status==='dismissal'&&!state.pid&&!state.mid&&!state.club&&!state.role&&!state.limit?
+    '<p class="hint">Fuera del cómputo · '+link('https://timesofindia.indiatimes.com/city/goa/gouramangi-gets-green-light-for-bfc-clash/articleshow/135585473.cms','Gouramangi Singh')+' fue expulsado como técnico del Goa ante Inter Kashi. La sanción al banquillo no dejó al equipo con diez.</p>':'';
+  target.innerHTML='<h2>Lectura de la defensa</h2><p class="hint">Interpretación táctica del partido. Las barras muestran los minutos de la selección en un reloj de 90′. Elige un jugador para revisar las imágenes y los pases de cada tramo.</p>'+
+    '<div class="keys"><span>Documentado</span><span>Por confirmar</span><span>Fuera de la selección</span></div>'+
+    '<div class="units">'+teamCards+'</div>'+staff;
+}
 function render(){
   const state=Object.fromEntries(fields.map(k=>[k,$(k).value]).filter(([,v])=>v));
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(state));
   rows=sample(state);
+  structures(state);
   page=0;
   const s=totals(rows);
   $('stats').innerHTML=[[new Set(rows.map(r=>r.p.pid)).size,'Jugadores'],[s.minutes,'Minutos seleccionados'],[s.documented,'Minutos documentados'],[s.pending,'Minutos por confirmar']].map(([n,k])=>'<div><b>'+num(n)+'</b><small>'+k+'</small></div>').join('');
@@ -108,7 +149,7 @@ function render(){
     const content='<article>'+result+profile(r)+' · <a href="?mid='+r.mid+'">'+match(r.fixture)+'</a>'+initial+'<p class="hint">'+esc(r.doc.note)+'</p>'+pairEvidence(r)+bands(r)+'<div class="scroll">'+
     table(['Tramo','Puesto','Min','Prog.','Área'],r.segments.map(([role,n,time,a,b,c,d])=>[time,roleTag(r,role),n,a+'/'+b,c+'/'+d]))+'</div><small>Completados / intentados · '+r.doc.sources.map((url,i)=>link(url,r.doc.video?'Vídeo '+clock(r.doc.starts[i]):'Crónica '+(i+1))).join(' · ')+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+(r.doc.article?' · '+link(r.doc.article,'Crónica'):'')+'</small></article>';
     if(changes.length<=4)return content;
-    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+(r.doc.check?'Cronología en conflicto · ':r.doc.line&&r.doc.change?'Cambio de perfil · ':'')+(r.doc.signal?esc(r.doc.verdict)+' · ':'')+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
+    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+(r.doc.check||r.doc.clockIssue?'Cronología en conflicto · ':r.doc.line&&r.doc.change?'Cambio de perfil · ':'')+(r.doc.signal?esc(r.doc.verdict)+' · ':'')+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
   }).join('')+
     (alerts.length?'<article><b class="pending">Cambios de banda por revisar</b><p class="hint">Indicios por periodos. Ningún minuto se documenta de forma automática.</p>'+alerts.map(r=>'<details><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+r.alert+'</span></summary>'+bands(r)+profile(r)+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+'</details>').join('')+'</article>':'')+
     (!changes.length&&!alerts.length?'<p>Sin cambios documentados ni alertas de banda en esta muestra. Esto no acredita que se mantuviera el mismo puesto todo el partido.</p>':'');
@@ -123,8 +164,8 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Resultado de la alerta','Puesto inicial FotMob']];
- for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check?'Cronología en conflicto':'',r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Estructura del equipo','Lectura táctica colectiva','Expulsado (ID)','Minuto de expulsión','Sanción','Evento ISL de expulsión','Resultado de la alerta','Puesto inicial FotMob']];
+ for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check||r.doc?.clockIssue?'Cronología en conflicto':'',r.unit?.title,r.unit?.reading,r.unit?.red?.[0],r.unit?.red?.[2],r.unit?.red?.[3],r.unit?.red?.[4],r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

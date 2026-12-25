@@ -22,7 +22,7 @@ test('Registro nominal sin duplicar apariciones ni asignar un puesto a un suplen
  assert.equal(data.rows.length,293);
  for(const p of data.rows)assert.equal(totals(sample({pid:p.pid})).minutes,p.mins);
  const s=totals(all);
- assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,22892,1036]);
+ assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,28364,1851]);
  assert.equal(s.pending+s.documented,s.minutes);
  assert.equal(sample({status:'review'}).length,4);
  assert.ok(sample({status:'review'}).every(r=>r.doc?.focus&&r.channels));
@@ -31,7 +31,7 @@ test('Registro nominal sin duplicar apariciones ni asignar un puesto a un suplen
 });
 test('Los cambios conservan los cuatro recuentos StepOut y los minutos de cada partido',()=>{
  const changes=sample({status:'change'});
- assert.equal(changes.length,43);
+ assert.equal(changes.length,44);
  for(const r of all.filter(r=>r.doc)){
   const a=r.p.apps.find(a=>a[0]===r.mid);
   assert.deepEqual([3,4,5,6].map(i=>r.segments.reduce((s,v)=>s+v[i],0)),[a[3],a[4],a[12],a[13]]);
@@ -67,16 +67,16 @@ test('Las seis tablas de jugadores cuadran con los PJ y la clasificación del 22
 test('Revisión por imágenes · el margen temporal queda fuera de los puestos documentados',()=>{
  const scope=status=>{const {minutes,documented,pending}=totals(sample({status}));return [minutes,documented,pending];};
  assert.deepEqual(scope('review'),[327,294,33]);
- assert.deepEqual(scope('video'),[12585,11552,1033]);
- assert.deepEqual(scope('documented'),[22892,22892,0]);
- assert.deepEqual(scope('pending'),[99853,0,99853]);
+ assert.deepEqual(scope('video'),[18872,17024,1848]);
+ assert.deepEqual(scope('documented'),[28364,28364,0]);
+ assert.deepEqual(scope('pending'),[94381,0,94381]);
  assert.equal(sample({role:'ND',status:'documented'}).length,0);
  assert.equal(totals(sample({role:'LW',pid:212702,mid:194654})).documented,60);
  assert.equal(sample({mid:194692,pid:184686})[0].segments[0][0],'CB0');
- assert.equal(sample({status:'video'}).length,167);
+ assert.equal(sample({status:'video'}).length,249);
  for(const r of sample({status:'video'})){
   assert.ok(r.doc.sources.every(u=>u.startsWith('https://www.youtube.com/watch?v=')&&u.includes('&t=')));
-  if(r.doc.check){
+  if(r.doc.check||r.doc.clockIssue||[31875,18408].includes(r.p.pid)&&r.doc.unit){
    assert.deepEqual(r.segments.map(x=>x[0]),['ND']);
   }else if(r.doc.invertedStart||r.doc.unsided){
    const deviations={'194670/25877':['RW','LW'],'194670/32021':['LW','RW'],'194680/35318':['LCB','RCB'],'194680/21201':['RCB','CB0']};
@@ -169,4 +169,32 @@ test('Parejas · conservación de minutos, tres cambios de perfil y tres discrep
    }
   }
  }
+});
+test('Líneas defensivas · solo se acredita la nueva revisión y se preservan los solapamientos',()=>{
+ const rows=sample({status:'defense'});
+ assert.deepEqual([rows.length,new Set(rows.map(r=>r.mid)).size,new Set(rows.map(r=>r.p.pid)).size],[82,15,52]);
+ assert.ok(rows.every(r=>!r.doc.line&&!r.doc.phase&&!r.doc.batch&&r.doc.unit&&r.doc.starts.length>=3));
+ for(const [status,min,doc,pend] of [['defense',6287,5472,815],['switch',1319,1040,279],['dismissal',1972,1505,467],['timing',349,0,349]]){
+  const t=totals(sample({status}));
+  assert.deepEqual([t.minutes,t.documented,t.pending],[min,doc,pend]);
+ }
+ assert.equal(totals(all.filter(r=>!r.doc?.unit)).documented,22892);
+ assert.deepEqual(rows.filter(r=>r.doc.change).map(r=>r.p.pid),[182725]);
+ assert.equal(sample({status:'switch',mid:194640}).length,5);
+ assert.equal(sample({status:'switch',mid:194684,pid:63446}).length,1);
+ assert.equal(sample({status:'switch',mid:194694,club:'MCFC'}).length,0);
+ assert.ok(rows.every(r=>r.mid===194697?!r.bins:r.bins.length===18));
+});
+test('Seis rojas de jugadores en cinco partidos · sin alargar el reloj ni contar al técnico',()=>{
+ const rows=sample({status:'dismissal'});
+ const sentOff=rows.filter(r=>r.unit.red[0]===r.p.pid);
+ assert.equal(new Set(rows.map(r=>r.mid)).size,5);
+ assert.deepEqual(sentOff.map(r=>[r.mid,r.p.pid,r.minutes]).sort(),[
+  [194653,18408,90],[194653,61977,90],[194672,69542,52],[194683,26616,87],[194694,176154,86],[194697,31875,90]]);
+ assert.ok(rows.every(r=>r.mid!==194656));
+ assert.equal(totals(sample({status:'dismissal',mid:194683,pid:26616})).documented,0);
+ assert.equal(totals(sample({mid:194672,pid:233555,role:'RB'})).documented,34);
+ assert.deepEqual(sample({mid:194672,pid:41913})[0].segments.map(s=>s.slice(0,2)),[['LCB',52],['ND',4],['LCB',34]]);
+ assert.equal(totals(sample({status:'dismissal',mid:194694,role:'ND'})).pending,16);
+ assert.equal(totals(sample({status:'switch',mid:194694,role:'ND'})).pending,52);
 });
