@@ -1,4 +1,4 @@
-import {all,assigned,label} from './isl-role-minutes.js?v=20261225n';
+import {all,assigned,label} from './isl-role-minutes.js?v=20261225p';
 import {data} from './isl-progression-data.js';
 const $=id=>document.getElementById(id);
 const roles=new Map();

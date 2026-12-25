@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225n';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225p';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -71,12 +71,29 @@ const pairList = new Map(all.filter(r=>r.doc?.line).map(r=>[r.mid+'/'+r.p.pid,r]
 function pairEvidence(r){
   const d=r.doc;
   let interval='';
+  if(d.halfReview){
+    const [a,b,k,n,gap,min]=d.halfReview;
+    const [,,,,x,h,back,front]=d.halfLayer;
+    const person=id=>'<a href="?mid='+r.mid+'&amp;pid='+id+'">'+esc(all.find(g=>g.mid===r.mid&&g.p.pid===id)?.p.name??id)+'</a>';
+    const mean=l=>l.length?(l.reduce((sum,v)=>sum+v[2],0)/l.length).toFixed(2):'—';
+    const others=d.segments.filter(s=>s[0]==='ND').reduce((sum,s)=>sum+s[1],0);
+    const changes=(d.halfSubs||[]).map(([out,into,at])=>'<p><bdi>'+at+'</bdi> · Sale · '+person(out)+' · Entra · '+person(into)+'</p>').join('');
+    const pair=d.halfMate?'<p>Otro central · '+person(d.halfMate[0])+' · '+d.halfMate[2].toFixed(2)+'</p>':'';
+    interval='<p><b>'+(a>=45?'2.ª parte':'1.ª parte')+'</b> · <bdi>'+a+'–'+b+'′</bdi> · <a href="?mid='+r.mid+'&amp;pid='+r.p.pid+'">Partido del jugador</a>'+
+      (others?' · <span class="pending">'+others+'′ · Sin puesto</span>':'')+'</p>'+changes+pair+
+      '<div class="scroll depth">'+table([d.halfMate?'Eje en zona defensiva':'Zona central','Por detrás','Jugador','Por delante','Zona alta'],
+      [[k+'/'+n,mean(back),x.toFixed(2),mean(front),h]])+'</div>'+
+      '<small>Altura de las acciones de 1 (portería rival) a 10 (propia). La zona alta abarca las tres primeras franjas.</small>'+
+      '<p>Mayor pausa entre acciones · '+gap+' s · Mínimo por bloque · '+min+'</p>';
+    if(!d.relayReview)return interval;
+    interval+='<b>1.ª parte</b>';
+  }
   if(d.relayReview){
     const [out,into,at]=d.relaySub||[];
     const person=id=>'<a href="?mid='+r.mid+'&amp;pid='+id+'">'+esc(all.find(g=>g.mid===r.mid&&g.p.pid===id)?.p.name??id)+'</a>';
     const average=refs=>refs.length?(refs.reduce((s,v)=>s+v[2],0)/refs.length).toFixed(2):'—';
     const values=d.layers.map(([a,b,k,n,x,h,back,front])=>[a+'–'+b+'′',k+'/'+n,average(back),x.toFixed(2),average(front),h]);
-    interval=(at?'<p><bdi>'+at+'</bdi> · Sale · '+person(out)+' · Entra · '+person(into)+'</p>':'')+
+    interval+=(at?'<p><bdi>'+at+'</bdi> · Sale · '+person(out)+' · Entra · '+person(into)+'</p>':'')+
       '<div class="scroll depth">'+table(['Tramo','Zona central','Por detrás','Jugador','Por delante','Zona alta'],values)+'</div>'+
       '<small>Altura de las acciones de 1 (portería rival) a 10 (propia). La zona alta abarca las tres primeras franjas.</small>';
     if(!d.depthReview)return interval;
@@ -119,7 +136,7 @@ function pairEvidence(r){
   return '<div class="pairpanel">'+header+(d.check?'<small>Sin minutos asignados. Las acciones se muestran para comprobar la discrepancia.</small>':'')+cut+
     [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
 }
-const priority=r=>r.doc.relayReview?25:r.doc.depthReview?24:r.doc.corridor?(r.doc.corridor==='in'?23:r.doc.corridor==='follow'?22:21):r.doc.axis?20:r.doc.attack?(r.doc.change?19:r.doc.attack==='relevo'?17:8):r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const priority=r=>r.doc.halfReview?26:r.doc.relayReview?25:r.doc.depthReview?24:r.doc.corridor?(r.doc.corridor==='in'?23:r.doc.corridor==='follow'?22:21):r.doc.axis?20:r.doc.attack?(r.doc.change?19:r.doc.attack==='relevo'?17:8):r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 // Vista colectiva. Las barras representan solo los tramos seleccionados y no suman compañeros.
 function structures(state){
   const target=$('structures');
@@ -206,6 +223,11 @@ function render(){
   const state=Object.fromEntries(fields.map(k=>[k,$(k).value]).filter(([,v])=>v));
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(state));
   rows=sample(state);
+  $('halfInfo').hidden=!['halves','half1','half2'].includes(state.status);
+  for(const [id,value] of [['h1Only','half1'],['h2Only','half2'],['hBoth','halves']]){
+    $(id).disabled=value===state.status;
+    $(id).onclick=()=>{$('status').value=value;render()};
+  }
   structures(state);
   startsPanel(state);
   page=0;
@@ -238,16 +260,18 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Estructura del equipo','Lectura táctica colectiva','Expulsado (ID)','Minuto de expulsión','Sanción','Evento ISL de expulsión','Revisión de banda o medio','Central de referencia (ID)','Instantes del lado por parte','Saques del lado','Posibles salidas de tres (periodo y reloj del partido)','Resultado de la alerta','Puesto inicial FotMob','Altura del jugador por parte','Altura de centrales por parte','Altura de la línea por delante por parte','Instantes interiores / total por parte','Mayor intervalo nominal (s)','ID de referencias por parte (atrás / delante)','Relevo (sale, entra, reloj)','Tramo revisado (desde, hasta, centrales, total, pausa máxima en s, mínimo por bloque)','Alturas por tramo (inicio, fin, centrales, total, altura, zona alta, referencias atrás y delante)','Conflicto StepOut (ID, reloj)']];
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Estructura del equipo','Lectura táctica colectiva','Expulsado (ID)','Minuto de expulsión','Sanción','Evento ISL de expulsión','Revisión de banda o medio','Central de referencia (ID)','Instantes del lado por parte','Saques del lado','Posibles salidas de tres (periodo y reloj del partido)','Resultado de la alerta','Puesto inicial FotMob','Altura del jugador por parte','Altura de centrales por parte','Altura de la línea por delante por parte','Instantes interiores / total por parte','Mayor intervalo nominal (s)','ID de referencias por parte (atrás / delante)','Relevo (sale, entra, reloj)','Tramo revisado (desde, hasta, centrales, total, pausa máxima en s, mínimo por bloque)','Alturas por tramo (inicio, fin, centrales, total, altura, zona alta, referencias atrás y delante)','Conflicto StepOut (ID, reloj)','Mitad (inicio, fin, eje, total, pausa máxima, mínimo por bloque, antes del 90)','Altura por mitad y referencias','Otro central (ID, muestra, altura)','Cambios (sale, entra, reloj)']];
  for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments){
   const initial=r.doc?.depthReview&&r.doc.segments[0][2]===time;
-  const interval=r.doc?.relayReview&&(!r.doc.depthReview||!initial)&&(role!=='ND'||r.doc.relayConflict);
+  const half=r.doc?.halfReview&&r.doc.segments[Number(r.doc.halfReview[0]>0)][2]===time;
+  const interval=!half&&r.doc?.relayReview&&(!r.doc.depthReview||!initial)&&(role!=='ND'||r.doc.relayConflict);
   body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check||r.doc?.clockIssue||r.doc?.relayConflict?'Cronología en conflicto':'',r.unit?.title,r.unit?.reading,r.unit?.red?.[0],r.unit?.red?.[2],r.unit?.red?.[3],r.unit?.red?.[4],r.doc?.wave,r.doc?.partner,r.doc?.halfSide?.map(a=>a.join('/')).join(' '),r.doc?.throws?.join('/'),r.buildup?.plays.map(([h,a,b])=>(h+1)+'P '+moment(a)+'–'+moment(b)).join(' | '),r.doc?.verdict,r.t.slot?label(r.t.slot):'',
   ...[0,1,2].map(i=>!initial?'':r.doc?.depths?.map(h=>h[i]??'—').join(' | ')),
   !initial?'':r.doc?.depths?.map(h=>h[3]+'/'+h[4]).join(' | '),
   !initial?'':r.doc?.depthGap,
   !initial?'':r.doc?.depths?.map(h=>h.slice(5).map(group=>group.map(([id])=>id).join(',')||'—').join(' / ')).join(' | '),
-  r.doc?.relaySub?.join(' '),interval?r.doc.intervalProof.join(' '):'',interval?JSON.stringify(r.doc.layers):'',interval?r.doc.relayConflict?.join(' '):'']);
+  interval?r.doc.relaySub?.join(' '):'',interval?r.doc.intervalProof.join(' '):'',interval?JSON.stringify(r.doc.layers):'',interval?r.doc.relayConflict?.join(' '):'',
+  half?r.doc.halfReview.join(' '):'',half?JSON.stringify(r.doc.halfLayer):'',half?r.doc.halfMate?.join(' '):'',half?JSON.stringify(r.doc.halfSubs||[]):'']);
  }
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');

@@ -87,6 +87,29 @@ const matchNumbers={
  "IND_1_super-league_f03656e75e4efcfd8dc3": "194696",
  "IND_1_super-league_105bcfa4a8697e84fa18": "194697"
 };
+// Generate text only for a match with an archive reference, without contacting anyone.
+export function matchRequest(m){
+ const id=String(matchNumbers[m.id]||m.id);
+ if(!m.replay||!/^\d+$/.test(id)||!/^[-\w]{11}$/.test(m.video||""))return null;
+ const check=reviewRequests.find(row=>row[0]===id);
+ const scope=check?'Please prioritise the uninterrupted match-clock interval '+check[4]+' to '+check[5]+'. '+check[7]+' A match-log confirmation would also help.':'If a full recording is unavailable, may we request selected passages instead?';
+ const title=m.home+' v '+m.away+' ('+m.date+', ISL '+id+')';
+ return {id,check,text:`Subject: ISL 2026/27 | No-fee footage request | ${title}
+
+Dear ISL Media Team,
+
+For FOOTBALL ANALYSIS 360°, a university football analysis project in Spain, could you provide an authorised recording of ${title} at no cost? A tactical camera angle would be ideal.
+
+${scope}
+
+Could you confirm in writing whether we may store the file locally and prepare clips of up to 30 seconds for private academic presentations and internal coaching analysis? We will not upload or redistribute the footage. Please specify permitted users, territory, attribution and retention period, or direct us to the rights holder.
+
+Broadcast reference: https://www.youtube.com/watch?v=${m.video}
+
+Thank you,
+[Your name]
+FOOTBALL ANALYSIS 360°`};
+}
 export function requestsFor(matches,recordings,broadcasts){
  const rows=new Map();
  for(const m of matches){

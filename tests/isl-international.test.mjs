@@ -26,3 +26,18 @@ test('Analítica · el enlace a tramos mantiene puesto, sistema y localía',()=>
  assert.ok(sum('away')>0);
  assert.ok(sample({...p,venue:'away'}).every(r=>r.fixture.a===r.p.club&&r.t.fm===p.formation&&r.segments.every(s=>s[0]===p.role)));
 });
+test('Solicitudes individuales solo para repeticiones, con referencias de reloj por partido',async()=>{
+ const {matchRequest}=await import('../fa360/isl-clip-request.js');
+ const games=JSON.parse(read('data/verified/isl-streams.json')).matches;
+ const rows=games.map(matchRequest).filter(Boolean);
+ assert.equal(rows.length,62);
+ assert.equal(new Set(rows.map(r=>r.id)).size,62);
+ assert.deepEqual(rows.filter(r=>r.check).map(r=>r.id),['194653','194679']);
+ for(const m of games.filter(m=>m.replay)){
+  const r=matchRequest(m);
+  assert.ok(r.text.includes(m.home+' v '+m.away)&&r.text.includes(m.date)&&r.text.includes(m.video));
+  assert.ok(r.text.includes('no cost')&&r.text.includes('private academic'));
+  assert.equal(r.text.includes('16:20 to 17:40'),r.id==='194653');
+  assert.equal(r.text.includes('92:30 to 93:30'),r.id==='194679');
+ }
+});

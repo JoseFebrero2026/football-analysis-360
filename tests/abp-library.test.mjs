@@ -514,3 +514,15 @@ test('Córneres sin lanzador · contraste de campos ausentes y orden del acta',(
  });
  assert.deepEqual(pairs,[['194653/135',20,1],['194673/46',47,22]]);
 });
+test('La etiqueta CN incluye acciones del portero y no certifica un saque',()=>{
+ const read=file=>JSON.parse(readFileSync(new URL('./fixtures/'+file,import.meta.url)));
+ const tags=read('isl-corner-stepout-2026-12-22.json');
+ const log=read('isl-corner-clock-2026-12-22.json');
+ assert.deepEqual(Object.keys(tags),Object.keys(log));
+ const all=Object.values(tags).flat();
+ assert.equal(all.length,595);
+ assert.equal(all.filter(r=>['GHPA','GSPA'].includes(r[4])).length,16);
+ for(const list of Object.values(tags))assert.equal(list.length,new Set(list.map(r=>r[0])).size);
+ assert.deepEqual(tags[194653].filter(r=>r[2]===0&&r[3]>=980&&r[3]<=1060),[[519,'a',0,1001,'C',71],[532,'a',0,1025,'C',71]]);
+ assert.deepEqual(tags[194679].at(-1),[2272,'a',1,4254,'C',1]);
+});
