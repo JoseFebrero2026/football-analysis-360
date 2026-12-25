@@ -47,6 +47,21 @@ article summary{cursor:pointer;font-weight:650;color:#124b59;padding-block:10px}
 #uncovered section{border-top:1px solid #d7e2e6;padding:10px 0}
 #uncovered .bar{margin:5px 0}#uncovered a{color:#124b59;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
 #uncovered p{margin:4px 0}
+#setup{background:#082c3a;border-radius:8px;padding:10px;margin:10px 0}
+#setup summary,#libraryFiles summary{cursor:pointer;font-weight:650}
+#sourceBreakdown,#byRecording small{display:block;color:#ffdf9a;font-size:13px;font-weight:600}
+#setup label{display:block;padding:6px 0}#useAccount{height:20px;width:20px;vertical-align:middle}
+#byRecording{max-height:230px;overflow:auto}#byRecording>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #457282;padding:8px 0;font-size:14px}
+#byRecording span{overflow-wrap:anywhere}#byRecording button,#room{font-size:14px}
+body.room{overflow:hidden;background:#071c28}
+.room header,.room main>:not(.layout),.room .layout>section:not(.stage),.room .stage>details,.room .stage>.fine,.room #mode,.room #reuseOption,.room #copySource{display:none}
+.room .layout{display:block;margin:0}.room .stage{position:fixed;inset:0;z-index:10;overflow:auto;background:#071c28;border-radius:0;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.room .stage>*{max-width:1250px;margin-inline:auto}.room #screen>*{width:100%;max-height:65vh;max-height:65dvh;min-height:150px;background:black;margin:6px auto}
+.room #roomSource{color:#ffdf9a}.room #now{font-size:16px}.room .stage .bar{gap:7px}.room #status{font-size:13px}
+@media(max-width:600px){.room #source{flex:1 0 100%;order:3}.room .stage .bar{justify-content:space-between}}
+body:not(.room) .stage:has(details[open]){position:static}
+#roomIntro,#extraRows:empty{display:none}
+.room .stage:has(#screen:empty) #roomIntro{display:grid;place-items:center;height:40vh;text-align:center;background:#0e3543;font-size:clamp(17px,2vw,28px);border-radius:12px;margin-top:14px;padding:20px}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="switchView" href="?view=goals" style="color:#ffda74">Ver goles</a><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
 <main><small>ISL · SOLO LIGA · 2026/27</small><h1>Cortes de balón parado</h1>
@@ -60,6 +75,14 @@ article summary{cursor:pointer;font-weight:650;color:#124b59;padding-block:10px}
 <div class="layout"><section class="stage">
 <div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Sin anuncios · mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
 <p class="fine" id="modeInfo">YouTube puede mostrar anuncios.</p>
+<details id="setup"><summary>Preparar la sesión <span id="sourceBreakdown"></span></summary>
+<p id="sourceNote" class="fine" role="status"></p>
+<p id="extraRows" class="fine"></p>
+<p class="fine">El recuento corresponde a las jugadas de los filtros. Los casos pendientes de revisión quedan aparte. Comprueba el sonido y el inicio de cada corte antes de proyectar.</p>
+<div id="byRecording"></div>
+<div id="accountOption"><label><input type="checkbox" id="useAccount"> Usar el reproductor estándar de YouTube en esta página</label>
+<p class="fine">Opcional si tienes Premium. Al reproducir, YouTube podrá usar cookies y reconocer tu sesión si el navegador lo permite. En Safari puede ser necesario abrir la jugada en la aplicación con tu cuenta. Al recargar se recupera el modo de privacidad. <a id="accountHelp" rel="noopener" target="_blank">Ayuda de YouTube</a></p></div>
+</details>
 <details id="libraryFiles"><summary>Vincular grabación para goles y balón parado</summary>
 <p class="fine">Selecciona una copia autorizada del mismo montaje de la retransmisión, sin cortes internos. Si el mismo instante aparece más tarde en tu archivo, suma la diferencia en segundos. Si aparece antes, réstala.</p>
 <label class="pick">Vincular varios partidos del dispositivo<input type="file" multiple accept="video/*" id="batch"></label>
@@ -70,12 +93,12 @@ article summary{cursor:pointer;font-weight:650;color:#124b59;padding-block:10px}
 <label class="pick">Seleccionar vídeo del dispositivo<input type="file" accept="video/*" id="recording"></label>
 <button id="unlink" hidden>Desvincular partido</button>
 <p class="fine" id="loadNotice" role="status"></p></details>
-<div class="bar"><button id="play" disabled>▶ Ver selección</button><button id="resume" hidden>Retomar selección</button><strong id="queue"></strong></div>
-<label id="reuseOption"><input type="checkbox" id="reuse" checked> Enlazar jugadas del mismo vídeo sin recargarlo</label><div id="screen"></div><div id="clubMark"></div><button hidden id="mark">Marcar remate</button><button hidden id="direct">Reproducir manualmente</button><h2 id="now">Selecciona un equipo para empezar</h2>
+<div class="bar"><button id="play" disabled>▶ Ver selección</button><button id="resume" hidden>Retomar selección</button><strong id="queue"></strong><button id="room" aria-pressed="false" disabled>Modo sala</button><small id="roomSource" hidden></small></div>
+<label id="reuseOption"><input type="checkbox" id="reuse" checked> Enlazar jugadas del mismo vídeo sin recargarlo</label><div id="roomIntro">Pulsa «Ver selección» para comenzar la sesión.</div><div id="screen"></div><div id="clubMark"></div><button hidden id="mark">Marcar remate</button><button hidden id="direct">Reproducir manualmente</button><h2 id="now">Selecciona un equipo para empezar</h2>
 <p id="status" role="status"></p>
 <div class="bar"><button id="prev" disabled>Anterior</button><a id="source" hidden target="_blank" rel="noopener">Abrir en YouTube ↗</a><div id="copySource"></div><button id="next" disabled>Siguiente</button></div>
 <p class="fine">El visor inicia el vídeo sin sonido. Puedes activarlo en el reproductor. El enlace de YouTube abre el partido desde la jugada y continúa sin límite. En el visor, «Ver acción» se detiene al terminar. «Ver selección» enlaza los cortes. «Retomar» vuelve al inicio de la última jugada abierta con los mismos filtros en esta pestaña. Máximo 30 s por acción. Comprueba la sincronización antes de presentar. Los tiempos se estiman con la narración.</p>
 <details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
 <details><summary>Cómo interpretar la cobertura</summary><p id="coverageText" class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Los intervalos son aproximados. Las nuevas ventanas usan el acta y muestras de vídeo separadas diez segundos. Las referencias sin un saque independiente identificado quedan fuera de la cola. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Jugadas de la selección</h2><label><input id="timed" type="checkbox" checked> Solo acciones con corte</label></div><div id="rows"></div></section></div></main>
-<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261225f-isl"></script></html>
+<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261225g-isl"></script></html>
