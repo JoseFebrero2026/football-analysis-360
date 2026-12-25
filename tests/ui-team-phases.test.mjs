@@ -98,3 +98,15 @@ test('ISL · 53 cuadrículas colectivas, conservar puntos sin jugador y eliminar
  assert.equal(goaMatch.heat.actions,852);assert.equal(goaMatch.covered[0].unassigned,22);
  data.matches[0].sides[0].field[0]++;assert.throws(()=>validateRecovered(data));
 });
+test('ISL · la carga integrada conserva actas, mapas recuperados y secuencias en sus capas',async t=>{
+ const {loadTactics}=await import('../fa360/isl-team-tactics.js');
+ const old=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=old});
+ globalThis.fetch=async path=>new Response(readFileSync(new URL('../'+path,import.meta.url)));
+ const m=await loadTactics({results,team:goa.id,games:record(goa,'all').games});
+ assert.equal(m.failed,false);
+ assert.deepEqual([m.phaseGames.length,m.review.games.length,m.review.zones.length,m.review.networks.length,m.coverage.heatCount],[10,10,2,1,9]);
+ assert.equal(m.review.reviews.filter(e=>e.source).length,2);
+ const one=await loadTactics({results,team:goa.id,games:record(goa,'194685').games});
+ assert.equal(one.heat.actions,780);assert.equal(one.review.zones.length,0);
+});

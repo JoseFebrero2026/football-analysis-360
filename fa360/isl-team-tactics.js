@@ -77,7 +77,7 @@ export function documentedFixtures(input,mapCatalog,advanced,recovered=[]){
 }
 export async function loadTactics(input){
  const optional=p=>p.catch(()=>null);
- const [mapCatalog,studyCatalog,advanced,phases,review,recovered]=await Promise.all([
+ const [mapCatalog,studyCatalog,advanced,recovered,review,phases]=await Promise.all([
   optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
   optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
   optional(memo('events',advancedBatch)),
