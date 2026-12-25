@@ -543,7 +543,7 @@ export function actions(matches,team,kind="",side=""){
   }
   for(const [id,officialId,eventNo,teamId,stamp,start,end] of cornerIntervals)
    if(id===m.id)add({teamId,situation:"FromCorner",id:"isl"+eventNo,officialId,eventNo,
-    description:stamp+"′ · Córner · Acta ISL",clockReview:true},[start,end]);
+    description:stamp+(officialId===194696&&[67,19].includes(eventNo)?"′ · Punjab · "+(eventNo===67?"primer":"segundo")+" córner en corto · intervalo orientativo":"′ · Córner · Acta ISL"),clockReview:true},[start,end]);
   for(const [id,teamId,situation,start,cue,description,goal=false] of restarts)
    if(id===m.id)add({teamId,situation,id:"cue"+start,description,goal},cut(start,cue));
  }
@@ -791,7 +791,8 @@ export function goals(matches,team,kind="",side=""){
 const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
  const stamp=minute+"′";
  const refs=[[stamp,"en",broadcasts[id],start+12,reason,start]];
- if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"Otra narración de la transición de Goa. El saque continúa en revisión.",7732]);
+ if(mid===194653)refs.push([stamp,"hi","eyp-0lqcYeE",2102,"La emisión en hindi muestra la preparación. StepOut y TotalCorner solo separan dos saques en este tramo.",2090]);
+ if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"PlaymakerStats registra la concesión después del remate de Ortiz. No se ha distinguido el golpeo.",7732]);
  return [id,club,({194653:10,194679:4,194696:4})[mid],[stamp],refs];
 });
 export function pendingCorners(report,club="",side=""){

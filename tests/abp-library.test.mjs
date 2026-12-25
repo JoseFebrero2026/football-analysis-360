@@ -296,7 +296,7 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const all=pendingCorners(report);
  assert.equal(new Set(all.map(x=>x.match.id)).size,2);
  assert.equal(all.flatMap(x=>x.minutes).length,2);
- assert.equal(all.flatMap(x=>x.refs).length,3);
+ assert.equal(all.flatMap(x=>x.refs).length,4);
  assert.equal(playlist(all).length,0);
  for(const entry of all)for(const [minute,lang,video,cue,,start=cue-12] of entry.refs){
   assert.ok(entry.minutes.includes(minute));
@@ -436,12 +436,12 @@ test("ISL hasta el 22/12 · integridad por acta, equipo, marcador y edición de 
  const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-22").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
  const all=[...cornerIntervals,...cornerChecks];
  assert.equal(new Set(all.map(([,mid,num])=>mid+"/"+num)).size,85);
- assert.equal(cornerIntervals.length,82);
- assert.equal(cornerChecks.length,3);
+ assert.equal(cornerIntervals.length,83);
+ assert.equal(cornerChecks.length,2);
  assert.equal(games.length,62);
  const report=cornerCoverage(games,games.flatMap(m=>actions([m],m.home.id)),m=>ledger[m.id]);
- assert.deepEqual([report.total,report.linked,report.missing],[596,593,3]);
- assert.equal(pendingCorners(report).length,3);
+ assert.deepEqual([report.total,report.linked,report.missing],[596,594,2]);
+ assert.equal(pendingCorners(report).length,2);
  for(const f of report.fixtures)for(const side of f.sides)
   assert.equal(side.n+cornerChecks.filter(([id,,,team])=>id===f.m.id&&team===side.team.id).length,side.total);
  let count=0;

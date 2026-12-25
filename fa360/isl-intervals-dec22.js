@@ -1,4 +1,4 @@
-// ISL 2026/27 · actas hasta 22-12-2026. Revisión 24-12.
+// ISL 2026/27 · actas hasta 22-12-2026. Revisión 25-12.
 // Ficha ISL https://www.indiansuperleague.com/matchcentre/{matchId}
 // Se cotejan acta, reloj de cada parte e imágenes espaciadas 10 s de la emisión.
 // Intervalos orientativos, sin atribuir remates, goles ni segundo de contacto.
@@ -65,6 +65,8 @@ export const cornerIntervals = [
  ["IND_1_super-league_3a9fc810405b0ac899ef",194694,140,"2354","90+4",8514,8542],
  ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,8,"656","7",2274,2302],
  ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,10,"656","7",2318,2346],
+ // Punjab. StepOut 13191, CN 123 y 131. El acta conserva 18′. Primer intervalo orientativo.
+ ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,67,"1252","18",2892,2912],
  ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,19,"1252","18",2915,2943],
  ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,35,"1252","28",3503,3531],
  ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,53,"656","44",4472,4500],
@@ -89,7 +91,6 @@ export const cornerIntervals = [
 ];
 // Fuera de la cola. Último campo = motivo, en vez de segundo final.
 export const cornerChecks = [
- ["194653",194653,20,"505","17",2107,"Dos anotaciones a las 16:43 y 16:44. No se distingue un saque adicional al ya vinculado."],
- ["194679",194679,151,"1499","90+3",7692,"El acta no identifica al lanzador. Se ve la transición de Goa sin poder aislar el saque de Odisha."],
- ["IND_1_super-league_f03656e75e4efcfd8dc3",194696,67,"1252","18",2914,"Raposo figura a las 17:09 y 17:12. Solo se distingue una secuencia."]
+ ["194653",194653,20,"505","17",2107,"Dos anotaciones a las 16:43 y 16:44. StepOut distingue 16:41 y 17:05, ya cubiertos. Falta evidencia de un saque adicional."],
+ ["194679",194679,151,"1499","90+3",7692,"El acta no identifica al lanzador. Tras el remate de Ortiz, StepOut no etiqueta un córner y las imágenes no aíslan el saque."]
 ];

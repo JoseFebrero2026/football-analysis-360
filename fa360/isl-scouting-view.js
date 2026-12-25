@@ -102,6 +102,7 @@ function chart(){
 }
 function detail(){
  const q=chosen;
+ $('progression').href='./progresion-isl.html?role='+role+'&pid='+q.pid;
  $('name').textContent=q.disp+' · '+q.club+' #'+q.no;
  $('detail').textContent=q.mins+' minutos · '+q.gp+' partidos · '+(q.rank?'Puesto '+q.rank+' · Índice '+fmt(q.score,1)+' · Datos para el '+q.power+' % del índice':'Sin clasificación');
  $('parts').innerHTML='<div class="scroll"><table><thead><tr><th>Métrica</th><th>Valor</th><th>Percentil</th><th>Aporte</th></tr></thead><tbody>'+fields.map(k=>{
@@ -210,5 +211,8 @@ async function monitor(){
 }
 monitor();
 
-init('K');
+const params=new URLSearchParams(location.search);
+init(Object.hasOwn(profiles,params.get('role'))?params.get('role'):'K');
+const requested=data.rows.find(p=>p.pid===Number(params.get('pid')));
+if(requested){chosen=requested;paint()}
 

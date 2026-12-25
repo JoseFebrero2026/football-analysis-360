@@ -49,8 +49,8 @@ export const chartsByRole={
 };
 export const gaps={
  K:'No se calcula el porcentaje de centros detenidos ni la distancia media de salida. Faltan los centros defendibles y las coordenadas de cada intervención.',
- C:'Sin coordenadas de origen y destino de cada pase no podemos validar los pases progresivos ni las rupturas de línea.',
- L:'Faltan las trayectorias de las conducciones progresivas y los desmarques de ruptura. Los centros con remate sí tienen eventos identificados.',
+ C:'El pase progresivo sigue el criterio de StepOut. No se deduce que haya superado una línea rival.',
+ L:'StepOut permite contar conducciones progresivas. Faltan la distancia exacta y los desmarques de ruptura. Los centros con remate sí tienen eventos identificados.',
  M:'No podemos determinar los pases que rompen líneas ni las recepciones bajo presión con los registros actuales.',
  A:'No se atribuye la segunda acción previa a un tiro sin una cadena de eventos completa. Se conservan los pases clave y los pases al área.',
  W:'No se puede medir la distancia de conducción progresiva. Los regates superados y los toques en el área se observan por separado.',

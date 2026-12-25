@@ -31,7 +31,7 @@
 <nav id="roles" aria-label="Posición"></nav>
 <div class="bar"><h2 id="question"></h2><select id="model" aria-label="Modelo defensivo"><option value="base">Índice del informe</option><option value="robos">Prueba con eficacia de robo</option></select></div>
 <p class="muted" id="sampling"></p>
-<div class="bar" id="chips"><a href="#glossary">Glosario y cobertura</a><a href="#film" id="jumpFilm">Vídeo individual</a><a href="#league">Clasificación</a></div><div class="cards" id="cards"></div>
+<div class="bar" id="chips"><a id="progression" href="./progresion-isl.html">Progresión y creación por posición</a><a href="#glossary">Glosario y cobertura</a><a href="#film" id="jumpFilm">Vídeo individual</a><a href="#league">Clasificación</a></div><div class="cards" id="cards"></div>
 <div class="pair">
 <section><div class="eyebrow">COMPARATIVA DE LIGA</div><h2 id="chartTitle"></h2><select aria-label="Ejes del gráfico" id="axes"></select>
 <div id="plot"></div><div class="key" id="legend"></div><p class="muted" id="point"></p></section>
@@ -40,7 +40,7 @@
 <section id="film"><div class="bar"><h2 id="filmTitle">Vídeo individual</h2><select id="clipFilter" aria-label="Filtrar vídeos"></select></div>
 <p id="filmNote" class="muted"></p><div id="player"></div><div id="clips"></div></section>
 <section id="league"><div class="bar"><h2>Clasificación de liga</h2><input id="search" type="search" placeholder="Jugador o club" aria-label="Jugador o club"><select id="scope" aria-label="Alcance"><option value="25">25 primeros</option><option value="all">Todos los clasificados</option><option value="ext">Mercado sin Goa</option><option value="goa">Solo Goa</option><option value="low">Menos de 180 min</option></select></div>
-<p class="muted">Pulsa una cabecera para ordenar o un nombre para abrir la ficha. El puesto de liga se conserva al filtrar. Desliza la tabla para ver más métricas.</p>
+<p class="muted">Pulsa una cabecera para ordenar o un nombre para abrir la ficha. El puesto del índice global de la posición se conserva al filtrar. Para clasificar por un indicador y tramo de liga, abre «Progresión y creación». Desliza la tabla para ver más métricas.</p>
 <div id="list" class="scroll"></div><p id="count" class="muted"></p></section>
 <section id="glossary"><h2>Glosario por posición</h2><p class="muted">La cobertura indica cuántos clasificados tienen un valor calculable. Las métricas complementarias tienen peso cero. Usa el selector de la ficha para compararlas en la tabla.</p>
 <div class="bar"><input type="search" id="lookup" aria-label="Buscar métrica" placeholder="Buscar métrica o definición"><span id="glossCount" class="muted"></span></div><p id="context" class="note"></p><div id="weights"></div><p class="note" id="gaps"></p>
@@ -53,7 +53,7 @@
 <p>El volumen de entradas procede de FotMob. En ocho casos difiere en una acción del registro ISL. Una recuperación puede producirse sin una entrada ganada. Para la prueba defensiva se trasladan diez puntos de peso de entradas por 90 al acierto de StepOut. Siete historiales de StepOut se unieron por fechas sin solapamiento. Las distintas fuentes no siempre aplican la misma definición de entrada.</p>
 <p>Fuentes de consulta · <a href="https://www.indiansuperleague.com/" target="_blank" rel="noopener">ISL</a> para actas, minutos, pases, centros y eventos · <a href="https://www.fotmob.com/" target="_blank" rel="noopener">FotMob</a> para tiros, xG, xGOT, xA, entradas, duelos, regates y recuperaciones · <a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/leaderboards" target="_blank" rel="noopener">StepOut</a> para pases al área y eficacia de entrada.</p>
 </details>
-<footer class="muted">Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero · Versión 24.12.2026</footer>
+<footer class="muted">Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero · Versión 25.12.2026</footer>
 </main>
 <script type="module" src="./fa360/isl-scouting-view.js"></script>
 </html>

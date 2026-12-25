@@ -1,6 +1,28 @@
 import {expanded,additions,chartsByRole,enrich} from './isl-scouting-metrics.js';
 import {dataset} from './isl-scouting-data.js';
 
+import {data as progression} from './isl-progression-data.js';
+import {aggregate} from './isl-progression.js';
+const season = new Map(progression.rows.map(p=>[p.pid,aggregate(p,p.apps).rates]));
+const progressiveAxes={
+ C:['progress90','progressPct'], M:['progress90','boxPass90'],
+ A:['pa90','through90'], W:['boxPass90','carryBox90'],
+ D:['boxPass90','receive90'], L:['carryThird90','boxPass90']
+};
+const progressionFields={
+ progress90:[0,'Pases progresivos completados /90','Pases completados que acercan significativamente el balón a portería según StepOut.'],
+ progressPct:[22,'Acierto progresivo %','Pases progresivos completados entre intentados. Sin intentos se muestra N/D.'],
+ boxPass90:[9,'Pases completados al área /90','Envíos completados hacia el área rival. Pueden incluir centros.'],
+ through90:[12,'Pases al espacio completados /90','Envíos completados al espacio a la espalda de la línea rival.'],
+ carryBox90:[8,'Conducciones al área /90','Conducciones del jugador que entran en el área rival.'],
+ receive90:[3,'Recepciones progresivas /90','Pases progresivos recibidos por el jugador.'],
+ carryThird90:[5,'Conducciones al último tercio /90','Conducciones del jugador que entran en el último tercio.']
+};
+function progressionValues(q,role){
+ const values=season.get(q.pid);
+ return Object.fromEntries((progressiveAxes[role]||[]).filter(k=>progressionFields[k]).map(k=>[k,values?.[progressionFields[k][0]]??null]));
+}
+
 export const profiles={
  K:['Porteros','¿Cuánto evita en relación con los remates que recibe?',['shf90','ga90'],['ga','inGa'],['highN','high']],
  L:['Laterales','¿Recupera y transforma sus centros en remates?',['tk90','rec90'],['cr90','ch90'],['vol','passP'],['tatt','tsucc']],
@@ -63,6 +85,11 @@ export const metrics={
 };
 export const extra={K:['ga','inGa','insideP','highN','high','eff','shf90','ga90'],L:['tatt','tsucc','crP'],C:['daN','tatt','tsucc'],M:['duN','tatt','tsucc'],W:['datt','drP','cr90','crP'],A:['pai90','pap'],D:['gw','eq','first','goals','dif','gplay','xplay']};
 Object.assign(metrics,expanded);
+for(const [key,[,title,description]] of Object.entries(progressionFields))metrics[key]=[title,description,'context','StepOut'];
+for(const [role,pair] of Object.entries(progressiveAxes)){
+ profiles[role].splice(2,0,pair);
+ extra[role].unshift(...pair.filter(k=>progressionFields[k]));
+}
 for(const r of Object.keys(profiles)){
  profiles[r].push(...chartsByRole[r]);
  extra[r].push(...additions[r]);
@@ -70,7 +97,7 @@ for(const r of Object.keys(profiles)){
 export function rank(role,accuracy=false){
  const weights={...dataset.weights[role]};
  if(accuracy&&weights.tk90){weights.tk90-=10;weights.tsucc=10}
- const rows=dataset.rows[role].map(q=>({...q,...enrich(q),ngcper:q.gcper,parts:{},score:q.mins>=180?50:null,power:0}));
+ const rows=dataset.rows[role].map(q=>({...q,...enrich(q),...progressionValues(q,role),ngcper:q.gcper,parts:{},score:q.mins>=180?50:null,power:0}));
  const eligible=rows.filter(q=>q.score!==null);
  for(const [key,weight] of Object.entries(weights)){
   const sample=eligible.map(q=>q[key]).filter(Number.isFinite);

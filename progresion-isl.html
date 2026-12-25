@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    FA360° · Progresión y creación · ISL 2026/27
+  </title>
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #edf2f3;
+      color: #102b41;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    header {
+      background: #102b41;
+      color: white;
+      border-bottom: 5px solid #e8bd45;
+    }
+    main,
+    .wrap {
+      width: min(1220px, 94%);
+      margin: auto;
+    }
+    .wrap {
+      padding: 25px 0;
+    }
+    header b,
+    .ey {
+      letter-spacing: 1.7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    header b {
+      color: #f8ce56;
+    }
+    header span {
+      float: right;
+      color: #cbdbe2;
+    }
+    h1 {
+      margin: 12px 0 2px;
+      font-size: clamp(26px, 5vw, 42px);
+      line-height: 1.15;
+    }
+    h2,
+    h3,
+    p {
+      margin: 6px 0 12px;
+    }
+    h2 {
+      font-size: 21px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    a,
+    .ln {
+      color: #076275;
+      font-weight: 650;
+      text-underline-offset: 3px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      padding: 9px 10px;
+      background: white;
+      color: inherit;
+      border: 1px solid #c4d3db;
+      border-radius: 6px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus {
+      background: #dff3ed;
+    }
+    label {
+      color: #526979;
+      font-size: 12px;
+      font-weight: 650;
+      display: grid;
+      gap: 5px;
+    }
+    label > * {
+      font: 500 15px system-ui;
+      color: #102b41;
+      min-width: 0;
+    }
+    section,
+    article,
+    details {
+      background: white;
+      border: 1px solid #d9e3e5;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    section,
+    details {
+      margin: 16px 0;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .pair,
+    .axes,
+    .three {
+      display: grid;
+      gap: 15px;
+      grid-template-columns: 1.35fr 1fr;
+    }
+    .axes {
+      grid-template-columns: 1fr 1fr;
+    }
+    .three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .pair > * {
+      min-width: 0;
+    }
+    .ey {
+      color: #117168;
+    }
+    .muted,
+    small {
+      color: #536b7b;
+      font-size: 13px;
+    }
+    .hscroll {
+      overflow: auto;
+      max-height: 470px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e3ebee;
+    }
+    th {
+      font-size: 12px;
+      background: #eaf2f3;
+      color: #26485b;
+      position: sticky;
+      top: 0;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+    }
+    th:first-child {
+      z-index: 2;
+      background: #eaf2f3;
+    }
+    tr.sel td {
+      background: #fff3c7;
+    }
+    tr:hover td {
+      background: #e6f6f4;
+    }
+    .ln {
+      border: 0;
+      padding: 1px;
+      background: transparent;
+      text-align: left;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid #e0e9eb;
+    }
+    .kv b {
+      white-space: nowrap;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    circle {
+      cursor: pointer;
+      stroke: white;
+      stroke-width: 1;
+    }
+    circle:hover {
+      stroke: #102b41;
+      stroke-width: 3;
+    }
+    .two {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .three > div {
+      border-top: 3px solid #d6a339;
+      padding: 14px 6px;
+    }
+    .three > div:first-child {
+      border-color: #158373;
+    }
+    .three a {
+      display: inline-block;
+      padding: 5px 12px 5px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+    footer {
+      margin: 18px 0 30px;
+    }
+    .badge {
+      background: #e2f4f1;
+      color: #0d665b;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #msg {
+      margin-top: 14px;
+      margin-bottom: 0;
+    }
+    #bio {
+      margin-bottom: 8px;
+    }
+    #list {
+      font-size: 14px;
+    }
+    #dd {
+      margin: 10px 0 0;
+    }
+    #estimate {
+      font-size: 13px;
+      color: #605124;
+      margin-top: 8px;
+    }
+    @media (max-width: 920px) {
+      .filters {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .pair,
+      .three {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 580px) {
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+      .axes {
+        grid-template-columns: 1fr;
+      }
+      section,
+      article,
+      details {
+        padding: 13px;
+      }
+      header span {
+        float: none;
+        display: block;
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 8px 6px;
+      }
+      td:first-child {
+        white-space: normal;
+        min-width: 125px;
+        max-width: 145px;
+      }
+      #list {
+        font-size: 13px;
+      }
+      label > * {
+        font-size: 14px;
+      }
+    }
+
+    .filters {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .rankbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1.6fr;
+      gap: 20px;
+      background: #eaf4f3;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 8px;
+      align-items: center;
+    }
+    .rankbar p {
+      margin: 0;
+    }
+    header a {
+      color: #fff;
+      margin-right: 16px;
+      font-size: 14px;
+    }
+    .return {
+      margin-top: 12px;
+    }
+    #standing {
+      color: #124b59;
+      background: #eaf4f3;
+      padding: 12px;
+      margin: 12px 0;
+      border-left: 4px solid #efbb3a;
+    }
+    #standing b {
+      font-size: 18px;
+    }
+    #standing small {
+      display: block;
+    }
+    #list th:first-child {
+      background: #eaf2f3;
+    }
+    .bullet {
+      font-size: 13px;
+      color: #124b59;
+      font-weight: 700;
+    }
+    @media (max-width: 920px) {
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rankbar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+    @media (max-width: 480px) {
+      .filters {
+        gap: 9px;
+      }
+      .filters select {
+        padding: 9px 3px;
+        font-size: 13px;
+      }
+      .wrap {
+        padding: 15px 0;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .return a {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <span>Indian Super League · 2026/27</span><b>FOOTBALL ANALYSIS 360°</b>
+      <h1>Progresión y creación</h1>
+      62 partidos de liga hasta el 22 de diciembre de 2026 · Revisión del 25 de diciembre
+      <div class="return">
+        <a href="scouting.html">Centro de scouting</a
+        ><a id="back" href="scouting-posiciones.html">Ficha y vídeo</a
+        ><a href="videoteca-abp.html">Balón parado</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="filters">
+        <label>Posición<select id="role"></select></label
+        ><label
+          >Partidos del equipo<select id="range">
+            <option value="0">Toda la liga</option>
+            <option value="5">Últimos 5</option>
+            <option value="3">Últimos 3</option>
+            <option value="1">Último</option>
+          </select></label
+        ><label
+          >Minutos mínimos<select id="min">
+            <option>180</option>
+            <option>270</option>
+            <option>450</option>
+            <option>90</option>
+            <option>45</option>
+            <option value="1">Con minutos</option>
+          </select></label
+        ><label
+          >Mostrar<select id="rate">
+            <option value="1">Por 90 min</option>
+            <option value="0">Totales</option>
+          </select></label
+        ><label
+          >Localía<select id="venue">
+            <option value="all">Ambas</option>
+            <option value="h">Local</option>
+            <option value="a">Visitante</option>
+          </select></label
+        >
+        <label
+          >Participación<select id="usage">
+            <option value="all">Todas</option>
+            <option value="start">Titular</option>
+            <option value="sub">Desde el banquillo</option>
+          </select></label
+        >
+        <label>Localizar por club<select id="club"></select></label
+        ><label>Jugador<input id="search" placeholder="Buscar por nombre" /></label>
+      </div>
+      <div class="rankbar">
+        <label id="rankLabel">Clasificar por<select id="ref"></select></label>
+        <p id="why"></p>
+      </div>
+      <p id="msg" role="status" class="muted"></p>
+    </section>
+    <div class="pair">
+      <article>
+        <div class="two">
+          <div class="ey">COMPARACIÓN DE JUGADORES</div>
+          <button id="reset">Restablecer</button>
+        </div>
+        <h2 id="chartname">¿Quién hace avanzar el balón?</h2>
+        <div class="axes">
+          <label>Eje horizontal<select id="xx"></select></label
+          ><label>Eje vertical<select id="yy"></select></label>
+        </div>
+        <div id="plot"></div>
+        <div id="cap" class="muted"></div>
+      </article>
+      <article id="profile"></article>
+    </div>
+    <section>
+      <div class="two">
+        <div>
+          <div class="ey">RESULTADOS</div>
+          <h2>Comparativa de la muestra</h2>
+        </div>
+        <button id="csv">Descargar selección en CSV</button>
+      </div>
+      <p class="muted">
+        Los puestos se calculan por 90 minutos o por porcentaje. Mostrar totales, buscar un jugador o filtrar
+        por club conserva el puesto de liga. Elige un nombre para abrir su ficha. Desliza la tabla para ver
+        más indicadores.
+      </p>
+      <div id="list" class="hscroll"></div>
+    </section>
+    <section id="detail"></section>
+    <section>
+      <div class="ey">BALÓN PARADO · AUDITORÍA DE LOS TRES REGISTROS</div>
+      <h2>594 de 596 anotaciones con intervalo orientativo</h2>
+      <div class="three">
+        <div>
+          <span class="badge">Ventana recuperada</span>
+          <h3>Bengaluru – Punjab · 18′</h3>
+          StepOut distingue dos córneres cortos con una interceptación entre ambos. TotalCorner los sitúa en
+          17′ y 18′. El acta marca 17:09 y 17:12. Se conserva su minuto. El lanzador y el instante de golpeo
+          siguen en revisión.
+          <p>
+            <a href="https://www.youtube.com/watch?v=68BKuJP5UNg&t=2892s">▶ 48:12–48:32</a
+            ><a href="https://www.youtube.com/watch?v=68BKuJP5UNg&t=2915s">▶ 48:35–49:03</a>
+          </p>
+          <a href="https://www.indiansuperleague.com/matchcentre/194696">ISL</a
+          ><a href="https://www.totalcorner.com/stats/bengaluru-vs-punjab-fc/204741688">TotalCorner</a
+          ><a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/13191"
+            >StepOut</a
+          >
+        </div>
+        <div>
+          <b>En revisión</b>
+          <h3>Chennaiyin – Kerala · 17′</h3>
+          La ISL recoge 16:43, 16:44 y 17:08. StepOut distingue dos centros, a 16:41 y 17:05. El registro
+          parcial de TotalCorner recoge el 17′ y el 18′. Ambos tienen ventana. Falta evidencia de un tercer
+          saque.
+          <p>
+            <a href="https://www.youtube.com/watch?v=raS61rqsQQI&t=2107s">Revisar en inglés</a
+            ><a href="https://www.youtube.com/watch?v=eyp-0lqcYeE&t=2090s">En hindi</a>
+          </p>
+          <a href="https://www.indiansuperleague.com/matchcentre/194653">ISL</a
+          ><a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/12193"
+            >StepOut</a
+          ><a href="https://www.totalcorner.com/stats/chennaiyin-fc-vs-kerala-blasters/202427444"
+            >TotalCorner</a
+          >
+        </div>
+        <div>
+          <b>En revisión</b>
+          <h3>Odisha – Goa · 90+3′</h3>
+          ISL y TotalCorner recogen el córner de Odisha. Las imágenes de la transición y la secuencia de
+          StepOut tras el remate de Ortiz no permiten aislar el saque. Sin lanzador confirmado.
+          <p>
+            <a href="https://www.youtube.com/watch?v=JTWVWk4gnXU&t=7692s">Revisar en inglés</a
+            ><a href="https://www.youtube.com/watch?v=Fp03xDLay20&t=7732s">En hindi</a>
+          </p>
+          <a href="https://www.indiansuperleague.com/matchcentre/194679">ISL</a
+          ><a href="https://www.totalcorner.com/stats/odisha-fc-vs-fc-goa/204346148">TotalCorner</a
+          ><a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/13050"
+            >StepOut</a
+          ><a href="https://scoremondo.com/en/match/odisha-fc-fc-goa-31745081">Scoremondo</a>
+        </div>
+      </div>
+      <p class="muted">
+        Los enlaces abren las emisiones originales desde el punto indicado y pueden seguir reproduciéndose. Se
+        han revisado imágenes a intervalos de diez segundos en inglés, hindi y formato vertical. Las ventanas
+        anteriores proceden del archivo de FA360.
+      </p>
+    </section>
+    <details>
+      <summary>Cómo interpretar los datos y sus límites</summary>
+      <p>
+        La clasificación agrupa por posición principal en esta temporada de la ISL. Se toma el tramo de cada
+        club y después se aplican localía, participación y minutos. No se infiere el rol táctico en cada
+        jugada. Cada indicador se clasifica por separado. Dos valores idénticos comparten puesto. El percentil
+        cuenta a los jugadores por debajo y la mitad de los demás empatados sobre el resto con dato. Con menos
+        de dos observaciones no se asigna puesto. Los porteros se evalúan en el índice específico de portería.
+        Los ejes solo cambian la visualización.
+      </p>
+      <p>
+        La ISL aporta los minutos reglamentarios, los dorsales, las asistencias y las ocasiones creadas. Cada
+        rango toma los partidos más recientes del club. El denominador solo suma minutos jugados en esa
+        selección. Una tasa por 90 equivale al total × 90 dividido por los minutos. Los porcentajes usan la
+        suma de aciertos y de intentos. Sin intentos, el porcentaje queda sin determinar.
+      </p>
+      <p>
+        StepOut clasifica los pases y conducciones que acercan significativamente el balón a la portería. Su
+        glosario no precisa aquí el umbral en metros. La recepción se atribuye al destinatario. Llegar al
+        último tercio mide el destino. El pase al espacio busca la espalda de la línea rival. La segunda
+        asistencia es el pase previo a la asistencia de gol. Estas categorías se pueden solapar. No se suman
+        entre sí ni se incorporan al índice de scouting.
+      </p>
+      <p>
+        StepOut registra 1.907 participaciones. Faltan tres minutos de Sandeep Singh contra Inter Kashi en la
+        primera jornada de Kerala. Una selección que los incluya muestra N/D para sus indicadores de StepOut.
+        En los partidos 194697 y 194649 se han contrastado nombres discordantes con el dorsal, el equipo, la
+        titularidad y las fichas de la ISL y FotMob. Un identificador común a dos jugadores se separa por
+        partido. Las discrepancias se detallan en las fichas.
+      </p>
+      <p>
+        Los campos de FotMob se muestran por separado y solo si están presentes en cada aparición. En cinco
+        jugadores, las actas de la ISL suman una ocasión más que el recuento de FotMob por partido. La tabla
+        de temporada de la propia ISL también difiere de las actas en 107 de sus 219 entradas. La comparación
+        usa las actas para poder cambiar el rango. Los totales de las tablas de temporada se muestran aparte,
+        con N/D si el jugador no figura en la tabla. Las grandes ocasiones y las asistencias esperadas (xA)
+        proceden de FotMob. Los recuentos de pases clave de StepOut siguen su propia clasificación. N/D indica
+        un dato incompleto o una razón sin denominador.
+      </p>
+      <a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/leaderboards"
+        >StepOut</a
+      >
+      ·
+      <a href="https://www.indiansuperleague.com/stats/944-199-chances-created-player-statistics"
+        >Indian Super League</a
+      >
+      ·
+      <a
+        href="https://www.fotmob.com/en-GB/leagues/9478/stats/season/1000000500/players/total_att_assist/indian-super-league"
+        >FotMob</a
+      >
+      ·
+      <a
+        href="https://www.fotmob.com/en-GB/leagues/9478/stats/season/1000000500/players/big_chance_created/indian-super-league"
+        >Grandes ocasiones</a
+      >
+      ·
+      <a
+        href="https://www.fotmob.com/en-GB/leagues/9478/stats/season/1000000500/players/expected_assists/indian-super-league"
+        >xA</a
+      >
+    </details>
+    <footer class="muted">
+      Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero · FA360° / ISL · 25.12.2026
+    </footer>
+  </main>
+  <script type="module" src="./fa360/isl-progression-view.js"></script>
+</html>

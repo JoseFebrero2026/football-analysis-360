@@ -361,7 +361,7 @@ test("Móvil · repetición de Mumbai, 0–0 sin goles y copia con inicio sin sa
  assert.match(await evaluate('document.querySelector("#summary").textContent'),/172 cortes de 172 goles registrados/);
  await evaluate('document.querySelector("#switchView").click()');
  assert.match(await evaluate('document.querySelector("#summary").textContent'),/62 de 62 partidos/);
- assert.match(await evaluate('document.querySelector("#cornerBook").textContent'),/593 de 596/);
+ assert.match(await evaluate('document.querySelector("#cornerBook").textContent'),/594 de 596/);
 },offlineISL));
 
 test("Partidos completos · fecha fija, restablecer filtros y copia manual si se deniega el portapapeles",{skip:!chrome,timeout:60000},async()=>withPage("partidos-isl.html?view=full&scope=IND_1_super-league_3a9fc810405b0ac899ef",async({send,wait,evaluate})=>{
