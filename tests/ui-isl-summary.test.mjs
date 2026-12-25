@@ -18,3 +18,31 @@ test('Resumen · descarta competiciones, temporadas y goles contradictorios',()=
  const bad=fixture();bad.matches[0].away_goals=1;
  assert.throws(()=>leagueOverview(bad));
 });
+import {readFileSync} from 'node:fs';
+import {fromReports,record,production} from '../fa360/isl-summary.js';
+import {calendar,fixtures,localTime} from '../fa360/isl-calendar.js';
+const data=fromReports(JSON.parse(readFileSync(new URL('../data/verified/isl-goal-events-2026-12-22.json',import.meta.url))));
+const overview=leagueOverview(data);
+test('ISL 22/12 · puntos, diferencia y goles. Forma local/visitante y muestra',()=>{
+ assert.deepEqual([overview.played,overview.goals],[62,172]);
+ assert.deepEqual(overview.teams.slice(2,5).map(t=>[t.id,t.rank,t.gd]),[['504',3,10],['505',4,9],['496',5,5]]);
+ assert.deepEqual(overview.teams.slice(6,8).map(t=>[t.id,t.gd]),[['3234',2],['1252',-1]]);
+ const goa=overview.teams[4];
+ assert.deepEqual(record(goa,'5').games.map(g=>g.points),[0,3,3,1,3]);
+ assert.equal(record(goa,'3').points,7);
+ assert.equal(record(goa,goa.games[0].match.id).points,1);
+ assert.equal(record(goa,'missing').gf,null);
+ assert.deepEqual(production([{home:false,match:{stats:{home_shots:4,away_shots:0}}},goa.games[0]],'shots'),{count:1,values:[0,4]});
+});
+test('ISL · calendario regular sin duplicados, pendientes sin inventar y cambio de hora',()=>{
+ const {future,unresolved}=fixtures(data.matches,Date.parse('2026-12-25T12:00:00Z'));
+ assert.equal(future.length,93);assert.equal(unresolved.length,1);
+ assert.equal(new Set([...data.matches,...future,...unresolved].map(m=>m.home_id+'/'+m.away_id)).size,156);
+ assert.equal(fixtures([...data.matches,calendar[0]],0).future.length,92);
+ assert.equal(fixtures([],Date.parse('2027-01-03T12:00:00Z')).future.length,92);
+ const utc=calendar[1].kickoff_utc;
+ assert.equal(localTime(utc,'Asia/Kolkata','es')[1],'19:30');
+ assert.equal(localTime(utc,'Europe/Madrid','es')[1],'15:00');
+ assert.equal(localTime('2027-04-05T14:00:00Z','Europe/Madrid','es')[1],'16:00');
+ assert.match(localTime('2027-04-05T23:00:00Z','Asia/Kolkata','es')[0],/^06/);
+});

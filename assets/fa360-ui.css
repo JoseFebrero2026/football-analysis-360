@@ -63,7 +63,7 @@
 .fa-field i:first-child{left:-2px}.fa-field i:last-child{right:-2px}
 .fa-field i:nth-child(2){width:19%;height:auto;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
 .fa-home .fa-clubs {display:grid;grid-template-columns:repeat(13,minmax(0,1fr));background:white;gap:6px;padding-block:14px;margin-bottom:20px}
-.fa-clubs>div {display:grid;justify-items:center;text-align:center;font-size:clamp(10px,.84vw,13px);font-weight:700;gap:5px;overflow-wrap:anywhere}
+.fa-clubs>a {text-decoration:none;color:var(--fa-navy);display:grid;justify-items:center;text-align:center;font-size:clamp(10px,.84vw,13px);font-weight:700;gap:5px;overflow-wrap:anywhere}
 .fa-badge {display:inline-grid;place-items:center;width:28px;height:28px;vertical-align:middle;flex-shrink:0;color:var(--fa-secondary);font-size:12px}
 .fa-badge img {width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
 .fa-clubs .fa-badge{width:clamp(35px,3.8vw,58px);height:clamp(35px,3.8vw,58px)}
@@ -134,4 +134,60 @@
  .fa-home #ligas-proyecto {padding-block:4px;gap:4px}
  .fa-home #ligas-proyecto label {display:none}
  .fa-home #ligas-proyecto select {width:100%}
+}
+
+/* CSU16 · Competition and team dashboards */
+.fa360-ui .fa-subnav,.fa360-ui .fa-section-head,.fa-league-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.fa360-ui .fa-section-head,.fa-league-heading {justify-content:space-between}
+.fa-league-heading h1 {margin:0}
+.fa-competition main{padding-block-start:10px}
+.fa-competition .fa-board{margin-top:5px}
+.fa360-ui .fa-subnav{margin-bottom:8px}
+.fa360-ui .fa-subnav :is(button,a){cursor:pointer;background:none;border:none;border-radius:0;border-bottom:3px solid transparent;color:var(--fa-secondary);line-height:1.2;font-family:inherit;font-weight:700;font-size:14px;min-height:40px;padding:8px 3px;text-decoration:none;display:inline-flex;align-items:center}
+.fa360-ui .fa-subnav :is([aria-pressed=true],a:hover,button:hover){border-color:var(--fa-yellow);color:var(--fa-navy)}
+.fa360-ui :is(.fa-board select,.fa-season-picker,.fa-team select){border:1px solid #c1cede;border-radius:7px;max-width:100%;width:auto;padding:6px 9px;font:600 14px/1.3 system-ui;background:white;color:var(--fa-navy);min-height:36px}
+.fa360-ui .fa-season-picker{margin-inline-start:auto}
+.fa-home .fa-clubs a:hover{color:#095d99;text-decoration:underline}
+.fa360-ui .fa-table-scroll{overflow:auto;position:relative;isolation:isolate;margin:5px 0}
+.fa-table-scroll:before{content:'ISL';position:absolute;inset:0;display:grid;place-items:center;font:italic 950 clamp(120px,16vw,250px)/1 system-ui;letter-spacing:-.1em;color:#102c5610;z-index:-1}
+.fa-competition .fa-table-scroll table{min-width:510px}
+.fa360-ui .fa-table-scroll tbody tr:nth-child(even){background:#d6e4f44a}
+.fa-competition .fa-table-scroll td:nth-child(10){font-weight:800;color:var(--fa-navy)}
+.fa-competition .fa-table-scroll td a{display:flex;align-items:center;text-decoration:none;color:inherit;min-height:27px}
+.fa-competition .fa-table-scroll td a:hover{text-decoration:underline}
+.fa-form{direction:ltr;display:flex;gap:2px;justify-content:end}
+.fa-form span,.fa-game b{display:inline-grid;place-items:center;font-size:11px;width:17px;height:19px;background:#62768e;color:white;border-radius:4px;font-weight:700}
+.fa360-ui [data-points="3"]{background:var(--fa-positive)}
+.fa360-ui [data-points="0"]{background:var(--fa-negative)}
+.fa360-ui .fa-comparison{grid-template-columns:minmax(0,1.21fr) minmax(0,1fr)}
+.fa-side{display:grid;align-content:start;gap:10px;min-width:0}
+.fa-competition .fa-board .fa-card{padding:10px 14px}
+.fa360-ui .fa-board h2,.fa-team h3{font-size:clamp(16px,1.32vw,22px);margin:0;letter-spacing:-.02em}
+.fa-board a,.fa-team a{font-size:13px;color:var(--fa-navy-secondary)}
+.fa-competition .fa-scatter {height:clamp(143px,11vw,240px);margin:22px 18px 32px 31px}
+.fa-competition .fa-scatter button[aria-pressed=true]{z-index:3;outline:3px solid var(--fa-yellow);box-shadow:0 0 0 5px var(--fa-navy)}
+.fa-competition .fa-plot p{font-size:13px;min-height:0;margin:0}
+.fa-fixture{direction:ltr;display:grid;align-items:center;grid-template-columns:92px 42px 22px 1fr 22px 1fr;gap:6px;padding-block:4px;border-bottom:1px solid var(--fa-border);font-size:13px;line-height:1.2}
+.fa-fixture .fa-badge{width:21px;height:21px}
+.fa-competition .fa-calendar>a{font-size:11px}
+.fa-league-heading .fa-method[open]{flex-basis:100%}
+.fa-competition .fa-method .notice{margin-bottom:10px}
+@media(max-width:1150px){
+ .fa360-ui .fa-comparison{grid-template-columns:minmax(0,1.36fr) minmax(0,1fr)}
+ .fa-competition .fa-board .fa-card{padding:9px}
+ .fa-fixture{grid-template-columns:81px 38px 18px 1fr 18px 1fr;font-size:12px;gap:4px}
+ .fa-competition .fa-standings :is(td,th){padding-inline:2px}
+}
+@media(max-width:940px){
+ .fa360-ui .fa-comparison{grid-template-columns:minmax(0,1fr)}
+ .fa-competition .fa-scatter{height:225px}
+}
+@media(max-width:650px){
+ .fa360-ui .fa-section-head{gap:5px}
+ .fa360-ui .fa-subnav{gap:2px 8px}
+ .fa-competition .fa-standings .fa-badge{display:inline-grid}
+ .fa-competition .fa-standings td a{min-height:36px}
+ .fa-fixture{grid-template-columns:76px 39px 1fr 1fr}
+ .fa-fixture .fa-badge{display:none}
+ .fa360-ui .fa-subnav button,.fa360-ui .fa-subnav a{font-size:13px;min-height:44px}
 }
