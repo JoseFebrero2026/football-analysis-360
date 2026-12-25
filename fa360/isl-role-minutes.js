@@ -1,3 +1,4 @@
+import { corridorReviews } from './isl-corridor-reviews.js';
 import { axisReviews } from './isl-axis-reviews.js';
 import { attackReviews } from './isl-attack-reviews.js';
 import { startsOfThree, wideAndMidfield } from './isl-buildup.js';
@@ -26,6 +27,7 @@ const records = {
   ...wideAndMidfield,
   ...attackReviews,
   ...axisReviews,
+  ...corridorReviews,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -65,15 +67,19 @@ export function appearance(p,a){
 }
 export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
 export const assigned=(game,role)=>role!=='ND' && Boolean(game.doc||game.keeper);
-export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
+export function sample({club='',pid='',role='',limit=0,mid='',status='',formation='',venue=''}={}){
   const result=[];
   for(const p of data.rows){
     if((pid && p.pid!==Number(pid))||(club && p.club!==club))continue;
     const games=all.filter(r=>r.p===p).sort((a,b)=>b.fixture.date.localeCompare(a.fixture.date));
     for(const game of games.slice(0,Number(limit)||games.length)){
       if(mid && game.mid!==Number(mid))continue;
+      if(formation&&game.t.fm!==formation)continue;
+      if(venue&&venue!==(game.fixture.h===p.club?'home':'away'))continue;
       if(status==='review'&&!game.doc?.focus)continue;
       if(status==='phase'&&!game.doc?.phase)continue;
+      if(status==='corridor'&&!game.doc?.corridor)continue;
+      if(status==='entrants'&&game.doc?.corridor!=='in')continue;
       if(status==='axis'&&!game.doc?.axis)continue;
       if(status==='axisMid'&&game.doc?.axis!=='medio')continue;
       if(status==='axisCB'&&game.doc?.axis!=='central')continue;

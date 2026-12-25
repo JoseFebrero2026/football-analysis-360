@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>FA360 | Verificacion historica ISL</title>
+<title>FA360 | Verificacion historica ISL</title><script defer src="./assets/fa360-language.js?v=20261225j"></script>
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f2f5f9;color:#061747;margin:0}header{background:#061747;color:#fff;padding:22px;border-bottom:5px solid #ffbc00}header .inside,main{max-width:920px;margin:auto}header b{color:#ffbc00}main{padding:18px}.panel{background:#fff;border:1px solid #dfe4ed;border-radius:12px;padding:22px;margin-bottom:16px}h1{font-size:23px;margin:6px 0}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0 16px}.small{color:#526179;font-size:13px}label{font-weight:650;display:block;margin:10px 0 4px}input,select{width:100%;padding:11px;border:1px solid #aeb8c9;border-radius:7px;font:inherit;color:#061747;background:white}button{background:#061747;color:white;padding:11px 15px;border:0;border-radius:7px;font:inherit;font-weight:650;cursor:pointer;margin:8px 8px 8px 0}button:disabled{opacity:.55;cursor:not-allowed}.gold{background:#ffbc00;color:#061747}.line{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.line>*{flex:1;min-width:170px}.status{border-left:4px solid #597699;background:#eef3f8;padding:12px;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}.ok{border-color:#168055;background:#e8f7ef}.err{border-color:#b6433e;background:#fff0ee}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #e6eaf0;text-align:left;padding:9px}th{background:#061747;color:white}.scroll{overflow-x:auto}[hidden]{display:none!important}.warning{color:#814f08;font-weight:650}
 </style></head>
@@ -26,7 +26,7 @@
 <div id="storageStatus" class="status" role="status">Pendiente de vista previa. Ningun cambio en la base de datos.</div>
 </div>
 <div class="panel" style="border-color:#b8c5d6;margin-top:18px">
-<h2>Datos por partido · piloto controlado</h2>
+<h2>Datos por partido · archivo de consulta</h2>
 <p>Comprobamos la lectura del calendario 2025/26 desde Supabase y elegimos un partido finalizado, preferiblemente el ya probado <code>m_15slFC</code>. Solo despues podras confirmar la importacion de sus nueve bloques.</p>
 <div class="line"><div><button id="verifyMatch">3 · Verificar partido almacenado</button></div><div><button id="importMatch" class="gold" disabled>4 · Importar 9 bloques de un partido</button></div></div>
 <div id="matchStatus" class="status" role="status">Ningun bloque nuevo importado.</div>
@@ -300,7 +300,7 @@ $("auditPilot").onclick=async()=>{
   const matches=await historyClient.matches("l_1qpFVw","2025/2026");
   const finished=matches.filter(m=>m.status==="finished");
   if(matches.length!==86||finished.length!==86)throw Error("El calendario almacenado no coincide con los 86 partidos finalizados.");
-  if(!finished.some(m=>m.match_id===matchId))throw Error("El partido piloto no figura en el calendario almacenado.");
+  if(!finished.some(m=>m.match_id===matchId))throw Error("El partido de referencia no figura en el calendario almacenado.");
   batchMatches=finished.filter(m=>m.match_id!==matchId).sort((a,b)=>
    String(a.match_date||a.kickoff_at||"").localeCompare(String(b.match_date||b.kickoff_at||""))||
    a.match_id.localeCompare(b.match_id));

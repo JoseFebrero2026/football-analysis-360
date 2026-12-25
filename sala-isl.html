@@ -199,4 +199,133 @@ if(parent!==window){
 }
 paint();
 </script>
+<!-- room-i18n -->
+<script>
+/* Local interface catalogue. No submission of text, clips or account details. */
+(()=>{
+'use strict';
+const root=document.documentElement,key='fa360.ui.language',names={es:'Español',en:'English',fr:'Français',de:'Deutsch',ar:'العربية'};
+const data=[["Idioma","Language","Langue","Sprache","اللغة"],
+["Analítica avanzada","Advanced analytics","Analyses avancées","Erweiterte Analyse","التحليلات المتقدمة"],
+["Portada","Home","Accueil","Startseite","الرئيسية"],
+["Inicio","Home","Accueil","Startseite","الرئيسية"],
+["Sala sin anuncios de YouTube","Room without YouTube ads","Salle sans publicité YouTube","Raum ohne YouTube-Werbung","قاعة دون إعلانات يوتيوب"],
+["Solo archivos del dispositivo","Device files only","Fichiers locaux uniquement","Nur lokale Dateien","ملفات الجهاز فقط"],
+["Preparar una sesión","Prepare a session","Préparer une séance","Sitzung vorbereiten","إعداد جلسة"],
+["Elige un partido o varios clips","Choose a match or several clips","Choisir un match ou des extraits","Spiel oder Clips auswählen","اختر مباراة أو عدة مقاطع"],
+["Seleccionar vídeos","Select videos","Choisir des vidéos","Videos auswählen","اختيار الفيديوهات"],
+["Ver sesión","Play session","Lire la séance","Sitzung abspielen","تشغيل الجلسة"],
+["Proyectar","Present","Projeter","Präsentieren","عرض"],
+["Orden de reproducción","Playback order","Ordre de lecture","Wiedergabereihenfolge","ترتيب التشغيل"],
+["Añadir vídeos","Add videos","Ajouter des vidéos","Videos hinzufügen","إضافة فيديوهات"],
+["Subir","Move up","Monter","Nach oben","أعلى"],
+["Bajar","Move down","Descendre","Nach unten","أسفل"],
+["Otro corte","Another clip","Autre extrait","Weiterer Clip","مقطع آخر"],
+["Quitar","Remove","Retirer","Entfernen","حذف"],
+["Guardar guion","Save playlist","Enregistrer la liste","Liste speichern","حفظ قائمة التشغيل"],
+["Abrir guion","Open playlist","Ouvrir la liste","Liste öffnen","فتح قائمة التشغيل"],
+["Anterior","Previous","Précédent","Zurück","السابق"],
+["Siguiente","Next","Suivant","Weiter","التالي"],
+["Volver a la videoteca","Back to video library","Retour à la vidéothèque","Zur Videothek","العودة إلى مكتبة الفيديو"],
+["Guardar y recuperar la sesión","Save and restore session","Enregistrer et restaurer la séance","Sitzung speichern und laden","حفظ الجلسة واستعادتها"],
+["Editar jugada","Edit clip","Modifier l’extrait","Clip bearbeiten","تعديل المقطع"],
+["Nombre de la jugada","Clip name","Nom de l’extrait","Name des Clips","اسم اللقطة"],
+["Marcar inicio","Set start","Définir le début","Start markieren","تحديد البداية"],
+["Marcar fin","Set end","Définir la fin","Ende markieren","تحديد النهاية"],
+["Inicio en segundos","Start in seconds","Début en secondes","Start in Sekunden","البداية بالثواني"],
+["Fin en segundos","End in seconds","Fin en secondes","Ende in Sekunden","النهاية بالثواني"],
+["Guardar corte","Save clip","Enregistrer l’extrait","Clip speichern","حفظ المقطع"],
+["Cancelar","Cancel","Annuler","Abbrechen","إلغاء"],
+["Admite varios cortes de un mismo archivo, de hasta 30 segundos cada uno.","Select multiple clips from one file, up to 30 seconds each.","Plusieurs extraits du même fichier, de 30 secondes maximum chacun.","Mehrere Clips pro Datei, jeweils bis zu 30 Sekunden.","يمكن إعداد عدة مقاطع من ملف واحد، بحد أقصى 30 ثانية لكل مقطع."],
+["Los vídeos de más de 30 segundos requieren elegir un tramo antes de proyectar.","For videos longer than 30 seconds, select a segment before presenting.","Pour les vidéos de plus de 30 secondes, sélectionnez un extrait avant la projection.","Bei Videos über 30 Sekunden vor der Präsentation einen Ausschnitt wählen.","اختر جزءاً من الفيديو قبل عرضه إن تجاوز 30 ثانية."]];
+const index=new Map(data.map(row=>[row[0].toLowerCase(),row]));
+let lang='es';
+
+const request=new URL(location.href).searchParams.get('lang');
+if(Object.hasOwn(names,request)) lang=request;
+if(!Object.hasOwn(names,lang))lang='es';
+const lookup=(s,l=lang)=>index.get(s.toLowerCase())?.[Object.keys(names).indexOf(l)]||s;
+function translate(x){
+ if(lang==='es')return x;
+ const phrase=s=>{
+  const v=s.trim(),clean=v.replace(/\s+/g,' ');
+  let result=lookup(clean);
+  if(result===clean){
+   const m=clean.match(/^([↖↗↙↩→←‹›▶↓↑◈⇄◎▦●+\s]*)(.+?)([ ↗→←‹›↓↑…:]*)$/);
+   if(m)result=m[1]+lookup(m[2])+m[3];
+  }
+  return result===clean?s:s.replace(v,result);
+ };
+ const exact=phrase(x);
+ return exact!==x?exact:x.split(/(\s+·\s+|\s+\|\s+)/).map(phrase).join('');
+}
+const host=document.createElement('fa-language');
+host.setAttribute('dir','ltr');
+const shadow=host.attachShadow({mode:'open'});
+shadow.innerHTML='<style>:host{display:block;position:relative;z-index:4;width:100%;background:#061b31;color:#fff;font:600 14px/1.2 system-ui;box-sizing:border-box}div{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:5px clamp(10px,3vw,46px);max-width:1570px;margin:auto;flex-wrap:wrap}label,a{display:inline-flex;align-items:center;gap:7px;min-height:36px}select{background:#10364b;color:white;font:inherit;border:1px solid #58818c;padding:6px;border-radius:7px;min-height:36px;cursor:pointer}a{color:#ffdb78;text-decoration:none}a:hover{text-decoration:underline}select:focus-visible,a:focus-visible{outline:3px solid #ffce55}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}@media(max-width:450px){div{padding:5px 8px}a,select{font-size:13px}label{gap:4px}}@media print{:host{display:none}}</style><div><label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22M4 6.5H20M4 17.5H20"/></svg><select id="language"></select></label><a href="./analitica-avanzada.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3V21H22M7 18V12M13 18V9M19 18V5" stroke-width="2.5"/></svg><span></span></a></div>';
+const select=shadow.querySelector('select'),link=shadow.querySelector('a');
+for(const [iso,name]of Object.entries(names)){const opt=new Option(name,iso);opt.lang=iso;select.add(opt)}
+const side=document.querySelector('aside.app-sidebar');
+if(side){side.prepend(host);host.style.marginBottom='12px'}
+else if(window===parent)document.body.prepend(host);
+const style=document.createElement('style');
+style.textContent='@media print{fa-language{display:none!important}}body.project fa-language,body.room fa-language{display:none!important}html[dir=rtl] :is(.pitch,.chart-viewport,.bins,.bandpitch,.stack,canvas,svg,video,input[type=number],input[type=email],#plot,#letter,.timebar){direction:ltr}html[dir=rtl] :is(p,button,h1,h2,h3,.btn,a){letter-spacing:normal;line-height:1.55}html[dir=rtl] :is(th,td){text-align:start}html[dir=rtl] :is(.brand-name,.sidebar-brand){direction:ltr}';
+document.head.append(style);
+const original=new WeakMap(),attributes=new WeakMap();
+function visit(node){
+ if(node.nodeType!==3||!node.parentElement||!node.data.trim()||node.parentElement.closest('script,style,textarea,svg,code,pre,[contenteditable],.notranslate,[translate=no],#list,#title,#label,[data-no-i18n]'))return;
+ let before=original.get(node);
+ if(before?.out!==node.data){if(lang==='es')return;before={src:node.data}}
+ const out=translate(before.src);
+ if(out!==node.data){
+  const p=node.parentElement;
+  if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.value;
+  node.data=out;
+ }
+ original.set(node,{src:before.src,out});
+}
+function attrs(el){
+ for(const key of ['aria-label','placeholder','title']){
+  const text=el.getAttribute(key);
+  if(!text)continue;
+  const saved=attributes.get(el)||{};
+  const src=saved[key]?.out===text?saved[key].src:text;
+  const out=translate(src);
+  if(text!==out)el.setAttribute(key,out);
+  saved[key]={src,out};attributes.set(el,saved);
+ }
+}
+function walk(n){
+ if(n.nodeType===3)return visit(n);
+ if(n.nodeType!==1)return;
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);
+ while(w.nextNode())visit(w.currentNode);
+ attrs(n);n.querySelectorAll('[aria-label],[placeholder],[title]').forEach(attrs);
+}
+const observer=new MutationObserver(changes=>{
+ if(lang==='es')return;
+ for(const c of changes)if(c.type==='characterData')visit(c.target);else for(const node of c.addedNodes)walk(node);
+});
+const title=document.title;
+function set(l){
+ observer.disconnect();lang=l;select.value=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
+ select.setAttribute('aria-label',lookup('Idioma'));
+ const analytics=location.pathname.endsWith('analitica-avanzada.html');
+ link.href=analytics?'./presentacion-csu14.html':'./analitica-avanzada.html';
+ link.querySelector('span').textContent=lookup(analytics?'Portada':'Analítica avanzada');
+ document.title=translate(title);
+
+ walk(document.body);
+ if(l!=='es')observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ window.dispatchEvent(new CustomEvent('fa360-language',{detail:l}));
+}
+select.onchange=()=>{
+ const url=new URL(location.href);
+ if(true){url.searchParams.set('lang',select.value);history.replaceState(history.state,'',url)}
+ set(select.value);
+};
+window.fa360Text=translate;
+set(lang);
+})();
+</script>
 </html>

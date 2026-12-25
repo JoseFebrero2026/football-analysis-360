@@ -22,7 +22,7 @@ async function boot(){
   const next=el("div","cg-next");host.append(next);
   const scope=el("p","audit","ISL 2026/27 · corte "+snapshot.checkedOn+" · "+snapshot.matches.length+" fichas oficiales con cronología de goles conciliada.");host.append(scope);
   const mainSelect=document.getElementById("currentClub");
-  const scopeLabel=el("p","compact-note","Goles oficiales del equipo seleccionado en ISL Piloto. Cada gráfico indica su cobertura. Los mapas tienen su propia fecha de corte.");
+  const scopeLabel=el("p","compact-note","Goles oficiales del equipo seleccionado en la ISL. Cada gráfico indica su cobertura. Los mapas tienen su propia fecha de corte.");
   host.append(scopeLabel);
   const details=el("div","cg-club-evidence");host.append(details);
   function render(){
