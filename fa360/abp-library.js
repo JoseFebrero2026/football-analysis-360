@@ -1,4 +1,4 @@
-import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js";
+import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225b";
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
  "IND_1_super-league_f03656e75e4efcfd8dc3":"68BKuJP5UNg",
@@ -793,6 +793,12 @@ const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
  const refs=[[stamp,"en",broadcasts[id],start+12,reason,start]];
  if(mid===194653)refs.push([stamp,"hi","eyp-0lqcYeE",2102,"La emisión en hindi muestra la preparación. StepOut y TotalCorner solo separan dos saques en este tramo.",2090]);
  if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"PlaymakerStats registra la concesión después del remate de Ortiz. No se ha distinguido el golpeo.",7732]);
+ if(mid===194653)refs.push(
+  [stamp,"en",broadcasts[id],2171,"Tras la secuencia del 17′, la narración cuenta tres córneres de Chennaiyin desde el inicio.",2163,"Recuento acumulado"],
+  [stamp,"en",broadcasts[id],2978,"La narración presenta el córner del 32′ como cuarto. Solo sirve para contrastar el recuento del 17′.",2971,"Control en el 32′"]);
+ if(mid===194679)refs.push(
+  [stamp,"en",broadcasts[id],7743,"Entre el despeje de Jhingan y el pase de Ortiz hay 15 s sin acciones de StepOut. La emisión intercala una repetición.",7724,"Despeje y réplica"],
+  [stamp,"vertical","s2FUHxyppeo",7750,"En la edición vertical se ve el área de Goa antes de la contra. No se distingue al ejecutor ni el contacto con el balón desde el banderín.",7736,"Área de Goa"]);
  return [id,club,({194653:10,194679:4,194696:4})[mid],[stamp],refs];
 });
 export function pendingCorners(report,club="",side=""){

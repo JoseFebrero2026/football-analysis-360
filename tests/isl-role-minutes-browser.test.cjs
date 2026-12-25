@@ -12,3 +12,14 @@ test('Minutos · deslinde de puestos en móvil, filtro y cambio de jugador',{ski
  assert.equal(await evaluate('document.querySelector("#stats div:nth-child(2) b").textContent'),'45');
  assert.equal(await evaluate('document.querySelectorAll("#games tbody tr").length'),1);
 }));
+test('Cuatro permutas con vídeo y márgenes pendientes en móvil',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?status=review',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelectorAll("#changes article").length===4');
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ assert.equal(await evaluate('document.querySelectorAll("#changes a[href*=youtube]").length'),12);
+ const numbers='Array.from(document.querySelectorAll("#stats b"),e=>e.textContent).join(",")';
+ assert.equal(await evaluate(numbers),'4,327,294,33');
+ await evaluate('document.querySelector("#role").value="ND";document.querySelector("#role").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate(numbers),'3,33,0,33');
+ assert.equal(await evaluate('document.querySelectorAll("#changes td .ok").length'),0);
+}));

@@ -20,3 +20,20 @@ Para actualizar la evidencia por bandas, cruzar cada aparición con el identific
 ## Córneres
 
 Se mantienen 594 ventanas orientativas de 596 anotaciones. El evento 135 de [Chennaiyin – Kerala](https://www.indiansuperleague.com/matchcentre/194653) figura un segundo antes de otro córner. El evento 151 de [Odisha – Goa](https://www.indiansuperleague.com/matchcentre/194679) figura en el 90+3. Ambos registros siguen sin lanzador ni coordenadas en el acta. Se conservan sin inventar un tercer saque, un ejecutor o un tiempo de vídeo.
+
+## Segunda revisión del 25 de diciembre · cambios de banda
+
+Se cruzaron imágenes de las emisiones oficiales a intervalos de 10 segundos y transcripciones automáticas con la alineación, las acciones y el acta. No se pudo reproducir el vídeo de forma continua. Son reconstrucciones de la función predominante. Los límites de duda se amplían al minuto entero exterior. ND conserva los minutos y pases sin atribuirlos a un puesto. La clasificación por puesto inicial sigue separada de esta vista.
+
+| Partido y referencia de emisión | Jugadores | Minutos asignados | Margen pendiente |
+| --- | --- | ---: | ---: |
+| [Delhi – Churchill](https://www.youtube.com/watch?v=MTG0nBl4shk&t=4919s) | Lalrochana, Mohammed, Mehta, Hangshing y Fernandes | 360 | 0 |
+| [Bengaluru – Chennaiyin](https://www.youtube.com/watch?v=0XReoY9GNr4&t=2796s) | Yadwad y Prakadeswaran | 120 | 8 |
+| [Mohun Bagan – Punjab](https://www.youtube.com/watch?v=nZ8rESpcRTU&t=5700s) y [segunda permuta](https://www.youtube.com/watch?v=nZ8rESpcRTU&t=6758s) | Sanathoi y Suhail | 114 | 10 |
+| [Chennaiyin – Churchill](https://www.youtube.com/watch?v=UBD9EnaK9jE&t=5792s) | Barretto | 64 | 26 |
+
+Los cuatro avisos iniciales aportan 294 de 327 minutos. Con los seis compañeros son 658 de 702. Quedan 110.747 minutos pendientes de 122.745. La interfaz y la descarga conservan las referencias de vídeo. El relevo al descanso en Delhi figura como 46 y 44 minutos en el registro individual. Se respeta ese cómputo oficial.
+
+En Chennaiyin – Kerala se corrige el identificador pendiente a 135. La emisión [cuenta tres](https://www.youtube.com/watch?v=raS61rqsQQI&t=2163s) y [anuncia el cuarto](https://www.youtube.com/watch?v=raS61rqsQQI&t=2971s). Se mantiene la hipótesis de doble anotación sin borrar eventos.
+
+En Odisha – Goa, [SportyTrader](https://www.sportytrader.com/en/results-live/delhi-dynamos-fc-goa-8861457/) registra la concesión en el 90+4 frente al 90+3 del acta. Las acciones 2842 y 2843 de StepOut, partido 13050, dejan 15 segundos sin evento entre el despeje y el pase de Ortiz. [Inglés](https://www.youtube.com/watch?v=JTWVWk4gnXU&t=7724s), [hindi](https://www.youtube.com/watch?v=Fp03xDLay20&t=7732s) y [vertical](https://www.youtube.com/watch?v=s2FUHxyppeo&t=7736s) no permiten confirmar un golpeo con las imágenes disponibles. Las cuatro referencias nuevas en la videoteca se excluyen de la reproducción automática y del recuento de cortes.
