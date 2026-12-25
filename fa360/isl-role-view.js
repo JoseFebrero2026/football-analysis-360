@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label } from './isl-role-minutes.js';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225b';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -37,7 +37,9 @@ if($('mid').value)$('limit').value='';
 let rows=[],page=0;
 const size=20;
 const passes=(r,i)=>r.channels?r.channels.slice(i,i+3).join(' / '):'N/D';
-const desc=r=>r.segments.map(([role,n])=>label(role)+' · '+n+'′').join('<br>');
+const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');
+const roleTag=(r,role)=>'<b class="'+(assigned(r,role)?'ok':'pending')+'">'+label(role)+'</b>';
+const desc=r=>r.segments.map(([role,n])=>roleTag(r,role)+' · '+n+'′').join('<br>');
 function games(){
   const count=Math.ceil(rows.length/size);
   $('prev').disabled=page===0;
@@ -49,7 +51,7 @@ function games(){
     profile(r)+'<small>'+r.p.club+' · #'+r.p.no+'</small>',
     '<a href="?mid='+r.mid+'">'+match(r.fixture)+'</a><small>'+r.t.fm+' ante '+r.t.opp+'</small>',
     desc(r)+(r.t.sub?'<small>Entrada '+esc(r.t.sub[0])+'</small>':''),
-    '<b class="'+(r.keeper||r.doc?'ok':'pending')+'">'+r.kind+'</b>'+(r.alert?'<small>Revisar · '+r.alert+'</small>':''),
+    '<b class="'+(r.segments.every(([k])=>assigned(r,k))?'ok':'pending')+'">'+(r.segments.every(([k])=>k==='ND')?'Pendiente':r.kind)+'</b>'+(r.alert?'<small>Revisar · '+r.alert+'</small>':''),
     passes(r,0),passes(r,3),source(r).map((url,i)=>link(url,['ISL','FotMob','StepOut'][i])).join(' · ')
    ])):'<p>Sin participaciones para estos filtros.</p>';
   $('games').scrollLeft=0;
@@ -66,9 +68,13 @@ function render(){
     return [label(r.role)+'<div class="stack"><span style="width:'+r.confirmed*scale+'%"></span><i style="width:'+r.pending*scale+'%"></i></div>',
      '<b class="ok">'+num(r.confirmed)+'</b>','<b class="pending">'+num(r.pending)+'</b>'];
   })):'Sin tramos seleccionados.';
-  const changes=rows.filter(r=>r.doc), alerts=rows.filter(r=>r.alert);
-  $('changes').innerHTML=changes.map(r=>'<article>'+profile(r)+' · '+match(r.fixture)+'<p class="hint">'+esc(r.doc.note)+'</p><div class="scroll">'+
-    table(['Tramo','Puesto','Min','Prog.','Área'],r.segments.map(([role,n,time,a,b,c,d])=>[time,label(role),n,a+'/'+b,c+'/'+d]))+'</div><small>Completados / intentados · '+r.doc.sources.map((url,i)=>link(url,'Crónica '+(i+1))).join(' · ')+' · '+link(source(r)[0],'Acta')+'</small></article>').join('')+
+  const changes=rows.filter(r=>r.doc).sort((a,b)=>Number(!!b.doc.focus)-Number(!!a.doc.focus)), alerts=rows.filter(r=>r.alert);
+  $('changes').innerHTML=changes.map((r,i)=>{
+    const content='<article>'+profile(r)+' · '+match(r.fixture)+'<p class="hint">'+esc(r.doc.note)+'</p><div class="scroll">'+
+    table(['Tramo','Puesto','Min','Prog.','Área'],r.segments.map(([role,n,time,a,b,c,d])=>[time,roleTag(r,role),n,a+'/'+b,c+'/'+d]))+'</div><small>Completados / intentados · '+r.doc.sources.map((url,i)=>link(url,r.doc.video?'Vídeo '+clock(r.doc.starts[i]):'Crónica '+(i+1))).join(' · ')+' · '+link(source(r)[0],'Acta')+'</small></article>';
+    if(changes.length<=4)return content;
+    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
+  }).join('')+
     (alerts.length?'<article><b class="pending">Cambios de banda por revisar</b><p class="hint">Indicios por origen de los pases. Minuto y función pendientes de vídeo.</p>'+alerts.map(r=>profile(r)+' · '+match(r.fixture)+' · '+r.alert).join('<br>')+'</article>':'')+
     (!changes.length&&!alerts.length?'<p>Sin cambios documentados ni alertas de banda en esta muestra. Esto no acredita que se mantuviera el mismo puesto todo el partido.</p>':'');
   games();
@@ -82,8 +88,8 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Crónica']];
- for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,r.kind,time,a,b,c,d,r.alert,...source(r),r.doc?.sources.join(' ')]);
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión']];
+ for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert,...source(r),r.doc?.sources.join(' '),r.doc?.note]);
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

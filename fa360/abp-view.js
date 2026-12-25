@@ -1,4 +1,4 @@
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl24d";
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25b";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
@@ -371,9 +371,9 @@ function reviewPanel(matches,club,side,kind){
   const card=el("section","");
   card.dataset.hasReview=String(refs.length);
   card.append(el("small",match.date+" · "+fixture(match)),el("strong",team.name+" · "+minutes.join(", ")));
-  for(const [minute,lang,video,cue,note,start=cue-12] of refs){
+  for(const [minute,lang,video,cue,note,start=cue-12,context] of refs){
    const details=el("details","");
-   const title=minute+" · "+(lang==="hi"?"Hindi":"Inglés")+" · "+clock(cue);
+   const title=(context||minute)+" · "+(lang==="hi"?"Hindi":lang==="vertical"?"Vertical":"Inglés")+" · "+clock(cue);
    const r={match,video,times:[start,start+30],description:title};
    const jump=el("a","Abrir en YouTube desde "+clock(start)+" ↗");
    jump.href=link(r);jump.rel="noopener";jump.target="_blank";

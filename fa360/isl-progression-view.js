@@ -1,7 +1,7 @@
 import { data } from './isl-progression-data.js';
 import { positions, aggregate, compare } from './isl-progression.js';
 import { slots, systems, context } from './isl-tactics.js';
-import { recordFor } from './isl-role-minutes.js';
+import { recordFor } from './isl-role-minutes.js?v=20261225b';
 const $ = (s) => document.getElementById(s),
   roles = {
     K: 'Portero',
@@ -349,7 +349,7 @@ function render() {
           v.date.slice(5).split('-').reverse().join('/') +
           '</small></td><td>' +
           eventInfo(c) +
-          (recordFor(a[0],sel.pid) ? '<small><a href="minutos-isl.html?pid='+sel.pid+'&amp;mid='+a[0]+'">Cambio de puesto documentado</a></small>' : '') +
+          (recordFor(a[0],sel.pid) ? '<small><a href="minutos-isl.html?pid='+sel.pid+'&amp;mid='+a[0]+'">Ver tramos por puesto</a></small>' : '') +
           '</td><td>' +
           a[1] +
           '</td><td>' +

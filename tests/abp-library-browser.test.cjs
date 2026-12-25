@@ -157,7 +157,7 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  const review=()=>evaluate('document.querySelector("#pendingReview").textContent');
  assert.match(await review(),/90\+3′.*Inglés.*Hindi/);
  await evaluate('document.querySelector("#pendingReview summary").click()');
- for(const [i,video,start] of [[0,"JTWVWk4gnXU",7692],[1,"Fp03xDLay20",7732]]){
+ for(const [i,video,start] of [[0,"JTWVWk4gnXU",7692],[1,"Fp03xDLay20",7732],[2,"JTWVWk4gnXU",7724],[3,"s2FUHxyppeo",7736]]){
   await evaluate('document.querySelectorAll("#pendingReview details summary")['+i+'].click()');
   await wait('document.querySelectorAll("#pendingReview iframe").length===1 && document.querySelector("#pendingReview iframe").src.includes("'+video+'")');
   const url=new URL(await evaluate('document.querySelector("#pendingReview iframe").src'));

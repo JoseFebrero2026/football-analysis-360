@@ -91,6 +91,6 @@ export const cornerIntervals = [
 ];
 // Fuera de la cola. Último campo = motivo, en vez de segundo final.
 export const cornerChecks = [
- ["194653",194653,20,"505","17",2107,"Dos anotaciones a las 16:43 y 16:44. StepOut distingue 16:41 y 17:05, ya cubiertos. FotMob suma cinco de Stojanović y el acta le atribuye cuatro. Falta distinguir otro saque."],
- ["194679",194679,151,"1499","90+3",7692,"El acta no identifica al lanzador. FotMob y el acta discrepan en los lanzadores. Tras el remate de Ortiz, StepOut no etiqueta un córner y las imágenes no aíslan el saque."]
+ ["194653",194653,135,"505","17",2107,"El evento 135 (16:43) carece de jugador y coordenadas. StepOut distingue 16:41 y 17:05, ya cubiertos. La retransmisión cuenta tres córneres acumulados y presenta el del 32′ como cuarto. Posible duplicado, sin otro saque aislado."],
+ ["194679",194679,151,"1499","90+3",7692,"Evento 151 sin lanzador ni coordenadas. Tras el remate de Ortiz, StepOut registra juego en zona central y un despeje. Las dos emisiones no permiten identificar un saque independiente."]
 ];

@@ -1,3 +1,4 @@
+import { reviews } from './isl-role-reviews.js';
 import { data } from './isl-progression-data.js';
 import { context, slots } from './isl-tactics.js';
 import { evidence } from './isl-role-evidence.js';
@@ -10,6 +11,7 @@ export const label = key => slots[key]?.[1] ?? ({
 
 // Puesto, minutos nominales, límites observados, progresivos acertados/intentos y pases al área acertados/intentos.
 const records = {
+  ...reviews,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -41,9 +43,10 @@ export function appearance(p,a){
   const segments=doc?.segments || [[role,minutes]];
   if(segments.reduce((n,s)=>n+s[1],0)!==minutes)throw Error('Minutos sin conciliar');
   return {p,mid,minutes,fixture,t,channels,alert,doc,segments,keeper,
-    kind:doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut'};
+    kind:doc?.video?'Reconstrucción audiovisual':doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut'};
 }
 export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
+export const assigned=(game,role)=>role!=='ND' && Boolean(game.doc||game.keeper);
 export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
   const result=[];
   for(const p of data.rows){
@@ -51,8 +54,11 @@ export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
     const games=all.filter(r=>r.p===p).sort((a,b)=>b.fixture.date.localeCompare(a.fixture.date));
     for(const game of games.slice(0,Number(limit)||games.length)){
       if(mid && game.mid!==Number(mid))continue;
-      if(status==='review'&&!game.alert || status==='change'&&!game.doc || status==='documented'&&!game.doc&&!game.keeper)continue;
-      const segments=game.segments.filter(s=>!role||role===s[0]);
+      if(status==='review'&&!game.doc?.focus && !game.alert)continue;
+      if(status==='video'&&!game.doc?.video)continue;
+      if(status==='change'&&(!game.doc || game.doc.change===false))continue;
+      const segments=game.segments.filter(([key])=>(!role||role===key) &&
+        (status!=='documented'||assigned(game,key)) && (status!=='pending'||!assigned(game,key)));
       if(segments.length)result.push({...game,segments});
     }
   }
@@ -65,7 +71,7 @@ export function totals(rows){
     minutes+=n;
     if(role==='ND')unknown+=n;
     const entry=roles.get(role)||{role,confirmed:0,pending:0};
-    if(r.doc||r.keeper){documented+=n;entry.confirmed+=n;}
+    if(assigned(r,role)){documented+=n;entry.confirmed+=n;}
     else entry.pending+=n;
     roles.set(role,entry);
   }
