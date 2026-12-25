@@ -4,8 +4,9 @@ const sum=a=>a.reduce((x,y)=>x+y,0);
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 function check(ok){if(!ok)throw Error('ISL · Cuadrícula no conciliada')}
 export function validateRecovered(doc){
+ const count=({16942343964:7,17878461601:7,17878327480:2})[doc.artifact];
  check(doc.schema==='fa360.isl-recovered-v1'&&doc.competition==='IND_1_super-league'&&doc.season==='2026/27'&&
-  doc.artifact===16942343964&&doc.matches.length===7&&new Set(doc.matches.map(m=>m.id)).size===7);
+  Number.isSafeInteger(doc.artifact)&&count&&doc.matches.length===count&&new Set(doc.matches.map(m=>m.id)).size===count);
  for(const m of doc.matches){
   check(m.sides.length===2&&m.score.length===2&&m.score.every(natural)&&/^m_/.test(m.provider));
   for(const side of m.sides){

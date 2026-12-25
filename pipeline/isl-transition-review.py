@@ -86,7 +86,21 @@ for m in matches:
         if any(v['event'] in {'Goal','Goal-Penalty','Own Goal'} and v['status_id']==prev['status_id'] and clock(prev)<=clock(v)<=clock(e) for v in events):continue
         if (prev['team_id']==e['team_id'])!=(e['event']=='Foul'):continue
         team=next(c for c in rec['clubs'] if c!=str(prev['team_id']))
-        rec['reviews'].append(dict(team=team,previous=item(prev),end=item(e)))
+        # A restart or caution can be checked, but neither proves a turnover.
+        review=dict(team=team,previous=item(prev),end=item(e))
+        after=[v for v in events[i+1:] if v['status_id']==e['status_id']]
+        for v in after:
+            assert clock(v)>=clock(e)
+            if v['event']=='Substitution':continue
+            if 'Card' in v['event']:
+                if (e['event']=='Foul' and v['event']=='Yellow Card' and v['team_id']==e['team_id']
+                        and v['offensive_player']['player_id']==e['offensive_player']['player_id']
+                        and not v['time']['additional_minutes'] and clock(v)-clock(e)<=70):
+                    review['yellow']=clock(v)
+                continue
+            review['next']=item(v)[:5]+[v['time']['additional_minutes']]
+            break
+        rec['reviews'].append(review)
     for team in f['sides']:
         attempts=[e for e in rec['shots'] if e[1]==team['team']]
         assert len(attempts)==team['shots'] and sum(e[-1]=='On Target' for e in attempts)==team['target']

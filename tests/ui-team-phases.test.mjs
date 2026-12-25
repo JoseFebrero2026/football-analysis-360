@@ -105,7 +105,7 @@ test('ISL · la carga integrada conserva actas, mapas recuperados y secuencias e
  globalThis.fetch=async path=>new Response(readFileSync(new URL('../'+path,import.meta.url)));
  const m=await loadTactics({results,team:goa.id,games:record(goa,'all').games});
  assert.equal(m.failed,false);
- assert.deepEqual([m.phaseGames.length,m.review.games.length,m.review.zones.length,m.review.networks.length,m.coverage.heatCount],[10,10,2,1,9]);
+ assert.deepEqual([m.phaseGames.length,m.review.games.length,m.review.zones.length,m.review.networks.length,m.coverage.heatCount],[10,10,2,1,10]);
  assert.equal(m.review.reviews.filter(e=>e.source).length,2);
  const one=await loadTactics({results,team:goa.id,games:record(goa,'194685').games});
  assert.equal(one.heat.actions,780);assert.equal(one.review.zones.length,0);
@@ -135,4 +135,45 @@ test('ISL · dos remates de Irfan ya contados, sin inferir continuidad ni duplic
   }
  }
  assert.deepEqual([shots,linked,pending],[74,4,222]);
+});
+
+test('ISL · 62 partidos con red, campo, acciones por jugador y auditoría de 111 jugadas',async t=>{
+ const {loadTactics}=await import('../fa360/isl-team-tactics.js');
+ const old=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=old});
+ globalThis.fetch=async path=>new Response(readFileSync(new URL('../'+path,import.meta.url)));
+ const counts={net:0,actions:0,passes:0,fb:0,classified:0,regular:0,other:0,fouls:0,cross:0,free:0,yellow:0};
+ const evidence=new Set();
+ for(const club of teams){
+  const m=await loadTactics({results,team:club.id,games:record(club,'all').games});
+  assert.equal(m.failed,false);
+  for(const group of [m.passing,m.heat,m.shotsFor,m.shotsAgainst]){
+   assert.equal(new Set(group.matchIds).size,club.played);
+   assert.equal(group.matchIds.length,club.played);
+  }
+  assert.equal(m.documented.length,club.played);
+  assert.ok(m.lanes.total>0&&m.players.length>0);
+  assert.ok(filterShots(m.shotsFor,'target'));
+  counts.net+=m.passing.perMatch.length;
+  counts.passes+=m.passing.totalPasses;
+  counts.actions+=m.heat.actions;
+  counts.fb+=filterShots(m.shotsFor,'break').length;
+  for(const r of m.review.reviews.filter(q=>q.attack&&!q.source)){
+   assert.ok(r.next&&r.nextClub);
+   assert.ok(!evidence.has(r.key));evidence.add(r.key);
+   if(r.classified){counts.classified++;continue}
+   if(r.regular){counts.regular++;continue}
+   counts.other++;
+   if(r.end[2]==='Foul')counts.fouls++;
+   if(r.end[2]==='Cross')counts.cross++;
+   if(r.next[2]==='Free Kick'){assert.equal(r.next[1],r.team);counts.free++}
+   if(r.yellow!=null)counts.yellow++;
+  }
+ }
+ assert.deepEqual(counts,{net:124,actions:84487,passes:21602,fb:85,classified:3,regular:2,other:108,fouls:102,cross:6,free:39,yellow:9});
+ const delhi=teams.find(c=>c.id==='3234');
+ const entire=await loadTactics({results,team:delhi.id,games:record(delhi,'194688').games});
+ assert.equal(entire.passing.windows[0].seconds,null);
+ assert.equal(entire.heat.actions,709);
+ assert.equal(entire.players.reduce((sum,p)=>sum+p.actions,0),709);
 });

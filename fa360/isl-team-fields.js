@@ -1,7 +1,7 @@
-import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209h';
-import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209h';
+import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209i';
+import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209i';
 import {comparison,phasePlayers} from './isl-phases.js';
-import {shotCode} from './isl-shot-filter.js';
+import {shotCode} from './isl-shot-filter.js?v=209i';
 
 const svg=(name,props={},text)=>{
  const el=document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -126,7 +126,8 @@ function transitionList(m,tr,day){
  const attack=tr('Ofensiva','Attacking','Offensive','Offensiv','هجومية'),defence=tr('Defensiva','Defending','Défensive','Defensiv','دفاعية');
  const stop=tr('Falta','Foul','Faute','Foul','مخالفة'),cross=tr('Centro','Cross','Centre','Flanke','عرضية');
  const review=tr('Por revisar','To review','À revoir','Zu prüfen','للمراجعة'),source=tr('Con crónica','Match report','Compte rendu','Spielbericht','تقرير');
- const type=t=>({'Corner':tr('Córner','Corner','Corner','Ecke','ركنية'),'Foul':stop,'Cross':cross,
+ const type=t=>({'Free Kick':tr('Tiro libre','Free kick','Coup franc','Freistoß','ركلة حرة'),
+  'Throw-In':tr('Banda','Throw-in','Touche','Einwurf','رمية تماس'),'Goal Kick':tr('Saque de meta','Goal kick','Six mètres','Abstoß','ركلة مرمى'),'Corner':tr('Córner','Corner','Corner','Ecke','ركنية'),'Foul':stop,'Cross':cross,
   'Offside':tr('Fuera de juego','Offside','Hors-jeu','Abseits','تسلل'),'On Target':tr('A puerta','On target','Cadré','Aufs Tor','على المرمى'),
   'Blocked Shot':tr('Tiro bloqueado','Blocked shot','Tir contré','Geblockt','محجوبة'),'Off Target':tr('Tiro fuera','Off target','Non cadré','Daneben','خارج')})[t];
  const side=pick(all,[['all',all],['for',attack],['against',defence]],show);
@@ -137,12 +138,19 @@ function transitionList(m,tr,day){
   ['shot',tr('Con remate','With shot','Avec tir','Mit Abschluss','بتسديدة')]],show);
  const accepted=tr('Confirmada aquí','Confirmed locally','Confirmée ici','Lokal bestätigt','مؤكدة محليا'),dismiss=tr('Descartada','Rejected','Écartée','Verworfen','مستبعدة');
  const classified=tr('Remate en contraataque · PitchAPI','Counter shot · PitchAPI','Tir en contre · PitchAPI','Konterabschluss · PitchAPI','تسديدة مرتدة · PitchAPI');
- const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['classified',classified],['pending',review],['yes',accepted],['no',dismiss]],show);
+ const regular=tr('Juego regular · PitchAPI','Regular play · PitchAPI','Jeu courant · PitchAPI','Reguläres Spiel · PitchAPI','لعب عادي · PitchAPI');
+ const yellow=tr('Amarilla al infractor','Offender booked','Jaune au fautif','Gelb für den Verursacher','إنذار للمخالف');
+ const restart=tr('Falta y tiro libre rival','Foul then opponent free kick','Faute puis coup franc adverse','Foul und gegnerischer Freistoß','خطأ ثم ركلة حرة للمنافس');
+ const context=tr('Siguiente acción del acta','Next logged action','Action suivante du rapport','Nächste erfasste Aktion','الحدث التالي المسجل');
+ const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['classified',classified],['regular',regular],['pending',review],['yes',accepted],['no',dismiss]],show);
  const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
  const counts=html('p');counts.setAttribute('aria-live','polite');
- tools.append(side,outcome,status);
- area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. PitchAPI clasifica solo el remate. El resto son pares de acciones consecutivas del acta a ≤15 s. El intervalo no mide la duración de la contra. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
-  'Reports confirm counters. PitchAPI classifies the shot only. Other entries are adjacent log events ≤15 s apart, not durations. Reviews stay on this device, outside averages.',
+ const evidence=pick(context,[['all',tr('Todo el contexto','All contexts','Tous les contextes','Alle Kontexte','كل السياقات')],
+  ['yellow',yellow],['free',restart],['corner',tr('Tras córner','After corner','Après corner','Nach Ecke','بعد ركنية')],
+  ['cross',tr('Tras centro','After cross','Après centre','Nach Flanke','بعد عرضية')]],show);
+ tools.append(side,outcome,status,evidence);
+ area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. PitchAPI clasifica solo el remate. El resto son pares de acciones consecutivas del acta a ≤15 s. Los tiempos son del acta. La acción siguiente puede ser otra posesión. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
+  'Reports confirm counters. PitchAPI classifies the shot only. Other entries are adjacent events ≤15 s apart. The next action may be another possession. Reviews stay on this device, outside averages.',
   'PitchAPI qualifie uniquement le tir. Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
   'Berichte belegen Konter. PitchAPI klassifiziert nur den Abschluss. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
   'التقارير تؤكد المرتدات. يصنف PitchAPI التسديدة فقط. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
@@ -158,15 +166,19 @@ function transitionList(m,tr,day){
  function tag(r){
   if(r.source)return 'src';
   if(r.classified)return 'classified';
+  if(r.regular)return 'regular';
   try{const v=localStorage.getItem(key(r));if(['yes','no'].includes(v))return v}catch{}
   return 'pending';
  }
  function show(){
   const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
    (status.value==='all'||status.value===tag(r))&&
+   (evidence.value==='all'||evidence.value==='yellow'&&r.yellow!=null||
+    evidence.value==='free'&&r.end[2]==='Foul'&&r.next?.[2]==='Free Kick'&&r.next[1]===r.team||
+    evidence.value==='corner'&&r.previous?.[2]==='Corner'||evidence.value==='cross'&&r.previous?.[2]==='Cross')&&
    (outcome.value==='any'||outcome.value===(isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
    .sort((a,b)=>Number(!!b.source)-Number(!!a.source)||Number(!!b.classified)-Number(!!a.classified)||b.date.localeCompare(a.date)||a.end[3]-b.end[3]);
-  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,'PitchAPI '+rows.filter(r=>r.classified).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
+  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,'PitchAPI '+rows.filter(r=>r.classified||r.regular).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
    tr('Sin secuencias documentadas con este filtro','No documented sequences in this filter','Aucune séquence documentée','Keine belegten Szenen','لا توجد تسلسلات موثقة');
   list.replaceChildren();
   for(const r of rows){
@@ -176,8 +188,15 @@ function transitionList(m,tr,day){
    const desc=e=>matchTime(e[3])+' '+type(e[2])+' · '+(e[4]||'N/D');
    detail.append(typeLabel,' · ',refLink(r.url,day(r.date)+' · '+r.opponent),
     html('div',(r.previous?desc(r.previous)+' → ':'')+desc(r.end)));
+   if(r.yellow!=null)detail.append(html('strong',yellow+' · '+matchTime(r.yellow),'fr-card'));
+   if(r.key==='194653-4')detail.append(' ',refLink('https://keralablastersfc.in/match-report-cfc-vs-kbfc/',tr('Falta táctica sobre Korou','Tactical foul on Korou','Faute tactique sur Korou','Taktisches Foul an Korou','خطأ تكتيكي على كورو')));
+   if(r.next){
+    const [,club,action,sec,name,add]=r.next;
+    detail.append(html('div',context+' · '+matchTime(sec,add)+' '+type(action)+' · '+(name||'N/D')+' ('+(r.nextClub||club)+')','fr-next'));
+   }
    line.append(detail);
    if(r.source)line.append(refLink(r.source,source));
+   else if(r.regular)line.append(html('b',regular+' · '+r.regular.minuteLabel));
    else if(r.classified)line.append(html('b',classified+' · '+r.classified.minuteLabel));
    else{
     const select=pick(review+' · '+day(r.date)+' '+matchTime(r.end[3]),[['pending',review],['yes',accepted],['no',dismiss]],v=>{
@@ -580,7 +599,12 @@ export async function showTactics(host,input,{tr,lang,day},state){
    });
    info.replaceChildren(summary,details);
   }
-  net.append(html('p',format(n.totalPasses)+' '+tr('pases','passes','passes','Pässe','تمريرة')+' · '+tr('Hasta el primer cambio','Until first substitution','Avant le premier changement','Bis zum ersten Wechsel','حتى أول تبديل')),chart,player,info);
+  const full=n.windows.filter(w=>w.seconds===null).length;
+  const fullLabel=tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة');
+  const until=tr('Primer cambio','First substitution','Premier changement','Erster Wechsel','أول تبديل');
+  const period=full?(n.windows.length===1?fullLabel:until+' × '+(n.windows.length-full)+' · '+fullLabel+' × '+full):
+    tr('Hasta el primer cambio','Until first substitution','Avant le premier changement','Bis zum ersten Wechsel','حتى أول تبديل');
+  net.append(html('p',format(n.totalPasses)+' '+tr('pases','passes','passes','Pässe','تمريرة')+' · '+period),chart,player,info);
   draw('');
  }
  const laneTitle=tr('Carriles del último tercio','Final-third lanes','Couloirs du dernier tiers','Letztes Drittel','قنوات الثلث الأخير');
@@ -622,7 +646,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
  }
  const sources=html('details',null,'ft-sources');
  sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · ISL / FotMob / ESPN / PitchAPI / StepOut · '+pitchCount+' PJ'));
- sources.append(html('p',tr('En PitchAPI, los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
+ sources.append(html('p',tr('En PitchAPI, los nodos marcan el origen medio de pases completados hasta el primer cambio de cada equipo o el partido completo si no hay cambios registrados. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution or full time if none was recorded. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
  sources.append(html('p',tr('Los gráficos de StepOut muestran sus propias zonas y conexiones. Las cifras de equipo proceden de ISL, las entradas, despejes y paradas de FotMob y ESPN. Los campogramas usan PitchAPI o el acta ISL. ≠ indica diferencias entre proveedores.','Team totals from ISL, tackles, clearances and saves from FotMob and ESPN. Charts from PitchAPI or ISL. ≠ indicates provider differences.','Totaux ISL, tacles, dégagements et arrêts FotMob et ESPN. Cartes PitchAPI ou ISL. ≠ écart entre sources.','Summen ISL, Tacklings, Klärungen und Paraden FotMob und ESPN. Karten PitchAPI oder ISL. ≠ Abweichung.','المجاميع من ISL والتدخلات والتشتيت والتصديات من FotMob وESPN والخرائط من PitchAPI أو ISL. ≠ اختلاف المصادر.')));
  for(const row of m.covered){
   const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');

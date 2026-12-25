@@ -31,13 +31,15 @@ export function validateReview(doc){
    seen.add(no);
   }
   seen.clear();
-  for(const {team,end,previous,source} of m.reviews){
+  for(const {team,end,previous,source,next,yellow} of m.reviews){
    check(m.clubs.includes(team)&&!seen.has(end[0])&&m.clubs.includes(end[1])&&natural(end[3])&&
     (end[2]==='Foul'?team!==end[1]:team===end[1]));
    for(const e of [previous,end].filter(Boolean))check(e.length===7&&e.slice(5).every(v=>v===null||Number.isFinite(v)));
    if(source)check(/^https:\/\/(khelnow\.com|www\.mykhel\.com)\/football\//.test(source));
    else check(previous&&previous[3]<end[3]&&end[3]-previous[3]<=15);
    if(previous)check(m.clubs.includes(previous[1])&&previous[1]!==team&&natural(previous[3]));
+   if(next)check(next.length===6&&m.clubs.includes(next[1])&&natural(next[3])&&next[3]>=end[3]&&natural(next[5]));
+   if(yellow!=null)check(end[2]==='Foul'&&natural(yellow)&&yellow>=end[3]&&yellow-end[3]<=70);
    seen.add(end[0]);
   }
  }
@@ -61,18 +63,26 @@ export function replayLink(r,local=false){
 }
 // Manually reconciled shot IDs. Only the shot has a provider phase tag.
 // No inference about a possession link to the preceding action in the ISL log.
-const knownBreaks=new Map([
- ['194650-74','s_4Df8fL'],
- ['194653-124','s_0qupaH']
+const shotPairs=new Map([
+ ['194650-74',['182722','p_1WXxsL','s_4Df8fL','FastBreak']],
+ ['194653-124',['182722','p_1WXxsL','s_0qupaH','FastBreak']],
+ ['194693-56',['34007','p_46n8dn','s_13rh5x','FastBreak']],
+ ['194638-120',['154633','p_1ui4MG','s_1lkAfz','RegularPlay']],
+ ['194652-43',['52532','p_0fg6es','s_0kQfpJ','RegularPlay']]
 ]);
-export function linkedBreak(key,r,f,shots){
- const sourceId=knownBreaks.get(key);
- if(!sourceId||r.team!=='505'||r.end[2]!=='On Target')return null;
- const logged=f.shots.find(e=>e[0]===r.end[0]&&e[1]===r.team&&e[2]==='182722'&&e[4]===r.end[3]&&!e[5]);
+export function linkedShot(key,r,f,shots){
+ const ids=shotPairs.get(key);
+ if(!ids||key!==f.id+'-'+r.end[0])return null;
+ const [player,provider,event,phase]=ids;
+ const logged=f.shots.find(e=>e[0]===r.end[0]&&e[1]===r.team&&e[2]===player&&e[4]===r.end[3]&&!e[5]&&e[8]===r.end[2]);
  if(!logged)return null;
  const candidates=shots.filter(s=>s.officialMatchId===f.id&&s.matchDate===f.date&&s.teamId===r.team&&
-  s.playerId==='p_1WXxsL'&&s.minute===1+Math.floor(r.end[3]/60)&&!s.addedMinutes&&s.outcome==='AttemptSaved');
- return candidates.length===1&&candidates[0].sourceEventId===sourceId&&candidates[0].situation==='FastBreak'?candidates[0]:null;
+  s.playerId===provider&&s.minute===1+Math.floor(r.end[3]/60)&&!s.addedMinutes&&s.outcome===(r.end[2]==='On Target'?'AttemptSaved':'Miss'));
+ return candidates.length===1&&candidates[0].sourceEventId===event&&candidates[0].situation===phase?candidates[0]:null;
+}
+export function linkedBreak(...args){
+ const s=linkedShot(...args);
+ return s?.situation==='FastBreak'?s:null;
 }
 export function reviewModel(m,records=[]){
  const games=[],zones=[],reviews=[],crosses=[],shots=[],replays=new Map();
@@ -87,8 +97,9 @@ export function reviewModel(m,records=[]){
   if(replay)replays.set(f.id,replay);
   for(const r of f.reviews){
    const key=f.id+'-'+r.end[0],attack=r.team===m.teamId;
-   const classified=linkedBreak(key,r,f,(attack?m.shotsFor:m.shotsAgainst)?.events||[]);
-   reviews.push({...info,...r,replay,attack,key,classified});
+   const matched=linkedShot(key,r,f,(attack?m.shotsFor:m.shotsAgainst)?.events||[]);
+   reviews.push({...info,...r,replay,attack,key,classified:matched?.situation==='FastBreak'?matched:null,
+    regular:matched?.situation==='RegularPlay'?matched:null,nextClub:r.next&&f.replay?.[1+f.clubs.indexOf(r.next[1])]});
   }
   for(const [no,t,p,name,sec,add,x,y,type] of [...f.crosses,...f.shots]){
    const dest=type?shots:crosses;

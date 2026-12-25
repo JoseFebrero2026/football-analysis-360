@@ -1,6 +1,6 @@
 import flags from "./isl-shot-flags.js?v=20261217-1";
 
-export const shotCode=s=>flags[s.matchId]?.[s.sourceEventId||s.id];
+export const shotCode=s=>s.flag??flags[s.matchId]?.[s.sourceEventId||s.id];
 export function shotSet(rows,target){
  const known=rows.every(s=>shotCode(s));
  const on=known?rows.filter(s=>["G","S","L"].includes(shotCode(s))):null;

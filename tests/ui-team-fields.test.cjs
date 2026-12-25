@@ -13,6 +13,9 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await change('.fr-tools select:first-child','against');
   await change('.fr-tools select:nth-child(2)','halt');
   assert.match(await evaluate('document.querySelector(".fr-list [data-review=src]").textContent'),/ZALAYA/);
+  await change('.fr-tools select:nth-child(4)','yellow');
+  assert.ok(await evaluate('document.querySelectorAll(".fr-list .fr-card").length>0'));
+  await change('.fr-tools select:nth-child(4)','all');
   await change('.fr-list select','yes');
   assert.equal(await evaluate('document.querySelectorAll(".fr-list article[data-review=yes]").length'),1);
   await fs.mkdir('warehouse-qa',{recursive:true});
@@ -54,11 +57,13 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await change('#fa-scope','all');await ready('1499');
   await change('#currentClub','FC GOA');await ready('496');
   await change('#fa-scope','1');await ready('496');
-  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),6);
+  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),10);
   assert.equal(await evaluate('document.querySelectorAll("[data-field=stepPass] rect[data-zone]").length'),80);
   assert.equal(await evaluate('document.querySelectorAll("[data-field=stepLinks] g[data-shirt]").length'),11);
   assert.equal(await evaluate('document.querySelectorAll(".ft-card .ft-empty").length'),0);
-  assert.match(await evaluate('document.querySelector(".fr-missing").textContent'),/PitchAPI/);
+  assert.equal(await evaluate('document.querySelectorAll(".fr-missing").length'),0);
+  assert.equal(await evaluate('document.querySelectorAll("[data-field=passes] g[data-player]").length'),11);
+  assert.equal(await evaluate('document.querySelector("[data-field=heat] .ft-count").textContent'),'1/1');
   await change('[data-field=stepLinks] select','6');
   assert.match(await evaluate('document.querySelector("[data-field=stepLinks] .ft-detail").textContent'),/Vallejo/);
   await change('[data-field=stepLinks] select','');
@@ -76,9 +81,9 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await phase('defence');
   assert.equal(await evaluate('document.querySelector("[data-stat=faced] strong").textContent'),'21');
   await phase('break');
-  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),4);
+  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),10);
   assert.match(await evaluate('document.querySelector(".fr-list").textContent'),/CHIKI/);
-  assert.match(await evaluate('document.querySelector("[data-stat=shots]").textContent'),/N\/D/);
+  assert.equal(await evaluate('document.querySelector("[data-stat=shots] strong").textContent'),'1');
   await phase('set');
   assert.equal(await evaluate('document.querySelector("[data-stat=corners] strong").textContent'),'6');
   assert.equal(await evaluate('document.querySelector(".fp-players summary strong").textContent'),'4');
@@ -98,7 +103,7 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
    await fs.writeFile('warehouse-qa/csu16-phases-'+width+'.png',Buffer.from(shot.data,'base64'));
    assert.ok(await evaluate('document.querySelector(".fp-panel").getBoundingClientRect().right<=innerWidth+1'));
   }
-  const latest=await evaluate('document.querySelector(".ft-picker").options[1].value');
+  const latest=await evaluate('document.querySelector(".ft-picker").options[2].value');
   await change('.ft-picker',latest);await ready('496');
   assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),7);
   assert.equal(await evaluate('new URL(location.href).searchParams.get("matchDate")'),'2026-12-13');
@@ -108,5 +113,16 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   const view=await evaluate('(()=>{const b=document.querySelector(".fa-tactics").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
   const saved=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:view});
   await fs.writeFile('warehouse-qa/csu16-recovered.png',Buffer.from(saved.data,'base64'));
+  await change('#fa-scope','all');await ready('496');
+  await change('#currentClub','Odisha FC');await ready('1499');
+  await change('#fa-scope','1');await ready('1499');
+  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics .ft-card svg").length'),7);
+  assert.equal(await evaluate('document.querySelectorAll("[data-field=passes] g[data-player]").length'),11);
+  assert.match(await evaluate('document.querySelector("[data-field=heat] .ft-body").textContent'),/626/);
+  const recovered=await evaluate('(()=>{const b=document.querySelector(".fa-tactics").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
+  const img26=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:recovered});
+  await fs.writeFile('warehouse-qa/csu16-odisha-kerala.png',Buffer.from(img26.data,'base64'));
+  await phase('break');
+  assert.ok(await evaluate('document.querySelector(".fr-list [data-review=classified]").textContent.includes("Rahul")'));
  },'window.addEventListener("fa-tactics-error",e=>window.qaError=e.detail);const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
 });
