@@ -202,9 +202,12 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    const data=validatePlayerMetricsPair(manifest,await r.json());
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
    const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value,basis.value):(view?.location?.search||""),data);
+   const squad=!state.data&&originPage==="directorio-jugadores"&&canonicalStudyTeam(new URLSearchParams(view?.location?.search||"").get("squad"));
    state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
+   const match=squad&&[...clubNames].find(([,name])=>canonicalStudyTeam(name)===squad);
+   if(match)club.value=match[0];
    if(state.group==="goalkeepers")scatter.open();
-   message.textContent=context.notice||"";syncComparisonContext();
+   message.textContent=squad&&!match?"N/D · No hay plantilla publicada de "+squad+". Se muestran todos los clubes.":context.notice||"";syncComparisonContext();
   }catch(e){state.error=String(e.message||e)}}).finally(()=>{state.loading=false;pending=null;render()});return pending;
  }
  for(const control of [metric,basis,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics()}if(control===metric||control===basis||control===club)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});

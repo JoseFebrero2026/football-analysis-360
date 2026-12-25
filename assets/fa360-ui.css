@@ -191,3 +191,57 @@
  .fa-fixture .fa-badge{display:none}
  .fa360-ui .fa-subnav button,.fa360-ui .fa-subnav a{font-size:13px;min-height:44px}
 }
+
+/* ISL · Perfil y comparativa. El color del club se limita a su análisis. */
+.fa-teams .top{background:var(--fa-navy);position:relative;border-bottom:3px solid var(--fa-yellow)}
+.fa-teams .topline{flex-wrap:wrap;min-height:60px;gap:4px 18px;padding-block:6px}
+.fa-teams .top :is(strong a,.fa-tabs a){color:white;background:none;padding:0;border-radius:0;text-decoration:none}
+.fa-teams .top small{color:#c9d5e8}
+.fa-teams .top .fa-tabs{overflow:visible;font-size:14px}
+.fa-teams .wrap{max-width:1600px;padding-inline:var(--fa-gutter)}
+.fa-teams #actual{margin-top:6px;scroll-margin-top:80px}
+.fa-teams #actual>.panel{padding:0;background:transparent;border:none;box-shadow:none;min-width:0}
+.fa-teams .fa-team-banner,.fa-teams .fa-scope{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.fa-teams .fa-team-banner{background:var(--fa-navy-secondary);border-inline-start:6px solid var(--club-primary);border-radius:10px;padding:7px 15px;color:white}
+.fa-teams .fa-team-banner h2{color:white;margin:0;font-size:17px}
+.fa-teams .club-preview{background:none;border:none;box-shadow:none;padding:0;min-height:48px}
+.fa-teams .club-preview strong{font-size:25px;color:white}
+.fa-teams .club-preview img{width:48px;height:48px;flex-basis:48px}
+.fa-teams #actual .filters{margin:10px 0;align-items:end;grid-template-columns:minmax(190px,320px) minmax(0,1fr)}
+.fa-teams .filters label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fa-teams #actual .filters select{border:1px solid #b3c1d2;border-radius:8px;background:white;font-size:15px;min-height:42px;font-weight:600;color:var(--fa-navy);padding:6px 10px;max-width:100%}
+.fa-teams #fa-scope{width:min(100%,330px)}
+.fa-team .fa-section-head{font-size:14px}
+.fa-team .fa-card{overflow:hidden}
+.fa-team .fa-metrics .fa-card{border-inline-start:4px solid var(--club-primary)}
+.fa-team .fa-metrics small{display:block;text-align:end;color:var(--fa-secondary)}
+.fa-team .fa-bar{display:grid;grid-template-columns:minmax(96px,35%) 1fr 46px;gap:7px;align-items:center;margin:7px 0;font-size:14px}
+.fa-team .fa-bar>span{display:flex;gap:6px;align-items:center;line-height:1.15}
+.fa-team .fa-bar>div{height:10px;border-radius:6px;position:relative;background:#e7edf3;direction:ltr}
+.fa-team .fa-bar i{display:block;height:100%;border-radius:inherit}
+.fa-team .fa-bar>div b{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--fa-navy)}
+.fa-team .fa-bar>b{text-align:end;font-variant-numeric:tabular-nums}
+.fa-team h4{font-size:14px;margin:14px 0 0}
+.fa-team .fa-section-head select{flex:1;min-width:130px;max-width:240px}
+.fa-team .fa-curve{margin-top:20px;overflow-x:auto;direction:ltr}
+.fa-curve>div{display:grid;position:relative;background:repeating-linear-gradient(to bottom,transparent 0 35px,#e3e9ef 35px 36px) top/100% 120px no-repeat}
+.fa-curve svg{position:absolute;top:0;left:0;width:100%;height:120px;fill:white;stroke:var(--club-primary);stroke-width:2.5;pointer-events:none}
+.fa-curve polyline{fill:none}
+.fa-curve a.fa-game{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;padding:126px 0 8px;text-decoration:none}
+.fa-curve a.fa-game:hover{background:#c6d5e536}
+.fa-curve .fa-game>span:first-child{position:absolute;font-weight:700}
+.fa-curve .fa-game b{width:44px;font-size:13px}
+.fa-performance{display:block;padding:9px;border-bottom:1px solid var(--fa-border)}
+.fa-team .fa-choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:14px 0}
+.fa-choose a{display:flex;align-items:center;gap:8px;background:white;padding:12px;border:1px solid var(--fa-border);border-radius:10px;text-decoration:none}
+.fa-choose a:hover{border-color:var(--fa-navy)}
+@media(max-width:730px){
+ .fa-teams #actual .filters{grid-template-columns:minmax(0,1fr)}
+ .fa-teams #actual .filters select{width:100%}
+ .fa-teams .fa-scope{display:grid;grid-template-columns:minmax(0,1fr) 115px}
+ .fa-team .fa-bar{font-size:12px;grid-template-columns:110px 1fr 39px}
+ .fa-team .fa-card{padding:10px}
+ .fa-team .fa-choose{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fa-choose a{padding:7px;overflow-wrap:anywhere}
+ .fa-team .fa-metrics .fa-caption{font-size:14px}
+}

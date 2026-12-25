@@ -45,3 +45,12 @@ export function leagueOverview(input){
  for(const [index,t] of teams.entries())t.rank=index&&!order(teams[index-1],t)?teams[index-1].rank:index+1;
  return {played,goals,matches,average:goals/played,teams,date:data.latest_result_date,source:data.provenance.url};
 }
+// A league mean is weighted by appearances. No extrapolation of absent matches.
+export function compareClubs(teams,metric,scope){
+ const rows=teams.map(t=>({...t,...record(t,scope)})).filter(r=>r.played);
+ const games=rows.reduce((s,r)=>s+r.played,0);
+ const mean=games?rows.reduce((s,r)=>s+r[metric]*r.played,0)/games:null;
+ rows.sort((a,b)=>(metric==='ga'?1:-1)*(a[metric]-b[metric])||a.team.localeCompare(b.team));
+ rows.forEach((r,i)=>{r.position=i&&r[metric]===rows[i-1][metric]?rows[i-1].position:i+1});
+ return {rows,mean,max:Math.max(1,...rows.map(r=>r[metric]))};
+}

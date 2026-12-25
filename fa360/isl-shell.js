@@ -1,4 +1,4 @@
-import {clubs,clubIds,pilotName,regulations,leagueOverview,fromReports} from './isl-summary.js?v=209c';
+import {clubs,clubIds,pilotName,regulations,leagueOverview,fromReports} from './isl-summary.js?v=209d';
 import {cities,localTime,fixtures,scheduleSource,scheduleChecked} from './isl-calendar.js';
 import {mountNavigation,languages} from './ui-navigation.mjs';
 const home=document.getElementById('funciones-principales');
@@ -42,10 +42,11 @@ function crest(name){
  }
  return spot;
 }
+const teams=one('#currentClub');
 const nav=home||one('header nav');
 const params=new URLSearchParams(location.search);
 function menu(){
- mountNavigation(nav,{league,season,lang:lang(),home:!!home,current:home?'':'competition',source:params.get('source')});
+ mountNavigation(nav,{league,season,lang:lang(),home:!!home,current:home?'':teams?'teams':'competition',source:params.get('source')});
  nav.setAttribute('aria-label',tr('Áreas de análisis','Analysis areas','Espaces d’analyse','Analysebereiche','أقسام التحليل'));
  nav.setAttribute('data-no-i18n','');
  if(home){
@@ -270,12 +271,14 @@ async function loadReports(){
  return null;
 }
 if(nav&&!window.FA360LeagueProjectRedirecting){
- document.body.classList.add('fa360-ui',home?'fa-home':'fa-competition');
+ document.body.classList.add('fa360-ui',home?'fa-home':teams?'fa-teams':'fa-competition');
  if(home)enableHome();
  else {
   const back=make('a','FOOTBALL ANALYSIS 360°');back.href='./presentacion-csu14.html';
   one('header strong').replaceChildren(back);
-  enableCompetition().catch(()=>one('.fa-board')?.remove());
+  if(teams)import('./isl-team-dashboard.js?v=209d').then(({enableTeams})=>
+   enableTeams({make,one,tr,lang,link,option,day,labelled,crest,seasonPicker,loadReports,teamLink}));
+  else enableCompetition().catch(()=>one('.fa-board')?.remove());
  }
  const extra=one('fa-language')?.shadowRoot?.querySelector('a');
  if(extra)extra.style.display='none';

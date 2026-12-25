@@ -46,3 +46,13 @@ test('ISL · calendario regular sin duplicados, pendientes sin inventar y cambio
  assert.equal(localTime('2027-04-05T14:00:00Z','Europe/Madrid','es')[1],'16:00');
  assert.match(localTime('2027-04-05T23:00:00Z','Asia/Kolkata','es')[0],/^06/);
 });
+import {compareClubs} from '../fa360/isl-summary.js';
+test('Equipos · media ponderada, tasa de victorias y sentido del ranking de goles en contra',()=>{
+ const league=compareClubs(overview.teams,'gf','all');
+ assert.ok(Math.abs(league.mean-172/124)<1e-9);
+ assert.equal(league.rows.length,13);
+ assert.equal(league.rows.find(a=>a.id==='496').winRate,50);
+ const defence=compareClubs(overview.teams,'ga','3');
+ assert.equal(defence.rows.every(a=>a.played===3),true);
+ assert.equal(defence.rows[0].ga,Math.min(...defence.rows.map(a=>a.ga)));
+});
