@@ -124,8 +124,8 @@ for (const basis of ["total", "per_appearance"]) for (const kind of ["goalkeeper
     const manifest = JSON.parse(await fs.readFile(path.join(__dirname, "../data/verified/isl-player-metrics-current.json"), "utf8"));
     const data = JSON.parse(await fs.readFile(path.resolve(__dirname, "..", manifest.path), "utf8"));
     const keepers = data.players.filter(player => player.metrics.saves != null), absent = keepers.filter(player => player.metrics.clean_sheets == null);
-    assert.equal(keepers.length, 19); assert.equal(absent.length, 6);
-    const selected = [keepers.find(player => player.metrics.clean_sheets != null), absent[0]];
+    assert.equal(keepers.length, 20); assert.equal(absent.length, 4);
+    const selected = [keepers.find(player => player.metrics.clean_sheets != null), absent.find(p => !p.metrics.chances_created && !p.metrics.shots)];
     if (kind === "mixed") selected.push(...data.players.filter(player => player.position?.value !== "GK" && !player.metrics.saves && !player.metrics.clean_sheets).slice(0, 3));
     const ids = selected.map(player => player.isl_player_id), metricKeys = kind === "mixed" ? [...keys, "saves", "clean_sheets"] : ["saves", "clean_sheets"];
     const name = "isl-comparison-report-" + kind + "-" + ids.length + (basis === "per_appearance" ? "-per-appearance" : "");
@@ -157,7 +157,7 @@ for (const basis of ["total", "per_appearance"]) for (const kind of ["goalkeeper
       const formatStamp = value => new Intl.DateTimeFormat("es-ES", {timeZone:"Europe/Madrid", dateStyle:"short", timeStyle:"medium"}).format(new Date(value)) + " · Madrid";
       for (const key of metricKeys) if (data.sources[key]) assert.equal(dates.find(item => item.key === key).date, "Consulta: " + formatStamp(data.sources[key].checked_at));
       const body = await evaluate('document.querySelector(".icr-report").textContent');
-      assert.match(body, /Corte común de partidos: no acreditado/);
+      assert.match(body, /Corte de partidos declarado/);
       if (basis === "per_appearance") {
         assert.match(body, /Lectura por PJ publicado/); assert.match(body, /no mide el porcentaje de remates detenidos/);
         assert.equal(await evaluate('[...document.querySelectorAll(".icr-basis")].filter(node=>node.textContent.includes("Por PJ publicado")).length'), 3);
@@ -179,7 +179,7 @@ for (const basis of ["total", "per_appearance"]) for (const kind of ["goalkeeper
       // Retain the actual output even if the pagination gate fails, so CI can show the cause.
       await fs.writeFile(path.join(directory, name + ".pdf"), pdf); await fs.writeFile(path.join(directory, name + ".png"), png);
       const result = inspectPDF(pdf);
-      for (const expected of [...selected.map(player => player.name), "Paradas", "Porterías a cero", "N/D", "Minutos acreditados", "Fuentes oficiales por métrica", "Corte común de partidos: no acreditado"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
+      for (const expected of [...selected.map(player => player.name), "Paradas", "Porterías a cero", "N/D", "Minutos acreditados", "Fuentes oficiales por métrica", "Corte de partidos declarado"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
       assert.doesNotMatch(result.text, /\d[.,]?\d*\s?%|porcentaje de paradas|tasa de paradas/i);
       if (basis === "per_appearance") {
         for (const expected of ["Por PJ publicado", "Lectura por PJ publicado", "no mide el porcentaje de remates detenidos"]) assert.ok(result.text.includes(expected), "PDF sin " + expected);
@@ -213,7 +213,7 @@ test("Informe desde Scouting: Gurmeet y Vishal conservan el foco de ocasiones cr
     assert.equal(await evaluate('document.querySelectorAll(".icr-chart").length'), 6);
     assert.equal(await evaluate('document.querySelectorAll(".icr-reading").length'), 3);
     assert.deepEqual(await evaluate('[...document.querySelectorAll(\'.icr-chart[data-metric="chances_created"] .icr-bar-row\')].map(row=>({id:row.dataset.playerId,value:row.querySelector(".icr-bar-value").textContent,pj:row.querySelector(".icr-bar-pj").textContent}))'), [
-      {id:"55664",value:"1",pj:"9 PJ"}, {id:"26757",value:"2",pj:"9 PJ"}
+      {id:"55664",value:"2",pj:"10 PJ"}, {id:"26757",value:"2",pj:"11 PJ"}
     ]);
   }));
 

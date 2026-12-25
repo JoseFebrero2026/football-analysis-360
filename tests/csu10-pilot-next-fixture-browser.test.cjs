@@ -2,7 +2,8 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
-test("ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru",
+const historical='const live=window.fetch.bind(window);window.fetch=(url,init)=>live(String(url).replace("isl-goal-events-2026-12-22.json","isl-goal-events-2026-12-06.json"),init);';
+test("Archivo del 6 de diciembre · ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru",
  {skip:!chrome&&"Requiere Chromium",timeout:90000},
  async()=>withPage("piloto-isl.html#actualidad",async({wait,evaluate})=>{
   await wait('!!document.querySelector("#currentClub") && !document.querySelector("#currentClub").disabled');
@@ -37,4 +38,4 @@ test("ISL Piloto no asigna Odisha-Goa a NorthEast, Mumbai ni Bengaluru",
    document.querySelector("#currentClub").dispatchEvent(new Event("change"))`);
   await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available==="false"');
   assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'),/calendario oficial actualizado/);
- }));
+ },historical));

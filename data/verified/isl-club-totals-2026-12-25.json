@@ -1,0 +1,591 @@
+{
+ "schema": "fa360.isl.club-totals-v1",
+ "competition": "IND_1_super-league",
+ "season": "2026/27",
+ "snapshot_date": "2026-12-25",
+ "checked_at": "2026-12-25T02:23:34.025894+00:00",
+ "results_cutoff": "2026-12-22",
+ "origin": "Tablas públicas de la ISL. Se han contrastado calendario, actas, FotMob y resultados FA360 por fecha, equipos y marcador.",
+ "sources": {
+  "standings": "https://www.indiansuperleague.com/standings",
+  "shots": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+  "chances_created": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics"
+ },
+ "clubs": [
+  {
+   "isl_club_id": "656",
+   "name": "Bengaluru FC",
+   "official_display_name": "Bengaluru FC",
+   "official_rank": 1,
+   "played": 9,
+   "won": 6,
+   "drawn": 3,
+   "lost": 0,
+   "gf": 16,
+   "ga": 8,
+   "points": 21,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 155,
+   "chances_created": 85
+  },
+  {
+   "isl_club_id": "1874",
+   "name": "Mohun Bagan Super Giant",
+   "official_display_name": "Mohun Bagan Super Giant",
+   "official_rank": 2,
+   "played": 11,
+   "won": 6,
+   "drawn": 2,
+   "lost": 3,
+   "gf": 16,
+   "ga": 13,
+   "points": 20,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 11,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 11,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 11,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 229,
+   "chances_created": 139
+  },
+  {
+   "isl_club_id": "504",
+   "name": "NorthEast United FC",
+   "official_display_name": "NorthEast United FC",
+   "official_rank": 3,
+   "played": 10,
+   "won": 5,
+   "drawn": 3,
+   "lost": 2,
+   "gf": 17,
+   "ga": 7,
+   "points": 18,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 169,
+   "chances_created": 104
+  },
+  {
+   "isl_club_id": "505",
+   "name": "Chennaiyin FC",
+   "official_display_name": "Chennaiyin FC",
+   "official_rank": 4,
+   "played": 10,
+   "won": 5,
+   "drawn": 3,
+   "lost": 2,
+   "gf": 18,
+   "ga": 9,
+   "points": 18,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 196,
+   "chances_created": 128
+  },
+  {
+   "isl_club_id": "496",
+   "name": "FC Goa",
+   "official_display_name": "FC Goa",
+   "official_rank": 5,
+   "played": 10,
+   "won": 5,
+   "drawn": 3,
+   "lost": 2,
+   "gf": 19,
+   "ga": 14,
+   "points": 18,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 171,
+   "chances_created": 107
+  },
+  {
+   "isl_club_id": "498",
+   "name": "Kerala Blasters FC",
+   "official_display_name": "Kerala Blasters FC",
+   "official_rank": 6,
+   "played": 9,
+   "won": 3,
+   "drawn": 5,
+   "lost": 1,
+   "gf": 11,
+   "ga": 8,
+   "points": 14,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 133,
+   "chances_created": 91
+  },
+  {
+   "isl_club_id": "3234",
+   "name": "Sporting Club Delhi",
+   "official_display_name": "Sporting Club Delhi",
+   "official_rank": 7,
+   "played": 10,
+   "won": 3,
+   "drawn": 4,
+   "lost": 3,
+   "gf": 16,
+   "ga": 14,
+   "points": 13,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 147,
+   "chances_created": 91
+  },
+  {
+   "isl_club_id": "1252",
+   "name": "Punjab FC",
+   "official_display_name": "Punjab FC",
+   "official_rank": 8,
+   "played": 9,
+   "won": 3,
+   "drawn": 4,
+   "lost": 2,
+   "gf": 9,
+   "ga": 10,
+   "points": 13,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 9,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 125,
+   "chances_created": 79
+  },
+  {
+   "isl_club_id": "1102",
+   "name": "East Bengal FC",
+   "official_display_name": "East Bengal FC",
+   "official_rank": 9,
+   "played": 8,
+   "won": 3,
+   "drawn": 2,
+   "lost": 3,
+   "gf": 19,
+   "ga": 13,
+   "points": 11,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 157,
+   "chances_created": 92
+  },
+  {
+   "isl_club_id": "1101",
+   "name": "Churchill Brothers SC",
+   "official_display_name": "Churchill Brothers SC",
+   "official_rank": 10,
+   "played": 10,
+   "won": 3,
+   "drawn": 1,
+   "lost": 6,
+   "gf": 11,
+   "ga": 23,
+   "points": 10,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 143,
+   "chances_created": 93
+  },
+  {
+   "isl_club_id": "506",
+   "name": "Mumbai City FC",
+   "official_display_name": "Mumbai City FC",
+   "official_rank": 11,
+   "played": 10,
+   "won": 1,
+   "drawn": 3,
+   "lost": 6,
+   "gf": 7,
+   "ga": 16,
+   "points": 6,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 144,
+   "chances_created": 87
+  },
+  {
+   "isl_club_id": "1499",
+   "name": "Odisha FC",
+   "official_display_name": "Odisha FC",
+   "official_rank": 12,
+   "played": 8,
+   "won": 0,
+   "drawn": 3,
+   "lost": 5,
+   "gf": 8,
+   "ga": 14,
+   "points": 3,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 8,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 122,
+   "chances_created": 82
+  },
+  {
+   "isl_club_id": "2354",
+   "name": "Inter Kashi",
+   "official_display_name": "Inter Kashi",
+   "official_rank": 13,
+   "played": 10,
+   "won": 0,
+   "drawn": 2,
+   "lost": 8,
+   "gf": 5,
+   "ga": 23,
+   "points": 2,
+   "metric_provenance": {
+    "standings": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/standings",
+     "checked_at": "2026-12-25T02:23:34.025894+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": null,
+     "source_updated_timezone": null,
+     "capture_sha256": "f7a0863d89f640e98bc61a5d687ed15fca2cefcfc86910ad7f43cbd4d1e3d8d8"
+    },
+    "shots": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-129-shots-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.484102+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 22:07",
+     "source_updated_timezone": null,
+     "capture_sha256": "960daeb7489296b5e11d22b41a6797f1565196f12004936091436c9c59d49f5e"
+    },
+    "chances_created": {
+     "games_played": 10,
+     "source_url": "https://www.indiansuperleague.com/stats/944-198-chances-created-club-statistics",
+     "checked_at": "2026-12-25T02:23:33.455767+00:00",
+     "source_updated_at": null,
+     "source_updated_raw": "22-12-2026 23:10",
+     "source_updated_timezone": null,
+     "capture_sha256": "428d27e4e9f20c10185b9de99d5b23f4dca20831c036d34037ff549062ca4749"
+    }
+   },
+   "shots": 69,
+   "chances_created": 39
+  }
+ ],
+ "rank_note": "Orden oficial de la ISL.",
+ "cutoff_note": "62 resultados hasta el 22 de diciembre de 2026. Las tres tablas coinciden en partidos por club.",
+ "scope_note": "Totales colectivos oficiales. No contienen posesión, xG, redes de pases ni coordenadas; no actualizan otras familias de datos ni cronologías por sí solos."
+}

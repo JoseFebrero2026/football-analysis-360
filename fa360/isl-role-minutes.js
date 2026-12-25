@@ -1,0 +1,73 @@
+import { data } from './isl-progression-data.js';
+import { context, slots } from './isl-tactics.js';
+import { evidence } from './isl-role-evidence.js';
+
+const editorial = 'https://khelnow.com/football/indian-football-isl-';
+const reference = [null,'GK','CB0','LB','RB','LWB','RWB','DM0','CM0','AM','LM','RM','LW','RW','LF','RF','CF','ST'];
+export const label = key => slots[key]?.[1] ?? ({
+  CB0:'Central', DM0:'Medio defensivo', CM0:'Mediocentro', ST:'Delantero', ND:'Sin puesto'
+})[key];
+
+// Puesto, minutos nominales, límites observados, progresivos acertados/intentos y pases al área acertados/intentos.
+const records = {
+  '194656/26765': {
+    sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
+    note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
+    segments:[['RW',32,'Inicio – 31:34',1,2,0,1],['RB',13,'31:34 – descanso',1,1,0,0],['LB',45,'Segunda parte',0,0,0,0]]
+  },
+  '194672/154633': {
+    sources:[editorial+'2026-27-totw-matchweek-7'],
+    note:'Rabeeh cambió de lateral en el descanso. En la primera parte inició 10 de 13 pases en la derecha y en la segunda, 12 de 17 en la izquierda.',
+    segments:[['RB',45,'Primera parte',2,4,0,1],['LB',45,'Segunda parte',0,6,1,4]]
+  }
+};
+export const recordFor = (mid,pid) => records[mid+'/'+pid];
+const uncertain = new Set([194637,194688,194689,194693]);
+function wing([l,c,r]){
+  const n=l+c+r;
+  if(n<5)return '';
+  if(l>=4 && l>=n*.6)return 'Izquierda';
+  if(r>=4 && r>=n*.6)return 'Derecha';
+  return '';
+}
+export function appearance(p,a){
+  const [mid,minutes]=a, fixture=data.matches[mid], t=context(mid,p.club,p.pid);
+  const raw=evidence[p.pid]?.[mid], doc=recordFor(mid,p.pid);
+  const channels=raw && !uncertain.has(mid) ? raw.slice(1) : null;
+  const from=channels && wing(channels), to=channels && wing(channels.slice(3));
+  const alert=!doc && from && to && from!==to ? from+' → '+to.toLowerCase() : '';
+  const keeper=t.slot==='GK' && raw?.[0]===1;
+  const role=t.slot || reference[raw?.[0]] || 'ND';
+  const segments=doc?.segments || [[role,minutes]];
+  if(segments.reduce((n,s)=>n+s[1],0)!==minutes)throw Error('Minutos sin conciliar');
+  return {p,mid,minutes,fixture,t,channels,alert,doc,segments,keeper,
+    kind:doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut'};
+}
+export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
+export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
+  const result=[];
+  for(const p of data.rows){
+    if((pid && p.pid!==Number(pid))||(club && p.club!==club))continue;
+    const games=all.filter(r=>r.p===p).sort((a,b)=>b.fixture.date.localeCompare(a.fixture.date));
+    for(const game of games.slice(0,Number(limit)||games.length)){
+      if(mid && game.mid!==Number(mid))continue;
+      if(status==='review'&&!game.alert || status==='change'&&!game.doc || status==='documented'&&!game.doc&&!game.keeper)continue;
+      const segments=game.segments.filter(s=>!role||role===s[0]);
+      if(segments.length)result.push({...game,segments});
+    }
+  }
+  return result.sort((a,b)=>b.fixture.date.localeCompare(a.fixture.date)||a.p.name.localeCompare(b.p.name,'es'));
+}
+export function totals(rows){
+  const roles=new Map();
+  let minutes=0,documented=0,unknown=0;
+  for(const r of rows)for(const [role,n] of r.segments){
+    minutes+=n;
+    if(role==='ND')unknown+=n;
+    const entry=roles.get(role)||{role,confirmed:0,pending:0};
+    if(r.doc||r.keeper){documented+=n;entry.confirmed+=n;}
+    else entry.pending+=n;
+    roles.set(role,entry);
+  }
+  return {minutes,documented,unknown,pending:minutes-documented,roles:Array.from(roles.values()).sort((a,b)=>b.confirmed+b.pending-a.confirmed-a.pending)};
+}

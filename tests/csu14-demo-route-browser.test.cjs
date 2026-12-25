@@ -64,6 +64,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     await click('header nav a[href="./piloto-isl.html"]');
     await wait('location.pathname.endsWith("/piloto-isl.html") && document.querySelector("#currentClub")?.disabled === false');
 
+    await evaluate('const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:["2026-12-25T12:00:00Z"]))}}');
     for (const [club, crest] of [["Odisha FC", "Odisha_FC.svg"], ["Bengaluru FC", "Bengaluru_FC.svg"]]) {
       await evaluate(`(() => {
         const select = document.querySelector("#currentClub");
@@ -75,8 +76,8 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
       assert.equal(link.searchParams.get("team"), club);
       assert.equal(link.hash, "#rival");
     }
-    await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available === "false"');
-    assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'), /N\/D/);
+    await wait('document.querySelector("#currentGoalEvidence .cg-next")?.dataset.available === "true"');
+    assert.match(await evaluate('document.querySelector("#currentGoalEvidence .cg-next").textContent'), /Bengaluru FC — Kerala Blasters FC/);
     await evaluate('document.querySelector("#actual").scrollIntoView({behavior: "instant"})');
     await capture("02-piloto-isl");
 

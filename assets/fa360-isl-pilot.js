@@ -1,5 +1,5 @@
 /* FOOTBALL ANALYSIS 360° — Liga piloto: ISL. 
- * Balance archivado al 06/12/2026; catálogo de clubes recuperable desde el diario.
+ * Balance de actas conciliado al 22/12/2026; catálogo de clubes recuperable desde el diario.
  * Los resultados diarios, los goles y el histórico mantienen sus cortes propios.
  * No usa datos sintéticos ni infiere información de eventos ausentes.
  */
@@ -22,7 +22,12 @@ function fmt(n,d=0){return typeof n==="number"&&Number.isFinite(n)?n.toLocaleStr
 function el(tag,cls,text){const x=global.document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x}
 function put(id,v){const x=$(id);if(x)x.textContent=String(v)}
 function clear(id){const x=typeof id==="string"?$(id):id;if(x)x.replaceChildren()}
-async function get(url){const response=await global.fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Fuente HTTP "+response.status);return response.json()}
+async function get(url){
+ const signal=url.startsWith(ROOT)&&global.AbortSignal?.timeout?.(4500);
+ const response=await global.fetch(url,{cache:"no-store",...(signal?{signal}:{})});
+ if(!response.ok)throw Error("Fuente HTTP "+response.status);
+ return response.json();
+}
 function isRecord(m,club,cut){
  return m&&m.league===LEAGUE&&m.season===CURRENT&&typeof m.date==="string"&&m.date<=cut&&
  (m.home===club||m.away===club)&&safeInt(m.home_goals)&&safeInt(m.away_goals);
@@ -145,7 +150,8 @@ function renderCurrent(){
   const rows=$("resultRows");if(rows)rows.replaceChildren();
   return;
  }
- const data=sampleForTeam(state.live,state.official,club),box=$("currentStatus");
+ const data=state.balances?.get(club)||sampleForTeam(state.live,state.official,club),box=$("currentStatus");
+ for(const h of global.document.querySelectorAll?.("[data-balance-heading]")||[])h.textContent=h.dataset.balanceHeading+" · "+(data.ok?data.date.split("-").reverse().join("/"):"N/D");
  const ids=["metricMatches","metricPoints","metricRecord","metricGoals"];
  if(!data.ok){
   ids.forEach(id=>put(id,"—"));
@@ -163,7 +169,7 @@ function renderCurrent(){
  put("metricGoals",data.totals.goals_for+" / "+data.totals.goals_against);
  put("currentDetails",club+" · "+data.provenance);
  const rows=$( "resultRows");clear(rows);
- data.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,7).forEach(m=>{
+ data.rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).forEach(m=>{
   const tr=el("tr");
   const values=[m.date,m.home+" – "+m.away,m.home_goals+"–"+m.away_goals,m.source==="official-verified"?"ISL oficial":"Archivo de resultados"];
   values.forEach(v=>tr.append(el("td","",v)));rows.append(tr);
@@ -172,7 +178,7 @@ function renderCurrent(){
  const link=$("currentSource");link.href=data.source&&data.source.startsWith("https://")?data.source:"https://www.indiansuperleague.com/standings";
  link.textContent=data.scope==="official-verified"?"Consultar clasificación oficial ISL":"Consultar procedencia del archivo (muestra parcial)";
  const officialBadge=$("officialScope");officialBadge.textContent=data.scope==="official-verified"?
-  "7 partidos contrastados a 06/12/2026":"Resultados registrados; no clasificados como temporada completa";
+  data.rows.length+" partidos contrastados · "+data.date:"Resultados registrados; no clasificados como temporada completa";
 }
 const SVG="http://www.w3.org/2000/svg";
 function svgnode(tag,attributes={},text){
@@ -301,6 +307,22 @@ async function boot(){
  let names=[];
  if(state.live?.schema==="fa360.league-v1"&&state.live.competition===LEAGUE&&state.live.season===CURRENT&&Array.isArray(state.live.matches))
   names=[...new Set(state.live.matches.flatMap(x=>[x?.home,x?.away]).filter(x=>typeof x==="string"&&x.trim()))].sort((a,b)=>a.localeCompare(b,"es"));
+  state.balances=new Map();
+  try{
+   const engine=await import("../fa360/isl-current-goals-engine.js?v=20261225-fixture");
+   const goals=engine.validateOfficialGoals(await get("./data/verified/isl-goal-events-2026-12-22.json"));
+   if(goals.references?.length===13){
+    names=goals.references.map(r=>({"FC Goa":"FC GOA","Churchill Brothers SC":"Churchill Brothers"})[r.club]||r.club).sort((a,b)=>a.localeCompare(b,"es"));
+   }
+   for(const club of names){
+    const s=engine.clubGoalSummary(goals,club);
+    const ref=goals.references?.find(r=>r.club===s?.team&&r.checkedOn===goals.checkedOn);
+    if(!s||!engine.referenceMatches(s,ref))continue;
+    const rows=s.matches.map(m=>({...m,home_goals:m.homeGoals,away_goals:m.awayGoals,source:"official-verified"}));
+    state.balances.set(club,{ok:true,rows,totals:{...s,played:rows.length,goals_for:s.gf,goals_against:s.ga},
+     scope:"official-verified",date:goals.checkedOn,source:ref.source,provenance:"Actas de la ISL contrastadas con la clasificación oficial."});
+   }
+  }catch{put("sourceErrors","No se han podido conciliar las actas de gol con la clasificación.")}
  if(!names.length){
   // Un archivo sin catálogo utilizable tampoco acredita el balance archivado.
   state.live=null;
@@ -309,7 +331,7 @@ async function boot(){
    const snapshot=daily.validateCurrentResults(await get(daily.CURRENT_RESULTS_URLS.data));
    names=snapshot.teams.map(daily.currentSelectorName).sort((a,b)=>a.localeCompare(b,"es"));
    put("sourceErrors","Catálogo de clubes recuperado de los resultados diarios, con partidos incluidos hasta "+daily.formatCurrentDay(snapshot.latest_result_date)+
-    ". No hay una copia semanal válida: el balance archivado del 06/12 conserva su estado N/D.");
+    ". No hay una copia semanal válida: el balance se comprueba con las actas.");
   }catch(e){
    put("sourceErrors","No se ha podido obtener un catálogo de clubes válido. Los selectores siguen deshabilitados. Vuelve a cargar la página para consultar de nuevo los clubes.");
   }

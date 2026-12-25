@@ -87,7 +87,7 @@ function assertArchivedUnavailable(app){
 test("Piloto: semanal 503 y diario válido habilitan 13 clubes neutrales y enlaces sin sustituir el corte archivado",async()=>{
  const app=await pilot();
  for(const id of ["currentClub","visualCurrentClub"]){const select=app.nodes.get(id);assert.equal(select.disabled,false);assert.equal(select.options.length,14);assert.equal(select.value,"")}
- assert.equal(dailyCalls(app).length,1);assert.match(pilotHTML,/Balance del corte de goles · 06\/12\/2026/);
+ assert.equal(dailyCalls(app).length,1);assert.match(pilotHTML,/Balance del corte de goles · 22\/12\/2026/);
  for(const club of ["FC GOA","Odisha FC"]){
   app.select("currentClub",club);assertArchivedUnavailable(app);
   assert.equal(app.nodes.get("openSelectedRival").href,"./demo-csu5.html?team="+encodeURIComponent(club)+"#rival");

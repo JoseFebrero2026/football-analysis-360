@@ -1,0 +1,14 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {chrome,withPage}=require('./helpers/browser.cjs');
+test('Minutos · deslinde de puestos en móvil, filtro y cambio de jugador',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?pid=26765&mid=194656',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelector("#changes")?.textContent.includes("31:34")');
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ const select=async(id,v)=>evaluate('document.getElementById("'+id+'").value="'+v+'";document.getElementById("'+id+'").dispatchEvent(new Event("change"))');
+ await select('role','RB');
+ assert.equal(await evaluate('document.querySelector("#stats div:nth-child(2) b").textContent'),'13');
+ await select('club','NEUFC');await select('pid','154633');await select('mid','194672');
+ assert.equal(await evaluate('document.querySelector("#stats div:nth-child(2) b").textContent'),'45');
+ assert.equal(await evaluate('document.querySelectorAll("#games tbody tr").length'),1);
+}));
