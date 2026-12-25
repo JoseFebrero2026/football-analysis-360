@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225g';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225h';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -88,7 +88,7 @@ function pairEvidence(r){
   return '<div class="pairpanel">'+header+(d.check?'<small>Sin minutos asignados. Las acciones se muestran para comprobar la discrepancia.</small>':'')+cut+
     [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
 }
-const priority=r=>r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const priority=r=>r.doc.attack?(r.doc.change?19:r.doc.attack==='relevo'?17:8):r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 // Vista colectiva. Las barras representan solo los tramos seleccionados y no suman compañeros.
 function structures(state){
   const target=$('structures');

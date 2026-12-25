@@ -1,0 +1,28 @@
+// Match + index in the official goal ledger → StepOut match and ordered event origins.
+export const sequences={
+  "194635/0":[12093,[[1987,3754,"Namgyal Bhutia","SP",4,6],[1989,3758,"Madih Talal","SP",4,4],[1991,3759,"Ramon Tanque","SP",3,4],[1995,3761,"Namgyal Bhutia","SP",3,5],[1997,3763,"Irfan Yadwad","CS",2,6]]],
+  "194635/1":[12093,[[2252,4466,"Aakash Sangwan","C",3,8],[2256,4468,"Chiki","H",2,5]]],
+  "194651/0":[12190,[[1745,3057,"Rodriguinho","SP",3,4],[1747,3058,"Juan Peña","CS",2,5]]],
+  "194651/1":[12190,[[3044,5639,"Franchu","C",4,2],[3046,5640,"Alex Vallejo","CS",1,5]]],
+  "194656/0":[12232,[[1031,2028,"Sandesh Jhinghan","SP",6,5],[1033,2029,"Haobam Singh","SP",5,4],[1035,2034,"Isak Vanlalruatfela","SP",2,4],[1037,2035,"Franchu","CS",2,4]]],
+  "194656/1":[12232,[[1572,3040,"Laldinliana Renthlei","SP",5,8],[1574,3042,"Ayush Chhikara","LP",4,6],[1576,3048,"Rosenberg Gabriel","C",1,8],[1582,3049,"Sumeet Passi","CS",2,5]]],
+  "194656/2":[12232,[[2003,3930,"Haobam Singh","LP",6,6],[2005,3933,"Alex Zalaya","LP",6,3],[2007,3935,"Franchu","TB",4,6],[2009,3938,"Muhammed Nemil","SP",1,5],[2011,3940,"Chiki","CS",2,5]]],
+  "194659/0":[12358,[[351,666,"Sunil Chhetri","SP",5,7],[353,667,"Haobam Meetei","SP",5,7],[356,671,"Ryan Williams","SP",3,6],[363,677,"Borja Martínez","LS",3,3]]],
+  "194659/1":[12358,[[526,993,"Muhammed Nemil","SP",4,6],[529,995,"Franchu","LS",3,5]]],
+  "194659/2":[12358,[[2881,5521,"Lalremtluanga Fanai","SP",7,7],[2883,5523,"Ryan Williams","LP",6,6],[2887,5530,"Ashique Kuruniyan","SP",2,4],[2889,5531,"Soham Varshneya","CS",2,4]]],
+  "194665/0":[12780,[[30,33,"Muhammed Nemil","CS",1,6]]],
+  "194669/0":[12785,[[1057,2191,"Freddy Lallawmawma","LS",3,5]]],
+  "194669/1":[12785,[[1363,2718,"Luna Retamar","SP",4,2],[1365,2719,"Sanan Mohammed","SP",4,1],[1367,2722,"Luna Retamar","SP",3,2],[1369,2725,"Nebojsa Kosovic","CS",2,4]]],
+  "194669/2":[12785,[[2018,3960,"Sitroy Carvalho","SP",4,7],[2021,3966,"Kc.Malsawmsanga","SP",2,7],[2027,3968,"Isak Vanlalruatfela","SP",1,4],[2033,3970,"Muhammed Nemil","CS",2,4]]],
+  "194669/3":[12785,[[2358,4734,"Nebojsa Kosovic","SP",3,7],[2362,4736,"Amey Ranawade","CS",2,5]]],
+  "194669/4":[12785,[[2816,5544,"Alex Zalaya","SP",4,2],[2820,5547,"Isak Vanlalruatfela","SP",2,1],[2822,5549,"Alex Zalaya","SP",3,1],[2829,5554,"Isak Vanlalruatfela","C",2,2],[2835,5555,"Chiki","H",2,5]]],
+  "194675/1":[13046,[[3117,5578,"Muhammed Nemil","CS",2,5]]],
+  "194679/0":[13050,[[270,394,"Giorgi Aburjania","LS",3,5]]],
+  "194679/1":[13050,[[465,803,"Isak Vanlalruatfela","SP",4,7],[467,807,"Chiki","SP",3,5],[470,810,"Isak Vanlalruatfela","SP",2,3],[472,812,"Chiki","H",2,5]]],
+  "194679/2":[13050,[[820,1460,"Alex Zalaya","LP",7,3],[822,1465,"Haobam Singh","SP",5,7],[824,1466,"Alex Vallejo","SP",5,6],[826,1469,"Ronney Willson Kharbudon","SP",4,8],[828,1470,"Sitroy Carvalho","SP",2,7],[830,1471,"Chiki","CS",2,5]]],
+  "194679/3":[13050,[[1200,2530,"Saveme Tariang","SP",9,3],[1204,2535,"Alex Vallejo","LP",8,4],[1207,2539,"Chiki","CS",2,4]]],
+  "194679/4":[13050,[[2127,3775,"Vanlalzuidika","SP",8,6],[2129,3777,"Edwin Sydney Vanspaul","SP",7,6],[2131,3778,"Puitea","LP",7,4],[2138,3787,"Rahul Kp","CS",2,3]]],
+  "194679/5":[13050,[[2240,4064,"Kc.Malsawmsanga","SP",6,1],[2242,4066,"Saveme Tariang","SP",7,1],[2244,4068,"Alex Vallejo","SP",7,2],[2246,4070,"Saveme Tariang","LP",7,1],[2253,4075,"Muhammed Nemil","CS",2,4]]],
+  "194679/6":[13050,[[2309,4385,"Sandesh Jhinghan","SP",6,5],[2311,4386,"Konsam Akash Singh","SP",6,7],[2313,4388,"Chiki","SP",4,6],[2315,4392,"Jorge Ortiz","TB",3,5],[2317,4395,"Kc.Malsawmsanga","SP",1,6],[2323,4397,"Jorge Ortiz","CS",2,5]]],
+  "194679/7":[13050,[[2602,5048,"Stephen Eze","SP",5,3],[2604,5051,"K Lalrinfela","SP",4,5],[2606,5053,"Giorgi Aburjania","SP",3,3],[2608,5056,"Suhair","SP",1,3],[2610,5060,"Rahim Ali","CS",2,5]]]
+};
