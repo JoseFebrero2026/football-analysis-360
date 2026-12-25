@@ -32,5 +32,5 @@ test('Vídeos · el CSV excluye material local y cada nombre solo se vincula una
  assert.ok(!csv.includes("private")&&!csv.includes("blob:")&&csv.includes('""gol""'));
  const files=[{name:clipName(a)},{name:clipName(b)},{name:'otro.mp4'},{name:clipName(a)}];
  assert.deepEqual(matchClips(files,rows),[[files[0],a.key]]);
- assert.ok(draft.includes('194653')&&draft.includes('194679')&&draft.includes('no cost'));
+ assert.ok(!draft.includes('194653')&&!draft.includes('194679')&&draft.includes('no cost'));
 });

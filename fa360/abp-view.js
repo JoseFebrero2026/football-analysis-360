@@ -1,5 +1,5 @@
-import {draft,bindClips,requestInventory} from './isl-clip-request.js?v=20261225j';
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25j";
+import {draft,bindClips,requestInventory} from './isl-clip-request.js?v=20261225r';
+import {matchesKind,recordingBatch,archivedCorners,cornerExclusions,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25r";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
@@ -181,8 +181,7 @@ function localPlay(i,sequence,token,existing=null){
 }
 async function play(i,automatic=true,sequence=false){
  if(!queue[i]||(presentation&&!queue[i].local))return;
- for(const open of document.querySelectorAll("#pendingReview details[open]"))open.open=false;
- for(const review of $("pendingReview").querySelectorAll("details[open]"))review.open=false;
+ for(const open of document.querySelectorAll("#cornerArchive details[open]"))open.open=false;
  stop();select(i);
  const token=generation;
  if(queue[i].local){localPlay(i,sequence,token);return}
@@ -355,18 +354,21 @@ function cornerEntry(m){
  const c=cornerBook[m.id]||Object.values(cornerBook).find(same);
  return c&&m.score&&same(c)&&c.score.join()===m.score.join()?c:null;
 }
+function closureLabel(row){
+ return row[7].status==="duplicate"?"17′ · Duplicado de 16:44. Se conserva el saque de 17:08.":"90+3′ · Córner concedido sin ejecución verificada.";
+}
 function reviewPanel(matches,club,side,kind){
- const panel=$("pendingReview");
+ const panel=$("cornerArchive");
  panel.hidden=true;panel.replaceChildren();
  if(goalMode||presentation||kind&&kind!=="FromCorner")return;
  const report=cornerCoverage(matches,matches.flatMap(m=>actions([m],m.home.id,"FromCorner")),cornerEntry);
- const entries=pendingCorners(report,club?.id,side);
+ const entries=archivedCorners(report,club?.id,side);
  if(!entries.length)return;
  panel.hidden=false;
  const n=entries.reduce((sum,e)=>sum+e.minutes.length,0);
  const count=entries.filter(e=>e.refs.length).length;
- panel.append(el("summary","Revisar córneres pendientes · "+n),
-  el("p","Minutos del acta ISL sin un saque independiente confirmado. Las referencias de vídeo están fuera de la secuencia automática."));
+ panel.append(el("summary","Anotaciones excluidas del vídeo · "+n),
+  el("p","Se conserva el acta. Estas referencias quedan fuera de la reproducción y de los pendientes."));
  const grid=el("div","");
  if(count&&count<entries.length){
   const only=el("button","Grupos con vídeo de revisión · "+count);
@@ -383,6 +385,7 @@ function reviewPanel(matches,club,side,kind){
   const card=el("section","");
   card.dataset.hasReview=String(refs.length);
   card.append(el("small",match.date+" · "+fixture(match)),el("strong",team.name+" · "+minutes.join(", ")));
+  for(const row of cornerExclusions(match,cornerEntry(match)))card.append(el("p",closureLabel(row)));
   for(const [minute,lang,video,cue,note,start=cue-12,context] of refs){
    const details=el("details","");
    const title=(context||minute)+" · "+(lang==="hi"?"Hindi":lang==="vertical"?"Vertical":"Inglés")+" · "+clock(cue);
@@ -409,13 +412,14 @@ function leagueCorners(matches,clips,kind){
  if(kind&&kind!=="FromCorner")return;
  const report=cornerCoverage(matches,clips,cornerEntry);
  const detail=el("details",""),grid=el("div","");
- detail.append(el("summary",report.known?"Córners por partido · "+report.linked+" de "+report.total+" con corte estimado · "+report.missing+" pendientes":"Córners por partido · recuento pendiente"));
+ detail.append(el("summary",report.known?"Córners por partido · "+report.linked+" de "+report.eligible+" con corte estimado · "+report.missing+" pendientes":"Córners por partido · recuento pendiente"));
  detail.append(el("p","Recuento disponible en "+report.known+" de "+matches.length+" partidos. "+(report.withoutCount?report.withoutCount+" cortes adicionales sin recuento de referencia. ":"")+"Las cifras comparan cantidades por equipo. Los tiempos se estiman con la narración."));
- for(const {m,sides,missing} of report.fixtures){
+ if(report.excluded)detail.append(el("p",report.total+" anotaciones de origen · "+report.excluded+" fuera del recuento de vídeo"));
+ for(const {m,sides,missing,closed} of report.fixtures){
   const card=el("div","");
   card.append(el("strong",m.date+" · "+(missing===null?"Sin recuento":missing?missing+(missing===1?" pendiente":" pendientes"):"Cifras coincidentes")));
-  if(m.id==="194653")card.append(el("p","17′ · posible duplicado en el acta"));
-  for(const {team,n,total} of sides){
+  for(const row of closed)card.append(el("p",closureLabel(row)));
+  for(const {team,n,eligible:total=null} of sides){
    const link=el("a",team.name+" · "+n+(total===null?" cortes":" de "+total)+" ↗");
    link.href="videoteca-abp.html?"+new URLSearchParams({team:team.name,scope:m.id,kind:"FromCorner",side:"for"});
    card.append(link);
@@ -467,7 +471,9 @@ function showCorners(matches,team,kind,side,rows){
    if(m.id==="194684"&&(!side||side===(team===c.home?"for":"against"))){
     line.append(el("p","El club registra dos saques de Puipuia en el 48′ de su reloj, con un remate a puerta de Majcen entre ambos. TotalCorner los sitúa en el 49′."));
    }
-   if(m.id==="194653")line.append(el("p","Acta ISL 10–4. Dos registros locales separados por un segundo en el 17′. El segundo saque independiente sigue sin confirmar."));
+   const closed=cornerExclusions(m,c);
+   if(!side||side===(team===c.home?"for":"against"))
+    for(const row of closed)line.append(el("p",closureLabel(row)));
    if(m.id==="194682")line.append(el("p","El primer córner de Chennaiyin figura en el 11′ de TotalCorner. El remate de gol de Imanishimwe figura en el 9′. Se conserva una sola jugada."));
    if(m.id==="194639")line.append(el("p","El primer córner de Odisha aparece en el 18′ del proveedor. La ISL sitúa el gol de Thoiba tras ese saque en el 15′. Se cuenta una sola vez."));
    if(m.id==="194658")line.append(el("p","BeSoccer registra 9–4 córners en la primera parte y 3–3 en la segunda (local–visitante). TotalCorner agrupa cuatro en el 32′. Los minutos de esa fuente están en revisión. El minuto del remate puede diferir del saque."));
@@ -481,13 +487,16 @@ function showCorners(matches,team,kind,side,rows){
    if(c.reconstructed)line.append(el("p","Asignación por equipo reconstruida a partir de los minutos de SoccerTonic, el reparto por partes de BeSoccer y la narración de la ISL."));
    {
     const home=team===c.home;
-    const pair=c.totals||[c.h.length,c.a.length];
+    const minutes=c.totals?null:[c.h.slice(),c.a.slice()];
+    for(const row of closed)minutes[0].splice(minutes[0].indexOf(row[4]),1);
+    const pair=c.totals||minutes.map(ts=>ts.length);
     count++;won+=pair[home?0:1];against+=pair[home?1:0];
     if(!c.totals)dated++;
     for(const [key,name,i] of [["for","A favor",home?0:1],["against","En contra",home?1:0]]){
      if(side&&side!==key)continue;
-     const times=c.totals?"Minutos pendientes":(i?c.a:c.h).map(x=>x+"′").join(", ")||"Ninguno";
+     const times=c.totals?"Minutos pendientes":minutes[i].map(x=>x+"′").join(", ")||"Ninguno";
      line.append(el("p",name+" ("+pair[i]+")"+((c.unreliableMinutes)?" · minutos del proveedor en revisión":" · "+times)));
+     if(i===0&&closed.length)line.append(el("p","Acta ISL · "+c.h.length+" · "+c.h.map(x=>x+"′").join(", ")));
      const linked=byMatch.get(m.id+"/"+key)||0;
      pending+=Math.max(0,pair[i]-linked);
      unmatched+=Math.max(0,linked-pair[i]);
@@ -509,7 +518,7 @@ function showCorners(matches,team,kind,side,rows){
  }
  const totals=[side!=="against"?won+" a favor":"",side!=="for"?against+" en contra":""].filter(Boolean).join(" · ");
  const full=count===matches.length;
- panel.append(el("h2",count?(full?"Córners":"Córners · recuento parcial")+" · "+totals:"Córners · sin recuento verificado"));
+ panel.append(el("h2",count?(full?"Córners para vídeo":"Córners para vídeo · recuento parcial")+" · "+totals:"Córners · sin recuento verificado"));
  panel.append(el("p","Cobertura de córners · "+count+" de "+matches.length+" partidos de liga · "+dated+" con minutos"+(disputed?" · "+disputed+" aviso sin sumar en revisión":"")+(!full?" · Solo se suman los partidos contrastados.":"")));
 
  panel.append(el("p","Intervalos de vídeo de córner · "+clips+" · Un saque puede generar varios remates o ninguno. El filtro de vídeo no cambia el recuento."));
@@ -648,15 +657,15 @@ async function init(){
   $("room").setAttribute("aria-pressed",String(enabled));
   $("roomSource").hidden=!enabled;
   if(enabled){
-   for(const detail of $("pendingReview").querySelectorAll("details[open]"))detail.open=false;
+   for(const detail of $("cornerArchive").querySelectorAll("details[open]"))detail.open=false;
    document.querySelector(".stage").scrollTop=0;
   }
  }
  const safe=$("safeRoom");
  $("clean").onclick=()=>{
   stop();
-  for(const detail of $("pendingReview").querySelectorAll("details[open]"))detail.open=false;
-  for(const frame of $("pendingReview").querySelectorAll("iframe"))frame.remove();
+  for(const detail of $("cornerArchive").querySelectorAll("details[open]"))detail.open=false;
+  for(const frame of $("cornerArchive").querySelectorAll("iframe"))frame.remove();
   const cuts=queue.filter(r=>r.local?.file).map(r=>({file:r.local.file,title:fixture(r.match)+" · "+label(r),a:r.times[0],b:r.times[1],length:r.local.duration}));
   const frame=document.createElement("iframe");
   frame.title="Sala local ISL";frame.src="./sala-isl.html?"+new URLSearchParams({lang:document.documentElement.lang,team:field("team")});

@@ -1,4 +1,4 @@
-import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225g";
+import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225r";
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
  "IND_1_super-league_f03656e75e4efcfd8dc3":"68BKuJP5UNg",
@@ -571,6 +571,14 @@ export function recordingCuts(match,offset,duration,select=actions){
  return cuts;
 }
 
+// Match the exact source ledger before adjusting the video denominator.
+// Keep the source totals and the nine supporting references available for audit.
+export function cornerExclusions(m,c){
+ if(!c||c.totals||!c.h||m.home.id!==c.home||m.away.id!==c.away||m.date!==c.date)return [];
+ return cornerChecks.filter(([id,,event,club,minute,,,decision])=>
+  id===m.id&&club===c.home&&c.h.length===decision.expected&&
+  c.h.filter(t=>t===minute).length===(decision.status==="duplicate"?2:1));
+}
 export function cornerCoverage(matches,clips,lookup){
  const counts=new Map();
  for(const r of clips){
@@ -578,21 +586,26 @@ export function cornerCoverage(matches,clips,lookup){
   const k=r.match.id+"/"+r.teamId;
   counts.set(k,(counts.get(k)||0)+1);
  }
- const result={total:0,linked:0,missing:0,withoutCount:0,known:0,fixtures:[]};
+ const result={total:0,eligible:0,excluded:0,linked:0,missing:0,withoutCount:0,known:0,fixtures:[]};
  for(const m of matches){
   const c=lookup(m);
   const totals=c?(c.totals||[c.h.length,c.a.length]):null;
+  const closed=cornerExclusions(m,c);
   if(c)result.known++;
   const sides=[m.home,m.away].map((team,i)=>{
    const n=counts.get(m.id+"/"+team.id)||0;
    if(!totals){result.withoutCount+=n;return {team,n,total:null}}
+   const excluded=closed.filter(r=>r[3]===team.id).length;
+   const eligible=totals[i]-excluded;
    result.total+=totals[i];
-   result.linked+=Math.min(n,totals[i]);
-   result.missing+=Math.max(0,totals[i]-n);
-   return {team,n,total:totals[i]};
+   result.eligible+=eligible;
+   result.excluded+=excluded;
+   result.linked+=Math.min(n,eligible);
+   result.missing+=Math.max(0,eligible-n);
+   return {team,n,total:totals[i],eligible,excluded};
   });
-  const missing=totals?sides.reduce((sum,s)=>sum+Math.max(0,s.total-s.n),0):null;
-  result.fixtures.push({m,sides,missing});
+  const missing=totals?sides.reduce((sum,s)=>sum+Math.max(0,s.eligible-s.n),0):null;
+  result.fixtures.push({m,sides,missing,closed});
  }
  result.fixtures.sort((a,b)=>(b.missing??-1)-(a.missing??-1));
  return result;
@@ -800,16 +813,16 @@ const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
  if(mid===194679)refs.push(
   [stamp,"en",broadcasts[id],7743,"Entre el despeje de Jhingan y el pase de Ortiz hay 15 s sin acciones de StepOut. La emisión intercala una repetición.",7724,"Despeje y réplica"],
   [stamp,"vertical","s2FUHxyppeo",7750,"En la edición vertical se ve el área de Goa antes de la contra. No se distingue al ejecutor ni el contacto con el balón desde el banderín.",7736,"Área de Goa"]);
- return [id,club,({194653:10,194679:4,194696:4})[mid],[stamp],refs];
+ return [id,club,event,[stamp],refs];
 });
-export function pendingCorners(report,club="",side=""){
+export function archivedCorners(report,club="",side=""){
  const fixtures=new Map(report.fixtures.map(f=>[f.m.id,f]));
  const entries=[];
- for(const [id,teamId,expected,minutes,refs] of reviewGroups){
+ for(const [id,teamId,event,minutes,refs] of reviewGroups){
   const f=fixtures.get(id);
   if(!f||club&&![f.m.home.id,f.m.away.id].includes(club))continue;
   const attack=f.sides.find(s=>s.team.id===teamId);
-  if(!attack||attack.total!==expected||attack.total-attack.n!==minutes.length)continue;
+  if(!attack||!f.closed.some(r=>r[2]===event&&r[3]===teamId))continue;
   const direction=teamId===club?"for":"against";
   if(club&&side&&side!==direction)continue;
   entries.push({match:f.m,team:attack.team,minutes,refs});

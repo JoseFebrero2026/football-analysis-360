@@ -29,7 +29,6 @@ if(route.get("view")!=="full"){
 <div class="bar"><h2 id="requestHeading">Solicitud de grabación sin coste</h2><button type="button" class="request" id="dismissRequest">Cerrar</button></div>
 <p><strong id="requestMatch"></strong></p>
 <p>Texto en inglés para solicitar permiso de análisis privado. Revisa las condiciones y añade tu firma. No se envía ningún mensaje.</p>
-<p id="requestReview" hidden><a href="progresion-isl.html#corners">Ver la revisión de ambos córneres</a></p>
 <textarea id="requestText" lang="en" dir="ltr" aria-label="Solicitud en inglés" readonly></textarea>
 <div class="bar"><button id="copyRequest" type="button">Copiar solicitud</button><a href="https://www.indiansuperleague.com/contact-us" target="_blank" rel="noopener">ISL · media@theindiansuperleague.com</a><span id="copyState" role="status"></span></div>
 </section>
@@ -37,7 +36,7 @@ if(route.get("view")!=="full"){
 <details id="upcoming" open><summary id="next"></summary><div id="future"></div></details>
 <div id="list"></div></main>
 <script type="module">
-import {matchRequest} from "./fa360/isl-clip-request.js?v=20261225p";
+import {matchRequest} from "./fa360/isl-clip-request.js?v=20261225r";
 import {browserCopy} from "./fa360/browser-link.js";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
@@ -87,7 +86,7 @@ function row(m){
   request.onclick=()=>{
    close();lastTrigger=request;$("copyState").textContent="";
    $("requestMatch").textContent=title+" · "+m.date+" · ISL "+draft.id;
-   $("requestText").value=draft.text;$("requestReview").hidden=!draft.check;
+   $("requestText").value=draft.text;
    $("requestBox").hidden=false;$("dismissRequest").focus({preventScroll:true});$("requestBox").scrollIntoView({block:"start"});
   };
   controls.append(request);

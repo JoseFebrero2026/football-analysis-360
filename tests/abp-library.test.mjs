@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {recordingBatch,pendingCorners,cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
+import {recordingBatch,archivedCorners,cornerCoverage,goals,actions,playlist,windows,broadcasts,cut,goalLabel,recordingCuts} from "../fa360/abp-library.js";
 const matches=JSON.parse(readFileSync(new URL("../data/verified/isl-advanced-spatial-2026-12-16.json",import.meta.url))).matches;
 test("ABP · tiempos independientes del minuto y sin duplicar registros",()=>{
  const teams=new Set(matches.flatMap(m=>[m.home.id,m.away.id]));
@@ -274,7 +274,8 @@ test("20/12 · cobertura de córneres y una sola grabación para goles y ABP",()
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
  assert.equal(report.total,569);
  assert.equal(report.linked,567);
- assert.equal(report.missing,569-report.linked);
+ assert.equal(report.eligible,567);
+ assert.equal(report.missing,0);
  for(const m of games){
   const corners=playlist(actions([m],m.home.id,"FromCorner"));
   for(let j=1;j<corners.length;j++){
@@ -293,7 +294,7 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const games=Object.entries(ledger).filter(([,c])=>c.date<="2026-12-20").map(([id,c])=>matches.find(m=>m.id===id)??{id,date:c.date,home:{id:c.home},away:{id:c.away},score:c.score});
  const rows=games.flatMap(m=>actions([m],m.home.id));
  const report=cornerCoverage(games,rows,m=>ledger[m.id]);
- const all=pendingCorners(report);
+ const all=archivedCorners(report);
  assert.equal(new Set(all.map(x=>x.match.id)).size,2);
  assert.equal(all.flatMap(x=>x.minutes).length,2);
  assert.equal(all.flatMap(x=>x.refs).length,9);
@@ -305,11 +306,16 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
   assert.equal(video===broadcasts[entry.match.id],lang==="en");
   assert.ok(Number.isInteger(cue)&&cue>0);
  }
- assert.equal(pendingCorners(report,"496","for").length,0);
- assert.deepEqual(pendingCorners(report,"496","against").map(x=>x.match.id),["194679"]);
+ assert.equal(archivedCorners(report,"496","for").length,0);
+ assert.deepEqual(archivedCorners(report,"496","against").map(x=>x.match.id),["194679"]);
  const fixture=report.fixtures.find(x=>x.m.id==="194679");
- fixture.sides[0].n++;
- assert.equal(pendingCorners(report,"496").length,0);
+ assert.equal(fixture.closed[0][7].status,"award_only");
+ assert.deepEqual(report.fixtures.find(f=>f.m.id==="194653").closed[0][7],{status:"duplicate",duplicateOf:20,expected:10});
+ const m=fixture.m;
+ const partial=cornerCoverage([m],[],m=>ledger[m.id]);
+ assert.deepEqual([partial.total,partial.eligible,partial.missing],[6,5,5]);
+ const revised=cornerCoverage([m],[],m=>({...ledger[m.id],h:["45+2","61","71","85"]}));
+ assert.deepEqual([revised.excluded,revised.missing],[0,6]);
 });
 
 test("20/12 · el penalti aparece en ambas vistas y los saques de Odisha tienen intervalos distintos",()=>{
@@ -427,7 +433,7 @@ test("21/12 · 60 repeticiones y el acta de Mumbai sin inventar segundos de víd
  assert.equal(playlist(actions([m],c.home)).length,3);
  const report=cornerCoverage([m],[],()=>c);
  assert.deepEqual([report.total,report.missing],[3,3]);
- assert.deepEqual(pendingCorners(report,c.home),[]);
+ assert.deepEqual(archivedCorners(report,c.home),[]);
 });
 
 import {cornerIntervals,cornerChecks} from "../fa360/isl-intervals-dec22.js";
@@ -442,8 +448,8 @@ test("ISL hasta el 22/12 · integridad por acta, equipo, marcador y edición de 
  assert.deepEqual(cornerChecks.map(r=>r.slice(1,3)),[[194653,135],[194679,151]]);
  assert.equal(games.length,62);
  const report=cornerCoverage(games,games.flatMap(m=>actions([m],m.home.id)),m=>ledger[m.id]);
- assert.deepEqual([report.total,report.linked,report.missing],[596,594,2]);
- assert.equal(pendingCorners(report).length,2);
+ assert.deepEqual([report.total,report.eligible,report.linked,report.missing,report.excluded],[596,594,594,0,2]);
+ assert.equal(archivedCorners(report).length,2);
  for(const f of report.fixtures)for(const side of f.sides)
   assert.equal(side.n+cornerChecks.filter(([id,,,team])=>id===f.m.id&&team===side.team.id).length,side.total);
  let count=0;
