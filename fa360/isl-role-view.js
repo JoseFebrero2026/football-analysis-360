@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225c';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225d';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -66,7 +66,7 @@ function bands(r){
   });
   return '<div class="bins">'+cells.join('')+'</div><small>Partido · instantes con acción por izquierda, centro y derecha. ≈ sin mayoría, — sin registro.</small>';
 }
-const priority=r=>r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const priority=r=>r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 function render(){
   const state=Object.fromEntries(fields.map(k=>[k,$(k).value]).filter(([,v])=>v));
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(state));
@@ -81,10 +81,12 @@ function render(){
   })):'Sin tramos seleccionados.';
   const changes=rows.filter(r=>r.doc).sort((a,b)=>priority(b)-priority(a)), alerts=rows.filter(r=>r.alert);
   $('changes').innerHTML=changes.map((r,i)=>{
-    const content='<article>'+profile(r)+' · '+match(r.fixture)+'<p class="hint">'+esc(r.doc.note)+'</p>'+bands(r)+'<div class="scroll">'+
+    const result=r.doc.signal?'<strong class="'+(r.doc.change?'ok':'pending')+'">'+esc(r.doc.verdict)+'</strong> · '+esc(r.origin)+'<br>':'';
+    const initial=r.doc.unsided?'<small>Inicio en FotMob · '+label(r.t.slot)+' · Costado sin confirmar.</small>':r.doc.invertedStart?'<small>Inicio en FotMob · '+label(r.t.slot)+' · La secuencia reconstruida difiere de la alineación.</small>':'';
+    const content='<article>'+result+profile(r)+' · <a href="?mid='+r.mid+'">'+match(r.fixture)+'</a>'+initial+'<p class="hint">'+esc(r.doc.note)+'</p>'+bands(r)+'<div class="scroll">'+
     table(['Tramo','Puesto','Min','Prog.','Área'],r.segments.map(([role,n,time,a,b,c,d])=>[time,roleTag(r,role),n,a+'/'+b,c+'/'+d]))+'</div><small>Completados / intentados · '+r.doc.sources.map((url,i)=>link(url,r.doc.video?'Vídeo '+clock(r.doc.starts[i]):'Crónica '+(i+1))).join(' · ')+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+(r.doc.article?' · '+link(r.doc.article,'Crónica'):'')+'</small></article>';
     if(changes.length<=4)return content;
-    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
+    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+(r.doc.signal?esc(r.doc.verdict)+' · ':'')+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
   }).join('')+
     (alerts.length?'<article><b class="pending">Cambios de banda por revisar</b><p class="hint">Indicios por periodos. Ningún minuto se documenta de forma automática.</p>'+alerts.map(r=>'<details><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+r.alert+'</span></summary>'+bands(r)+profile(r)+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+'</details>').join('')+'</article>':'')+
     (!changes.length&&!alerts.length?'<p>Sin cambios documentados ni alertas de banda en esta muestra. Esto no acredita que se mantuviera el mismo puesto todo el partido.</p>':'');
@@ -99,8 +101,8 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)']];
- for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' ')]);
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Resultado de la alerta','Puesto inicial FotMob']];
+ for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
