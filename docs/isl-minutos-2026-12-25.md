@@ -225,3 +225,20 @@ En el 194653 las acciones StepOut 521 a 524 corresponden al duelo de Ramon y Bol
 ## Revisión l · desplegables
 
 Se completa el catálogo de los 24 indicadores de progresión y creación, con sus variantes por 90 minutos. Se comprobaron los identificadores y rótulos de los selectores de evidencia y muestra, los dos ejes y la métrica de ordenación inicial, además del periodo de la videoteca en los cinco idiomas. Los nombres de equipos y las fechas de partido conservan el identificador original.
+
+## Revisión n · relevos y líneas
+
+El 25 de diciembre, el calendario de la [AIFF](https://www.the-aiff.com/competitions/isl) muestra Bengaluru 0–0 Punjab y FC Goa 2–1 Mohun Bagan el 22 de diciembre. El siguiente partido publicado es East Bengal–Odisha el 3 de enero. Se conserva la base de 62 partidos de liga, 293 jugadores y 1.908 participaciones.
+
+La selección de relevos y líneas abarca 22 participaciones en 15 partidos. De sus 1.362 minutos, 207 ya estaban documentados (71 + 73 + 63), 1.098 se incorporan y 57 siguen en revisión. El total pasa de 45.879 a 46.977 de 122.745 minutos nominales. Quedan 75.768 pendientes. El desglose nuevo es 340 en el medio, 282 en doble pivote, 116 de mediapunta y 360 en punta. Se mantienen 45 cambios de puesto. Una sustitución no acredita por sí misma una permuta.
+
+- En 194635, tras el relevo de Vallejo por Patre (70:02), se amplía a Gaonkar 17 minutos y se documentan 17 de Patre. Tras los cambios del 87:09 y 87:10 quedan dos de Patre abiertos.
+- En 194643 se añaden 27 de Angousana y 27 de Kingslee Fernandes después de la salida de Salou (62:14).
+- En 194638 se conserva el tramo de Apuia hasta el 73 nominal. El pase StepOut 2721 a los 92:51 se atribuye a Zeljković, sustituido según el acta a los 72:16. No se admite el tramo posterior de Apuia ni se asignan los minutos de Thapa en ese partido.
+- En 194639 se retienen ocho minutos tras la salida de Molina. En 194674 solo se incorpora la primera parte de Kumar y Fernandes. Sus 30 minutos nominales restantes se mantienen pendientes.
+
+La función predominante se estima a partir de la formación coincidente de ISL y FotMob, el perfil y acciones de StepOut y fotogramas de contexto colectivo. No se realizó seguimiento continuo. Se cuenta como máximo un instante por jugador, parte y segundo de juego abierto. Los cortes son nominales, con acciones de añadido en el periodo correspondiente. La muestra del tramo revisado se divide por descanso, con seis observaciones y 60 % interior como mínimo por parte observada. Se requieren seis antes del minuto 90 en el conjunto, sin huecos superiores a 810 segundos nominales. Se utilizan bloques iguales (duración entre 15 redondeada al entero más próximo, mínimo dos bloques), con tres observaciones por bloque o dos en tramos de hasta 20 minutos.
+
+Se promedia la altura de los titulares de referencia por línea con al menos cinco instantes y presencia hasta la mitad del tramo de esa parte. La escala va de 1 (portería contraria) a 10 (propia). Margen mínimo de 0,4 franjas con la línea posterior y la anterior, salvo la distancia del mediapunta a la punta (0,2). Para mediapunta y punta se exigen al menos dos instantes en la zona 1–3 por parte observada. No se infiere lateralidad. El CSV separa los datos anteriores al relevo de los del intervalo nuevo. Las referencias de compañeros son contextuales y no aportan minutos adicionales.
+
+Se contrastaron las 22 acciones sin ejecutor de las actas ISL con sus coordenadas, motivo y orden de registro. De las 18 sin ninguno de esos campos, 16 cuentan con intervalo orientativo. Los eventos 194653/135 y 194679/151 siguen abiertos. La videoteca incorpora consultas en inglés para recabar confirmación o permiso gratuito de uso privado a través de los contactos de Chennaiyin y Odisha. No se envían mensajes ni se incorporan grabaciones. El catálogo en cinco idiomas amplía la portada, la consulta de informes, los nuevos tramos y el resumen de córneres. Las notas históricas aún tienen texto en español.

@@ -498,3 +498,19 @@ test('Córneres · controles de separación y de añadido con relojes comparable
  assert.equal(count,540);
  assert.deepEqual(gaps.sort((a,b)=>a[0]-b[0]).slice(0,2),[[1,'194653',135,20],[3,'194696',67,19]]);
 });
+test('Córneres sin lanzador · contraste de campos ausentes y orden del acta',()=>{
+ const ledger=JSON.parse(readFileSync(new URL('./fixtures/isl-corner-clock-2026-12-22.json',import.meta.url)));
+ // OID, coordenadas del jugador, coordenadas del balón, motivo, siguiente córner si el OID es consecutivo y del mismo equipo.
+ const detail=JSON.parse(readFileSync(new URL('./fixtures/isl-corner-unnamed.json',import.meta.url)));
+ const absent=Object.entries(ledger).flatMap(([m,rows])=>rows.filter(r=>!r[6]).map(r=>m+'/'+r[0]));
+ assert.deepEqual(Object.keys(detail).sort(),absent.sort());
+ const empty=absent.filter(id=>detail[id].slice(1,4).every(x=>x===0));
+ assert.equal(empty.length,18);
+ for(const id of ['194653/135','194679/102','194679/143','194679/151'])assert.ok(empty.includes(id));
+ const pairs=absent.filter(id=>detail[id][4]).map(id=>{
+  const [m,num]=id.split('/'),a=ledger[m].find(r=>r[0]===Number(num)),b=ledger[m].find(r=>r[0]===detail[id][4]);
+  assert.deepEqual(a.slice(1,3),b.slice(1,3));assert.equal(a[5]+b[5],0);
+  return [id,b[0],60*(b[3]-a[3])+b[4]-a[4]];
+ });
+ assert.deepEqual(pairs,[['194653/135',20,1],['194673/46',47,22]]);
+});
