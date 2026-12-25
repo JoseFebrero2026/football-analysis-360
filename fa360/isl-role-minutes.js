@@ -1,3 +1,4 @@
+import { axisReviews } from './isl-axis-reviews.js';
 import { attackReviews } from './isl-attack-reviews.js';
 import { startsOfThree, wideAndMidfield } from './isl-buildup.js';
 import { structureReviews, units } from './isl-structure-reviews.js';
@@ -24,6 +25,7 @@ const records = {
   ...structureReviews,
   ...wideAndMidfield,
   ...attackReviews,
+  ...axisReviews,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -72,6 +74,9 @@ export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
       if(mid && game.mid!==Number(mid))continue;
       if(status==='review'&&!game.doc?.focus)continue;
       if(status==='phase'&&!game.doc?.phase)continue;
+      if(status==='axis'&&!game.doc?.axis)continue;
+      if(status==='axisMid'&&game.doc?.axis!=='medio')continue;
+      if(status==='axisCB'&&game.doc?.axis!=='central')continue;
       if(status==='attack'&&!game.doc?.attack)continue;
       if(status==='attackSubs'&&!['relevo','permuta'].includes(game.doc?.attack))continue;
       if(status==='wave'&&!game.doc?.wave)continue;

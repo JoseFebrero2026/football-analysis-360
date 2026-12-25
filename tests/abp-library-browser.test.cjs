@@ -166,6 +166,12 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
   assert.equal(url.searchParams.get("end"),String(start+30));
   assert.equal(await evaluate('document.querySelector("#pendingReview details[open] a").href'),"https://www.youtube.com/watch?v="+video+"&t="+start+"s");
  }
+ await evaluate('document.querySelector("#clean").click()');
+ await wait('document.querySelector("#safeRoom iframe")?.contentDocument?.getElementById("omitted")?.textContent?.includes("31 de YouTube")');
+ assert.equal(await evaluate('document.querySelectorAll("iframe").length'),1);
+ assert.equal(await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#start").disabled'),true);
+ await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#exit").click()');
+ await wait('!document.querySelector("#safeRoom iframe")');
  await evaluate('document.querySelector("#pendingReview summary").click()');
  await wait('!document.querySelector("#pendingReview iframe")');
  await evaluate('document.querySelector("#timed").click()');

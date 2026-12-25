@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sala local ISL · FOOTBALL ANALYSIS 360°</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071e2b;color:#f3f8fa;font:16px/1.42 system-ui}
+main{max-width:1350px;margin:auto;padding:16px 3vw 30px}
+header,.line,.tools,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.line{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid #295968}header b{letter-spacing:.04em}small,.hint{font-size:14px;color:#c0d5db}
+h1{font-size:clamp(24px,3vw,35px);margin:15px 0 5px}p{margin:7px 0 12px}h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+.shell{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);gap:14px;margin:12px 0;align-items:start}
+section,aside{background:#103443;padding:14px;border-radius:14px;min-width:0}
+button,.pick,input{border:1px solid #507784;border-radius:9px;background:#124b59;color:white;min-height:44px;padding:9px 12px;font:inherit}
+button,.pick,summary{cursor:pointer;font-weight:650}
+input{width:100%;background:#071e2b}
+button:disabled{opacity:.46;cursor:default}button:focus-visible,.pick:focus-within,summary:focus-visible{outline:3px solid white}
+.gold{color:#071e2b;background:#ffce69;border-color:#ffce69}
+.pick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#shield{color:#81eabe;font-weight:700;font-size:14px}
+#box{margin:13px 0;background:#051722;display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+#empty{max-width:480px;text-align:center;padding:24px}#empty p{color:#c0d5db}video{width:100%;height:100%;max-height:65vh;display:block;object-fit:contain;background:#020e14}
+#info{font-size:14px;color:#ffdb91;overflow-wrap:anywhere}
+ol{list-style:none;margin:12px 0;padding:0;max-height:54vh;overflow:auto}
+li{margin-bottom:8px}li button{text-align:left;width:100%;background:#092736;border-color:#2f5665;font-weight:500;overflow-wrap:anywhere}
+li button[aria-current=true]{background:#145568;border-color:#ffce69}li small{display:block}
+details{border-top:1px solid #3b616e;padding-top:12px;margin-top:12px}summary{padding:6px 0}
+label:not(.pick){display:block;font-size:14px;color:#d1e1e6;margin:10px 0}
+label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edits button{font-size:14px;width:100%;margin-top:6px}.tools button{flex:auto}#stats{color:#ffdb91}
+[hidden]{display:none!important}
+.project .shell{display:block}.project aside,.project .intro,.project #editor,.project .manage,.project #letter{display:none}
+.project #box{height:calc(100dvh - 250px);aspect-ratio:auto;min-height:160px}.project video{max-height:100%}
+@media(max-width:900px){.shell{grid-template-columns:1fr}#box{aspect-ratio:auto;min-height:170px}video{aspect-ratio:16/9}section,aside{padding:11px}.actions button,.tools button,.pick{font-size:14px}#empty{padding:14px}main{padding:10px 12px}.project video{height:100%;aspect-ratio:auto}}
+</style>
+<main>
+<header><b>FOOTBALL ANALYSIS 360°</b><span id="shield">● Solo archivos del dispositivo</span><button id="exit" hidden>Volver a la videoteca</button></header>
+<div class="intro"><h1>Sala sin anuncios de YouTube</h1>
+<p class="hint">ISL 2026/27 · Abre vídeos autorizados desde Archivos o Fotos. La sala no sube vídeos ni carga reproductores externos. Si la grabación contiene pausas publicitarias, delimita cada jugada para dejarlas fuera.</p><p><a style="color:#80e3be" target="_blank" rel="noopener" href="pizarra-goa.html?gol=194669-67">Sin archivo de partido · ver 25 goles de Goa en pizarra</a> · Recreación con datos, sin imágenes de televisión.</p></div>
+<div class="shell">
+<section>
+<div class="line"><h2 id="title">Preparar una sesión</h2><small id="count"></small></div>
+<div id="box"><div id="empty"><b>Elige un partido o varios clips</b><p>Admite varios cortes de un mismo archivo, de hasta 30 segundos cada uno.</p><label class="pick gold">Seleccionar vídeos<input id="first" type="file" multiple accept="video/*"></label></div>
+<video controls playsinline preload="metadata" hidden></video></div>
+<div class="tools"><button id="previous">‹ Anterior</button><button id="start" class="gold">▶ Ver sesión</button><button id="next">Siguiente ›</button><button id="project">Proyectar</button></div>
+<p id="info" role="status">Los vídeos de más de 30 segundos requieren elegir un tramo antes de proyectar.</p>
+<details id="editor" hidden><summary>Editar jugada · hasta 30 s</summary>
+<p class="hint">Mueve el vídeo al inicio de la acción y pulsa «Marcar inicio». Avanza hasta el final, márcalo y guarda. Para añadir otra acción del mismo partido pulsa «Otro corte».</p>
+<label>Nombre de la jugada<input id="label" maxlength="165"></label>
+<div class="edits"><div><label>Inicio en segundos<input type="number" id="a" min="0" step="0.1"></label><button id="in">Marcar inicio</button></div><div><label>Fin en segundos<input type="number" id="b" min="0" step="0.1"></label><button id="out">Marcar fin</button></div></div>
+<div class="tools" style="margin-top:10px"><button id="save" class="gold">Guardar corte</button><button id="cancel">Cancelar</button></div>
+</details>
+</section>
+<aside><div class="line"><h2>Orden de reproducción</h2><b id="stats"></b></div>
+<p class="hint" id="omitted"></p>
+<label class="pick" style="display:inline-block">+ Añadir vídeos<input id="more" type="file" multiple accept="video/*"></label>
+<ol id="list"></ol>
+<div class="actions manage"><button id="up">Subir</button><button id="down">Bajar</button><button id="another">Otro corte</button><button id="remove">Quitar</button></div>
+<details><summary>Guardar y recuperar la sesión</summary><p class="hint">El guion guarda títulos, nombres de archivo y tiempos. Los vídeos se quedan en tu dispositivo. Para recuperarlos, abre el guion y elige los mismos archivos sin renombrarlos. La coincidencia de nombre y tamaño no garantiza el contenido. Comprueba los cortes antes de presentar.</p>
+<div class="actions"><button id="export">Guardar guion</button><label class="pick">Abrir guion<input type="file" accept=".json,application/json" id="restore"></label></div>
+<label class="pick" id="relinkLabel" hidden style="display:block;margin-top:10px">Elegir los vídeos del guion<input type="file" multiple accept="video/*" id="relink"></label><p id="importInfo" class="hint" role="status"></p></details>
+</aside></div>
+<p class="hint" id="letter">Una vez abierta la sala puedes desconectarte de internet. Usa archivos disponibles en el dispositivo. Al cerrar la página se perderán los cortes sin guardar.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), v=document.querySelector('video');
+let rows=[],i=-1,currentFile=null,url='',playing=false,editing=false,busy=false,session=null,token=0,tick;
+const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+const valid=r=>Number.isFinite(r.a)&&Number.isFinite(r.b)&&r.a>=0&&r.b>r.a&&r.b-r.a<=30.00001&&r.b<=r.length+.001;
+function message(s){$('info').textContent=s}
+function stop(){token++;clearInterval(tick);playing=false;v.pause();$('start').textContent='▶ Ver sesión'}
+function screen(yes){document.body.classList.toggle('project',yes);$('project').textContent=yes?'Salir de proyección':'Proyectar'}
+function paint(){
+ const r=rows[i],ready=rows.length>0&&rows.every(valid)&&!busy&&!editing;
+ $('count').textContent=r?(i+1)+' / '+rows.length:'';
+ $('stats').textContent=rows.filter(valid).length+' listas · '+fmt(rows.filter(valid).reduce((a,r)=>a+r.b-r.a,0));
+ $('title').textContent=r?r.title:'Preparar una sesión';v.hidden=!r;$('empty').hidden=!!r;
+ $('editor').hidden=!r;$('previous').disabled=$('up').disabled=i<=0||editing||busy;
+ $('next').disabled=$('down').disabled=i+1>=rows.length||editing||busy;
+ $('remove').disabled=!r||busy;$('another').disabled=!r||!valid(r)||editing||busy;
+ for(const id of ['project','export','start'])$(id).disabled=!ready;
+ for(const id of ['first','more','restore','relink'])$(id).disabled=busy||editing;
+ $('list').replaceChildren(...rows.map((item,n)=>{
+  const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('small');
+  b.textContent=(n+1)+' · '+item.title;s.textContent=valid(item)?fmt(item.a)+' – '+fmt(item.b):'Selecciona un tramo';
+  b.append(s);b.setAttribute('aria-current',String(n===i));b.disabled=editing||busy;
+  b.onclick=()=>select(n);li.append(b);return li;
+ }));
+}
+function clearFile(){
+ v.onloadedmetadata=v.onerror=v.onended=v.ontimeupdate=v.onplay=null;
+ currentFile=null;v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);url='';
+}
+function moveTo(a){if(v.readyState>=1)v.currentTime=a;else v.onloadedmetadata=()=>{v.currentTime=a}}
+function select(n,run=false){
+ stop();editing=false;$('editor').open=false;
+ if(!rows[n]){clearFile();i=-1;screen(false);paint();message('Añade archivos para preparar la sesión.');return}
+ i=n;const r=rows[i],key=token;paint();
+ if(currentFile!==r.file){clearFile();currentFile=r.file;url=URL.createObjectURL(r.file);v.src=url}
+ v.onerror=()=>{if(key===token){stop();message('No se puede reproducir el archivo. Prueba un MP4 compatible.')}};
+ moveTo(r.a);playing=run;
+ let finished=false;const check=()=>{
+  if(finished||key!==token||editing||!valid(r)||v.seeking)return;
+  if(v.currentTime<r.a-.15){moveTo(r.a);return}
+  if(v.currentTime<r.b-.04&&!v.ended)return;
+  const next=playing&&i+1<rows.length;
+  if(next){select(i+1,true);return}
+  finished=true;clearInterval(tick);v.pause();message(playing?'Fin de la sesión.':'Fin del corte.');playing=false;$('start').textContent='▶ Ver sesión';
+ };
+ v.ontimeupdate=check;v.onended=check;
+ v.onplay=()=>{finished=false;if(editing)return;if(v.currentTime>=r.b-.04)moveTo(r.a);clearInterval(tick);tick=setInterval(check,45)};
+ v.onpause=()=>clearInterval(tick);
+ message(valid(r)?fmt(r.a)+' – '+fmt(r.b)+' · '+(r.b-r.a).toFixed(1)+' s':'Marca el inicio y el fin antes de proyectar.');
+ if(!valid(r)){beginEdit();return}
+ if(run){$('start').textContent='Detener';v.play().catch(()=>{if(key===token)message('Pulsa ▶ en el vídeo para continuar.')})}
+}
+function beginEdit(){
+ if(editing||!rows[i])return;
+ editing=true;playing=false;clearInterval(tick);v.pause();$('start').textContent='▶ Ver sesión';
+ const r=rows[i];$('editor').open=true;$('label').value=r.title;$('a').value=r.a;$('b').value=valid(r)?r.b:'';
+ paint();
+}
+$('editor').ontoggle=()=>{if($('editor').open)beginEdit();else if(editing){editing=false;select(i)}};
+$('in').onclick=()=>{$('a').value=Math.floor(v.currentTime*10)/10;$('b').value=Math.min(rows[i].length,Number($('a').value)+30);message('Inicio marcado. Puedes acortar el tramo con «Marcar fin».')};
+$('out').onclick=()=>{$('b').value=Math.min(rows[i].length,Math.round(v.currentTime*10)/10);v.pause()};
+$('save').onclick=()=>{
+ const r={...rows[i],title:$('label').value.trim(),a:$('a').valueAsNumber,b:$('b').valueAsNumber};
+ if(!valid(r)||!r.title){message('Revisa el nombre y los tiempos. El corte debe estar dentro del archivo y durar como máximo 30 segundos.');return}
+ rows[i]=r;const missing=rows.findIndex(x=>!valid(x));select(missing<0?i:missing);
+};
+$('cancel').onclick=()=>{if(!valid(rows[i]))rows.splice(i,1);select(Math.min(i,rows.length-1))};
+$('another').onclick=()=>{const r=rows[i];rows.splice(i+1,0,{...r,title:r.file.name,a:r.b<r.length?r.b:0,b:null});select(i+1)};
+$('remove').onclick=()=>{rows.splice(i,1);select(Math.min(i,rows.length-1))};
+function swap(n){[rows[i],rows[n]]=[rows[n],rows[i]];select(n)}
+$('up').onclick=()=>swap(i-1);$('down').onclick=()=>swap(i+1);
+$('previous').onclick=()=>select(i-1,playing);$('next').onclick=()=>select(i+1,playing);
+$('start').onclick=()=>playing?select(i):select(0,true);
+$('project').onclick=()=>screen(!document.body.classList.contains('project'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')screen(false)});
+async function inspect(file){
+ const probe=document.createElement('video'),tmp=URL.createObjectURL(file);
+ try{
+  await new Promise((resolve,reject)=>{
+   const t=setTimeout(reject,12000);
+   probe.onloadedmetadata=()=>{clearTimeout(t);resolve()};probe.onerror=()=>{clearTimeout(t);reject()};
+   probe.preload='metadata';probe.src=tmp;
+  });
+  if(!probe.videoWidth||!Number.isFinite(probe.duration)||probe.duration<=0)throw Error();
+  return probe.duration;
+ }finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(tmp)}
+}
+async function load(files,plan){
+ if(!files.length||busy)return;
+ busy=true;stop();paint();const miss=[],start=rows.length,seen=new Map();
+ for(const file of files){
+  try{
+   message('Comprobando '+file.name);
+   const length=await inspect(file);
+   if(plan){const k=file.name+'/'+file.size;seen.set(k,seen.has(k)?null:{file,length});continue}
+   rows.push({file,length,title:file.name,a:0,b:length<=30?length:null});
+  }catch{miss.push(file.name)}
+ }
+ const imported=[];
+ if(plan)for(const item of plan){
+  const meta=seen.get(item.name+'/'+item.size),r={...meta,title:item.title,a:item.a,b:item.b};
+  if(!meta||!valid(r))miss.push(item.name);else imported.push(r);
+ }
+ if(plan&&imported.length===plan.length){rows.push(...imported);session=null;$('relinkLabel').hidden=true;$('importInfo').textContent='Guion añadido. Comprueba la selección antes de proyectar.'}
+ else if(plan)$('importInfo').textContent='Guion sin añadir. Revisa archivos ausentes, repetidos o incompatibles. '+miss.join(', ');
+ busy=false;const pending=rows.findIndex(r=>!valid(r));select(pending>=0?pending:start<rows.length?start:i);
+ if(miss.length&&!plan)message('No se han vinculado '+miss.join(', '));
+}
+for(const id of ['first','more','relink'])$(id).onchange=()=>{const files=Array.from($(id).files);$(id).value='';load(files,id==='relink'?session:null)};
+$('export').onclick=()=>{
+ const cuts=rows.map(({file,title,a,b})=>({name:file.name,size:file.size,title,a,b}));
+ const a=document.createElement('a');a.download='FA360_Sesion_ISL.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'FA360-ISL-1',cuts})],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+$('restore').onchange=async()=>{
+ const file=$('restore').files[0];$('restore').value='';if(!file)return;
+ session=null;$('relinkLabel').hidden=true;
+ try{
+  if(file.size>2000000)throw Error();
+  const d=JSON.parse(await file.text());
+  if(d.format!=='FA360-ISL-1'||!Array.isArray(d.cuts)||!d.cuts.length||d.cuts.length>2000||!d.cuts.every(c=>typeof c.name==='string'&&Number.isSafeInteger(c.size)&&typeof c.title==='string'&&c.title.trim()&&Number.isFinite(c.a)&&Number.isFinite(c.b)))throw Error();
+  session=d.cuts;$('relinkLabel').hidden=false;$('importInfo').textContent=session.length+' cortes. Elige los vídeos originales para añadirlos a la sesión.';
+ }catch{$('importInfo').textContent='Guion incompatible. Conservamos la sesión actual.'}
+};
+if(parent!==window){
+ $('exit').hidden=false;$('exit').onclick=()=>{v.pause();parent.postMessage('fa360:close',location.origin)};
+ window.addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='fa360:cuts'||rows.length)return;
+  for(const r of e.data.cuts)if(r.file instanceof File&&valid(r))rows.push(r);
+  $('omitted').textContent=rows.length+(rows.length===1?' corte local · ':' cortes locales · ')+e.data.remote+' de YouTube excluidos de la sala.';
+  select(rows.length?0:-1);
+ },{once:true});
+}
+paint();
+</script>
+</html>

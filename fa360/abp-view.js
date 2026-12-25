@@ -1,5 +1,5 @@
-import {draft,bindClips} from './isl-clip-request.js';
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25g";
+import {draft,bindClips} from './isl-clip-request.js?v=20261225i';
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25i";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
@@ -153,7 +153,10 @@ function localPlay(i,sequence,token,existing=null){
    return;
   }
   video.pause();
-  if(sequence&&queue[i+1])play(i+1,true,true);
+  if(sequence&&queue[i+1]){
+   video.remove();
+   $("status").textContent="Pausa antes de YouTube. El siguiente vídeo puede mostrar anuncios. Pulsa Siguiente para abrirlo o elige la sala local.";
+  }
   else {if(sequence)updateResume(null);video.remove();$("status").textContent=sequence?"Fin de la selección.":"Fin de la acción."}
  }
  function check(){
@@ -602,6 +605,7 @@ async function init(){
  // Audit the actual cut selection, including timed rows excluded by local-only mode.
  function preparation(rows){
   const clips=playlist(rows), own=clips.filter(r=>r.local).length, online=clips.length-own;
+  remoteCount=online;
   $("sourceBreakdown").textContent=own+" locales · "+online+" de YouTube";
   const uncut=rows.length-clips.length;
   $("extraRows").textContent=uncut?uncut+(goalMode?" goles sin corte propio.":" acciones sin corte propio. Varios remates pueden proceder de un mismo saque."):"";
@@ -648,6 +652,22 @@ async function init(){
    document.querySelector(".stage").scrollTop=0;
   }
  }
+ const safe=$("safeRoom");
+ $("clean").onclick=()=>{
+  stop();
+  for(const detail of $("pendingReview").querySelectorAll("details[open]"))detail.open=false;
+  for(const frame of $("pendingReview").querySelectorAll("iframe"))frame.remove();
+  const cuts=queue.filter(r=>r.local?.file).map(r=>({file:r.local.file,title:fixture(r.match)+" · "+label(r),a:r.times[0],b:r.times[1],length:r.local.duration}));
+  const frame=document.createElement("iframe");
+  frame.title="Sala local ISL";frame.src="./sala-isl.html";
+  frame.onload=()=>frame.contentWindow?.postMessage({type:"fa360:cuts",cuts,remote:remoteCount},location.origin);
+  safe.replaceChildren(frame);safe.showModal();
+ };
+ let remoteCount=0;
+ window.addEventListener("message",e=>{
+  if(e.origin===location.origin&&e.source===safe.firstChild?.contentWindow&&e.data==="fa360:close")safe.close();
+ });
+ safe.onclose=()=>{safe.replaceChildren();$("clean").focus()};
  $("room").onclick=()=>room(!document.body.classList.contains("room"));
  document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&document.body.classList.contains("room")){room(false);$("room").focus()}
@@ -737,6 +757,7 @@ async function init(){
   progressKey="fa360.isl.resume."+JSON.stringify([goalMode,presentation,field("team"),field("scope"),field("kind"),field("side"),$("timed").checked]);
   updateResume();
   $("play").disabled=!queue.length;
+  $("play").textContent=queue.some(r=>!r.local)?"▶ Ver selección · incluye YouTube":"▶ Ver selección";
   $("now").textContent=queue.length?"Reproducción seguida · "+(club?.name||"Toda la liga"):own?"Sin archivos para estos filtros. Elige «Todos los vídeos» para incluir YouTube.":"Sin intervalos localizados en esta selección";
   let focused;
   for(const r of rows){
@@ -782,7 +803,7 @@ async function init(){
      const reject=()=>{URL.revokeObjectURL(url);node.append(el("p","No se puede leer el corte. Prueba otro archivo."))};
      probe.onloadedmetadata=()=>{
       if(!node.isConnected||!(probe.duration>0)){reject();return}
-      localFiles.set(r.key,{name:file.name,url,duration:probe.duration,times:[0,Math.min(30,probe.duration)]});presentation=true;render(r.key);
+      localFiles.set(r.key,{file,name:file.name,url,duration:probe.duration,times:[0,Math.min(30,probe.duration)]});presentation=true;render(r.key);
      };
      probe.onerror=reject;probe.preload="metadata";probe.src=url;
     };
@@ -849,7 +870,7 @@ async function init(){
      });
      const cuts=recordingCuts(match,0,probe.duration,(ms,t)=>[...actions(ms,t),...goals(ms,t)]);
      if(recordings.has(match.id))throw Error();
-     recordings.set(match.id,{url,cuts,duration:probe.duration,name:file.name,offset:0});
+     recordings.set(match.id,{file,url,cuts,duration:probe.duration,name:file.name,offset:0});
      count++;
     }catch{URL.revokeObjectURL(url);skipped.push(file.name)}
     finally{probe.removeAttribute("src");probe.load()}
@@ -881,7 +902,7 @@ async function init(){
     }
    }catch(error){reject(error.message);return}
    stop();const previous=recordings.get(id);if(previous)URL.revokeObjectURL(previous.url);
-   recordings.set(id,{url,cuts,duration:probe.duration,name:file.name,offset});presentation=true;render();
+   recordings.set(id,{file,url,cuts,duration:probe.duration,name:file.name,offset});presentation=true;render();
   };
   probe.preload="metadata";probe.src=url;
  };
