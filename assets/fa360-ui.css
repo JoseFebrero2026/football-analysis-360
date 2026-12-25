@@ -1,0 +1,43 @@
+/* FA360 · única referencia visual compartida · #209. Scoped for incremental migration. */
+.fa360-ui {
+  --fa-navy:#091A3B;
+  --fa-navy-secondary:#102C56;
+  --fa-yellow:#FFC72C;
+  --fa-text:#102244;
+  --fa-secondary:#566982;
+  --fa-canvas:#F2F4F8;
+  --fa-card:#FFFFFF;
+  --fa-border:#DDE4EC;
+  --fa-positive:#16805E;
+  --fa-negative:#B44651;
+  --fa-neutral:#8393A6;
+  --fa-gutter:clamp(16px,2.625vw,42px);
+  --fa-gap:clamp(12px,1.25vw,20px);
+  --fa-radius:14px;
+  font:400 1rem/1.45 Inter,system-ui,sans-serif;
+  color:var(--fa-text);
+  background:var(--fa-canvas);
+}
+.fa360-ui:lang(ar) {font-family:"Noto Sans Arabic",Inter,sans-serif}
+.fa360-ui :is(.fa-frame,.fa-card,.fa-tabs,.fa-grid) {box-sizing:border-box;min-inline-size:0}
+.fa360-ui .fa-frame {inline-size:min(100%,1600px);margin-inline:auto;padding-inline:var(--fa-gutter)}
+.fa360-ui .fa-band {background:var(--fa-navy);color:var(--fa-card);border-block-start:4px solid var(--fa-yellow)}
+.fa360-ui .fa-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--fa-gap)}
+.fa360-ui .fa-card {
+  border:1px solid var(--fa-border);border-radius:var(--fa-radius);
+  background:var(--fa-card);padding:var(--fa-gap);color:var(--fa-text);overflow-wrap:anywhere;
+}
+.fa360-ui a.fa-card {display:flex;align-items:center;min-block-size:64px;text-decoration:none;font-weight:700}
+.fa360-ui a.fa-card:hover {border-color:var(--fa-navy-secondary);box-shadow:inset 0 -4px var(--fa-yellow)}
+.fa360-ui .fa-title {font-size:clamp(1.25rem,1.7vw,1.6875rem);line-height:1.2;font-weight:700}
+.fa360-ui .fa-caption {font-size:.9375rem;color:var(--fa-secondary)}
+.fa360-ui .fa-value {font-size:clamp(1.75rem,2.4vw,2.375rem);font-weight:700;font-variant-numeric:tabular-nums}
+.fa360-ui .fa-tabs {display:flex;flex-wrap:wrap;gap:4px var(--fa-gap)}
+.fa360-ui .fa-tabs a {display:flex;align-items:center;min-block-size:44px;border-block-end:3px solid transparent;color:inherit;text-decoration:none}
+.fa360-ui .fa-tabs a:is([aria-current="page"],:hover) {border-block-end-color:var(--fa-yellow);font-weight:700}
+.fa360-ui :focus-visible {outline:3px solid var(--fa-navy-secondary);outline-offset:3px}
+.fa360-ui .fa-band :focus-visible {outline-color:var(--fa-yellow)}
+/* The pitch and home/away score follow sporting orientation, even in RTL. */
+.fa360-ui :is(.fa-pitch,.fa-score) {direction:ltr;unicode-bidi:isolate}
+@media(max-width:760px){.fa360-ui .fa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){.fa360-ui .fa-grid{grid-template-columns:1fr}}
