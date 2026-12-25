@@ -66,3 +66,22 @@ export function reviewModel(m,records=[]){
 export function zoneSum(zones,mode){
  return Array.from({length:80},(_,i)=>zones.reduce((sum,z)=>sum+z[mode][i],0));
 }
+
+// Displace labels only. Edges and anchor dots stay at the provider coordinates.
+export function shirtLabels(nodes){
+ const labels=[];
+ for(const n of nodes){
+  let point=null;
+  for(let r=0;r<=350&&!point;r+=5){
+   for(let a=0;a<24;a++){
+    const x=n.x+r*Math.cos(a*Math.PI/12),y=n.y+r*Math.sin(a*Math.PI/12);
+    if(x<34||x>1016||y<34||y>646)continue;
+    if(labels.every(l=>Math.hypot(x-l.x,y-l.y)>=68)){
+     point={x,y};break;
+    }
+   }
+  }
+  labels.push(point||{x:n.x,y:n.y});
+ }
+ return labels;
+}

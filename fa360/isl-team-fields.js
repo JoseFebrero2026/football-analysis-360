@@ -1,4 +1,4 @@
-import {zoneSum,isShot} from './isl-transition-review.js';
+import {zoneSum,isShot,shirtLabels} from './isl-transition-review.js';
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209g';
 import {comparison,phasePlayers} from './isl-phases.js';
 import {shotCode} from './isl-shot-filter.js';
@@ -218,10 +218,17 @@ function moreFields(m,card,tr,day,format){
      const a=z.nodes[l.i],b=z.nodes[l.j];
      root.append(svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#ffd65e','stroke-width':l.weight*.63,opacity:.78}));
     }
+    const labels=shirtLabels(z.nodes);
     z.nodes.forEach((n,i)=>{
+     const {x,y}=labels[i];
+     if(x!==n.x||y!==n.y)root.append(svg('line',{x1:n.x,y1:n.y,x2:x,y2:y,stroke:'white','stroke-width':3}),
+       svg('circle',{cx:n.x,cy:n.y,r:6,fill:'white'}));
+    });
+    z.nodes.forEach((n,i)=>{
+     const {x,y}=labels[i];
      const g=svg('g',{'data-shirt':n.number});
-     g.append(svg('circle',{cx:n.x,cy:n.y,r:29,stroke:'white','stroke-width':4,fill:key===String(i)?'#b34039':'#0d2c52'}),
-      svg('text',{x:n.x,y:n.y+12,'font-size':34,'font-weight':700,fill:'white','text-anchor':'middle'},n.number));
+     g.append(svg('circle',{cx:x,cy:y,r:29,stroke:'white','stroke-width':4,fill:key===String(i)?'#b34039':'#0d2c52'}),
+      svg('text',{x,y:y+12,'font-size':34,'font-weight':700,fill:'white','text-anchor':'middle'},n.number));
      interactive(g,n.name,()=>show(key===String(i)?'':String(i)));root.append(g);
     });
     surface.replaceChildren(root);
@@ -447,7 +454,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
    const ordinary=rows.filter(e=>!e.ownGoal&&e.situation!=='Penalty');
    const tally=ordinary.filter(e=>e.goal).length;
    const total=ordinary.every(e=>Number.isFinite(e.xg))?format(ordinary.reduce((s,e)=>s+e.xg,0),2):'N/D';
-   const meta=html('p',rows.filter(e=>!e.ownGoal).length+' '+filterLabel.toLocaleLowerCase(lang())+' · '+tally+' '+goals+' · '+total+' xG '+tr('(goles y xG sin penaltis)','(goals and xG excl. pens)','(buts et xG hors penalty)','(Tore und xG ohne Elfmeter)','(دون جزاء)'));
+   const meta=html('p',rows.filter(e=>!e.ownGoal).length+' '+filterLabel.toLocaleLowerCase(lang())+' · '+tally+' '+goals+' · '+total+' xG '+(rows.some(e=>e.isl)?rows.some(e=>!e.isl)?'ISL + PitchAPI':'ISL':'PitchAPI')+' '+tr('(goles y xG sin penaltis)','(goals and xG excl. pens)','(buts et xG hors penalty)','(Tore und xG ohne Elfmeter)','(دون جزاء)'));
    const credited=(group.ownAwarded||0)+groups[1-i].events.filter(e=>e.ownGoal&&e.goal).length;
    if(events.value==='all'&&credited)meta.append(' · +'+credited+' '+tr('en propia puerta','own goal','c. s. c.','Eigentor','هدف عكسي'));
    const initial=tr('Ver rematador y minuto','Shooter and minute','Tireur et minute','Schütze und Minute','المسدد والدقيقة');
@@ -542,13 +549,20 @@ export async function showTactics(host,input,{tr,lang,day},state){
   if(excluded)personal.append(html('p',format(excluded)+' · '+tr('acciones solo en el mapa colectivo','team-only actions','actions collectives non attribuées','nur im Team erfasst','إجراءات جماعية غير منسوبة')));
  }
  moreFields(m,card,tr,day,format);
+ const missing=[];
  for(const id of ['heat','passes','lanes','individual']){
-  if(cards[id].querySelector('.ft-empty'))grid.append(cards[id]);
+  if(cards[id].querySelector('.ft-empty')){
+   missing.push(cards[id].querySelector('h4').textContent);
+   cards[id].remove();
+  }
+ }
+ if(missing.length){
+  host.append(html('p','PitchAPI · '+tr('Sin cobertura en esta muestra','Unavailable in this sample','Indisponible sur cet échantillon','In dieser Auswahl nicht verfügbar','غير متاح في هذه العينة')+' · '+missing.join(' / '),'fr-missing'));
  }
  const sources=html('details',null,'ft-sources');
  sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · ISL / FotMob / ESPN / PitchAPI / StepOut · '+pitchCount+' PJ'));
- sources.append(html('p',tr('Los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
- sources.append(html('p',tr('Las cifras de equipo proceden de ISL, las entradas, despejes y paradas de FotMob y ESPN. Los campogramas usan PitchAPI o el acta ISL. ≠ indica diferencias entre proveedores.','Team totals from ISL, tackles, clearances and saves from FotMob and ESPN. Charts from PitchAPI or ISL. ≠ indicates provider differences.','Totaux ISL, tacles, dégagements et arrêts FotMob et ESPN. Cartes PitchAPI ou ISL. ≠ écart entre sources.','Summen ISL, Tacklings, Klärungen und Paraden FotMob und ESPN. Karten PitchAPI oder ISL. ≠ Abweichung.','المجاميع من ISL والتدخلات والتشتيت والتصديات من FotMob وESPN والخرائط من PitchAPI أو ISL. ≠ اختلاف المصادر.')));
+ sources.append(html('p',tr('En PitchAPI, los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
+ sources.append(html('p',tr('Los gráficos de StepOut muestran sus propias zonas y conexiones. Las cifras de equipo proceden de ISL, las entradas, despejes y paradas de FotMob y ESPN. Los campogramas usan PitchAPI o el acta ISL. ≠ indica diferencias entre proveedores.','Team totals from ISL, tackles, clearances and saves from FotMob and ESPN. Charts from PitchAPI or ISL. ≠ indicates provider differences.','Totaux ISL, tacles, dégagements et arrêts FotMob et ESPN. Cartes PitchAPI ou ISL. ≠ écart entre sources.','Summen ISL, Tacklings, Klärungen und Paraden FotMob und ESPN. Karten PitchAPI oder ISL. ≠ Abweichung.','المجاميع من ISL والتدخلات والتشتيت والتصديات من FotMob وESPN والخرائط من PitchAPI أو ISL. ≠ اختلاف المصادر.')));
  for(const row of m.covered){
   const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');
   a.href=row.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';

@@ -16,10 +16,10 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await change('.fr-list select','yes');
   assert.equal(await evaluate('document.querySelectorAll(".fr-list article[data-review=yes]").length'),1);
   await fs.mkdir('warehouse-qa',{recursive:true});
+  await change('.fr-list article[data-review=yes] select','pending');
   const ta=await evaluate('(()=>{const b=document.querySelector(".fp-panel").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
   const snap=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:ta});
   await fs.writeFile('warehouse-qa/csu16-transitions.png',Buffer.from(snap.data,'base64'));
-  await change('.fr-list article[data-review=yes] select','pending');
   await evaluate('document.querySelector("[data-phase=attack]").click()');
   const fixture=await evaluate('[...document.querySelector("#fa-scope").options].find(o=>o.textContent.includes("Kerala Blasters"))?.value');
   assert.ok(fixture);await change('#fa-scope',fixture);await ready('496');
@@ -53,6 +53,8 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),6);
   assert.equal(await evaluate('document.querySelectorAll("[data-field=stepPass] rect[data-zone]").length'),80);
   assert.equal(await evaluate('document.querySelectorAll("[data-field=stepLinks] g[data-shirt]").length'),11);
+  assert.equal(await evaluate('document.querySelectorAll(".ft-card .ft-empty").length'),0);
+  assert.match(await evaluate('document.querySelector(".fr-missing").textContent'),/PitchAPI/);
   await change('[data-field=stepLinks] select','6');
   assert.match(await evaluate('document.querySelector("[data-field=stepLinks] .ft-detail").textContent'),/Vallejo/);
   await change('[data-field=stepLinks] select','');

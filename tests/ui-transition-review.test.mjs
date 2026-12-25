@@ -44,3 +44,12 @@ test('ISL · no proyectar muestras erróneas ni cronologías incompatibles',()=>
   const d=structuredClone(doc);change(d.matches.at(-1));assert.throws(()=>validateReview(d));
  }
 });
+import {shirtLabels} from '../fa360/isl-transition-review.js';
+test('ISL · dorsales legibles sin desplazar la red original de StepOut',()=>{
+ for(const f of rows.filter(r=>r.zones?.[0].nodes))for(const side of [0,1]){
+  const nodes=sample(f,side).networks[0].nodes,original=structuredClone(nodes);
+  const labels=shirtLabels(nodes);
+  assert.deepEqual(nodes,original);
+  labels.forEach((a,i)=>labels.slice(i+1).forEach(b=>assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=68)));
+ }
+});
