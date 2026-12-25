@@ -15,3 +15,9 @@ La sala reproduce archivos autorizados del dispositivo. Desde la videoteca se tr
 ## Verificación
 
 Se han comprobado el flujo con dos cortes de un archivo local, el cambio de idioma, la vista de proyección vertical y horizontal, y una selección mixta con exclusión de fuentes externas. La sala conserva los controles nativos para editar. La precisión del punto de pausa depende del navegador y la frecuencia de fotogramas. No se alteran las estadísticas ni los originales.
+
+## Entrada desde Safari · revisión del 25 de diciembre
+
+Al abrir la sala sin archivos aparecen el selector de equipo y los accesos a goles, córneres, balón parado y partidos completos. La consulta abre la sección elegida en otra pestaña con el equipo y el idioma seleccionados. Las retransmisiones externas pueden mostrar publicidad. La pestaña local sigue funcionando sin llamadas de red.
+
+La sección **Mis vídeos** permite abrir grabaciones autorizadas y recuperar un guion. Los controles de proyección aparecen al seleccionar un vídeo. Si se abre la sala desde una selección con archivos locales, se mantiene el acceso directo a los cortes de esa selección.
