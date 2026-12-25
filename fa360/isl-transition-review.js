@@ -1,0 +1,68 @@
+// ISL timestamps are match clocks. They are never offsets into a broadcast.
+export const isShot=type=>['On Target','Off Target','Blocked Shot'].includes(type);
+export const stepUrl=ref=>'https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/'+ref;
+const natural=n=>Number.isInteger(n)&&n>=0;
+function check(v){if(!v)throw Error('ISL · Revisión incompatible')}
+export function validateReview(doc){
+ check(doc.schema==='fa360.isl-review-v1'&&doc.competition==='IND_1_super-league'&&doc.season==='2026/27'&&doc.through==='2026-12-22'&&doc.matches.length===62);
+ const ids=new Set(),refs=new Set();
+ for(const m of doc.matches){
+  check(/^\d+$/.test(m.id)&&!ids.has(m.id)&&/^\d+$/.test(m.ref)&&!refs.has(m.ref)&&m.clubs.length===2&&
+   m.clubs[0]!==m.clubs[1]&&m.score.length===2&&m.score.every(natural));
+  ids.add(m.id);refs.add(m.ref);
+  if(m.zones){
+   check(m.zones.length===2);
+   for(const g of m.zones){
+    for(const a of [g.passes,g.defence])check(a.length===80&&a.every(natural));
+    if(g.nodes)check(g.nodes.length===11&&new Set(g.nodes.map(n=>n[0])).size===11&&
+     g.nodes.every(([no,x,y,name])=>[no,x,y].every(natural)&&x<=1000&&y<=700&&name)&&
+     g.weights.length===55&&g.weights.every(w=>natural(w)&&w<=40));
+   }
+  }
+  const seen=new Set();
+  for(const [no,t,p,name,sec,add,x,y] of m.crosses){
+   check(natural(no)&&!seen.has(no)&&m.clubs.includes(t)&&p&&name&&natural(sec)&&natural(add)&&[x,y].every(n=>n===null||Number.isFinite(n)));
+   seen.add(no);
+  }
+  seen.clear();
+  for(const {team,end,previous,source} of m.reviews){
+   check(m.clubs.includes(team)&&!seen.has(end[0])&&m.clubs.includes(end[1])&&natural(end[3])&&
+    (end[2]==='Foul'?team!==end[1]:team===end[1]));
+   if(source)check(/^https:\/\/(khelnow\.com|www\.mykhel\.com)\/football\//.test(source));
+   else check(previous&&previous[3]<end[3]&&end[3]-previous[3]<=15);
+   if(previous)check(m.clubs.includes(previous[1])&&previous[1]!==team&&natural(previous[3]));
+   seen.add(end[0]);
+  }
+ }
+ return doc.matches;
+}
+export function reviewModel(m,records=[]){
+ const games=[],zones=[],reviews=[],crosses=[];
+ for(const row of m.covered){
+  const f=records.find(g=>g.id===row.phase?.id);
+  if(!f||row.conflictReason||f.date!==row.date||f.clubs[0]!==row.homeId||f.clubs[1]!==row.awayId||!row.score.every((s,i)=>s===f.score[i]))continue;
+  const side=f.clubs.indexOf(m.teamId);
+  if(side<0)continue;
+  games.push(f.id);
+  const info={match:f.id,date:f.date,opponent:side?row.home:row.away,url:'https://www.indiansuperleague.com/matchcentre/'+f.id};
+  for(const r of f.reviews)reviews.push({...info,...r,attack:r.team===m.teamId,key:f.id+'-'+r.end[0]});
+  for(const [no,t,p,name,sec,add,x,y] of f.crosses){
+   const plot=x>=5&&x<=50&&y>=5&&y<=65;
+   crosses.push({...info,key:f.id+'-'+no,attack:t===m.teamId,p,name,sec,add,point:plot?[(100-x)*1050/95,(65-y)*680/60]:null});
+  }
+  const z=f.zones?.[side];if(!z)continue;
+  // Both axes turn 180 degrees for the away team. StepOut uses top-left origin.
+  const rotate=a=>side?a.slice().reverse():a.slice();
+  const nodes=(z.nodes||[]).map(([number,x,y,name])=>({number,name,x:1.05*(side?1000-x:x),y:680*(side?700-y:y)/700}));
+  const links=[];let k=0;
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+   const weight=z.weights[k++];if(weight)links.push({i,j,weight});
+  }
+  row.step=stepUrl(f.ref);
+  zones.push({...info,url:row.step,passes:rotate(z.passes),defence:rotate(z.defence),nodes,links});
+ }
+ return {games,zones,networks:zones.filter(z=>z.nodes.length),reviews,crosses};
+}
+export function zoneSum(zones,mode){
+ return Array.from({length:80},(_,i)=>zones.reduce((sum,z)=>sum+z[mode][i],0));
+}

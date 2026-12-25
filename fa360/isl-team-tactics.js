@@ -1,3 +1,4 @@
+import {reviewModel,validateReview} from './isl-transition-review.js';
 // The dashboard owns the selected result rows. Never fill a missing match
 // with an older one from the spatial catalogue.
 import {buildSpatialSelectionIndex,selectSpatialMatches,aggregateSpatialSelection} from './multi-match-spatial-engine.js';
@@ -75,10 +76,11 @@ export function documentedFixtures(input,mapCatalog,advanced){
 }
 export async function loadTactics(input){
  const optional=p=>p.catch(()=>null);
- const [mapCatalog,studyCatalog,advanced,phases]=await Promise.all([
+ const [mapCatalog,studyCatalog,advanced,phases,review]=await Promise.all([
   optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
   optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
   optional(memo('events',advancedBatch)),
+  optional(memo('review',async()=>validateReview(await read('./data/verified/isl-transition-review-2026-12-22.json')))),
   optional(memo('phases',async()=>validatePhases(await read('./data/verified/isl-team-phases-2026-12-22.json'))))
  ]);
  const selection=selectedRows({...input,mapCatalog,studyCatalog});
@@ -91,7 +93,8 @@ export async function loadTactics(input){
  const model=compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
  model.documented=documentedFixtures(input,mapCatalog,advanced);
  attachPhases(model,phases||[]);
- model.failed=!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
+ model.review=reviewModel(model,review||[]);
+ model.failed=!review||!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
  return model;
 }
 export function filterShots(group,key){

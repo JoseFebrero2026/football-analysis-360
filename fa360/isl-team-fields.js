@@ -1,4 +1,5 @@
-import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209f';
+import {zoneSum,isShot} from './isl-transition-review.js';
+import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209g';
 import {comparison,phasePlayers} from './isl-phases.js';
 import {shotCode} from './isl-shot-filter.js';
 
@@ -111,6 +112,160 @@ function paintNetwork(title,network,player,selectPlayer){
  return {root,links,rows,nodes};
 }
 
+const matchTime=(sec,add=0)=>Math.floor(sec/60)+(add?'+'+add:'')+':'+String(sec%60).padStart(2,'0');
+function refLink(url,text){
+ const a=html('a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function transitionList(m,tr,day){
+ const area=html('section',null,'fr-review'),tools=html('div',null,'fr-tools'),list=html('div',null,'fr-list');
+ const all=tr('Ambas fases','Both phases','Deux phases','Beide Phasen','المرحلتان');
+ const attack=tr('Ofensiva','Attacking','Offensive','Offensiv','هجومية'),defence=tr('Defensiva','Defending','Défensive','Defensiv','دفاعية');
+ const stop=tr('Falta','Foul','Faute','Foul','مخالفة'),cross=tr('Centro','Cross','Centre','Flanke','عرضية');
+ const review=tr('Por revisar','To review','À revoir','Zu prüfen','للمراجعة'),source=tr('Con crónica','Match report','Compte rendu','Spielbericht','تقرير');
+ const type=t=>({'Corner':tr('Córner','Corner','Corner','Ecke','ركنية'),'Foul':stop,'Cross':cross,
+  'Offside':tr('Fuera de juego','Offside','Hors-jeu','Abseits','تسلل'),'On Target':tr('A puerta','On target','Cadré','Aufs Tor','على المرمى'),
+  'Blocked Shot':tr('Tiro bloqueado','Blocked shot','Tir contré','Geblockt','محجوبة'),'Off Target':tr('Tiro fuera','Off target','Non cadré','Daneben','خارج')})[t];
+ const side=pick(all,[['all',all],['for',attack],['against',defence]],show);
+ const outcome=pick(tr('Desenlace','Outcome','Issue','Ausgang','النتيجة'),[
+  ['any',tr('Todos los desenlaces','All outcomes','Toutes les issues','Alle Ausgänge','كل النتائج')],
+  ['halt',tr('Sin remate · falta o fuera de juego','No shot · foul or offside','Sans tir · faute ou hors-jeu','Ohne Abschluss · Foul oder Abseits','دون تسديدة · مخالفة أو تسلل')],
+  ['cross',cross+' · '+tr('continuidad desconocida','next action unknown','suite inconnue','Fortsetzung offen','متابعة غير معروفة')],
+  ['shot',tr('Con remate','With shot','Avec tir','Mit Abschluss','بتسديدة')]],show);
+ const accepted=tr('Confirmada aquí','Confirmed locally','Confirmée ici','Lokal bestätigt','مؤكدة محليا'),dismiss=tr('Descartada','Rejected','Écartée','Verworfen','مستبعدة');
+ const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['pending',review],['yes',accepted],['no',dismiss]],show);
+ const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
+ const counts=html('p');counts.setAttribute('aria-live','polite');
+ tools.append(side,outcome,status);
+ area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. El resto son pares de acciones consecutivas del acta a ≤15 s. El intervalo no mide la duración de la contra. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
+  'Reports confirm counters. Other entries are adjacent log events ≤15 s apart, not durations. Reviews stay on this device, outside averages.',
+  'Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
+  'Berichte belegen Konter. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
+  'التقارير تؤكد المرتدات. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
+ const key=r=>'fa360.isl.26-27.review.'+r.key;
+ function tag(r){
+  if(r.source)return 'src';
+  try{const v=localStorage.getItem(key(r));if(['yes','no'].includes(v))return v}catch{}
+  return 'pending';
+ }
+ function show(){
+  const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
+   (status.value==='all'||status.value===tag(r))&&
+   (outcome.value==='any'||outcome.value===(isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
+   .sort((a,b)=>Number(!!b.source)-Number(!!a.source)||b.date.localeCompare(a.date)||a.end[3]-b.end[3]);
+  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
+   tr('Sin secuencias documentadas con este filtro','No documented sequences in this filter','Aucune séquence documentée','Keine belegten Szenen','لا توجد تسلسلات موثقة');
+  list.replaceChildren();
+  for(const r of rows){
+   const line=html('article');line.dataset.review=tag(r);
+   const detail=html('div'),typeLabel=html('b',r.attack?attack:defence);
+   typeLabel.dataset.attack=String(r.attack);
+   const desc=e=>matchTime(e[3])+' '+type(e[2])+' · '+(e[4]||'N/D');
+   detail.append(typeLabel,' · ',refLink(r.url,day(r.date)+' · '+r.opponent),
+    html('div',(r.previous?desc(r.previous)+' → ':'')+desc(r.end)));
+   line.append(detail);
+   if(r.source)line.append(refLink(r.source,source));
+   else{
+    const select=pick(review+' · '+day(r.date)+' '+matchTime(r.end[3]),[['pending',review],['yes',accepted],['no',dismiss]],v=>{
+     try{localStorage.setItem(key(r),v);show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
+    });select.value=tag(r);line.append(select);
+   }
+   list.append(line);
+  }
+ }
+ show();return area;
+}
+function moreFields(m,card,tr,day,format){
+ const {zones,networks,crosses,games}=m.review;
+ const direction=tr('Ataque →','Attack →','Attaque →','Angriff →','→ الهجوم');
+ const game=z=>day(z.date)+' · '+z.opponent;
+ const choices=arr=>arr.map(z=>[z.match,game(z)]);
+ if(zones.length){
+  for(const mode of ['passes','defence']){
+   const title=mode==='passes'?tr('Pases por zona','Passes by zone','Passes par zone','Pässe je Zone','تمريرات حسب المنطقة'):tr('Acciones defensivas','Defensive actions','Actions défensives','Defensivaktionen','أعمال دفاعية');
+   const body=card(mode==='passes'?'stepPass':'stepDef',title,zones.length),view=html('div');
+   const picker=pick(title,[['',tr('Toda la muestra disponible','All available','Tous les matchs disponibles','Alle verfügbaren Spiele','كل المتاح')],...choices(zones)],draw);
+   body.append(view);if(zones.length>1)body.append(picker);
+   function draw(id){
+    const sample=id?zones.filter(z=>z.match===id):zones;
+    const grid=zoneSum(sample,mode),max=Math.max(...grid,1),{root,base}=field(title);
+    const scale=html('div',null,'ft-scale'),detail=html('p',null,'ft-detail');
+    grid.forEach((v,i)=>{
+     const cell=svg('rect',{x:105*(i%10),y:85*Math.floor(i/10),width:105.3,height:85.3,fill:colors[Math.round(7*Math.sqrt(v/max))],'data-zone':v});
+     base.append(cell);
+     if(v)root.append(svg('text',{x:105*(i%10)+52.5,y:85*Math.floor(i/10)+56,'text-anchor':'middle','font-size':39,'font-weight':700,fill:v/max>.25?'#071e37':'white',stroke:v/max>.25?'#ffffff88':'#124b59','stroke-width':3,'paint-order':'stroke'},format(v)));
+    });
+    scale.dir='ltr';scale.append(html('span','0'),html('i'),html('span',format(max)),html('b',direction));
+    const total=grid.reduce((a,b)=>a+b,0);
+    detail.append(sample.length===1?refLink(sample[0].url,'StepOut · '+game(sample[0])):'StepOut · '+sample.length+' PJ');
+    view.replaceChildren(html('p',format(total)+' · StepOut · '+sample.length+' PJ'),root,scale,detail);
+   }
+   draw('');
+  }
+ }
+ if(networks.length){
+  const title=tr('Red de pases','Pass network','Réseau de passes','Passnetz','شبكة التمرير');
+  const body=card('stepLinks',title+' · StepOut',networks.length),view=html('div');
+  if(networks.length>1)body.append(pick(title,choices(networks),id=>draw(networks.find(z=>z.match===id))));
+  body.append(view);
+  function draw(z){
+   const all=tr('Todas las conexiones','All links','Toutes les liaisons','Alle Verbindungen','كل الروابط');
+   const pickNode=pick(title,[['',all],...z.nodes.map((n,i)=>[String(i),n.number+' · '+n.name])],show);
+   const surface=html('div'),info=html('p',null,'ft-detail');
+   function show(key){
+    const {root}=field(title);pickNode.value=key;
+    const links=z.links.filter(l=>key===''||l.i===+key||l.j===+key).sort((a,b)=>a.weight-b.weight);
+    for(const l of links){
+     const a=z.nodes[l.i],b=z.nodes[l.j];
+     root.append(svg('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#ffd65e','stroke-width':l.weight*.63,opacity:.78}));
+    }
+    z.nodes.forEach((n,i)=>{
+     const g=svg('g',{'data-shirt':n.number});
+     g.append(svg('circle',{cx:n.x,cy:n.y,r:29,stroke:'white','stroke-width':4,fill:key===String(i)?'#b34039':'#0d2c52'}),
+      svg('text',{x:n.x,y:n.y+12,'font-size':34,'font-weight':700,fill:'white','text-anchor':'middle'},n.number));
+     interactive(g,n.name,()=>show(key===String(i)?'':String(i)));root.append(g);
+    });
+    surface.replaceChildren(root);
+    info.textContent=links.slice(-3).reverse().map(l=>z.nodes[l.i].name+' ↔ '+z.nodes[l.j].name).join(' · ');
+   }
+   view.replaceChildren(html('p',direction+' · '+tr('Grosor relativo, sin recuento exacto','Relative width, no exact count','Épaisseur relative, sans total exact','Relative Stärke ohne genaue Zahl','سماكة نسبية دون عدد دقيق')),surface,pickNode,info,refLink(z.url,game(z)));show('');
+  }
+  draw(networks[0]);
+ }
+ if(!games.length)return;
+ const title=tr('Centros del acta','Logged crosses','Centres du rapport','Erfasste Flanken','العرضيات المسجلة');
+ const body=card('crossOrigins',title,games.length),view=html('div');
+ const side=pick(title,[['for',tr('A favor','For','Pour','Eigene','لصالح')],['against',tr('En contra','Against','Contre','Gegner','ضد')]],setup);
+ const everyone=tr('Todos los jugadores','All players','Tous les joueurs','Alle Spieler','جميع اللاعبين');
+ const players=pick(everyone,[],draw);
+ body.append(side,players,view);let rows;
+ function setup(){
+  rows=crosses.filter(e=>e.attack===(side.value==='for'));
+  const people=new Map(rows.map(r=>[r.p,r.name]));
+  players.replaceChildren(new Option(everyone,''));
+  for(const [p,name] of people)players.add(new Option(name,p));draw();
+ }
+ function draw(){
+  const list=rows.filter(e=>!players.value||e.p===players.value),{root}=field(title);
+  const note=html('p',null,'ft-detail'),options=[['',tr('Ver acciones','View actions','Voir les actions','Aktionen','عرض الإجراءات')]];
+  const markers=new Map();
+  function focus(key){
+   chooser.value=key;const e=list.find(r=>r.key===key);
+   for(const [id,c] of markers)c.classList.toggle('ft-selected',id===key);
+   if(e)note.replaceChildren(refLink(e.url,game(e)),' · '+e.name+' · '+matchTime(e.sec,e.add));
+   else note.textContent=tr('Origen orientativo. Solo eventos de centro del acta ISL.','Approximate origins of logged ISL crosses only.','Origines indicatives des centres relevés par ISL.','Ungefähre Orte der ISL-Flanken.','مواقع تقريبية للعرضيات المسجلة فقط.');
+  }
+  for(const e of list){
+   const text=e.name+' · '+matchTime(e.sec,e.add)+' · '+day(e.date);options.push([e.key,text+(e.point?'':' ↙')]);
+   if(!e.point)continue;
+   const c=svg('circle',{cx:e.point[0],cy:e.point[1],r:11,fill:'#ffdb68',stroke:'#102940','stroke-width':3});
+   interactive(c,text,()=>focus(e.key));root.append(c);markers.set(e.key,c);
+  }
+  const chooser=pick(title,options,focus);chooser.disabled=!list.length;focus('');
+  view.replaceChildren(html('p',markers.size+'/'+list.length+' '+tr('ubicados','located','localisés','verortet','بموقع')+' · '+direction),root,chooser,note);
+ }
+ setup();
+}
+
 function phasePanel(m,state,tr,format,day,change){
  const panel=html('section',null,'fa-card fp-panel'),nav=html('div',null,'fp-nav'),body=html('div');
  const phases={
@@ -165,10 +320,11 @@ function phasePanel(m,state,tr,format,day,change){
    });
    grid.append(cell);
   }
-  const note=id==='break'?tr('Solo contraataques que acaban en remate, a favor y en contra.','Only counters ending in shots, for and against.','Contres avec tir, pour et contre.','Nur Konter mit Abschluss auf beiden Seiten.','هجمات مرتدة بتسديدة للفريق وضده فقط.'):
+  const note=id==='break'?tr('Las medias de arriba incluyen solo contras con remate de PitchAPI.','Only counters ending in shots, for and against.','Contres avec tir, pour et contre.','Nur Konter mit Abschluss auf beiden Seiten.','هجمات مرتدة بتسديدة للفريق وضده فقط.'):
    id==='set'?tr('Córneres revisados por separado. Remates de córner, falta y saque de banda, sin penaltis.','Corners reviewed separately. Shots from corners, free kicks and throws, excluding penalties.','Corners vérifiés séparément. Tirs sur corner, coup franc et touche, hors penalty.','Ecken separat geprüft. Abschlüsse nach Ecken, Freistößen und Einwürfen ohne Elfmeter.','ركنيات مراجعة منفصلة. تسديدات الركنيات والمخالفات والتماس دون جزاء.'):
    tr('ISL · xG de FotMob solo en partidos sin penaltis para ambos equipos.','ISL · FotMob xG only for games with no penalties by either side.','ISL · xG FotMob sur les matchs sans penalty.','ISL · FotMob-xG nur für Spiele ohne Elfmeter.','ISL · أهداف متوقعة من FotMob للمباريات دون جزاء للفريقين.');
   body.append(html('small',note));
+  if(id==='break')body.append(transitionList(m,tr,day));
   if(!['set','break'].includes(id))return;
   const participants=html('div',null,'fp-players');
   const description=id==='set'?tr('Lanzadores según acta','Corner takers on record','Tireurs de corner','Eckenschützen laut Bericht','منفذو الركنيات حسب التقرير'):
@@ -228,7 +384,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
  const selectors=html('div',null,'ft-tools');
  host.append(selectors,grid);
  if(m.documented.length){
-  const prompt=tr('Partidos con campogramas','Matches with maps','Matchs avec cartes','Spiele mit Feldkarten','مباريات مع خرائط');
+  const prompt=tr('Seis campogramas de PitchAPI','Matches with maps','Matchs avec cartes','Spiele mit Feldkarten','مباريات مع خرائط');
   const list=pick(prompt,[['',prompt+' · '+m.documented.length],...m.documented.map(r=>[r.id,day(r.date)+' · '+r.home+' – '+r.away])],id=>{
    if(id)input.chooseMatch(id);
   });
@@ -330,7 +486,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
    const chooser=pick(initial,options,focus);chooser.disabled=!rows.length;
    detail.setAttribute('aria-live','polite');focus('');
    body.replaceChildren(meta,root,chooser,detail);
-   if(rows.some(e=>e.isl))body.append(html('small',tr('ISL · borde discontinuo, ubicación orientativa','ISL · dashed outline, approximate position','ISL · pointillés, position indicative','ISL · gestrichelt, ungefähre Position','ISL · إطار متقطع، موقع تقريبي')));
+   if(rows.some(e=>e.isl))body.append(html('p',tr('ISL · borde discontinuo, ubicación orientativa','ISL · dashed outline, approximate position','ISL · pointillés, position indicative','ISL · gestrichelt, ungefähre Position','ISL · إطار متقطع، موقع تقريبي')));
    if(outside)body.append(html('small','↙ '+outside+' · '+tr('Solo en lista por ubicación dudosa o fuera de campo','Unlocated or off chart, list only','Position inconnue ou hors cadre, liste seule','Unklar oder außerhalb, nur Liste','الموقع غير معروف أو خارج الرسم، في القائمة فقط')));
   });
  }
@@ -382,20 +538,25 @@ export async function showTactics(host,input,{tr,lang,day},state){
   }
   personal.append(body,choose);draw(state.player);
  }
+ moreFields(m,card,tr,day,format);
+ for(const id of ['heat','passes','lanes','individual']){
+  if(cards[id].querySelector('.ft-empty'))grid.append(cards[id]);
+ }
  const sources=html('details',null,'ft-sources');
- sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · ISL / FotMob / ESPN / PitchAPI · '+pitchCount+' PJ'));
+ sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · ISL / FotMob / ESPN / PitchAPI / StepOut · '+pitchCount+' PJ'));
  sources.append(html('p',tr('Los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
  sources.append(html('p',tr('Las cifras de equipo proceden de ISL, las entradas, despejes y paradas de FotMob y ESPN. Los campogramas usan PitchAPI o el acta ISL. ≠ indica diferencias entre proveedores.','Team totals from ISL, tackles, clearances and saves from FotMob and ESPN. Charts from PitchAPI or ISL. ≠ indicates provider differences.','Totaux ISL, tacles, dégagements et arrêts FotMob et ESPN. Cartes PitchAPI ou ISL. ≠ écart entre sources.','Summen ISL, Tacklings, Klärungen und Paraden FotMob und ESPN. Karten PitchAPI oder ISL. ≠ Abweichung.','المجاميع من ISL والتدخلات والتشتيت والتصديات من FotMob وESPN والخرائط من PitchAPI أو ISL. ≠ اختلاف المصادر.')));
  for(const row of m.covered){
   const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');
   a.href=row.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
   const line=html('div');
-  line.append(a,html('span',activity+' '+(row.grid?'✓':'N/D')),html('span',filterLabel+' '+(row.spatial?'PitchAPI':row.extra?'ISL':'N/D')+' · '+networkTitle+' '+(row.spatial?'✓':'N/D')));
+  line.append(a,html('span',activity+' · PitchAPI '+(row.grid?'✓':'N/D')),html('span',filterLabel+' '+(row.spatial?'PitchAPI':row.extra?'ISL':'N/D')+' · '+networkTitle+' '+(row.spatial?'PitchAPI':row.step&&m.review.networks.some(z=>z.match===row.phase.id)?'StepOut':'N/D')));
   if(row.phase){
    const f=row.phase,links=html('span',f.sides.some(s=>s.differences.length)?'≠ ':'');
    for(const [name,url] of [['ISL','https://www.indiansuperleague.com/matchcentre/'+f.id],['FotMob',f.fotmob],['ESPN',f.espn]]){
     const link=html('a',name+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link,' ');
    }
+   if(row.step)links.append(refLink(row.step,'StepOut'));
    line.append(links);
   }
   sources.append(line);
