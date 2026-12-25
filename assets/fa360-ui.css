@@ -41,3 +41,79 @@
 .fa360-ui :is(.fa-pitch,.fa-score) {direction:ltr;unicode-bidi:isolate}
 @media(max-width:760px){.fa360-ui .fa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:510px){.fa360-ui .fa-grid{grid-template-columns:1fr}}
+
+/* First two views of #209. Keep archived studies accessible below the current season. */
+.fa-home::before,.fa-home::after,.fa-home #homeWatermark {display:none}
+.fa-home .page-shell,.fa-competition main,.fa-competition header .inner {width:100%;max-width:1600px;padding-inline:var(--fa-gutter);margin:auto}
+.fa-home .topbar {background:white;position:relative;top:auto;margin:0;box-shadow:none;border:0;border-radius:0;min-height:70px;padding:8px 0;flex-wrap:wrap}
+.fa-home .brand-name span{color:var(--fa-navy-secondary)}
+.fa-home .topbar>a:last-child {font-weight:700;font-size:14px;text-decoration:none;padding-block:12px}
+.fa-home #ligas-proyecto {border:0;margin:0;padding:0;gap:8px;flex:1;justify-content:flex-end}
+.fa-home #ligas-proyecto :is(label,small) {font-size:13px}
+.fa-home #ligas-proyecto a {display:none}
+.fa-home .hero,.fa-home .topbar,.fa-home .fa-clubs {margin-inline:calc(-1 * var(--fa-gutter));padding-inline:var(--fa-gutter)}
+.fa-home .hero {min-height:0;padding-block:clamp(20px,2.7vw,42px);background:linear-gradient(103deg,var(--fa-navy) 35%,#123669);border-top:3px solid var(--fa-yellow);color:white;grid-template-columns:1.3fr 1fr;gap:14px;overflow:hidden}
+.fa-home .hero-copy {border-inline-start:5px solid var(--fa-yellow);padding-inline-start:20px}
+.fa-home .fa-season{font-size:13px;letter-spacing:.08em;font-weight:700}
+.fa-home #heroTitle {color:white;font-size:clamp(34px,4.9vw,76px);line-height:1;letter-spacing:-.035em;margin:10px 0}
+.fa-home #heroTitle em {font-style:normal;color:var(--fa-yellow)}
+.fa-home .hero-desc {font-size:clamp(15px,1.2vw,19px);color:#e7eef9;margin:10px 0 0}
+.fa-home .fa-field {width:76%;justify-self:center;position:relative;aspect-ratio:1.9;transform:perspective(650px) rotateX(35deg) rotateZ(-9deg);border:2px solid #ffffff73;background:linear-gradient(90deg,transparent 49.7%,#ffffff75 49.7% 50.3%,transparent 50.3%),repeating-linear-gradient(90deg,#ffffff06 0 10%,#00000006 10% 20%);box-shadow:0 0 50px #5493cf44}
+.fa-field i{position:absolute;top:20%;height:60%;width:17%;border:2px solid #ffffff75}
+.fa-field i:first-child{left:-2px}.fa-field i:last-child{right:-2px}
+.fa-field i:nth-child(2){width:19%;height:auto;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.fa-home .fa-clubs {display:grid;grid-template-columns:repeat(13,minmax(0,1fr));background:white;gap:6px;padding-block:14px;margin-bottom:20px}
+.fa-clubs>div {display:grid;justify-items:center;text-align:center;font-size:clamp(10px,.84vw,13px);font-weight:700;gap:5px;overflow-wrap:anywhere}
+.fa-badge {display:inline-grid;place-items:center;width:28px;height:28px;vertical-align:middle;flex-shrink:0;color:var(--fa-secondary);font-size:12px}
+.fa-badge img {width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.fa-clubs .fa-badge{width:clamp(35px,3.8vw,58px);height:clamp(35px,3.8vw,58px)}
+.fa-home #funciones-principales {margin:0;gap:var(--fa-gap)}
+.fa-home #funciones-principales a {gap:12px;font-size:clamp(16px,1.4vw,22px);line-height:1.2;min-height:92px}
+.fa-home .fa-index {color:var(--fa-secondary);font-size:14px;font-variant-numeric:tabular-nums;border-block-end:3px solid var(--fa-yellow);padding-bottom:4px}
+.fa-home .fa-arrow {margin-inline-start:auto}
+.fa-home #funciones-principales a:nth-child(n+4) {background:var(--fa-navy);color:white;min-height:66px;font-size:clamp(15px,1.1vw,18px)}
+.fa-home #funciones-principales a:nth-child(n+4) span {color:var(--fa-yellow)}
+.fa-home .fa-more {margin-block:18px}
+.fa-home .fa-more summary {cursor:pointer;font-weight:700;padding-block:12px}
+.fa-home .fa-more .club-card {margin:0;max-width:650px}
+.fa-competition header {padding:0;background:var(--fa-navy);border-bottom:3px solid var(--fa-yellow)}
+.fa-competition header .inner {padding-block:8px;gap:4px 16px}
+.fa-competition header a {color:white}
+.fa-competition header strong a{text-decoration:none}
+.fa-competition main{padding-block-start:20px}
+.fa-competition h1 {color:var(--fa-navy);font-size:clamp(23px,2vw,32px)}
+.fa-competition .panel {border-color:var(--fa-border);border-radius:var(--fa-radius)}
+.fa-competition .fa-board {margin-block-start:14px}
+.fa-metrics,.fa-comparison {display:grid;gap:var(--fa-gap);grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0}
+.fa-metrics .fa-card{padding:12px 18px}.fa-metrics strong{display:block;line-height:1.15}
+.fa-comparison {grid-template-columns:1.1fr 1fr}
+.fa-board>a {font-size:14px;color:var(--fa-secondary)}
+.fa-competition .fa-standings table {width:100%;min-width:0;font-size:clamp(12px,1vw,16px)}
+.fa-competition .fa-standings :is(td,th) {text-align:end;padding:4px;white-space:normal}
+.fa-competition .fa-standings :is(td,th):nth-child(2) {text-align:start}
+.fa-competition .fa-standings td:nth-child(2) {font-weight:700}
+.fa-competition .fa-standings .fa-badge {margin-inline-end:8px}
+.fa-competition .fa-standings th {background:var(--fa-navy-secondary)}
+.fa-scatter {position:relative;direction:ltr;margin:34px 26px 42px 40px;height:clamp(240px,24vw,385px);border:1px solid var(--fa-border);background:linear-gradient(to right,#e6f6ef,#e6f6ef) right top / calc(100% - var(--avg)) var(--avg) no-repeat}
+.fa-scatter::before,.fa-scatter::after {content:'';position:absolute}
+.fa-scatter::before {height:100%;left:var(--avg);border-inline-start:1px dashed var(--fa-secondary)}
+.fa-scatter::after {width:100%;top:var(--avg);left:0;border-block-start:1px dashed var(--fa-secondary)}
+.fa-scatter button {z-index:1;position:absolute;transform:translate(-50%,-50%);cursor:pointer;border:1px solid var(--fa-border);background:white;border-radius:50%;padding:3px;line-height:0}
+.fa-scatter button:is(:hover,:focus){z-index:2;border-color:var(--fa-yellow)}
+.fa-scatter .fa-x,.fa-scatter .fa-y {position:absolute;font-size:13px;color:var(--fa-secondary)}
+.fa-scatter .fa-x {bottom:-28px;transform:translateX(-50%)}.fa-scatter .fa-y{left:-26px;transform:translateY(-50%)}
+.fa-plot p {min-height:3em;font-size:14px;font-weight:700}
+@media(max-width:940px){
+ .fa-home .fa-clubs{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .fa-comparison{grid-template-columns:minmax(0,1fr)}
+ .fa-home #ligas-proyecto{order:3;flex-basis:100%;justify-content:flex-start}
+}
+@media(max-width:650px){
+ .fa-home .hero{grid-template-columns:1fr}.fa-field{display:none}
+ .fa-home .fa-clubs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .fa-home #funciones-principales a{min-height:64px}
+ .fa-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fa-competition .fa-standings .fa-badge{display:none}
+ .fa-competition .fa-standings :is(th,td){padding:6px 3px}
+}
+@media print{.fa-board{break-inside:avoid}.fa-scatter button{print-color-adjust:exact}}
