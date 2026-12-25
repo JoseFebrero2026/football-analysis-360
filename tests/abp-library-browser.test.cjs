@@ -379,3 +379,23 @@ test("Partidos completos · fecha fija, restablecer filtros y copia manual si se
  assert.match(await evaluate('document.querySelector("#count").textContent'),/60 de 60.*60 repeticiones/);
 },`const RealDate=Date;window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:["2026-12-21T16:00:00Z"]))}};
  Object.defineProperty(navigator,"clipboard",{value:{writeText:async()=>{throw Error("denied")}}});`));
+test("Sala · filtros, privacidad por defecto y aislamiento de la fuente local",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&view=goals",async({evaluate,wait,send})=>{
+ await wait('document.querySelector("#sourceBreakdown")?.textContent.includes("33 de YouTube")');
+ await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ const click=id=>evaluate('document.getElementById("'+id+'").click()');
+ await click("setup");await evaluate('document.querySelector("#setup").open=true');
+ await evaluate('document.querySelector("#byRecording button").click()');
+ assert.ok(await evaluate('document.querySelector("#libraryFiles").open&&!!document.querySelector("#recordingMatch").value'));
+ await click("useAccount");
+ await click("play");
+ await wait('document.querySelector("#screen iframe")?.src.startsWith("https://www.youtube.com/embed/")');
+ await evaluate('window.firstFrame=document.querySelector("#screen iframe");true');
+ await click("room");
+ assert.ok(await evaluate('document.body.classList.contains("room")&&document.documentElement.scrollWidth<=innerWidth'));
+ await click("room");
+ assert.ok(await evaluate('window.firstFrame===document.querySelector("#screen iframe")'));
+ await click("localOnly");
+ assert.ok(await evaluate('!document.querySelector("iframe,a[href*=youtube]")&&document.querySelector("#room").disabled&&!document.querySelector("#useAccount").checked'));
+ await click("online");await click("play");
+ await wait('document.querySelector("#screen iframe")?.src.startsWith("https://www.youtube-nocookie.com/embed/")');
+},offlineISL+';window.YT={Player:class {destroy(){}}}'));

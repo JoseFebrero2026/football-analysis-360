@@ -1,4 +1,4 @@
-import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225f";
+import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225g";
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
  "IND_1_super-league_f03656e75e4efcfd8dc3":"68BKuJP5UNg",
@@ -795,6 +795,7 @@ const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
  if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"PlaymakerStats registra la concesión después del remate de Ortiz. No se ha distinguido el golpeo.",7732]);
  if(mid===194653)refs.push(
   [stamp,"en",broadcasts[id],2171,"Tras la secuencia del 17′, la narración cuenta tres córneres de Chennaiyin desde el inicio.",2163,"Recuento acumulado"],
+  [stamp,"vertical","Jpa_6aQXkIA",2110,"El plano vertical acota los contactos en el área. No acredita otro lanzamiento. Football Kerala registra 9–4 y la ISL mantiene 10–4.",2096,"Contraste del 17′"],
   [stamp,"en",broadcasts[id],2978,"La narración presenta el córner del 32′ como cuarto. Solo sirve para contrastar el recuento del 17′.",2971,"Control en el 32′"]);
  if(mid===194679)refs.push(
   [stamp,"en",broadcasts[id],7743,"Entre el despeje de Jhingan y el pase de Ortiz hay 15 s sin acciones de StepOut. La emisión intercala una repetición.",7724,"Despeje y réplica"],

@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225f';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225g';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -88,7 +88,7 @@ function pairEvidence(r){
   return '<div class="pairpanel">'+header+(d.check?'<small>Sin minutos asignados. Las acciones se muestran para comprobar la discrepancia.</small>':'')+cut+
     [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
 }
-const priority=r=>r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const priority=r=>r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 // Vista colectiva. Las barras representan solo los tramos seleccionados y no suman compañeros.
 function structures(state){
   const target=$('structures');
@@ -129,11 +129,54 @@ function structures(state){
     '<div class="keys"><span>Documentado</span><span>Por confirmar</span><span>Fuera de la selección</span></div>'+
     '<div class="units">'+teamCards+'</div>'+staff;
 }
+const moment=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function startsPanel(state){
+  const target=$('build');
+  const cases=new Map();
+  if(state.status==='buildup'||state.pid||state.mid){
+    for(const r of rows)if(r.buildup)cases.set(r.buildup,r);
+  }
+  target.hidden=!cases.size;
+  target.replaceChildren();
+  if(target.hidden)return;
+  const total=[...cases.keys()].reduce((n,q)=>n+q.plays.length,0);
+  target.innerHTML='<h2>Posibles salidas de tres · '+total+' secuencias</h2>'+
+   '<p class="hint">Tres jugadores inician pases en campo propio en un intervalo de hasta 18 segundos. Cada punto representa el origen de un pase en un instante distinto. El gráfico conserva el trío aunque se filtre un solo jugador. Los minutos de arriba corresponden a las participaciones seleccionadas, no al tiempo en esta estructura.</p>';
+  const grid=document.createElement('div');
+  grid.className='units';
+  target.append(grid);
+  for(const [tri,r] of cases){
+    const people=tri.players.map(id=>data.rows.find(p=>p.pid===id));
+    const title=tri.shape==='CB'?'Tres centrales de inicio':'Apoyo de un medio entre centrales';
+    const d=document.createElement('details');
+    d.className='unit startcase';
+    d.open=cases.size<=2||grid.childElementCount===0;
+    const n=tri.plays.filter(a=>a[0]===0).length;
+    d.innerHTML='<summary><small>'+esc(data.clubs[r.p.club])+' · '+match(r.fixture)+'</small>'+title+
+      '<small>'+esc(people[1].name)+' · '+n+' en la 1.ª parte · '+(tri.plays.length-n)+' en la 2.ª</small></summary>'+
+      '<label>Reloj del partido<select>'+tri.plays.map(([h,a,b],i)=>'<option value="'+i+'">'+(h+1)+'.ª parte · '+moment(a)+' – '+moment(b)+'</option>').join('')+'</select></label>'+
+      '<div class="bandpitch" aria-hidden="true"></div><div class="passtimes"></div>'+
+      '<small>Portería propia abajo · ataque hacia arriba · cuadrícula StepOut. Los números indican el orden de los tres registros seleccionados. Puede haber pases intermedios.</small>'+
+      '<div class="unitlinks">'+link(source(r)[0],'Acta')+link(source(r)[1],'Alineación')+link(source(r)[2],'StepOut')+'</div>';
+    const select=d.querySelector('select');
+    function draw(){
+      const points=tri.plays[Number(select.value)][3].map(([t,x,y,id],i)=>({t,x,y,id,i})).sort((a,b)=>a.t-b.t||a.id-b.id);
+      d.querySelector('.bandpitch').innerHTML=points.map(({x,y,i},j)=>
+        '<span class="'+(i===1?'support':'')+'" style="left:'+((y-.5)*12.5)+'%;top:'+((x-5.5)*20)+'%">'+(j+1)+'</span>').join('');
+      d.querySelector('.passtimes').innerHTML=points.map(({t,id,i,x,y},j)=>
+        '<div><b>'+(j+1)+' · '+moment(t)+'</b> <a href="?pid='+people[i].pid+'&amp;mid='+r.mid+'">'+esc(people[i].name)+'</a>'+
+        '<small>'+label(i===1?tri.shape:i===0?'LCB':'RCB')+' en FotMob · acción '+id+' · celda '+x+', '+y+'</small></div>').join('');
+    }
+    select.onchange=draw;draw();
+    grid.append(d);
+  }
+}
 function render(){
   const state=Object.fromEntries(fields.map(k=>[k,$(k).value]).filter(([,v])=>v));
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(state));
   rows=sample(state);
   structures(state);
+  startsPanel(state);
   page=0;
   const s=totals(rows);
   $('stats').innerHTML=[[new Set(rows.map(r=>r.p.pid)).size,'Jugadores'],[s.minutes,'Minutos seleccionados'],[s.documented,'Minutos documentados'],[s.pending,'Minutos por confirmar']].map(([n,k])=>'<div><b>'+num(n)+'</b><small>'+k+'</small></div>').join('');
@@ -164,8 +207,8 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Estructura del equipo','Lectura táctica colectiva','Expulsado (ID)','Minuto de expulsión','Sanción','Evento ISL de expulsión','Resultado de la alerta','Puesto inicial FotMob']];
- for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check||r.doc?.clockIssue?'Cronología en conflicto':'',r.unit?.title,r.unit?.reading,r.unit?.red?.[0],r.unit?.red?.[2],r.unit?.red?.[3],r.unit?.red?.[4],r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Estructura del equipo','Lectura táctica colectiva','Expulsado (ID)','Minuto de expulsión','Sanción','Evento ISL de expulsión','Revisión de banda o medio','Central de referencia (ID)','Instantes del lado por parte','Saques del lado','Posibles salidas de tres (periodo y reloj del partido)','Resultado de la alerta','Puesto inicial FotMob']];
+ for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check||r.doc?.clockIssue?'Cronología en conflicto':'',r.unit?.title,r.unit?.reading,r.unit?.red?.[0],r.unit?.red?.[2],r.unit?.red?.[3],r.unit?.red?.[4],r.doc?.wave,r.doc?.partner,r.doc?.halfSide?.map(a=>a.join('/')).join(' '),r.doc?.throws?.join('/'),r.buildup?.plays.map(([h,a,b])=>(h+1)+'P '+moment(a)+'–'+moment(b)).join(' | '),r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

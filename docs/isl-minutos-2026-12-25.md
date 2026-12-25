@@ -126,3 +126,34 @@ En [Chennaiyin–Kerala](https://www.fotmob.com/matches/chennaiyin-fc-vs-kerala-
 ### Control adicional de córneres
 
 En Chennaiyin–Kerala los destinos 520 y 533 corresponden a los centros 519 y 532. La [edición vertical](https://www.youtube.com/watch?v=Jpa_6aQXkIA&t=2080s) no permite aislar un tercer golpeo. En Odisha–Goa el [minuto a minuto](https://www.playmakerstats.com/live/2026-12-09-odisha-fc-fc-goa/12735155) recoge la concesión. Los registros 2843 y 2844 describen un pase de Goa dirigido a Malsawmsanga. Se conserva el evento sin inferir un lanzador ni un tiempo de vídeo. Siguen 594 ventanas estimadas sobre 596 anotaciones.
+
+## Bandas, salidas de tres y mediocentros · 25 de diciembre
+
+Se revisaron 93 participaciones de 52 jugadores en 36 partidos. El universo se mantiene en 62 partidos de liga, 293 jugadores y 122.745 minutos computables. Las revisiones parciales se integran por jugador y partido, evitando sumar dos veces un tramo.
+
+| Muestra | Participaciones | Minutos | Con puesto documentado | Reservados |
+|---|---:|---:|---:|---:|
+| Laterales y carrileros | 80 | 6.082 | 5.732 | 350 |
+| Mediocentros | 13 | 914 | 808 | 106 |
+| Revisión | 93 | 6.996 | 6.540 | 456 |
+| Acumulado | 1.908 | 122.745 | 34.904 | 87.841 |
+
+El saldo anterior de 94.381 baja en 6.540. Cuatro discrepancias de reloj mantienen en reserva 269 minutos de esta muestra. Los otros 187 quedan abiertos por falta de evidencia de puesto o de límites del tramo. Se mantienen los 44 cambios previos.
+
+### Criterio de posición
+
+Se contrastan once y dibujo de la ISL y FotMob, acciones de StepOut por parte, compañeros de línea, imágenes de referencia y relevos. La documentación se apoya en muestras de juego. No representa seguimiento continuo de cada futbolista. En el cribado de laterales estables se exige línea inicial de cuatro coincidente, al menos 60 minutos, referencias de ambos tiempos y separación respecto al central del mismo lado. Se comprueban también los saques de banda y la continuidad del perfil. Subir por fuera durante la posesión no basta para pasar a carrilero.
+
+En [Inter Kashi–Sporting Delhi](https://www.indiansuperleague.com/matchcentre/194660), Panicker releva a Renthlei en el 77′. Se observan acciones a la izquierda de Panicker y dos a la derecha de Castanha, en 79:57 y 80:39. Queda pendiente fijar el posible intercambio y su duración. Los minutos se asignan por tramos documentados. El añadido carece de crédito separado.
+
+### Secuencias de salida
+
+Se guardan 70 secuencias candidatas de 13 tríos en 12 encuentros. En 42 el apoyo parte como mediocentro y en 28 como central. Cada registro conserva parte, reloj de partido, cuadrícula y acción de StepOut por jugador. Se buscan tres pasadores distintos en campo propio en un máximo de 18 segundos, con el apoyo entre ambos centrales, al menos tres celdas de amplitud y como máximo dos de diferencia de profundidad. Se excluyen las secuencias con intervenciones rivales detectadas en el intervalo y se exigen al menos tres casos por trío con presencia en ambas partes.
+
+Son orígenes sucesivos de pase. La consulta permite comprobar recurrencias, sin inferir posiciones simultáneas, cambios de sistema ni minutos extra. Los totales del filtro corresponden a la participación de los jugadores seleccionados en esos partidos.
+
+### Córneres y sala
+
+Se mantienen 594 intervalos estimados sobre 596 anotaciones. En Chennaiyin–Kerala se conserva el 10–4 oficial y se documenta el 9–4 de Football Kerala. Falta evidencia de otro golpeo en el 17′. En Odisha–Goa se acredita la concesión en el 90+3′ y falta aislar el saque. Las referencias se consultan en la videoteca y en Progresión.
+
+Preparar la sesión separa los cortes vinculados en el dispositivo de los que dependen de YouTube. El modo de archivos propios excluye el salto automático a internet. El modo sala conserva el reproductor al entrar y salir. El dominio de privacidad sigue siendo el predeterminado. El reproductor estándar es opcional para probar una sesión de Premium y se restablece al recargar. La publicidad de YouTube depende del servicio. La prueba de reproducción local usa material generado de control. Queda pendiente comprobar Safari en iPad con una cuenta real y grabaciones autorizadas de la ISL.

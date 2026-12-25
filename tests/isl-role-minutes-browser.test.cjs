@@ -59,3 +59,13 @@ test('Líneas y expulsiones · cronología, filtros y consulta desde móvil',{sk
  assert.equal(await evaluate('document.querySelectorAll(".track .known").length'),0);
  assert.equal(await evaluate('document.querySelector("#stats div:nth-child(4) b").textContent'),'279');
 }));
+test('Salida de tres · el reloj cambia los tres puntos sin modificar la muestra',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?status=buildup&mid=194660',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelectorAll(".bandpitch span").length===3');
+ assert.equal(await evaluate('document.querySelectorAll("#build option").length'),10);
+ const before=await evaluate('document.querySelector("#stats").textContent');
+ const change=await evaluate('(()=>{const e=document.querySelector("#build select"),t=document.querySelector(".passtimes"),a=t.textContent;e.selectedIndex=9;e.dispatchEvent(new Event("change"));return t.textContent!==a})()');
+ assert.ok(change);
+ assert.equal(await evaluate('document.querySelector("#stats").textContent'),before);
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+}));

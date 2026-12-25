@@ -1,3 +1,4 @@
+import { startsOfThree, wideAndMidfield } from './isl-buildup.js';
 import { structureReviews, units } from './isl-structure-reviews.js';
 import { pairReviews } from './isl-pair-reviews.js';
 import { alertReviews, companionCounts } from './isl-alert-reviews.js';
@@ -20,6 +21,7 @@ const records = {
   ...alertReviews,
   ...pairReviews,
   ...structureReviews,
+  ...wideAndMidfield,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -52,7 +54,9 @@ export function appearance(p,a){
   const segments=doc?.segments || [[role,minutes]];
   if(segments.reduce((n,s)=>n+s[1],0)!==minutes)throw Error('Minutos sin conciliar');
   const unit=doc?.unit || (doc?.phase && (mid===194640 || (mid===194684 && p.pid===63446)) ? units[mid+'/'+p.club] : undefined);
-  return {p,mid,minutes,unit,fixture,t,channels,bins,alert,origin:doc?.signal?phaseAlert(bins):'',doc,segments,keeper,
+  const triangle=startsOfThree[mid+'/'+p.club];
+  const buildup=triangle?.players.includes(p.pid)?triangle:null;
+  return {p,mid,minutes,unit,buildup,fixture,t,channels,bins,alert,origin:doc?.signal?phaseAlert(bins):'',doc,segments,keeper,
     kind:doc?.method??(doc?.video?'Reconstrucción audiovisual':doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut')};
 }
 export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
@@ -66,6 +70,11 @@ export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
       if(mid && game.mid!==Number(mid))continue;
       if(status==='review'&&!game.doc?.focus)continue;
       if(status==='phase'&&!game.doc?.phase)continue;
+      if(status==='wave'&&!game.doc?.wave)continue;
+      if(status==='flanks'&&game.doc?.wave!=='flank')continue;
+      if(status==='middle'&&game.doc?.wave!=='middle')continue;
+      if(status==='buildup'&&!game.buildup)continue;
+      if(status==='wideSubs'&&!(game.doc?.wave==='flank'&&game.doc.relay))continue;
       if(status==='defense'&&!game.doc?.unit)continue;
       if(status==='switch'&&!game.unit?.switch)continue;
       if(status==='dismissal'&&!game.unit?.red)continue;

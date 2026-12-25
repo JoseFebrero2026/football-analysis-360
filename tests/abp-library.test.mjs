@@ -296,7 +296,8 @@ test("Revisión móvil · separa las narraciones de los cortes y respeta edició
  const all=pendingCorners(report);
  assert.equal(new Set(all.map(x=>x.match.id)).size,2);
  assert.equal(all.flatMap(x=>x.minutes).length,2);
- assert.equal(all.flatMap(x=>x.refs).length,8);
+ assert.equal(all.flatMap(x=>x.refs).length,9);
+ assert.ok(all.find(x=>x.match.id==="194653").refs.some(r=>r[1]==="vertical"&&r[2]==="Jpa_6aQXkIA"));
  assert.equal(playlist(all).length,0);
  for(const entry of all)for(const [minute,lang,video,cue,,start=cue-12] of entry.refs){
   assert.ok(entry.minutes.includes(minute));
