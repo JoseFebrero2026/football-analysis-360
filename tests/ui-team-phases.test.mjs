@@ -110,3 +110,29 @@ test('ISL · la carga integrada conserva actas, mapas recuperados y secuencias e
  const one=await loadTactics({results,team:goa.id,games:record(goa,'194685').games});
  assert.equal(one.heat.actions,780);assert.equal(one.review.zones.length,0);
 });
+
+test('ISL · dos remates de Irfan ya contados, sin inferir continuidad ni duplicar las medias',async()=>{
+ const {reviewModel,validateReview,linkedBreak}=await import('../fa360/isl-transition-review.js');
+ const fixtures=validateReview(verified('transition-review-2026-12-22'));
+ let shots=0,linked=0,pending=0;
+ for(const team of teams){
+  const m=study(team);attachPhases(m,ledger);
+  const before=comparison(m,'break');
+  const review=reviewModel(m,fixtures);
+  assert.deepEqual(comparison(m,'break'),before);
+  for(const s of m.shotsFor.events.filter(s=>s.situation==='FastBreak')){
+   assert.ok(review.replays.get(s.matchId));shots++;
+  }
+  for(const r of review.reviews){
+   if(r.source)continue;
+   if(!r.classified){pending++;continue}
+   linked++;
+   const f=fixtures.find(f=>f.id===r.match),s=r.classified;
+   assert.equal(s.playerName,'Irfan Yadwad');
+   assert.equal(linkedBreak(r.key,r,f,[s,s]),null);
+   assert.equal(linkedBreak(r.key,r,f,[{...s,minute:s.minute+1}]),null);
+   assert.equal(linkedBreak(r.key,r,f,[{...s,situation:'RegularPlay'}]),null);
+  }
+ }
+ assert.deepEqual([shots,linked,pending],[74,4,222]);
+});

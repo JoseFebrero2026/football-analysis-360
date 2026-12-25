@@ -59,8 +59,23 @@ export function replayLink(r,local=false){
  if(local)q.set('source','local');
  return './partidos-isl.html?'+q;
 }
+// Manually reconciled shot IDs. Only the shot has a provider phase tag.
+// No inference about a possession link to the preceding action in the ISL log.
+const knownBreaks=new Map([
+ ['194650-74','s_4Df8fL'],
+ ['194653-124','s_0qupaH']
+]);
+export function linkedBreak(key,r,f,shots){
+ const sourceId=knownBreaks.get(key);
+ if(!sourceId||r.team!=='505'||r.end[2]!=='On Target')return null;
+ const logged=f.shots.find(e=>e[0]===r.end[0]&&e[1]===r.team&&e[2]==='182722'&&e[4]===r.end[3]&&!e[5]);
+ if(!logged)return null;
+ const candidates=shots.filter(s=>s.officialMatchId===f.id&&s.matchDate===f.date&&s.teamId===r.team&&
+  s.playerId==='p_1WXxsL'&&s.minute===1+Math.floor(r.end[3]/60)&&!s.addedMinutes&&s.outcome==='AttemptSaved');
+ return candidates.length===1&&candidates[0].sourceEventId===sourceId&&candidates[0].situation==='FastBreak'?candidates[0]:null;
+}
 export function reviewModel(m,records=[]){
- const games=[],zones=[],reviews=[],crosses=[],shots=[];
+ const games=[],zones=[],reviews=[],crosses=[],shots=[],replays=new Map();
  for(const row of m.covered){
   const f=records.find(g=>g.id===row.phase?.id);
   if(!f||row.conflictReason||f.date!==row.date||f.clubs[0]!==row.homeId||f.clubs[1]!==row.awayId||!row.score.every((s,i)=>s===f.score[i]))continue;
@@ -68,7 +83,13 @@ export function reviewModel(m,records=[]){
   if(side<0)continue;
   games.push(f.id);
   const info={match:f.id,date:f.date,opponent:side?row.home:row.away,url:'https://www.indiansuperleague.com/matchcentre/'+f.id};
-  for(const r of f.reviews)reviews.push({...info,...r,replay:f.replay&&[f.replay[0],f.replay[side+1]],attack:r.team===m.teamId,key:f.id+'-'+r.end[0]});
+  const replay=f.replay&&[f.replay[0],f.replay[side+1]];
+  if(replay)replays.set(f.id,replay);
+  for(const r of f.reviews){
+   const key=f.id+'-'+r.end[0],attack=r.team===m.teamId;
+   const classified=linkedBreak(key,r,f,(attack?m.shotsFor:m.shotsAgainst)?.events||[]);
+   reviews.push({...info,...r,replay,attack,key,classified});
+  }
   for(const [no,t,p,name,sec,add,x,y,type] of [...f.crosses,...f.shots]){
    const dest=type?shots:crosses;
    dest.push({...info,key:f.id+'-'+no,no,attack:t===m.teamId,p,name,sec,add,type:type||'Cross',point:fieldPoint(x,y)});
@@ -84,7 +105,7 @@ export function reviewModel(m,records=[]){
   row.step=stepUrl(f.ref);
   zones.push({...info,url:row.step,passes:rotate(z.passes),defence:rotate(z.defence),nodes,links});
  }
- return {games,zones,networks:zones.filter(z=>z.nodes.length),reviews,crosses,shots};
+ return {games,zones,networks:zones.filter(z=>z.nodes.length),reviews,crosses,shots,replays};
 }
 export function zoneSum(zones,mode){
  return Array.from({length:80},(_,i)=>zones.reduce((sum,z)=>sum+z[mode][i],0));

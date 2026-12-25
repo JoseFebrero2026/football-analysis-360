@@ -116,6 +116,10 @@ const matchTime=(sec,add=0)=>Math.floor(sec/60)+(add?'+'+add:'')+':'+String(sec%
 function refLink(url,text){
  const a=html('a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
+function appendReplay(host,m,match,tr){
+ const url=replayLink({replay:m.review.replays.get(match)},new URLSearchParams(location.search).get('source')==='local');
+ if(url)host.append(' ',refLink(url,tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة')));
+}
 function transitionList(m,tr,day){
  const area=html('section',null,'fr-review'),tools=html('div',null,'fr-tools'),list=html('div',null,'fr-list');
  const all=tr('Ambas fases','Both phases','Deux phases','Beide Phasen','المرحلتان');
@@ -132,15 +136,16 @@ function transitionList(m,tr,day){
   ['cross',cross+' · '+tr('continuidad desconocida','next action unknown','suite inconnue','Fortsetzung offen','متابعة غير معروفة')],
   ['shot',tr('Con remate','With shot','Avec tir','Mit Abschluss','بتسديدة')]],show);
  const accepted=tr('Confirmada aquí','Confirmed locally','Confirmée ici','Lokal bestätigt','مؤكدة محليا'),dismiss=tr('Descartada','Rejected','Écartée','Verworfen','مستبعدة');
- const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['pending',review],['yes',accepted],['no',dismiss]],show);
+ const classified=tr('Remate en contraataque · PitchAPI','Counter shot · PitchAPI','Tir en contre · PitchAPI','Konterabschluss · PitchAPI','تسديدة مرتدة · PitchAPI');
+ const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['classified',classified],['pending',review],['yes',accepted],['no',dismiss]],show);
  const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
  const counts=html('p');counts.setAttribute('aria-live','polite');
  tools.append(side,outcome,status);
- area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. El resto son pares de acciones consecutivas del acta a ≤15 s. El intervalo no mide la duración de la contra. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
-  'Reports confirm counters. Other entries are adjacent log events ≤15 s apart, not durations. Reviews stay on this device, outside averages.',
-  'Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
-  'Berichte belegen Konter. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
-  'التقارير تؤكد المرتدات. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
+ area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. PitchAPI clasifica solo el remate. El resto son pares de acciones consecutivas del acta a ≤15 s. El intervalo no mide la duración de la contra. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
+  'Reports confirm counters. PitchAPI classifies the shot only. Other entries are adjacent log events ≤15 s apart, not durations. Reviews stay on this device, outside averages.',
+  'PitchAPI qualifie uniquement le tir. Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
+  'Berichte belegen Konter. PitchAPI klassifiziert nur den Abschluss. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
+  'التقارير تؤكد المرتدات. يصنف PitchAPI التسديدة فقط. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
  const local=new URLSearchParams(location.search).get('source')==='local';
  const replayTitle=tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة');
  const pitchTitle=tr('Ver en campo','Show on pitch','Voir sur le terrain','Auf dem Feld','عرض على الملعب');
@@ -152,6 +157,7 @@ function transitionList(m,tr,day){
  const key=r=>'fa360.isl.26-27.review.'+r.key;
  function tag(r){
   if(r.source)return 'src';
+  if(r.classified)return 'classified';
   try{const v=localStorage.getItem(key(r));if(['yes','no'].includes(v))return v}catch{}
   return 'pending';
  }
@@ -159,8 +165,8 @@ function transitionList(m,tr,day){
   const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
    (status.value==='all'||status.value===tag(r))&&
    (outcome.value==='any'||outcome.value===(isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
-   .sort((a,b)=>Number(!!b.source)-Number(!!a.source)||b.date.localeCompare(a.date)||a.end[3]-b.end[3]);
-  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
+   .sort((a,b)=>Number(!!b.source)-Number(!!a.source)||Number(!!b.classified)-Number(!!a.classified)||b.date.localeCompare(a.date)||a.end[3]-b.end[3]);
+  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,'PitchAPI '+rows.filter(r=>r.classified).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
    tr('Sin secuencias documentadas con este filtro','No documented sequences in this filter','Aucune séquence documentée','Keine belegten Szenen','لا توجد تسلسلات موثقة');
   list.replaceChildren();
   for(const r of rows){
@@ -172,6 +178,7 @@ function transitionList(m,tr,day){
     html('div',(r.previous?desc(r.previous)+' → ':'')+desc(r.end)));
    line.append(detail);
    if(r.source)line.append(refLink(r.source,source));
+   else if(r.classified)line.append(html('b',classified+' · '+r.classified.minuteLabel));
    else{
     const select=pick(review+' · '+day(r.date)+' '+matchTime(r.end[3]),[['pending',review],['yes',accepted],['no',dismiss]],v=>{
      try{localStorage.setItem(key(r),v);show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
@@ -195,7 +202,8 @@ function transitionList(m,tr,day){
       root.append(svg('circle',{cx:pt[0],cy:pt[1],r:37,fill:color,stroke:'#102940','stroke-width':6}),
        svg('text',{x:pt[0],y:pt[1]+17,'text-anchor':'middle',fill:'#102940','font-weight':800,'font-size':50},i+1));
      });
-     notes.append(html('b',r.replay?.[1]+' →'),html('small',legend));
+     if(r.replay)notes.append(html('b',r.replay[1]+' →'));
+     notes.append(html('small',legend));
      panel.append(root,notes);line.append(panel);toggle.setAttribute('aria-expanded','true');
      toggle.textContent=tr('Cerrar campo','Hide pitch','Masquer','Schließen','إغلاق');
     });
@@ -273,7 +281,7 @@ function moreFields(m,card,tr,day,format){
  if(!games.length)return;
  const title=tr('Centros y remates · ISL','Crosses and shots · ISL','Centres et tirs · ISL','Flanken und Schüsse · ISL','عرضيات وتسديدات · ISL');
  const crossLabel=tr('Centros','Crosses','Centres','Flanken','عرضيات'),shotLabel=tr('Remates','Shots','Tirs','Schüsse','تسديدات');
- const mode=pick(title,[['both',title],['cross',crossLabel],['shot',shotLabel]],setup);
+ const mode=pick(title,[['both',tr('Ambas acciones','Both actions','Les deux actions','Beide Aktionen','كلا الإجراءين')],['cross',crossLabel],['shot',shotLabel]],setup);
  const kind=e=>e.type==='Cross'?'● '+crossLabel:'◆ '+shotLabel;
  const body=card('crossOrigins',title,games.length),view=html('div');
  const side=pick(title,[['for',tr('A favor','For','Pour','Eigene','لصالح')],['against',tr('En contra','Against','Contre','Gegner','ضد')]],setup);
@@ -297,7 +305,10 @@ function moreFields(m,card,tr,day,format){
   function focus(key){
    chooser.value=key;const e=list.find(r=>r.key===key);
    for(const [id,c] of markers)c.classList.toggle('ft-selected',id===key);
-   if(e)note.replaceChildren(refLink(e.url,game(e)),' · '+kind(e)+' · '+e.name+' · '+matchTime(e.sec,e.add));
+   if(e){
+    note.replaceChildren(refLink(e.url,game(e)),' · '+kind(e)+' · '+e.name+' · '+matchTime(e.sec,e.add));
+    appendReplay(note,m,e.match,tr);
+   }
    else note.textContent=tr('Posiciones aproximadas del acta. N/D indica que solo consta la acción.',
     'Approximate positions. N/D means no reliable location.','Positions indicatives. N/D si emplacement inconnu.',
     'Ungefähre Positionen. N/D bei fehlender Ortsangabe.','المواقع تقريبية. N/D عند غياب الموقع.');
@@ -400,6 +411,7 @@ function phasePanel(m,state,tr,format,day,change){
      const a=html('a',day(e.date)+' · '+fixture.home+' – '+fixture.away+' · '+e.clock+goal+' ↗');
      a.href='https://www.indiansuperleague.com/matchcentre/'+e.match;
      a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+     if(id==='break')appendReplay(row,m,e.match,tr);
     }
     (index<3?group:list).append(row);
    }
@@ -527,6 +539,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
      const a=html('a',day(e.matchDate)+' ↗');a.href=e.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
      const match=m.covered.find(row=>row.date===e.matchDate);
      detail.append(a,' · '+match.home+' – '+match.away+' · '+e.playerName+' '+e.minuteLabel+' · '+explain(e)+' · '+(e.xg==null?'N/D':format(e.xg,2))+' xG');
+     appendReplay(detail,m,e.matchId,tr);
      if(markers.has(id))root.append(markers.get(id));
     }else detail.textContent=tr('Portería arriba · círculo lleno = gol','Goal at top · filled = goal','But en haut · plein = but','Tor oben · gefüllt = Tor','المرمى في الأعلى · دائرة ممتلئة = هدف');
    }

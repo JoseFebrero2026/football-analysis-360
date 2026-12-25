@@ -18,7 +18,7 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await fs.mkdir('warehouse-qa',{recursive:true});
   await change('.fr-list article[data-review=yes] select','pending');
   await evaluate('document.querySelector(".fr-list [data-review=src] button").click()');
-  assert.equal(await evaluate('document.querySelectorAll(".fr-preview svg circle").length'),2);
+  assert.equal(await evaluate('document.querySelectorAll(".fr-preview svg>circle").length'),2);
   assert.match(await evaluate('document.querySelector(".fr-list [data-review=src] a[href*=partidos-isl]").href'),/scope=194665.*view=full/);
   const ta=await evaluate('(()=>{const b=document.querySelector(".fp-panel").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
   const snap=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:ta});
@@ -65,7 +65,7 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   const actions='[data-field=crossOrigins]';
   await change(actions+' .ft-body>select:nth-of-type(2)','shot');
   await change(actions+' .ft-body>select:nth-of-type(3)','186472');
-  assert.ok(await evaluate('document.querySelector("[data-field=crossOrigins] path[data-action]")'));
+  assert.ok(await evaluate('!!document.querySelector("[data-field=crossOrigins] path[data-action]")'));
   assert.equal(await evaluate('document.querySelectorAll("[data-field=crossOrigins] circle[data-action]").length'),0);
   await change(actions+' .ft-body>select:nth-of-type(3)','');
   await change(actions+' .ft-body>select:nth-of-type(2)','both');

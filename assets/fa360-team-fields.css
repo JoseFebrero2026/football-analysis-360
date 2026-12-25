@@ -107,3 +107,6 @@
 .fr-legend{display:flex;gap:16px;border-radius:7px;background:#102940;padding:7px 11px;flex-wrap:wrap;font-size:14px;font-weight:700}
 .fr-legend span{color:#ffdb68}.fr-legend span:last-child:not(:first-child),.fr-legend[data-mode=shot] span{color:#fc8796}
 .fa-tactics svg path[data-action]:is(:focus,:hover,.ft-selected){fill:white;stroke:#101e39;stroke-width:6;outline:0}
+.fr-list article>button:hover{background:#103447;color:white}
+.fr-list article[data-review=classified]{background:#e8f1fa}
+.fr-preview>div{min-width:0;overflow-wrap:anywhere}
