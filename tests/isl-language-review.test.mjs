@@ -1,3 +1,4 @@
+import {data} from '../fa360/isl-progression-data.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -19,6 +20,11 @@ test('Los cinco idiomas conservan las cifras y los nombres al cambiar los filtro
   assert.deepEqual(text.match(/\d+/g),['631','62','62']);
   assert.equal(text.includes('selección'),l==='es');
   assert.equal(ctx.tr('Altura por líneas')==='Altura por líneas',l==='es');
+  for(const metric of data.titles){
+   assert.equal(ctx.tr(metric)===metric,l==='es',l+' · '+metric);
+   assert.equal(ctx.tr(metric+' /90'),ctx.tr(metric)+' /90');
+  }
+  assert.ok(ctx.tr('Últimos 6 partidos').includes('6'));
   assert.ok(ctx.tr('Entra por A. Singh en el 52:30.').includes('A. Singh'));
   assert.ok(ctx.tr('Vídeo 00:35:46').includes('00:35:46'));
  }

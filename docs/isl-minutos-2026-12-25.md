@@ -221,3 +221,7 @@ Cada registro enlaza el acta, las alineaciones, las acciones y referencias visua
 Se amplían las traducciones de texto y contadores de minutos, clasificación, progresión, solicitudes y sala local. Se mantienen las etiquetas personales, archivos, fuentes originales y el borrador en inglés. Quedan textos históricos, metodológicos e informes por traducir.
 
 En el 194653 las acciones StepOut 521 a 524 corresponden al duelo de Ramon y Bolton. En el 194679 las acciones 2845, 2847 y 2850 a 2853 sitúan intervenciones de Aburjania, Chiki y Eze después del vacío de 15 segundos. El balance permanece en 594 ventanas orientativas de 596 anotaciones. [FC Goa](https://fcgoa.in/contact) ofrece una vía general complementaria al [contacto de medios de la ISL](https://www.indiansuperleague.com/contact-us). No hay autorización acreditada para incorporar copias de retransmisiones.
+
+## Revisión l · desplegables
+
+Se completa el catálogo de los 24 indicadores de progresión y creación, con sus variantes por 90 minutos. Se comprobaron los identificadores y rótulos de los selectores de evidencia y muestra, los dos ejes y la métrica de ordenación inicial, además del periodo de la videoteca en los cinco idiomas. Los nombres de equipos y las fechas de partido conservan el identificador original.
