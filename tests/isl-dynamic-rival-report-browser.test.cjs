@@ -51,12 +51,23 @@ window.fetch=(input,init)=>String(input).includes("isl-player-action-heatmaps-19
 test("Informe de rival: todos, últimos cinco y últimos tres actualizan campogramas y cobertura sin cambiar de club",options,async()=>withPage("informe-rival-isl.html?team=FC%20Goa",async({evaluate,wait})=>{
  await wait(settled);
  const initial=await evaluate('({mode:document.querySelector("#report").dataset.sampleMode,count:Number(document.querySelector("#report").dataset.sampleCount),pass:Number(document.querySelector("#report").dataset.passCount),shots:Number(document.querySelector("#report").dataset.shotCount)})');
- assert.equal(initial.mode,"all");assert.equal(initial.count,initial.pass);assert.ok(initial.count>=5);
+ // La liga puede tener resultados posteriores a los partidos con red de pases.
+ const checkNetworks=async sample=>{
+  const actual=await evaluate('({ids:JSON.parse(document.querySelector("#report").dataset.sampleIds),networks:JSON.parse(document.querySelector("#report").dataset.networkIds),available:[...document.querySelector("#match").options].map(o=>o.value),text:document.querySelector("#report").textContent})');
+  const expected=actual.ids.filter(id=>actual.available.includes(id));
+  assert.equal(actual.ids.length,sample.count);
+  assert.equal(new Set(actual.ids).size,sample.count);
+  assert.ok(expected.length>0);
+  assert.equal(sample.pass,expected.length);
+  assert.deepEqual([...actual.networks].sort(),expected.sort());
+  assert.ok(actual.text.includes("Red acumulada de "+expected.length+" de "+sample.count+" partido"));
+ };
+ assert.equal(initial.mode,"all");await checkNetworks(initial);assert.ok(initial.count>=5);
  for(const [mode,count] of [["last5",5],["last3",3]]){
   await evaluate('document.querySelector("#sampleMode").value='+JSON.stringify(mode)+';document.querySelector("#sampleMode").dispatchEvent(new Event("change",{bubbles:true}))');
   await wait('document.querySelector("#report").dataset.sampleMode==='+JSON.stringify(mode)+' && !document.querySelector("#printReport").disabled');
   const current=await evaluate('({count:Number(document.querySelector("#report").dataset.sampleCount),pass:Number(document.querySelector("#report").dataset.passCount),shots:Number(document.querySelector("#report").dataset.shotCount),heat:Number(document.querySelector("#report").dataset.mapCount)})');
-  assert.equal(current.count,count);assert.equal(current.pass,count);assert.ok(current.shots<=initial.shots);assert.ok(current.heat<=count);
+  assert.equal(current.count,count);await checkNetworks(current);assert.ok(current.shots<=initial.shots);assert.ok(current.heat<=count);
   assert.equal(await evaluate('document.querySelector("#match").disabled'),true);
  }
 }));

@@ -22,7 +22,10 @@ const goa=q=>q.club==='FCG';
 const rowName=q=>q.disp+' · '+q.club;
 const button=(q,title)=>'<button data-id="'+q.pid+'"><small>'+title+'</small><b>'+q.disp+'</b>'+q.club+' · '+(q.rank?'#'+q.rank+' · '+fmt(q.score,1):'Sin puesto')+'</button>';
 const uniq=a=>[...new Set(a)];
+$('positionPicker').replaceChildren(...Object.entries(profiles).map(([k,v])=>option(k,v[0])));
+$('positionPicker').onchange=()=>init($('positionPicker').value);
 function init(r,reset=true){
+ $('positionPicker').value=r;
  role=r;sort='score';asc=false;
  if(reset){$('scope').value='25';$('search').value='';$('model').value='base'}
  $('model').hidden=!'MCL'.includes(r);

@@ -1,5 +1,6 @@
 import { data } from './isl-progression-data.js';
 import { positions, aggregate, compare } from './isl-progression.js';
+import { slots, systems, context } from './isl-tactics.js';
 const $ = (s) => document.getElementById(s),
   roles = {
     K: 'Portero',
@@ -35,6 +36,54 @@ $('role').innerHTML = Object.entries(positions)
   .map(([k, p]) => opt(k, p.name))
   .join('');
 for (const k of ['xx', 'yy']) $(k).innerHTML = data.titles.map((x, j) => opt(j, x + ' · ' + src(j))).join('');
+const players = new Map(data.rows.map((p) => [p.pid, p]));
+$('slot').innerHTML =
+  opt('', 'Usar posición habitual') +
+  Object.entries(slots)
+    .map(([id, [, label]]) => opt(id, label))
+    .join('');
+for (const id of ['shape', 'opponent'])
+  $(id).innerHTML = opt('', 'Todos los sistemas') + systems.map((sys) => opt(sys, '1-' + sys)).join('');
+function applySlot() {
+  const slot = $('slot').value;
+  if (slot) {
+    $('role').value = slots[slot][0];
+    $('usage').value = 'start';
+  } else if ($('usage').disabled) $('usage').value = 'all';
+  $('usage').disabled = !!slot;
+  changeRole();
+}
+function systemText(fm, isl) {
+  return '1-' + fm + '<small>' + (fm === isl ? 'Coincide con ISL' : 'ISL · 1-' + isl) + '</small>';
+}
+function eventInfo(c) {
+  if (c.slot) return '<b>' + slots[c.slot][1] + '</b><small>Titular · FotMob</small>';
+  const [when, out, h, a] = c.sub;
+  return (
+    'Suplente · ' +
+    when +
+    ' · ' +
+    h +
+    '–' +
+    a +
+    '<small>Por ' +
+    esc(players.get(out).name) +
+    ' · Puesto N/D</small>'
+  );
+}
+function positionButtons(sel) {
+  const tally = new Map();
+  for (const a of sel.apps) {
+    const t = context(a[0], sel.club, sel.pid);
+    tally.set(t.slot, 1 + (tally.get(t.slot) || 0));
+  }
+  const buttons = Array.from(tally, ([key, n]) =>
+    key
+      ? '<button type="button" data-slot="' + key + '">' + slots[key][1] + ' · ' + n + '</button>'
+      : '<span>Suplente · ' + n + '</span>',
+  );
+  return '<div class="tactical">' + buttons.join(' ') + '</div>';
+}
 let chosen = null,
   group = [],
   x = 0,
@@ -57,7 +106,14 @@ function render() {
     n = +$('range').value,
     m = +$('min').value,
     q = norm($('search').value.trim());
-  const config = positions[r];
+  const config = positions[r],
+    slot = $('slot').value;
+  const groupName = slot ? slots[slot][1] : config.name;
+  $('contextNote').textContent = slot
+    ? 'Solo titularidades como ' +
+      groupName.toLowerCase() +
+      ' según FotMob. Se cuenta toda la participación, aunque cambie de puesto durante el partido.'
+    : 'Se compara la posición habitual. Elige una posición de salida para reagrupar las titularidades de toda la liga. Los sistemas corresponden al inicio del encuentro.';
   ref = config.focus.length ? Number($('ref').value) : null;
   x = +$('xx').value;
   y = +$('yy').value;
@@ -68,26 +124,31 @@ function render() {
     minimum: m,
     venue: $('venue').value,
     usage: $('usage').value,
+    slot,
+    shape: $('shape').value,
+    opponent: $('opponent').value,
+    agreement: $('agreement').checked,
   });
   universe = result.n;
   const cohort = result.rows.map(withValues);
   group = cohort.filter((p) => (!c || p.club === c) && norm(p.name).includes(q));
   const visible = new Set(group);
   const valid = cohort.filter((p) => p.vals[x] != null && p.vals[y] != null);
-  $('chartname').textContent = config.name + ' · ' + valid.length + ' con ambos datos';
+  $('chartname').textContent = groupName + ' · ' + valid.length + ' con ambos datos';
   $('msg').textContent =
     (r === 'K'
       ? 'Distribución sin clasificación'
-      : config.name + ' · ' + universe + ' con dato para el ranking') +
+      : groupName + ' · ' + universe + ' con dato para el ranking') +
     ' · ' +
     group.length +
     ' en la tabla · ' +
     m +
     ' min como mínimo. ' +
-    (m < 180 ? 'Muestra corta. Interpreta con cautela las tasas.' : '');
-  $('back').href = 'scouting-posiciones.html?role=' + r;
+    (m < 180 ? 'Muestra corta. Interpreta con cautela las tasas.' : '') +
+    (r !== 'K' && universe < 2 ? ' Sin clasificación. Se necesitan dos jugadores con dato.' : '');
   const sel = group.find((p) => p.pid === chosen) || group[0];
   chosen = sel?.pid;
+  $('back').href = 'scouting-posiciones.html?role=' + (sel?.pos ?? r);
   if (sel) $('back').href += '&pid=' + sel.pid;
   $('plot').innerHTML = '';
   $('cap').innerHTML = '';
@@ -96,7 +157,7 @@ function render() {
   $('detail').innerHTML = '';
   $('csv').disabled = !sel;
   if (!sel) {
-    $('chartname').textContent = config.name + ' · Sin resultados';
+    $('chartname').textContent = groupName + ' · Sin resultados';
     $('profile').textContent =
       'No hay jugadores con estos filtros. Reduce el mínimo de minutos o cambia la selección.';
     return;
@@ -173,7 +234,7 @@ function render() {
     'Los puntos con valores iguales pueden coincidir.';
   const cols = Array.from(new Set([...config.focus, x, y]));
   $('list').innerHTML =
-    '<table><thead><tr><th>Jugador</th><th>Puesto</th><th>Percentil</th><th>Club</th><th>Posición</th><th>Min</th>' +
+    '<table><thead><tr><th>Jugador</th><th>Puesto</th><th>Percentil</th><th>Club</th><th>Posición habitual</th><th>Min</th>' +
     cols.map((j) => '<th>' + data.titles[j] + '<br>' + src(j) + '</th>').join('') +
     '</tr></thead><tbody>' +
     group
@@ -214,6 +275,7 @@ function render() {
     '<div class="ey">' +
     esc(data.clubs[sel.club]) +
     ' · ' +
+    'Habitual · ' +
     roles[sel.pos] +
     '</div><h2>' +
     esc(sel.name) +
@@ -226,6 +288,7 @@ function render() {
     ' partidos jugados · ' +
     ($('rate').value === '1' ? 'Por 90 min' : 'Totales') +
     '</div>' +
+    positionButtons(sel) +
     Array.from(new Set([...config.focus, x, y]))
       .map(
         (j) => '<div class="kv"><span>' + data.titles[j] + '</span><b>' + fmt(sel.vals[j], j) + '</b></div>',
@@ -266,7 +329,7 @@ function render() {
   $('detail').innerHTML =
     '<div class="ey">PARTIDO A PARTIDO · ' +
     esc(sel.name) +
-    '</div><h2>Acciones por encuentro</h2><p class="muted">Se muestran cantidades absolutas o porcentajes para los dos ejes activos. Cada enlace abre la ficha del encuentro.</p><div class="hscroll"><table><thead><tr><th>Partido</th><th>Fecha</th><th>Min</th><th>' +
+    '</div><h2>Posición y contexto por partido</h2><p class="muted">Puesto de salida y sistemas iniciales según FotMob, contrastados con el sistema de la ISL. En las sustituciones se indica el reloj del acta y el marcador local–visitante al entrar. Las dos métricas se muestran en valores absolutos o porcentajes.</p><div class="hscroll"><table><thead><tr><th>Partido</th><th>Posición o entrada</th><th>Min</th><th>Sistema propio</th><th>Sistema rival</th><th>' +
     data.titles[x] +
     '</th><th>' +
     data.titles[y] +
@@ -274,16 +337,23 @@ function render() {
     sel.apps
       .map((a) => {
         const v = data.matches[a[0]],
-          z = aggregate(sel, [a]);
+          z = aggregate(sel, [a]),
+          c = context(a[0], sel.club, sel.pid);
         return (
           '<tr><td>' +
           v.h +
           ' – ' +
           v.a +
-          '</td><td>' +
+          '<small>' +
           v.date.slice(5).split('-').reverse().join('/') +
+          '</small></td><td>' +
+          eventInfo(c) +
           '</td><td>' +
           a[1] +
+          '</td><td>' +
+          systemText(c.fm, c.isl) +
+          '</td><td>' +
+          systemText(c.opp, c.oppISL) +
           '</td>' +
           [x, y]
             .map((j) => '<td>' + (j >= 22 ? fmt(z.rates[j], j) : (z.sums[j] ?? 'N/D')) + '</td>')
@@ -301,6 +371,20 @@ function render() {
     '</tbody></table></div>';
 }
 document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-slot]');
+  if (btn) {
+    const sel = group.find((p) => p.pid === chosen);
+    const slot = btn.dataset.slot;
+    const mins = sel.apps
+      .filter((a) => context(a[0], sel.club, sel.pid).slot === slot)
+      .reduce((n, a) => n + a[1], 0);
+    $('slot').value = slot;
+    applySlot();
+    if (mins < +$('min').value)
+      $('min').value = String([450, 270, 180, 90, 45, 1].find((v) => v <= mins) || 1);
+    render();
+    return;
+  }
   let t = e.target.closest('[data-id]');
   if (t) {
     chosen = +t.dataset.id;
@@ -319,10 +403,12 @@ document.querySelectorAll('select').forEach(
   (z) =>
     (z.onchange = () => {
       if (z.id === 'range') $('min').value = +z.value === 1 ? '45' : +z.value === 3 ? '90' : '180';
+      if (z.id === 'slot') applySlot();
       if (z.id === 'role') {
+        $('slot').value = '';
+        applySlot();
         chosen = null;
         $('search').value = '';
-        changeRole();
       }
       if (z.id === 'ref') {
         chosen = null;
@@ -334,12 +420,13 @@ document.querySelectorAll('select').forEach(
     }),
 );
 $('search').oninput = render;
+$('agreement').onchange = render;
 $('csv').onclick = () => {
   let rows = [
     [
       'Jugador',
       'Club',
-      'Posición',
+      'Posición habitual',
       'Minutos',
       'Partidos',
       'Liga',
@@ -352,6 +439,10 @@ $('csv').onclick = () => {
       'Puesto',
       'Grupo con dato',
       'Percentil',
+      'Posición de salida',
+      'Sistema propio FotMob',
+      'Sistema rival FotMob',
+      'Coincidencia de sistema propio ISL',
       ...data.titles.map((k, j) => k + ' · ' + src(j) + (j < 22 && +$('rate').value ? ' /90' : '')),
     ],
     ...group.map((p) => [
@@ -366,6 +457,8 @@ $('csv').onclick = () => {
       p.place ?? '',
       universe,
       p.percentile?.toFixed(1).replace('.', ',') ?? '',
+      ...['slot', 'shape', 'opponent'].map((id) => $(id).selectedOptions[0].textContent),
+      $('agreement').checked ? 'Exigida' : 'Sin restricción',
       ...p.vals.map((v) => (v == null ? '' : Number(v.toFixed(4)).toString().replace('.', ','))),
     ]),
   ];
@@ -388,6 +481,8 @@ $('csv').onclick = () => {
 };
 function reset(role = 'M', pid = null) {
   document.querySelectorAll('select').forEach((v) => (v.selectedIndex = 0));
+  $('agreement').checked = false;
+  $('usage').disabled = false;
   $('role').value = Object.hasOwn(positions, role) ? role : 'M';
   $('search').value = '';
   chosen = pid;
@@ -398,3 +493,8 @@ function reset(role = 'M', pid = null) {
 $('reset').onclick = () => reset();
 const params = new URLSearchParams(location.search);
 reset(params.get('role') || 'M', Number(params.get('pid')));
+if (Object.hasOwn(slots, params.get('slot'))) {
+  $('slot').value = params.get('slot');
+  applySlot();
+  render();
+}
