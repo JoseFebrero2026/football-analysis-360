@@ -18,7 +18,7 @@ article.current>.goal{border-radius:8px 8px 0 0}
 #clubMark strong{font-size:clamp(20px,3vw,34px);color:#103748;text-align:center}
 @media(max-width:850px){#clubMark{max-height:190px}#clubMark img{padding:10px}}
 #mode[hidden]{display:none}#mode{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#mode button{flex:1;font-size:14px;background:#103748;color:white}#mode button[aria-pressed=true]{background:#e2fff0;color:#074832;border-color:#77f1bb}#mode #online[aria-pressed=true]{background:#ffdf9a;color:#402500}
-#libraryFiles{background:#082c3a;padding:10px;border-radius:8px;margin:10px 0}#libraryFiles .pick{display:block;color:#ffdf9a;padding:5px 0}#libraryFiles label{display:block;margin:8px 0}#libraryFiles input[type=number]{font-size:16px;max-width:100px;padding:6px;border-radius:5px}#libraryFiles select{font-size:16px}#modeInfo{margin:6px 0}#loadNotice{color:#ffdf9a}#mode button{min-width:120px}
+#libraryFiles{background:#082c3a;padding:10px;border-radius:8px;margin:10px 0}#libraryFiles .pick{display:block;color:#ffdf9a;padding:5px 0}#libraryFiles label{display:block;margin:8px 0}#libraryFiles input[type=number]{font-size:16px;max-width:100px;padding:6px;border-radius:5px}#libraryFiles select{font-size:16px;max-width:100%}#modeInfo{margin:6px 0}#loadNotice{color:#ffdf9a}#mode button{min-width:120px}
 #source,.jump{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#ffe19b;color:#082c3a;padding:8px 12px;border-radius:8px;text-decoration:none}#source[hidden]{display:none}#direct{font-weight:700}#screen{scroll-margin:20px}@media(max-height:800px){.stage{position:static}}#cornerBook{background:white;border-left:5px solid #124b59;border-radius:10px;padding:12px 16px;margin:12px 0}#cornerBook p{margin:4px 0;font-size:15px}#cornerBook details>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}#cornerBook details>div>div{padding:10px 0;border-top:1px solid #ccdce2}#cornerBook a{display:inline-block;margin:4px 16px 0 0;font-size:14px}#clipKinds{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
 #clipKinds button{font-size:14px;padding:8px 12px}
 #clipKinds [aria-pressed=true],article .one{background:#124b59;color:white;border-color:#124b59}
@@ -26,8 +26,29 @@ article.current>.goal{border-radius:8px 8px 0 0}
 #rows article .jump{background:transparent;font-size:13px;font-weight:500;color:#45616e}
 #rows article .one{font-size:16px;padding:11px 16px}
 #rows article .bar{justify-content:flex-start}
-#cornerBook>details>summary{cursor:pointer;line-height:1.55;font-weight:700;color:#124b59}#cornerBook>details>div>div>a[href^="videoteca-abp"]{display:flex;align-items:center;min-height:44px;background:#eff6f7;padding:0 10px;border-radius:8px;margin-right:0;color:#124b59}</style>
-<header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
+#cornerBook>details>summary{cursor:pointer;line-height:1.55;font-weight:700;color:#124b59}#cornerBook>details>div>div>a[href^="videoteca-abp"]{display:flex;align-items:center;min-height:44px;background:#eff6f7;padding:0 10px;border-radius:8px;margin-right:0;color:#124b59}
+#pendingReview{background:white;border-radius:12px;margin:12px 0;padding:6px 14px;color:#124b59}
+#pendingReview summary{cursor:pointer;padding:12px 0;min-height:44px;font-weight:700}
+#pendingReview>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;margin:10px 0}
+#pendingReview section{padding:12px;background:#eff6f7;border-radius:8px;overflow-wrap:anywhere}
+#pendingReview strong{display:block;margin-top:4px}
+#pendingReview iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+#pendingReview a{display:inline-flex;align-items:center;min-height:44px;color:#124b59;font-weight:700}
+#pendingReview p{font-size:15px;margin:4px 0 10px}
+.actionLink{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+article details{min-width:0;max-width:100%}
+article summary{cursor:pointer;font-weight:650;color:#124b59;padding-block:10px}
+.browserCopy{max-width:100%;min-width:0}.browserCopy button{font-size:14px;min-height:44px;color:#124b59;background:#edf6f6;border:1px solid #a6c7cd;border-radius:8px;padding:8px 10px}
+.browserCopy small:not(:empty){display:block;font-size:14px;line-height:1.45;max-width:26em;color:inherit;margin:6px 0;font-weight:500}
+.browserCopy input{width:100%;display:block;font:16px system-ui;padding:8px}
+#copySource:empty{display:none}#copySource{max-width:100%}
+#uncovered{background:white;border-left:4px solid #124b59;padding:10px 14px;margin:10px 0;border-radius:8px}
+#uncovered summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
+#uncovered section{border-top:1px solid #d7e2e6;padding:10px 0}
+#uncovered .bar{margin:5px 0}#uncovered a{color:#124b59;font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+#uncovered p{margin:4px 0}
+</style>
+<header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="switchView" href="?view=goals" style="color:#ffda74">Ver goles</a><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
 <main><small>ISL · SOLO LIGA · 2026/27</small><h1>Cortes de balón parado</h1>
 <section id="filters">
 <label>Equipo<select id="team"><option value="">Toda la liga</option></select></label>
@@ -35,23 +56,26 @@ article.current>.goal{border-radius:8px 8px 0 0}
 <label>Tipo de acción<select id="kind"><option value="">Todas las ABP</option></select></label>
 <label>Fase<select id="side"><option value="">Ambas</option><option value="for">A favor</option><option value="against">En contra</option></select></label>
 </section>
-<div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
+<div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><details id="pendingReview" hidden></details><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="uncovered" hidden></details><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
 <div class="layout"><section class="stage">
-<div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Solo mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
+<div id="mode" hidden role="group" aria-label="Fuente de vídeo"><button id="localOnly" aria-pressed="false">Sin anuncios · mis vídeos</button><button id="online" aria-pressed="true">Todos los vídeos</button></div>
 <p class="fine" id="modeInfo">YouTube puede mostrar anuncios.</p>
-<details id="libraryFiles"><summary>Vincular grabación completa</summary>
+<details id="libraryFiles"><summary>Vincular grabación para goles y balón parado</summary>
 <p class="fine">Selecciona una copia autorizada del mismo montaje de la retransmisión, sin cortes internos. Si el mismo instante aparece más tarde en tu archivo, suma la diferencia en segundos. Si aparece antes, réstala.</p>
+<label class="pick">Vincular varios partidos del dispositivo<input type="file" multiple accept="video/*" id="batch"></label>
+<p class="fine">Para vincular varios partidos de la selección sin desfase, usa el código que figura junto al partido como nombre del archivo o al final entre corchetes. Ejemplo · v5Md055MEQo.mp4. Se conservan los archivos ya vinculados. Para ajustar segundos, vincula un solo partido.</p>
+<p class="fine" id="batchNotice" role="status" style="overflow-wrap:anywhere"></p>
 <label>Partido con tiempos de referencia<select id="recordingMatch"></select></label>
 <label>Diferencia en segundos <input type="number" step="1" value="0" id="offset"></label>
 <label class="pick">Seleccionar vídeo del dispositivo<input type="file" accept="video/*" id="recording"></label>
 <button id="unlink" hidden>Desvincular partido</button>
 <p class="fine" id="loadNotice" role="status"></p></details>
-<div class="bar"><button id="play" disabled>▶ Ver selección</button><strong id="queue"></strong></div>
+<div class="bar"><button id="play" disabled>▶ Ver selección</button><button id="resume" hidden>Retomar selección</button><strong id="queue"></strong></div>
 <label id="reuseOption"><input type="checkbox" id="reuse" checked> Enlazar jugadas del mismo vídeo sin recargarlo</label><div id="screen"></div><div id="clubMark"></div><button hidden id="mark">Marcar remate</button><button hidden id="direct">Reproducir manualmente</button><h2 id="now">Selecciona un equipo para empezar</h2>
 <p id="status" role="status"></p>
-<div class="bar"><button id="prev" disabled>Anterior</button><a id="source" hidden target="_blank" rel="noopener">Abrir en YouTube ↗</a><button id="next" disabled>Siguiente</button></div>
-<p class="fine">El visor inicia el vídeo sin sonido. Puedes activarlo en el reproductor. El enlace de YouTube abre el partido desde la jugada y continúa sin límite. En el visor, «Ver acción» se detiene al terminar. «Ver selección» enlaza los cortes. Máximo 30 s por acción. Comprueba la sincronización antes de presentar. Los tiempos se estiman con la narración.</p>
+<div class="bar"><button id="prev" disabled>Anterior</button><a id="source" hidden target="_blank" rel="noopener">Abrir en YouTube ↗</a><div id="copySource"></div><button id="next" disabled>Siguiente</button></div>
+<p class="fine">El visor inicia el vídeo sin sonido. Puedes activarlo en el reproductor. El enlace de YouTube abre el partido desde la jugada y continúa sin límite. En el visor, «Ver acción» se detiene al terminar. «Ver selección» enlaza los cortes. «Retomar» vuelve al inicio de la última jugada abierta con los mismos filtros en esta pestaña. Máximo 30 s por acción. Comprueba la sincronización antes de presentar. Los tiempos se estiman con la narración.</p>
 <details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
-<details><summary>Cómo interpretar la cobertura</summary><p class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Las acciones identificadas solo por narración se presentan aparte. La secuencia incluye únicamente intervalos localizados. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
+<details><summary>Cómo interpretar la cobertura</summary><p id="coverageText" class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Los intervalos son aproximados. Las nuevas ventanas usan el acta y muestras de vídeo separadas diez segundos. Las referencias sin un saque independiente identificado quedan fuera de la cola. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Jugadas de la selección</h2><label><input id="timed" type="checkbox" checked> Solo acciones con corte</label></div><div id="rows"></div></section></div></main>
-<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261219-corners19d"></script></html>
+<script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=20261224-isl"></script></html>

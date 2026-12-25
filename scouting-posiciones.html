@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scouting por posición · FOOTBALL ANALYSIS 360°</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102f43;background:#edf3f4;font:16px/1.48 system-ui,sans-serif}header{background:#102f43;color:white;border-bottom:4px solid #f5cf64}main,.inner{max-width:1300px;margin:auto;padding:18px clamp(12px,3vw,38px)}header a{color:#ffdb7a;float:right}small,.eyebrow{font-size:.8rem;letter-spacing:.05em;font-weight:700}h1,h2,h3,p{margin:.3em 0}h1{font-size:clamp(1.6rem,4vw,2.6rem);line-height:1.15}h2{font-size:1.3rem}a{color:#124b59}button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #b8cbce;border-radius:7px;padding:9px 12px;cursor:pointer;max-width:100%}input{width:200px;cursor:text}button:hover,select:hover{border-color:#124b59}button[aria-pressed=true]{background:#124b59;color:white}nav,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin-bottom:16px}section,details.panel{background:white;padding:clamp(12px,1.6vw,22px);border:1px solid #d8e4e5;border-radius:13px;min-width:0;margin-bottom:14px}summary{cursor:pointer;font-weight:700}.cards,.pair{display:grid;gap:12px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}.cards button{text-align:left;padding:13px;border-top:4px solid #124b59}.cards button:first-child{border-top-color:#efbf41}.cards b{display:block;font-size:1.06rem}.pair{grid-template-columns:1.15fr 1fr}.muted{color:#496776;font-size:.9rem}.scroll{overflow:auto;max-height:565px;margin:12px 0}table{width:100%;font-size:.91rem;font-variant-numeric:tabular-nums;border-spacing:0}th,td{text-align:right;padding:8px;border-bottom:1px solid #e2e9eb;white-space:nowrap}th{position:sticky;top:0;background:#124b59;color:white;z-index:2;text-align:right}td:first-child,th:first-child{text-align:left;position:sticky;left:0}th:first-child{z-index:3}td{background:white}tr.goa td{background:#fff4d1}tr.sel td{background:#d2eae9}td button,th button{padding:1px 0;border:0;background:none;font-weight:650}td button:hover,th button:hover{text-decoration:underline}.pill{font-size:.75rem;font-weight:700;border-radius:5px;background:#eff5f6;padding:4px 7px;display:inline-block}svg{width:100%;display:block;max-height:360px}circle{cursor:pointer;stroke:#fff;stroke-width:1.6}circle:focus{stroke:#081e30;stroke-width:3}.key{font-size:.87rem;margin:.65em 0}.legend{color:#87600b}.item{border-top:1px solid #dfe9e9;padding:9px 0}.item b{color:#124b59}#weights{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.item span{float:right}.item p{font-size:.92rem}footer{padding-bottom:28px}.note{border-left:4px solid #efbf41;padding-left:12px;margin-top:12px}.positive{color:#056548}.negative{color:#9b412e}
+@media(max-width:900px){.pair{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}#weights{grid-template-columns:1fr}.pair section{margin-bottom:4px}header a{float:none;display:block}nav button{padding:8px;font-size:.94rem}.cards button{padding:9px}td:first-child{max-width:175px;white-space:normal}td button{text-align:left}}
+@media print{nav,.bar,header a,input,footer{display:none}section{break-inside:avoid}body{background:white;font-size:12px}.scroll{max-height:none}*{print-color-adjust:exact}}
+
+#sync{font-size:.87rem;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#sync button,.small{font-size:.86rem;padding:6px 9px}
+#syncList{flex-basis:100%;margin:0}
+#syncList:empty{display:none}
+#parts .scroll{max-height:382px}#extraInfo{padding-top:8px}
+#clips{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));margin:10px 0}
+#clips button{text-align:left;font-size:.91rem;border-left:4px solid #14725e}
+#clips button.bad{border-left-color:#ac4930}
+#clips small{display:block;font-size:.8rem;font-weight:500;letter-spacing:0}
+#player iframe{border:0;width:100%;aspect-ratio:16/9;background:#102f43}
+#player{max-width:750px;margin:0 auto}#player a{margin-right:14px}
+.item small{display:block;color:#496776;font-size:.82rem;letter-spacing:0}
+#lookup{width:300px}.bar a{font-weight:650}#metric{font-size:.9rem}
+@media(max-width:600px){#axes{font-size:13px;width:100%}#metric{width:100%}.cards b{overflow-wrap:anywhere}}
+@media print{#sync, #chips, #player, #clips{display:none}#parts .scroll{max-height:none}}
+</style>
+<header><div class="inner"><a href="scouting.html" id="back">Centro de scouting</a><strong>FOOTBALL ANALYSIS 360°</strong>
+<h1>Scouting por posición</h1><div>Indian Super League · 2026/27 · 62 partidos de liga hasta el 22 de diciembre de 2026</div></div></header>
+<main>
+<div id="sync"><span id="fresh" role="status">Datos del 22 de diciembre de 2026</span><button id="refresh" hidden>Comprobar resultados</button><ul id="syncList"></ul></div>
+<nav id="roles" aria-label="Posición"></nav>
+<div class="bar"><h2 id="question"></h2><select id="model" aria-label="Modelo defensivo"><option value="base">Índice del informe</option><option value="robos">Prueba con eficacia de robo</option></select></div>
+<p class="muted" id="sampling"></p>
+<div class="bar" id="chips"><a id="progression" href="./progresion-isl.html">Progresión y creación por posición</a><a href="#glossary">Glosario y cobertura</a><a href="#film" id="jumpFilm">Vídeo individual</a><a href="#league">Clasificación</a></div><div class="cards" id="cards"></div>
+<div class="pair">
+<section><div class="eyebrow">COMPARATIVA DE LIGA</div><h2 id="chartTitle"></h2><select aria-label="Ejes del gráfico" id="axes"></select>
+<div id="plot"></div><div class="key" id="legend"></div><p class="muted" id="point"></p></section>
+<section><div class="eyebrow">FICHA INDIVIDUAL</div><h2 id="name"></h2><p id="detail"></p><select aria-label="Métricas de ficha y clasificación" id="metric"><option value="base">Indicadores del informe</option><option value="new">Métricas complementarias</option><option value="all">Todas las métricas</option></select><div id="parts"></div><div id="events"></div></section>
+</div>
+<section id="film"><div class="bar"><h2 id="filmTitle">Vídeo individual</h2><select id="clipFilter" aria-label="Filtrar vídeos"></select></div>
+<p id="filmNote" class="muted"></p><div id="player"></div><div id="clips"></div></section>
+<section id="league"><div class="bar"><h2>Clasificación de liga</h2><input id="search" type="search" placeholder="Jugador o club" aria-label="Jugador o club"><select id="scope" aria-label="Alcance"><option value="25">25 primeros</option><option value="all">Todos los clasificados</option><option value="ext">Mercado sin Goa</option><option value="goa">Solo Goa</option><option value="low">Menos de 180 min</option></select></div>
+<p class="muted">Pulsa una cabecera para ordenar o un nombre para abrir la ficha. El puesto del índice global de la posición se conserva al filtrar. Para clasificar por un indicador y tramo de liga, abre «Progresión y creación». Desliza la tabla para ver más métricas.</p>
+<div id="list" class="scroll"></div><p id="count" class="muted"></p></section>
+<section id="glossary"><h2>Glosario por posición</h2><p class="muted">La cobertura indica cuántos clasificados tienen un valor calculable. Las métricas complementarias tienen peso cero. Usa el selector de la ficha para compararlas en la tabla.</p>
+<div class="bar"><input type="search" id="lookup" aria-label="Buscar métrica" placeholder="Buscar métrica o definición"><span id="glossCount" class="muted"></span></div><p id="context" class="note"></p><div id="weights"></div><p class="note" id="gaps"></p>
+<p class="muted">Las siglas de portería y remate se inspiran en las tablas públicas de <a href="https://fbref.com/en/players/1840e36d/Thibaut-Courtois" rel="noopener" target="_blank">FBref</a>. Las cifras provienen de las fuentes de la ISL indicadas en cada definición. No se presupone equivalencia entre proveedores.</p></section>
+<details class="panel"><summary>Cómo se calcula · fuentes y límites</summary>
+<p>La muestra tiene 293 futbolistas de 13 clubes. Los 219 con al menos 180 minutos compiten dentro de su posición principal. Los otros 74 se pueden consultar sin nota. La posición se fija para esta revisión, con Jorge Ortiz como mediapunta.</p>
+<p>Por 90 significa total × 90 / minutos ISL. Los porcentajes se calculan sobre los totales acumulados. Sin denominador o sin registro, se muestra N/D. Los penaltis convertidos y fallados se eliminan tiro a tiro del xG y de las métricas de remate y portería. El marcador oficial y la videoteca conservan todos los goles. El juego abierto se presenta aparte.</p>
+<p>El percentil va de 0 a 100. Para cada jugador se cuentan los rivales con peor valor más la mitad de los empatados, y se divide entre el resto de jugadores con dato. Una única observación recibe 50. El índice parte de 50 y suma cada contribución.</p>
+<p><b>Contribución = (percentil − 50) × peso / 100 × minutos / (minutos + 270).</b> El ajuste reduce el efecto de las muestras pequeñas. El dato ausente no añade ni resta puntos. La cobertura indica qué porcentaje del peso tiene datos. Desempate por minutos y nombre. Los pesos son una propuesta deportiva, sin validación predictiva.</p>
+<p>El volumen de entradas procede de FotMob. En ocho casos difiere en una acción del registro ISL. Una recuperación puede producirse sin una entrada ganada. Para la prueba defensiva se trasladan diez puntos de peso de entradas por 90 al acierto de StepOut. Siete historiales de StepOut se unieron por fechas sin solapamiento. Las distintas fuentes no siempre aplican la misma definición de entrada.</p>
+<p>Fuentes de consulta · <a href="https://www.indiansuperleague.com/" target="_blank" rel="noopener">ISL</a> para actas, minutos, pases, centros y eventos · <a href="https://www.fotmob.com/" target="_blank" rel="noopener">FotMob</a> para tiros, xG, xGOT, xA, entradas, duelos, regates y recuperaciones · <a href="https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/leaderboards" target="_blank" rel="noopener">StepOut</a> para pases al área y eficacia de entrada.</p>
+</details>
+<footer class="muted">Proyecto CSU Análisis aplicado al Fútbol · José Ángel Febrero · Versión 25.12.2026</footer>
+</main>
+<script type="module" src="./fa360/isl-scouting-view.js"></script>
+</html>

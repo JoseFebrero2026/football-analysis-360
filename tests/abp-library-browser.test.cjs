@@ -2,22 +2,22 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const {chrome,withPage}=require("./helpers/browser.cjs");
 test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for&scope=last6",async({evaluate,wait})=>{
  await wait('document.querySelector("article .pick")!==null');
- assert.ok(await evaluate('document.querySelector("#mode").hidden'));
+ assert.ok(await evaluate('!document.querySelector("#mode").hidden'));
  assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube]").length'),0);
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>0'));
  assert.equal(await evaluate('document.querySelector("#recordingMatch").options.length'),7);
  await wait('document.querySelector("#play")?.disabled===false');
- assert.equal(await evaluate('document.querySelector("#queue").textContent'),"10:05");
+ assert.equal(await evaluate('document.querySelector("#queue").textContent'),"11:37");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
- assert.equal(await evaluate("window.loaded[0].videoId"),"Pk5JUphLm5o");
+ assert.equal(await evaluate("window.loaded[0].videoId"),"KDvN0-x_IeM");
  await wait('window.startedMuted===true');
- assert.equal(await evaluate('new URL(window.frameSrc).hostname'),"www.youtube.com");
+ assert.equal(await evaluate('new URL(window.frameSrc).hostname'),"www.youtube-nocookie.com");
  assert.equal(await evaluate('new URL(window.frameSrc).searchParams.has("autoplay")'),false);
  await evaluate("window.blockStart()");
  assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
  let jumps=0;
- for(const [video,starts] of [["Pk5JUphLm5o",[7178,8796]],["KDvN0-x_IeM",[7671,8207]],["mqe2MK5Flw0",[1615,4978,7286,7309]],["sZXF1bHiSnY",[3773,4285]],["JTWVWk4gnXU",[7432]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,7987,8468]]]){
+ for(const [video,starts] of [["KDvN0-x_IeM",[7671,8207]],["mqe2MK5Flw0",[1615,4978,7286,7309]],["sZXF1bHiSnY",[3773,4285]],["JTWVWk4gnXU",[7432]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,7987,8468]],["q31odCjdzVo",[2712,4273,4316,7433,8556]]]){
   if(jumps)await evaluate("window.shotClock=0;window.finish()");
   assert.equal(await evaluate("window.loaded.at(-1).videoId"),video);
   for(const start of starts){
@@ -29,7 +29,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
   }
  }
  assert.equal(await evaluate("window.loaded.length"),6);
- await evaluate("window.shotClock=8492");
+ await evaluate("window.shotClock=8584");
  await wait('document.querySelector("#status").textContent==="Fin de la selección."');
  await evaluate("window.shotClock=0");
  await evaluate('document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
@@ -37,7 +37,8 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.ok(await evaluate('document.querySelector("#source").hidden'));
  await evaluate('document.querySelector("#scope").value="last1";document.querySelector("#scope").dispatchEvent(new Event("change",{bubbles:true}))');
  assert.equal(await evaluate('document.querySelectorAll("#fixtures li").length'),1);
- assert.match(await evaluate('document.querySelector("#notice").textContent'),/Churchill/);
+ assert.match(await evaluate('document.querySelector("#notice").textContent'),/Mohun/);
+ await evaluate('document.querySelector("#scope").value="194685";document.querySelector("#scope").dispatchEvent(new Event("change",{bubbles:true}))');
  await evaluate('document.querySelector("#side").value="for";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
  assert.equal(await evaluate('document.querySelectorAll("article .goal").length'),2);
  await evaluate('document.querySelector("article .one").click()');
@@ -48,12 +49,16 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
  await evaluate('window.shotClock=0;document.querySelector("#play").click();document.querySelector("#direct").click()');
  const manual=await evaluate('document.querySelector("#screen iframe").src');
- assert.equal(new URL(manual).hostname,"www.youtube.com");
+ assert.equal(new URL(manual).hostname,"www.youtube-nocookie.com");
  assert.match(manual,/qg-2RG0C8Ck.*start=3519&end=3541&playsinline=1/);
  assert.doesNotMatch(manual,/autoplay|enablejsapi/);
  assert.match(await evaluate('document.querySelector("#source").href'),/qg-2RG0C8Ck&t=3519s/);
  assert.equal(await evaluate('document.querySelector("article .jump").href'),await evaluate('document.querySelector("#source").href'));
+ // The last match changes after a new round. Pin the derby before flipping sides.
+ await evaluate('document.querySelector("#scope").value="194685";document.querySelector("#scope").dispatchEvent(new Event("change",{bubbles:true}))');
  await evaluate('document.querySelector("#team").value="Churchill Brothers SC";document.querySelector("#team").dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#side").value="against";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.equal(await evaluate('document.querySelector("#scope").value'),"194685");
+ assert.equal(await evaluate('document.querySelectorAll("article .goal.against").length'),2);
  assert.equal(await evaluate('document.querySelector("article .goal.against").textContent'),"GOL EN CONTRA");
  assert.equal(await evaluate('getComputedStyle(document.querySelector("article .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
  await evaluate('document.querySelector("article .goal.against").parentElement.querySelector(".one").click()');
@@ -70,7 +75,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  loadVideoById(args){window.loaded.push(args);this.events.onStateChange({target:this,data:1})}
  destroy(){}
 }};window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
-test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for&scope=last1",async({evaluate,wait,send})=>{
+test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for&scope=194685",async({evaluate,wait,send})=>{
  await wait('document.querySelector("article input[type=file]")!==null');
  await evaluate(`(async()=>{
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
@@ -79,8 +84,11 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
   const completed=new Promise(resolve=>recorder.onstop=resolve);
   recorder.start();for(let i=0;i<10;i++){ctx.fillRect(i,0,1,1);await new Promise(r=>setTimeout(r,90))}
   recorder.stop();await completed;stream.getTracks().forEach(t=>t.stop());
-  const dt=new DataTransfer();dt.items.add(new File(chunks,"prueba.webm",{type:"video/webm"}));
-  const input=document.querySelector("article input[type=file]");input.files=dt.files;input.dispatchEvent(new Event("change"));
+  window.attachCut=name=>{
+   const dt=new DataTransfer();dt.items.add(new File(chunks,name,{type:"video/webm"}));
+   const input=document.querySelector("article input[type=file]");input.files=dt.files;input.dispatchEvent(new Event("change"));
+  };
+  window.attachCut("primero.webm");
  })()`);
  await wait('document.querySelector(".remove")!==null');
  assert.equal(await evaluate('document.querySelectorAll("iframe, a[href*=youtube]").length'),0);
@@ -90,11 +98,30 @@ test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip
  assert.equal(await evaluate('document.querySelectorAll("article").length'),9);
  assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);
  await wait('document.querySelector("#status").textContent==="Fin de la selección."');
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.equal(await evaluate('document.querySelectorAll("iframe,article .one").length'),0);
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
+ await evaluate('window.attachCut("segundo.webm")');
+ await wait('document.querySelectorAll("article .one").length===2');
+ await evaluate(`window.screens=new Set();window.sources=new Set();
+  document.addEventListener("playing",({target})=>{
+   if(target.matches("#screen video[playsinline]")){
+    screens.add(target);sources.add(target.currentSrc);
+   }
+  },true);`);
+ await send("Runtime.evaluate",{expression:'document.querySelector("#play").click()',userGesture:true});
+ await wait('document.querySelector("#status").textContent==="Fin de la selección."');
+ assert.deepEqual(await evaluate('[screens.size,sources.size,document.querySelector("#resume").hidden]'),[1,2,true]);
  await evaluate('document.querySelector(".remove").click()');
- assert.ok(await evaluate('document.querySelector("#mode").hidden'));
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
+ await evaluate('document.querySelector(".remove").click()');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),0);
+ await evaluate('document.querySelector("#online").click()');
+ assert.ok(await evaluate('!document.querySelector("#mode").hidden'));
  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),9);
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
-test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproductor",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&scope=last1",async({evaluate,wait,send})=>{
+test("ABP · identidad de los 13 clubes, goles destacados y espacio del reproductor",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&scope=194685",async({evaluate,wait,send})=>{
  await wait('document.querySelector("#clubMark img")?.naturalWidth>0');
  const clubs=await evaluate('[...document.querySelector("#team").options].map(o=>o.value).filter(Boolean)');
  assert.equal(clubs.length,13);
@@ -125,38 +152,48 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await wait('document.querySelector("#cornerBook h2")!==null');
  const read=()=>evaluate('document.querySelector("#cornerBook").textContent');
  const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
- assert.match(await read(),/25 en contra.*6 de 6.*vídeo de córner · 24/);
- assert.equal(await evaluate('document.querySelectorAll("article .one").length'),24);
- assert.match(await read(),/90\+3′ · Revisar vídeo/);
- await evaluate('document.querySelector("#cornerBook summary").click()');
- await wait('document.querySelector("#cornerBook iframe")!==null');
- assert.match(await evaluate('document.querySelector("#cornerBook iframe").src'),/JTWVWk4gnXU.*start=7723&end=7753/);
- await evaluate('document.querySelector("#cornerBook summary").click()');
+ assert.match(await read(),/32 en contra.*6 de 6.*vídeo de córner · 31/);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),31);
+ const review=()=>evaluate('document.querySelector("#pendingReview").textContent');
+ assert.match(await review(),/90\+3′.*Inglés.*Hindi/);
+ await evaluate('document.querySelector("#pendingReview summary").click()');
+ for(const [i,video,start] of [[0,"JTWVWk4gnXU",7692],[1,"Fp03xDLay20",7732]]){
+  await evaluate('document.querySelectorAll("#pendingReview details summary")['+i+'].click()');
+  await wait('document.querySelectorAll("#pendingReview iframe").length===1 && document.querySelector("#pendingReview iframe").src.includes("'+video+'")');
+  const url=new URL(await evaluate('document.querySelector("#pendingReview iframe").src'));
+  assert.equal(url.hostname,"www.youtube-nocookie.com");
+  assert.equal(url.searchParams.get("start"),String(start));
+  assert.equal(url.searchParams.get("end"),String(start+30));
+  assert.equal(await evaluate('document.querySelector("#pendingReview details[open] a").href'),"https://www.youtube.com/watch?v="+video+"&t="+start+"s");
+ }
+ await evaluate('document.querySelector("#pendingReview summary").click()');
+ await wait('!document.querySelector("#pendingReview iframe")');
  await evaluate('document.querySelector("#timed").click()');
- assert.match(await read(),/25 en contra/);
+ assert.match(await read(),/32 en contra/);
  await set("scope","194679");
  assert.match(await read(),/4 en contra.*45\+2′, 61′, 71′, 90\+3′/);
  await set("team","Odisha FC");await set("scope","194679");
  assert.match(await read(),/2 en contra.*33′, 88′/);
  await set("scope","194658");
- assert.match(await read(),/12 en contra.*vídeo de córner · 11.*41′ según el proveedor.*minutos del proveedor en revisión/);
+ assert.match(await read(),/12 en contra.*vídeo de córner · 12.*minutos del proveedor en revisión/);
+ assert.equal(await evaluate('document.querySelector("#pendingReview").hidden'),true);
  await set("side","for");
  assert.match(await read(),/7 a favor.*vídeo de córner · 7/);
- assert.doesNotMatch(await read(),/Revisar vídeo/);
+ assert.equal(await evaluate('document.querySelector("#pendingReview").hidden'),true);
  await set("side","against");
  await set("scope","194673");assert.match(await read(),/8 en contra.*vídeo de córner · 8/);
  await set("scope","194641");await set("side","for");
  assert.match(await read(),/5 a favor.*vídeo de córner · 5/);
  assert.equal(await evaluate('document.querySelector("article .goal").textContent'),"GOL A FAVOR");
  await set("team","FC Goa");await set("scope","all");await set("side","");
- assert.match(await read(),/41 a favor · 35 en contra.*9 de 9.*vídeo de córner · 75/);
- await set("side","against");assert.match(await read(),/35 en contra.*vídeo de córner · 34/);
+ assert.match(await read(),/47 a favor · 44 en contra.*10 de 10.*vídeo de córner · 90/);
+ await set("side","against");assert.match(await read(),/44 en contra.*vídeo de córner · 43/);
  await set("side","for");await set("scope","194635");
  assert.match(await read(),/7 a favor.*vídeo de córner · 7.*Dos saques distintos.*59′, 59′/);
  await set("side","");
- await set("scope","last1");assert.match(await read(),/9 a favor · 2 en contra/);
- await set("scope","last3");assert.match(await read(),/14 a favor · 11 en contra/);
- await set("scope","last5");assert.match(await read(),/22 a favor · 23 en contra/);
+ await set("scope","last1");assert.match(await read(),/6 a favor · 9 en contra/);
+ await set("scope","last3");assert.match(await read(),/17 a favor · 15 en contra/);
+ await set("scope","last5");assert.match(await read(),/25 a favor · 25 en contra/);
  await set("team","Kerala Blasters FC");await set("scope","194649");
  assert.match(await read(),/4 a favor · 6 en contra.*1 aviso sin sumar.*4–6.*5–6.*45′.*Revisar el 45′/);
  assert.match(await read(),/vídeo de córner · 10.*4 para 4 córners.*6 para 6 córners/);
@@ -200,7 +237,7 @@ test("ISL · control de fuentes, saques y cobertura en los 13 clubes al 16 de di
   for(const time of [...c.h,...c.a])assert.match(time,/^\d+(?:\+\d+)?$/);
   total+=c.h.length+c.a.length;
  }
- assert.equal(total,514);
+ assert.equal(total,517);
 });
 test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el vídeo completo",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html",async({evaluate,wait})=>{
  await wait('document.querySelector("#clipKinds button")!==null');
@@ -211,8 +248,134 @@ test("Videoteca · la entrada de liga abre cortes, filtra por tipo y separa el v
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=197'));
  assert.equal(await evaluate('new Set([...document.querySelectorAll("article")].map(a=>a.id)).size===document.querySelectorAll("article").length'),true);
  assert.equal(await evaluate('new URL(document.querySelector("#seasonVideos").href).searchParams.get("view")'),"full");
- await evaluate('document.querySelectorAll("#clipKinds button")[2].click()');
+ await evaluate('[...document.querySelectorAll("#clipKinds button")].find(b=>b.textContent.startsWith("Saques de banda")).click()');
  assert.equal(await evaluate('document.querySelector("#kind").value'),"ThrowInSetPiece");
  assert.ok(await evaluate('document.querySelectorAll("article .one").length>=2'));
  assert.ok(await evaluate('[...document.querySelectorAll("article .tag")].every(x=>x.innerText.includes("Saque de banda"))'));
 },`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+test("Videoteca · goles de Goa y filtros por sentido",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa",async({evaluate,wait})=>{
+ await wait('document.querySelector("article .one")!==null');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),33);
+ for(const [side,n] of [["for",19],["against",14]]){
+  await evaluate('document.getElementById("side").value="'+side+'";document.getElementById("side").dispatchEvent(new Event("change",{bubbles:true}));true');
+  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),n);
+  assert.equal(await evaluate('document.querySelectorAll("article .goal.against").length'),side==="for"?0:n);
+ }
+ assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube]").length'),0);
+}));
+
+test("Videoteca · retomar respeta los filtros y el origen del vídeo",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("article .one").length===33');
+ const click=selector=>evaluate('document.querySelector('+JSON.stringify(selector)+').click()');
+ await click("#play");
+ await click("#next");
+ assert.equal(await evaluate('document.querySelector("#resume").textContent'),"▶ Retomar · 2 / 33");
+ await click("#localOnly");
+ assert.ok(await evaluate('document.querySelector("#resume").hidden'));
+ await click("#online");
+ await evaluate('document.querySelector("#side").value="for";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}));true');
+ assert.ok(await evaluate('document.querySelector("#resume").hidden'));
+ await evaluate('document.querySelector("#side").value="";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}));true');
+ await click("#resume");
+ assert.equal(await evaluate('document.querySelector("#now .goal").textContent'),"GOL A FAVOR");
+ assert.match(await evaluate('document.querySelector("#now").textContent'),/^GOL A FAVOR 2 \/ 33 · FC Goa – Chennaiyin FC · 75′ · Chiki$/);
+ assert.equal(await evaluate('document.querySelector("article.current .one")!==null'),true);
+}, "window.YT={Player:class {destroy(){}}}"));
+
+test("Videoteca · East Bengal mantiene los totales por sentido y el enlace identifica una sola jugada",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=East+Bengal+FC&scope=last3&side=against",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("#clipKinds button").length===3');
+ const counts=()=>evaluate('[...document.querySelectorAll("#clipKinds button")].map(b=>b.textContent)');
+ const expected=["Todos · 9","Marcados · 5","Encajados · 4"];
+ assert.deepEqual(await counts(),expected);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),4);
+ await evaluate('document.querySelectorAll("#clipKinds button")[1].click()');
+ assert.deepEqual(await counts(),expected);
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),5);
+ const id="194684-goal-s_2YLkPA";
+ const url=new URL(await evaluate('document.getElementById("'+id+'").querySelector(".actionLink").href'));
+ assert.deepEqual(Object.fromEntries(url.searchParams),{team:"East Bengal FC",scope:"194684",view:"goals",side:"for",event:id});
+ await evaluate('setTimeout(()=>location.assign('+JSON.stringify(url.href)+'),0);true');
+ await wait('document.querySelector("article.current .one")===document.activeElement && document.activeElement?.classList.contains("one")');
+ assert.equal(await evaluate('document.querySelector("article.current").id'),id);
+ assert.equal(await evaluate('document.querySelectorAll("article").length'),2);
+ assert.equal(await evaluate('document.querySelectorAll("iframe,script[src*=youtube]").length'),0);
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.deepEqual(await counts(),["Todos · 0","Marcados · 0","Encajados · 0"]);
+ assert.equal(await evaluate('document.querySelectorAll(".actionLink, .jump").length'),0);
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+test("Goles tras córner · móvil, propia puerta, enlaces y selección de Goa",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?kind=CornerGoal",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+ await wait('document.querySelector("article .one")!==null');
+ const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+ const count=()=>evaluate('document.querySelectorAll("article .one").length');
+ assert.equal(await count(),18);
+ assert.match(await evaluate('document.querySelector("#clipKinds [aria-pressed=true]").textContent'),/Goles tras córner · 18/);
+ assert.ok(await evaluate('document.querySelector("#pendingReview").hidden && document.querySelector("#cornerBook").hidden'));
+ assert.equal(await evaluate('document.querySelectorAll("article .goal").length'),18);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ const url=new URL(await evaluate('document.getElementById("194641-s_3XN6Ye").querySelector(".actionLink").href'));
+ assert.deepEqual(Object.fromEntries(url.searchParams),{team:"Odisha FC",scope:"194641",kind:"CornerGoal",side:"for",event:"194641-s_3XN6Ye"});
+ await set("team","FC Goa");
+ assert.equal(await count(),3);
+ await set("side","against");
+ assert.equal(await count(),1);
+ assert.match(await evaluate('document.querySelector("article").textContent'),/GOL EN CONTRA.*Freddy/);
+ await set("side","for");
+ assert.equal(await count(),2);
+ await evaluate('document.querySelector("#switchView").click()');
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.equal(await count(),2);
+ assert.equal(await evaluate('document.querySelector("#kind").value'),"CornerGoal");
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.equal(await count(),0);
+ assert.equal(await evaluate('document.querySelectorAll("iframe, script[src*=youtube], .jump, .actionLink").length'),0);
+},`window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
+
+const offlineISL=`window.fetch=new Proxy(window.fetch,{apply(target,self,args){
+ return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)
+}});
+Object.defineProperty(navigator,"clipboard",{value:{writeText:async url=>{window.copied=url}}});`;
+test("Móvil · repetición de Mumbai, 0–0 sin goles y copia con inicio sin salir de la página",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=Mumbai+City+FC&scope=last1",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:375,height:812,deviceScaleFactor:2,mobile:true});
+ const set=(id,value)=>evaluate(`(()=>{const n=document.getElementById("${id}");n.value="${value}";n.dispatchEvent(new Event("change",{bubbles:true}))})()`);
+ await wait('document.querySelector("article .browserCopy button")!=null');
+ assert.match(await evaluate('document.querySelector("article").innerText'),/38′ · Noufal/);
+ assert.match(await evaluate('document.querySelector("#summary").innerText'),/1 corte de 1 gol/);
+ assert.ok(await evaluate('!document.querySelector("#play").disabled'));
+ await evaluate('document.querySelector("article details").open=true;document.querySelector("article .browserCopy button").click()');
+ assert.equal(await evaluate('window.copied'),"https://www.youtube.com/watch?v=SxeRmJxI30c&t=4140s");
+ assert.equal(await evaluate('document.querySelector("iframe")'),null);
+ await evaluate('document.querySelector("#localOnly").click()');
+ assert.ok(await evaluate('document.querySelector("#uncovered").hidden && !document.querySelector(".browserCopy")'));
+ await evaluate('document.querySelector("#online").click()');
+ await set("team","Odisha FC");
+ assert.match(await evaluate('document.querySelector("#uncovered").innerText'),/Partido sin goles/);
+ await set("team","FC Goa");
+ await evaluate('document.querySelector("article details").open=true;document.querySelector("article .browserCopy button").click()');
+ assert.equal(await evaluate('window.copied'),await evaluate('document.querySelector("article .jump").href'));
+ assert.match(await evaluate('window.copied'),/&t=\d+s$/);
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ await set("team","");await set("scope","all");
+ assert.match(await evaluate('document.querySelector("#summary").textContent'),/172 cortes de 172 goles registrados/);
+ await evaluate('document.querySelector("#switchView").click()');
+ assert.match(await evaluate('document.querySelector("#summary").textContent'),/62 de 62 partidos/);
+ assert.match(await evaluate('document.querySelector("#cornerBook").textContent'),/594 de 596/);
+},offlineISL));
+
+test("Partidos completos · fecha fija, restablecer filtros y copia manual si se deniega el portapapeles",{skip:!chrome,timeout:60000},async()=>withPage("partidos-isl.html?view=full&scope=IND_1_super-league_3a9fc810405b0ac899ef",async({send,wait,evaluate})=>{
+ await send("Emulation.setDeviceMetricsOverride",{width:375,height:812,deviceScaleFactor:2,mobile:true});
+ await wait('document.querySelector("#list .browserCopy button")!=null');
+ assert.equal(await evaluate('document.querySelector("#day").value'),"2026-12-21");
+ assert.equal(await evaluate('document.querySelectorAll("#list article").length'),1);
+ assert.match(await evaluate('document.querySelector("#list").textContent'),/Mumbai City FC.*Inter Kashi.*Ver partido/);
+ await evaluate('document.querySelector("#list .browserCopy button").click()');
+ await wait('document.querySelector("#list input[readonly]")!=null');
+ assert.equal(await evaluate('document.querySelector("#list input").value'),"https://www.youtube.com/watch?v=SxeRmJxI30c");
+ assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ await evaluate('document.querySelector("#clear").click()');
+ assert.equal(await evaluate('document.querySelectorAll("#list article").length'),60);
+ assert.match(await evaluate('document.querySelector("#count").textContent'),/60 de 60.*60 repeticiones/);
+},`const RealDate=Date;window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:["2026-12-21T16:00:00Z"]))}};
+ Object.defineProperty(navigator,"clipboard",{value:{writeText:async()=>{throw Error("denied")}}});`));
