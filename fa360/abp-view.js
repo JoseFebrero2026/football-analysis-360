@@ -1,4 +1,4 @@
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25b";
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25d";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";

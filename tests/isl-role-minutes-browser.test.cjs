@@ -30,5 +30,9 @@ test('Goa y alertas nuevas en móvil · sin confundir los indicios con minutos d
  assert.equal(await evaluate('document.querySelectorAll("#changes .bins>div").length'),42);
  await evaluate('document.querySelector("#club").value="";document.querySelector("#club").dispatchEvent(new Event("change"));document.querySelector("#status").value="signals";document.querySelector("#status").dispatchEvent(new Event("change"))');
  assert.equal(await evaluate('document.querySelectorAll("#changes .bins").length'),11);
- assert.equal(await evaluate('document.querySelector("#stats div:nth-child(3) b").textContent'),'0');
+ assert.equal(await evaluate('document.querySelector("#stats div:nth-child(3) b").textContent'),'602');
+ assert.equal(await evaluate('document.querySelectorAll("#changes article strong.pending").length'),3);
+ await evaluate('document.querySelector("#status").value="unclear";document.querySelector("#status").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll("#changes article").length'),3);
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
 }));

@@ -1,3 +1,4 @@
+import { alertReviews, companionCounts } from './isl-alert-reviews.js';
 import { phaseReviews, phaseCounts, phaseAlert } from './isl-phase-reviews.js';
 import { reviews } from './isl-role-reviews.js';
 import { data } from './isl-progression-data.js';
@@ -14,6 +15,7 @@ export const label = key => slots[key]?.[1] ?? ({
 const records = {
   ...reviews,
   ...phaseReviews,
+  ...alertReviews,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -39,13 +41,13 @@ export function appearance(p,a){
   const raw=evidence[p.pid]?.[mid], doc=recordFor(mid,p.pid);
   const channels=raw && !uncertain.has(mid) ? raw.slice(1) : null;
   const from=channels && wing(channels), to=channels && wing(channels.slice(3));
-  const bins=channels ? phaseCounts[mid+'/'+p.pid] : null;
+  const bins=channels ? phaseCounts[mid+'/'+p.pid] ?? companionCounts[mid+'/'+p.pid] : null;
   const alert=doc ? '' : phaseAlert(bins) || (from && to && from!==to ? from+' → '+to.toLowerCase() : '');
   const keeper=t.slot==='GK' && raw?.[0]===1;
   const role=t.slot || reference[raw?.[0]] || 'ND';
   const segments=doc?.segments || [[role,minutes]];
   if(segments.reduce((n,s)=>n+s[1],0)!==minutes)throw Error('Minutos sin conciliar');
-  return {p,mid,minutes,fixture,t,channels,bins,alert,doc,segments,keeper,
+  return {p,mid,minutes,fixture,t,channels,bins,alert,origin:doc?.signal?phaseAlert(bins):'',doc,segments,keeper,
     kind:doc?.method??(doc?.video?'Reconstrucción audiovisual':doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut')};
 }
 export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
@@ -59,7 +61,9 @@ export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
       if(mid && game.mid!==Number(mid))continue;
       if(status==='review'&&!game.doc?.focus)continue;
       if(status==='phase'&&!game.doc?.phase)continue;
-      if(status==='signals'&&!game.alert)continue;
+      if(status==='signals'&&!game.doc?.signal)continue;
+      if(status==='batch'&&!game.doc?.batch)continue;
+      if(status==='unclear'&&!(game.doc?.signal&&!game.doc.change))continue;
       if(status==='video'&&!game.doc?.video)continue;
       if(status==='change'&&(!game.doc || game.doc.change===false))continue;
       const segments=game.segments.filter(([key])=>(!role||role===key) &&

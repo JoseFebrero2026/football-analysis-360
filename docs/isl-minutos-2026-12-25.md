@@ -51,3 +51,17 @@ Los partidos 194685 y 194691 se unen a los cuatro excluidos por incoherencias es
 ### Control de córneres
 
 La muestra de prueba procede de los eventos Corner de las 62 fichas ISL. Cada clave corresponde al número de partido en https://www.indiansuperleague.com/matchcentre/ seguido del identificador. Cada fila guarda número de evento, equipo, parte, minuto, segundo, añadido y presencia de jugador identificado. El añadido sin segundo no aporta precisión de golpeo. Solo 194653 contiene una pareja del mismo equipo y parte separada por un segundo. Hay 22 anotaciones sin jugador, tres de ellas en 194679. Se preservan ambos pendientes y no se reutilizan cortes.
+
+## Cuarta revisión del 25 de diciembre · once alertas y sus compañeros
+
+[Las once alertas](../minutos-isl.html?status=signals) corresponden a siete jugadores en once partidos. De 786 minutos se asignan 602 y se reservan 184. Ocho participaciones permiten reconstruir doce cambios. En las tres restantes se mantiene solo la función de partida. No se precisa la nueva línea de Chhangte frente al Bengaluru (21 minutos), Sourav frente al Goa (26) ni Lalrinkima frente al Chennaiyin (14).
+
+[Con los compañeros](../minutos-isl.html?status=batch) se revisan 49 participaciones de 32 futbolistas. Se reconstruyen 21 cambios en 14 participaciones. La muestra comprende 3.433 minutos, de los cuales se asignan 3.069 y quedan 364 abiertos. El acumulado pasa de 13.899 a 16.968 minutos documentados y de 108.846 a 105.777 pendientes. La base conserva 122.745 minutos y las cuatro sumas de pases por aparición.
+
+Se contrastaron las sustituciones de ISL, la alineación de FotMob, las secuencias de StepOut y fotogramas de las emisiones a intervalos de diez segundos en momentos seleccionados. Los enlaces son referencias de emisión. Los puestos y sus duraciones son reconstrucciones tácticas. Se conserva la formación publicada en los rankings por alineación. En el derbi 194670, las primeras acciones de Chhangte y Manvir invierten las bandas publicadas. En 194680, las acciones de Mehtab y Saji sitúan el cambio de perfil de Mehtab en el relevo de Bheke. Se mantiene a Bheke como central sin precisar el lado. En 194696, la entrada de Haobam por Roshan sitúa a Shivaldo en la izquierda en el 72′.
+
+Los recuentos originales se conservan en isl-phase-reviews.js y los de sus compañeros en isl-alert-reviews.js. La señal original y la valoración se exportan por separado. Los minutos sin puesto y sus pases quedan fuera de los tramos acreditados.
+
+### Córneres
+
+En 194653, StepOut identifica dos centros de Stojanović, separados por un despeje de Dohling. Los identificadores de la secuencia son 519, 531, 532 y 538. La [crónica del club](https://chennaiyinfc.com/isl-2026-27-chennaiyin-fc-deliver-entertaining-display-in-southern-derby-stalemate/) no permite aislar un tercer saque. En 194679, las acciones 2842, 2843 y 2845 delimitan el despeje, el pase y la intercepción. [Playmaker](https://www.playmakerstats.com/live/2026-12-09-odisha-fc-fc-goa/12735155) registra la concesión sin precisar el lanzamiento. Se mantienen 594 ventanas estimadas de 596 registros.
