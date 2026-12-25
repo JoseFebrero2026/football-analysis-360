@@ -1,4 +1,4 @@
-import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225e";
+import {cornerIntervals,cornerChecks} from "./isl-intervals-dec22.js?v=20261225f";
 // MG Indian Super League, 2026/27. Official broadcast IDs, not downloaded media.
 export const broadcasts={
  "IND_1_super-league_f03656e75e4efcfd8dc3":"68BKuJP5UNg",

@@ -98,3 +98,31 @@ En las tres sustituciones el relevo del central izquierdo pasó a ocupar el perf
 ### Córneres pendientes
 
 En [Chennaiyin–Kerala](https://www.fotmob.com/matches/chennaiyin-fc-vs-kerala-blasters-fc/8jna1365#6362009) los dos cabezazos del 18′ figuran como FromCorner (2990423513 y 2990440403). Un remate no equivale a un nuevo saque. En [Odisha–Goa](https://www.fotmob.com/matches/fc-goa-vs-odisha-fc/8jn7yo81#6362035) los tiros de Ortiz, Khiangte y Eze figuran como RegularPlay (3007355047, 3007355311 y 3007355345). Un córner puede no generar remate. Se conservan 594 ventanas estimadas para 596 registros y siguen pendientes los eventos 135 y 151.
+
+## Revisión de líneas y expulsiones · 25 de diciembre
+
+[Última revisión defensiva](../minutos-isl.html?status=defense) · En 15 partidos se revisan 82 participaciones de 52 jugadores. De 6.287 minutos, 5.472 quedan asignados y 815 pendientes. Sobre los 122.745 minutos oficiales, el total documentado pasa de 22.892 a 28.364. Quedan 94.381. El conjunto de los 62 partidos conserva 293 jugadores y 1.908 participaciones.
+
+### Criterio y límites
+
+- Se comparan las alineaciones de ISL y FotMob, los perfiles de los centrales, la altura relativa de los carrileros, las intervenciones de StepOut y fotogramas de las emisiones a intervalos de diez segundos. Se trata de una reconstrucción táctica. La muestra de imágenes no es seguimiento continuo de los jugadores.
+- En un trío se contrasta el orden de izquierda a derecha antes y después del descanso, por bloques, en las seis columnas más cercanas a la portería propia. Los gráficos individuales incluyen todo el terreno. La proyección de un carrilero con balón no implica un paso a cuatro. La posición del saliente no se transmite al suplente.
+- La cronología usa minutos nominales. Los recuentos de progresivos y pases al área se dividen por el reloj de cada parte y se conservan también en los intervalos sin puesto. Las barras muestran tiempo asignado, tiempo por resolver y tiempo no seleccionado. Se exporta el contexto colectivo en cada fila. Las expulsiones deben deduplicarse por partido y evento, no sumarse por jugador.
+- [Cuatro y cinco](../minutos-isl.html?status=switch) reúne 17 participaciones, incluidas las cinco ya registradas del Mohun Bagan ante Delhi y la de Mishra contra East Bengal. En el mismo Mumbai–East Bengal se documentan 45 minutos de Rodrigues como central izquierdo y 12 como lateral izquierdo. Los 33 intermedios se reservan. En el Mumbai–Inter Kashi se reserva la estructura de Kashi tras el doble relevo del 77′. El doble relevo precede a la expulsión rival. No se suma otra vez la muestra histórica.
+- [Discrepancias](../minutos-isl.html?status=timing) incluye los tres casos previos y cinco nuevos. Se reservan las participaciones completas de Bhutia, Meitei, Chaudhari, Passi y Shivaldo. En estos dos últimos casos hay desfases de nueve y doce segundos. Una diferencia entre relojes no demuestra que el acta o la autoría sean erróneas.
+
+### Expulsiones de campo
+
+[Selección de los equipos sancionados](../minutos-isl.html?status=dismissal) · 1.972 minutos seleccionados, incluidos los previos a la sanción. Se asignan 1.505 y se reservan 467. El técnico del Goa ante Inter Kashi se excluye del recuento.
+
+| Acta | Evento | Jugador | Minuto | Lectura |
+|---|---|---|---|---|
+| [Chennaiyin–Kerala](https://www.indiansuperleague.com/matchcentre/194653) | 126 y 127 | Imanishimwe y Green | 90+3′ | Diez contra diez en el añadido |
+| [NorthEast–Punjab](https://www.indiansuperleague.com/matchcentre/194672) | 66 | Lhungdim | 52′ | Se reservan 52′–56′. Shaiza cubre la derecha desde su entrada |
+| [Kashi–NorthEast](https://www.indiansuperleague.com/matchcentre/194683) | 138 | Chaudhari | 87′ | Cuatro acciones posteriores a nombre del expulsado. Sin reasignación automática |
+| [Mumbai–Kashi](https://www.indiansuperleague.com/matchcentre/194694) | 130 | Noufal | 86′ | La entrada de Rodrigues es anterior. Quedan abiertos los cuatro minutos finales de los cuatro defensores que siguen |
+| [Goa–Mohun Bagan](https://www.indiansuperleague.com/matchcentre/194697) | 124 | Bose | 90+1′ | Sin crédito adicional. Orientación de campo por resolver |
+
+### Control adicional de córneres
+
+En Chennaiyin–Kerala los destinos 520 y 533 corresponden a los centros 519 y 532. La [edición vertical](https://www.youtube.com/watch?v=Jpa_6aQXkIA&t=2080s) no permite aislar un tercer golpeo. En Odisha–Goa el [minuto a minuto](https://www.playmakerstats.com/live/2026-12-09-odisha-fc-fc-goa/12735155) recoge la concesión. Los registros 2843 y 2844 describen un pase de Goa dirigido a Malsawmsanga. Se conserva el evento sin inferir un lanzador ni un tiempo de vídeo. Siguen 594 ventanas estimadas sobre 596 anotaciones.

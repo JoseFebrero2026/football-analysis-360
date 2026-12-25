@@ -47,3 +47,15 @@ test('Centrales y pivotes · comparar sin añadir minutos de los compañeros',{s
  assert.equal(await evaluate(stats),'3,96,0,96');
  assert.equal(await evaluate('document.querySelectorAll("#changes td .ok").length'),0);
 }));
+test('Líneas y expulsiones · cronología, filtros y consulta desde móvil',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?status=dismissal',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelectorAll("#structures .redcard").length===6');
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ assert.equal(await evaluate('document.querySelectorAll(".unitlinks a[href*=youtube]").length'),6);
+ assert.equal(await evaluate('document.querySelectorAll(".trackrow").length'),28);
+ await evaluate('document.querySelector("#status").value="switch";document.querySelector("#status").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll(".unit").length'),3);
+ await evaluate('document.querySelector("#role").value="ND";document.querySelector("#role").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll(".track .known").length'),0);
+ assert.equal(await evaluate('document.querySelector("#stats div:nth-child(4) b").textContent'),'279');
+}));
