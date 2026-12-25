@@ -24,6 +24,7 @@ th{background:#eff5f6;font-size:12px}td a{white-space:nowrap}#games table{min-wi
 .stack span{background:#127864}.stack i{background:#e9af46}article{border-left:4px solid #127864;padding:4px 0 4px 14px;margin-top:15px}
 #changes details{padding:12px}#changes article{min-width:0}#changes summary span{display:block;font-weight:500;font-size:14px}summary{color:#124b59}details p{margin-top:12px}#roles{max-height:345px}#roles td:first-child{width:48%}.num{white-space:nowrap;text-align:right}
 @media(max-width:760px){.filters,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{display:block}section,details,.stats>div{padding:12px}.stats b{font-size:23px}nav{gap:10px;font-size:14px}.filters label:nth-child(2),.filters label:nth-child(4){grid-column:1/-1}.filters label:first-child{grid-column:1/-1}.filters label:nth-child(3){grid-column:1/-1}.actions a{font-size:14px}th,td{padding:8px 5px}}
+.bins{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 5px}.bins div{text-align:center;font-size:12px;background:#eff5f6;border-radius:6px;padding:5px 0}.bins small{font-size:11px}.bins strong{display:block;margin:2px 0;font-size:16px}.bins .sideI{color:#00645b}.bins .sideD{color:#244a9c}.bins+small{font-size:12px;margin-bottom:10px}#changes details summary{overflow-wrap:anywhere}@media(max-width:960px){.bins{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:761px){#changes{max-height:660px;overflow:auto;padding-right:5px}}
 </style></head>
 <body>
 <header><div><strong>FOOTBALL ANALYSIS <span style="color:#ffce39">360°</span></strong>
@@ -33,25 +34,27 @@ th{background:#eff5f6;font-size:12px}td a{white-space:nowrap}#games table{min-wi
 <h1>Minutos por puesto</h1>
 <p>62 partidos · 293 jugadores · Revisión del 25 de diciembre</p>
 <p class="hint">Los minutos jugados proceden de la ISL. Separamos los tramos documentados de las referencias de alineación que quedan por comprobar.</p>
-<div class="actions"><a class="btn" href="?status=change">Ver los cambios documentados</a><a class="btn" href="?status=review">4 cambios de banda revisados</a><a class="btn" href="?status=video">10 jugadores revisados en vídeo</a><a class="btn" href="?">Toda la liga</a></div>
+<div class="actions"><a class="btn" href="?status=phase">Última revisión · 9 partidos</a><a class="btn" href="?status=signals">Permutas por comprobar</a><a class="btn" href="?status=change">Ver los cambios documentados</a><a class="btn" href="?status=review">Cuatro casos iniciales</a><a class="btn" href="?status=video">Todas las revisiones con vídeo</a><a class="btn" href="?">Toda la liga</a></div>
 <section class="filters">
 <label>Equipo<select id="club"></select></label>
 <label>Jugador<select id="pid"></select></label>
 <label>Posición<select id="role"></select></label>
 <label>Partido<select id="mid"></select></label>
 <label>Apariciones por jugador<select id="limit"><option value="">Todas</option><option value="5">Últimas 5</option><option value="3">Últimas 3</option><option value="1">Última</option></select></label>
-<label>Evidencia<select id="status"><option value="">Todas</option><option value="change">Cambios documentados</option><option value="documented">Tramos documentados</option><option value="review">Cambios de banda revisados</option><option value="video">Revisión en vídeo</option><option value="pending">Tramos pendientes</option></select></label>
+<label>Evidencia<select id="status"><option value="">Todas</option><option value="change">Cambios documentados</option><option value="documented">Tramos documentados</option><option value="review">Cuatro casos iniciales</option><option value="phase">Última revisión</option><option value="signals">Permutas por comprobar</option><option value="video">Revisión en vídeo</option><option value="pending">Tramos pendientes</option></select></label>
 </section>
 <div id="stats" class="stats" aria-live="polite"></div>
 <div class="split">
 <section><h2>Reparto de la muestra</h2><p class="hint">En verde, minutos documentados. En ámbar, minutos pendientes de confirmar en ese puesto.</p><div id="roles" class="scroll"></div></section>
-<section><h2>Secuencia táctica</h2><p class="hint">Reconstrucción por acta, acciones y fuentes enlazadas. Del vídeo se revisaron fotogramas cada 10 segundos y la transcripción automática. Los intervalos dudosos quedan sin puesto.</p><div id="changes">Cargando actas…</div></section>
+<section><h2>Secuencia táctica</h2><p class="hint">Reconstrucción por acta, acciones y fuentes enlazadas. Se revisaron fotogramas espaciados 10 segundos, acciones y, cuando estaban disponibles, crónicas o transcripciones automáticas. Los intervalos dudosos quedan sin puesto.</p><div id="changes">Cargando actas…</div></section>
 </div>
 <details><summary>Cómo se asignan los minutos y se detectan los cambios</summary>
 <p>El tiempo oficial de cada aparición se cuenta una sola vez. El descanso separa dos mitades de 45 minutos. Las crónicas identifican los cambios de función y el acta fija la sustitución de referencia. El reparto se redondea a minutos enteros y conserva el total oficial. Los tramos reconstruyen la función predominante. No hay seguimiento continuo. Los enlaces de vídeo indican tiempo de emisión, la tabla indica tiempo de juego. Si el cambio se sitúa entre dos observaciones, ampliamos el margen a minutos enteros y dejamos en él también las acciones dudosas.</p>
 <p>Portería exige coincidencia entre la alineación de FotMob y el registro de StepOut. Para los demás tramos pendientes mostramos el puesto inicial de FotMob o, en suplentes, la posición de referencia de StepOut en la ficha del encuentro. El suplente no hereda el puesto de quien sale. Tres minutos de Sandeep Singh carecen de referencia.</p>
 <p>Los tres números de cada parte indican pases iniciados por izquierda, centro y derecha. Se cuentan los intentos de juego abierto de StepOut una vez por acción, con las bandas exteriores de dos filas y las cuatro centrales de su cuadrícula. Separamos las partes por el inicio del segundo tiempo en el vídeo. Si hay cinco o más pases en cada parte y al menos cuatro y un 60 % en bandas opuestas, señalamos el caso para vídeo. La señal por sí sola no acredita un cambio de posición.</p>
-<p>Se omiten los carriles de los partidos 194637, 194688, 194689 y 194693 por dudas sobre la orientación al contrastar las acciones de los porteros. N/D indica información no disponible. Los pases de la secuencia táctica se atribuyen por la hora de cada acción de StepOut, incluidos los del añadido. La tabla de progresión general sigue agrupando partidos por posición de salida.</p>
+<p>La revisión por periodos agrupa las intervenciones en bloques de 15 minutos e incluye el añadido en el último bloque de cada parte. Cuenta una observación por jugador, parte y segundo de StepOut, entre pases, centros, conducciones, regates, presiones, intercepciones, entradas, duelos y despejes de juego abierto. Las bandas ocupan dos filas exteriores cada una. Los gráficos muestran toda la aparición, incluso al filtrar por puesto.</p>
+<p>Hay alerta si dos bloques distintos muestran predominio de bandas opuestas. Se exigen cuatro instantes o más en la banda dominante, al menos el 60 % de las observaciones y como máximo una en la banda contraria. Una alerta conserva todos los minutos pendientes. El reparto observado no prueba por sí solo el puesto ni su duración.</p>
+<p>Se omiten los carriles de los partidos 194637, 194685, 194688, 194689, 194691, 194693 y 194697 por dudas sobre la orientación al contrastar las acciones de los porteros. N/D indica información no disponible. Los pases de la secuencia táctica se atribuyen por la hora de cada acción de StepOut, incluidos los del añadido. La tabla de progresión general sigue agrupando partidos por posición de salida.</p>
 <p>El periodo selecciona las últimas apariciones de cada jugador antes de filtrar por posición y evidencia. Al elegir un puesto, solo se suman los tramos de ese puesto. Las cifras de pases por banda corresponden a toda la participación en el partido.</p>
 </details>
 <section><div class="line"><h2>Jugador por partido</h2><button id="csv">Descargar CSV</button></div>
@@ -59,4 +62,4 @@ th{background:#eff5f6;font-size:12px}td a{white-space:nowrap}#games table{min-wi
 <div id="games" class="scroll"></div><div class="line"><button id="prev">Anterior</button><span id="page"></span><button id="next">Siguiente</button></div></section>
 <a href="progresion-isl.html#corners">Progresión y creación · revisión de córneres</a>
 </main>
-<script type="module" src="fa360/isl-role-view.js?v=20261225b"></script></body></html>
+<script type="module" src="fa360/isl-role-view.js?v=20261225c"></script></body></html>

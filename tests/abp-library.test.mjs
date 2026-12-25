@@ -462,3 +462,23 @@ test("ISL hasta el 22/12 · integridad por acta, equipo, marcador y edición de 
  const goa=playlist(goals(games,"496"));
  assert.deepEqual(["for","against"].map(d=>goa.filter(x=>x.side===d).length),[19,14]);
 });
+test("Actas · el segundo contiguo y la falta de ejecutor no equivalen a un saque nuevo",()=>{
+ const ledger=JSON.parse(readFileSync(new URL("./fixtures/isl-corner-clock-2026-12-22.json",import.meta.url)));
+ const close=[],unknown=[];
+ const clock=r=>60*(r[3]+r[5])+r[4];
+ assert.equal(Object.keys(ledger).length,62);
+ assert.equal(Object.values(ledger).flat().length,596);
+ for(const [id,events] of Object.entries(ledger)){
+  assert.equal(new Set(events.map(r=>r[0])).size,events.length);
+  for(const [i,a] of events.entries()){
+   if(!a[6])unknown.push([id,a[0]]);
+   for(const b of events.slice(i+1)){
+    if(a[1]===b[1] && a[2]===b[2] && Math.abs(clock(a)-clock(b))<=1)close.push([id,a[0],b[0]]);
+   }
+  }
+ }
+ assert.deepEqual(close,[["194653",135,20]]);
+ assert.equal(unknown.length,22);
+ assert.equal(unknown.filter(([m])=>m==="194679").length,3);
+ for(const [id,,n] of cornerChecks)assert.ok(unknown.some(([m,k])=>m===id&&n===k));
+});

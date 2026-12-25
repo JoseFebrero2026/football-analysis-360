@@ -23,3 +23,12 @@ test('Cuatro permutas con vídeo y márgenes pendientes en móvil',{skip:!chrome
  assert.equal(await evaluate(numbers),'3,33,0,33');
  assert.equal(await evaluate('document.querySelectorAll("#changes td .ok").length'),0);
 }));
+test('Goa y alertas nuevas en móvil · sin confundir los indicios con minutos documentados',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?status=phase&club=FCG',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelectorAll("#changes .bins").length===7');
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ assert.equal(await evaluate('document.querySelectorAll("#changes .bins>div").length'),42);
+ await evaluate('document.querySelector("#club").value="";document.querySelector("#club").dispatchEvent(new Event("change"));document.querySelector("#status").value="signals";document.querySelector("#status").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll("#changes .bins").length'),11);
+ assert.equal(await evaluate('document.querySelector("#stats div:nth-child(3) b").textContent'),'0');
+}));
