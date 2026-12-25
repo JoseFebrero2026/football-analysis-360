@@ -65,3 +65,36 @@ Los recuentos originales se conservan en isl-phase-reviews.js y los de sus compa
 ### Córneres
 
 En 194653, StepOut identifica dos centros de Stojanović, separados por un despeje de Dohling. Los identificadores de la secuencia son 519, 531, 532 y 538. La [crónica del club](https://chennaiyinfc.com/isl-2026-27-chennaiyin-fc-deliver-entertaining-display-in-southern-derby-stalemate/) no permite aislar un tercer saque. En 194679, las acciones 2842, 2843 y 2845 delimitan el despeje, el pase y la intercepción. [Playmaker](https://www.playmakerstats.com/live/2026-12-09-odisha-fc-fc-goa/12735155) registra la concesión sin precisar el lanzamiento. Se mantienen 594 ventanas estimadas de 596 registros.
+
+## Quinta revisión del 25 de diciembre · eje central
+
+[Consultar la revisión](../minutos-isl.html?status=pairs) · 79 participaciones de 37 jugadores, 11 equipos y 25 partidos. De los 6.368 minutos revisados se asignan 5.924 y se mantienen 444 sin perfil acreditado. La liga conserva 122.745 minutos, de los que 22.892 están documentados y 99.853 siguen pendientes.
+
+| Muestra | Participaciones | Asignados | Sin asignar |
+|---|---:|---:|---:|
+| Centrales | 59 | 4.756 | 37 |
+| Dobles pivotes | 20 | 1.168 | 407 |
+
+Los filtros de relevos y discrepancias son subconjuntos de esas filas. Los 96 minutos de Wangjam en el 194673, Tomba en el 194675 y Delgado en el 194663 permanecen sin asignar por acciones fuera del tramo oficial. La revisión no reasigna esas acciones a otros jugadores. El resumen por posición de salida conserva la fuente de FotMob.
+
+### Reorganizaciones
+
+| Central | Relevo del acta | Derecho | Indeterminado | Izquierdo |
+|---|---|---:|---:|---:|
+| [Nikhil Prabhu](../minutos-isl.html?pid=142364&mid=194664) | Varghese por Bahanack en el 50:43 | 51 | 0 | 39 |
+| [Pratik Chaudhari](../minutos-isl.html?pid=26616&mid=194646) | Gill por Chandan en el 67:20 | 63 | 5 | 22 |
+| [Dinesh Singh](../minutos-isl.html?pid=69571&mid=194672) | Thoiba por Satrústegui en el 66:19 | 58 | 9 | 23 |
+
+En las tres sustituciones el relevo del central izquierdo pasó a ocupar el perfil derecho. El titular que permaneció en el campo se desplazó al izquierdo. Son reconstrucciones, sin precisión de segundo para los cambios tácticos. No se acredita una permuta sostenida en los dobles pivotes de esta revisión.
+
+### Criterios y reproducción
+
+1. Cruzar por partido, club y jugador los minutos y relevos de ISL, el puesto inicial de FotMob y las acciones de StepOut. Descartar los siete partidos con orientación dudosa. Usar fotogramas seleccionados de las emisiones a intervalos de diez segundos para contextualizar la disposición y los cambios. No se dispone de seguimiento continuo.
+2. Usar las acciones de juego abierto SP, LP, C, TB, PC, DR, PR, IN, ST, GD, SL, CL, AD y DC. Para los centrales se filtra el origen longitudinal 5–10, para el doble pivote 1–10. Agrupar por parte y segundo de emisión del proveedor, una observación por jugador. Mantener la última posición del segundo. Clasificar la coordenada transversal 1–4 como izquierda y 5–8 como derecha. Sumar el añadido al tercer o sexto bloque.
+3. Entre defensas de cuatro, contrastar continuidad solo si ambas fuentes publican línea de cuatro y StepOut identifica a dos centrales titulares de 90 minutos. En las 20 parejas seleccionadas se exige un mínimo de cuatro observaciones por jugador y bloque, primera antes del 3′, última desde el 87′, sin hueco de 12 minutos en el reloj nominal. Se exige una separación media de una franja o más por bloque y un mínimo del 75 % de los registros en su mitad transversal en cada parte. Comparar los recuentos enteros sin redondeo. Se excluyen los partidos con expulsión de un jugador en campo. Las parejas de 194670 y 194651 no pasan el mínimo en una de las partes.
+4. Revisar por separado las sustituciones, la línea de tres de Bengaluru y los dobles pivotes. Conservar el margen incierto cuando la posición relativa de los compañeros se solapa o falta evidencia tras el cambio. Las barras de la ficha describen instantes de actividad de toda la aparición, incluso si se filtra un puesto. Las columnas antes y después usan el minuto nominal del relevo. La suma de los pases se contrasta por aparición con los cuatro contadores originales, también para los tramos sin puesto.
+5. Las fichas en isl-pair-reviews.js incluyen las referencias de emisión, los jugadores comparados, la secuencia propuesta y las observaciones agregadas. Las pruebas de isl-role-minutes.test.mjs verifican los perfiles, los mínimos sin redondear, los compañeros y la conservación de minutos y pases.
+
+### Córneres pendientes
+
+En [Chennaiyin–Kerala](https://www.fotmob.com/matches/chennaiyin-fc-vs-kerala-blasters-fc/8jna1365#6362009) los dos cabezazos del 18′ figuran como FromCorner (2990423513 y 2990440403). Un remate no equivale a un nuevo saque. En [Odisha–Goa](https://www.fotmob.com/matches/fc-goa-vs-odisha-fc/8jn7yo81#6362035) los tiros de Ortiz, Khiangte y Eze figuran como RegularPlay (3007355047, 3007355311 y 3007355345). Un córner puede no generar remate. Se conservan 594 ventanas estimadas para 596 registros y siguen pendientes los eventos 135 y 151.

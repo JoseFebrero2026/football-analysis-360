@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225d';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225e';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -66,7 +66,29 @@ function bands(r){
   });
   return '<div class="bins">'+cells.join('')+'</div><small>Partido · instantes con acción por izquierda, centro y derecha. ≈ sin mayoría, — sin registro.</small>';
 }
-const priority=r=>r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const pairList = new Map(all.filter(r=>r.doc?.line).map(r=>[r.mid+'/'+r.p.pid,r]));
+function pairEvidence(r){
+  const d=r.doc;
+  if(!d.line)return '';
+  const partners=d.peers.map(p=>pairList.get(r.mid+'/'+p));
+  const titles=['0–15','15–30','30–45+','45–60','60–75','75–90+'];
+  const reading=d.check?'Cronología en conflicto':d.change?'Cambio de perfil':d.line==='DM'?'Doble pivote':'Centrales';
+  const header='<b class="'+(d.check?'pending':'ok')+'">'+reading+'</b>'+(d.incident?' · '+esc(d.incident):'');
+  const plot=g=>'<div class="pairrow"><a href="?mid='+g.mid+'&amp;pid='+g.p.pid+'">'+esc(g.p.name)+'</a>'+
+    '<div class="pairplot">'+g.doc.split.map(([l,h],i)=>{
+      const n=l+h;
+      const tip=titles[i]+' min · '+l+' izquierda · '+h+' derecha';
+      return '<div title="'+tip+'" aria-label="'+tip+'"><small>'+titles[i]+'</small><div class="pairbar">'+
+        (n?'<i style="width:'+100*l/n+'%"></i><i style="width:'+100*h/n+'%"></i>':'')+
+        '</div>'+(n?l+' / '+h:'—')+'</div>';
+    }).join('')+'</div></div>';
+  const cut=d.around?'<p class="paircut">Corte al '+d.cut+'′ · Izq. / der. de '+esc(r.p.name)+'<br>Antes <b>'+d.around[0].join(' / ')+'</b> · Después <b>'+d.around[1].join(' / ')+'</b></p>':'';
+  const group='<a href="?status='+(d.line==='DM'?'pivots':'central')+'&amp;club='+r.p.club+'&amp;mid='+r.mid+'">Ver la línea en este partido</a>';
+  const legend='<small><b class="leftkey">Izquierda</b> / <b class="rightkey">derecha</b> · Instantes de juego abierto '+(d.line==='CB'?'en las seis filas más próximas a la portería propia':'en todo el campo')+'. La comparación incluye el partido completo y no modifica la muestra. — Sin registro.</small>';
+  return '<div class="pairpanel">'+header+(d.check?'<small>Sin minutos asignados. Las acciones se muestran para comprobar la discrepancia.</small>':'')+cut+
+    [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
+}
+const priority=r=>r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 function render(){
   const state=Object.fromEntries(fields.map(k=>[k,$(k).value]).filter(([,v])=>v));
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams(state));
@@ -83,10 +105,10 @@ function render(){
   $('changes').innerHTML=changes.map((r,i)=>{
     const result=r.doc.signal?'<strong class="'+(r.doc.change?'ok':'pending')+'">'+esc(r.doc.verdict)+'</strong> · '+esc(r.origin)+'<br>':'';
     const initial=r.doc.unsided?'<small>Inicio en FotMob · '+label(r.t.slot)+' · Costado sin confirmar.</small>':r.doc.invertedStart?'<small>Inicio en FotMob · '+label(r.t.slot)+' · La secuencia reconstruida difiere de la alineación.</small>':'';
-    const content='<article>'+result+profile(r)+' · <a href="?mid='+r.mid+'">'+match(r.fixture)+'</a>'+initial+'<p class="hint">'+esc(r.doc.note)+'</p>'+bands(r)+'<div class="scroll">'+
+    const content='<article>'+result+profile(r)+' · <a href="?mid='+r.mid+'">'+match(r.fixture)+'</a>'+initial+'<p class="hint">'+esc(r.doc.note)+'</p>'+pairEvidence(r)+bands(r)+'<div class="scroll">'+
     table(['Tramo','Puesto','Min','Prog.','Área'],r.segments.map(([role,n,time,a,b,c,d])=>[time,roleTag(r,role),n,a+'/'+b,c+'/'+d]))+'</div><small>Completados / intentados · '+r.doc.sources.map((url,i)=>link(url,r.doc.video?'Vídeo '+clock(r.doc.starts[i]):'Crónica '+(i+1))).join(' · ')+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+(r.doc.article?' · '+link(r.doc.article,'Crónica'):'')+'</small></article>';
     if(changes.length<=4)return content;
-    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+(r.doc.signal?esc(r.doc.verdict)+' · ':'')+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
+    return '<details'+(i===0?' open':'')+'><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+(r.doc.check?'Cronología en conflicto · ':r.doc.line&&r.doc.change?'Cambio de perfil · ':'')+(r.doc.signal?esc(r.doc.verdict)+' · ':'')+r.segments.map(([k,n])=>label(k)+' '+n+'′').join(' → ')+'</span></summary>'+content+'</details>';
   }).join('')+
     (alerts.length?'<article><b class="pending">Cambios de banda por revisar</b><p class="hint">Indicios por periodos. Ningún minuto se documenta de forma automática.</p>'+alerts.map(r=>'<details><summary>'+esc(r.p.name)+' · '+match(r.fixture)+'<span>'+r.alert+'</span></summary>'+bands(r)+profile(r)+' · '+link(source(r)[0],'Acta')+' · '+link(source(r)[2],'Acciones')+'</details>').join('')+'</article>':'')+
     (!changes.length&&!alerts.length?'<p>Sin cambios documentados ni alertas de banda en esta muestra. Esto no acredita que se mantuviera el mismo puesto todo el partido.</p>':'');
@@ -101,8 +123,8 @@ for(const field of fields)$(field).onchange=()=>{
 };
 for(const [btn,step]of [['prev',-1],['next',1]])$(btn).onclick=()=>{page+=step;games();$('games').scrollIntoView({block:'start'});};
 $('csv').onclick=()=>{
- const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Resultado de la alerta','Puesto inicial FotMob']];
- for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
+ const body=[['ISL','Fecha','Local','Visitante','ID jugador','Jugador','Equipo','Puesto','Minutos','Evidencia','Tramo','Progresivos completados','Intentos progresivos','Al área completados','Intentos al área','Alerta de partido','Acta','Alineación','Acciones','Vídeo o crónica','Nota de revisión','Crónica complementaria','Instantes I-C-D por 15 min (partido)','Unidad revisada','Compañeros revisados (ID)','Sustitución de referencia','Instantes I-D por 15 min','Corte nominal','I-D antes y después','Control temporal','Resultado de la alerta','Puesto inicial FotMob']];
+ for(const r of rows)for(const [role,n,time,a,b,c,d]of r.segments)body.push([r.mid,r.fixture.date,r.fixture.h,r.fixture.a,r.p.pid,r.p.name,r.p.club,label(role),n,role==='ND'?'Pendiente':r.kind,time,a,b,c,d,r.alert||r.origin,...source(r),r.doc?.sources.join(' '),r.doc?.note,r.doc?.article,r.bins?.join(' '),r.doc?.line,r.doc?.peers?.join(' '),r.doc?.incident,r.doc?.split?.map(v=>v.join('/')).join(' '),r.doc?.cut,r.doc?.around?.map(v=>v.join('/')).join(' '),r.doc?.check?'Cronología en conflicto':'',r.doc?.verdict,r.t.slot?label(r.t.slot):'']);
  const csv=body.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

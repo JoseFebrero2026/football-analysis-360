@@ -36,3 +36,14 @@ test('Goa y alertas nuevas en móvil · sin confundir los indicios con minutos d
  assert.equal(await evaluate('document.querySelectorAll("#changes article").length'),3);
  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
 }));
+test('Centrales y pivotes · comparar sin añadir minutos de los compañeros',{skip:!chrome,timeout:60000},async()=>withPage('minutos-isl.html?status=swaps',async({send,evaluate,wait})=>{
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await wait('document.querySelectorAll(".pairpanel").length===3');
+ assert.equal(await evaluate('document.querySelectorAll(".pairpanel .pairrow").length'),9);
+ assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+ const stats='Array.from(document.querySelectorAll("#stats b"),e=>e.textContent.replaceAll(".","")).join(",")';
+ assert.equal(await evaluate(stats),'3,270,256,14');
+ await evaluate('document.querySelector("#status").value="conflict"; document.querySelector("#status").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate(stats),'3,96,0,96');
+ assert.equal(await evaluate('document.querySelectorAll("#changes td .ok").length'),0);
+}));
