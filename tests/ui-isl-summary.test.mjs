@@ -56,3 +56,10 @@ test('Equipos · media ponderada, tasa de victorias y sentido del ranking de gol
  assert.equal(defence.rows.every(a=>a.played===3),true);
  assert.equal(defence.rows[0].ga,Math.min(...defence.rows.map(a=>a.ga)));
 });
+import {accuracy} from '../fa360/isl-summary.js';
+test('Equipos · precisión ponderada por remates sin convertir ausencias en ceros',()=>{
+ const rows=[{home:true,match:{stats:{home_shots:8,home_target:2,away_shots:0,away_target:0}}},
+  {home:false,match:{stats:{away_shots:2,away_target:2,home_shots:0,home_target:0}}},
+  {home:false,match:{stats:{away_shots:2,home_shots:1,home_target:1}}}];
+ assert.deepEqual(accuracy(rows),{count:2,values:[40,null]});
+});

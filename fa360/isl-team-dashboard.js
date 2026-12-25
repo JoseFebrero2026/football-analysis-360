@@ -1,5 +1,5 @@
 import {currentTeam} from './isl-current-results-engine.js';
-import {record,compareClubs,production,pilotName,leagueOverview,clubs,clubIds} from './isl-summary.js?v=209d';
+import {accuracy,record,compareClubs,production,pilotName,leagueOverview,clubs,clubIds} from './isl-summary.js?v=209d';
 import {fixtures,localTime} from './isl-calendar.js';
 
 export async function enableTeams({make,one,tr,lang,link,option,day,labelled,crest,seasonPicker,loadReports,teamLink}){
@@ -30,7 +30,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   const model=leagueOverview(data);
   const t=currentTeam(model,club.value);
   if(!t){
-   active='';others=[];
+   active='';delete board.dataset.team;others=[];
    const choose=make('div',null,'fa-choose');
    for(const team of model.teams){
     const item=link('',teamLink(team.id,team.team));
@@ -52,7 +52,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   if(![...span.options].some(o=>o.value===scope))scope='all';
   span.value=scope;span.onchange=()=>{scope=span.value;draw();one('#fa-scope').focus({preventScroll:true})};
   picker.prepend(span);
-  const sample=record(t,scope);
+
   const tabs=make('div',null,'fa-subnav');
   function tab(id,label){
    const b=make('button',label);b.type='button';b.dataset.view=id;b.setAttribute('aria-pressed',String(id===view));
@@ -114,7 +114,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    if(mean!=null){const guide=make('b');guide.style.left=100*mean/max+'%';track.append(guide)}
    line.append(label,track,make('b',fmt(value)));parent.append(line);
   }
-  const accent='var(--club-primary)',neutral='#7893ae';
+  const accent='var(--club-accent)',neutral='#7893ae';
   function badge(a){
    const label=make('span');label.append(crest(a.team),make('span',a.team));return label;
   }
@@ -147,7 +147,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   const graph=make('div',null,'fa-curve'),canvas=make('div');
   const svg=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
   const line=svg('svg'),path=svg('polyline'),dots=[],width=r.played*56;
-  canvas.style.minWidth=width+'px';canvas.style.gridTemplateColumns='repeat('+r.played+',1fr)';
+  canvas.style.minWidth=(48*r.played)+'px';canvas.style.gridTemplateColumns='repeat('+r.played+',1fr)';
   line.setAttribute('viewBox','0 0 '+width+' 120');line.setAttribute('preserveAspectRatio','none');line.setAttribute('aria-hidden','true');
   line.append(path);canvas.append(line);
   let total=0;
@@ -155,7 +155,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    total+=points;
    const x=i*56+28,y=108-84*total/Math.max(1,r.points);dots.push(x+','+y);
    const circle=svg('circle');for(const [k,v] of Object.entries({cx:x,cy:y,r:3}))circle.setAttribute(k,v);line.append(circle);
-   const item=link('',m.source_url);item.className='fa-game';
+   const item=link('',m.source_url);item.target='_blank';item.rel='noopener noreferrer';item.className='fa-game';
    item.title=day(m.date)+' · '+m.home+' '+m.home_goals+'–'+m.away_goals+' '+m.away+' · '+points+' '+pointsLabel();
    const n=make('span',total);n.style.top=(y-23)+'px';
    const score=make('b',m.home_goals+'–'+m.away_goals);score.dataset.points=points;
@@ -163,14 +163,19 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    item.setAttribute('aria-label',item.title+' · '+total+' '+pointsLabel());canvas.append(item);
   });
   function pointsLabel(){return titles.ppg.split(' /')[0]}
-  path.setAttribute('points',dots.join(' '));graph.append(canvas);result.out.append(graph);graph.scrollLeft=graph.scrollWidth;
+  path.setAttribute('points',dots.join(' '));graph.append(canvas);result.out.append(graph);
   const output=card(tr('Producción por partido','Output per match','Production par match','Werte pro Spiel','الإنتاج لكل مباراة'));
   const sides=[tr('A favor','For','Pour','Für','له'),tr('En contra','Against','Contre','Gegen','عليه')];
   const metrics={shots:tr('Remates','Shots','Tirs','Schüsse','التسديدات'),target:tr('A puerta','On target','Cadrés','Aufs Tor','على المرمى'),corners:tr('Córneres','Corners','Corners','Ecken','الركنيات')};
   for(const [key,label] of Object.entries(metrics)){
-   const {count,values}=production(sample.games,key);
-   output.out.append(make('h4',label+' · '+count+'/'+sample.played+' PJ'));
+   const {count,values}=production(r.games,key);
+   output.out.append(make('h4',label+' · '+count+'/'+r.played+' PJ'));
    values.forEach((v,i)=>bar(output.out,make('span',sides[i]),v,Math.max(1,...values),i?neutral:accent));
+  }
+  const precision=accuracy(r.games);
+  if(precision.count){
+   output.out.append(make('h4',tr('Remates a puerta','Shot accuracy','Tirs cadrés','Schussgenauigkeit','دقة التسديد')+' % · '+precision.count+'/'+r.played+' PJ'));
+   precision.values.forEach((v,i)=>bar(output.out,make('span',sides[i]),v,100,i?neutral:accent));
   }
   if(!state.data)output.out.append(make('small',tr('N/D · Las actas de goles no incluyen remates ni córneres','N/A · Goal reports omit shots and corners','N/D · Tirs et corners absents','k. A. · Schüsse und Ecken fehlen','بيانات التسديدات والركنيات غير متاحة')));
   if(view==='performance'){

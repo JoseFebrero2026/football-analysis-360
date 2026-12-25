@@ -22,6 +22,16 @@ for(const [page,area] of [['presentacion-csu14','home'],['estadisticas-isl','com
     await fs.writeFile('warehouse-qa/csu16-'+area+'-'+width+'.png',Buffer.from(shot.data,'base64'));
     assert.ok(await evaluate('Array.from(document.querySelectorAll("[data-area]")).every(a=>a.getBoundingClientRect().right<=innerWidth+1&&a.getBoundingClientRect().left>=-1)'),String(width));
    }
+   if(area==='competition'){
+    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    const pos=await evaluate('(()=>{const tab=document.querySelector("[data-view=calendar]");tab.scrollIntoView({block:"center",behavior:"instant"});const r=tab.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pos]});
+    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await wait('document.querySelectorAll(".fa-calendar select").length===2');
+    await evaluate('(()=>{const s=document.querySelector(".fa-calendar select");s.value="Europe/Madrid";s.dispatchEvent(new Event("change"))})()');
+    assert.equal(await evaluate('document.querySelector(".fa-calendar select").value'),'Europe/Madrid');
+    await evaluate('document.querySelector("[data-view=summary]").click()');
+   }
    await evaluate('(()=>{const s=document.querySelector("fa-language").shadowRoot.querySelector("select");s.value="ar";s.dispatchEvent(new Event("change"))})()');
    if(area==='competition'){
     assert.equal(await evaluate('document.querySelector(".fa-plot-select").value'),'505');

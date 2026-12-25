@@ -54,3 +54,12 @@ export function compareClubs(teams,metric,scope){
  rows.forEach((r,i)=>{r.position=i&&r[metric]===rows[i-1][metric]?rows[i-1].position:i+1});
  return {rows,mean,max:Math.max(1,...rows.map(r=>r[metric]))};
 }
+// Paired coverage for both clubs. Use attempts, not appearances, as denominator.
+export function accuracy(games){
+ const complete=games.filter(({match:{stats:s}})=>['home','away'].every(side=>{
+  const shots=s?.[side+'_shots'],target=s?.[side+'_target'];
+  return Number.isSafeInteger(shots)&&Number.isSafeInteger(target)&&shots>=target&&target>=0;
+ }));
+ const shots=production(complete,'shots'),targets=production(complete,'target');
+ return {count:complete.length,values:shots.values.map((n,i)=>n?100*targets.values[i]/n:null)};
+}
