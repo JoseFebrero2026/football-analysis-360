@@ -23,7 +23,7 @@ test('La entrada de la sala incluye los equipos del catálogo y las cuatro rutas
  const clubs=JSON.parse(read('data/verified/isl-streams.json')).matches.flatMap(m=>[m.home,m.away]);
  const menu=room.match(/<select id="team"[^>]*>(.*?)<\/select>/s)[1];
  assert.deepEqual([...menu.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]),[...new Set(clubs)].sort());
- for(const link of ['videoteca-abp.html?view=goals','videoteca-abp.html?kind=FromCorner','videoteca-abp.html?view=abp','partidos-isl.html?view=full']){
+ for(const link of ['videoteca-abp.html?source=local&amp;view=goals','videoteca-abp.html?source=local&amp;kind=FromCorner','videoteca-abp.html?source=local&amp;view=abp','partidos-isl.html?view=full&amp;source=local']){
   assert.ok(room.includes('rel="noopener" href="'+link+'"'));
  }
 });
