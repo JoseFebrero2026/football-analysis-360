@@ -53,3 +53,6 @@
  .fa-tactics .ft-grid{grid-template-columns:1fr 1fr}
  .fa-tactics button{display:none}
 }
+.fa-tactics .ft-tools .ft-picker{width:min(100%,355px);text-overflow:ellipsis}
+.fa-tactics .ft-tools>select{min-height:42px}
+@media(max-width:950px){.fa-tactics .ft-tools>small{flex-basis:100%;order:3}}

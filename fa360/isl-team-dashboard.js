@@ -21,6 +21,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
  const initial=new URLSearchParams(location.search);
  let fallback,active='',scope=initial.get('range')||'all',view=initial.get('view')==='tactics'?'tactics':'summary',metric='ppg',others=[];
  const fieldState={};
+ let fixtureDay=initial.get('matchDate');
  const shortDate=d=>new Intl.DateTimeFormat(lang(),{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(d));
  const fmt=n=>n==null?'N/D':n.toLocaleString(lang(),{minimumFractionDigits:2,maximumFractionDigits:2});
  function draw(){
@@ -41,7 +42,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    board.append(choose);return;
   }
   if(t.id!==active){
-   if(active&&!['all','5','3','1'].includes(scope))scope='all';
+   if(active){fixtureDay=null;if(!['all','5','3','1'].includes(scope))scope='all'}
    fieldState.player=null;
    others=model.teams.filter(a=>a.id!==t.id).slice(0,2).map(a=>a.id);
    active=t.id;
@@ -52,13 +53,19 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   span.append(option(tr('Todos los partidos','All matches','Tous les matchs','Alle Spiele','جميع المباريات'),'all'));
   for(const n of ['5','3','1'])span.append(option(tr('Últimos','Last','Derniers','Letzte','آخر')+' '+n,n));
   for(const g of [...t.games].reverse())span.append(option(shortDate(g.match.date)+' · '+g.opponent,g.match.id));
+  if(fixtureDay){
+   const matching=t.games.filter(g=>g.match.date===fixtureDay);
+   if(matching.length===1)scope=matching[0].match.id;
+  }
   if(![...span.options].some(o=>o.value===scope))scope='all';
-  span.value=scope;span.onchange=()=>{scope=span.value;draw();one('#fa-scope').focus({preventScroll:true})};
+  fixtureDay=t.games.find(g=>g.match.id===scope)?.match.date;
+  span.value=scope;span.onchange=()=>{fixtureDay=null;scope=span.value;draw();one('#fa-scope').focus({preventScroll:true})};
   picker.prepend(span);
   const url=new URL(location.href);
   if(view==='tactics')url.searchParams.set('view',view);
   else if(url.searchParams.get('view')==='tactics')url.searchParams.delete('view');
-  if(scope!=='all')url.searchParams.set('range',scope);else url.searchParams.delete('range');
+  if(fixtureDay)url.searchParams.set('matchDate',fixtureDay);else url.searchParams.delete('matchDate');
+  if(!fixtureDay&&scope!=='all')url.searchParams.set('range',scope);else url.searchParams.delete('range');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 
 
@@ -96,8 +103,13 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   function tacticalStudy(){
    const fields=make('section',null,'fa-tactics');
    board.append(fields);
+   const chooseMatch=id=>{
+    if(!fields.isConnected||!t.games.some(g=>g.match.id===id))return;
+    scope=id;fixtureDay=null;view='tactics';draw();
+    one('.fa-tactics')?.scrollIntoView({block:'start'});
+   };
    import('./isl-team-fields.js?v=209e').then(({showTactics})=>{
-    if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games},{tr,lang,day},fieldState);
+    if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games,chooseMatch},{tr,lang,day},fieldState);
    }).catch(()=>{fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
   }
   if(view==='tactics'){tacticalStudy();return}

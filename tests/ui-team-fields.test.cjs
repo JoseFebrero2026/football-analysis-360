@@ -11,15 +11,16 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   const fixture=await evaluate('[...document.querySelector("#fa-scope").options].find(o=>o.textContent.includes("Kerala Blasters"))?.value');
   assert.ok(fixture);await change('#fa-scope',fixture);await ready('496');
   assert.equal(await evaluate('document.querySelectorAll("[data-field=for] [data-shot]").length>0'),true);
+  assert.equal(await evaluate('document.querySelectorAll("[data-field=passes] g[data-player]").length'),11);
   await evaluate('document.querySelector("[data-field=for] [data-shot]").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}))');
   assert.match(await evaluate('document.querySelector("[data-field=for] .ft-detail").textContent'),/xG/);
   await evaluate('document.querySelector("[data-field=for] button").click()');
   assert.equal(await evaluate('document.querySelectorAll("dialog[open] svg").length'),1);
   await evaluate('document.querySelector("dialog[open] button").click()');
   await wait('!document.querySelector(".ft-dialog")');
-  await change('.ft-tools select','corner');
-  assert.equal(await evaluate('document.querySelector(".ft-tools select").value'),'corner');
-  await change('.ft-tools select','all');
+  await change('.ft-tools select:last-child','corner');
+  assert.equal(await evaluate('document.querySelector(".ft-tools select:last-child").value'),'corner');
+  await change('.ft-tools select:last-child','all');
   await fs.mkdir('warehouse-qa',{recursive:true});
   for(const width of [1366,1024,390]){
    await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:768,mobile:width===390,deviceScaleFactor:1});
@@ -37,5 +38,10 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await change('#currentClub','FC GOA');await ready('496');
   await change('#fa-scope','1');await ready('496');
   assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),0);
+  const latest=await evaluate('document.querySelector(".ft-picker").options[1].value');
+  await change('.ft-picker',latest);await ready('496');
+  assert.equal(await evaluate('document.querySelectorAll(".fa-tactics svg").length'),6);
+  assert.equal(await evaluate('new URL(location.href).searchParams.get("matchDate")'),'2026-12-09');
+  assert.equal(await evaluate('document.querySelector("#fa-scope").value'),latest);
  },'const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
 });

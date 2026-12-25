@@ -74,6 +74,13 @@ function paintNetwork(title,network,player,selectPlayer){
  const nodes=new Map(network.nodes.map(n=>[n.id,n]));
  const rows=network.links.filter(e=>!player||e.from===player||e.to===player).sort((a,b)=>b.count-a.count);
  const links=rows.slice(0,player?32:26),maximum=links[0]?.count||1;
+ // Include at least one measured link for each located participant, even
+ // when the goalkeeper is missing from the strongest connections.
+ if(!player)for(const node of nodes.values()){
+  if(links.some(e=>e.from===node.id||e.to===node.id))continue;
+  const best=rows.find(e=>e.from===node.id||e.to===node.id);
+  if(best)links.push(best);
+ }
  const placed=[];
  // Keep true origins anchored. Only separate overlapping number labels.
  const xy=n=>[10.5*n.x,6.8*(100-n.y)];
@@ -83,7 +90,7 @@ function paintNetwork(title,network,player,selectPlayer){
    'stroke-width':3+16*edge.count/maximum,opacity:.83,'stroke-linecap':'round'});
   line.append(svg('title',{},nodes.get(edge.from).name+' → '+nodes.get(edge.to).name+' · '+edge.count));root.append(line);
  }
- const ids=new Set(links.flatMap(e=>[e.from,e.to]));if(player)ids.add(player);
+ const ids=player?new Set([player,...links.flatMap(e=>[e.from,e.to])]):new Set(nodes.keys());
  for(const id of ids){
   const n=nodes.get(id),[x,y]=xy(n);
   let a=x,b=y;
@@ -125,6 +132,16 @@ export async function showTactics(host,input,{tr,lang,day},state){
  if(m.failed)host.append(html('p',tr('Ha fallado la verificación de alguna fuente.','Some evidence failed verification.','Source non vérifiée.','Quelle nicht bestätigt.','تعذر التحقق من بعض المصادر.')),retry());
  const selectors=html('div',null,'ft-tools');
  host.append(selectors,grid);
+ if(m.documented.length){
+  const prompt=tr('Partidos con campogramas','Matches with maps','Matchs avec cartes','Spiele mit Feldkarten','مباريات مع خرائط');
+  const list=pick(prompt,[['',prompt+' · '+m.documented.length],...m.documented.map(r=>[r.id,day(r.date)+' · '+r.home+' – '+r.away])],id=>{
+   if(id)input.chooseMatch(id);
+  });
+  list.className='ft-picker';
+  const current=m.documented.find(r=>input.games.length===1&&input.games[0].match.id===r.id);
+  if(current)list.value=current.id;
+  selectors.prepend(list);
+ }
  const cards={};
  function card(key,title,count){
   const c=html('article',null,'fa-card ft-card');c.dataset.field=key;cards[key]=c;
@@ -171,6 +188,8 @@ export async function showTactics(host,input,{tr,lang,day},state){
    const tally=rows.filter(e=>e.goal&&!e.ownGoal).length;
    const total=rows.reduce((s,e)=>s+e.xg,0);
    const meta=html('p',rows.length+' '+filterLabel.toLocaleLowerCase(lang())+' · '+tally+' '+goals+' · '+format(total,2)+' xG');
+   const credited=groups[1-i].events.filter(e=>e.ownGoal&&e.goal).length;
+   if(events.value==='all'&&credited)meta.append(' · +'+credited+' '+tr('en propia puerta','own goal','c. s. c.','Eigentor','هدف عكسي'));
    const initial=tr('Ver rematador y minuto','Shooter and minute','Tireur et minute','Schütze und Minute','المسدد والدقيقة');
    const options=[['',initial]],markers=new Map();let outside=0;
    const explain=(e)=>{
@@ -212,7 +231,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
  const n=m.passing,net=card('passes',networkTitle,n.matchIds.length);
  if(n.available){
   const names=new Map(n.nodes.map(p=>[p.id,p.name]));
-  const player=pick(networkTitle,[['',tr('Conexiones principales','Top connections','Liens principaux','Häufigste Verbindungen','أبرز الروابط')],...n.nodes.map(p=>[p.id,p.name])],draw);
+  const player=pick(networkTitle,[['',tr('Conexiones principales','Top connections','Liens principaux','Häufigste Verbindungen','أبرز الروابط')],...n.nodes.map(p=>[p.id,(p.shirt==null?'':p.shirt+' · ')+p.name])],draw);
   const chart=html('div'),info=html('div',null,'ft-net-info');
   function draw(id){
    player.value=id;
@@ -228,7 +247,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
    });
    info.replaceChildren(summary,details);
   }
-  net.append(html('p',format(n.totalPasses)+' · '+tr('Hasta el primer cambio','Until first substitution','Avant le premier changement','Bis zum ersten Wechsel','حتى أول تبديل')),chart,player,info);
+  net.append(html('p',format(n.totalPasses)+' '+tr('pases','passes','passes','Pässe','تمريرة')+' · '+tr('Hasta el primer cambio','Until first substitution','Avant le premier changement','Bis zum ersten Wechsel','حتى أول تبديل')),chart,player,info);
   draw('');
  }
  const laneTitle=tr('Carriles del último tercio','Final-third lanes','Couloirs du dernier tiers','Letztes Drittel','قنوات الثلث الأخير');
@@ -249,7 +268,8 @@ export async function showTactics(host,input,{tr,lang,day},state){
   function draw(key){
    const p=players.find(p=>p.key===key)||players[0];choose.value=p.key;
    state.player=p.key;
-   cards.individual.querySelector('.ft-count').textContent=p.matchIds.length+'/'+pitchCount;
+   const count=cards.individual.querySelector('.ft-count');
+   count.textContent=p.matchIds.length+'/'+pitchCount;count.dataset.partial=String(p.matchIds.length<pitchCount);
    paintActivity(body,person,p);
   }
   personal.append(body,choose);draw(state.player);
@@ -258,7 +278,8 @@ export async function showTactics(host,input,{tr,lang,day},state){
  sources.append(html('summary',tr('Partidos, fuentes y alcance','Fixtures, sources and scope','Matchs, sources et portée','Spiele, Quellen und Umfang','المباريات والمصادر والنطاق')+' · PitchAPI · '+pitchCount+' PJ'));
  sources.append(html('p',tr('Los nodos marcan el origen medio de pases completados hasta el primer cambio. El grosor indica frecuencia. Los mapas cuentan acciones con balón, sin seguimiento posicional.','Nodes show mean completed-pass origins up to the first substitution. Width encodes frequency. Maps count on-ball actions, without tracking.','Origines moyennes des passes réussies avant le premier changement. Épaisseur selon la fréquence. Cartes des actions avec ballon.','Mittlere Passursprünge bis zum ersten Wechsel. Dicke nach Häufigkeit. Ballaktionen ohne Tracking.','متوسط بداية التمريرات المكتملة حتى التبديل الأول. السماكة للتكرار والخرائط لحركة الكرة.')));
  for(const row of m.covered){
-  const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');a.href=row.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
+  const a=html('a',day(row.date)+' · '+row.home+' – '+row.away+' ↗');
+  a.href=row.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';
   const line=html('div');
   line.append(a,html('span',activity+' '+(row.grid?'✓':'N/D')),html('span',filterLabel+' / '+networkTitle+' '+(row.spatial?'✓':'N/D')));sources.append(line);
  }

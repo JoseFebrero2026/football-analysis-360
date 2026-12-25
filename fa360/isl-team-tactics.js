@@ -54,9 +54,23 @@ export function compose({selection,mapCatalog,studyCatalog,mapEvidence,advanced}
  result.lanes=lanes?.total?{counts:lanes.counts.slice().reverse(),total:lanes.total}:null;
  result.covered=selection.matches.map(row=>{
   const spatial=advanced?.matches.find(m=>m.date===row.date&&m.home.id===row.homeId&&m.away.id===row.awayId);
-  return {...row,grid:result.heat.matchIds.includes(row.mapId),spatial:!!spatial&&result.shotsFor.matchIds.includes(spatial.id)};
+  const verified=!!spatial&&result.shotsFor.matchIds.includes(spatial.id);
+  return {...row,grid:result.heat.matchIds.includes(row.mapId),spatial:verified,
+   sourceUrl:verified?spatial.sourceUrl:row.map?.provenance?.sourceUrl||row.sourceUrl};
  });
  return result;
+}
+// Offer documented alternatives explicitly. A late result without coordinates
+// stays selected until the analyst chooses a different match.
+export function documentedFixtures(input,mapCatalog,advanced){
+ if(!advanced||!mapCatalog)return [];
+ return input.results.matches.filter(r=>{
+  if(![String(r.home_id),String(r.away_id)].includes(input.team))return false;
+  const m=advanced.matches.find(item=>item.date===r.date&&item.home.id===String(r.home_id)&&item.away.id===String(r.away_id));
+  if(!m||m.score[0]!==r.home_goals||m.score[1]!==r.away_goals||r.sourceMatchId&&r.sourceMatchId!==m.id)return false;
+  return mapCatalog.matches.some(entry=>entry.id===m.id&&entry.date===m.date&&entry.providerMatchId===m.providerMatchId&&
+   entry.teams[0].islClubId===m.home.id&&entry.teams[1].islClubId===m.away.id&&entry.score.every((v,i)=>v===m.score[i]));
+ }).sort((a,b)=>b.date.localeCompare(a.date));
 }
 export async function loadTactics(input){
  const optional=p=>p.catch(()=>null);
@@ -73,6 +87,7 @@ export async function loadTactics(input){
  });
  const resolved=await Promise.allSettled(jobs);
  const model=compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
+ model.documented=documentedFixtures(input,mapCatalog,advanced);
  model.failed=!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
  return model;
 }
@@ -88,5 +103,5 @@ export function shotPoint(event){
 }
 export function fullStudy(selection,language){
  return './analisis-partidos.html?'+new URLSearchParams({league:selection.competition,season:selection.season,team:selection.teamName,
-  mode:selection.mode,matches:selection.matchKeys.join(','),lang:language});
+  studyFrom:'piloto-isl',mode:selection.mode,matches:selection.matchKeys.join(','),lang:language});
 }
