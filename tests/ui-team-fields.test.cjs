@@ -126,3 +126,36 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   assert.ok(await evaluate('document.querySelector(".fr-list [data-review=classified]").textContent.includes("Rahul")'));
  },'window.addEventListener("fa-tactics-error",e=>window.qaError=e.detail);const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
 });
+
+test('CSU16 · vídeo local aislado, decisión compartida y desconexión al cambiar de partido',{skip:!chrome,timeout:65000},async()=>{
+ await withPage('revision-isl.html?event=194653-4&lang=es',async({wait,evaluate,send})=>{
+  await wait('document.querySelector("#event")?.value==="194653-4"');
+  assert.equal(await evaluate('document.querySelectorAll("iframe,video[src]").length'),0);
+  assert.match(await evaluate('document.querySelector("#cue").textContent'),/0:21:50/);
+  assert.match(await evaluate('document.querySelector("#timeline").textContent'),/BHUTIA/);
+  await send('Emulation.setDeviceMetricsOverride',{width:1152,height:850,deviceScaleFactor:1,mobile:false});
+  await fs.mkdir('warehouse-qa',{recursive:true});
+  const snap=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
+  await fs.writeFile('warehouse-qa/csu16-review.png',Buffer.from(snap.data,'base64'));
+  // Synthetic 32px VP8 fixture, 900s. Too short to seek to this broadcast cue.
+  const sample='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';
+  await evaluate(`(()=>{
+   const data=new DataTransfer(),input=document.querySelector('#file');
+   data.items.add(new File([Uint8Array.from(atob("${sample}"),x=>x.charCodeAt(0))],"demo.webm",{type:"video/webm"}));
+   input.files=data.files;input.dispatchEvent(new Event('change'));
+  })()`);
+  await wait('document.querySelector("video").duration===900');
+  assert.ok(await evaluate('document.querySelector("video").src.startsWith("blob:")'));
+  await evaluate('document.querySelector("#same").click();document.querySelector("#start").click()');
+  assert.equal(await evaluate('document.querySelector("#seek").disabled'),true);
+  assert.match(await evaluate('document.querySelector("#notice").textContent'),/0:00:30/);
+  await evaluate('document.querySelector("#review").value="no";document.querySelector("#review").dispatchEvent(new Event("change"))');
+  assert.equal(await evaluate('localStorage.getItem("fa360.isl.26-27.review.194653-4")'),'no');
+  await evaluate('document.querySelector("#forward").click()');
+  assert.ok(await evaluate('document.querySelector("video").src.startsWith("blob:")&&document.querySelector("#play").disabled'));
+  await evaluate('document.querySelector("#game").selectedIndex=0;document.querySelector("#game").dispatchEvent(new Event("change"))');
+  assert.equal(await evaluate('document.querySelectorAll("video[src],iframe").length'),0);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:840,deviceScaleFactor:1,mobile:true});
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+ });
+});

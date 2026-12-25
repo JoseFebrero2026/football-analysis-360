@@ -117,10 +117,13 @@ function refLink(url,text){
  const a=html('a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 function appendReplay(host,m,match,tr){
- const url=replayLink({replay:m.review.replays.get(match)},new URLSearchParams(location.search).get('source')==='local');
+ const url=replayLink({replay:m.review.replays.get(match)},true);
  if(url)host.append(' ',refLink(url,tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة')));
 }
+let reviewListener;
 function transitionList(m,tr,day){
+ reviewListener?.abort();
+ reviewListener=new AbortController();
  const area=html('section',null,'fr-review'),tools=html('div',null,'fr-tools'),list=html('div',null,'fr-list');
  const all=tr('Ambas fases','Both phases','Deux phases','Beide Phasen','المرحلتان');
  const attack=tr('Ofensiva','Attacking','Offensive','Offensiv','هجومية'),defence=tr('Defensiva','Defending','Défensive','Defensiv','دفاعية');
@@ -154,7 +157,6 @@ function transitionList(m,tr,day){
   'PitchAPI qualifie uniquement le tir. Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
   'Berichte belegen Konter. PitchAPI klassifiziert nur den Abschluss. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
   'التقارير تؤكد المرتدات. يصنف PitchAPI التسديدة فقط. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
- const local=new URLSearchParams(location.search).get('source')==='local';
  const replayTitle=tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة');
  const pitchTitle=tr('Ver en campo','Show on pitch','Voir sur le terrain','Auf dem Feld','عرض على الملعب');
  const legend=tr('Reloj del acta · Ubicaciones aproximadas. No se deduce dónde se perdió o recuperó el balón.',
@@ -163,6 +165,9 @@ function transitionList(m,tr,day){
   'Spielzeit · Ungefähre Positionen. Ort des Ballwechsels unbekannt.',
   'توقيت المباراة · المواقع تقريبية وموضع استرجاع الكرة غير محدد.');
  const key=r=>'fa360.isl.26-27.review.'+r.key;
+ window.addEventListener('storage',e=>{
+  if(area.isConnected&&e.key?.startsWith('fa360.isl.26-27.review.'))show();
+ },{signal:reviewListener.signal});
  function tag(r){
   if(r.source)return 'src';
   if(r.classified)return 'classified';
@@ -203,7 +208,7 @@ function transitionList(m,tr,day){
      try{localStorage.setItem(key(r),v);show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
     });select.value=tag(r);line.append(select);
    }
-   const url=replayLink(r,local);
+   const url=replayLink(r,true);
    if(url)line.append(refLink(url,replayTitle+' · '+matchTime(r.end[3])));
    const points=reviewPoints(r,m.teamId);
    if(points.some(Boolean)){
@@ -227,6 +232,10 @@ function transitionList(m,tr,day){
      toggle.textContent=tr('Cerrar campo','Hide pitch','Masquer','Schließen','إغلاق');
     });
     toggle.setAttribute('aria-expanded','false');line.append(toggle);
+   }
+   if(!r.source&&!isShot(r.end[2])){
+    const q=new URLSearchParams({event:r.key,lang:document.documentElement.lang||'es'});
+    line.append(refLink('./revision-isl.html?'+q,tr('Revisar vídeo local','Review local video','Vidéo locale','Lokales Video','مراجعة فيديو محلي')));
    }
    list.append(line);
   }

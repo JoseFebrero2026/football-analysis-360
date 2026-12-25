@@ -30,14 +30,14 @@ const analysisLabels = [
   ['Análisis de equipos','Team analysis','Analyse des équipes','Teamanalyse','تحليل الفرق'],
   ['Análisis de jugadores','Player analysis','Analyse des joueurs','Spieleranalyse','تحليل اللاعبين']
 ];
-export function navigation({league,season,lang='es',home=false,source}={}){
+export function navigation({league,season,lang='es',home=false}={}){
   // Non-ISL projects continue to use league-project-catalog.js.
   if(league!=='IND_1_super-league'||season!=='2026/27')return [];
   const locale=String(lang).toLowerCase().split('-')[0];
   const index=Math.max(0,languages.indexOf(locale));
   return islAreas.map(({key,href,labels},i)=>{
     const params=new URLSearchParams({lang:languages[index]});
-    if(key==='library'&&source==='local')params.set('source','local');
+    if(key==='library')params.set('source','local');
     const [file,fragment]=href.split('#');
     return {key, text:(home&&analysisLabels[i]||labels)[index],
       href:file+'?'+params.toString()+(fragment?'#'+fragment:'')};

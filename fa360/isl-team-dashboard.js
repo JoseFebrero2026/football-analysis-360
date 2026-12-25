@@ -79,7 +79,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   tab('performance',tr('Rendimiento','Performance','Performance','Leistung','الأداء'));
   tab('tactics',tr('Táctica','Tactics','Tactique','Taktik','التكتيك'));
   const video=new URLSearchParams({team:t.team,lang:lang()});
-  if(new URLSearchParams(location.search).get('source')==='local')video.set('source','local');
+  video.set('source','local');
   tabs.append(link(tr('Plantilla','Squad','Effectif','Kader','التشكيلة')+' ↗','./directorio-jugadores.html?'+new URLSearchParams({squad:t.team,lang:lang()})+'#islCurrentPlayers'),
    link(tr('Balón parado','Set pieces','Phases arrêtées','Standards','الكرات الثابتة')+' ↗','./videoteca-abp.html?'+video));
   tab('compare',tr('Comparativa de rivales','Opponent comparison','Comparaison des adversaires','Gegnervergleich','مقارنة المنافسين'));
@@ -108,7 +108,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
     scope=id;fixtureDay=null;view='tactics';draw();
     one('.fa-tactics')?.scrollIntoView({block:'start'});
    };
-   import('./isl-team-fields.js?v=209i').then(({showTactics})=>{
+   import('./isl-team-fields.js?v=209j').then(({showTactics})=>{
     if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games,chooseMatch},{tr,lang,day},fieldState);
    }).catch(error=>{console.error(error);fields.dispatchEvent(new CustomEvent('fa-tactics-error',{bubbles:true,detail:error.stack}));fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
   }
