@@ -189,3 +189,25 @@ El primer relevo de la pareja cierra el segmento documentado. Continúan sin pue
 **Vídeo.** La [sala local](../sala-isl.html) admite archivos autorizados del dispositivo y cortes de hasta 30 s. Solo reproduce objetos locales y no intenta sustituir un archivo ausente por YouTube. El guion JSON contiene nombre y tamaño del archivo, título y límites, sin vídeo. Requiere comprobar que el montaje sea el mismo al volver a vincular. En la videoteca normal se para la secuencia antes de saltar de un corte local a YouTube. La publicidad ya incluida en una grabación se puede excluir manualmente al marcar los tiempos. Esta función no otorga derechos de acceso ni modifica la publicidad de YouTube.
 
 **Córneres.** Siguen pendientes [194653/135 y 194679/151](../progresion-isl.html#corners). En 540 anotaciones que excluyen 45′, 90′ y añadido, la única pareja a un segundo para el mismo equipo, partido y parte es 135/20. Entre las 53 anotaciones de añadido explícito hay tres sin lanzador, incluida la 151. Estas dos submuestras no agotan el acta. Se mantienen 596 registros y 594 ventanas de vídeo. Las referencias de revisión no se convierten en saques.
+
+## Revisión j · 25 de diciembre de 2026
+
+La navegación presenta la Indian Super League por su nombre. Se conserva la ruta histórica de equipos para mantener los enlaces de los informes. La barra de navegación ofrece español, inglés, francés, alemán y árabe. La selección se guarda en el navegador. La sala local aislada recibe el idioma por URL y no escribe en almacenamiento. El catálogo cubre los controles principales, la navegación, los puestos y la nueva analítica. Algunos textos de metodología, comentarios de partidos, archivos históricos, informes PDF y mensajes de proveedores se conservan en su idioma de origen. La orientación árabe respeta el sentido de los gráficos de campo.
+
+### Analítica avanzada
+
+La [comparación](../analitica-avanzada.html) exige una posición documentada y un mismo sistema de inicio de FotMob. Se calcula la tasa como 90 por la suma de aciertos dividida por la suma de minutos del mismo conjunto de tramos. Cada futbolista pesa una vez en la mediana. Las apariciones de cada futbolista se cuentan una vez por partido. El enlace a la ficha conserva los filtros de sistema, puesto y localía. La muestra excluye porteros y minutos pendientes. Los puestos centrales sin costado propio tienen su grupo separado. El sistema inicial contextualiza el partido y puede cambiar después.
+
+### Minutos
+
+Se revisaron 36 participaciones de 26 futbolistas en 18 partidos de 10 clubes. La selección suma 2.341 minutos, de los cuales los 85 primeros de Fanai ya se habían acreditado. Avance neto de 2.256, con 43.402 de 122.745 minutos documentados. Quedan 79.343 pendientes. Los 10 suplentes revisados suman 266 minutos, incluidos en ese avance. Se conservan las 45 permutas o cambios previos. No se suma una permuta por un relevo entre dos jugadores.
+
+Se contrastaron alineaciones, cambios, lado de intervención, saques de banda de los laterales, profundidad relativa respecto de un compañero y muestras de la retransmisión. Se exigieron al menos 10 instantes de juego abierto, un 80 % en la mitad lateral correspondiente y un mínimo del 60 % por bloque con tres instantes o más. Para los atacantes y medios de banda se exigieron además tres instantes en las tres franjas más cercanas a la portería contraria. Los saques de los laterales se contrastaron en el mismo costado. Las observaciones describen una función predominante, no una posición continua sin balón.
+
+El relevo de Iriondo por Wangjam a los 84 min 51 s en el partido 194642 permite documentar el cierre de Fanai como medio defensivo. Los registros interiores son 14 de 16 y 18 de 19 respectivamente. Los cinco minutos añadidos a la muestra de Fanai no aumentan sus minutos oficiales. Siguen abiertos los 39 minutos de Assisi, Puitea, Rashid y Salou tras los otros cuatro relevos de la revisión anterior.
+
+### Grabaciones y córneres
+
+La sección de [acceso](../videoteca-abp.html?panel=access) permite exportar por separado una relación de partidos sin grabación local vinculada y dos intervalos de comprobación por reloj de juego. Se cotejan las 62 referencias de emisión con el acta por fecha y equipos. Estos enlaces no constituyen autorización para descargar ni redistribuir una emisión. La web no envía solicitudes ni almacena grabaciones.
+
+En el acta del 194653, los OID 19–23 ordenan dos registros consecutivos de córner, el remate de Ramon, un córner y el remate de Emmanuel. En el 194679 los OID 148–151 corresponden al tiro de Ortiz, la anotación de córner, una falta de Aburjania y el centro de Rahim. El orden no permite demostrar un golpeo. Se mantienen ambos casos abiertos y las 594 ventanas de 596 anotaciones.

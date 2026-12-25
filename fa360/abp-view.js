@@ -1,5 +1,5 @@
-import {draft,bindClips} from './isl-clip-request.js?v=20261225i';
-import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25i";
+import {draft,bindClips,requestInventory} from './isl-clip-request.js?v=20261225j';
+import {matchesKind,recordingBatch,pendingCorners,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25j";
 import {browserCopy} from "./browser-link.js";
 import {rivalsAvailable,selectRivalSampleFixtures} from "./isl-dynamic-rival-report-engine.js?v=20261217-league1";
 import {CURRENT_RESULTS_URLS,validateCurrentResults} from "./isl-current-results-engine.js";
@@ -659,7 +659,7 @@ async function init(){
   for(const frame of $("pendingReview").querySelectorAll("iframe"))frame.remove();
   const cuts=queue.filter(r=>r.local?.file).map(r=>({file:r.local.file,title:fixture(r.match)+" · "+label(r),a:r.times[0],b:r.times[1],length:r.local.duration}));
   const frame=document.createElement("iframe");
-  frame.title="Sala local ISL";frame.src="./sala-isl.html";
+  frame.title="Sala local ISL";frame.src="./sala-isl.html?lang="+document.documentElement.lang;
   frame.onload=()=>frame.contentWindow?.postMessage({type:"fa360:cuts",cuts,remote:remoteCount},location.origin);
   safe.replaceChildren(frame);safe.showModal();
  };
@@ -703,6 +703,7 @@ async function init(){
   const scope=field("scope"),single=/^\d+$/.test(scope),daily=scope.startsWith("IND_1_");
   const pool=sample(club);
   const matches=single||daily?pool.filter(m=>m.id===scope):pool.slice(0,Number(scope.slice(4))||pool.length);
+  requestInventory(matches,recordings,broadcasts);
   if(club)$("back").href="informe-rival-isl.html?"+new URLSearchParams({team:club.name,scope:single?"single":daily||scope==="last6"?"all":scope,...single?{match:scope}:{}});
   for(const m of matches)$("fixtures").append(el("li",m.date+" · "+fixture(m)+" · "+resultText(m)+(m.resultOnly&&m.score?" · Remates pendientes":"")));
   const before=field("recordingMatch");

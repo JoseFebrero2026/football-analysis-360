@@ -1,5 +1,5 @@
 import { data } from './isl-progression-data.js';
-import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225i';
+import { all, sample, totals, label, assigned } from './isl-role-minutes.js?v=20261225j';
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -11,7 +11,7 @@ const table=(head,rows)=>'<table><thead><tr>'+head.map(k=>'<th>'+k+'</th>').join
 const profile=r=>'<a href="?pid='+r.p.pid+'">'+esc(r.p.name)+'</a>';
 const source=r=>['https://www.indiansuperleague.com/matchcentre/'+r.mid,r.fixture.fot,'https://www.stepout.ai/tournament/Indian%20Super%20League%202026_27/2027/matches/'+r.fixture.so];
 const sorted=items=>items.sort((a,b)=>a[1].localeCompare(b[1],'es'));
-const fields=['club','pid','mid','role','status','limit'];
+const fields=['club','pid','mid','role','status','limit','formation','venue'];
 const query=new URLSearchParams(location.search);
 function options(id,title,items,value){
   $(id).replaceChildren(new Option(title,''),...items.map(([k,v])=>new Option(v,k)));
@@ -32,7 +32,8 @@ options('club','Toda la liga',sorted(Object.entries(data.clubs)),player?.club||q
 roster(player?.pid);
 matches(query.get('mid'));
 options('role','Todos los puestos',sorted(totals(all).roles.map(r=>[r.role,label(r.role)])),query.get('role'));
-for(const id of ['limit','status'])if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id);
+options('formation','Todos los sistemas',[...new Set(all.map(g=>g.t.fm).filter(Boolean))].sort().map(x=>[x,x]),query.get('formation'));
+for(const id of ['limit','status','venue'])if([...$(id).options].some(o=>o.value===query.get(id)))$(id).value=query.get(id);
 if($('mid').value)$('limit').value='';
 let rows=[],page=0;
 const size=20;
@@ -69,6 +70,12 @@ function bands(r){
 const pairList = new Map(all.filter(r=>r.doc?.line).map(r=>[r.mid+'/'+r.p.pid,r]));
 function pairEvidence(r){
   const d=r.doc;
+  if(d.corridor){
+    const id=d.handover?.[0]||d.observedPair, other=id&&all.find(g=>g.mid===r.mid&&g.p.pid===id);
+    const entry=other?'<b>'+(d.corridor==='in'?'Sustituye a':d.corridor==='follow'?'Termina junto a':'Entra en su lugar')+'</b> · <a href="?mid='+r.mid+'&amp;pid='+id+'">'+esc(other.p.name)+'</a> · '+esc(d.handover?.[1]||'84:51')+'<br>':'';
+    const o=d.observed;
+    return entry+(o?'<small>Presencia en el lado · '+Math.round(100*o[0]/o[1])+' % · Mínimo por bloque · '+o[2]+' % · Mayor intervalo nominal sin registro · '+Math.floor(o[4]/60)+' min '+o[4]%60+' s</small>':'');
+  }
   if(d.axis){
     const other=all.find(g=>g.mid===r.mid&&g.p.pid===d.partner);
     const [blocks,halves,gap]=d.support;
@@ -95,7 +102,7 @@ function pairEvidence(r){
   return '<div class="pairpanel">'+header+(d.check?'<small>Sin minutos asignados. Las acciones se muestran para comprobar la discrepancia.</small>':'')+cut+
     [r,...partners.filter(g=>!g.doc.check)].map(plot).join('')+legend+(partners.length?group:'')+'</div>';
 }
-const priority=r=>r.doc.axis?20:r.doc.attack?(r.doc.change?19:r.doc.attack==='relevo'?17:8):r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
+const priority=r=>r.doc.corridor?(r.doc.corridor==='in'?23:r.doc.corridor==='follow'?22:21):r.doc.axis?20:r.doc.attack?(r.doc.change?19:r.doc.attack==='relevo'?17:8):r.doc.wave?(r.doc.possible?14:r.doc.relay?13:r.doc.clockIssue?11:9):r.doc.line?(r.doc.change?10:r.doc.check?6:r.doc.incident?8:r.doc.line==='DM'?7:5):r.doc.signal?5:r.doc.batch?4:r.doc.phase?(r.doc.change?3:1):r.doc.focus?2:0;
 // Vista colectiva. Las barras representan solo los tramos seleccionados y no suman compañeros.
 function structures(state){
   const target=$('structures');

@@ -69,3 +69,44 @@ export function bindClips(rows,localFiles,refresh){
   }finally{input.disabled=false}
  };
 }
+
+// These are match-clock review intervals, separate from the estimated broadcast clips.
+export const reviewRequests = [
+ ['194653','2026-10-31','Chennaiyin FC','Kerala Blasters FC','16:20','17:40','135 / 20','One or two separate corners at 16:43 and 16:44?'],
+ ['194679','2026-12-09','Odisha FC','FC Goa','92:30','93:30','151','Was the awarded corner taken? Please confirm taker and time.']
+];
+// Alternate IDs cross-checked by date, home and away in the ISL match ledger.
+const matchNumbers={
+ "IND_1_super-league_25d0456c2c38f4294fb1": "194687",
+ "IND_1_super-league_7b05fe823a9b9bc4bf7b": "194688",
+ "IND_1_super-league_bcec4f584b4bb143bdd8": "194689",
+ "IND_1_super-league_ff1a7d04921efd0f2628": "194691",
+ "IND_1_super-league_377a1af9f62427b4eda8": "194692",
+ "IND_1_super-league_8a38b2e8562b367b8387": "194693",
+ "IND_1_super-league_3a9fc810405b0ac899ef": "194694",
+ "IND_1_super-league_f03656e75e4efcfd8dc3": "194696",
+ "IND_1_super-league_105bcfa4a8697e84fa18": "194697"
+};
+export function requestsFor(matches,recordings,broadcasts){
+ const rows=new Map();
+ for(const m of matches){
+  const number=matchNumbers[m.id]||m.id;
+  if(recordings.has(m.id)||!/^\d+$/.test(number)||!/^[-\w]{11}$/.test(broadcasts[m.id]||''))continue;
+  rows.set(number,[number,m.date,m.home.name,m.away.name,'Full match','https://www.youtube.com/watch?v='+broadcasts[m.id],
+   'Request only - permission required for local playback and private coaching analysis']);
+ }
+ return [...rows.values()].sort((a,b)=>a[1].localeCompare(b[1]));
+}
+function exportList(file,items){
+ const csv=items.map(row=>row.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+ link.download='FA360_ISL_'+file+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+export function requestInventory(matches,recordings,broadcasts){
+ const rows=requestsFor(matches,recordings,broadcasts);
+ const label=document.getElementById('requestScope'),download=document.getElementById('requestList');
+ label.textContent='Partidos con referencia oficial por solicitar · '+rows.length;
+ download.disabled=!rows.length;
+ download.onclick=()=>exportList('Matches',[['Match ID','Date','Home','Away','Scope','Broadcast reference','Use'],...rows]);
+ document.getElementById('requestCorners').onclick=()=>exportList('Corner_review',[['Match ID','Date','Home','Away','Match clock from','Match clock to','Event ref','Verification requested'],...reviewRequests]);
+}

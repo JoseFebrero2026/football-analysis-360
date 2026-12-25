@@ -14,7 +14,7 @@ const NAMES=new Map(CLUBS.map(name=>[name,name]));
 for(const [alias,name] of [["FC GOA","FC Goa"],["Churchill Brothers","Churchill Brothers SC"],["Inter Kashi FC","Inter Kashi"]])NAMES.set(alias,name);
 const SELECTOR_NAMES=new Map([["FC Goa","FC GOA"],["Churchill Brothers SC","Churchill Brothers"],["Inter Kashi","Inter Kashi"]]);
 const ORIGINS=Object.freeze({
- "piloto-isl":{page:"./piloto-isl.html",hash:"actual",label:"← Volver a ISL Piloto"},
+ "piloto-isl":{page:"./piloto-isl.html",hash:"actual",label:"← Volver a ISL"},
  rival:{page:"./demo-csu5.html",hash:"rival",label:"← Volver al análisis del rival"}
 });
 const ID=/^[1-9]\d{0,14}$/;

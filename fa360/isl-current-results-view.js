@@ -18,7 +18,7 @@ export function mountCurrentResults(host,{fetcher=globalThis.fetch,urls=CURRENT_
  const dates=make("dl",undefined,"icr-dates");host.append(dates);
  const external=doc.getElementById("currentClub"),selector=external||make("select"),selection=make("div",undefined,"icr-selection");
  if(!external){selector.id="islCurrentResultsClub";const label=make("label","Equipo");label.htmlFor=selector.id;selection.append(label,selector)}
- else selection.append(make("p","El balance sigue al equipo seleccionado en ISL Piloto.","icr-note"));
+ else selection.append(make("p","El balance sigue al equipo seleccionado en la ISL.","icr-note"));
  host.append(selection);
  const balance=make("div",undefined,"icr-balance"),results=make("div",undefined,"icr-matches"),sources=make("div",undefined,"icr-sources");
  host.append(balance,results,sources);

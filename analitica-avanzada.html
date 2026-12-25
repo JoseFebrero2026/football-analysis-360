@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analítica avanzada · ISL 2026/27 | FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225j"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#102c42;font:16px/1.5 system-ui,sans-serif}
+header{background:#124b59;color:white;padding-block:22px 34px}main,.wrap{width:min(1160px,94%);margin:auto}
+h1{font-size:clamp(30px,5vw,51px);line-height:1.1;letter-spacing:-.035em;margin:22px 0 10px}nav,.row{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+nav a{color:white}header b{color:#ffdd78;letter-spacing:.07em}header p{max-width:780px;margin:6px 0;color:#e2f3f5}
+main{position:relative;top:-18px}section{border-radius:14px;background:white;box-shadow:0 5px 18px #0828410d;padding:18px;margin-bottom:15px}
+.filters,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:12px}
+select{display:block;margin-top:5px;font:inherit;width:100%;min-height:44px;border:1px solid #acc0ca;border-radius:7px;background:#fff;color:#102c42;padding:6px}
+label,small,th{font-size:14px;font-weight:650}small{color:#455c69}a{color:#095d68;font-weight:700;text-underline-offset:3px}
+.stats article{border-inline-start:4px solid #f8c752;padding-inline-start:14px}.stats strong{display:block;font-size:26px}
+h2{font-size:21px;margin:0 0 12px}table{border-collapse:collapse;width:100%;text-align:start;font-variant-numeric:tabular-nums}td,th{padding:12px 9px;border-bottom:1px solid #dfebee;text-align:start;white-space:nowrap}th{color:#456270;background:#f1f6f8}
+.track{display:flex;align-items:center;gap:12px;color:#0c5262;min-width:165px}.meter{display:block;width:100%;height:10px;background:#e5eff2;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#187680;border-radius:8px}
+.scroll{overflow:auto}.stats{margin-block:18px 22px}td small{display:block;font-weight:500}footer{margin:14px 0;color:#49626d}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}section{padding:12px}nav{font-size:14px}td,th{padding:9px}td:first-child,th:first-child{position:sticky;inset-inline-start:0;background:white;white-space:normal;min-width:130px;max-width:150px}}
+</style></head><body>
+<header><div class="wrap"><nav><b dir="ltr">FOOTBALL ANALYSIS 360°</b><a href="piloto-isl.html">Indian Super League</a><a href="progresion-isl.html">Progresión y creación</a><a href="minutos-isl.html">Minutos por puesto</a><a href="videoteca-abp.html">Videoteca</a></nav>
+<h1>Analítica avanzada</h1><b dir="ltr">ISL 2026/27</b>
+<p>Misma posición y sistema inicial. Solo se suman tramos documentados. Las tasas describen la muestra seleccionada, no la temporada completa.</p></div></header>
+<main>
+<section class="filters">
+<label>Posición documentada<select id="pos"></select></label>
+<label>Sistema inicial<select id="shape"></select></label>
+<label>Localía<select id="venue"><option value="">Ambas</option><option value="home">Local</option><option value="away">Visitante</option></select></label>
+<label>Minutos mínimos<select id="min"><option>90</option><option>45</option><option>180</option><option>270</option></select></label>
+<label>Clasificar por<select id="metric"><option value="3">Pases progresivos completados</option><option value="5">Pases completados al área</option></select></label>
+</section>
+<section><div class="row"><h2 id="heading"></h2><a href="progresion-isl.html">Otros indicadores</a></div>
+<div class="stats" aria-live="polite"><article><small>Jugadores</small><strong id="players"></strong></article><article><small>Partidos</small><strong id="games"></strong></article><article><small>Minutos documentados</small><strong id="minutes"></strong></article><article><small>Mediana del grupo</small><strong id="median"></strong></article></div>
+<div class="scroll"><table><thead><tr><th>Jugador</th><th>Tasa por 90 minutos</th><th>Minutos</th><th>Partidos</th><th>Aciertos</th><th>Intentos</th><th>Fuentes</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p id="noRows" hidden>Sin muestra con estos filtros</p></section>
+<footer><b>Fuentes</b> · ISL · FotMob · StepOut · FA360 · 22/12/2026</footer>
+</main><script type="module" src="./fa360/isl-advanced-view.js"></script></body></html>

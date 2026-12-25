@@ -89,7 +89,7 @@ async function loadCurrentLeague(engine){
 }
 function setWatermark(){
  const mark=$("homeWatermark");if(mark)mark.textContent="FA360";
- put("crestSource","Marca independiente FA360 · Liga piloto ISL 2026/27.");
+ put("crestSource","Marca independiente FA360 · Indian Super League 2026/27.");
 }
 function renderVideos(data){
  const root=$("videoItems");root.replaceChildren();
