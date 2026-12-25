@@ -526,3 +526,15 @@ test('La etiqueta CN incluye acciones del portero y no certifica un saque',()=>{
  assert.deepEqual(tags[194653].filter(r=>r[2]===0&&r[3]>=980&&r[3]<=1060),[[519,'a',0,1001,'C',71],[532,'a',0,1025,'C',71]]);
  assert.deepEqual(tags[194679].at(-1),[2272,'a',1,4254,'C',1]);
 });
+test('Contraste espacial de córneres · origen de acciones CN y actas por partido',()=>{
+ const read=key=>JSON.parse(readFileSync(new URL('./fixtures/isl-corner-'+key+'-2026-12-22.json',import.meta.url)));
+ const tags=read('stepout'),log=read('clock');
+ const origin=id=>tags[id].filter(r=>[1,71].includes(r[5]));
+ const ids=Object.keys(log);
+ assert.equal(ids.flatMap(origin).length,563);
+ assert.equal(ids.filter(i=>origin(i).length===log[i].length).length,42);
+ assert.equal(ids.filter(i=>origin(i).length<log[i].length).length,20);
+ assert.deepEqual(log[194679].find(r=>r[0]===117),[117,1499,2,70,55,0,1]);
+ assert.deepEqual(origin(194679).map(r=>r[0]),[913,1286,2272]);
+ assert.deepEqual(origin(194653).filter(r=>r[3]>=980&&r[3]<=1060).map(r=>r[5]),[71,71]);
+});
