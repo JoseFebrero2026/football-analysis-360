@@ -7,8 +7,8 @@ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,"../data/verified/
 const current=JSON.parse(fs.readFileSync(path.join(__dirname,"..",manifest.path),"utf8"));
 test("Portada -> estadísticas ISL: 13 equipos, tasas, orden y navegación sin inventar xG",
  {skip:!chrome&&"Requiere Chromium",timeout:60000},async()=>withPage("presentacion-csu14.html",async({wait,evaluate})=>{
-  await wait('document.querySelectorAll(".core-module").length===5');
-  await evaluate('document.querySelectorAll(".core-module")[2].click()');
+  await wait('document.querySelectorAll("#funciones-principales [data-area]").length===6');
+  await evaluate('document.querySelector("#funciones-principales [data-area=competition]").click()');
   await wait('location.pathname.endsWith("/estadisticas-isl.html") && document.querySelectorAll("#statsRows tr").length===13');
   assert.match(await evaluate('document.querySelector("#statsStatus").textContent'),/Cobertura por métrica y balances validados/);
   assert.equal(await evaluate('document.querySelector("#statsCount").textContent'),"13 clubes · datos hasta "+current.results_cutoff+" · 2026/27");

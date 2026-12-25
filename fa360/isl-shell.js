@@ -41,7 +41,11 @@ function enableHome(){
  const club=one('.club-card'),leaguePicker=one('#ligas-proyecto');
  const detail=make('details',null,'fa-more');
  detail.append(make('summary'),one('.hero-actions'),club);
- home.after(detail);
+ const jump=one('.demo-guide-jump');
+ home.after(detail,jump);
+ leaguePicker.dataset.currentLeague=league;
+ const select=leaguePicker.querySelector('select');
+ if(select)select.value=league;
  const clubs=make('div',null,'fa-clubs');
  names.forEach((name,i)=>{
   const item=make('div');item.title=name;item.append(crest(name),make('span',short[i]));
@@ -52,11 +56,10 @@ function enableHome(){
  title.replaceChildren('INDIAN',document.createElement('br'),make('em','SUPER LEAGUE'));
  const description=one('.hero-desc');
  copy.replaceChildren(make('div','INDIA   /   ISL   ·   '+season,'fa-season'),title,description);
- const oldNav=bar.querySelector('nav');
+ 
  const technical=make('a');technical.href='./index.html';
  bar.replaceChildren(bar.querySelector('.brand'),leaguePicker,technical);
- // Secondary navigation stays reachable when JS is disabled via the original HTML.
- oldNav.remove();
+
  const art=make('div',null,'fa-field');art.setAttribute('aria-hidden','true');
  art.append(make('i'),make('i'),make('i'));hero.append(art);
  function localize(){
@@ -68,6 +71,16 @@ function enableHome(){
 }
 async function enableCompetition(){
  const host=one('#islCurrentResults');
+ const lead=one('.lead');
+ if(lead){
+  const method=make('details',null,'fa-method');
+  const label=make('summary');
+  const localize=()=>label.textContent=tr('Metodología y cobertura','Method and coverage','Méthode et couverture','Methodik und Abdeckung','المنهجية والتغطية');
+  localize();window.addEventListener('fa360-language',localize);
+  lead.before(method);method.append(label,lead);
+ }
+ const tag=one('main .tag');
+ if(tag)tag.remove();
  const board=make('section',null,'fa-board');
  board.setAttribute('data-no-i18n','');host.before(board);
  const [{mountCurrentResults},{leagueOverview}]=await Promise.all([
@@ -138,5 +151,7 @@ if(nav&&!window.FA360LeagueProjectRedirecting){
   one('header strong').replaceChildren(back);
   enableCompetition().catch(()=>one('.fa-board')?.remove());
  }
+ const extra=one('fa-language')?.shadowRoot?.querySelector('a');
+ if(extra)extra.style.display='none';
  menu();window.addEventListener('fa360-language',menu);
 }

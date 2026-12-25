@@ -117,3 +117,21 @@
  .fa-competition .fa-standings :is(th,td){padding:6px 3px}
 }
 @media print{.fa-board{break-inside:avoid}.fa-scatter button{print-color-adjust:exact}}
+.fa-home .demo-guide-jump {color:var(--fa-navy-secondary);margin:0 0 15px;font-size:14px}
+.fa-home .fa-more {margin-block:8px 0}
+.fa-competition .fa-method summary {cursor:pointer;font-size:14px;font-weight:700;color:var(--fa-secondary);padding-block:6px}
+.fa-competition .fa-plot .fa-badge {width:21px;height:21px}
+.fa-competition .fa-scatter button {padding:1px}
+.fa-competition .fa-scatter button:is(:hover,:focus) {transform:translate(-50%,-50%) scale(1.35)}
+.fa-competition .fa-standings :is(td,th) {padding-block:2px}
+.fa-competition .fa-standings .fa-badge {height:23px;width:23px}
+.fa-competition .fa-standings h2,.fa-competition .fa-plot h2 {margin:0 0 6px;line-height:1.2}
+.fa-competition .fa-metrics .fa-card {padding-block:7px}
+@media(max-width:650px){
+ .fa-home .topbar {gap:4px}
+ .fa-home .brand img {width:96px;height:40px;flex-basis:96px}
+ .fa-home .brand-name {display:none}
+ .fa-home #ligas-proyecto {padding-block:4px;gap:4px}
+ .fa-home #ligas-proyecto label {display:none}
+ .fa-home #ligas-proyecto select {width:100%}
+}
