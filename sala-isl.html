@@ -21,6 +21,13 @@ button:disabled{opacity:.46;cursor:default}button:focus-visible,.pick:focus-with
 #shield{color:#81eabe;font-weight:700;font-size:14px}
 #box{margin:13px 0;background:#051722;display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
 #empty{max-width:480px;text-align:center;padding:24px}#empty p{color:#c0d5db}video{width:100%;height:100%;max-height:65vh;display:block;object-fit:contain;background:#020e14}
+#review{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #366171}
+#review select,#replay{background:#092736;border:1px solid #507784;color:#f3f8fa;font:600 15px system-ui;border-radius:9px;min-height:44px;padding:6px 10px;cursor:pointer;max-width:100%}
+#review select:focus-visible{outline:3px solid #ffce69}#review #advance{flex:1 1 156px}
+#speed{direction:ltr}#replay{color:#81eabe}
+#position{display:flex;align-items:center;gap:12px;width:100%;direction:ltr}
+#position input{min-width:0;margin:0;padding:0;min-height:32px;accent-color:#81eabe;cursor:pointer}
+#elapsed{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#d1e1e6}
 #info{font-size:14px;color:#ffdb91;overflow-wrap:anywhere}
 ol{list-style:none;margin:12px 0;padding:0;max-height:54vh;overflow:auto}
 li{margin-bottom:8px}li button{text-align:left;width:100%;background:#092736;border-color:#2f5665;font-weight:500;overflow-wrap:anywhere}
@@ -31,7 +38,22 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
 .edits button{font-size:14px;width:100%;margin-top:6px}.tools button{flex:auto}#stats{color:#ffdb91}
 [hidden]{display:none!important}
 .project .shell{display:block}.project aside,.project .intro,.project #editor,.project .manage,.project #letter{display:none}
-.project #box{height:calc(100dvh - 250px);aspect-ratio:auto;min-height:160px}.project video{max-height:100%}
+.project header,.project #info{display:none}
+.project main{padding:6px 10px}.project section{padding:8px}
+.project #review{padding-top:0;border:0;margin-top:6px}
+.project .shell{margin:0}
+.project section{display:grid;grid-template-rows:auto minmax(126px,1fr) auto auto;height:calc(100dvh - 12px)}
+.project #box{margin:6px 0;aspect-ratio:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+.project video{max-height:100%;cursor:pointer}
+#position button{display:none;min-width:44px;padding:6px;font-size:16px}
+.project #position button{display:block}
+#position .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:540px){
+ #position{gap:6px}#elapsed{font-size:12px}
+ .project .tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .project .tools button{padding:5px}
+ .project #review{gap:5px}
+}
 @media(max-width:900px){.shell{grid-template-columns:1fr}#box{aspect-ratio:auto;min-height:170px}video{aspect-ratio:16/9}section,aside{padding:11px}.actions button,.tools button,.pick{font-size:14px}#empty{padding:14px}main{padding:10px 12px}.project video{height:100%;aspect-ratio:auto}}
 </style>
 <main>
@@ -44,6 +66,22 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
 <div id="box"><div id="empty"><b>Elige un partido o varios clips</b><p>Admite varios cortes de un mismo archivo, de hasta 30 segundos cada uno.</p><label class="pick gold">Seleccionar vídeos<input id="first" type="file" multiple accept="video/*"></label></div>
 <video controls playsinline preload="metadata" hidden></video></div>
 <div class="tools"><button id="previous">‹ Anterior</button><button id="start" class="gold">▶ Ver sesión</button><button id="next">Siguiente ›</button><button id="project">Proyectar</button></div>
+<div id="review" hidden>
+<button id="replay">↻ <span>Repetir jugada</span></button>
+<select id="speed" aria-label="Velocidad" title="Velocidad">
+<option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+</select>
+<select id="advance" aria-label="Al terminar el corte">
+<option value="chain">Reproducción continua</option>
+<option value="hold">Pausa tras cada corte</option>
+<option value="loop">Repetir en bucle</option>
+</select>
+<div id="position">
+<button id="freeze"><span aria-hidden="true">▶</span><span class="sr">Reproducir o pausar</span></button>
+<input type="range" min="0" max="1" step="0.01" value="0" id="seekClip" aria-label="Tiempo dentro de la jugada"><span id="elapsed" dir="ltr"></span>
+<button id="silence" aria-pressed="false"><span aria-hidden="true">🔊</span><span class="sr">Silenciar</span></button>
+</div>
+</div>
 <p id="info" role="status">Los vídeos de más de 30 segundos requieren elegir un tramo antes de proyectar.</p>
 <details id="editor" hidden><summary>Editar jugada · hasta 30 s</summary>
 <p class="hint">Mueve el vídeo al inicio de la acción y pulsa «Marcar inicio». Avanza hasta el final, márcalo y guarda. Para añadir otra acción del mismo partido pulsa «Otro corte».</p>
@@ -67,13 +105,55 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
 'use strict';
 const $=id=>document.getElementById(id), v=document.querySelector('video');
 let rows=[],i=-1,currentFile=null,url='',playing=false,editing=false,busy=false,session=null,token=0,tick;
-const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
+let resumeIndex=-1;
+function fmt(s){
+ const ds=Math.round(s*10);
+ return Math.floor(ds/600)+':'+((ds%600)/10).toFixed(1).padStart(4,'0');
+}
+function showTime(r,seconds){
+ const length=r.b-r.a,elapsed=Math.min(length,Math.max(0,seconds));
+ $('seekClip').value=elapsed;
+ const label=fmt(elapsed)+' / '+fmt(length);
+ if($('elapsed').textContent!==label){
+  $('elapsed').textContent=label;
+  $('seekClip').setAttribute('aria-valuetext',label);
+ }
+}
+function applySpeed(){
+ const speed=editing?1:Number($('speed').value);
+ v.defaultPlaybackRate=speed;v.playbackRate=speed;
+}
 const valid=r=>Number.isFinite(r.a)&&Number.isFinite(r.b)&&r.a>=0&&r.b>r.a&&r.b-r.a<=30.00001&&r.b<=r.length+.001;
 function message(s){$('info').textContent=s}
-function stop(){token++;clearInterval(tick);playing=false;v.pause();$('start').textContent='▶ Ver sesión'}
-function screen(yes){document.body.classList.toggle('project',yes);$('project').textContent=yes?'Salir de proyección':'Proyectar'}
+function stop(){resumeIndex=-1;token++;clearInterval(tick);playing=false;v.pause();$('start').textContent='▶ Ver sesión'}
+function screen(yes){
+ document.body.classList.toggle('project',yes);
+ $('project').textContent=yes?'Salir de proyección':'Proyectar';
+ v.controls=!yes;
+ if(yes)window.scrollTo(0,0);
+}
+function freeze(){
+ if(!document.body.classList.contains('project'))return;
+ if(!v.paused)v.pause();
+ else v.play().catch(()=>{screen(false);message('Pulsa ▶ en el vídeo para continuar.')});
+}
+$('freeze').onclick=freeze;
+v.onclick=freeze;
+function playbackIcon(){$('freeze').firstElementChild.textContent=v.paused?'▶':'Ⅱ'}
+v.addEventListener('play',playbackIcon);
+v.addEventListener('pause',playbackIcon);
+$('silence').onclick=()=>{v.muted=!v.muted};
+v.onvolumechange=()=>{
+ $('silence').setAttribute('aria-pressed',String(v.muted));
+ $('silence').firstElementChild.textContent=v.muted?'🔇':'🔊';
+};
 function paint(){
  const r=rows[i],ready=rows.length>0&&rows.every(valid)&&!busy&&!editing;
+ $('review').hidden=!r||!valid(r)||editing||busy;
+ if(!$('review').hidden){
+  $('seekClip').max=r.b-r.a;
+  showTime(r,0);
+ }
  $('count').textContent=r?(i+1)+' / '+rows.length:'';
  const readyCount=rows.filter(valid).length;
  $('stats').textContent=(readyCount===1?'1 lista':readyCount+' listas')+' · '+fmt(rows.filter(valid).reduce((a,r)=>a+r.b-r.a,0));
@@ -91,35 +171,58 @@ function paint(){
  }));
 }
 function clearFile(){
- v.onloadedmetadata=v.onerror=v.onended=v.ontimeupdate=v.onplay=null;
+ v.onloadedmetadata=v.onerror=v.onended=v.ontimeupdate=v.onplay=v.onpause=v.onseeked=null;
  currentFile=null;v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);url='';
 }
 function moveTo(a){if(v.readyState>=1)v.currentTime=a;else v.onloadedmetadata=()=>{v.currentTime=a}}
-function select(n,run=false){
+function select(n,run=false,single=false){
  stop();editing=false;$('editor').open=false;
  if(!rows[n]){clearFile();i=-1;screen(false);paint();message('Añade archivos para preparar la sesión.');return}
  i=n;const r=rows[i],key=token;paint();
  if(currentFile!==r.file){clearFile();currentFile=r.file;url=URL.createObjectURL(r.file);v.src=url}
- v.onerror=()=>{if(key===token){stop();message('No se puede reproducir el archivo. Prueba un MP4 compatible.')}};
- moveTo(r.a);playing=run;
- let finished=false;const check=()=>{
-  if(finished||key!==token||editing||!valid(r)||v.seeking)return;
-  if(v.currentTime<r.a-.15){moveTo(r.a);return}
-  if(v.currentTime<r.b-.04&&!v.ended)return;
+ v.onerror=()=>{if(key===token){stop();screen(false);message('No se puede reproducir el archivo. Prueba un MP4 compatible.')}};
+ applySpeed();moveTo(r.a);playing=run;
+ const play=()=>v.play().catch(()=>{if(key===token){screen(false);message('Pulsa ▶ en el vídeo para continuar.')}});
+ let finished=false;
+ const check=()=>{
+  if(key!==token||editing||!valid(r)||v.seeking)return;
+  const at=v.currentTime;
+  if(at<r.a-.015){moveTo(r.a);return}
+  showTime(r,at-r.a);
+  if(finished||(!v.ended&&at<r.b-Math.min(.035,(r.b-r.a)/4)))return;
+  // A loop uses the same local media element and never changes the queue.
+  if(playing&&$('advance').value==='loop'){
+   moveTo(r.a);if(v.paused)play();return;
+  }
   const next=playing&&i+1<rows.length;
-  if(next){select(i+1,true);return}
-  finished=true;clearInterval(tick);v.pause();message(playing?'Fin de la sesión.':'Fin del corte.');playing=false;$('start').textContent='▶ Ver sesión';
+  if(next&&!single&&$('advance').value==='chain'){select(i+1,true);return}
+  finished=true;clearInterval(tick);v.pause();
+  // Keep the closing image inside the clip, even after a late timeupdate.
+  if(at>=r.b&&r.b<r.length)moveTo(Math.max(r.a,r.b-.04));
+  showTime(r,r.b-r.a);
+  resumeIndex=next?i+1:-1;
+  message(next?'Pausa para comentar la jugada.':playing&&!single?'Fin de la sesión.':'Fin del corte.');
+  playing=false;$('start').textContent=next?'▶ Continuar':'▶ Ver sesión';
  };
  v.ontimeupdate=check;v.onended=check;
- v.onplay=()=>{finished=false;if(editing)return;if(v.currentTime>=r.b-.04)moveTo(r.a);clearInterval(tick);tick=setInterval(check,45)};
- v.onpause=()=>clearInterval(tick);
+ v.onseeked=()=>{
+  if(key!==token||editing||!valid(r))return;
+  if(v.currentTime>r.b+.01){moveTo(Math.max(r.a,r.b-.04));return}
+  if(!finished||v.currentTime<r.b-.06)check();
+ };
+ v.onplay=()=>{
+  if(key!==token||editing)return;
+  if((finished&&v.currentTime>=r.b-.06)||v.currentTime>=r.b||v.currentTime<r.a-.015)moveTo(r.a);
+  finished=false;clearInterval(tick);tick=setInterval(check,30);
+ };
+ v.onpause=()=>{if(v.paused)clearInterval(tick)};
  message(valid(r)?fmt(r.a)+' – '+fmt(r.b)+' · '+(r.b-r.a).toFixed(1)+' s':'Marca el inicio y el fin antes de proyectar.');
  if(!valid(r)){beginEdit();return}
- if(run){$('start').textContent='Detener';v.play().catch(()=>{if(key===token)message('Pulsa ▶ en el vídeo para continuar.')})}
+ if(run){$('start').textContent='Detener';play()}
 }
 function beginEdit(){
  if(editing||!rows[i])return;
- editing=true;playing=false;clearInterval(tick);v.pause();$('start').textContent='▶ Ver sesión';
+ editing=true;applySpeed();resumeIndex=-1;playing=false;clearInterval(tick);v.pause();$('start').textContent='▶ Ver sesión';
  const r=rows[i];$('editor').open=true;$('label').value=r.title;$('a').value=r.a;$('b').value=valid(r)?r.b:'';
  paint();
 }
@@ -137,7 +240,15 @@ $('remove').onclick=()=>{rows.splice(i,1);select(Math.min(i,rows.length-1))};
 function swap(n){[rows[i],rows[n]]=[rows[n],rows[i]];select(n)}
 $('up').onclick=()=>swap(i-1);$('down').onclick=()=>swap(i+1);
 $('previous').onclick=()=>select(i-1,playing);$('next').onclick=()=>select(i+1,playing);
-$('start').onclick=()=>playing?select(i):select(0,true);
+$('start').onclick=()=>playing?select(i):select(resumeIndex>=0?resumeIndex:0,true);
+$('replay').onclick=()=>select(i,true,true);
+$('speed').onchange=applySpeed;
+$('seekClip').oninput=()=>{
+ const r=rows[i];if(!r||editing||busy||!valid(r))return;
+ v.pause();
+ const offset=Math.min($('seekClip').valueAsNumber,Math.max(0,r.b-r.a-.05));
+ moveTo(r.a+offset);showTime(r,offset);
+};
 $('project').onclick=()=>screen(!document.body.classList.contains('project'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')screen(false)});
 async function inspect(file){
@@ -206,7 +317,20 @@ paint();
 (()=>{
 'use strict';
 const root=document.documentElement,key='fa360.ui.language',names={es:'Español',en:'English',fr:'Français',de:'Deutsch',ar:'العربية'};
-const data=[["Idioma","Language","Langue","Sprache","اللغة"],
+const data=[["Reproducir o pausar","Play or pause","Lire ou mettre en pause","Abspielen oder pausieren","تشغيل أو إيقاف مؤقت"],
+["Silenciar","Mute","Couper le son","Stummschalten","كتم الصوت"],
+["Repetir jugada","Replay clip","Revoir l’action","Szene wiederholen","إعادة اللقطة"],
+["Velocidad","Playback speed","Vitesse de lecture","Wiedergabegeschwindigkeit","سرعة التشغيل"],
+["Al terminar el corte","At the end of a clip","À la fin de l’extrait","Am Clipende","عند نهاية المقطع"],
+["Reproducción continua","Continuous playback","Lecture continue","Fortlaufende Wiedergabe","تشغيل متواصل"],
+["Pausa tras cada corte","Pause after each clip","Pause après chaque extrait","Pause nach jedem Clip","توقف بعد كل مقطع"],
+["Repetir en bucle","Loop this clip","Répéter en boucle","Endlosschleife","تكرار المقطع"],
+["Tiempo dentro de la jugada","Time within the clip","Temps dans l’extrait","Zeit im Clip","الوقت داخل اللقطة"],
+["Pausa para comentar la jugada.","Paused for discussion.","Pause pour commenter l’action.","Pause zur Besprechung.","توقف لمناقشة اللقطة."],
+["Continuar","Continue","Continuer","Weiter","متابعة"],
+["Salir de proyección","Exit presentation","Quitter la projection","Präsentation beenden","إنهاء العرض"],
+["Pulsa ▶ en el vídeo para continuar.","Press ▶ on the video to continue.","Appuyez sur ▶ pour continuer.","Zum Fortsetzen ▶ drücken.","اضغط على ▶ للمتابعة."],
+["Idioma","Language","Langue","Sprache","اللغة"],
 ["Analítica avanzada","Advanced analytics","Analyses avancées","Erweiterte Analyse","التحليلات المتقدمة"],
 ["Portada","Home","Accueil","Startseite","الرئيسية"],
 ["Inicio","Home","Accueil","Startseite","الرئيسية"],
