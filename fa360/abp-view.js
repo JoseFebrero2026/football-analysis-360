@@ -659,7 +659,7 @@ async function init(){
   for(const frame of $("pendingReview").querySelectorAll("iframe"))frame.remove();
   const cuts=queue.filter(r=>r.local?.file).map(r=>({file:r.local.file,title:fixture(r.match)+" · "+label(r),a:r.times[0],b:r.times[1],length:r.local.duration}));
   const frame=document.createElement("iframe");
-  frame.title="Sala local ISL";frame.src="./sala-isl.html?lang="+document.documentElement.lang;
+  frame.title="Sala local ISL";frame.src="./sala-isl.html?"+new URLSearchParams({lang:document.documentElement.lang,team:field("team")});
   frame.onload=()=>frame.contentWindow?.postMessage({type:"fa360:cuts",cuts,remote:remoteCount},location.origin);
   safe.replaceChildren(frame);safe.showModal();
  };

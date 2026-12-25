@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sala local ISL · FOOTBALL ANALYSIS 360°</title>
+<title>Videoteca ISL · FOOTBALL ANALYSIS 360°</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071e2b;color:#f3f8fa;font:16px/1.42 system-ui}
 main{max-width:1350px;margin:auto;padding:16px 3vw 30px}
@@ -20,7 +20,7 @@ button:disabled{opacity:.46;cursor:default}button:focus-visible,.pick:focus-with
 .pick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 #shield{color:#81eabe;font-weight:700;font-size:14px}
 #box{margin:13px 0;background:#051722;display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
-#empty{max-width:480px;text-align:center;padding:24px}#empty p{color:#c0d5db}video{width:100%;height:100%;max-height:65vh;display:block;object-fit:contain;background:#020e14}
+video{width:100%;height:100%;max-height:65vh;display:block;object-fit:contain;background:#020e14}
 #review{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #366171}
 #review select,#replay{background:#092736;border:1px solid #507784;color:#f3f8fa;font:600 15px system-ui;border-radius:9px;min-height:44px;padding:6px 10px;cursor:pointer;max-width:100%}
 #review select:focus-visible{outline:3px solid #ffce69}#review #advance{flex:1 1 156px}
@@ -54,17 +54,55 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
  .project .tools button{padding:5px}
  .project #review{gap:5px}
 }
-@media(max-width:900px){.shell{grid-template-columns:1fr}#box{aspect-ratio:auto;min-height:170px}video{aspect-ratio:16/9}section,aside{padding:11px}.actions button,.tools button,.pick{font-size:14px}#empty{padding:14px}main{padding:10px 12px}.project video{height:100%;aspect-ratio:auto}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}#box{aspect-ratio:auto;min-height:170px}video{aspect-ratio:16/9}section,aside{padding:11px}.actions button,.tools button,.pick{font-size:14px}main{padding:10px 12px}.project video{height:100%;aspect-ratio:auto}}
+.landing .intro,.landing #player,.landing #playlist,.landing #shield,.landing #letter,.landing #export{display:none}
+body:not(.landing) #browse,body:not(.landing) #shelf,body:not(.landing) #front{display:none}
+#front{padding:22px 0 9px}
+#front h1{margin:2px 0;font-size:clamp(28px,3vw,40px);line-height:1.15}
+#front small{font-size:13px;font-weight:700;color:#81eabe;letter-spacing:.09em}
+.landing .shell{grid-template-columns:minmax(0,1.72fr) minmax(304px,1fr);gap:20px}
+.landing aside,#browse{padding:clamp(16px,2.1vw,26px);border:1px solid #245361}
+#browse{background:#0b2c3b}
+#browse h2,#shelf h2{font-size:21px}
+#browse label{display:flex;align-items:center;gap:8px;margin:0;min-width:0}
+#team{min-width:0;max-width:100%;border:1px solid #5b8591;background:#082432;color:#fff;min-height:44px;border-radius:9px;font:600 16px system-ui;padding:9px}
+#browse nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+#browse a{position:relative;display:flex;flex-direction:column;align-items:start;justify-content:space-between;gap:20px;color:white;font-weight:700;line-height:1.25;text-decoration:none;font-size:18px;padding:18px;border:1px solid #366675;border-radius:12px;background:#113c4c;overflow-wrap:anywhere}
+#browse a:after{content:'';position:absolute;inset-inline-end:16px;top:16px;width:11px;height:11px;border-top:2px solid #b8d9df;border-right:2px solid #b8d9df;background:linear-gradient(135deg,transparent 44%,#b8d9df 45% 55%,transparent 56%)}
+#browse a:hover,#browse a:active{background:#175566;border-color:#80e3be}
+#browse a:focus-visible,#team:focus-visible,#board:focus-visible{outline:3px solid #ffce69;outline-offset:3px}
+#browse svg{width:42px;height:36px;fill:none;stroke:#ffcf72;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;direction:ltr}
+#browse .hint{margin:0}
+#shelf .hint{margin:8px 0 16px}
+#empty .pick{display:inline-flex;align-items:center;justify-content:center;width:100%}
+#board{color:#85edc7;text-underline-offset:3px;font-weight:650}
+#shelf .board{border-top:1px solid #3b616e;margin-top:18px;padding-top:16px}
+#shelf small{display:block;margin-top:5px}
+#omitted:empty{display:none}
+@media(max-width:1000px){#browse label{width:100%}#team{flex:1}#browse a{font-size:16px;padding:14px}}
+@media(max-width:820px){.landing .shell{grid-template-columns:1fr;gap:13px}#front{padding:13px 0 0}#browse nav{gap:9px;margin:12px 0}#browse a{gap:12px}#browse svg{height:29px;width:34px}}
+@media(max-width:480px){.landing main{padding-top:6px}.landing header{font-size:14px}#browse a{padding:11px}#browse a:after{top:13px;inset-inline-end:13px}#browse h2,#shelf h2{font-size:18px}#browse label{display:block}#browse label span{display:none}#team{width:100%}}
 </style>
+<body class="landing">
 <main>
 <header><b>FOOTBALL ANALYSIS 360°</b><span id="shield">● Solo archivos del dispositivo</span><button id="exit" hidden>Volver a la videoteca</button></header>
+<div id="front"><small>INDIAN SUPER LEAGUE · 2026/27</small><h1>Videoteca ISL</h1></div>
 <div class="intro"><h1>Sala sin anuncios de YouTube</h1>
-<p class="hint">ISL 2026/27 · Abre vídeos autorizados desde Archivos o Fotos. La sala no sube vídeos ni carga reproductores externos. Si la grabación contiene pausas publicitarias, delimita cada jugada para dejarlas fuera.</p><p><a style="color:#80e3be" target="_blank" rel="noopener" href="pizarra-goa.html?gol=194669-67">Sin archivo de partido · ver 25 goles de Goa en pizarra</a> · Recreación con datos, sin imágenes de televisión.</p></div>
+<p class="hint">ISL 2026/27 · Abre vídeos autorizados desde Archivos o Fotos. La sala no sube vídeos ni carga reproductores externos. Si la grabación contiene pausas publicitarias, delimita cada jugada para dejarlas fuera.</p></div>
 <div class="shell">
-<section>
+<section id="browse">
+<div class="line"><h2>Vídeos de la liga</h2>
+<label><span>Equipo</span><select id="team" aria-label="Equipo"><option value="">Toda la liga</option><option value="Bengaluru FC">Bengaluru FC</option><option value="Chennaiyin FC">Chennaiyin FC</option><option value="Churchill Brothers SC">Churchill Brothers SC</option><option value="East Bengal FC">East Bengal FC</option><option value="FC Goa">FC Goa</option><option value="Inter Kashi">Inter Kashi</option><option value="Kerala Blasters FC">Kerala Blasters FC</option><option value="Mohun Bagan Super Giant">Mohun Bagan Super Giant</option><option value="Mumbai City FC">Mumbai City FC</option><option value="NorthEast United FC">NorthEast United FC</option><option value="Odisha FC">Odisha FC</option><option value="Punjab FC">Punjab FC</option><option value="Sporting Club Delhi">Sporting Club Delhi</option></select></label></div>
+<nav><a id="goals" target="_blank" rel="noopener" href="videoteca-abp.html?view=goals"><svg aria-hidden="true" viewBox="0 0 40 36"><path d="M4 28V7h31v21M4 12h31M10 7v12m6-12v9m7-9v8m6-8v9M4 18h15M4 24h11"/><circle cx="25" cy="25" r="7"/><path d="m25 22 3 2-1 3h-4l-1-3z"/></svg><span>Goles</span></a>
+<a id="corners" target="_blank" rel="noopener" href="videoteca-abp.html?kind=FromCorner"><svg aria-hidden="true" viewBox="0 0 40 36"><path d="M9 24V4l16 5-16 5m-6 14 6-4 25 5M17 26a8 8 0 0 0-12-7"/><circle cx="24" cy="21" r="4"/></svg><span>Córneres</span></a>
+<a id="setPieces" target="_blank" rel="noopener" href="videoteca-abp.html?view=abp"><svg aria-hidden="true" viewBox="0 0 40 36"><circle cx="8" cy="26" r="4"/><path d="M14 26h21M7 18C9 5 20 3 30 6" stroke-dasharray="3 4"/><path d="m28 2 5 5-6 3M19 25v-6q0-6 5-6t5 6v6M24 20v5"/></svg><span>Balón parado</span></a>
+<a id="full" target="_blank" rel="noopener" href="partidos-isl.html?view=full"><svg aria-hidden="true" viewBox="0 0 40 36"><rect x="2" y="5" width="34" height="26" rx="4"/><path d="m16 12 10 6-10 6z"/></svg><span>Partidos completos</span></a>
+</nav>
+<p class="hint">Elige una sección para ver las jugadas sin cargar archivos. Los vídeos de YouTube pueden mostrar anuncios.</p>
+</section>
+<section id="player">
 <div class="line"><h2 id="title">Preparar una sesión</h2><small id="count"></small></div>
-<div id="box"><div id="empty"><b>Elige un partido o varios clips</b><p>Admite varios cortes de un mismo archivo, de hasta 30 segundos cada uno.</p><label class="pick gold">Seleccionar vídeos<input id="first" type="file" multiple accept="video/*"></label></div>
-<video controls playsinline preload="metadata" hidden></video></div>
+<div id="box"><video controls playsinline preload="metadata" hidden></video></div>
 <div class="tools"><button id="previous">‹ Anterior</button><button id="start" class="gold">▶ Ver sesión</button><button id="next">Siguiente ›</button><button id="project">Proyectar</button></div>
 <div id="review" hidden>
 <button id="replay">↻ <span>Repetir jugada</span></button>
@@ -90,11 +128,21 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
 <div class="tools" style="margin-top:10px"><button id="save" class="gold">Guardar corte</button><button id="cancel">Cancelar</button></div>
 </details>
 </section>
-<aside><div class="line"><h2>Orden de reproducción</h2><b id="stats"></b></div>
-<p class="hint" id="omitted"></p>
+<aside>
+<div id="shelf">
+<div id="empty"><h2>Mis vídeos</h2>
+<p class="hint">Abre grabaciones autorizadas desde Archivos o Fotos. Prepara cortes de hasta 30 segundos y reprodúcelos sin conexión.</p>
+<label class="pick gold">Seleccionar vídeos<input id="first" type="file" multiple accept="video/*"></label></div>
+<div class="board"><a href="pizarra-goa.html?gol=194669-67" target="_blank" rel="noopener" id="board">Ver 25 goles de Goa en pizarra</a>
+<small>Recreación con datos, sin imágenes de televisión.</small></div>
+</div>
+<p class="hint" id="omitted" role="status"></p>
+<div id="playlist"><div class="line"><h2>Orden de reproducción</h2><b id="stats"></b></div>
+
 <label class="pick" style="display:inline-block">+ Añadir vídeos<input id="more" type="file" multiple accept="video/*"></label>
 <ol id="list"></ol>
 <div class="actions manage"><button id="up">Subir</button><button id="down">Bajar</button><button id="another">Otro corte</button><button id="remove">Quitar</button></div>
+</div>
 <details><summary>Guardar y recuperar la sesión</summary><p class="hint">El guion guarda títulos, nombres de archivo y tiempos. Los vídeos se quedan en tu dispositivo. Para recuperarlos, abre el guion y elige los mismos archivos sin renombrarlos. La coincidencia de nombre y tamaño no garantiza el contenido. Comprueba los cortes antes de presentar.</p>
 <div class="actions"><button id="export">Guardar guion</button><label class="pick">Abrir guion<input type="file" accept=".json,application/json" id="restore"></label></div>
 <label class="pick" id="relinkLabel" hidden style="display:block;margin-top:10px">Elegir los vídeos del guion<input type="file" multiple accept="video/*" id="relink"></label><p id="importInfo" class="hint" role="status"></p></details>
@@ -106,6 +154,23 @@ label input{font-size:16px;margin-top:5px}.edits{display:grid;grid-template-colu
 const $=id=>document.getElementById(id), v=document.querySelector('video');
 let rows=[],i=-1,currentFile=null,url='',playing=false,editing=false,busy=false,session=null,token=0,tick;
 let resumeIndex=-1;
+// Navigate only on an explicit tap. No requests are needed to prepare a local session.
+const clubMenu=$('team');
+const initialTeam=new URL(location.href).searchParams.get('team');
+if([...clubMenu.options].some(o=>o.value===initialTeam))clubMenu.value=initialTeam;
+function libraryDestinations(){
+ for(const a of document.querySelectorAll('#browse a,#board')){
+  const url=new URL(a.href);
+  url.searchParams.set('lang',document.documentElement.lang);
+  if(a.id!=='board'){
+   if(clubMenu.value)url.searchParams.set('team',clubMenu.value);
+   else url.searchParams.delete('team');
+  }
+  a.href=url.href;
+ }
+}
+clubMenu.onchange=libraryDestinations;
+window.addEventListener('fa360-language',libraryDestinations);
 function fmt(s){
  const ds=Math.round(s*10);
  return Math.floor(ds/600)+':'+((ds%600)/10).toFixed(1).padStart(4,'0');
@@ -149,6 +214,8 @@ v.onvolumechange=()=>{
 };
 function paint(){
  const r=rows[i],ready=rows.length>0&&rows.every(valid)&&!busy&&!editing;
+ document.body.classList.toggle('landing',!r);
+ if(!r&&document.body.classList.contains('project'))screen(false);
  $('review').hidden=!r||!valid(r)||editing||busy;
  if(!$('review').hidden){
   $('seekClip').max=r.b-r.a;
@@ -177,7 +244,7 @@ function clearFile(){
 function moveTo(a){if(v.readyState>=1)v.currentTime=a;else v.onloadedmetadata=()=>{v.currentTime=a}}
 function select(n,run=false,single=false){
  stop();editing=false;$('editor').open=false;
- if(!rows[n]){clearFile();i=-1;screen(false);paint();message('Añade archivos para preparar la sesión.');return}
+ if(!rows[n]){clearFile();i=-1;paint();message('Añade archivos para preparar la sesión.');return}
  i=n;const r=rows[i],key=token;paint();
  if(currentFile!==r.file){clearFile();currentFile=r.file;url=URL.createObjectURL(r.file);v.src=url}
  v.onerror=()=>{if(key===token){stop();screen(false);message('No se puede reproducir el archivo. Prueba un MP4 compatible.')}};
@@ -282,7 +349,10 @@ async function load(files,plan){
  if(plan&&imported.length===plan.length){rows.push(...imported);session=null;$('relinkLabel').hidden=true;$('importInfo').textContent='Guion añadido. Comprueba la selección antes de proyectar.'}
  else if(plan)$('importInfo').textContent='Guion sin añadir. Revisa archivos ausentes, repetidos o incompatibles. '+miss.join(', ');
  busy=false;const pending=rows.findIndex(r=>!valid(r));select(pending>=0?pending:start<rows.length?start:i);
- if(miss.length&&!plan)message('No se han vinculado '+miss.join(', '));
+ if(!plan&&miss.length){
+  if(!rows.length)$('omitted').textContent='No se ha podido abrir el vídeo. Prueba con un MP4 compatible.';
+  else message('No se han vinculado '+miss.join(', '));
+ }else if(parent===window)$('omitted').textContent='';
 }
 for(const id of ['first','more','relink'])$(id).onchange=()=>{const files=Array.from($(id).files);$(id).value='';load(files,id==='relink'?session:null)};
 $('export').onclick=()=>{
@@ -317,7 +387,19 @@ paint();
 (()=>{
 'use strict';
 const root=document.documentElement,key='fa360.ui.language',names={es:'Español',en:'English',fr:'Français',de:'Deutsch',ar:'العربية'};
-const data=[["Reproducir o pausar","Play or pause","Lire ou mettre en pause","Abspielen oder pausieren","تشغيل أو إيقاف مؤقت"],
+const data=[["Videoteca ISL","ISL video library","Vidéothèque ISL","ISL-Videothek","مكتبة فيديو الدوري الهندي"],
+["Vídeos de la liga","League videos","Vidéos du championnat","Ligavideos","فيديوهات الدوري"],
+["Equipo","Team","Équipe","Team","الفريق"],
+["Toda la liga","Whole league","Toute la ligue","Gesamte Liga","الدوري بأكمله"],
+["Goles","Goals","Buts","Tore","الأهداف"],
+["Córneres","Corners","Corners","Eckbälle","الركنيات"],
+["Balón parado","Set pieces","Coups de pied arrêtés","Standardsituationen","الكرات الثابتة"],
+["Partidos completos","Full matches","Matchs complets","Ganze Spiele","المباريات الكاملة"],
+["Elige una sección para ver las jugadas sin cargar archivos. Los vídeos de YouTube pueden mostrar anuncios.","Choose a section to watch without adding files. YouTube videos may show ads.","Choisissez une rubrique pour voir les actions sans ajouter de fichier. Les vidéos YouTube peuvent afficher des publicités.","Rubrik auswählen und ohne eigene Dateien ansehen. YouTube-Videos können Werbung enthalten.","اختر قسمًا للمشاهدة دون إضافة ملفات. قد تعرض فيديوهات يوتيوب إعلانات."],
+["Mis vídeos","My videos","Mes vidéos","Meine Videos","فيديوهاتي"],
+["Abre grabaciones autorizadas desde Archivos o Fotos. Prepara cortes de hasta 30 segundos y reprodúcelos sin conexión.","Open authorised recordings from Files or Photos. Prepare clips up to 30 seconds long and play them offline.","Ouvrez les vidéos autorisées depuis Fichiers ou Photos. Préparez des extraits de 30 secondes maximum et visionnez-les hors ligne.","Freigegebene Aufnahmen aus Dateien oder Fotos öffnen. Clips von bis zu 30 Sekunden vorbereiten und offline abspielen.","افتح تسجيلات مصرحًا بها من الملفات أو الصور. أعدّ مقاطع حتى 30 ثانية وشغّلها دون اتصال."],
+["No se ha podido abrir el vídeo. Prueba con un MP4 compatible.","Could not open this video. Try a compatible MP4.","Ouverture impossible. Essayez un MP4 compatible.","Video konnte nicht geöffnet werden. Kompatible MP4 versuchen.","تعذر فتح الفيديو. جرّب ملف MP4 متوافقًا."],
+["Reproducir o pausar","Play or pause","Lire ou mettre en pause","Abspielen oder pausieren","تشغيل أو إيقاف مؤقت"],
 ["Silenciar","Mute","Couper le son","Stummschalten","كتم الصوت"],
 ["Repetir jugada","Replay clip","Revoir l’action","Szene wiederholen","إعادة اللقطة"],
 ["Velocidad","Playback speed","Vitesse de lecture","Wiedergabegeschwindigkeit","سرعة التشغيل"],
@@ -511,4 +593,5 @@ window.fa360Text=translate;
 set(lang);
 })();
 </script>
+</body>
 </html>

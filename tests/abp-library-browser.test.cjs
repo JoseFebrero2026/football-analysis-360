@@ -170,6 +170,8 @@ test("Córners · recuento independiente de remates, intervalos y localía",{ski
  await wait('document.querySelector("#safeRoom iframe")?.contentDocument?.getElementById("omitted")?.textContent?.includes("31 de YouTube")');
  assert.equal(await evaluate('document.querySelectorAll("iframe").length'),1);
  assert.equal(await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#start").disabled'),true);
+ assert.equal(await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#team").value'),"FC Goa");
+ assert.equal(await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#browse").offsetHeight>0'),true);
  await evaluate('document.querySelector("#safeRoom iframe").contentDocument.querySelector("#exit").click()');
  await wait('!document.querySelector("#safeRoom iframe")');
  await evaluate('document.querySelector("#pendingReview summary").click()');
