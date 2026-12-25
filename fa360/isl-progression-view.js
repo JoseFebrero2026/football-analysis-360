@@ -1,6 +1,7 @@
 import { data } from './isl-progression-data.js';
 import { positions, aggregate, compare } from './isl-progression.js';
 import { slots, systems, context } from './isl-tactics.js';
+import { recordFor } from './isl-role-minutes.js';
 const $ = (s) => document.getElementById(s),
   roles = {
     K: 'Portero',
@@ -296,7 +297,7 @@ function render() {
       .join('') +
     '<div id="estimate">' +
     (notes[sel.pid] || '') +
-    '</div><div id="dd"><a href="#detail">Ver partidos y fuentes ↓</a></div>';
+    '</div><div id="dd"><a href="#detail">Ver partidos y fuentes ↓</a> · <a href="minutos-isl.html?pid=' + sel.pid + '">Minutos por puesto y cambios →</a></div>';
   const summary = document.createElement('div');
   summary.id = 'standing';
   summary.innerHTML =
@@ -329,7 +330,7 @@ function render() {
   $('detail').innerHTML =
     '<div class="ey">PARTIDO A PARTIDO · ' +
     esc(sel.name) +
-    '</div><h2>Posición y contexto por partido</h2><p class="muted">Puesto de salida y sistemas iniciales según FotMob, contrastados con el sistema de la ISL. En las sustituciones se indica el reloj del acta y el marcador local–visitante al entrar. Las dos métricas se muestran en valores absolutos o porcentajes.</p><div class="hscroll"><table><thead><tr><th>Partido</th><th>Posición o entrada</th><th>Min</th><th>Sistema propio</th><th>Sistema rival</th><th>' +
+    '</div><h2>Posición y contexto por partido</h2><p class="muted">Puesto de salida y sistemas iniciales según FotMob, contrastados con el sistema de la ISL. En las sustituciones se indica el reloj del acta y el marcador local–visitante al entrar. La tabla agrupa las métricas de toda la aparición por puesto de salida. Consulta el desglose por tramos en Minutos por puesto.</p><div class="hscroll"><table><thead><tr><th>Partido</th><th>Posición o entrada</th><th>Min</th><th>Sistema propio</th><th>Sistema rival</th><th>' +
     data.titles[x] +
     '</th><th>' +
     data.titles[y] +
@@ -348,6 +349,7 @@ function render() {
           v.date.slice(5).split('-').reverse().join('/') +
           '</small></td><td>' +
           eventInfo(c) +
+          (recordFor(a[0],sel.pid) ? '<small><a href="minutos-isl.html?pid='+sel.pid+'&amp;mid='+a[0]+'">Cambio de puesto documentado</a></small>' : '') +
           '</td><td>' +
           a[1] +
           '</td><td>' +

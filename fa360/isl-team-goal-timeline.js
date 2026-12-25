@@ -3,8 +3,8 @@
 import {BINS,clubGoalSummary,validateOfficialGoals} from "./isl-current-goals-engine.js";
 
 const COMPETITION="IND_1_super-league",SEASON="2026/27";
-const URL_GOALS="./data/verified/isl-goal-events-2026-12-06.json";
-const URL_TOTALS="./data/verified/isl-club-totals-2026-12-07.json";
+const URL_GOALS="./data/verified/isl-goal-events-2026-12-22.json";
+const URL_TOTALS="./data/verified/isl-club-totals-2026-12-25.json";
 
 export function goalEvidenceForClub(goals,totals,clubId){
  const checked=validateOfficialGoals(goals);
@@ -87,7 +87,7 @@ function render(){
   const x=goalEvidenceForClub(state.goals,state.totals,a);
   const y=goalEvidenceForClub(state.goals,state.totals,b);
   if(!x||!y)throw Error("El club seleccionado no existe en el corte documentado.");
-  const heading=create("p", "Fuente: "+state.goals.matches.length+" partidos con ficha oficial de gol · corte "+x.cut+". NO es una cronología completa de la liga; cada gráfico declara su cobertura.","compare-goal-note");
+  const heading=create("p", "Fuente: "+state.goals.matches.length+" partidos con ficha oficial de gol · corte "+x.cut+". Cada gráfico indica su cobertura.","compare-goal-note");
   host.append(heading);
   const maximum=Math.max(1,...[x,y].flatMap(evidence=>evidence.summary?.bins.flatMap(group=>[group.for,group.against])||[]));
   host.append(create("p","Escala común para ambos equipos y para los goles a favor y en contra: el mismo ancho representa el mismo número de goles observados.","compare-goal-note"));
@@ -108,7 +108,7 @@ async function boot(){
   const responses=await Promise.all([
    fetch(URL_GOALS,{cache:"no-store"}),fetch(URL_TOTALS,{cache:"no-store"})
   ]);
-  if(!responses.every(r=>r.ok))throw Error("No se pudieron consultar las fichas del corte 06/12/2026.");
+  if(!responses.every(r=>r.ok))throw Error("No se pudieron consultar las fichas del corte 22/12/2026.");
   const [goals,totals]=await Promise.all(responses.map(r=>r.json()));
   validateOfficialGoals(goals);
   if(totals.results_cutoff!==goals.checkedOn||totals.season!==goals.season||

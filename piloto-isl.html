@@ -44,6 +44,7 @@
   <a href="#actualidad">Resultados y goles por club</a>
   <a href="#analisis-visual-actual">Análisis visual por equipo 2026/27</a>
   <a href="#videos">Consultar vídeos oficiales</a>
+  <a href="./minutos-isl.html">Minutos por puesto y cambios</a>
   <a href="./progresion-isl.html">Progresión y creación por posición</a>
   <a href="./scouting.html#islCurrentPlayers">Comparar hasta cinco jugadores</a>
    <a href="./demo-csu5.html#compare">Comparar dos clubes de la ISL</a>
@@ -73,7 +74,7 @@
   </div>
   <div id="islCurrentResults" aria-live="polite">Consultando estado de los resultados ISL…</div>
   <section id="pilotTeamStudies" data-team-study-access="piloto-isl" aria-label="Estudios de partido del equipo seleccionado"><p>Selecciona un equipo para consultar sus estudios de partido.</p></section>
-  <h3>Balance del corte de goles · 06/12/2026</h3>
+  <h3 data-balance-heading="Balance del corte de goles">Balance del corte de goles · 22/12/2026</h3>
   <div class="actions club-open-action"><a class="primary" id="openSelectedRival" href="#actual" aria-disabled="true" tabindex="-1">Selecciona un club para abrir sus mapas 2026/27</a></div>
   <div class="audit" id="currentStatus" data-warning="true" role="status" aria-live="polite">Selecciona un equipo para consultar sus indicadores documentados.</div>
   <div class="stats">
@@ -86,7 +87,7 @@
  </div>
  <div class="split section">
   <article class="panel">
-   <h3>Partidos del corte de goles · 06/12/2026</h3>
+   <h3 data-balance-heading="Partidos del corte de goles">Partidos del corte de goles · 22/12/2026</h3>
    <p class="quiet" id="officialScope">Verificando alcance…</p>
    <div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Encuentro</th><th>Resultado</th><th>Origen</th></tr></thead><tbody id="resultRows"><tr><td colspan="4">Consultando resultados…</td></tr></tbody></table></div>
    <p class="compact-note"><a id="currentSource" class="source-link" href="https://www.indiansuperleague.com/standings" target="_blank" rel="noopener noreferrer">Abrir fuente de resultados</a></p>
@@ -104,8 +105,8 @@
  </div>
 </section>
 <section class="section" id="actualidad">
- <h2>Goles documentados por club · corte 06/12/2026</h2>
- <p class="lead">Fichas del Matchcentre con cronología de goles y enlace original. Este bloque conserva el corte del 06/12, independiente de los resultados y las estadísticas colectivas actualizados. La cobertura puede ser completa o una muestra parcial; cada club indica los partidos documentados.</p>
+ <h2>Goles documentados por club · corte 22/12/2026</h2>
+ <p class="lead">Cronología de los 172 goles de los 62 partidos disputados hasta el 22 de diciembre. Selecciona un club para consultar sus goleadores, las franjas de 15 minutos y su próximo encuentro. Si faltan actas, el balance indica la fecha del archivo o identifica la muestra parcial.</p>
  <div class="actions"><a class="primary" href="#analisis-visual-actual">Seleccionar equipo y abrir Rival 2026/27</a></div>
  <article class="panel cg-evidence" id="currentGoalEvidence" aria-live="polite">Consultando evidencia oficial…</article>
  <article class="panel section" id="estructura-odisha"><h2>Caso documental específico · Odisha FC · alineaciones y cambios</h2><p class="lead">Evidencia por partido, con fuentes oficiales y secundarias diferenciadas. No se asigna un sistema táctico cuando existen discrepancias.</p><div id="odishaStructure" aria-live="polite">Consultando alineaciones…</div></article>
@@ -178,8 +179,8 @@
 <script src="./assets/fa360-club-theme.js?v=20261207-csu14-clubs-v2"></script>
 <script src="./assets/fa360-league-audit.js"></script>
 <script src="./assets/fa360-three-lane-pitch.js"></script>
-<script src="./assets/fa360-isl-pilot.js?v=20261210-team-studies"></script>
-<script type="module" src="./fa360/isl-current-goals-view.js?v=20261210-goals"></script>
+<script src="./assets/fa360-isl-pilot.js?v=20261225-team-studies"></script>
+<script type="module" src="./fa360/isl-current-goals-view.js?v=20261225-goals"></script>
 <script type="module" src="./fa360/isl-current-results-view.js?v=20261210-daily-context"></script>
 <script type="module" src="./fa360/isl-lineup-evidence-view.js"></script>
 <script type="module" src="./fa360/team-study-access-view.js?v=20261211-multi-scope"></script>

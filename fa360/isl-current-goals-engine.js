@@ -22,6 +22,13 @@ export function validateOfficialGoals(snapshot){
   if(m.goals.filter(g=>g.side==="home").length!==m.homeGoals||m.goals.filter(g=>g.side==="away").length!==m.awayGoals)throw Error("Goles no conciliados con marcador: "+m.id);
  }
  if(!snapshot.next||!day(snapshot.next.date)||snapshot.next.date<=snapshot.checkedOn||!name(snapshot.next.home)||!name(snapshot.next.away)||snapshot.next.home===snapshot.next.away||snapshot.next.source!=="https://www.indiansuperleague.com/schedule-fixtures")throw Error("Próximo encuentro no válido.");
+ if(snapshot.fixtures!==undefined){
+  const fixtures=snapshot.fixtures;
+  if(!Array.isArray(fixtures)||!fixtures.length||fixtures[0]?.id!==snapshot.next.id||
+   fixtures.some((f,i)=>!day(f?.date)||f.date<=snapshot.checkedOn||(i&&f.date<fixtures[i-1].date)||
+    !name(f.home)||!name(f.away)||club(f.home)===club(f.away)||f.source!==snapshot.next.source||!name(f.venue)))
+   throw Error("Calendario ISL incoherente.");
+ }
  return snapshot;
 }
 /**
@@ -34,7 +41,8 @@ export function nextFixtureForClub(snapshot,team,asOf){
  const current=day(asOf)?asOf:new Date().toISOString().slice(0,10);
  // The snapshot has a date but no validated kickoff or live match status.
   // On that same day we cannot claim the fixture is still upcoming; fail closed.
-  return s.next.date>current && [club(s.next.home),club(s.next.away)].includes(club(team))?s.next:null;
+  const next=(s.fixtures||[s.next]).find(f=>[club(f.home),club(f.away)].includes(club(team)));
+  return next && next.date>current ? next : null;
 }
 export function goalBin(g){return Math.min(5,Math.floor((g.minute-1)/15))}
 export function clubGoalSummary(snapshot,team){
