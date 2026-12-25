@@ -75,7 +75,8 @@ function screen(yes){document.body.classList.toggle('project',yes);$('project').
 function paint(){
  const r=rows[i],ready=rows.length>0&&rows.every(valid)&&!busy&&!editing;
  $('count').textContent=r?(i+1)+' / '+rows.length:'';
- $('stats').textContent=rows.filter(valid).length+' listas · '+fmt(rows.filter(valid).reduce((a,r)=>a+r.b-r.a,0));
+ const readyCount=rows.filter(valid).length;
+ $('stats').textContent=(readyCount===1?'1 lista':readyCount+' listas')+' · '+fmt(rows.filter(valid).reduce((a,r)=>a+r.b-r.a,0));
  $('title').textContent=r?r.title:'Preparar una sesión';v.hidden=!r;$('empty').hidden=!!r;
  $('editor').hidden=!r;$('previous').disabled=$('up').disabled=i<=0||editing||busy;
  $('next').disabled=$('down').disabled=i+1>=rows.length||editing||busy;
@@ -237,7 +238,36 @@ const data=[["Idioma","Language","Langue","Sprache","اللغة"],
 ["Guardar corte","Save clip","Enregistrer l’extrait","Clip speichern","حفظ المقطع"],
 ["Cancelar","Cancel","Annuler","Abbrechen","إلغاء"],
 ["Admite varios cortes de un mismo archivo, de hasta 30 segundos cada uno.","Select multiple clips from one file, up to 30 seconds each.","Plusieurs extraits du même fichier, de 30 secondes maximum chacun.","Mehrere Clips pro Datei, jeweils bis zu 30 Sekunden.","يمكن إعداد عدة مقاطع من ملف واحد، بحد أقصى 30 ثانية لكل مقطع."],
-["Los vídeos de más de 30 segundos requieren elegir un tramo antes de proyectar.","For videos longer than 30 seconds, select a segment before presenting.","Pour les vidéos de plus de 30 secondes, sélectionnez un extrait avant la projection.","Bei Videos über 30 Sekunden vor der Präsentation einen Ausschnitt wählen.","اختر جزءاً من الفيديو قبل عرضه إن تجاوز 30 ثانية."]];
+["Los vídeos de más de 30 segundos requieren elegir un tramo antes de proyectar.","For videos longer than 30 seconds, select a segment before presenting.","Pour les vidéos de plus de 30 secondes, sélectionnez un extrait avant la projection.","Bei Videos über 30 Sekunden vor der Präsentation einen Ausschnitt wählen.","اختر جزءاً من الفيديو قبل عرضه إن تجاوز 30 ثانية."],
+["{0} cortes","{0} clips","{0} extraits","{0} Clips","{0} مقطعًا"],
+["Abre vídeos autorizados desde Archivos o Fotos. La sala no sube vídeos ni carga reproductores externos. Si la grabación contiene pausas publicitarias, delimita cada jugada para dejarlas fuera.","Open authorised footage from Files or Photos. This room never uploads videos or loads external players. Trim actions around any ad breaks in the recording.","Ouvrez les vidéos autorisées depuis Fichiers ou Photos. La salle n’envoie aucune vidéo et ne charge aucun lecteur externe. Délimitez les actions pour écarter les coupures publicitaires enregistrées.","Freigegebene Videos aus Dateien oder Fotos öffnen. Der Raum lädt keine Videos hoch und nutzt keine externen Player. Aufgezeichnete Werbepausen beim Zuschnitt aussparen.","افتح التسجيلات المصرح بها من الملفات أو الصور. لا ترفع القاعة الفيديوهات ولا تحمّل مشغلات خارجية. حدّد اللقطات لتجنّب الإعلانات المسجلة."],
+["Sin archivo de partido","No match file","Sans fichier de match","Ohne Spieldatei","دون ملف للمباراة"],
+["ver 25 goles de Goa en pizarra","view 25 Goa goals on the tactics board","voir 25 buts de Goa sur le tableau tactique","25 Tore von Goa auf der Taktiktafel ansehen","شاهد 25 هدفًا لغوا على السبورة التكتيكية"],
+["Recreación con datos, sin imágenes de televisión.","Data reconstruction without TV footage.","Reconstitution sur données sans images TV.","Rekonstruktion aus Daten ohne TV-Bilder.","إعادة بناء بالبيانات دون صور تلفزيونية."],
+["Preparar una sesión","Prepare a session","Préparer une séance","Sitzung vorbereiten","إعداد جلسة"],
+["{0} listas","{0} ready","{0} prêtes","{0} bereit","{0} جاهزة"],
+["hasta 30 s","up to 30 s","jusqu’à 30 s","bis 30 Sek.","حتى 30 ثانية"],
+["El guion guarda títulos, nombres de archivo y tiempos. Los vídeos se quedan en tu dispositivo. Para recuperarlos, abre el guion y elige los mismos archivos sin renombrarlos. La coincidencia de nombre y tamaño no garantiza el contenido. Comprueba los cortes antes de presentar.","The playlist stores titles, file names and times. Videos stay on your device. Open the playlist and select the same files without renaming them. Matching names and sizes do not guarantee matching content. Check clips before presenting.","La liste conserve les titres, noms de fichiers et temps. Les vidéos restent sur votre appareil. Rouvrez la liste et sélectionnez les mêmes fichiers sans les renommer. Un nom et une taille identiques ne garantissent pas le contenu. Vérifiez les extraits avant projection.","Die Liste speichert Titel, Dateinamen und Zeiten. Videos bleiben auf dem Gerät. Liste öffnen und dieselben Dateien ohne Umbenennen auswählen. Gleicher Name und gleiche Größe garantieren keinen identischen Inhalt. Clips vor dem Vorführen prüfen.","تحفظ القائمة العناوين وأسماء الملفات والأوقات. تبقى الفيديوهات على جهازك. افتح القائمة واختر الملفات نفسها دون تغيير أسمائها. تطابق الاسم والحجم لا يضمن تطابق المحتوى. تحقق من المقاطع قبل العرض."],
+["Una vez abierta la sala puedes desconectarte de internet. Usa archivos disponibles en el dispositivo. Al cerrar la página se perderán los cortes sin guardar.","Once the room opens, you can go offline. Use files available on this device. Closing the page discards unsaved clips.","Après ouverture, vous pouvez vous déconnecter. Utilisez des fichiers présents sur l’appareil. Fermer la page efface les extraits non enregistrés.","Nach dem Öffnen kann die Verbindung getrennt werden. Dateien auf diesem Gerät verwenden. Beim Schließen gehen ungespeicherte Schnitte verloren.","بعد فتح القاعة يمكنك قطع الاتصال. استخدم ملفات موجودة على الجهاز. ستفقد المقاطع غير المحفوظة عند إغلاق الصفحة."],
+["Mueve el vídeo al inicio de la acción y pulsa «Marcar inicio». Avanza hasta el final, márcalo y guarda. Para añadir otra acción del mismo partido pulsa «Otro corte».","Seek to the start and mark it. Move to the end, mark it and save. Choose another clip to add an action from the same match.","Placez-vous au début et marquez-le. Avancez jusqu’à la fin, marquez-la et enregistrez. Choisissez un autre extrait pour ajouter une action du même match.","Zum Anfang der Szene springen und Start markieren. Ende suchen, markieren und speichern. Für eine weitere Szene desselben Spiels einen weiteren Clip anlegen.","انتقل إلى بداية اللقطة وحددها ثم حدد النهاية واحفظ. اختر مقطعًا آخر لإضافة لقطة من المباراة نفسها."],
+["Marca el inicio y el fin antes de proyectar.","Mark the start and end before presenting.","Marquez le début et la fin avant projection.","Vor der Vorführung Start und Ende markieren.","حدد البداية والنهاية قبل العرض."],
+["Revisa el nombre y los tiempos. El corte debe estar dentro del archivo y durar como máximo 30 segundos.","Check the name and times. The clip must fit the file and last at most 30 seconds.","Vérifiez le nom et les temps. L’extrait doit rester dans le fichier et ne pas dépasser 30 secondes.","Namen und Zeiten prüfen. Der Clip muss innerhalb der Datei liegen und darf höchstens 30 Sekunden dauern.","راجع الاسم والتوقيت. يجب أن يقع المقطع ضمن الملف وألا يتجاوز 30 ثانية."],
+["Volver a la videoteca","Back to video library","Retour à la vidéothèque","Zurück zur Videothek","العودة إلى مكتبة الفيديو"],
+["Elegir los vídeos del guion","Choose playlist videos","Choisir les vidéos de la liste","Videos der Liste auswählen","اختيار مقاطع القائمة"],
+["Detener","Stop","Arrêter","Anhalten","إيقاف"],
+["Fin del corte.","End of clip.","Fin de l’extrait.","Ende des Clips.","نهاية المقطع."],
+["Fin de la sesión.","End of session.","Fin de la séance.","Ende der Sitzung.","نهاية الجلسة."],
+["{0} corte local","{0} local clip","{0} extrait local","{0} lokaler Clip","{0} مقطع محلي"],
+["{0} cortes locales","{0} local clips","{0} extraits locaux","{0} lokale Clips","{0} مقاطع محلية"],
+["{0} de YouTube excluidos de la sala.","{0} YouTube clips excluded from the room.","{0} extraits YouTube exclus de la salle.","{0} YouTube-Clips ausgeschlossen.","تم استبعاد {0} من مقاطع يوتيوب."],
+["Añade archivos para preparar la sesión.","Add files to prepare the session.","Ajoutez des fichiers pour préparer la séance.","Dateien zur Vorbereitung hinzufügen.","أضف ملفات لإعداد الجلسة."],
+["No se puede reproducir el archivo. Prueba un MP4 compatible.","Cannot play this file. Try a compatible MP4.","Lecture impossible. Essayez un MP4 compatible.","Datei nicht abspielbar. Kompatible MP4 versuchen.","تعذّر التشغيل. جرّب ملف MP4 متوافقًا."],
+["Guion incompatible. Conservamos la sesión actual.","Incompatible playlist. Current session retained.","Liste incompatible. Séance actuelle conservée.","Inkompatible Liste. Aktuelle Sitzung bleibt erhalten.","قائمة غير متوافقة. تم الاحتفاظ بالجلسة."],
+["Inicio marcado. Puedes acortar el tramo con «Marcar fin».","Start marked. Mark the end to shorten the clip.","Début marqué. Marquez la fin pour raccourcir l’extrait.","Start markiert. Zum Kürzen das Ende markieren.","تم تحديد البداية. حدّد النهاية لتقصير المقطع."],
+["{0} cortes. Elige los vídeos originales para añadirlos a la sesión.","{0} clips. Choose the original videos to add them to the session.","{0} extraits. Choisissez les vidéos originales pour les ajouter à la séance.","{0} Clips. Originalvideos zum Hinzufügen auswählen.","{0} مقاطع. اختر التسجيلات الأصلية لإضافتها إلى الجلسة."],
+["Guion añadido. Comprueba la selección antes de proyectar.","Playlist added. Check selection before presenting.","Liste ajoutée. Vérifiez avant projection.","Liste hinzugefügt. Auswahl vor der Vorführung prüfen.","أضيفت القائمة. تحقق منها قبل العرض."],
+["Entra por {0} en el {1}.","Replaces {0} at {1}.","Remplace {0} à {1}.","Kommt bei {1} für {0}.","دخل بدلًا من {0} عند {1}."],
+["1 lista","1 ready","1 prête","1 bereit","1 جاهزة"]];
 const index=new Map(data.map(row=>[row[0].toLowerCase(),row]));
 let lang='es';
 
@@ -245,19 +275,47 @@ const request=new URL(location.href).searchParams.get('lang');
 if(Object.hasOwn(names,request)) lang=request;
 if(!Object.hasOwn(names,lang))lang='es';
 const lookup=(s,l=lang)=>index.get(s.toLowerCase())?.[Object.keys(names).indexOf(l)]||s;
+// Numbered fields preserve names, formation codes, clocks and measurements.
+const patterns=data.filter(r=>r[0].includes('{0}')).sort((a,b)=>b[0].length-a[0].length).map(row=>{
+ const parts=row[0].split(/\{\d\}/);
+ const exp=parts.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.+?)');
+ return [new RegExp('^'+exp+'$','iu'),row,parts.find(s=>s.trim())?.toLowerCase()];
+});
+function dynamic(v){
+ if(v.length>600||v.includes('·')||v.includes(' → '))return v;
+ const lower=v.toLowerCase();
+ for(const [re,row,hint]of patterns){
+  if(hint&&!lower.includes(hint))continue;
+  if(row[0].startsWith('{0}')&&!row[0].includes(' ante ')&&!/^\d/.test(v))continue;
+  const m=re.exec(v);
+  if(m)return row[Object.keys(names).indexOf(lang)].replace(/\{(\d)\}/g,(_,i)=>lookup(m[+i+1]));
+ }
+ return v;
+}
+function part(v){
+ const out=lookup(v);
+ if(out!==v)return out;
+ const role=v.match(/^(.+?) (\d+′)$/);
+ if(role)return lookup(role[1])+' '+role[2];
+ return dynamic(v);
+}
 function translate(x){
  if(lang==='es')return x;
  const phrase=s=>{
   const v=s.trim(),clean=v.replace(/\s+/g,' ');
-  let result=lookup(clean);
+  let result=part(clean);
   if(result===clean){
    const m=clean.match(/^([↖↗↙↩→←‹›▶↓↑◈⇄◎▦●+\s]*)(.+?)([ ↗→←‹›↓↑…:]*)$/);
-   if(m)result=m[1]+lookup(m[2])+m[3];
+   if(m)result=m[1]+part(m[2])+m[3];
   }
   return result===clean?s:s.replace(v,result);
  };
  const exact=phrase(x);
- return exact!==x?exact:x.split(/(\s+·\s+|\s+\|\s+)/).map(phrase).join('');
+ if(exact!==x)return exact;
+ return x.split(/(\s+·\s*|^·\s+|\s+\|\s+|\s+→\s+)/).map(chunk=>{
+  const text=phrase(chunk);
+  return text!==chunk?text:chunk.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚ])/).map(phrase).join(' ');
+ }).join('');
 }
 const host=document.createElement('fa-language');
 host.setAttribute('dir','ltr');
@@ -273,7 +331,8 @@ style.textContent='@media print{fa-language{display:none!important}}body.project
 document.head.append(style);
 const original=new WeakMap(),attributes=new WeakMap();
 function visit(node){
- if(node.nodeType!==3||!node.parentElement||!node.data.trim()||node.parentElement.closest('script,style,textarea,svg,code,pre,[contenteditable],.notranslate,[translate=no],#list,#title,#label,[data-no-i18n]'))return;
+ if(node.parentElement?.id==='title'&&(document.getElementById('empty')?.hidden!==false||(!original.has(node)&&node.data!=='Preparar una sesión')))return;
+ if(node.nodeType!==3||!node.parentElement||!node.data.trim()||node.parentElement.closest('script,style,textarea,svg,code,pre,[contenteditable],.notranslate,[translate=no],ol#list,#label,[data-no-i18n]'))return;
  let before=original.get(node);
  if(before?.out!==node.data){if(lang==='es')return;before={src:node.data}}
  const out=translate(before.src);
@@ -321,7 +380,7 @@ function set(l){
 }
 select.onchange=()=>{
  const url=new URL(location.href);
- if(true){url.searchParams.set('lang',select.value);history.replaceState(history.state,'',url)}
+ {url.searchParams.set('lang',select.value);history.replaceState(history.state,'',url)}
  set(select.value);
 };
 window.fa360Text=translate;
