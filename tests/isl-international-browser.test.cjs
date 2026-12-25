@@ -15,7 +15,7 @@ test('Dos partidos el mismo día · el borrador pertenece solo al encuentro esco
  await evaluate('document.querySelector("#list .request").click()');
  const text=await evaluate('document.querySelector("#requestText").value');
  assert.match(text,/Chennaiyin FC v Kerala Blasters FC/);
- assert.match(text,/16:20 to 17:40/);
+ assert.doesNotMatch(text,/16:20 to 17:40/);
  assert.doesNotMatch(text,/92:30/);
  assert.equal(await evaluate('document.querySelector("#requestText").dir'),"ltr");
  assert.equal(await evaluate('document.querySelectorAll("iframe").length'),0);

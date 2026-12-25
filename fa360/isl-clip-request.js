@@ -6,11 +6,7 @@ Dear ISL Media Team,
 
 I am developing FOOTBALL ANALYSIS 360° as a university football analysis project in Spain. Could you grant written permission, at no cost, for local playback of authorised match recordings and excerpts of up to 30 seconds for private academic presentations and internal coaching analysis?
 
-Could we start with two uncut passages, preferably from the tactical camera, including the ball going out of play and the restart? All times below refer to the match clock.
-• Chennaiyin FC v Kerala Blasters FC, 31 October 2026, match 194653, 16:20–17:40. We are checking whether the entries at 16:43 and 16:44 refer to one corner or two.
-• Odisha FC v FC Goa, 9 December 2026, match 194679, 92:30–93:30. The broadcast cuts to a replay. We would like to confirm whether the awarded corner was taken, by whom and when.
-
-If full matches are available, we would appreciate starting with FC Goa and extending to other ISL fixtures where permitted. Otherwise, could you provide selected clips or confirm the two events from the match logs?
+If full matches are available, we would appreciate starting with FC Goa and extending to other ISL fixtures where permitted. Otherwise, could you provide selected clips?
 
 We would keep files on the authorised device. The public site would not host or distribute the footage. Please specify permitted audiences, territory, attribution, retention and editing conditions, or direct me to the relevant rights holder. A separate written agreement would be required for any public use.
 
@@ -70,11 +66,6 @@ export function bindClips(rows,localFiles,refresh){
  };
 }
 
-// These are match-clock review intervals, separate from the estimated broadcast clips.
-export const reviewRequests = [
- ['194653','2026-10-31','Chennaiyin FC','Kerala Blasters FC','16:20','17:40','135 / 20','One or two separate corners at 16:43 and 16:44?'],
- ['194679','2026-12-09','Odisha FC','FC Goa','92:30','93:30','151','Was the awarded corner taken? Please confirm taker and time.']
-];
 // Alternate IDs cross-checked by date, home and away in the ISL match ledger.
 const matchNumbers={
  "IND_1_super-league_25d0456c2c38f4294fb1": "194687",
@@ -91,16 +82,14 @@ const matchNumbers={
 export function matchRequest(m){
  const id=String(matchNumbers[m.id]||m.id);
  if(!m.replay||!/^\d+$/.test(id)||!/^[-\w]{11}$/.test(m.video||""))return null;
- const check=reviewRequests.find(row=>row[0]===id);
- const scope=check?'Please prioritise the uninterrupted match-clock interval '+check[4]+' to '+check[5]+'. '+check[7]+' A match-log confirmation would also help.':'If a full recording is unavailable, may we request selected passages instead?';
  const title=m.home+' v '+m.away+' ('+m.date+', ISL '+id+')';
- return {id,check,text:`Subject: ISL 2026/27 | No-fee footage request | ${title}
+ return {id,text:`Subject: ISL 2026/27 | No-fee footage request | ${title}
 
 Dear ISL Media Team,
 
 For FOOTBALL ANALYSIS 360°, a university football analysis project in Spain, could you provide an authorised recording of ${title} at no cost? A tactical camera angle would be ideal.
 
-${scope}
+If a full recording is unavailable, may we request selected passages instead?
 
 Could you confirm in writing whether we may store the file locally and prepare clips of up to 30 seconds for private academic presentations and internal coaching analysis? We will not upload or redistribute the footage. Please specify permitted users, territory, attribution and retention period, or direct us to the rights holder.
 
@@ -131,5 +120,5 @@ export function requestInventory(matches,recordings,broadcasts){
  label.textContent='Partidos con referencia oficial por solicitar · '+rows.length;
  download.disabled=!rows.length;
  download.onclick=()=>exportList('Matches',[['Match ID','Date','Home','Away','Scope','Broadcast reference','Use'],...rows]);
- document.getElementById('requestCorners').onclick=()=>exportList('Corner_review',[['Match ID','Date','Home','Away','Match clock from','Match clock to','Event ref','Verification requested'],...reviewRequests]);
+
 }
