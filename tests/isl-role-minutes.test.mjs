@@ -22,7 +22,7 @@ test('Registro nominal sin duplicar apariciones ni asignar un puesto a un suplen
  assert.equal(data.rows.length,293);
  for(const p of data.rows)assert.equal(totals(sample({pid:p.pid})).minutes,p.mins);
  const s=totals(all);
- assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,45879,2461]);
+ assert.deepEqual([s.minutes,s.documented,s.unknown],[122745,46977,2457]);
  assert.equal(s.pending+s.documented,s.minutes);
  assert.equal(sample({status:'review'}).length,4);
  assert.ok(sample({status:'review'}).every(r=>r.doc?.focus&&r.channels));
@@ -67,17 +67,19 @@ test('Las seis tablas de jugadores cuadran con los PJ y la clasificación del 22
 test('Revisión por imágenes · el margen temporal queda fuera de los puestos documentados',()=>{
  const scope=status=>{const {minutes,documented,pending}=totals(sample({status}));return [minutes,documented,pending];};
  assert.deepEqual(scope('review'),[327,294,33]);
- assert.deepEqual(scope('video'),[36997,34539,2458]);
- assert.deepEqual(scope('documented'),[45879,45879,0]);
- assert.deepEqual(scope('pending'),[76866,0,76866]);
+ assert.deepEqual(scope('video'),[38091,35637,2454]);
+ assert.deepEqual(scope('documented'),[46977,46977,0]);
+ assert.deepEqual(scope('pending'),[75768,0,75768]);
  assert.equal(sample({role:'ND',status:'documented'}).length,0);
  assert.equal(totals(sample({role:'LW',pid:212702,mid:194654})).documented,60);
  assert.equal(sample({mid:194692,pid:184686})[0].segments[0][0],'CB0');
- assert.equal(sample({status:'video'}).length,489);
+ assert.equal(sample({status:'video'}).length,508);
  for(const r of sample({status:'video'})){
   assert.ok(r.doc.sources.every(u=>u.startsWith('https://www.youtube.com/watch?v=')&&u.includes('&t=')));
   if(r.doc.check||r.doc.clockIssue||[31875,18408].includes(r.p.pid)&&r.doc.unit){
    assert.deepEqual(r.segments.map(x=>x[0]),['ND']);
+  }else if(r.doc.relayReview){
+   assert.ok(!r.doc.change&&['CM0','DM0','AM','CF'].includes(r.segments[0][0]));
   }else if(r.doc.depthReview){
    assert.equal(r.segments[0][0],({LCB:'CB0',RCB:'CB0',LI:'CM0',RI:'CM0',CM:'CM',LDM:'DM0',RDM:'DM0',LCM:'CM0',RCM:'CM0'})[r.t.slot]);
   }else if(r.doc.axis){
@@ -182,7 +184,7 @@ test('Líneas defensivas · solo se acredita la nueva revisión y se preservan l
   const t=totals(sample({status}));
   assert.deepEqual([t.minutes,t.documented,t.pending],[min,doc,pend]);
  }
- assert.equal(totals(all.filter(r=>!r.doc?.unit&&!r.doc?.wave&&!r.doc?.attack&&!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview)).documented,22892);
+ assert.equal(totals(all.filter(r=>!r.doc?.unit&&!r.doc?.wave&&!r.doc?.attack&&!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview&&!r.doc?.relayReview)).documented,22892);
  assert.deepEqual(rows.filter(r=>r.doc.change).map(r=>r.p.pid),[182725]);
  assert.equal(sample({status:'switch',mid:194640}).length,5);
  assert.equal(sample({status:'switch',mid:194684,pid:63446}).length,1);
@@ -208,7 +210,7 @@ test('Bandas y medios · cuantías y márgenes de las permutas posibles',()=>{
  for(const [status,min,doc,pend] of [['wave',6996,6540,456],['flanks',6082,5732,350],['middle',914,808,106],['wideSubs',234,193,41]]){
   const t=totals(sample({status}));assert.deepEqual([t.minutes,t.documented,t.pending],[min,doc,pend]);
  }
- assert.equal(totals(all.filter(r=>!r.doc?.wave&&!r.doc?.attack&&!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview)).documented,28364);
+ assert.equal(totals(all.filter(r=>!r.doc?.wave&&!r.doc?.attack&&!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview&&!r.doc?.relayReview)).documented,28364);
  assert.equal(totals(rows.filter(r=>r.doc.clockIssue)).pending,269);
  for(const r of rows){
   assert.ok(r.bins?.length===18&&r.doc.starts.length>=3);
@@ -248,7 +250,7 @@ test('Inicios de tres · tres orígenes distintos, ninguna reasignación de pues
 test('Ataque · lados cruzados en Goa y Bengaluru y saldos separados',()=>{
  const r=sample({status:'attack'}),t=totals(r);
  assert.deepEqual([r.length,new Set(r.map(x=>x.mid)).size,new Set(r.map(x=>x.p.pid)).size,t.minutes,t.documented,t.pending],[45,19,27,2978,2924,54]);
- assert.equal(totals(all.filter(x=>!x.doc?.attack&&!x.doc?.axis&&!x.doc?.corridor&&!x.doc?.depthReview)).documented,34904);
+ assert.equal(totals(all.filter(x=>!x.doc?.attack&&!x.doc?.axis&&!x.doc?.corridor&&!x.doc?.depthReview&&!x.doc?.relayReview)).documented,34904);
  assert.deepEqual(r.filter(x=>x.doc.change).map(x=>x.p.pid),[157105]);
  for(const [pid,seq]of [[157105,[['RW',45],['ND',3],['LW',12],['ND',1]]],[192321,[['ND',2],['RW',42]]],[229288,[['LW',29]]]]){
   assert.deepEqual(sample({mid:194659,pid})[0].segments.map(s=>s.slice(0,2)),seq);
@@ -257,7 +259,7 @@ test('Ataque · lados cruzados en Goa y Bengaluru y saldos separados',()=>{
 });
 test('Parejas del eje · el primer relevo cierra el tramo común sin inferir permutas',()=>{
  const axis=sample({status:'axis'});
- assert.equal(totals(all.filter(r=>!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview)).documented,37828);
+ assert.equal(totals(all.filter(r=>!r.doc?.axis&&!r.doc?.corridor&&!r.doc?.depthReview&&!r.doc?.relayReview)).documented,37828);
  assert.deepEqual([axis.length,new Set(axis.map(r=>r.mid)).size,new Set(axis.map(r=>r.p.pid)).size],[38,17,33]);
  for(const [status,n] of [['axis',3323],['axisCB',1616],['axisMid',1707]])assert.equal(totals(sample({status})).documented,n);
  assert.equal(totals(axis).pending,39);
@@ -281,7 +283,7 @@ test('Bandas y relevos · profundidad, reloj y saldo neto sin contar dos veces a
  const rows=sample({status:'corridor'}),entrants=sample({status:'entrants'});
  assert.deepEqual([rows.length,entrants.length,totals(entrants).documented],[36,10,266]);
  assert.equal(totals(rows).documented-85,2256);
- assert.equal(totals(all.filter(g=>!g.doc?.corridor&&!g.doc?.depthReview)).documented+85,41146);
+ assert.equal(totals(all.filter(g=>!g.doc?.corridor&&!g.doc?.depthReview&&!g.doc?.relayReview)).documented+85,41146);
  for(const r of rows){
   assert.ok(!r.doc.change&&r.doc.starts.length>=2);
   if(r.doc.observed){
@@ -301,13 +303,13 @@ test('Bandas y relevos · profundidad, reloj y saldo neto sin contar dos veces a
 test('Altura por líneas · concordancia por parte y reservas al cambiar de compañero',()=>{
  const rows=sample({status:'depth'});
  assert.equal(rows.length,29);
- assert.equal(totals(all.filter(g=>!g.doc?.depthReview)).documented,43402);
- assert.equal(totals(rows).documented,2477);
- assert.equal(totals(rows).pending,61);
+ assert.equal(totals(all.filter(g=>!g.doc?.depthReview&&!g.doc?.relayReview)).documented,43402);
+ assert.equal(totals(rows).documented,2521);
+ assert.equal(totals(rows).pending,17);
  for(const {doc:d,segments,p} of rows){
   assert.equal(d.depths.length,2);
   assert.ok(!d.change&&d.depthGap<=810&&d.depthMin>=3&&d.starts.length>=2);
-  if(segments[1])assert.equal(segments[1][0],'ND');
+  if(segments[1])assert.equal(segments[1][0],d.relayReview==='stay'?segments[0][0]:'ND');
   for(const [h,b,f,k,n,back,front] of d.depths){
    assert.ok(n>=6&&k>=n*.6);
    for(const [avg,refs] of [[b,back],[f,front]]){
@@ -317,6 +319,36 @@ test('Altura por líneas · concordancia por parte y reservas al cambiar de comp
    }
    if(d.depthReview==='def')assert.ok(h>=6.5&&h>=f+.5);
    else assert.ok(b>=h+.4499&&h>=f+.4499);
+  }
+ }
+});
+test('Relevos · crédito neto por tramo y contraste con compañeros del mismo partido',()=>{
+ const rows=sample({status:'relay'}),t=totals(rows);
+ assert.deepEqual([rows.length,t.minutes,t.documented,t.pending],[22,1362,1305,57]);
+ assert.equal(t.documented-rows.filter(r=>r.doc.depthReview).reduce((s,r)=>s+r.segments[0][1],0),1098);
+ for(const {doc:d,mid,p,segments} of rows){
+  const [a,b,k,n,gap,min]=d.intervalProof;
+  assert.equal(d.layers[0][0],a);assert.equal(d.layers.at(-1)[1],b);
+  for(const [i,want] of [[2,k],[3,n]])assert.equal(d.layers.reduce((s,r)=>s+r[i],0),want);
+  const mate=id=>all.find(r=>r.mid===mid&&r.p.club===p.club&&r.p.pid===id);
+  if(d.relaySub){
+   const [out,into,at]=d.relaySub;
+   assert.ok(mate(out));assert.deepEqual(mate(into).t.sub.slice(0,2),[at,out]);
+  }
+  if(d.relayConflict){
+   assert.deepEqual([mid,p.pid,d.relayConflict,segments[1].slice(0,2)],[194638,33997,[2721,'92:51'],['ND',17]]);
+   continue;
+  }
+  assert.ok(gap<=810&&min>=(b-a<=20?2:3));
+  assert.equal(segments[d.depthReview?1:0][1],b-a);
+  const role=segments[0][0];
+  for(const [start,end,c,m,x,h,back,front]of d.layers){
+   assert.ok(c>=.6*m&&m>=6&&start<end);
+   for(const [id,count]of [...back,...front])assert.ok(id!==p.pid&&count>=5&&mate(id));
+   const avg=l=>l.reduce((s,r)=>s+r[2],0)/l.length;
+   assert.ok(avg(back)>=x+.4);
+   if(role!=='CF')assert.ok(avg(front)<=x-(role==='AM'?.2:.4));
+   if(d.relayReview==='front')assert.ok(h>=2);
   }
  }
 });
