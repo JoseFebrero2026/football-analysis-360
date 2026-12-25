@@ -5,11 +5,16 @@ const natural=n=>Number.isInteger(n)&&n>=0;
 function check(v){if(!v)throw Error('ISL · Revisión incompatible')}
 export function validateReview(doc){
  check(doc.schema==='fa360.isl-review-v1'&&doc.competition==='IND_1_super-league'&&doc.season==='2026/27'&&doc.through==='2026-12-22'&&doc.matches.length===62);
- const ids=new Set(),refs=new Set();
+ const ids=new Set(),refs=new Set(),streams=new Set();
  for(const m of doc.matches){
   check(/^\d+$/.test(m.id)&&!ids.has(m.id)&&/^\d+$/.test(m.ref)&&!refs.has(m.ref)&&m.clubs.length===2&&
    m.clubs[0]!==m.clubs[1]&&m.score.length===2&&m.score.every(natural));
   ids.add(m.id);refs.add(m.ref);
+  if(m.replay){
+   const [id,home,away]=m.replay;
+   check((id===m.id||/^IND_1_super-league_[a-f0-9]{20}$/.test(id))&&!streams.has(id)&&home&&away&&home!==away);
+   streams.add(id);
+  }
   if(m.zones){
    check(m.zones.length===2);
    for(const g of m.zones){
@@ -20,7 +25,8 @@ export function validateReview(doc){
    }
   }
   const seen=new Set();
-  for(const [no,t,p,name,sec,add,x,y] of m.crosses){
+  for(const action of m.shots)check(isShot(action[8]));
+  for(const [no,t,p,name,sec,add,x,y] of [...m.crosses,...m.shots]){
    check(natural(no)&&!seen.has(no)&&m.clubs.includes(t)&&p&&name&&natural(sec)&&natural(add)&&[x,y].every(n=>n===null||Number.isFinite(n)));
    seen.add(no);
   }
@@ -28,6 +34,7 @@ export function validateReview(doc){
   for(const {team,end,previous,source} of m.reviews){
    check(m.clubs.includes(team)&&!seen.has(end[0])&&m.clubs.includes(end[1])&&natural(end[3])&&
     (end[2]==='Foul'?team!==end[1]:team===end[1]));
+   for(const e of [previous,end].filter(Boolean))check(e.length===7&&e.slice(5).every(v=>v===null||Number.isFinite(v)));
    if(source)check(/^https:\/\/(khelnow\.com|www\.mykhel\.com)\/football\//.test(source));
    else check(previous&&previous[3]<end[3]&&end[3]-previous[3]<=15);
    if(previous)check(m.clubs.includes(previous[1])&&previous[1]!==team&&natural(previous[3]));
@@ -36,8 +43,24 @@ export function validateReview(doc){
  }
  return doc.matches;
 }
+// Approximate ISL coordinates. Do not project ambiguous shot/cross positions.
+function fieldPoint(x,y,full=false){
+ return x>=5&&x<=(full?100:50)&&y>=5&&y<=65?[(100-x)*1050/95,(65-y)*680/60]:null;
+}
+export function reviewPoints(r,teamId){
+ return [r.previous,r.end].filter(Boolean).map(e=>{
+  const point=fieldPoint(e[5],e[6],e[2]==='Foul');
+  return !point||e[1]===teamId?point:[1050-point[0],680-point[1]];
+ });
+}
+export function replayLink(r,local=false){
+ if(!r.replay)return null;
+ const q=new URLSearchParams({scope:r.replay[0],team:r.replay[1],view:'full'});
+ if(local)q.set('source','local');
+ return './partidos-isl.html?'+q;
+}
 export function reviewModel(m,records=[]){
- const games=[],zones=[],reviews=[],crosses=[];
+ const games=[],zones=[],reviews=[],crosses=[],shots=[];
  for(const row of m.covered){
   const f=records.find(g=>g.id===row.phase?.id);
   if(!f||row.conflictReason||f.date!==row.date||f.clubs[0]!==row.homeId||f.clubs[1]!==row.awayId||!row.score.every((s,i)=>s===f.score[i]))continue;
@@ -45,10 +68,10 @@ export function reviewModel(m,records=[]){
   if(side<0)continue;
   games.push(f.id);
   const info={match:f.id,date:f.date,opponent:side?row.home:row.away,url:'https://www.indiansuperleague.com/matchcentre/'+f.id};
-  for(const r of f.reviews)reviews.push({...info,...r,attack:r.team===m.teamId,key:f.id+'-'+r.end[0]});
-  for(const [no,t,p,name,sec,add,x,y] of f.crosses){
-   const plot=x>=5&&x<=50&&y>=5&&y<=65;
-   crosses.push({...info,key:f.id+'-'+no,attack:t===m.teamId,p,name,sec,add,point:plot?[(100-x)*1050/95,(65-y)*680/60]:null});
+  for(const r of f.reviews)reviews.push({...info,...r,replay:f.replay&&[f.replay[0],f.replay[side+1]],attack:r.team===m.teamId,key:f.id+'-'+r.end[0]});
+  for(const [no,t,p,name,sec,add,x,y,type] of [...f.crosses,...f.shots]){
+   const dest=type?shots:crosses;
+   dest.push({...info,key:f.id+'-'+no,no,attack:t===m.teamId,p,name,sec,add,type:type||'Cross',point:fieldPoint(x,y)});
   }
   const z=f.zones?.[side];if(!z)continue;
   // Both axes turn 180 degrees for the away team. StepOut uses top-left origin.
@@ -61,7 +84,7 @@ export function reviewModel(m,records=[]){
   row.step=stepUrl(f.ref);
   zones.push({...info,url:row.step,passes:rotate(z.passes),defence:rotate(z.defence),nodes,links});
  }
- return {games,zones,networks:zones.filter(z=>z.nodes.length),reviews,crosses};
+ return {games,zones,networks:zones.filter(z=>z.nodes.length),reviews,crosses,shots};
 }
 export function zoneSum(zones,mode){
  return Array.from({length:80},(_,i)=>zones.reduce((sum,z)=>sum+z[mode][i],0));

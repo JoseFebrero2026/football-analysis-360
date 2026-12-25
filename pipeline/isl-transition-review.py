@@ -4,6 +4,18 @@ from pathlib import Path
 
 out=Path('data/verified')
 catalog={f['id']:f for f in json.loads((out/'isl-team-phases-2026-12-22.json').read_text())['matches']}
+fixtures={m['id']:m for m in json.loads((out/'isl-goal-events-2026-12-22.json').read_text())['matches']}
+streams=json.loads((out/'isl-streams.json').read_text())
+assert streams['season']=='2026/27'
+def replay(mid,f):
+    m=fixtures[mid]
+    assert m['date']==f['date'] and [m['homeGoals'],m['awayGoals']]==[s['gf'] for s in f['sides']]
+    found=[v for v in streams['matches'] if v.get('replay') and v.get('video') and
+           all(v[k]==m[k] for k in ('date','home','away'))]
+    if not found:return None
+    assert len(found)==1 and (not found[0]['id'].isdigit() or found[0]['id']==mid)
+    return [found[0]['id'],m['home'],m['away']]
+
 with zipfile.ZipFile(sys.argv[1]) as z:
     matches=json.loads(gzip.decompress(z.read('state.json.gz')))['matches']
 with zipfile.ZipFile(sys.argv[2]) as z:
@@ -35,14 +47,15 @@ def clock(e):
     return 60*t['minutes']+t['seconds']
 def item(e):
     p=e['offensive_player']
-    return [e['event_no'],str(e['team_id']),e['event'],clock(e),p['short_name'] if 'short_name' in p else p['display_name']]
+    xy=p.get('player_coordinates') or {}
+    return [e['event_no'],str(e['team_id']),e['event'],clock(e),p['short_name'] if 'short_name' in p else p['display_name'],xy.get('x'),xy.get('y')]
 shots={'On Target','Blocked Shot','Off Target'}
 records=[]
 for m in matches:
     mid=str(m['match_detail']['match_id'])
     f=catalog[mid]
     assert [(str(s['id']),s['score']) for s in m['teams']]==[(s['team'],s['gf']) for s in f['sides']]
-    rec=dict(id=mid,ref=refs[mid],clubs=[s['team'] for s in f['sides']],date=f['date'],score=[s['gf'] for s in f['sides']],reviews=[],crosses=[])
+    rec=dict(id=mid,replay=replay(mid,f),ref=refs[mid],clubs=[s['team'] for s in f['sides']],date=f['date'],score=[s['gf'] for s in f['sides']],reviews=[],crosses=[],shots=[])
     if (refs[mid],0) in grids:
         rec['zones']=[grids[refs[mid],j] for j in range(2)]
         for t,g in zip(m['teams'],rec['zones']):
@@ -52,10 +65,14 @@ for m in matches:
                 node.append(people[0]['short_name'])
     events=m['events']
     for i,e in enumerate(events):
-        if e['event']=='Cross':
+        if e['event']=='Cross' or e['event'] in shots:
             p=e['offensive_player']
             x,y=p['player_coordinates']['x'],p['player_coordinates']['y']
-            rec['crosses'].append([e['event_no'],str(e['team_id']),str(p['player_id']),p['display_name'],clock(e),e['time']['additional_minutes'],x,y])
+            action=[e['event_no'],str(e['team_id']),str(p['player_id']),p['display_name'],clock(e),e['time']['additional_minutes'],x,y]
+            if e['event']=='Cross':
+                rec['crosses'].append(action)
+            else:
+                rec['shots'].append(action+[e['event']])
         if (mid,e['event_no']) in press:
             team,source=press[mid,e['event_no']]
             assert team in rec['clubs'] and (e['event']=='Foul')==(str(e['team_id'])!=team)
@@ -70,6 +87,9 @@ for m in matches:
         if (prev['team_id']==e['team_id'])!=(e['event']=='Foul'):continue
         team=next(c for c in rec['clubs'] if c!=str(prev['team_id']))
         rec['reviews'].append(dict(team=team,previous=item(prev),end=item(e)))
+    for team in f['sides']:
+        attempts=[e for e in rec['shots'] if e[1]==team['team']]
+        assert len(attempts)==team['shots'] and sum(e[-1]=='On Target' for e in attempts)==team['target']
     records.append(rec)
 assert len(records)==62 and len(set(r['id'] for r in records))==62
 doc=dict(schema='fa360.isl-review-v1',season='2026/27',competition='IND_1_super-league',through='2026-12-22',matches=records)

@@ -97,3 +97,13 @@
 .fa-tactics .ft-body .ft-empty{min-height:92px}
 @media(max-width:640px){.fr-tools select{width:100%}.fr-list article{font-size:13px}}
 .fa-tactics .fr-missing{padding:8px 12px;color:#425872;border-inline-start:3px solid #c4943b;font-size:14px;line-height:1.5}
+.fr-list article>div:first-child{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
+.fr-list article>button{background:#124b59;color:white;border:none;min-height:40px;cursor:pointer;padding:7px 13px;font-weight:700;border-radius:8px}
+.fr-preview{flex:1 0 100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.fr-preview svg{width:min(100%,300px);height:auto;background:#0d5146;border-radius:9px}
+.fr-preview>div{flex:1 1 220px}
+.fr-preview strong{display:inline-block;color:#102940;border:1px solid #102940;border-radius:50%;width:22px;text-align:center;margin-inline-end:6px}
+.fr-preview small,.fr-preview b{display:block;margin-top:6px}
+.fr-legend{display:flex;gap:16px;border-radius:7px;background:#102940;padding:7px 11px;flex-wrap:wrap;font-size:14px;font-weight:700}
+.fr-legend span{color:#ffdb68}.fr-legend span:last-child:not(:first-child),.fr-legend[data-mode=shot] span{color:#fc8796}
+.fa-tactics svg path[data-action]:is(:focus,:hover,.ft-selected){fill:white;stroke:#101e39;stroke-width:6;outline:0}

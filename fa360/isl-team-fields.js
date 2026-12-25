@@ -1,5 +1,5 @@
-import {zoneSum,isShot,shirtLabels} from './isl-transition-review.js';
-import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209g';
+import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209h';
+import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209h';
 import {comparison,phasePlayers} from './isl-phases.js';
 import {shotCode} from './isl-shot-filter.js';
 
@@ -141,6 +141,14 @@ function transitionList(m,tr,day){
   'Contres attestés par la presse ou événements consécutifs à ≤15 s. Intervalle entre actions. Décisions locales hors moyennes.',
   'Berichte belegen Konter. Sonst benachbarte Ereignisse im Abstand ≤15 s. Lokale Prüfung ohne Einfluss auf Mittelwerte.',
   'التقارير تؤكد المرتدات. الباقي أحداث متتالية بفاصل حتى 15 ثانية. المراجعة محلية خارج المتوسطات.')));
+ const local=new URLSearchParams(location.search).get('source')==='local';
+ const replayTitle=tr('Partido completo','Full match','Match complet','Ganzes Spiel','المباراة كاملة');
+ const pitchTitle=tr('Ver en campo','Show on pitch','Voir sur le terrain','Auf dem Feld','عرض على الملعب');
+ const legend=tr('Reloj del acta · Ubicaciones aproximadas. No se deduce dónde se perdió o recuperó el balón.',
+  'Match clock · Approximate locations. Turnover location unknown.',
+  'Horloge du match · Positions indicatives. Lieu de récupération inconnu.',
+  'Spielzeit · Ungefähre Positionen. Ort des Ballwechsels unbekannt.',
+  'توقيت المباراة · المواقع تقريبية وموضع استرجاع الكرة غير محدد.');
  const key=r=>'fa360.isl.26-27.review.'+r.key;
  function tag(r){
   if(r.source)return 'src';
@@ -169,13 +177,37 @@ function transitionList(m,tr,day){
      try{localStorage.setItem(key(r),v);show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
     });select.value=tag(r);line.append(select);
    }
+   const url=replayLink(r,local);
+   if(url)line.append(refLink(url,replayTitle+' · '+matchTime(r.end[3])));
+   const points=reviewPoints(r,m.teamId);
+   if(points.some(Boolean)){
+    const toggle=button(pitchTitle,()=>{
+     const old=line.querySelector('.fr-preview');
+     if(old){old.remove();toggle.setAttribute('aria-expanded','false');toggle.textContent=pitchTitle;return}
+     const panel=html('div',null,'fr-preview'),notes=html('div'),{root}=field(pitchTitle);
+     root.setAttribute('viewBox','-50 -50 1150 780');
+     const events=[r.previous,r.end].filter(Boolean);
+     events.forEach((e,i)=>{
+      const pt=points[i],color=i?'#ffe16d':'#fff';
+      const row=html('div'),badge=html('strong',i+1);badge.style.background=color;
+      row.append(badge,desc(e)+(pt?'':' · N/D'));notes.append(row);
+      if(!pt)return;
+      root.append(svg('circle',{cx:pt[0],cy:pt[1],r:37,fill:color,stroke:'#102940','stroke-width':6}),
+       svg('text',{x:pt[0],y:pt[1]+17,'text-anchor':'middle',fill:'#102940','font-weight':800,'font-size':50},i+1));
+     });
+     notes.append(html('b',r.replay?.[1]+' →'),html('small',legend));
+     panel.append(root,notes);line.append(panel);toggle.setAttribute('aria-expanded','true');
+     toggle.textContent=tr('Cerrar campo','Hide pitch','Masquer','Schließen','إغلاق');
+    });
+    toggle.setAttribute('aria-expanded','false');line.append(toggle);
+   }
    list.append(line);
   }
  }
  show();return area;
 }
 function moreFields(m,card,tr,day,format){
- const {zones,networks,crosses,games}=m.review;
+ const {zones,networks,crosses,shots,games}=m.review;
  const direction=tr('Ataque →','Attack →','Attaque →','Angriff →','→ الهجوم');
  const game=z=>day(z.date)+' · '+z.opponent;
  const choices=arr=>arr.map(z=>[z.match,game(z)]);
@@ -239,17 +271,24 @@ function moreFields(m,card,tr,day,format){
   draw(networks[0]);
  }
  if(!games.length)return;
- const title=tr('Centros del acta','Logged crosses','Centres du rapport','Erfasste Flanken','العرضيات المسجلة');
+ const title=tr('Centros y remates · ISL','Crosses and shots · ISL','Centres et tirs · ISL','Flanken und Schüsse · ISL','عرضيات وتسديدات · ISL');
+ const crossLabel=tr('Centros','Crosses','Centres','Flanken','عرضيات'),shotLabel=tr('Remates','Shots','Tirs','Schüsse','تسديدات');
+ const mode=pick(title,[['both',title],['cross',crossLabel],['shot',shotLabel]],setup);
+ const kind=e=>e.type==='Cross'?'● '+crossLabel:'◆ '+shotLabel;
  const body=card('crossOrigins',title,games.length),view=html('div');
  const side=pick(title,[['for',tr('A favor','For','Pour','Eigene','لصالح')],['against',tr('En contra','Against','Contre','Gegner','ضد')]],setup);
  const everyone=tr('Todos los jugadores','All players','Tous les joueurs','Alle Spieler','جميع اللاعبين');
  const players=pick(everyone,[],draw);
- body.append(side,players,view);let rows;
+ body.append(side,mode,players,view);let rows;
  function setup(){
-  rows=crosses.filter(e=>e.attack===(side.value==='for'));
+  const current=players.value;
+  rows=(mode.value==='cross'?crosses:mode.value==='shot'?shots:[...crosses,...shots])
+   .filter(e=>e.attack===(side.value==='for')).sort((a,b)=>b.date.localeCompare(a.date)||a.no-b.no);
   const people=new Map(rows.map(r=>[r.p,r.name]));
   players.replaceChildren(new Option(everyone,''));
-  for(const [p,name] of people)players.add(new Option(name,p));draw();
+  for(const [p,name] of [...people].sort((a,b)=>a[1].localeCompare(b[1])))players.add(new Option(name,p));
+  if(people.has(current))players.value=current;
+  draw();
  }
  function draw(){
   const list=rows.filter(e=>!players.value||e.p===players.value),{root}=field(title);
@@ -258,17 +297,26 @@ function moreFields(m,card,tr,day,format){
   function focus(key){
    chooser.value=key;const e=list.find(r=>r.key===key);
    for(const [id,c] of markers)c.classList.toggle('ft-selected',id===key);
-   if(e)note.replaceChildren(refLink(e.url,game(e)),' · '+e.name+' · '+matchTime(e.sec,e.add));
-   else note.textContent=tr('Origen orientativo. Solo eventos de centro del acta ISL.','Approximate origins of logged ISL crosses only.','Origines indicatives des centres relevés par ISL.','Ungefähre Orte der ISL-Flanken.','مواقع تقريبية للعرضيات المسجلة فقط.');
+   if(e)note.replaceChildren(refLink(e.url,game(e)),' · '+kind(e)+' · '+e.name+' · '+matchTime(e.sec,e.add));
+   else note.textContent=tr('Posiciones aproximadas del acta. N/D indica que solo consta la acción.',
+    'Approximate positions. N/D means no reliable location.','Positions indicatives. N/D si emplacement inconnu.',
+    'Ungefähre Positionen. N/D bei fehlender Ortsangabe.','المواقع تقريبية. N/D عند غياب الموقع.');
   }
   for(const e of list){
-   const text=e.name+' · '+matchTime(e.sec,e.add)+' · '+day(e.date);options.push([e.key,text+(e.point?'':' ↙')]);
+   const text=kind(e)+' · '+e.name+' · '+matchTime(e.sec,e.add)+' · '+day(e.date);options.push([e.key,text+(e.point?'':' · N/D')]);
    if(!e.point)continue;
-   const c=svg('circle',{cx:e.point[0],cy:e.point[1],r:11,fill:'#ffdb68',stroke:'#102940','stroke-width':3});
+   const [x,y]=e.point;
+   const c=e.type==='Cross'?svg('circle',{cx:x,cy:y,r:11,fill:'#ffdb68',stroke:'#102940','stroke-width':3}):
+    svg('path',{d:'M'+x+' '+(y-15)+'l15 15 -15 15 -15 -15Z',fill:'#fc8796',stroke:'#102940','stroke-width':3});
+   c.dataset.action=e.type;
    interactive(c,text,()=>focus(e.key));root.append(c);markers.set(e.key,c);
   }
   const chooser=pick(title,options,focus);chooser.disabled=!list.length;focus('');
-  view.replaceChildren(html('p',markers.size+'/'+list.length+' '+tr('ubicados','located','localisés','verortet','بموقع')+' · '+direction),root,chooser,note);
+  const key=html('div',null,'fr-legend');key.dataset.mode=mode.value;
+  const n=list.filter(e=>e.type==='Cross').length;
+  if(mode.value!=='shot')key.append(html('span','● '+crossLabel+' '+n));
+  if(mode.value!=='cross')key.append(html('span','◆ '+shotLabel+' '+(list.length-n)));
+  view.replaceChildren(key,html('p',markers.size+'/'+list.length+' '+tr('ubicados','located','localisés','verortet','بموقع')+' · '+direction),root,chooser,note);
  }
  setup();
 }

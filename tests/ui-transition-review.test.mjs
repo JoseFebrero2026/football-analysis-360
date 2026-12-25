@@ -53,3 +53,56 @@ test('ISL · dorsales legibles sin desplazar la red original de StepOut',()=>{
   labels.forEach((a,i)=>labels.slice(i+1).forEach(b=>assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=68)));
  }
 });
+
+import {reviewPoints,replayLink} from '../fa360/isl-transition-review.js';
+test('ISL · 62 partidos con vídeo, reloj independiente y doble perspectiva',()=>{
+ const streams=JSON.parse(readFileSync(new URL('../data/verified/isl-streams.json',import.meta.url))).matches;
+ const ledger=get('goal-events').matches;
+ const totals=[0,0,0];
+ for(const f of rows){
+  const fixture=ledger.find(g=>g.id===f.id);
+  const v=streams.find(s=>s.id===f.replay[0]);
+  assert.ok(v.replay&&v.video);
+  assert.deepEqual([v.date,v.home,v.away],[fixture.date,fixture.home,fixture.away]);
+  const [a,b]=[0,1].map(i=>sample(f,i));
+  for(const [i,r] of a.reviews.entries()){
+   for(const [event,team] of [[r,v.home],[b.reviews[i],v.away]]){
+    const url=new URL(replayLink(event,true),'https://example.org/');
+    assert.deepEqual(Object.fromEntries(url.searchParams),{scope:v.id,team,view:'full',source:'local'});
+    assert.ok(!replayLink(event).includes('source='));
+   }
+   const pts=reviewPoints(r,f.clubs[0]),rev=reviewPoints(b.reviews[i],f.clubs[1]);
+   totals[pts.filter(Boolean).length]++;
+   for(const [j,p] of pts.entries()){
+    if(!p){assert.equal(rev[j],null);continue}
+    assert.ok(Math.abs(p[0]+rev[j][0]-1050)<1e-6&&Math.abs(p[1]+rev[j][1]-680)<1e-6);
+   }
+  }
+ }
+ assert.deepEqual(totals,[0,28,88]);
+ assert.equal(replayLink({}),null);
+ const d=structuredClone(doc);d.matches[0].replay[0]='https://example.org';
+ assert.throws(()=>validateReview(d));
+});
+test('ISL · mapa por jugador cotejado con remates y tiros a puerta en ambos sentidos',()=>{
+ const counts=[0,0,0,0];
+ for(const f of rows){
+  const a=sample(f,0),b=sample(f,1),phase=phases.find(p=>p.id===f.id);
+  assert.deepEqual(a.shots.map(e=>e.attack),b.shots.map(e=>!e.attack));
+  for(const [i,m] of [a,b].entries()){
+   const shots=m.shots.filter(e=>e.attack);
+   assert.equal(shots.length,phase.sides[i].shots);
+   assert.equal(shots.filter(e=>e.type==='On Target').length,phase.sides[i].target);
+  }
+  if(phase.events)for(const [no,club,id] of phase.events){
+   const event=a.shots.find(e=>e.no===no);
+   assert.equal(event.p,id);assert.equal(event.attack,club===f.clubs[0]);
+  }
+  counts[0]+=a.shots.length;counts[1]+=a.shots.filter(e=>e.point).length;
+  if(phase.events&&!f.zones){
+   counts[2]+=a.shots.filter(e=>e.point).length;
+   counts[3]+=a.crosses.filter(e=>e.point).length;
+  }
+ }
+ assert.deepEqual(counts,[1787,1532,200,134]);
+});
