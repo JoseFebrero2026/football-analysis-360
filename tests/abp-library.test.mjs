@@ -483,3 +483,18 @@ test("Actas · el segundo contiguo y la falta de ejecutor no equivalen a un saqu
  assert.equal(unknown.filter(([m])=>m==="194679").length,3);
  for(const [id,,n] of cornerChecks)assert.ok(unknown.some(([m,k])=>m===id&&n===k));
 });
+test('Córneres · controles de separación y de añadido con relojes comparables',()=>{
+ const ledger=JSON.parse(readFileSync(new URL("./fixtures/isl-corner-clock-2026-12-22.json",import.meta.url)));
+ const timed=Object.values(ledger).flat().filter(r=>r[5]>0);
+ assert.deepEqual([timed.length,timed.filter(r=>!r[6]).length],[53,3]);
+ const gaps=[];let count=0;
+ for(const [id,events] of Object.entries(ledger)){
+  const list=events.filter(r=>![45,90].includes(r[3])&&r[5]===0);
+  count+=list.length;
+  for(const [i,a] of list.entries())for(const b of list.slice(i+1)){
+   if(a[1]===b[1]&&a[2]===b[2])gaps.push([Math.abs(60*(a[3]-b[3])+a[4]-b[4]),id,a[0],b[0]]);
+  }
+ }
+ assert.equal(count,540);
+ assert.deepEqual(gaps.sort((a,b)=>a[0]-b[0]).slice(0,2),[[1,'194653',135,20],[3,'194696',67,19]]);
+});

@@ -61,7 +61,7 @@ export function bindClips(rows,localFiles,refresh){
       probe.preload="metadata";probe.src=url;
      });
      if(!Number.isFinite(probe.duration)||probe.duration<=0||probe.duration>30||!probe.videoWidth||localFiles.has(key))throw Error();
-     localFiles.set(key,{name:file.name,url,duration:probe.duration,times:[0,probe.duration]});n++;
+     localFiles.set(key,{file,name:file.name,url,duration:probe.duration,times:[0,probe.duration]});n++;
     }catch{URL.revokeObjectURL(url)}finally{probe.removeAttribute('src');probe.load()}
    }
    if(n)refresh();

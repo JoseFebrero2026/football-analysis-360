@@ -791,8 +791,8 @@ export function goals(matches,team,kind="",side=""){
 const reviewGroups=cornerChecks.map(([id,mid,event,club,minute,start,reason])=>{
  const stamp=minute+"′";
  const refs=[[stamp,"en",broadcasts[id],start+12,reason,start]];
- if(mid===194653)refs.push([stamp,"hi","eyp-0lqcYeE",2102,"La emisión en hindi muestra la preparación. StepOut y TotalCorner solo separan dos saques en este tramo.",2090]);
- if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"PlaymakerStats registra la concesión después del remate de Ortiz. No se ha distinguido el golpeo.",7732]);
+ if(mid===194653)refs.push([stamp,"hi","eyp-0lqcYeE",2102,"Único par de la liga separado por un segundo al comparar 540 anotaciones fuera del 45′, 90′ y añadidos por equipo, partido y parte. La emisión en hindi muestra la preparación. StepOut y TotalCorner solo separan dos saques en este tramo.",2090]);
+ if(mid===194679)refs.push([stamp,"hi","Fp03xDLay20",7745,"PlaymakerStats registra la concesión después del remate de Ortiz. El evento 151 es uno de los tres sin lanzador entre 53 anotaciones con añadido explícito. No se ha distinguido el golpeo.",7732]);
  if(mid===194653)refs.push(
   [stamp,"en",broadcasts[id],2171,"Tras la secuencia del 17′, la narración cuenta tres córneres de Chennaiyin desde el inicio.",2163,"Recuento acumulado"],
   [stamp,"vertical","Jpa_6aQXkIA",2110,"El plano vertical acota los contactos en el área. No acredita otro lanzamiento. Football Kerala registra 9–4 y la ISL mantiene 10–4.",2096,"Contraste del 17′"],
