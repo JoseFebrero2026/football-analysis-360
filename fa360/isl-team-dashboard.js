@@ -1,5 +1,5 @@
 import {currentTeam} from './isl-current-results-engine.js';
-import {accuracy,record,compareClubs,production,pilotName,leagueOverview,clubs,clubIds} from './isl-summary.js?v=209d';
+import {accuracy,record,compareClubs,production,leagueOverview,clubs,clubIds} from './isl-summary.js?v=209d';
 import {fixtures,localTime} from './isl-calendar.js';
 
 export async function enableTeams({make,one,tr,lang,link,option,day,labelled,crest,seasonPicker,loadReports,teamLink}){
@@ -18,7 +18,9 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
  const picker=make('div',null,'fa-scope');
  filters.append(picker);
  filters.after(board);
- let fallback,active='',scope='all',view='summary',metric='ppg',others=[];
+ const initial=new URLSearchParams(location.search);
+ let fallback,active='',scope=initial.get('range')||'all',view=initial.get('view')==='tactics'?'tactics':'summary',metric='ppg',others=[];
+ const fieldState={};
  const shortDate=d=>new Intl.DateTimeFormat(lang(),{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(d));
  const fmt=n=>n==null?'N/D':n.toLocaleString(lang(),{minimumFractionDigits:2,maximumFractionDigits:2});
  function draw(){
@@ -39,7 +41,8 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    board.append(choose);return;
   }
   if(t.id!==active){
-   if(!['all','5','3','1'].includes(scope))scope='all';
+   if(active&&!['all','5','3','1'].includes(scope))scope='all';
+   fieldState.player=null;
    others=model.teams.filter(a=>a.id!==t.id).slice(0,2).map(a=>a.id);
    active=t.id;
   }
@@ -52,6 +55,12 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   if(![...span.options].some(o=>o.value===scope))scope='all';
   span.value=scope;span.onchange=()=>{scope=span.value;draw();one('#fa-scope').focus({preventScroll:true})};
   picker.prepend(span);
+  const url=new URL(location.href);
+  if(view==='tactics')url.searchParams.set('view',view);
+  else if(url.searchParams.get('view')==='tactics')url.searchParams.delete('view');
+  if(scope!=='all')url.searchParams.set('range',scope);else url.searchParams.delete('range');
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+
 
   const tabs=make('div',null,'fa-subnav');
   function tab(id,label){
@@ -61,11 +70,10 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   }
   tab('summary',tr('Resumen','Overview','Résumé','Übersicht','ملخص'));
   tab('performance',tr('Rendimiento','Performance','Performance','Leistung','الأداء'));
-  const query=new URLSearchParams({team:pilotName(t.team),lang:lang()});
+  tab('tactics',tr('Táctica','Tactics','Tactique','Taktik','التكتيك'));
   const video=new URLSearchParams({team:t.team,lang:lang()});
   if(new URLSearchParams(location.search).get('source')==='local')video.set('source','local');
-  tabs.append(link(tr('Táctica','Tactics','Tactique','Taktik','التكتيك')+' ↗','./demo-csu5.html?'+query+'#rival'),
-   link(tr('Plantilla','Squad','Effectif','Kader','التشكيلة')+' ↗','./directorio-jugadores.html?'+new URLSearchParams({squad:t.team,lang:lang()})+'#islCurrentPlayers'),
+  tabs.append(link(tr('Plantilla','Squad','Effectif','Kader','التشكيلة')+' ↗','./directorio-jugadores.html?'+new URLSearchParams({squad:t.team,lang:lang()})+'#islCurrentPlayers'),
    link(tr('Balón parado','Set pieces','Phases arrêtées','Standards','الكرات الثابتة')+' ↗','./videoteca-abp.html?'+video));
   tab('compare',tr('Comparativa de rivales','Opponent comparison','Comparaison des adversaires','Gegnervergleich','مقارنة المنافسين'));
   board.append(tabs);
@@ -85,6 +93,14 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   }
   board.append(note);
   if(!r.played){board.append(make('p','N/D'));return}
+  function tacticalStudy(){
+   const fields=make('section',null,'fa-tactics');
+   board.append(fields);
+   import('./isl-team-fields.js?v=209e').then(({showTactics})=>{
+    if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games},{tr,lang,day},fieldState);
+   }).catch(()=>{fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
+  }
+  if(view==='tactics'){tacticalStudy();return}
   const points=tr('Puntos','Points','Points','Punkte','النقاط'),gf=tr('Goles a favor','Goals for','Buts marqués','Tore','له'),ga=tr('Goles en contra','Goals against','Buts encaissés','Gegentore','عليه');
   const titles={ppg:points+' / PJ',gf:gf+' / PJ',ga:ga+' / PJ',winRate:tr('Victorias','Wins','Victoires','Siege','الانتصارات')+' %'};
   const stats=make('div',null,'fa-metrics');
@@ -178,6 +194,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    precision.values.forEach((v,i)=>bar(output.out,make('span',sides[i]),v,100,i?neutral:accent));
   }
   if(!state.data)output.out.append(make('small',tr('N/D · Las actas de goles no incluyen remates ni córneres','N/A · Goal reports omit shots and corners','N/D · Tirs et corners absents','k. A. · Schüsse und Ecken fehlen','بيانات التسديدات والركنيات غير متاحة')));
+  if(view==='summary')tacticalStudy();
   if(view==='performance'){
    const list=make('div',null,'fa-card');
    for(const g of [...r.games].reverse()){

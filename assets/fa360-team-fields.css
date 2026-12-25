@@ -1,0 +1,55 @@
+/* ISL · Team study. Field geometry is always in the team's attacking frame. */
+.fa-tactics{margin:15px 0 25px}
+.fa-tactics .ft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--fa-gap);align-items:stretch}
+.fa-tactics .fa-section-head h3{font-size:clamp(19px,1.6vw,26px);font-weight:780}
+.fa-tactics .ft-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.fa-tactics .ft-tools small{font-size:14px;color:var(--fa-secondary)}
+.fa-teams .fa-tactics .ft-card{padding:12px 15px;border-radius:var(--fa-radius);min-width:0}
+.fa-tactics .ft-body{min-width:0}
+.fa-tactics .ft-card .fa-section-head{flex-wrap:nowrap;align-items:center}
+.fa-teams .fa-tactics .ft-card h4{margin:0 auto 0 0;font-size:clamp(15px,1.21vw,21px);font-weight:740;line-height:1.12;letter-spacing:-.02em}
+.fa-tactics .ft-count{margin-inline-start:auto;color:#125a49;background:#e3f3ee;white-space:nowrap;padding:3px 7px;border-radius:6px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.fa-tactics .ft-count[data-partial=true]{background:#fff1ce;color:#744913}
+.fa-tactics button{background:#eef2f7;color:var(--fa-navy);border:1px solid var(--fa-border);padding:6px 9px;cursor:pointer;font-size:16px;min-width:36px;min-height:36px;border-radius:7px}
+.fa-tactics button:hover{background:var(--fa-yellow)}
+.fa-tactics .ft-body p,.fa-tactics .ft-sources p{margin:6px 0 10px;line-height:1.35;font-size:14px;color:#435870}
+.fa-tactics .ft-card svg{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:1.52;direction:ltr;border-radius:9px;background:#e8f4f0}
+.fa-tactics :is([data-field="heat"],[data-field="passes"],[data-field="lanes"],[data-field="individual"]) svg{background:#0d5146}
+.fa-tactics :is([data-field="for"],[data-field="against"]) svg>g:first-child path{fill:#e8f4f0}
+.fa-tactics :is([data-field="for"],[data-field="against"]) svg>g:nth-child(2){stroke:#518d7d;stroke-width:2.2}
+.fa-tactics svg [role=button]{cursor:pointer;touch-action:manipulation}
+.fa-tactics svg :is(circle[role=button]:focus,circle[role=button]:hover,circle.ft-selected){stroke:#101e39;fill:#ffce36;stroke-width:5;r:14px;outline:0}
+.fa-tactics svg g[role=button]:is(:hover,:focus) circle{stroke:#ffc72c;stroke-width:8}
+.fa-tactics .ft-body select{display:block;width:100%;margin-top:10px;font-size:14px;height:40px;text-overflow:ellipsis}
+.fa-tactics .ft-card .ft-detail{font-size:13px;line-height:1.4;color:var(--fa-text);margin:9px 0 4px}
+.fa-tactics .ft-body .ft-empty{display:grid;place-items:center;text-align:center;border-radius:10px;background:#f3f6f9;padding:16px;min-height:138px;margin:10px auto;color:var(--fa-secondary)}
+.fa-tactics .ft-scale{display:flex;align-items:center;gap:7px;margin-top:13px;font-size:13px}
+.ft-scale i{flex:1;min-width:35px;height:10px;background:linear-gradient(90deg,#155d53,#239880,#53b596,#9fd684,#ecc74f,#ee883f,#dc4934);border-radius:4px}
+.ft-scale b{margin-left:12px}
+.ft-thirds{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;gap:6px;font-size:13px}
+.ft-thirds div{display:flex;flex-direction:column;justify-content:space-between;background:#f1f4f7;padding:7px;border-radius:7px;text-align:center}
+.ft-thirds b{font-size:17px}
+.fa-tactics summary{font-size:14px;font-weight:650;cursor:pointer;padding:7px 0}
+.ft-net-info details div{font-size:13px;border-top:1px solid var(--fa-border);padding:5px}
+.ft-net-info details{max-height:190px;overflow:auto}
+.ft-sources{margin-top:14px;padding:7px 16px;background:white;border-radius:12px;border:1px solid var(--fa-border)}
+.ft-sources>div{display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--fa-border);font-size:13px}
+.fa-tactics .ft-dialog{width:min(930px,96vw);border:0;background:white;border-radius:16px;max-height:94dvh;padding:0;color:var(--fa-text)}
+.fa-tactics .ft-dialog::backdrop{background:#07162fc9}
+.fa-tactics .ft-dialog .ft-card svg{max-height:58vh}
+.fa-tactics .ft-dialog .ft-card h4{font-size:22px}
+@media(max-width:1150px){
+ .fa-teams .fa-tactics .ft-card{padding:10px}
+ .fa-tactics .ft-count{padding:3px 5px}
+}
+@media(max-width:955px){.fa-tactics .ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .fa-tactics .ft-grid,.ft-sources>div{grid-template-columns:minmax(0,1fr)}
+ .fa-tactics .ft-card button,.fa-tactics .ft-body select,.fa-tactics .ft-tools select{min-height:44px}
+ .fa-teams .fa-tactics .ft-card h4{font-size:17px}
+}
+@media print{
+ .fa-tactics .ft-card{break-inside:avoid;print-color-adjust:exact}
+ .fa-tactics .ft-grid{grid-template-columns:1fr 1fr}
+ .fa-tactics button{display:none}
+}
