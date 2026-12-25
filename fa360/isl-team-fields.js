@@ -1,5 +1,5 @@
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209f';
-import {comparison} from './isl-phases.js';
+import {comparison,phasePlayers} from './isl-phases.js';
 import {shotCode} from './isl-shot-filter.js';
 
 const svg=(name,props={},text)=>{
@@ -111,7 +111,7 @@ function paintNetwork(title,network,player,selectPlayer){
  return {root,links,rows,nodes};
 }
 
-function phasePanel(m,state,tr,format,change){
+function phasePanel(m,state,tr,format,day,change){
  const panel=html('section',null,'fa-card fp-panel'),nav=html('div',null,'fp-nav'),body=html('div');
  const phases={
   attack:tr('Ataque','Attack','Attaque','Angriff','الهجوم'),
@@ -169,6 +169,37 @@ function phasePanel(m,state,tr,format,change){
    id==='set'?tr('Córneres revisados por separado. Remates de córner, falta y saque de banda, sin penaltis.','Corners reviewed separately. Shots from corners, free kicks and throws, excluding penalties.','Corners vérifiés séparément. Tirs sur corner, coup franc et touche, hors penalty.','Ecken separat geprüft. Abschlüsse nach Ecken, Freistößen und Einwürfen ohne Elfmeter.','ركنيات مراجعة منفصلة. تسديدات الركنيات والمخالفات والتماس دون جزاء.'):
    tr('ISL · xG de FotMob solo en partidos sin penaltis para ambos equipos.','ISL · FotMob xG only for games with no penalties by either side.','ISL · xG FotMob sur les matchs sans penalty.','ISL · FotMob-xG nur für Spiele ohne Elfmeter.','ISL · أهداف متوقعة من FotMob للمباريات دون جزاء للفريقين.');
   body.append(html('small',note));
+  if(!['set','break'].includes(id))return;
+  const participants=html('div',null,'fp-players');
+  const description=id==='set'?tr('Lanzadores según acta','Corner takers on record','Tireurs de corner','Eckenschützen laut Bericht','منفذو الركنيات حسب التقرير'):
+   tr('Rematadores en contraataque','Counterattack shooters','Tireurs en contre','Abschlüsse bei Kontern','المسددون في المرتدات');
+  for(const [i,team] of legends.entries()){
+   const players=phasePlayers(m,id,i);
+   if(!players.length)continue;
+   const group=html('div');
+   group.append(html('b',description+' · '+team));
+   const list=html('details');
+   for(const [index,p] of players.entries()){
+    const row=html('details');
+    const title=html('summary',p.name||tr('Sin identificar','Unidentified','Non identifié','Unbekannt','غير محدد'));
+    title.append(html('strong',format(p.events.length)));row.append(title);
+    for(const e of p.events){
+     const fixture=m.covered.find(r=>r.date===e.date);
+     const goal=e.goal?' · '+tr('Gol','Goal','But','Tor','هدف'):'';
+     const a=html('a',day(e.date)+' · '+fixture.home+' – '+fixture.away+' · '+e.clock+goal+' ↗');
+     a.href='https://www.indiansuperleague.com/matchcentre/'+e.match;
+     a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+    }
+    (index<3?group:list).append(row);
+   }
+   if(players.length>3){
+    list.prepend(html('summary','+ '+(players.length-3)+' '+tr('registros','entries','entrées','Einträge','سجلات')));
+    group.append(list);
+   }
+   participants.append(group);
+  }
+  if(participants.children.length)body.append(participants);
+
  }
  select(state.phase||'attack');
  return {panel,select};
@@ -241,7 +272,7 @@ export async function showTactics(host,input,{tr,lang,day},state){
   drawShots()});
  events.value=state.shots||'all';events.disabled=!m.coverage.shotCount;
  selectors.append(html('small',tr('Cobertura por gráfico · partidos con datos / seleccionados','Chart coverage · matches with data / selected','Couverture · matchs documentés / sélectionnés','Abdeckung · erfasst / ausgewählt','التغطية · مباريات موثقة / مختارة')),events);
- const phases=phasePanel(m,state,tr,format,value=>{events.value=state.shots=value;drawShots()});
+ const phases=phasePanel(m,state,tr,format,day,value=>{events.value=state.shots=value;drawShots()});
  selectors.before(phases.panel);
  const titles=[tr('Remates a favor','Shots for','Tirs pour','Eigene Schüsse','تسديدات الفريق'),tr('Remates en contra','Shots against','Tirs contre','Gegnerische Schüsse','تسديدات الخصم')];
  const goals=tr('goles','goals','buts','Tore','أهداف');

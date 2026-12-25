@@ -61,3 +61,19 @@ test('ISL · rechaza eventos duplicados, equipos ajenos, marcador distinto y enl
  const m=study(goa,'1');m.covered[0].score=[0,0];
  assert.equal(attachPhases(m,ledger).phaseGames.length,0);
 });
+import {phasePlayers} from '../fa360/isl-phases.js';
+test('ISL · lanzadores de córner y rematadores de contras por perspectiva y partido',()=>{
+ let attempts=0,known=0,opponents=0,finishers=0;
+ for(const t of teams){
+  const m=attachPhases(study(t),ledger);
+  const own=phasePlayers(m,'set',0),against=phasePlayers(m,'set',1);
+  assert.ok(own.every(p=>p.team===t.id)&&against.every(p=>p.team!==t.id));
+  attempts+=own.flatMap(p=>p.events).length;
+  opponents+=against.flatMap(p=>p.events).length;
+  known+=own.filter(p=>p.name).flatMap(p=>p.events).length;
+  finishers+=phasePlayers(m,'break',0).flatMap(p=>p.events).length;
+ }
+ assert.deepEqual([attempts,known,opponents,finishers],[594,574,594,74]);
+ const [player]=phasePlayers(attachPhases(study(goa,'1'),ledger),'set',0);
+ assert.match(player.name,/Feuillassier/);assert.equal(player.events.length,4);
+});

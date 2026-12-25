@@ -50,6 +50,17 @@ def extract(match, proof):
         if mid not in IDS:
             require(not row['differences'],mid)
         item['sides'].append(row)
+    # Retain event numbers so the shared video review can exclude duplicates
+    # and awards without a kick. A missing player is not evidence of a taker.
+    item['corners'] = []
+    for e in match['events']:
+        if e['event'] != 'Corner':
+            continue
+        p, time = e['offensive_player'], e['time']
+        item['corners'].append([e['event_no'],str(e['team_id']),str(p['player_id']) if p['player_id'] else None,
+                                p['player_name'] or None,time['minutes'],time['additional_minutes'],time['seconds']])
+    for side in item['sides']:
+        require(sum(c[1]==side['team'] for c in item['corners'])==side['corners'],mid)
     if mid in IDS:
         return item
     item['events'] = []
@@ -86,6 +97,7 @@ def main():
     require(len(rows)==len(SOURCES) and {m['id'] for m in rows}==set(SOURCES),'coverage')
     doc = dict(schema='fa360.isl-team-phases-v1',competition='IND_1_super-league',season='2026/27',
                through='2026-12-22',edition='FA360 ISL 10.1',
+               cornerFields=['no','club','player','name','minute','added','second'],
                eventFields=['no','club','player','name','half','minute','added','second','result','rawX','rawY'],
                matches=rows)
     (ROOT/'isl-team-phases-2026-12-22.json').write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':'))+'\n')

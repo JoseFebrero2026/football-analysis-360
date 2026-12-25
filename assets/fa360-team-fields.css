@@ -76,3 +76,9 @@
 @media(max-width:1000px){.fp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.fa-teams .fa-tactics .fp-panel{padding:11px}.fp-nav button{flex:1 1 43%;font-size:14px}.fp-key small{margin:0}.fp-panel .fp-stats,.fp-panel .fp-stats:has(>div:nth-child(3):last-child){grid-template-columns:1fr}}
 .fp-stats span{flex:1}.fp-stats i{display:block}
+.fp-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px 22px;margin-top:14px;font-size:14px}
+.fp-players details{margin-top:4px;padding:4px 0;border-top:1px solid var(--fa-border)}
+.fp-players summary{cursor:pointer;min-height:24px;overflow-wrap:anywhere}
+.fp-players summary strong{float:inline-end;background:#e3f3ee;color:#124b59;padding:1px 7px;border-radius:5px}
+.fp-players a{display:block;margin:5px 0;font-size:13px}
+.ft-sources>div>span:last-child:nth-child(4){grid-column:1/-1}

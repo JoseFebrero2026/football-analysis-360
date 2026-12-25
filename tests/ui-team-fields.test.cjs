@@ -46,6 +46,13 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   assert.match(await evaluate('document.querySelector("[data-stat=shots]").textContent'),/N\/D/);
   await phase('set');
   assert.equal(await evaluate('document.querySelector("[data-stat=corners] strong").textContent'),'6');
+  assert.equal(await evaluate('document.querySelector(".fp-players summary strong").textContent'),'4');
+  await evaluate('document.querySelector(".fp-players summary").click()');
+  assert.equal(await evaluate('document.querySelectorAll(".fp-players details[open] a").length'),4);
+  await send('Emulation.setDeviceMetricsOverride',{width:1024,height:900,mobile:false,deviceScaleFactor:1});
+  const area=await evaluate('(()=>{const b=document.querySelector(".fp-panel").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
+  const img=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:area});
+  await fs.writeFile('warehouse-qa/csu16-corners-1024.png',Buffer.from(img.data,'base64'));
   await phase('attack');
   assert.equal(await evaluate('document.querySelector("[data-field=for] select").options.length'),17);
   assert.equal(await evaluate('document.querySelector("[data-field=against] select").options.length'),22);
