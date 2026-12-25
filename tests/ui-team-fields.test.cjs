@@ -3,7 +3,7 @@ const {chrome,withPage}=require('./helpers/browser.cjs');
 const fs=require('node:fs/promises');
 test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{skip:!chrome,timeout:80000},async()=>{
  await withPage('piloto-isl.html?team=FC+GOA&view=tactics#actual',async({wait,evaluate,send})=>{
-  const ready=id=>wait('document.querySelector(".fa-tactics[data-ready=true]")?.dataset.club==="'+id+'"');
+  const ready=async id=>{try{await wait('window.qaError||document.querySelector(".fa-tactics[data-ready=true]")?.dataset.club==="'+id+'"');assert.equal(await evaluate('window.qaError||null'),null)}catch(error){throw Error(error.message+' · '+await evaluate('window.qaError||document.querySelector(".fa-tactics")?.innerText.slice(0,240)||document.body.innerText.slice(-230)'))}};
   const change=(selector,value)=>evaluate('(()=>{const s=document.querySelector('+JSON.stringify(selector)+');s.value='+JSON.stringify(value)+';s.dispatchEvent(new Event("change",{bubbles:true}))})()');
   await ready('496');
   await wait('document.querySelector(".fa-tactics [data-field=heat] svg")');
@@ -92,5 +92,5 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   const view=await evaluate('(()=>{const b=document.querySelector(".fa-tactics").getBoundingClientRect();return {x:0,y:b.top+scrollY,width:innerWidth,height:Math.ceil(b.height),scale:1}})()');
   const saved=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:view});
   await fs.writeFile('warehouse-qa/csu16-recovered.png',Buffer.from(saved.data,'base64'));
- },'const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
+ },'window.addEventListener("fa-tactics-error",e=>window.qaError=e.detail);const originalFetch=window.fetch;window.fetch=(u,...args)=>String(u).includes("warehouse/current/isl-2026-27")?Promise.resolve(new Response("",{status:503})):originalFetch(u,...args);');
 });

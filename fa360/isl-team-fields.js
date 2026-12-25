@@ -367,7 +367,8 @@ export async function showTactics(host,input,{tr,lang,day},state){
  host.dataset.ready='false';host.replaceChildren(html('p',loading));
  let m;
  try{m=await loadTactics(input)}
- catch{
+ catch(error){
+  console.error(error);host.dispatchEvent(new CustomEvent("fa-tactics-error",{bubbles:true,detail:error.stack}));
   host.replaceChildren(html('p',tr('N/D · No se pudo verificar la muestra','N/A · Unverified sample','N/D · Sélection non vérifiée','k. A. · Stichprobe nicht geprüft','تعذر التحقق من العينة')),retry());return;
  }
  if(!host.isConnected)return;

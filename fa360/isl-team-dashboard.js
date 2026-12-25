@@ -110,7 +110,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
    };
    import('./isl-team-fields.js?v=209g').then(({showTactics})=>{
     if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games,chooseMatch},{tr,lang,day},fieldState);
-   }).catch(()=>{fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
+   }).catch(error=>{console.error(error);fields.dispatchEvent(new CustomEvent('fa-tactics-error',{bubbles:true,detail:error.stack}));fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
   }
   if(view==='tactics'){tacticalStudy();return}
   const points=tr('Puntos','Points','Points','Punkte','النقاط'),gf=tr('Goles a favor','Goals for','Buts marqués','Tore','له'),ga=tr('Goles en contra','Goals against','Buts encaissés','Gegentore','عليه');
