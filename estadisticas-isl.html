@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#124b59">
 <meta name="description" content="FOOTBALL ANALYSIS 360° — tabla comparativa de los 13 clubes de la ISL 2026/27. Totales y tasas por partido con corte y procedencia.">
-<title>Estadísticas de competición · ISL 2026/27 | FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225k"></script>
+<title>Estadísticas de competición · ISL 2026/27 | FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225q"></script>
 <style>
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142d40;background:#f3f6f7}
 *{box-sizing:border-box}body{margin:0;line-height:1.55}a{color:#124b59}a:focus-visible,select:focus-visible{outline:3px solid #d59a16;outline-offset:3px}
@@ -32,6 +32,7 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 @media(max-width:850px){.nd{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.nd{grid-template-columns:1fr}.stats-bar-row{grid-template-columns:minmax(90px,130px) minmax(60px,1fr) 50px;gap:6px;font-size:10px}.panel{padding:15px}}
 @media print{header nav,.controls,#statsBars{display:none!important}.panel{box-shadow:none;break-inside:avoid}body{background:white}main{padding:8px}table{font-size:10px}thead th{background:#12384b!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}footer{padding:5px}}
+html[dir=rtl] .stats-bar-row strong,html[dir=rtl] .table-scroll td{direction:ltr} html[dir=rtl] .stats-bar-fill{margin-inline-end:auto} select{max-width:100%} .panel{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="./assets/fa360-current-results.css?v=20261210-daily">
 </head>
@@ -39,8 +40,8 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 <header><div class="inner"><div><strong>FOOTBALL ANALYSIS 360°</strong><small>Del análisis a la toma de decisiones</small></div>
 <nav aria-label="Navegación principal"><a href="./presentacion-csu14.html">Inicio</a><a href="./piloto-isl.html">Competiciones</a><a href="./demo-csu5.html#compare">Comparar equipos</a><a href="./scouting.html">Jugadores</a></nav></div></header>
 <main>
-<section aria-labelledby="title"><span class="tag">03 · ESTADÍSTICA DE COMPETICIÓN</span>
-<h1 id="title">ISL 2026/27 · Rendimiento de los 13 clubes</h1>
+<section aria-labelledby="statsTitle"><span class="tag">03 · ESTADÍSTICA DE COMPETICIÓN</span>
+<h1 id="statsTitle">ISL 2026/27 · Rendimiento de los 13 clubes</h1>
 <p class="lead">Todos los equipos de la misma competición, temporada y corte documental. Compara los totales y tasas por partido de goles, remates, ocasiones y puntos. Los valores provienen de un archivo documentado en el proyecto; no equivalen a eventos espaciales ni sustituyen una auditoría independiente del proveedor.</p>
 <div id="statsStatus" class="notice" role="status" aria-live="polite">Comprobando identidad de competición, consistencia y procedencia…</div>
 </section>
@@ -50,7 +51,7 @@ footer{padding:25px 20px;text-align:center;color:#567083;font-size:12px}
 <select id="metricSelect"><option value="shots">Remates por partido</option><option value="chances_created">Ocasiones creadas por partido</option><option value="gf">Goles a favor por partido</option><option value="ga">Goles encajados por partido</option><option value="points">Puntos por partido</option></select></div>
 <div><label for="sortSelect">Orden de la tabla</label><select id="sortSelect"><option value="rank">Clasificación documentada</option><option value="highest">Mayor valor por partido</option><option value="lowest">Menor valor por partido</option></select></div></div>
 <p class="small" id="statsCount">Sin datos todavía.</p>
-<div class="table-scroll"><table aria-describedby="statsContext"><thead><tr><th scope="col">Puesto</th><th scope="col">Club</th><th scope="col">PJ</th><th scope="col">Puntos</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">Remates</th><th scope="col">Ocasiones</th><th scope="col">Pts/PJ</th><th scope="col">GF/PJ</th><th scope="col">GC/PJ</th><th scope="col">Rem/PJ</th><th scope="col">Ocas/PJ</th></tr></thead>
+<div class="table-scroll"><table aria-describedby="statsContext"><thead><tr><th scope="col">Posición en la tabla</th><th scope="col">Club</th><th scope="col">PJ</th><th scope="col">Puntos</th><th scope="col">GF</th><th scope="col">GC</th><th scope="col">Remates</th><th scope="col">Ocasiones</th><th scope="col">Pts/PJ</th><th scope="col">GF/PJ</th><th scope="col">GC/PJ</th><th scope="col">Rem/PJ</th><th scope="col">Ocas/PJ</th></tr></thead>
 <tbody id="statsRows"><tr><td colspan="13">Consultando datos…</td></tr></tbody></table></div>
 <p class="small" id="statsContext">El corte y el alcance de las métricas aparecerán tras verificar el archivo.</p>
 <div class="sources" id="statsSources"></div></section>
