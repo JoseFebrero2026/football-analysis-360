@@ -1,3 +1,4 @@
+import { phaseReviews, phaseCounts, phaseAlert } from './isl-phase-reviews.js';
 import { reviews } from './isl-role-reviews.js';
 import { data } from './isl-progression-data.js';
 import { context, slots } from './isl-tactics.js';
@@ -12,6 +13,7 @@ export const label = key => slots[key]?.[1] ?? ({
 // Puesto, minutos nominales, límites observados, progresivos acertados/intentos y pases al área acertados/intentos.
 const records = {
   ...reviews,
+  ...phaseReviews,
   '194656/26765': {
     sources:[editorial+'inter-kashi-vs-fc-goa-player-ratings',editorial+'2026-27-inter-kashi-vs-fc-goa-key-takeaways'],
     note:'Al salir Akash Singh en el 31:34, Udanta bajó al lateral derecho. Tras el descanso ocupó el izquierdo. Se redondea el primer tramo a 32 minutos.',
@@ -24,7 +26,7 @@ const records = {
   }
 };
 export const recordFor = (mid,pid) => records[mid+'/'+pid];
-const uncertain = new Set([194637,194688,194689,194693]);
+const uncertain = new Set([194637,194685,194688,194689,194691,194693,194697]);
 function wing([l,c,r]){
   const n=l+c+r;
   if(n<5)return '';
@@ -37,13 +39,14 @@ export function appearance(p,a){
   const raw=evidence[p.pid]?.[mid], doc=recordFor(mid,p.pid);
   const channels=raw && !uncertain.has(mid) ? raw.slice(1) : null;
   const from=channels && wing(channels), to=channels && wing(channels.slice(3));
-  const alert=!doc && from && to && from!==to ? from+' → '+to.toLowerCase() : '';
+  const bins=channels ? phaseCounts[mid+'/'+p.pid] : null;
+  const alert=doc ? '' : phaseAlert(bins) || (from && to && from!==to ? from+' → '+to.toLowerCase() : '');
   const keeper=t.slot==='GK' && raw?.[0]===1;
   const role=t.slot || reference[raw?.[0]] || 'ND';
   const segments=doc?.segments || [[role,minutes]];
   if(segments.reduce((n,s)=>n+s[1],0)!==minutes)throw Error('Minutos sin conciliar');
-  return {p,mid,minutes,fixture,t,channels,alert,doc,segments,keeper,
-    kind:doc?.video?'Reconstrucción audiovisual':doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut'};
+  return {p,mid,minutes,fixture,t,channels,bins,alert,doc,segments,keeper,
+    kind:doc?.method??(doc?.video?'Reconstrucción audiovisual':doc?'Crónica y acta':keeper?'Portería':t.slot?'Puesto inicial':role==='ND'?'Sin puesto':'Referencia StepOut')};
 }
 export const all=data.rows.flatMap(p=>p.apps.map(a=>appearance(p,a)));
 export const assigned=(game,role)=>role!=='ND' && Boolean(game.doc||game.keeper);
@@ -54,7 +57,9 @@ export function sample({club='',pid='',role='',limit=0,mid='',status=''}={}){
     const games=all.filter(r=>r.p===p).sort((a,b)=>b.fixture.date.localeCompare(a.fixture.date));
     for(const game of games.slice(0,Number(limit)||games.length)){
       if(mid && game.mid!==Number(mid))continue;
-      if(status==='review'&&!game.doc?.focus && !game.alert)continue;
+      if(status==='review'&&!game.doc?.focus)continue;
+      if(status==='phase'&&!game.doc?.phase)continue;
+      if(status==='signals'&&!game.alert)continue;
       if(status==='video'&&!game.doc?.video)continue;
       if(status==='change'&&(!game.doc || game.doc.change===false))continue;
       const segments=game.segments.filter(([key])=>(!role||role===key) &&

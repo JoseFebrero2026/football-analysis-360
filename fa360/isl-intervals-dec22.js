@@ -91,6 +91,6 @@ export const cornerIntervals = [
 ];
 // Fuera de la cola. Último campo = motivo, en vez de segundo final.
 export const cornerChecks = [
- ["194653",194653,135,"505","17",2107,"El evento 135 (16:43) carece de jugador y coordenadas. StepOut distingue 16:41 y 17:05, ya cubiertos. La retransmisión cuenta tres córneres acumulados y presenta el del 32′ como cuarto. Posible duplicado, sin otro saque aislado."],
- ["194679",194679,151,"1499","90+3",7692,"Evento 151 sin lanzador ni coordenadas. Tras el remate de Ortiz, StepOut registra juego en zona central y un despeje. Las dos emisiones no permiten identificar un saque independiente."]
+ ["194653",194653,135,"505","17",2107,"El evento 135 (16:43) carece de jugador y coordenadas. StepOut distingue 16:41 y 17:05, ya cubiertos. La retransmisión cuenta tres córneres acumulados y presenta el del 32′ como cuarto. Única pareja de la liga separada por un segundo para el mismo equipo en la misma parte. Posible duplicado."],
+ ["194679",194679,151,"1499","90+3",7692,"Evento 151 sin lanzador ni coordenadas. Tras el remate de Ortiz, StepOut registra juego en zona central y un despeje. Falta lanzador en 22 de 596 anotaciones. No se identifica el golpeo en las imágenes de las tres ediciones."]
 ];
