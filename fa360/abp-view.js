@@ -1,4 +1,4 @@
-import {draft,bindClips,requestInventory} from './isl-clip-request.js?v=20261225r';
+import {draft,bindClips,requestInventory,excerptCuts} from './isl-clip-request.js?v=20261225t';
 import {matchesKind,recordingBatch,archivedCorners,cornerExclusions,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25r";
 import {initialSource,rememberSource,protectSource} from "./isl-video-source.js?v=20261225s";
 import {browserCopy} from "./browser-link.js";
@@ -719,7 +719,7 @@ async function init(){
   const before=field("recordingMatch");
   $("recordingMatch").replaceChildren(new Option("Selecciona el partido",""));
   for(const m of matches)if(recordings.has(m.id)||selectRows([m],m.home.id).some(r=>r.times))
-   $("recordingMatch").add(new Option((recordings.has(m.id)?"✓ ":"")+m.date+" · "+fixture(m)+" · "+broadcasts[m.id],m.id));
+   $("recordingMatch").add(new Option((recordings.get(m.id)?.partial?"◐ ":recordings.has(m.id)?"✓ ":"")+m.date+" · "+fixture(m)+" · "+broadcasts[m.id],m.id));
   $("recordingMatch").value=matches.length===1?matches[0].id:before;
   if(presentation&&!hasFiles&&!showAccess)$("libraryFiles").open=true;
   recordingInfo();
@@ -858,8 +858,15 @@ async function init(){
   const id=field("recordingMatch"),file=recordings.get(id);
   $("unlink").hidden=!file;$("recording").disabled=!id;
   $("offset").value=file?.offset||0;
+  $("partialRecording").checked=!!file?.partial;
+  $("partialHint").hidden=!file?.partial;
+  if(file?.partial){
+   $("loadNotice").replaceChildren(el("span","Fragmento · cortes vinculados")," "+file.cuts.size+" · "+file.name);
+   return;
+  }
   $("loadNotice").textContent=file?file.name+" · "+file.cuts.size+" cortes de ambos equipos. Solo en esta pestaña.":$("recordingMatch").options.length===1?"No hay tiempos en esta muestra. Puedes vincular cortes individuales.":id?"Verifica que el archivo corresponde al partido indicado.":"Elige un partido para cargar sus cortes.";
  }
+ $("partialRecording").onchange=()=>{$("partialHint").hidden=!$("partialRecording").checked};
  $("recordingMatch").onchange=recordingInfo;
  $("unlink").onclick=()=>{
   const id=field("recordingMatch"),file=recordings.get(id);if(!file)return;
@@ -896,6 +903,7 @@ async function init(){
  $("recording").onchange=()=>{
   const id=field("recordingMatch"),match=leagueMatches.find(m=>m.id===id);
   const file=$("recording").files[0],offset=$("offset").valueAsNumber;
+  const partial=$("partialRecording").checked;
   $("recording").value="";
   if(!file||!match)return;
   const url=URL.createObjectURL(file),probe=document.createElement("video");
@@ -906,17 +914,21 @@ async function init(){
    if(field("recordingMatch")!==id){URL.revokeObjectURL(url);return}
    let cuts;
    try{
-    cuts=recordingCuts(match,offset,probe.duration,selectRows);
-    // An incomplete recording can still cover the selected view.
-    const other=goalMode?actions:goals;
-    for(const r of other([match],match.home.id)){
-     if(!r.times)continue;
-     const [a,b]=r.times.map(t=>t+offset);
-     if(a>=0&&b<=probe.duration&&b>a&&b-a<=30)cuts.set(r.key,[a,b]);
+    if(partial){
+     const rows=[...goals([match],match.home.id),...actions([match],match.home.id)];
+     cuts=excerptCuts(rows,offset,probe.duration);
+    }else{
+     cuts=recordingCuts(match,offset,probe.duration,selectRows);
+     const other=goalMode?actions:goals;
+     for(const r of other([match],match.home.id)){
+      if(!r.times)continue;
+      const [a,b]=r.times.map(t=>t+offset);
+      if(a>=0&&b<=probe.duration&&b>a&&b-a<=30)cuts.set(r.key,[a,b]);
+     }
     }
    }catch(error){reject(error.message);return}
    stop();const previous=recordings.get(id);if(previous)URL.revokeObjectURL(previous.url);
-   recordings.set(id,{file,url,cuts,duration:probe.duration,name:file.name,offset});presentation=true;render();
+   recordings.set(id,{file,url,cuts,duration:probe.duration,name:file.name,offset,partial});presentation=true;render();
   };
   probe.preload="metadata";probe.src=url;
  };
