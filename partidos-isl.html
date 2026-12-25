@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Partidos completos · FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225p"></script>
+<title>Partidos completos · FOOTBALL ANALYSIS 360°</title><script defer src="./assets/fa360-language.js?v=20261225s"></script>
 <script>
 const route=new URLSearchParams(location.search);
 if(route.get("view")!=="full"){
@@ -17,14 +17,21 @@ if(route.get("view")!=="full"){
 #requestBox{background:white;border-inline-start:5px solid #ffc859;border-radius:10px;padding:18px;margin-block:18px;overflow-wrap:anywhere}
 #requestBox h2{margin:0;font-size:20px}#requestBox textarea{width:100%;min-height:245px;color:#102c40;background:#f4f9fb;font:15px/1.5 system-ui;border:1px solid #aec5ce;border-radius:8px;padding:12px;margin-block:12px;text-align:left}
 #requestBox .bar{justify-content:flex-start}.request{background:#fff;color:#124b59}#list button{white-space:normal;overflow-wrap:anywhere}
+#viewer video{display:block;max-width:100%;width:100%;max-height:68vh;background:#000}
+#sourceModes{justify-content:flex-start;margin:14px 0}
+#sourceModes [aria-pressed="true"]{background:#124b59;color:white}
+#sourceModes [aria-pressed="false"]{background:white;color:#124b59;border:1px solid #124b59}
+[hidden]{display:none!important}
 </style>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="back" href="videoteca-abp.html">▶ Cortes de balón parado</a></nav></header>
 <main><small>INDIAN SUPER LEAGUE · 2026/27</small><h1>Partidos completos y directos</h1>
 <div class="bar"><label>Equipo<select id="club"><option value="">Toda la liga</option></select></label>
 <label>Partidos hasta hoy<select id="range"><option value="0">Todos</option><option value="6">Últimos 6</option><option value="5">Últimos 5</option><option value="3">Últimos 3</option><option value="1">Último partido</option></select></label>
 <label>Fecha del partido<input type="date" id="day"></label><button id="clear">Ver toda la liga</button>
-<a href="https://www.youtube.com/@IndianSuperLeague/streams" target="_blank" rel="noopener">Canal oficial ↗</a></div>
-<p>«Ver partido» reproduce aquí. Si se abre la app de YouTube, usa «Copiar para Safari» y pega el enlace en la barra de direcciones. El navegador puede mostrar anuncios.</p>
+<a hidden id="channel" target="_blank" rel="noopener">Canal oficial ↗</a></div>
+<div class="bar" id="sourceModes"><button id="localOnly">Sin anuncios · mis vídeos</button><button id="online">YouTube · posibles anuncios</button></div>
+<p id="localHint" hidden>Elige un partido y abre una grabación autorizada del dispositivo. No se carga YouTube.</p>
+<p id="onlineHint" hidden>«Ver partido» reproduce aquí. Si se abre la app de YouTube, usa «Copiar para Safari» y pega el enlace en la barra de direcciones. El navegador puede mostrar anuncios.</p>
 <section id="requestBox" hidden aria-labelledby="requestHeading">
 <div class="bar"><h2 id="requestHeading">Solicitud de grabación sin coste</h2><button type="button" class="request" id="dismissRequest">Cerrar</button></div>
 <p><strong id="requestMatch"></strong></p>
@@ -37,12 +44,42 @@ if(route.get("view")!=="full"){
 <div id="list"></div></main>
 <script type="module">
 import {matchRequest} from "./fa360/isl-clip-request.js?v=20261225r";
+import {initialSource,rememberSource,protectSource} from "./fa360/isl-video-source.js?v=20261225s";
 import {browserCopy} from "./fa360/browser-link.js";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const club=$("club"),range=$("range"),viewer=$("viewer");
 let games=[],selected="",stamp="";
-function close(){viewer.replaceChildren();viewer.hidden=true;selected=""}
+let local=initialSource(),objectURL="";
+function close(){
+ viewer.querySelector("video")?.pause();
+ viewer.replaceChildren();viewer.hidden=true;selected="";
+ if(objectURL)URL.revokeObjectURL(objectURL);
+ objectURL="";
+}
+function chooseSource(value){
+ close();local=value;rememberSource(value);
+ const address=new URL(location.href);
+ if(value)address.searchParams.set("source","local");else address.searchParams.delete("source");
+ history.replaceState(null,"",address);
+ render();
+}
+$("localOnly").onclick=()=>chooseSource(true);
+$("online").onclick=()=>chooseSource(false);
+protectSource(()=>{if(!local)chooseSource(true)});
+function openRecording(title){
+ const input=node("input","");input.type="file";input.accept="video/*";
+ input.onchange=()=>{
+  const file=input.files[0];if(!local||!file)return;
+  dismiss();close();
+  const video=document.createElement("video"),exit=node("button","Cerrar"),bar=node("div","");
+  video.controls=true;video.playsInline=true;video.preload="metadata";
+  objectURL=URL.createObjectURL(file);video.src=objectURL;
+  bar.className="bar";exit.onclick=close;bar.append(node("strong",title),exit);
+  viewer.append(bar,video);viewer.hidden=false;viewer.scrollIntoView({block:"start"});
+ };
+ input.click();
+}
 let lastTrigger;
 function dismiss(){
  $("requestBox").hidden=true;$("requestText").value="";$("copyState").textContent="";
@@ -64,11 +101,12 @@ function row(m){
  const title=m.home+" – "+m.away,card=node("article",""),info=node("div","");
  info.append(node("small",m.date.split("-").reverse().join("/")),node("strong",title));
  card.append(info);
- if(!m.video){card.append(node("span","Enlace pendiente"));return card}
+ if(!m.video&&!local){card.append(node("span","Enlace pendiente"));return card}
  const url="https://www.youtube.com/watch?v="+m.video;
  const link=()=>{const a=node("a","YouTube ↗");a.href=url;a.target="_blank";a.rel="noopener";return a};
  const btn=node("button",m.replay?"▶ Ver partido":"▶ Ver emisión");
  btn.onclick=()=>{
+  if(local)return;
   dismiss();close();selected=m.video;viewer.hidden=false;
   const frame=document.createElement("iframe"),exit=node("button","Cerrar");
   exit.onclick=close;frame.title=title;frame.allowFullscreen=true;
@@ -79,7 +117,11 @@ function row(m){
   viewer.append(bar,frame,link(),node("small"," · YouTube puede mostrar publicidad."));
   viewer.scrollIntoView({block:"start"});
  };
- const controls=node("div","");controls.className="bar";controls.append(btn,browserCopy(url),link());
+ const controls=node("div","");controls.className="bar";
+ if(local){
+  const load=node("button","Abrir mi grabación");
+  load.onclick=()=>openRecording(title);controls.append(load);
+ }else controls.append(btn,browserCopy(url),link());
  const draft=matchRequest(m);
  if(draft){
   const request=node("button","Solicitar grabación");request.className="request";request.setAttribute("aria-controls","requestBox");
@@ -94,6 +136,11 @@ function row(m){
  card.append(controls);return card;
 }
 function render(){
+ $("localOnly").setAttribute("aria-pressed",String(local));
+ $("online").setAttribute("aria-pressed",String(!local));
+ $("localHint").hidden=!local;$("onlineHint").hidden=local;
+ $("channel").hidden=local;
+ if(local)$("channel").removeAttribute("href");else $("channel").href="https://www.youtube.com/@IndianSuperLeague/streams";
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata"}).format(new Date());
  const day=$("day").value;
  const all=games.filter(m=>(!day||day===m.date)&&(!club.value||m.home===club.value||m.away===club.value));
@@ -106,7 +153,7 @@ function render(){
  $("next").textContent="Próximas emisiones con enlace ("+future.length+")";
  $("upcoming").hidden=!future.length;
  $("future").replaceChildren(...future.map(row));$("list").replaceChildren(...past.map(row));
- $("back").href="videoteca-abp.html?team="+encodeURIComponent(club.value)+"&scope="+(range.value==="0"?"all":"last"+range.value);
+ $("back").href="videoteca-abp.html?team="+encodeURIComponent(club.value)+"&scope="+(range.value==="0"?"all":"last"+range.value)+(local?"&source=local":"");
 }
 club.onchange=range.onchange=$("day").onchange=()=>{dismiss();close();render()};
 $("clear").onclick=()=>{dismiss();close();club.value="";range.value="0";$("day").value="";render()};

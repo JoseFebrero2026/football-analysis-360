@@ -412,3 +412,31 @@ test("Sala · filtros, privacidad por defecto y aislamiento de la fuente local",
  await click("online");await click("play");
  await wait('document.querySelector("#screen iframe")?.src.startsWith("https://www.youtube-nocookie.com/embed/")');
 },offlineISL+';window.YT={Player:class {destroy(){}}}'));
+
+test("Sala ISL · los cuatro accesos mantienen el modo local incluso sin almacenamiento",{skip:!chrome,timeout:60000},async()=>withPage("sala-isl.html?team=FC+Goa",async({wait,evaluate})=>{
+ await wait('document.querySelector("#goals")?.href.includes("team=")');
+ const links=await evaluate('[...document.querySelectorAll("#browse a")].map(a=>a.href)');
+ assert.equal(links.length,4);
+ for(const url of links){
+  const params=new URL(url).searchParams;
+  assert.equal(params.get("source"),"local");
+  assert.equal(params.get("team"),"FC Goa");
+ }
+ await evaluate('setTimeout(()=>location.assign(document.querySelector("#corners").href),0);true');
+ await wait('document.querySelector("#localOnly")?.getAttribute("aria-pressed")==="true"');
+ assert.ok(await evaluate('document.querySelector("#play").disabled&&!document.querySelector("a[href*=youtube],iframe,script[src*=youtube]")'));
+ assert.equal(await evaluate('new URL(document.querySelector("#seasonVideos").href).searchParams.get("source")'),"local");
+},'Storage.prototype.getItem=Storage.prototype.setItem=()=>{throw Error("disabled")}'));
+test("Videoteca · la protección local pasa a partidos completos y la activación de YouTube es explícita",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&view=goals",async({wait,evaluate})=>{
+ await wait('document.querySelector("article .one")');
+ await evaluate('document.querySelector("#localOnly").click();sessionStorage.clear();setTimeout(()=>location.assign("partidos-isl.html?view=full&scope=194679"),0);true');
+ await wait('document.querySelector("#list article button")');
+ assert.equal(await evaluate('document.querySelector("#localOnly").getAttribute("aria-pressed")'),"true");
+ assert.ok(await evaluate('!document.querySelector("a[href*=youtube],iframe,.browserCopy")&&document.querySelector("#back").href.includes("source=local")'));
+ await evaluate('document.querySelector("#online").click()');
+ assert.ok(await evaluate('document.querySelector("#list .browserCopy")!==null'));
+ await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"1"}))');
+ assert.ok(await evaluate('!document.querySelector("a[href*=youtube],iframe,.browserCopy")'));
+ await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"0"}))');
+ assert.equal(await evaluate('document.querySelector("#localOnly").getAttribute("aria-pressed")'),"true");
+},offlineISL));

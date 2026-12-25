@@ -18,6 +18,12 @@ Se han comprobado el flujo con dos cortes de un archivo local, el cambio de idio
 
 ## Entrada desde Safari · revisión del 25 de diciembre
 
-Al abrir la sala sin archivos aparecen el selector de equipo y los accesos a goles, córneres, balón parado y partidos completos. La consulta abre la sección elegida en otra pestaña con el equipo y el idioma seleccionados. Las retransmisiones externas pueden mostrar publicidad. La pestaña local sigue funcionando sin llamadas de red.
+Al abrir la sala sin archivos aparecen el selector de equipo y los accesos a goles, córneres, balón parado y partidos completos. La consulta abre la sección elegida en otra pestaña con el equipo y el idioma seleccionados. Los cuatro accesos llevan el modo local incluso si el navegador impide guardar preferencias. Los cortes se vinculan en la videoteca. En Partidos completos, «Abrir mi grabación» abre un archivo del dispositivo para verlo entero. El usuario puede elegir «YouTube · posibles anuncios» para acceder a las retransmisiones externas. La pestaña local sigue funcionando sin llamadas de red.
 
 La sección **Mis vídeos** permite abrir grabaciones autorizadas y recuperar un guion. Los controles de proyección aparecen al seleccionar un vídeo. Si se abre la sala desde una selección con archivos locales, se mantiene el acceso directo a los cortes de esa selección.
+
+## Continuidad del modo local · 25/12/2026
+
+La videoteca y los partidos completos comparten la preferencia local en el navegador. Si otra pestaña activa el modo local, se cierra el reproductor externo. El cambio inverso exige una acción en la propia pestaña. Solo se recuerda la preferencia, sin guardar permisos de cuenta, nombres de archivo ni vídeos. Al cerrar o recargar, se deben volver a vincular las grabaciones.
+
+Las reproducciones de YouTube pueden incluir anuncios incluso en el reproductor con privacidad mejorada. Una pausa grabada dentro del vídeo local forma parte de la imagen original.
