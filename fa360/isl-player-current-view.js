@@ -25,6 +25,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const modes=make("div",undefined,"icp-collection-switch"),allMode=make("button","Todos los jugadores","icp-all-mode"),keepersMode=make("button","Comparar porteros","icp-goalkeepers-mode");
  allMode.type=keepersMode.type="button";modes.setAttribute("role","group");modes.setAttribute("aria-label","Grupo de jugadores");modes.append(allMode,keepersMode);modes.hidden=true;host.append(modes);
  const controls=make("div",undefined,"icp-controls");host.append(controls);
+ if(doc.querySelector?.('.fa-workspace'))host.insertBefore(controls,status);
  const input=(key,label,type="select")=>{const box=make("label",label),control=make(type);control.id="icp-"+key;control.dataset.filter=key;if(type==="input"){control.type="search";control.placeholder="Nombre o ID oficial"}box.append(control);controls.append(box);return control};
  const metric=input("metric","Métrica"),basis=input("basis","Mostrar cifras"),club=input("club","Club"),query=input("query","Jugador / ID","input"),position=input("position","Posición documentada"),order=input("order","Orden");
  const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};

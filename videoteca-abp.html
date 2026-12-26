@@ -70,7 +70,7 @@ body:not(.room) .stage:has(details[open]){position:static}
 body:has(#safeRoom[open]){overflow:hidden}
 #clean{background:#80e3be;color:#062638;margin:4px 0 8px;width:100%}
 </style>
-<link rel="stylesheet" href="./assets/fa360-ui.css?v=209u">
+<link rel="stylesheet" href="./assets/fa360-ui.css?v=209z">
 <script type="module" src="./fa360/isl-workspace.js?v=209u"></script>
 <header><nav><strong>FOOTBALL ANALYSIS 360°</strong><a id="switchView" href="?view=goals" style="color:#ffda74">Ver goles</a><a id="seasonVideos" href="partidos-isl.html?view=full" style="color:#ffda74">▶ Partidos completos y directos</a><a id="back" href="informe-rival-isl.html">Informe de rival</a></nav></header>
 <main><small>ISL · SOLO LIGA · 2026/27</small><h1>Cortes de balón parado</h1>
@@ -80,6 +80,7 @@ body:has(#safeRoom[open]){overflow:hidden}
 <label>Tipo de acción<select id="kind"><option value="">Todas las ABP</option></select></label>
 <label>Fase<select id="side"><option value="">Ambas</option><option value="for">A favor</option><option value="against">En contra</option></select></label>
 </section>
+<div id="librarySources" data-no-i18n hidden><strong id="kindSource"></strong><button id="showReferences" type="button" hidden></button></div>
 <div id="clipKinds" role="group" aria-label="Cortes por tipo de acción"></div><section id="cornerBook" hidden></section><details id="cornerArchive" hidden></details><div id="summary" role="status">Cargando partidos…</div><div id="notice"></div><details id="uncovered" hidden></details><details id="games" hidden><summary>Partidos de liga incluidos</summary><ul id="fixtures"></ul></details>
 <div class="layout"><section class="stage">
 <button id="clean">Abrir sala sin anuncios de YouTube</button>
@@ -129,4 +130,4 @@ body:has(#safeRoom[open]){overflow:hidden}
 <details><summary>Usar cortes propios</summary><p class="fine">Asocia a cada acción un archivo de vídeo ya recortado desde el dispositivo. Solo se reproduce en esta pestaña, sin subirlo. Se conservará mientras la página siga abierta. Se muestran como máximo los primeros 30 segundos. Marca el remate mientras se reproduce para ajustar el final a 8 segundos después.</p></details>
 <details><summary>Cómo interpretar la cobertura</summary><p id="coverageText" class="fine">PitchAPI identifica remates tras balón parado. Un saque puede originar varios remates o ninguno. Los intervalos son aproximados. Las nuevas ventanas usan el acta y muestras de vídeo separadas diez segundos. Las referencias sin un saque independiente identificado quedan fuera de la cola. «Partido completo» abre la publicación sin asignar un segundo a la acción.</p></details>
 </section><section><div class="bar"><h2>Jugadas de la selección</h2><label><input id="timed" type="checkbox" checked> Solo acciones con corte</label></div><div id="rows"></div></section></div></main>
-<dialog id="safeRoom" aria-label="Sala sin anuncios de YouTube"></dialog><script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=209u"></script></html>
+<dialog id="safeRoom" aria-label="Sala sin anuncios de YouTube"></dialog><script src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/abp-view.js?v=209z"></script></html>

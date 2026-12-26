@@ -95,13 +95,18 @@ for(const [area,route,ready] of [
     assert.equal((await link('teams')).get('range'),'3');
    }
    assert.equal((await link('library')).get('source'),'local');
+   if(area==='library'){
+    assert.match(await evaluate('document.querySelector("#kindSource").textContent'),/Cortes locales/);
+    assert.match(await evaluate('document.querySelector("#showReferences").textContent'),/YouTube .[1-9]\d*.*anuncios/);
+   }
    if(area==='library')assert.equal(await evaluate('document.querySelectorAll("iframe,script[src*=youtube]").length'),0);
    await fs.mkdir('warehouse-qa',{recursive:true});
    for(const width of [1366,1024,390]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:768,mobile:width===390,deviceScaleFactor:1});
     await evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
+    if(area==='players'||area==='scouting')assert.ok(await evaluate('document.querySelector(".icp-controls").getBoundingClientRect().top < innerHeight'));
     const shot=await send('Page.captureScreenshot',{format:'png'});
-    await fs.writeFile('warehouse-qa/csu16-'+area+'-'+width+'.png',Buffer.from(shot.data,'base64'));
+    await fs.writeFile('warehouse-qa/csu16-nav-'+area+'-'+width+'.png',Buffer.from(shot.data,'base64'));
     assert.ok(await evaluate('[...document.querySelectorAll(".fa-workspace [data-area],.fa-identity>*")].every(el=>el.getBoundingClientRect().right<=innerWidth+1&&el.getBoundingClientRect().left>=-1)'),String(width));
    }
    for(const lang of ['en','fr','de','ar']){

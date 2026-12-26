@@ -138,7 +138,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     assert.equal(caseLink.searchParams.get("from"), "scouting");
     await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
     await capture("05-comparacion-nemil-chiki");
-    await click('header nav a[href="./presentacion-csu14.html"]');
+    await click('header.fa-workspace .fa-logo[href*="presentacion-csu14.html"]');
     await wait('location.pathname.endsWith("/presentacion-csu14.html") && !!document.querySelector("#demoMultiAnalysis")');
     await click("#demoMultiAnalysis");
     await wait('location.pathname.endsWith("/analisis-partidos.html") && ["ready","partial"].includes(document.querySelector("#analysisStatus")?.dataset.state) && document.querySelector("#analysisDeepStudy")?.hidden === false && document.querySelector("#analysisDeepStudy").getClientRects().length > 0');

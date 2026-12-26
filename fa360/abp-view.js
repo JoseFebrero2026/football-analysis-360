@@ -591,6 +591,18 @@ async function init(){
   }
   leagueMatches.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  }catch{} // The event feed is still usable independently.
+ let referenceCount=0;
+ function labelSources(){
+  const i=Math.max(0,['es','en','fr','de','ar'].indexOf(document.documentElement.lang.split('-')[0]));
+  const text=s=>s.split('|')[i];
+  const source=$("librarySources"),button=$("showReferences");
+  source.hidden=false;
+  $("kindSource").textContent=text(presentation?'Cortes locales por tipo|Local clips by type|Extraits locaux par type|Lokale Clips nach Typ|المقاطع المحلية حسب النوع':'Cortes locales y de YouTube por tipo|Local and YouTube clips by type|Extraits locaux et YouTube par type|Lokale und YouTube-Clips nach Typ|المقاطع المحلية ويوتيوب حسب النوع');
+  button.hidden=!presentation||!referenceCount;
+  button.textContent=text('Ver referencias en YouTube|Show YouTube references|Voir les repères YouTube|YouTube-Verweise anzeigen|عرض مراجع يوتيوب')+' ('+referenceCount+') · '+text('Posibles anuncios|Ads possible|Publicité possible|Werbung möglich|قد تظهر إعلانات');
+ }
+ $("showReferences").onclick=()=>{if(presentation&&referenceCount)$("online").click()};
+ window.addEventListener('fa360-language',labelSources);
  const sample=club=>leagueMatches.filter(m=>!club||[m.home.id,m.away.id].includes(club.id));
  const resultText=m=>m.score?m.score.join("–"):"Marcador pendiente";
  function showUncovered(matches,rows,queue){
@@ -762,6 +774,8 @@ async function init(){
   }
   const rows=allRows.filter(r=>goalMode?(!field("side")||r.side===field("side")):matchesKind(r,field("kind")));
   const available=playlist(allRows.filter(r=>!presentation||r.local));
+  referenceCount=playlist(allRows).filter(r=>!r.local).length;
+  labelSources();
   $("clipKinds").replaceChildren();
   if(!goalMode)for(const [key,name] of Object.entries({"":"Todas",FromCorner:"Córners",CornerGoal:cornerGoalTitle,ThrowInSetPiece:"Saques de banda",FreeKick:"Faltas directas",SetPiece:"Otras ABP",Penalty:"Penaltis"})){
    const n=available.filter(r=>matchesKind(r,key)).length;
