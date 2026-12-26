@@ -274,13 +274,12 @@ if(nav&&!window.FA360LeagueProjectRedirecting){
  document.body.classList.add('fa360-ui',home?'fa-home':teams?'fa-teams':'fa-competition');
  if(home)enableHome();
  else {
-  const back=make('a','FOOTBALL ANALYSIS 360°');back.href='./presentacion-csu14.html';
-  one('header strong').replaceChildren(back);
-  if(teams)import('./isl-team-dashboard.js?v=209n').then(({enableTeams})=>
+
+  if(teams)import('./isl-team-dashboard.js?v=209u').then(({enableTeams})=>
    enableTeams({make,one,tr,lang,link,option,day,labelled,crest,seasonPicker,loadReports,teamLink}));
   else enableCompetition().catch(()=>one('.fa-board')?.remove());
  }
  const extra=one('fa-language')?.shadowRoot?.querySelector('a');
  if(extra)extra.style.display='none';
- menu();window.addEventListener('fa360-language',menu);
+ if(home){menu();window.addEventListener('fa360-language',menu)}
 }

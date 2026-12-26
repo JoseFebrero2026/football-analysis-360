@@ -3,6 +3,10 @@
 'use strict';
 const root=document.documentElement,key='fa360.ui.language',names={es:'Español',en:'English',fr:'Français',de:'Deutsch',ar:'العربية'};
 const data=[["Idioma","Language","Langue","Sprache","اللغة"],
+["Usar un fragmento continuo del partido","Use a continuous match excerpt","Utiliser un extrait continu du match","Durchgehenden Spielausschnitt verwenden","استخدام مقطع متصل من المباراة"],
+["Solo se vinculan cortes completos dentro del fragmento. Comprueba la sincronización antes de proyectar.","Only complete clips within the excerpt are linked. Check sync before presenting.","Seuls les clips entiers dans l’extrait sont associés. Vérifiez la synchronisation avant la projection.","Nur vollständige Clips im Ausschnitt werden verknüpft. Synchronisierung vor der Präsentation prüfen.","تُربط اللقطات الكاملة داخل المقطع فقط. تحقق من المزامنة قبل العرض."],
+["Fragmento · cortes vinculados","Excerpt · linked clips","Extrait · clips associés","Ausschnitt · verknüpfte Clips","المقطع · اللقطات المرتبطة"],
+["Ningún corte completo en el fragmento. Revisa la diferencia en segundos.","No complete clips in the excerpt. Check the offset in seconds.","Aucun clip entier dans l’extrait. Vérifiez le décalage en secondes.","Keine vollständigen Clips im Ausschnitt. Zeitversatz in Sekunden prüfen.","لا توجد لقطات كاملة في المقطع. تحقق من الفارق بالثواني."],
 ["Analítica avanzada","Advanced analytics","Analyses avancées","Erweiterte Analyse","التحليلات المتقدمة"],
 ["Portada","Home","Accueil","Startseite","الرئيسية"],
 ["Inicio","Home","Accueil","Startseite","الرئيسية"],

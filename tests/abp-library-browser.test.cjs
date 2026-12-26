@@ -440,3 +440,54 @@ test("Videoteca · la protección local pasa a partidos completos y la activaci�
  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"0"}))');
  assert.equal(await evaluate('document.querySelector("#localOnly").getAttribute("aria-pressed")'),"true");
 },offlineISL));
+
+test("ISL · fragmento local continuo, conserva el partido pendiente y separa goles y ABP",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?source=local&team=FC+Goa&view=goals&scope=IND_1_super-league_105bcfa4a8697e84fa18",async({evaluate,wait,send})=>{
+ await wait('!!document.querySelector("#recordingMatch")?.value');
+ // Synthetic 900 s WebM. ffmpeg -f lavfi -i color=c=navy:s=32x32:r=1/75:d=900 -c:v libvpx -g 1 -an sample.webm
+ const sample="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";
+ await evaluate(`(()=>{
+  document.querySelector("#partialRecording").click();
+  document.querySelector("#offset").value="-1600";
+  const dt=new DataTransfer();
+  dt.items.add(new File([Uint8Array.from(atob("${sample}"),c=>c.charCodeAt(0))],"sample.webm",{type:"video/webm"}));
+  const input=document.querySelector("#recording");
+  input.files=dt.files;input.dispatchEvent(new Event("change"));
+ })()`);
+ await wait('document.querySelector("#loadNotice").textContent.includes("sample.webm")');
+ assert.equal(await evaluate('document.querySelector("#requestList").disabled'),false);
+ for(const start of [475,175]){
+  if(start===175)await evaluate('document.querySelector("#switchView").click()');
+  assert.equal(await evaluate('document.querySelectorAll("article .one").length'),1);
+  await send("Runtime.evaluate",{expression:'document.querySelector("article .one").click()',userGesture:true});
+  await wait(`[...document.querySelectorAll("#screen video")].some(v=>v.currentSrc.startsWith("blob:")&&v.currentTime>=${start}&&v.currentTime<${start+30}&&!v.paused)`);
+  assert.equal(await evaluate('document.querySelectorAll("iframe, a[href*=youtube]").length'),0);
+ }
+ await evaluate('document.querySelector("#unlink").click()');
+ assert.equal(await evaluate('document.querySelectorAll("article .one").length'),0);
+ assert.equal(await evaluate('document.querySelector("#partialRecording").checked'),false);
+},offlineISL));
+test("Videoteca · siguiente y anterior conservan el reproductor del partido y el límite del corte",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa&scope=IND_1_super-league_105bcfa4a8697e84fa18",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("article .one").length===3');
+ await evaluate('document.querySelector("#play").click()');
+ await wait("window.ready===true");
+ await evaluate('document.querySelector("#next").click()');
+ await wait('window.jumps.length===1');
+ assert.equal(await evaluate('window.jumps[0]'),4636);
+ await wait('window.reads>=3');
+ await evaluate('document.querySelector("#prev").click()');
+ await wait('window.jumps.length===2');
+ assert.equal(await evaluate('window.jumps[1]'),2075);
+ assert.equal(await evaluate('window.instances'),1);
+ await wait('window.reads>=3');
+ await evaluate('window.clock=2105');
+ await wait('document.getElementById("status").textContent==="Fin de la acción."');
+ assert.equal(await evaluate('document.querySelectorAll("#screen iframe").length'),0);
+},offlineISL+`
+window.jumps=[];window.instances=0;window.clock=2075;window.reads=0;
+window.YT={Player:class {
+ constructor(frame,opts){window.instances++;frame.removeAttribute("src");queueMicrotask(()=>{opts.events.onReady({target:this});window.ready=true})}
+ getPlayerState(){return 1}
+ getCurrentTime(){window.reads++;return window.clock}
+ seekTo(t){window.reads=0;window.jumps.push(t);window.clock=t}
+ playVideo(){} pauseVideo(){} destroy(){}
+}}`));

@@ -34,6 +34,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   const t=currentTeam(model,club.value);
   if(!t){
    active='';delete board.dataset.team;others=[];
+   window.dispatchEvent(new CustomEvent('fa360-context',{detail:{index:-1,range:'all',day:null}}));
    const choose=make('div',null,'fa-choose');
    for(const team of model.teams){
     const item=link('',teamLink(team.id,team.team));
@@ -78,9 +79,12 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
   tab('summary',tr('Resumen','Overview','Résumé','Übersicht','ملخص'));
   tab('performance',tr('Rendimiento','Performance','Performance','Leistung','الأداء'));
   tab('tactics',tr('Táctica','Tactics','Tactique','Taktik','التكتيك'));
+  window.dispatchEvent(new CustomEvent('fa360-context',{detail:{index:clubIds.indexOf(t.id),range:scope,day:fixtureDay||null}}));
   const video=new URLSearchParams({team:t.team,lang:lang()});
+  if(['1','3','5'].includes(scope))video.set('scope','last'+scope);
+  if(fixtureDay)video.set('matchDate',fixtureDay);
   video.set('source','local');
-  tabs.append(link(tr('Plantilla','Squad','Effectif','Kader','التشكيلة')+' ↗','./directorio-jugadores.html?'+new URLSearchParams({squad:t.team,lang:lang()})+'#islCurrentPlayers'),
+  tabs.append(link(tr('Plantilla','Squad','Effectif','Kader','التشكيلة')+' ↗','./directorio-jugadores.html?'+new URLSearchParams({squad:t.team,lang:lang(),...(fixtureDay?{matchDate:fixtureDay}:{range:scope})})+'#islCurrentPlayers'),
    link(tr('Balón parado','Set pieces','Phases arrêtées','Standards','الكرات الثابتة')+' ↗','./videoteca-abp.html?'+video));
   tab('compare',tr('Comparativa de rivales','Opponent comparison','Comparaison des adversaires','Gegnervergleich','مقارنة المنافسين'));
   board.append(tabs);
@@ -108,7 +112,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
     scope=id;fixtureDay=null;view='tactics';draw();
     one('.fa-tactics')?.scrollIntoView({block:'start'});
    };
-   import('./isl-team-fields.js?v=209n').then(({showTactics})=>{
+   import('./isl-team-fields.js?v=209u').then(({showTactics})=>{
     if(fields.isConnected)return showTactics(fields,{results:data,team:t.id,games:r.games,chooseMatch},{tr,lang,day},fieldState);
    }).catch(error=>{console.error(error);fields.dispatchEvent(new CustomEvent('fa-tactics-error',{bubbles:true,detail:error.stack}));fields.textContent=tr('N/D · No se pudieron cargar los campogramas.','Pitch maps unavailable.','Cartes indisponibles.','Feldkarten fehlen.','الخرائط غير متوفرة.')});
   }

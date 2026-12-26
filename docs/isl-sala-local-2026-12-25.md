@@ -27,3 +27,11 @@ La sección **Mis vídeos** permite abrir grabaciones autorizadas y recuperar un
 La videoteca y los partidos completos comparten la preferencia local en el navegador. Si otra pestaña activa el modo local, se cierra el reproductor externo. El cambio inverso exige una acción en la propia pestaña. Solo se recuerda la preferencia, sin guardar permisos de cuenta, nombres de archivo ni vídeos. Al cerrar o recargar, se deben volver a vincular las grabaciones.
 
 Las reproducciones de YouTube pueden incluir anuncios incluso en el reproductor con privacidad mejorada. Una pausa grabada dentro del vídeo local forma parte de la imagen original.
+
+## Fragmentos continuos · 25/12/2026
+
+En **Vincular grabación para goles y balón parado**, selecciona el partido y marca **Usar un fragmento continuo del partido**. Compara el mismo instante en ambos vídeos. Introduce la diferencia en segundos (tiempo del archivo menos tiempo de la emisión) y selecciona la copia autorizada. Solo funciona con un tramo sin cambios de montaje y con un desfase constante. Verifica la imagen antes de usar los cortes.
+
+El símbolo ◐ distingue una muestra parcial. Solo se reproducen los intervalos que caben enteros en ella, con un máximo de 30 segundos. Se consideran goles y acciones a balón parado de ambos equipos. El partido sigue en el listado de grabaciones por solicitar. Para sustituir la muestra por la grabación completa, desmarca la casilla y carga el nuevo archivo. Se mantiene una grabación por partido en la pestaña.
+
+La prueba de 900 segundos utiliza un vídeo sintético y un desfase ficticio. No acredita imágenes de partido ni valida visualmente las marcas de la retransmisión.

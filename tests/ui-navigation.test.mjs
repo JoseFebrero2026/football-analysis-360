@@ -48,3 +48,24 @@ test('CSU16 · La segunda carga sustituye el menú sin duplicarlo',()=>{
   assert.equal(nav.links.filter(x=>x['aria-current']==='page').length,1);
   assert.equal(nav.links[2].textContent,'اللاعبون');
 });
+
+import {areaRoute} from '../fa360/isl-workspace.js';
+import {clubs,clubIds,pilotName} from '../fa360/isl-summary.js';
+test('CSU16 · 13 clubes y seis módulos mantienen liga, muestra, idiomas e identificadores',()=>{
+ for(const lang of languages)for(const [index,name] of clubs.entries()){
+  for(const {key,href} of navigation({...opts,lang})){
+   const url=new URL(areaRoute(href,key,{index,range:'3'}),'https://example.org');
+   const p=url.searchParams;
+   assert.deepEqual(['lang','league','season','clubId','range'].map(k=>p.get(k)),[lang,opts.league,opts.season,clubIds[index],'3']);
+   if(key==='teams')assert.equal(p.get('team'),pilotName(name));
+   if(key==='players'||key==='scouting')assert.equal(p.get('squad'),name);
+   if(key==='library')assert.deepEqual([p.get('team'),p.get('scope'),p.get('source')],[name,'last3','local']);
+   assert.equal(url.hash,new URL(href,'https://example.org').hash);
+   const single=new URL(areaRoute(href,key,{index,day:'2026-12-13'}),'https://example.org');
+   assert.equal(single.searchParams.get('matchDate'),'2026-12-13');
+   assert(!single.searchParams.has('scope'));
+   const neutral=areaRoute(href,key,{index:-1,range:'3',day:'2026-12-13'});
+   assert.doesNotMatch(neutral,/team=|clubId=|squad=|matchDate=|range=|scope=/);
+  }
+ }
+});

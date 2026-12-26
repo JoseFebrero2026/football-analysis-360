@@ -1,6 +1,7 @@
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
-import {setupNotes} from './isl-review-notes.js?v=3';
+import {setupNotes} from './isl-review-notes.js?v=4';
+import {canDecide,readLocalVerdict,writeLocalVerdict,reviewStorageChanged} from './isl-review-state.js?v=1';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
@@ -26,7 +27,6 @@ const kind={
 };
 const filter=$('#filter'),game=$('#game'),event=$('#event'),review=$('#review'),file=$('#file'),v=$('video');
 const notice=$('#notice'),same=$('#same'),seek=$('#seek'),play=$('#play'),slow=$('#slow'),mark=$('#start');
-const key=r=>'fa360.isl.26-27.review.'+r.key;
 const club=$('#club'),phase=$('#phase');
 const teamTitle='Equipo|Team|Équipe|Team|الفريق',phaseTitle='Fase|Phase|Phase|Phase|المرحلة';
 club.setAttribute('aria-label',t(teamTitle));phase.setAttribute('aria-label',t(phaseTitle));
@@ -38,8 +38,7 @@ function inScope(r){
 }
 function state(r){
  if(linkedFinish(r))return 'finish';
- try{const tag=localStorage.getItem(key(r));if(['yes','no'].includes(tag))return tag}catch{}
- return 'pending';
+ return readLocalVerdict(r);
 }
 const observations=setupNotes(t);
 const filters={
@@ -287,7 +286,7 @@ game.onchange=()=>paint(rows.find(r=>inScope(r)&&r.match===game.value&&filters[f
 event.onchange=()=>paint(rows.find(r=>r.key===event.value));
 $('#back').onclick=()=>{event.selectedIndex--;event.onchange()};
 $('#forward').onclick=()=>{event.selectedIndex++;event.onchange()};
-const partial=()=>$('#viewing').value!=='full';
+const partial=()=>!canDecide(current);
 function lockDecision(){
  if(partial())label('#note','Para decidir, registra la secuencia completa en «Material visto».|Record the full sequence under Footage reviewed to decide.|Indiquez la séquence complète dans Images consultées pour décider.|Für eine Entscheidung die ganze Szene als gesichtet markieren.|سجل مشاهدة اللقطة كاملة قبل اتخاذ القرار.');
  else label('#note','Decisión local para ambos equipos. No altera las estadísticas.|Local decision for both teams. Statistics unchanged.|Décision locale pour les deux équipes, hors statistiques.|Lokale Entscheidung für beide Teams. Statistik unverändert.|قرار محلي للفريقين. لا يؤثر في الإحصائيات.');
@@ -295,22 +294,17 @@ function lockDecision(){
 }
 $('#viewing').addEventListener('change',()=>{
  if(!current||linkedFinish(current))return;
- if(partial()&&state(current)!=='pending'){
-  try{localStorage.setItem(key(current),'pending')}catch{return}
- }
  refresh(current.key);
 });
 review.onchange=()=>{
  if(linkedFinish(current))return;
- if(partial()&&review.value!=='pending'){review.value=state(current);return}
- try{localStorage.setItem(key(current),review.value)}
+ try{if(!writeLocalVerdict(current,review.value)){review.value=state(current);lockDecision();return}}
  catch{review.value=state(current);notice.textContent=t('No se pudo guardar|Could not save|Échec de sauvegarde|Speichern fehlgeschlagen|تعذر الحفظ');return}
  refresh(current.key);
 };
 window.addEventListener('storage',e=>{
  if(!current)return;
- if(e.key===null||e.key.startsWith('fa360.isl.26-27.review.'))refresh(current.key);
- else if(e.key?.startsWith('fa360.isl.26-27.observation.'))refresh(current.key);
+ if(reviewStorageChanged(e.key))refresh(current.key);
 });
 $('#export').onclick=()=>observations.download(rows,state);
 try{

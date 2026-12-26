@@ -1,4 +1,5 @@
 // A single observation per ISL action, shared by both perspectives, never part of team statistics.
+import {observationKey,resetVerdictForViewingChange,verifiedLocalVerdict} from './isl-review-state.js?v=1';
 const questions={
  viewing:['Material visto|Footage reviewed|Images consultées|Gesichtetes Material|المادة المشاهدة',{
   stills:'Fotogramas sueltos|Stills only|Images isolées|Einzelbilder|صور منفصلة',
@@ -30,9 +31,10 @@ const questions={
 export function reviewExport(rows,state,read){
  const events=[];
  for(const r of rows){
-  const verdict=state(r);
-  if(verdict==='finish')continue;
+  const stateValue=state(r);
+  if(stateValue==='finish')continue;
   const notes=read(r);
+  const verdict=verifiedLocalVerdict(stateValue,notes.viewing);
   if(verdict==='pending'&&!Object.keys(notes).length)continue;
   events.push({id:r.key,match:r.match,matchSeconds:r.end[3],candidateTeam:r.team,opponent:r.team===r.home?r.away:r.home,
    verdict,notes});
@@ -41,7 +43,7 @@ export function reviewExport(rows,state,read){
 }
 export function setupNotes(t){
  const panel=document.querySelector('#observations'),saved=panel.querySelector('#saved');
- const key=r=>'fa360.isl.26-27.observation.'+r.key,controls={};
+ const key=observationKey,controls={};
  let current;
  const read=r=>{
   const data=JSON.parse(localStorage.getItem(key(r))||'{}')||{};
@@ -69,6 +71,7 @@ export function setupNotes(t){
    if(panel.hidden)return;
    try{
     const notes=read(current);
+    if(name==='viewing')resetVerdictForViewingChange(current,input.value);
     if(input.value)notes[name]=input.value;else delete notes[name];
     if(Object.keys(notes).length)localStorage.setItem(key(current),JSON.stringify(notes));
     else localStorage.removeItem(key(current));
