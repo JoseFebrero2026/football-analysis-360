@@ -1,4 +1,5 @@
 import {linkedFinish,report,foulDetail} from './isl-review-evidence.js?v=4';
+import {canDecide,readLocalVerdict,writeLocalVerdict,reviewStorageChanged} from './isl-review-state.js?v=1';
 import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209i';
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209i';
 import {comparison,phasePlayers} from './isl-phases.js';
@@ -166,17 +167,15 @@ function transitionList(m,tr,day){
   'Horloge du match · Positions indicatives. Lieu de récupération inconnu.',
   'Spielzeit · Ungefähre Positionen. Ort des Ballwechsels unbekannt.',
   'توقيت المباراة · المواقع تقريبية وموضع استرجاع الكرة غير محدد.');
- const key=r=>'fa360.isl.26-27.review.'+r.key;
  window.addEventListener('storage',e=>{
-  if(area.isConnected&&e.key?.startsWith('fa360.isl.26-27.review.'))show();
+  if(area.isConnected&&reviewStorageChanged(e.key))show();
  },{signal:reviewListener.signal});
  function tag(r){
   if(linkedFinish(r))return 'finish';
   if(r.source)return 'src';
   if(r.classified)return 'classified';
   if(r.regular)return 'regular';
-  try{const v=localStorage.getItem(key(r));if(['yes','no'].includes(v))return v}catch{}
-  return 'pending';
+  return readLocalVerdict(r);
  }
  function show(){
   const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
@@ -213,8 +212,13 @@ function transitionList(m,tr,day){
    else if(r.classified)line.append(html('b',classified+' · '+r.classified.minuteLabel));
    else{
     const select=pick(review+' · '+day(r.date)+' '+matchTime(r.end[3]),[['pending',review],['yes',accepted],['no',dismiss]],v=>{
-     try{localStorage.setItem(key(r),v);show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
-    });select.value=tag(r);line.append(select);
+     try{if(!writeLocalVerdict(r,v)){select.value=tag(r);show();return}show()}catch{select.value=tag(r);counts.textContent=tr('No se pudo guardar','Unable to save','Échec de sauvegarde','Speichern fehlgeschlagen','تعذر الحفظ')}
+    });select.value=tag(r);
+    if(!canDecide(r)){
+     for(const option of select.options)option.disabled=option.value!=='pending';
+     select.title=tr('Registra la secuencia completa en el visor de vídeo para decidir','Record the full sequence in the video reviewer to decide','Indiquez la séquence complète dans le lecteur vidéo pour décider','Für eine Entscheidung die ganze Szene im Videoprüfer markieren','سجل مشاهدة اللقطة كاملة في عارض الفيديو قبل اتخاذ القرار');
+    }
+    line.append(select);
    }
    const url=replayLink(r,true);
    if(url)line.append(refLink(url,replayTitle+' · '+matchTime(r.end[3])));
