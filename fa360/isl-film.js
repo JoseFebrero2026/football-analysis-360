@@ -1,5 +1,6 @@
+import {preview,broadcast} from './isl-review-previews.js?v=1';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
-import {setupNotes} from './isl-review-notes.js?v=1';
+import {setupNotes} from './isl-review-notes.js?v=2';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
@@ -56,6 +57,9 @@ const filters={
  yellow:['Amarillas|Yellow cards|Cartons jaunes|Gelbe Karten|إنذارات',r=>r.yellow!=null],
  restart:['Tiro libre posterior|Free kick next|Coup franc suivant|Freistoß danach|ركلة حرة تالية',r=>r.next?.[2]==='Free Kick'],
  cue:['Con referencia de vídeo|Video reference|Repère vidéo|Videomarke|مرجع الفيديو',r=>!!r.cue],
+ anchor:['Buscar desde otro córner|Search from earlier corner|Depuis un autre corner|Ab früherer Ecke|البحث من ركنية سابقة',r=>!!r.anchor],
+ manual:['Buscar en el partido completo|Search full match|Rechercher dans le match entier|Im ganzen Spiel suchen|بحث في المباراة كاملة',r=>!r.cue&&!r.anchor&&!linkedFinish(r)],
+ stills:['Con fotogramas parciales|Preview stills|Aperçus partiels|Vorschaubilder|صور جزئية',r=>!!preview(r)],
  open:['Pendientes|Pending|En attente|Offen|قيد المراجعة',r=>state(r)==='pending']
 };
 label('#title','Transiciones · Revisión de jugadas|Transitions · Event review|Transitions · Revue des actions|Umschalten · Szenenprüfung|مراجعة التحولات');
@@ -88,7 +92,7 @@ function release(){
 function controls(){
  const loaded=!!url&&Number.isFinite(v.duration)&&v.duration>0;
  mark.disabled=slow.disabled=!loaded;
- seek.disabled=!(loaded&&same.checked&&current?.cue&&current.cue.times[1]<=v.duration);
+ seek.disabled=!(loaded&&same.checked&&(current?.cue?current.cue.times[1]<=v.duration:current?.anchor?.start<v.duration));
 }
 function enforce(){
  clearTimeout(timer);
@@ -109,7 +113,7 @@ file.onchange=()=>{
 $('#remove').onclick=release;
 window.addEventListener('pagehide',release);
 same.onchange=controls;
-seek.onclick=()=>{if(!seek.disabled){reset();v.currentTime=current.cue.times[0]}};
+seek.onclick=()=>{if(!seek.disabled){reset();v.currentTime=current.cue?.times[0]??current.anchor.start}};
 slow.onclick=()=>{v.playbackRate=v.playbackRate===1 ? 0.5 : 1;slow.textContent=v.playbackRate===1?'½ ×':'1 ×'};
 mark.onclick=()=>{
  reset();begin=v.currentTime;
@@ -178,7 +182,26 @@ function paint(r){
   ctx.short?'Solo 1–3 s entre eventos. ¿Hubo control y salida o fue una disputa por el balón?|Only 1–3 s between events. Control and break or a duel?|Seulement 1–3 s. Contrôle et départ ou duel ?|Nur 1–3 s. Ballkontrolle und Konter oder Zweikampf?|١–٣ ث فقط. هل تحكم الفريق وانطلق أم كان صراعاً على الكرة؟':
   r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
  $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
- $('#reference').hidden=!r.cue;
+ const link=$('#broadcast'),href=broadcast(r);
+ link.hidden=!href;link.removeAttribute('href');
+ if(href)link.href=href;
+ link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
+ label('#ads','YouTube · Puede incluir anuncios|YouTube · Ads possible|YouTube · Publicité possible|YouTube · Werbung möglich|YouTube · قد تظهر إعلانات');
+ const still=preview(r),box=$('#preview');
+ box.hidden=!still;box.replaceChildren();
+ if(still){
+  const heading=document.createElement('strong'),stamps=document.createElement('bdi');
+  heading.textContent=t('Vistas previas · Falta la secuencia continua|Previews · Continuous footage needed|Aperçus · Séquence continue à vérifier|Vorschaubilder · Durchgehende Szene fehlt|معاينات · يلزم فيديو متصل');
+  stamps.dir='ltr';stamps.textContent=still.labels.map(stamp).join(' · ');
+  box.append(heading,stamps,t(still.description));
+ }
+ $('#reference').hidden=!r.cue&&!r.anchor;
+ $('#cue').textContent='';
+ if(r.anchor){
+  const a=r.anchor;
+  $('#cue').textContent=t('Córner anterior|Earlier corner|Corner antérieur|Frühere Ecke|ركنية سابقة')+' · '+r.clubs[a.team]+' '+time(a.clock)+' · '+stamp(a.start)+' ('+r.edition+'). '+
+   t('Avanza hasta el reloj de partido|Advance to match clock|Avancer au temps de jeu|Vor bis zur Spielzeit|انتقل إلى توقيت المباراة')+' '+time(r.previous[3])+'.';
+ }
  if(r.cue){
   const {method,edition,times}=r.cue;
   $('#cue').textContent=r.cue.reference?t('Córner anterior|Earlier corner|Corner précédent|Vorige Ecke|الركنية السابقة')+' · '+times.map(stamp).join(' – ')+' · '+edition:t('Referencia de la acción anterior|Previous event reference|Repère de l’action précédente|Marke der vorigen Aktion|مرجع الحدث السابق')+
@@ -229,7 +252,7 @@ window.addEventListener('storage',e=>{
 });
 $('#export').onclick=()=>observations.download(rows,state);
 try{
- const data=await fetch('./data/verified/isl-review-index-2026-12-26.json?v=2').then(r=>r.json());
+ const data=await fetch('./data/verified/isl-review-index-2026-12-26.json?v=3').then(r=>r.json());
  rows=data.rows;
  if(data.season!=='2026/27'||!rows.length)throw Error();
  club.add(new Option(t('Todos los equipos|All teams|Toutes les équipes|Alle Teams|كل الفرق'),'all'));

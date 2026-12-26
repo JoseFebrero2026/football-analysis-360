@@ -1,5 +1,9 @@
 // A single observation per ISL action, shared by both perspectives, never part of team statistics.
 const questions={
+ viewing:['Material visto|Footage reviewed|Images consultées|Gesichtetes Material|المادة المشاهدة',{
+  stills:'Fotogramas sueltos|Stills only|Images isolées|Einzelbilder|صور منفصلة',
+  partial:'Fragmento de vídeo|Partial video|Extrait vidéo|Videoausschnitt|جزء من الفيديو',
+  full:'Secuencia completa|Full sequence|Séquence complète|Ganze Szene|لقطة كاملة'}],
  control:['Control del balón|Ball control|Maîtrise du ballon|Ballkontrolle|السيطرة على الكرة',{
   duel:'Disputa sin control|Contested, no control|Duel sans contrôle|Zweikampf ohne Kontrolle|صراع دون سيطرة',
   keeper:'Control del portero|Keeper control|Contrôle du gardien|Torwartkontrolle|سيطرة الحارس',
@@ -9,6 +13,12 @@ const questions={
   pass:'Pase hacia delante|Forward pass|Passe vers l’avant|Vorwärtspass|تمريرة للأمام',
   hold:'Conservación|Retention|Conservation|Ballsicherung|احتفاظ',
   stopped:'Interrupción sin salida|Stopped before release|Arrêt avant la relance|Vor Aufbau unterbrochen|توقف قبل الانطلاق'}],
+ outcome:['Desenlace|Outcome|Issue|Ausgang|النهاية',{
+  stopped:'Juego interrumpido|Play stopped|Jeu interrompu|Unterbrechung|توقف اللعب',
+  lost:'Pérdida|Turnover|Perte de balle|Ballverlust|فقدان الكرة',
+  kept:'Posesión mantenida|Possession retained|Ballon conservé|Ball gehalten|استمرار الاستحواذ',
+  shot:'Remate|Shot|Tir|Abschluss|تسديدة',
+  unclear:'Fuera de plano o corte|Off camera or cut|Hors champ ou coupure|Nicht im Bild oder Schnitt|خارج الصورة أو انقطاع'}],
  response:['Reacción del rival|Opponent response|Réaction adverse|Gegnerreaktion|رد فعل الخصم',{
   press:'Presión tras pérdida|Counterpress|Contre-pressing|Gegenpressing|ضغط عكسي',
   retreat:'Repliegue|Recovery run|Repli|Rückzug|تراجع',

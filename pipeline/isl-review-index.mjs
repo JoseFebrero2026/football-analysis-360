@@ -86,6 +86,23 @@ function corner(f,all,e){
  // 194664: the archive labels Punjab's delivery 22′. The ISL clock reads 20:59.
  return [];
 }
+// A jump to an earlier restart is only for orienting the analyst. Never
+// extrapolate a video timestamp from the difference between match clocks.
+function earlierCorner(f,records,previous,video){
+ if(broadcasts[f.replay[0]]!==video)return;
+ const choices=[];
+ for(const [no,team,,,minute,extra,sec] of records.corners){
+  if(extra||![minute,sec].every(Number.isInteger)||sec<0||sec>=60)continue;
+  const stamp=60*minute+sec;
+  if(stamp>=previous[3]||stamp>=5400||(stamp<2700)!==(previous[3]<2700))continue;
+  const [method,clip]=corner(f,records.corners,[no,team,'Corner',stamp]);
+  if(!clip||method==='sequence'||clip.video!==video||!clip.times)continue;
+  const [start,stop]=clip.times;
+  if(!Number.isInteger(start)||!Number.isInteger(stop)||start<0||stop<=start||stop-start>30)continue;
+  choices.push({no,team,clock:stamp,start,method});
+ }
+ return choices.sort((a,b)=>b.clock-a.clock)[0];
+}
 export function build(){
  const matches=validateReview(read('transition-review-2026-12-22'));
  const phases=read('team-phases-2026-12-22').matches,streams=read('streams').matches;
@@ -121,8 +138,11 @@ export function build(){
     assert(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>a&&b-a<=30);
     cue.edition=film.video;
    }
-   rows.push({key:f.id+'-'+e[0],match:f.id,date:f.date,home:f.clubs[0],away:f.clubs[1],clubs:Object.fromEntries(f.clubs.map((id,i)=>[id,f.replay[i+1]])),
-    ...r,before,after,cue});
+   const key=f.id+'-'+e[0];
+   assert(/^[A-Za-z0-9_-]{11}$/.test(film.video));
+   const anchor=cue||key==='194664-28'||key==='194689-119'?undefined:earlierCorner(f,records,p,film.video);
+   rows.push({key,match:f.id,date:f.date,home:f.clubs[0],away:f.clubs[1],clubs:Object.fromEntries(f.clubs.map((id,i)=>[id,f.replay[i+1]])),
+    ...r,before,after,cue,edition:film.video,anchor});
   }
  }
  assert.equal(new Set(rows.map(x=>x.key)).size,108);

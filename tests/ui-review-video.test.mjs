@@ -135,3 +135,37 @@ test('ISL · manos sin receptor y dos centros con contexto adicional',()=>{
  assert.equal(rows.filter(r=>report(r)?.scope==='opposingShot'&&r.next[1]!==r.team).length,1);
  assert.equal(rows.filter(r=>report(r)?.scope==='laterFoul'&&r.next[2]==='Foul').length,1);
 });
+import {preview,broadcast} from '../fa360/isl-review-previews.js';
+test('ISL · 107 candidatas, 32 referencias previas, 44 guías y 31 búsquedas desde el inicio',()=>{
+ const open=rows.filter(r=>!linkedFinish(r));
+ assert.equal(open.length,107);
+ assert.equal(open.filter(r=>r.cue).length,32);
+ assert.equal(open.filter(r=>r.anchor).length,44);
+ assert.equal(open.filter(r=>!r.anchor&&!r.cue).length,31);
+ assert(!open.find(r=>r.key==='194664-28').anchor);
+ for(const r of rows){
+  const url=new URL(broadcast(r));
+  assert.equal(url.origin,'https://www.youtube.com');
+  assert.equal(url.searchParams.get('v'),r.edition);
+  if(r.cue)assert.equal(r.cue.edition,r.edition);
+  if(r.anchor){
+   assert(!r.cue&&!linkedFinish(r)&&r.clubs[r.anchor.team]);
+   assert(r.anchor.clock<r.previous[3]);
+   assert.equal(r.anchor.clock<2700,r.previous[3]<2700);
+  }
+  const s=r.cue?.times[0]??r.anchor?.start;
+  assert.equal(url.searchParams.get('t'),s==null?null:s+'s');
+ }
+ assert.equal(broadcast({edition:'oops&list=1'}),undefined);
+});
+test('ISL · las vistas previas pertenecen a la misma edición y mantienen la duda táctica',()=>{
+ const sampled=rows.filter(preview);
+ assert.equal(sampled.length,11);
+ for(const r of sampled){
+  assert(!linkedFinish(r)&&!r.confirmed&&!r.source);
+  assert(!preview({...r,edition:'invalid'}));
+  const {description,labels}=preview(r);
+  assert.equal(description.split('|').filter(Boolean).length,5);
+  assert(labels.length>1&&labels.every((n,i)=>Number.isInteger(n)&&n>=0&&(!i||labels[i-1]<n)));
+ }
+});

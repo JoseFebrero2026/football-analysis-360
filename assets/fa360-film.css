@@ -63,3 +63,10 @@ li.extra time{color:#465c70;font-size:14px}
 #saved:not(:empty){margin-top:8px}
 #export{color:#124b59}
 @media(max-width:960px){#choices{grid-template-columns:1fr}}
+
+.external{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0}
+#broadcast{padding:11px 14px;background:#124b59;color:white;font-size:15px;font-weight:700;border-radius:9px;text-decoration:none}
+#broadcast:hover,#broadcast:focus-visible{text-decoration:underline}
+#ads{color:#495e69;font-weight:500}
+#preview{padding:12px 14px;font-size:14px;background:#fff5d5;border-inline-start:4px solid #e4b026;margin-bottom:12px;border-radius:6px}
+#preview bdi{font-variant-numeric:tabular-nums;display:block;margin:3px 0}
