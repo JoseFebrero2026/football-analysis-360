@@ -186,7 +186,8 @@ test('CSU16 · vídeo local aislado, decisión compartida y desconexión al camb
   assert.equal(await evaluate('document.querySelector("#offset").getAttribute("aria-invalid")'),'true');
   await origin('0:20:00');
   assert.match(await evaluate('document.querySelector("#localTimes").textContent'),/0:02:02.*0:02:30/);
-  await evaluate('document.querySelector("#localJump").click()');
+  // Chromium requires a user gesture to start playback, as in the ABP player.
+  await send("Runtime.evaluate",{expression:'document.querySelector("#localJump").click()',userGesture:true});
   await wait('document.querySelector("video").currentTime>=122 && !document.querySelector("video").paused');
   await evaluate('document.querySelector("video").currentTime=151');
   await wait('document.querySelector("video").currentTime===150 && document.querySelector("video").paused');
