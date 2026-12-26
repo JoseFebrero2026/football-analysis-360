@@ -305,3 +305,25 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
  });
 });
+
+test('CSU16 · alternativas manuales sin carga de terceros, sin arrastrar marcas ni decisiones',{skip:!chrome,timeout:45000},async()=>{
+ await withPage('revision-isl.html?event=194640-50&lang=es',async({wait,evaluate,send})=>{
+  await wait('!!document.querySelector("#editionLinks a[data-feed=other]")');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate('document.querySelector("#editionTitle").click()');
+  assert.match(await evaluate('document.querySelector("#editionTime").textContent'),/37:04.*37:15/);
+  assert.match(await evaluate('document.querySelector("#editionMarks").textContent'),/1:08:29.*1:09:04/);
+  assert.match(await evaluate('document.querySelector("#editionLinks a[data-feed=other]").href'),/R6Rj00R4Mcs&t=4109s$/);
+  assert.equal(await evaluate('document.querySelector("#editionLinks a[data-feed=hi]").href'),'https://www.youtube.com/watch?v=hmCOoTPLU8c');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+  await evaluate('(()=>{const a=document.querySelector("#editionLinks a[data-feed=hi]");a.addEventListener("click",e=>e.preventDefault());a.click()})()');
+  assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
+  assert.equal(await evaluate('document.querySelector("#broadcast").hidden'),false);
+  await evaluate('(()=>{const s=document.querySelector("#game");s.value="194641";s.dispatchEvent(new Event("change"))})()');
+  assert.equal(await evaluate('document.querySelector("#editions").open'),false);
+  assert.equal(await evaluate('document.querySelector("#editionMarks").hidden'),true);
+  assert.match(await evaluate('document.querySelector("#editionLinks a[data-feed=preview]").href'),/DdsyDa5Tils&t=3949s$/);
+  assert.equal(await evaluate('document.querySelectorAll("iframe,video[src]").length'),0);
+  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+ });
+});

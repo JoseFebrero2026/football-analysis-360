@@ -1,3 +1,4 @@
+import {alternatives} from './isl-review-editions.js?v=1';
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=4';
@@ -149,6 +150,41 @@ $('#broadcast').addEventListener('click',()=>{
  updateLink();
 });
 $('#reopen').onclick=()=>{launched.delete(current.edition);updateLink();$('#broadcast').focus()};
+// Explicit links only. Never transfer a cue, offset, playback or verdict between feeds.
+const editionNames={
+ hi:'Hindi|Hindi|Hindi|Hindi|الهندية',
+ vertical:'Vertical|Vertical|Vertical|Hochformat|عمودي',
+ other:'Otra edición|Other edition|Autre édition|Weitere Fassung|نسخة أخرى',
+ preview:'Desde la vista previa|From preview|Depuis l’aperçu|Ab Vorschau|من المعاينة'
+};
+function editionChoices(r,resolved){
+ const box=$('#editions'),links=$('#editionLinks'),marks=$('#editionMarks');
+ const feeds=resolved?[]:alternatives(r);
+ links.replaceChildren();marks.replaceChildren();marks.hidden=true;
+ box.hidden=!feeds.length;
+ if(!feeds.length)return;
+ label('#editionTitle','Otras emisiones oficiales|Other official feeds|Autres diffusions officielles|Weitere offizielle Übertragungen|بث رسمي بديل');
+ $('#editionTime').textContent=t('Busca en el reloj del partido|Find on the match clock|Repère au chrono du match|Auf der Spieluhr suchen|ابحث في ساعة المباراة')+
+  ' · '+time(r.previous[3])+' → '+time(r.end[3])+' · '+
+  t('Cada vídeo tiene tiempos distintos. YouTube puede mostrar anuncios.|Timings differ by feed. YouTube may show ads.|Chaque vidéo a son propre minutage. Publicité possible sur YouTube.|Andere Zeitmarken je Video. YouTube kann Werbung zeigen.|لكل بث توقيت مختلف. قد تظهر إعلانات يوتيوب.');
+ const first=preview(r)?.labels[0];
+ if(!r.cue&&r.key!=='194664-28'&&Number.isInteger(first))
+  feeds.unshift({kind:'preview',id:r.edition,href:'https://www.youtube.com/watch?v='+r.edition+'&t='+first+'s',marks:[]});
+ for(const {kind,id,href,marks:times} of feeds){
+  const a=document.createElement('a');
+  a.href=href;a.rel='noopener noreferrer';a.target='_blank';a.dataset.feed=kind;
+  const name=t(editionNames[kind])+(kind==='preview'?' ≈ '+stamp(first):'');
+  const seen=()=>{a.textContent=name+(launched.has(id)?' · '+t('Ya abierta|Opened|Déjà ouverte|Bereits geöffnet|فُتحت سابقًا'):'')+' ↗'};
+  seen();
+  a.onclick=()=>{launched.add(id);seen();updateLink()};
+  links.append(a);
+  if(times.length){
+   marks.hidden=false;
+   const stamps=document.createElement('bdi');stamps.dir='ltr';stamps.textContent=times.map(stamp).join(' · ');
+   marks.append(name+' · ',stamps,' · '+t('Fotogramas de referencia. Continuidad por comprobar.|Preview frames. Continuity unverified.|Aperçus. Continuité à vérifier.|Vorschaubilder. Ablauf ungeprüft.|معاينات فقط. التسلسل غير مؤكد.'));
+  }
+ }
+}
 function guide(r,group){
  const marks=$('#marks');
  marks.replaceChildren();
@@ -171,6 +207,7 @@ function guide(r,group){
 }
 function paint(r){
  if(!r)return;
+ if(current?.match!==r.match)$('#editions').open=false;
  if(current?.match!==r.match&&url)release();else reset();
  current=r;
  const ctx=reviewContext(r);
@@ -227,7 +264,7 @@ function paint(r){
   r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
  $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
  const link=$('#broadcast'),href=broadcast(r);
- guide(r,group);updateLink();
+ guide(r,group);updateLink();editionChoices(r,resolved);
  link.removeAttribute('href');
  if(href)link.href=href;
  link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
