@@ -91,3 +91,26 @@ scenario("retomar tras un fin anticipado conserva el reproductor y permite Sigui
  assert.deepEqual(await evaluate("window.jumps"),[3900,3974]);
  assert.equal(await evaluate("window.loads"),1);
 });
+
+scenario("elegir otra fila de Goa–Delhi pausa sin recargar ni iniciar la siguiente",async({evaluate,wait})=>{
+ assert.deepEqual(await evaluate('Array.from(document.querySelectorAll("#feedLinks a"),a=>a.href)'),[
+  'https://www.youtube.com/watch?v=U1_pCu910Ps','https://www.youtube.com/watch?v=aW4jmBg3bDk'
+ ]);
+ assert.ok(await evaluate('!document.querySelector("iframe")'));
+ await evaluate('document.querySelector("#play").click()');
+ await wait("window.loads===1");
+ await evaluate("window.ready();window.clock=3902;window.signal(1)");
+ await evaluate('document.querySelector("#clips button:nth-child(2)").click()');
+ assert.equal(await evaluate("window.mode"),2);
+ assert.ok(await evaluate('document.querySelector("#screen").hidden&&!document.querySelector("#source").hasAttribute("href")'));
+ assert.match(await evaluate('document.querySelector("#matchClock").textContent'),/34:53/);
+ await evaluate("window.signal(1);window.clock=3928;window.signal(0)");
+ assert.deepEqual(await evaluate("window.jumps"),[]);
+ assert.match(await evaluate("location.search"),/event=194651-38/);
+ await evaluate('document.querySelector("#one").click()');
+ assert.deepEqual(await evaluate("window.jumps"),[3974]);
+ assert.equal(await evaluate("window.loads"),1);
+ assert.ok(await evaluate('!document.querySelector("#screen").hidden'));
+ await evaluate('document.querySelector("#clips button:nth-child(3)").click()');
+ assert.ok(await evaluate('!document.querySelector("iframe")'));
+});

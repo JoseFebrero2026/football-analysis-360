@@ -32,7 +32,12 @@ button:hover,a:hover{box-shadow:inset 0 0 0 2px #258595}button:disabled{opacity:
 <div class="bar"><button id="prev" disabled>← Ver anterior</button><button id="next" disabled>Ver siguiente →</button><button id="play" disabled>▶ Ver en línea desde aquí</button></div>
 <p class="fine">Los tiempos de la narración inglesa son orientativos. Cada corte dura hasta 30 s. La reproducción en línea usa YouTube y puede incluir anuncios.</p>
 <button id="retryClip" hidden>Retomar sin recargar</button><button id="direct" hidden>Reproducir manualmente</button>
-<div id="tools"><div id="onlineTools">
+<div id="tools"><div id="onlineTools" hidden>
+<details id="otherFeeds" hidden>
+<summary>¿Pantalla negra? Otras emisiones oficiales</summary>
+<p id="matchClock"></p>
+<div class="bar" id="feedLinks"></div>
+</details>
 <details><summary>Opciones de reproducción</summary>
 <label class="bar"><input id="sessionAccount" type="checkbox" disabled autocomplete="off"> Usar mi sesión de YouTube</label>
 <p>Si ya tienes Premium, puedes elegir el reproductor estándar. YouTube podrá usar cookies y reconocer tu cuenta si el navegador lo permite. El cambio detiene el vídeo y se aplica solo en esta página. Al recargar se recupera el modo de privacidad.</p>
@@ -49,5 +54,5 @@ button:hover,a:hover{box-shadow:inset 0 0 0 2px #258595}button:disabled{opacity:
 <aside><strong>Jugadas por partido</strong>
 <select id="type" aria-label="Filtrar jugadas"><option value="all">Todas</option><option value="goa">FC Goa</option><option value="priority">Prioritarias</option></select>
 <div id="clips"></div></aside></main>
-<script type="module" src="./fa360/abp-view.js?v=26session4"></script>
+<script type="module" src="./fa360/abp-view.js?v=26session5"></script>
 </body></html>
