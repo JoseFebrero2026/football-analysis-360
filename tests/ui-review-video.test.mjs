@@ -260,3 +260,23 @@ test('ISL · 107 jugadas en 49 partidos con alternativa, sin copiar el reloj de 
  assert.equal(new Set(feeds.values()).size,49);assert.equal(feeds.size,97);
  assert.equal(open.filter(r=>!r.cue&&preview(r)&&r.key!=='194664-28').length,72);
 });
+
+import {narration} from '../fa360/isl-review-narration.js';
+test('ISL · marcas del comentario en inglés por emisión, sin veredictos ni cambio de reloj',()=>{
+ const flagged=rows.filter(narration);
+ assert.equal(flagged.length,11);
+ assert.equal(new Set(flagged.map(x=>x.edition)).size,7);
+ for(const r of flagged){
+  const original=JSON.stringify(r);
+  const {start,end,question}=narration(r);
+  assert.ok(Number.isInteger(start)&&Number.isInteger(end)&&start>0&&start<end&&end-start<=30);
+  assert.equal(question.split('|').filter(x=>x.trim()).length,5);
+  assert.equal(narration({...r,edition:'different'}),null);
+  assert.equal(narration({...r,match:'000000'}),null);
+  const changed=structuredClone(r);changed.end[3]++;
+  assert.equal(narration(changed),null);
+  assert.ok(!linkedFinish(r));
+  assert.equal(JSON.stringify(r),original);
+ }
+ assert.equal(rows.filter(r=>!linkedFinish(r)).length,107);
+});

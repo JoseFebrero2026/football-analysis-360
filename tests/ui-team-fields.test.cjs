@@ -344,3 +344,29 @@ test('Revisión · mantiene fase, pendientes y jugada al regresar de una emisió
   assert.match(await evaluate('document.querySelector("#editionMarks").textContent'),/0:21:53.*0:22:19/);
  });
 });
+
+test('Revisión · evita reabrir señales tras volver a la ficha y mantiene separadas las pistas en inglés',{skip:!chrome,timeout:60000},async()=>{
+ await withPage('revision-isl.html?event=194685-36&club=496&lang=es',async({evaluate,wait,send})=>{
+  await wait('document.querySelector("#event")?.value==="194685-36"');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:840,deviceScaleFactor:1,mobile:true});
+  assert.match(await evaluate('document.querySelector("#narration").textContent'),/0:56:33.*0:56:56.*Ortiz/);
+  assert.match(await evaluate('document.querySelector("#broadcast").href'),/qg-2RG0C8Ck&t=3393s$/);
+  await evaluate('document.querySelector("#editionTitle").click()');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+  await evaluate('(()=>{for(const selector of ["#broadcast","#editionLinks a[data-feed=hi]"]){const a=document.querySelector(selector);a.addEventListener("click",e=>e.preventDefault(),{once:true});a.click()}})()');
+  assert.ok(await evaluate('document.querySelector("#editionLinks a[data-feed=hi]").hidden'));
+  await evaluate('window.beforeReload=true');
+  await send('Page.reload',{});
+  await wait('!window.beforeReload&&document.readyState==="complete"&&document.querySelector("#event")?.value==="194685-36"&&document.querySelector("#broadcast").hidden');
+  assert.ok(await evaluate('document.querySelector("#editionLinks a[data-feed=hi]").hidden'));
+  await evaluate('document.querySelector("#editionLinks a[data-feed=hi]+button").click()');
+  assert.equal(await evaluate('document.querySelector("#editionLinks a[data-feed=hi]").hidden'),false);
+  assert.ok(await evaluate('document.querySelector("#broadcast").hidden'));
+  await evaluate('document.querySelector("#reopen").click()');
+  assert.equal(await evaluate('document.querySelector("#broadcast").hidden'),false);
+  await evaluate('document.querySelector("#event").value="194685-75";document.querySelector("#event").onchange()');
+  assert.equal(await evaluate('document.querySelector("#narration").hidden'),true);
+  assert.equal(await evaluate('document.querySelector("#review").value'),"pending");
+  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+ });
+});

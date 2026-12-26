@@ -1,4 +1,5 @@
 import {alternatives} from './isl-review-editions.js?v=2';
+import {narration} from './isl-review-narration.js?v=1';
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=4';
@@ -44,6 +45,7 @@ function state(r){
 const observations=setupNotes(t);
 const filters={
  all:['Todas|All|Toutes|Alle|الكل',()=>true],
+ narrated:['Con referencia de narración|Commentary cues|Repères du commentaire|Kommentarmarken|علامات التعليق',r=>!!narration(r)],
  cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
  finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
  press:['Con referencia escrita|Written evidence|Source écrite|Schriftliche Quelle|مرجع مكتوب',r=>!!reviewContext(r).report],
@@ -139,17 +141,30 @@ play.onclick=async()=>{
 };
 function pair(r){return [r.clubs[r.home],r.clubs[r.away]].join(' · ')}
 // Navigating the match guide never opens or reloads the external player.
+// Session only. Never assume that an opened tab has played an action.
 const launched=new Set();
+const sourceKey=id=>'fa360.review.open.'+id;
+function wasOpened(id){
+ try{return launched.has(id)||sessionStorage.getItem(sourceKey(id))==='1'}catch{return launched.has(id)}
+}
+function remember(id,open){
+ if(open)launched.add(id);else launched.delete(id);
+ try{if(open)sessionStorage.setItem(sourceKey(id),'1');else sessionStorage.removeItem(sourceKey(id))}catch{}
+}
 function updateLink(){
- const seen=launched.has(current.edition);
+ const seen=wasOpened(current.edition);
  $('#broadcast').hidden=seen||!broadcast(current);
  $('#reopen').hidden=!seen;
+ for(const a of $('#editionLinks').querySelectorAll('a')){
+  a.hidden=wasOpened(a.dataset.video);
+  a.nextElementSibling.hidden=!a.hidden;
+ }
 }
 $('#broadcast').addEventListener('click',()=>{
- launched.add(current.edition);
+ remember(current.edition,true);
  updateLink();
 });
-$('#reopen').onclick=()=>{launched.delete(current.edition);updateLink();$('#broadcast').focus()};
+$('#reopen').onclick=()=>{remember(current.edition,false);updateLink();$('#broadcast').focus()};
 // Explicit links only. Never transfer a cue, offset, playback or verdict between feeds.
 const editionNames={
  hi:'Hindi|Hindi|Hindi|Hindi|الهندية',
@@ -174,10 +189,13 @@ function editionChoices(r,resolved){
   const a=document.createElement('a');
   a.href=href;a.rel='noopener noreferrer';a.target='_blank';a.dataset.feed=kind;
   const name=t(editionNames[kind])+(kind==='preview'?' ≈ '+stamp(first):'');
-  const seen=()=>{a.textContent=name+(launched.has(id)?' · '+t('Ya abierta|Opened|Déjà ouverte|Bereits geöffnet|فُتحت سابقًا'):'')+' ↗'};
-  seen();
-  a.onclick=()=>{launched.add(id);seen();updateLink()};
-  links.append(a);
+  a.dataset.video=id;a.textContent=name+' ↗';
+  const restore=document.createElement('button');
+  restore.type='button';
+  restore.textContent=name+' · '+t('Ya abierta · Mostrar enlace|Opened · Show link|Déjà ouverte · Afficher le lien|Schon geöffnet · Link anzeigen|فُتحت سابقًا · إظهار الرابط');
+  restore.onclick=()=>{remember(id,false);updateLink();a.focus()};
+  a.onclick=()=>{remember(id,true);updateLink()};
+  links.append(a,restore);
   if(times.length){
    marks.hidden=false;
    const stamps=document.createElement('bdi');stamps.dir='ltr';stamps.textContent=times.map(stamp).join(' · ');
@@ -192,7 +210,7 @@ function guide(r,group){
  $('#guide').hidden=options.length<2||linkedFinish(r);
  for(const row of options){
   const button=document.createElement('button'),target=document.createElement('bdi');
-  const seconds=row.key==='194664-28'?undefined:(row.cue?.times[0]??preview(row)?.labels[0]??row.anchor?.start);
+  const seconds=row.key==='194664-28'?undefined:(narration(row)?.start??row.cue?.times[0]??preview(row)?.labels[0]??row.anchor?.start);
   target.dir='ltr';
   target.textContent=Number.isInteger(seconds)?'≈ '+stamp(seconds):'—';
   button.textContent=time(row.end[3])+' · '+row.end[4];
@@ -267,11 +285,20 @@ function paint(r){
   ctx.short?'Solo 1–3 s entre eventos. ¿Hubo control y salida o fue una disputa por el balón?|Only 1–3 s between events. Control and break or a duel?|Seulement 1–3 s. Contrôle et départ ou duel ?|Nur 1–3 s. Ballkontrolle und Konter oder Zweikampf?|١–٣ ث فقط. هل تحكم الفريق وانطلق أم كان صراعاً على الكرة؟':
   r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
  $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
- const link=$('#broadcast'),href=broadcast(r);
- guide(r,group);updateLink();editionChoices(r,resolved);
+ const clue=narration(r),detail=$('#narration');
+ detail.replaceChildren();detail.hidden=!clue;
+ if(clue){
+  const title=document.createElement('strong'),range=document.createElement('bdi');
+  title.textContent=t('Narración inglesa · Por verificar en vídeo|English commentary · Verify on video|Commentaire anglais · À vérifier en vidéo|Englischer Kommentar · Im Video prüfen|تعليق إنجليزي · يحتاج مراجعة الفيديو');
+  range.dir='ltr';range.textContent='≈ '+stamp(clue.start)+' – '+stamp(clue.end);
+  detail.append(title,range,t(clue.question));
+ }
+ const link=$('#broadcast'),href=clue?'https://www.youtube.com/watch?v='+r.edition+'&t='+clue.start+'s':broadcast(r);
+ guide(r,group);editionChoices(r,resolved);updateLink();
  link.removeAttribute('href');
  if(href)link.href=href;
  link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
+ if(clue)link.textContent=t('Abrir narración|Open commentary|Ouvrir le commentaire|Zum Kommentar|فتح التعليق')+' ≈ '+stamp(clue.start)+' ↗';
  label('#ads','YouTube · Puede incluir anuncios|YouTube · Ads possible|YouTube · Publicité possible|YouTube · Werbung möglich|YouTube · قد تظهر إعلانات');
  const still=preview(r),box=$('#preview');
  const problem=missingClock(r);
