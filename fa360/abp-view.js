@@ -272,7 +272,7 @@ async function play(i,automatic=true,sequence=false){
        if(p.getVideoData && p.getVideoData()?.video_id!==target.video)return false;
        sequence=continuous;
        select(index);
-       frame.title=fixture(target)+" · "+label(target);
+       frame.title=fixture(target.match)+" · "+label(target);
        started=false;seeking=target;monitor();
        p.seekTo(target.times[0],true);p.playVideo();
        if(p.getPlayerState()===1)stateChanged({target:p,data:1});
