@@ -50,7 +50,14 @@ for f in batch['matches']:
         if key in sources:
             ref,minute,club,offender,target,name,recipient,zone=sources[key]
             assert last['event']=='Foul' and last['offensive_player']['player_id']==offender
-            assert clock(last)//60+1==minute and club==row['team'] and str(last['team_id'])!=club
+            assert club==row['team'] and str(last['team_id'])!=club
+            # These two reports label the end of the minute, ISL stamps exactly :00.
+            if key in ('194651-38','194688-13'):
+                assert clock(last)==60*minute
+                assert sum(e['event']=='Foul' and e['status_id']==last['status_id']
+                           and abs(clock(e)-clock(last))<=60 for e in events)==1
+            else:
+                assert clock(last)//60+1==minute
             receiver=active(f['id'],club,target,events[:i])
             assert receiver
             # Season totals or a restart taker cannot identify a recipient. Use the

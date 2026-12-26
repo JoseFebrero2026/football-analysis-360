@@ -181,7 +181,7 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('club','all');await change('filter','subs');await change('game','194689');
   assert.match(await evaluate('document.querySelector("#timeline").textContent'),/Sustitución/);
   assert.match(await evaluate('document.querySelector("#proof").textContent'),/Liston Colaço/);
-  assert.match(await evaluate('document.querySelector("#filter option[value=recipient]").textContent'),/51/);
+  assert.match(await evaluate('document.querySelector("#filter option[value=recipient]").textContent'),/53/);
   assert.equal(await evaluate('document.querySelector("#observations").hidden'),false);
   assert.match(await evaluate('document.querySelector("#filter option[value=keeper]").textContent'),/· 7$/);
   await change('filter','keeper');await change('game','194679');
@@ -197,7 +197,23 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('game','194679');
   assert.equal(await evaluate('document.querySelector("#control").value'),'duel');
   assert.match(await evaluate('document.querySelector("#progress").textContent'),/107 \/ 108/);
+  const exported=await evaluate(`(async()=>{
+   const make=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+   let file;
+   try{
+    URL.createObjectURL=b=>{file=b;return make.call(URL,b)};
+    HTMLAnchorElement.prototype.click=()=>{};
+    document.querySelector('#export').click();
+    return JSON.parse(await file.text()).events.find(x=>x.id==='194679-52');
+   }finally{URL.createObjectURL=make;HTMLAnchorElement.prototype.click=click}
+  })()`);
+  assert.deepEqual(exported.notes,{control:'duel'});
+  assert.equal(exported.verdict,'pending');
   await change('control','');
+  await change('filter','handball');
+  assert.equal(await evaluate('document.querySelector("#game").options.length'),2);
+  assert.match(await evaluate('document.querySelector("#proof").textContent'),/Mano según/);
+  assert.match(await evaluate('document.querySelector("#question").textContent'),/defender el centro/);
   await change('filter','all');await change('game','194654');await change('event','194654-118');
   assert.match(await evaluate('document.querySelector("#proof").textContent'),/discrepan/);
   assert.equal(await evaluate('document.querySelectorAll("#proof a").length'),2);

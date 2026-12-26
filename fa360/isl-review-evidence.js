@@ -1,13 +1,17 @@
-import {logContext} from './isl-review-log.js?v=3';
+import {logContext} from './isl-review-log.js?v=4';
 const mb='https://kolkatafootball.com/indian_super_league_2026-27/isl_mohunbagan_2026-27.html';
 const eb='https://www.kolkatafootball.com/indian_super_league_2026-27/isl_eastbengal_2026-27.html';
 // The scope of a source is deliberately narrow. A foul, save or cross is not a verified counter.
 const evidence={
+ '194656-110':['https://scoretab.in/football/match/17212445','handball','Thoi Singh'],
+ '194692-169':['https://scoretab.in/football/match/17212483','handball','Rodriguinho'],
+ '194648-26':['https://scoretab.in/football/match/17212437','laterFoul','Suhail · Anil Gaonkar'],
+ '194689-24':['https://scoretab.in/football/match/17212474','opposingShot','Zothanpuia → Wilmar Jordán'],
  '194679-52':['https://www.daijiworld.com/news/newsDisplay?newsID=1337559','rebound','Eid · Bob Jackson'],
  '194689-119':[mb,'crossShot','Dražić → Manvir Singh · Akash Mishra','https://scoretab.in/football/match/17212474'],
  '194638-5':[mb,'keeper','Zeljković → Gurmeet Singh'],
  '194640-50':[mb,'disagreement','Dražić / Mehtab Singh → Figueira','https://promatch24.com/match/1683823/'],
- '194672-8':['https://www.indiansuperleague.com/news/ethyan-and-ajaraie-star-as-northeast-united-fc-cruise-to-3-0-victory-over-punjab-fc','save','Alfred Planas · Gurmeet Singh'],
+ '194672-8':['https://www.indiansuperleague.com/news/ethyan-and-ajaraie-star-as-northeast-united-fc-cruise-to-3-0-victory-over-punjab-fc','save','Lhungdim → Alfred Planas · Gurmeet Singh','https://scoretab.in/football/match/17212461'],
  '194653-4':['https://keralablastersfc.in/match-report-cfc-vs-kbfc/','tactical','Bhutia · Korou'],
  '194638-92':['https://promatch24.com/match/1683734/','fouled','Pramveer · Miguel Figueira'],
  '194654-118':[mb,'conflict','Ricky Shabong / Muhammad Suhail'],
@@ -19,6 +23,9 @@ const evidence={
  '194643-84':[eb,'priorSave','Dani Ramírez · Abdul Kadir']
 };
 const labels={
+ handball:'Mano según el minuto a minuto|Handball in live text|Main selon le direct|Handspiel laut Ticker|لمسة يد حسب التغطية',
+ laterFoul:'Falta posterior en campo propio de Churchill. Continuidad por verificar|Later foul in Churchill’s half. Check continuity|Faute ensuite dans le camp de Churchill. Continuité à vérifier|Späteres Foul in Churchills Hälfte. Zusammenhang prüfen|مخالفة لاحقة في نصف ملعب تشرشل. تحقق من الاستمرارية',
+ opposingShot:'Remate posterior del rival. Cambio de posesión por localizar|Subsequent opposition shot. Locate the turnover|Tir adverse ultérieur. Situer le changement de possession|Späterer gegnerischer Schuss. Ballwechsel prüfen|تسديدة لاحقة للمنافس. حدد متى تغير الاستحواذ',
  rebound:'Parada y rechace según la crónica. Salida por comprobar|Report describes a save and rebound. Check for a break|Arrêt et rebond selon le compte rendu. Sortie à vérifier|Bericht nennt Parade und Abpraller. Konter prüfen|يذكر التقرير تصدياً وكرة مرتدة. تحقق من الانطلاق',
  unknown:'Falta recibida|Player fouled|Faute subie|Gefoulter Spieler|تعرض لمخالفة',
  goalkeeper:'Falta sobre el portero en campo propio|Goalkeeper fouled in own half|Faute sur le gardien dans son camp|Foul am Torwart in eigener Hälfte|مخالفة على الحارس في نصف ملعبه',
@@ -37,7 +44,8 @@ const labels={
 };
 export function foulDetail(r){
  const pair=logContext[r.key]?.foul;
- if(!pair||r.end[2]!=='Foul'||r.team!==pair[2]||1+Math.floor(r.end[3]/60)!==pair[1])return null;
+ const boundary=r.key==='194651-38'||r.key==='194688-13';
+ if(!pair||r.end[2]!=='Foul'||r.team!==pair[2]||(boundary?r.end[3]!==60*pair[1]:1+Math.floor(r.end[3]/60)!==pair[1]))return null;
  const [id,minute,club,player,zone,keeper]=pair;
  const url=id==='kerala'?evidence[r.key][0]:'https://scoretab.in/football/match/'+id;
  return {url,player,zone,club,minute,keeper,label:labels[keeper&&zone==='own'?'goalkeeper':zone],conflict:r.key==='194654-118'};

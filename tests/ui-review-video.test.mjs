@@ -50,7 +50,7 @@ test('ISL · separar el remate documentado de la fase, sin retirar los demás ce
  assert.equal(linkedFinish({...closed[0],next:null}),false);
  assert.equal(rows.filter(r=>reviewContext(r).category==='cross').length,5);
  assert.equal(rows.filter(r=>reviewContext(r).category==='foul').length,102);
- assert.equal(rows.filter(report).length,57);
+ assert.equal(rows.filter(report).length,63);
  for(const row of rows.filter(report)){
   const ref=report(row);
   assert.equal(ref.label.split('|').length,5);
@@ -83,14 +83,17 @@ import {foulDetail} from '../fa360/isl-review-evidence.js';
 test('ISL · contrastar el receptor de la falta sin confundirlo con quien saca el tiro libre',()=>{
  const sources=JSON.parse(readFileSync(new URL('../data/verified/isl-foul-sources-2026-12-26.json',import.meta.url)));
  const pairs=rows.filter(foulDetail);
- assert.equal(pairs.length,52);
- assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,51);
+ assert.equal(pairs.length,54);
+ assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,53);
  for(const r of pairs){
   const [ref,minute,club,offender,target,,recipient,zone]=sources[r.key],f=foulDetail(r);
   assert.equal(r.end[2],'Foul');
   assert.notEqual(offender,target);
   assert.equal(club,r.team);
-  assert.equal(minute,Math.floor(r.end[3]/60)+1);
+  if(['194651-38','194688-13'].includes(r.key)){
+   assert.equal(minute*60,r.end[3]);
+   assert.equal(foulDetail({...r,end:r.end.map((x,i)=>i===3?x+1:x)}),null);
+  }else assert.equal(minute,Math.floor(r.end[3]/60)+1);
   assert.deepEqual([f.player,f.zone,f.url],[recipient,zone,ref==='kerala'?'https://keralablastersfc.in/match-report-cfc-vs-kbfc/':'https://scoretab.in/football/match/'+ref]);
   assert.equal(foulDetail({...r,team:r.end[1]}),null);
  }
@@ -120,4 +123,15 @@ test('ISL · faltas al portero y centros previos conservan la decisión pendient
   r=>r===jackson||linkedFinish(r)?{control:'duel'}:{});
  assert.equal(data.events.length,2);
  assert.deepEqual(data.events.find(e=>e.id===jackson.key),{id:'194679-52',match:'194679',matchSeconds:2152,candidateTeam:'496',opponent:'1499',verdict:'pending',notes:{control:'duel'}});
+});
+test('ISL · manos sin receptor y dos centros con contexto adicional',()=>{
+ const hands=rows.filter(r=>report(r)?.scope==='handball');
+ assert.deepEqual(hands.map(r=>r.key).sort(),['194656-110','194692-169']);
+ for(const r of hands){
+  assert.equal(foulDetail(r),null);
+  assert.equal(r.previous[2],'Cross');
+  assert.equal(reviewContext(r).category,'foul');
+ }
+ assert.equal(rows.filter(r=>report(r)?.scope==='opposingShot'&&r.next[1]!==r.team).length,1);
+ assert.equal(rows.filter(r=>report(r)?.scope==='laterFoul'&&r.next[2]==='Foul').length,1);
 });

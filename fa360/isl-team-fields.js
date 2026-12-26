@@ -1,4 +1,4 @@
-import {linkedFinish,report,foulDetail} from './isl-review-evidence.js?v=3';
+import {linkedFinish,report,foulDetail} from './isl-review-evidence.js?v=4';
 import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209i';
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209i';
 import {comparison,phasePlayers} from './isl-phases.js';
@@ -151,7 +151,7 @@ function transitionList(m,tr,day){
  const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
  const counts=html('p');counts.setAttribute('aria-live','polite');
  const evidence=pick(context,[['all',tr('Todo el contexto','All contexts','Tous les contextes','Alle Kontexte','كل السياقات')],
-  ['keeper',tr(...'Faltas sobre porteros|Goalkeeper fouls suffered|Fautes sur gardien|Fouls am Torwart|مخالفات على الحراس'.split('|'))],['recipient',tr('Quién recibe la falta','Player fouled','Joueur touché','Gefoulter Spieler','اللاعب المتضرر')],['yellow',yellow],['free',restart],['corner',tr('Tras córner','After corner','Après corner','Nach Ecke','بعد ركنية')],
+  ['handball',tr(...'Manos|Handballs|Mains|Handspiele|لمسات يد'.split('|'))],['keeper',tr(...'Faltas sobre porteros|Goalkeeper fouls suffered|Fautes sur gardien|Fouls am Torwart|مخالفات على الحراس'.split('|'))],['recipient',tr('Quién recibe la falta','Player fouled','Joueur touché','Gefoulter Spieler','اللاعب المتضرر')],['yellow',yellow],['free',restart],['corner',tr('Tras córner','After corner','Après corner','Nach Ecke','بعد ركنية')],
   ['cross',tr('Tras centro','After cross','Après centre','Nach Flanke','بعد عرضية')]],show);
  tools.append(side,outcome,status,evidence);
  area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. PitchAPI clasifica solo el remate. El resto son pares de acciones consecutivas del acta a ≤15 s. Los tiempos son del acta. La acción siguiente puede ser otra posesión. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
@@ -181,7 +181,7 @@ function transitionList(m,tr,day){
  function show(){
   const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
    (status.value==='all'||status.value===tag(r))&&
-   (evidence.value==='all'||evidence.value==='keeper'&&foulDetail(r)?.keeper&&!foulDetail(r).conflict||evidence.value==='recipient'&&foulDetail(r)?.conflict===false||evidence.value==='yellow'&&r.yellow!=null||
+   (evidence.value==='all'||evidence.value==='handball'&&report(r)?.scope==='handball'||evidence.value==='keeper'&&foulDetail(r)?.keeper&&!foulDetail(r).conflict||evidence.value==='recipient'&&foulDetail(r)?.conflict===false||evidence.value==='yellow'&&r.yellow!=null||
     evidence.value==='free'&&r.end[2]==='Foul'&&r.next?.[2]==='Free Kick'&&r.next[1]===r.team||
     evidence.value==='corner'&&r.previous?.[2]==='Corner'||evidence.value==='cross'&&r.previous?.[2]==='Cross')&&
    (outcome.value==='any'||outcome.value===(linkedFinish(r)||isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
