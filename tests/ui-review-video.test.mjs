@@ -284,3 +284,40 @@ test('ISL · marcas del comentario en inglés por emisión, sin veredictos ni ca
  }
  assert.equal(rows.filter(r=>!linkedFinish(r)).length,107);
 });
+
+import {localTarget,originSeconds} from '../fa360/isl-review-local.js';
+test('ISL · referencias locales separadas por tipo y emisión, sin extrapolar los fotogramas',()=>{
+ const open=rows.filter(r=>!linkedFinish(r)),counts={},goa={};
+ for(const r of open){
+  const target=localTarget(r,r.edition,0,12000);
+  assert.equal(localTarget(r,r.edition+'x',0,12000),null);
+  if(!target){
+   assert.ok(['194640-50','194664-28','194689-24'].includes(r.key));
+   continue;
+  }
+  const {kind,start,end}=target;
+  counts[kind]=(counts[kind]||0)+1;
+  if(r.clubs[496])goa[kind]=(goa[kind]||0)+1;
+  assert.equal(localTarget(r,r.edition,start+1,12000),null);
+  if(kind==='still'){
+   assert.equal(start,preview(r).labels[0]);
+   assert.equal(end,undefined);
+   assert.equal(localTarget(r,r.edition,0,start),null);
+  }else{
+   assert.ok(end>start&&end-start<=30);
+   assert.equal(localTarget(r,r.edition,start,end-start-0.1),null);
+   assert.deepEqual(localTarget(r,r.edition,start,end-start),{kind,start:0,end:end-start});
+  }
+ }
+ assert.deepEqual(counts,{previous:24,still:59,commentary:21});
+ assert.deepEqual(goa,{previous:2,still:5,commentary:11});
+});
+test('ISL · el fragmento conserva su propio reloj y exige la referencia completa',()=>{
+ const row=rows.find(r=>r.key==='194653-4');
+ assert.equal(originSeconds('01:00:02'),3602);
+ for(const value of ['-1:00:00','1:60:04','0:00:60','2:00','', '12:34:56.3'])
+  assert.equal(originSeconds(value),null);
+ for(const origin of [null,NaN,-1,2.1,1323])assert.equal(localTarget(row,row.edition,origin,900),null);
+ for(const duration of [0,NaN,Infinity,149.99])assert.equal(localTarget(row,row.edition,1200,duration),null);
+ assert.deepEqual(localTarget(row,row.edition,originSeconds('0:20:00'),900),{kind:'commentary',start:122,end:150});
+});

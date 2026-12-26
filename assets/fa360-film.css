@@ -88,3 +88,11 @@ li.extra time{color:#465c70;font-size:14px}
 #narration{margin-bottom:12px;padding:12px 14px;background:#edf5f6;color:#103c49;border-inline-start:4px solid #124b59;border-radius:6px;font-size:15px;line-height:1.45}
 #narration bdi{display:block;font-weight:bold;font-variant-numeric:tabular-nums;margin:3px 0}
 #editionLinks button{height:auto;min-height:44px;white-space:normal;max-width:100%}
+#localPanel{margin-bottom:12px;padding:12px;background:#eef6f6;border-radius:10px;font-size:14px}
+#localPanel label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:44px}
+#confirmFeed{flex:1;min-width:130px;overflow-wrap:anywhere}
+#offset{width:7em;border:1px solid #72959c;border-radius:8px;font:16px monospace;min-height:44px;padding:6px}
+#offset[aria-invalid=true]{border:2px solid #ad3434}
+#localJump:enabled{background:#124b59;color:white}
+#mapping>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#localTimes{font-variant-numeric:tabular-nums;font-weight:bold}

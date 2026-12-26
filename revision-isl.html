@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Revisión de transiciones · FOOTBALL ANALYSIS 360°</title>
-<link rel="stylesheet" href="./assets/fa360-film.css?v=7">
+<link rel="stylesheet" href="./assets/fa360-film.css?v=8">
 </head>
 <body>
 <header><div><strong>FOOTBALL ANALYSIS <b>360°</b></strong><span>ISL &nbsp; 2026/27</span></div></header>
@@ -17,6 +17,14 @@
 <section>
 <div id="desk">
  <div class="screen"><video controls playsinline hidden></video><div id="empty"><div id="pitch"></div><strong id="offline"></strong><p id="hint"></p></div></div>
+ <div id="localPanel" hidden>
+  <label><input type="checkbox" id="aligned"><span id="confirmFeed"></span></label>
+  <div id="mapping" hidden>
+   <label><span id="offsetLabel"></span><input id="offset" dir="ltr" type="text" value="0:00:00" maxlength="8" autocomplete="off" spellcheck="false"></label>
+   <div><button id="localJump" type="button" disabled></button> <bdi id="localTimes" dir="ltr"></bdi></div>
+   <p id="localHelp" role="status"></p>
+  </div>
+ </div>
  <div class="external"><a id="broadcast" target="_blank" rel="noopener noreferrer"></a><button id="reopen" hidden></button><small id="ads"></small></div>
  <details id="editions" hidden>
   <summary id="editionTitle"></summary>
@@ -45,6 +53,6 @@
 </article>
 </section>
 </main>
-<script type="module" src="./fa360/isl-film.js?v=13"></script>
+<script type="module" src="./fa360/isl-film.js?v=14"></script>
 </body>
 </html>
