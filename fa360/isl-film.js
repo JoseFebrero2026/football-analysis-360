@@ -6,6 +6,7 @@ import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=
 import {setupNotes} from './isl-review-notes.js?v=4';
 import {canDecide,readLocalVerdict,writeLocalVerdict,reviewStorageChanged} from './isl-review-state.js?v=1';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
+import {initialSource,protectSource} from './isl-video-source.js?v=20261225s';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
 const query=new URLSearchParams(location.search);
@@ -192,7 +193,23 @@ function remember(id,open){
  if(open)launched.add(id);else launched.delete(id);
  try{if(open)sessionStorage.setItem(sourceKey(id),'1');else sessionStorage.removeItem(sourceKey(id))}catch{}
 }
+let localOnly=initialSource();
+function hideBroadcasts(){
+ localOnly=true;
+ $('#broadcast').removeAttribute('href');
+ $('#broadcast').hidden=$('#reopen').hidden=$('#ads').hidden=true;
+ $('#broadcast').closest('.external').hidden=true;
+ $('#editions').open=false;
+ $('#editions').hidden=true;
+ $('#editionLinks').replaceChildren();
+ $('#editionMarks').replaceChildren();
+ label('#guideHelp','Selecciona una jugada y busca el tiempo indicado en tu grabación.|Pick a play and find the indicated time in your recording.|Choisissez une action et repérez le temps indiqué dans votre vidéo.|Wähle eine Szene und suche die angegebene Zeit in deiner Aufnahme.|اختر لقطة وابحث عن الوقت الموضح في تسجيلك.');
+}
+if(localOnly)hideBroadcasts();
+// Changing mode in another tab must not reset the analyst’s current cut or notes.
+protectSource(hideBroadcasts);
 function updateLink(){
+ if(localOnly)return;
  const seen=wasOpened(current.edition);
  $('#broadcast').hidden=seen||!broadcast(current);
  $('#reopen').hidden=!seen;
@@ -347,9 +364,10 @@ function paint(r){
   detail.append(title,range,t(clue.question));
  }
  const link=$('#broadcast'),href=clue?'https://www.youtube.com/watch?v='+r.edition+'&t='+clue.start+'s':broadcast(r);
- guide(r,group);editionChoices(r,resolved);updateLink();
+ guide(r,group);
+ if(!localOnly){editionChoices(r,resolved);updateLink()}
  link.removeAttribute('href');
- if(href)link.href=href;
+ if(!localOnly&&href)link.href=href;
  link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
  if(clue)link.textContent=t('Abrir narración|Open commentary|Ouvrir le commentaire|Zum Kommentar|فتح التعليق')+' ≈ '+stamp(clue.start)+' ↗';
  label('#ads','YouTube · Puede incluir anuncios|YouTube · Ads possible|YouTube · Publicité possible|YouTube · Werbung möglich|YouTube · قد تظهر إعلانات');

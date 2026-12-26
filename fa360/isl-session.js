@@ -1,4 +1,5 @@
 import {browserTools} from './isl-browser.js?v=1';
+import {alternatives} from './isl-review-editions.js?v=2';
 import {narration} from './isl-review-narration.js?v=3';
 const $=id=>document.getElementById(id);
 const time=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -14,6 +15,21 @@ export function clips(data){
    description:time(r.previous[3])+' – '+time(r.end[3]),leagueTeam:clubs[r.team],
    priority:ref.priority,goa:Object.hasOwn(clubs,'496'),question:ref.question.split('|')[0]}];
  }).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.video.localeCompare(b.video)||a.times[0]-b.times[0]);
+}
+function showFeeds(row,locked){
+ const box=$('otherFeeds'),links=$('feedLinks');
+ const choices=locked?[]:alternatives({key:row.key,match:row.match.id,edition:row.video});
+ links.replaceChildren();
+ box.hidden=!choices.length;
+ if(!choices.length){box.open=false;$('matchClock').textContent='';return}
+ $('matchClock').textContent='Busca '+row.description+' en el reloj del partido. El tiempo del vídeo cambia según la emisión. Se abre en YouTube y puede incluir anuncios.';
+ for(const feed of choices){
+  const link=document.createElement('a');
+  link.href=feed.href;
+  link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent=({hi:'Hindi',vertical:'Vertical',other:'Otra emisión'})[feed.kind]+(feed.marks.length?' · Referencia ≈ '+stamp(feed.marks[0]):'')+' ↗';
+  links.append(link);
+ }
 }
 export function prepare(data,query,play,stop,paused,localOnly=false){
  const all=clips(data),queue=[],type=$('type');
@@ -34,6 +50,7 @@ export function prepare(data,query,play,stop,paused,localOnly=false){
   history.replaceState(null,'',url);
   $('browser').replaceChildren(...(locked?[]:[browserTools(url)]));
   $('onlineTools').hidden=locked;
+  showFeeds(row,locked);
   $('abpLink').href='./videoteca-abp.html'+(locked?'?source=local':'');
   $('one').disabled=$('play').disabled=locked;
   $('prev').disabled=locked||i===0;$('next').disabled=locked||i===queue.length-1;

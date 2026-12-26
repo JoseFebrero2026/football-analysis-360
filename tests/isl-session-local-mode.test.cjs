@@ -7,6 +7,7 @@ async function check({evaluate,wait}){
  assert.equal(await evaluate('document.querySelector("#one").disabled'),true);
  assert.equal(await evaluate('document.querySelector("#play").disabled'),true);
  assert.ok(await evaluate(noRemote()));
+ assert.ok(await evaluate('!document.querySelector("#feedLinks a")&&document.querySelector("#otherFeeds").hidden'));
  assert.ok(await evaluate('!document.querySelector("#clips").hidden&&document.querySelectorAll("#clips button").length>1'));
  assert.match(await evaluate('document.querySelector("#local").href'),/event=194651-34/);
  await evaluate('document.querySelector("#clips button:not([aria-current=true])").click()');
@@ -65,3 +66,23 @@ test('Sesión · elegir archivo local recuerda esa modalidad al volver',{skip:!c
  assert.equal(await evaluate('document.querySelector("#one").disabled'),true);
  assert.ok(await evaluate(noRemote()));
 }));
+
+const protectedReview='!document.querySelector("#broadcast[href],#editionLinks a,iframe")&&document.querySelector("#reopen").hidden&&document.querySelector("#editions").hidden&&document.querySelector("#ads").hidden';
+const review='revision-isl.html?event=194651-34&filter=narrated';
+for(const [mode,url,init] of [
+ ['URL',review+'&source=local',''],
+ ['guardado',review,'localStorage.setItem("fa360.isl.localOnly","1")'],
+ ['otra pestaña',review,'']
+])test('Revisión local sin enlaces a emisiones · '+mode,{skip:!chrome,timeout:60000},()=>withPage(url,async({evaluate,wait})=>{
+ await wait('document.querySelector("#event")?.value==="194651-34"');
+ if(mode==='otra pestaña'){
+  assert.ok(await evaluate('document.querySelector("#broadcast").href.includes("Ay1gYmJoFMk")&&!!document.querySelector("#editionLinks a")'));
+  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"1"}))');
+ }
+ assert.ok(await evaluate(protectedReview));
+ assert.ok(await evaluate('!document.querySelector("#file").disabled&&document.querySelector("#marks button:nth-child(2)")!==null'));
+ await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"0"}));document.querySelector("#marks button:nth-child(2)").click()');
+ assert.equal(await evaluate('document.querySelector("#event").value'),'194651-38');
+ assert.ok(await evaluate(protectedReview));
+ assert.match(await evaluate('document.querySelector("#narration").textContent'),/1:06:14/);
+},init));

@@ -72,7 +72,7 @@ function badge(node,r){
 function displayTime(n){return Number(n.toFixed(1)).toLocaleString("es-ES")+" s"}
 
 const clock=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
-let timer,watch,parked=false;
+let timer,watch,parked=false,holdPlayer;
 let queue=[],pos=-1,player,jumpInPlayer,api,generation=0;
 function youtube(){
  if(window.YT?.Player)return Promise.resolve();
@@ -89,8 +89,8 @@ function stop(){
  $("retryClip").hidden=true;$("retryClip").onclick=null;
  $("mark").hidden=true;$("mark").onclick=null;
  const video=$("screen").querySelector("video");if(video)video.pause();
- parked=false;jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
- $("screen").replaceChildren();$("source").hidden=true;$("source").removeAttribute("href");$("copySource").replaceChildren();
+ parked=false;holdPlayer=null;jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
+ $("screen").hidden=false;$("screen").replaceChildren();$("source").hidden=true;$("source").removeAttribute("href");$("copySource").replaceChildren();
  $("prev").disabled=$("next").disabled=true;
  $("status").textContent="";
 }
@@ -295,7 +295,7 @@ async function play(i,automatic=true,sequence=false){
     if(!current())return;
     const p=e.target,r=requested;
     if(finished){
-     if(e.data===1){p.pauseVideo();hint("Corte finalizado. Elige otra jugada o repite el corte con los controles de FA360.")}
+     if(e.data===1){p.pauseVideo();if($("screen").hidden)return;hint("Corte finalizado. Elige otra jugada o repite el corte con los controles de FA360.")}
      return;
     }
     if(e.data!==3)buffering=false;
@@ -360,6 +360,25 @@ async function play(i,automatic=true,sequence=false){
        hint("No se pudo retomar el corte. Prueba la reproducción manual.");
       }
      };
+     // Selecting a row is a preview, never a request to play or seek.
+     // Only retain a controllable player from the same broadcast.
+     if(session)holdPlayer=row=>{
+      if(!current()||!$("reuse").checked||requested.video!==row.video||
+         typeof p.seekTo!=="function"||typeof p.pauseVideo!=="function")return false;
+      try{
+       if(!sameFeed(p,row))return false;
+       if(!parked){
+        if(![1,2].includes(p.getPlayerState())||!inside(p.getCurrentTime(),requested))return false;
+        finished=true;
+        clearTimeout(timer);clearInterval(watch);
+        p.pauseVideo();
+        parked=true;
+       }
+       $("screen").hidden=true;
+       $("direct").hidden=retry.hidden=true;
+       return true;
+      }catch{return false}
+     };
      // Keep the active embed for user-selected clips from the same broadcast.
      // A seek may not trigger a new PLAYING event when already playing.
      jumpInPlayer=(index,continuous)=>{
@@ -372,6 +391,7 @@ async function play(i,automatic=true,sequence=false){
        if(!finished&&![0,1,2].includes(p.getPlayerState()))return false;
        if(!sameFeed(p,target))return false;
        parked=false;finished=false;sequence=continuous;
+       $("screen").hidden=false;$("direct").hidden=false;
        select(index);
        frame.title=fixture(target.match)+" · "+label(target);
        seekCut(p,target);
@@ -385,7 +405,9 @@ async function play(i,automatic=true,sequence=false){
      p.mute();
      p.playVideo();
     },
-   onError:e=>{if(!current())return;jumpInPlayer=null;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
+   onError:e=>{if(!current())return;
+    if(parked&&$("screen").hidden){stop();return}
+    holdPlayer=null;jumpInPlayer=null;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
     hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
    onAutoplayBlocked:manualStart,
    onStateChange:stateChanged
@@ -1083,12 +1105,12 @@ async function init(){
 }
 let sessionUI;
 async function startSession(){
- const {prepare}=await import("./isl-session.js?v=2");
+ const {prepare}=await import("./isl-session.js?v=3");
  const data=await json("./data/verified/isl-review-index-2026-12-26.json?v=3");
  sessionUI=prepare(data,query,(index,continuous)=>{
   if(presentation)return;
   play(index,true,continuous);
- },stop,row=>parked&&queue[pos]?.video===row.video,presentation);
+ },stop,row=>holdPlayer?.(row),presentation);
  queue=sessionUI.queue;
  const account=$("sessionAccount");
  account.checked=false;
