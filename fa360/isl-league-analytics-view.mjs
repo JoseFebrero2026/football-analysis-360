@@ -1,6 +1,7 @@
+import {pilotName,clubIds} from './isl-summary.js?v=209d';
 import {clubCrest} from './isl-crest.js?v=1';
 import {languages} from './ui-navigation.mjs?v=210a';
-import {clubs,leagueRows,median,ranking,scatterRows} from './isl-league-analytics.mjs';
+import {clubs,leagueRows,median,ranking,scatterRows} from './isl-league-analytics.mjs?v=210b';
 const league='IND_1_super-league',season='2026/27';
 const $=id=>document.getElementById(id);
 const lang=()=>document.documentElement.lang.split('-')[0];
@@ -23,13 +24,13 @@ const msg={
  last5:'Últimos 5|Last 5|5 derniers|Letzte 5|آخر ٥',last3:'Últimos 3|Last 3|3 derniers|Letzte 3|آخر ٣',last1:'Último|Last|Dernier|Letztes|الأخير',
  methodology:'Método y cobertura|Method and coverage|Méthode et couverture|Methode und Abdeckung|المنهج والتغطية',
  coverage:'Cada valor muestra partidos de su propia muestra. No se mezclan temporadas ni se extrapolan datos. Las medianas ponderan por club, no por partido.|Each value shows its own match sample. Seasons are not mixed, no extrapolation. Medians are by club, not match.|Chaque valeur indique son échantillon. Pas de mélange de saisons ni extrapolation. Médianes par club.|Jeder Wert zeigt seine Stichprobe. Keine Saisons gemischt, keine Hochrechnung. Median pro Verein.|لكل قيمة عينة مباريات خاصة. لا خلط للمواسم أو استقراء. الوسيط حسب النادي.',
- pen:'Goles sin penaltis. Para contrastar xG se excluyen los partidos con penaltis de cualquiera de los dos clubes; ambos ejes usan esa misma muestra. Los tiros totales conservan su definición de acta.|Goals exclude penalties. xG comparison excludes matches with penalties for either club; both axes use that sample. All recorded shots retain their ledger definition.|Buts hors penalty. Pour xG, matchs sans penalty des deux clubs, sur les deux axes. Tirs selon le registre.|Tore ohne Elfmeter. xG-Vergleich nur Spiele ohne Elfmeter beider Teams, gleiche Stichprobe. Schüsse laut Protokoll.|الأهداف دون ركلات الجزاء. مقارنة xG تستبعد مباريات ركلات الجزاء لكلا الفريقين.',
+ pen:'La finalización excluye penaltis y autogoles a favor. Para contrastar xG se excluyen los partidos con penaltis de cualquiera de los dos clubes; ambos ejes usan esa misma muestra. Los tiros totales conservan su definición de acta.|Finishing excludes penalties and own goals. xG comparison excludes matches with penalties for either club; both axes use that sample. All recorded shots retain their ledger definition.|Finition hors penalties et buts contre son camp. Pour xG, matchs sans penalty des deux clubs, sur les deux axes. Tirs selon le registre.|Abschluss ohne Elfmeter und Eigentore. xG-Vergleich nur Spiele ohne Elfmeter beider Teams, gleiche Stichprobe. Schüsse laut Protokoll.|الإنهاء باستثناء ركلات الجزاء والأهداف العكسية. مقارنة xG تستبعد مباريات ركلات الجزاء لكلا الفريقين.',
  corner:'Córneres corregidos según revisión de actas; centros de todo el partido registrados en el acta, no solo ABP. Las entradas e intercepciones no miden presión ni PPDA.|Corners corrected after ledger review; recorded crosses include all match phases, not set pieces only. Tackles and interceptions do not measure pressing or PPDA.|Corners corrigés ; centres de toutes les phases. Tacles et interceptions ne mesurent pas le pressing.|Korrigierte Eckbälle; Flanken aus allen Spielphasen. Tacklings und Interceptions messen kein Pressing.|الركنيات بعد التصحيح؛ العرضيات تشمل كل مراحل المباراة. الافتكاكات والاعتراضات ليست قياساً للضغط.'
 };
 const labels={
  attempts:'Pases intentados|Passes attempted|Passes tentées|Passversuche|تمريرات محاولة', completed:'Pases completados|Completed passes|Passes réussies|Angekommene Pässe|تمريرات ناجحة',
  passPct:'Acierto de pase %|Pass accuracy %|Précision %|Passquote %|دقة التمرير ٪',possession:'Posesión %|Possession %|Possession %|Ballbesitz %|استحواذ ٪',
- shots:'Remates totales|All shots|Tirs totaux|Schüsse gesamt|التسديدات',target:'Remates a puerta|Shots on target|Tirs cadrés|Torschüsse|تسديدات على المرمى',goals:'Goles sin penalti|Non-penalty goals|Buts hors penalty|Tore ohne Elfmeter|أهداف دون جزاء',
+ shots:'Remates totales|All shots|Tirs totaux|Schüsse gesamt|التسديدات',target:'Remates a puerta|Shots on target|Tirs cadrés|Torschüsse|تسديدات على المرمى',goals:'Goles sin penalti ni autogol|Goals excl. penalties and own goals|Buts hors penalties et CSC|Tore ohne Elfmeter und Eigentore|الأهداف دون جزاء أو أهداف عكسية',
  goalsMatched:'Goles (muestra sin penaltis)|Goals (penalty-free sample)|Buts (sans penalty)|Tore (ohne Elfmeter)|أهداف (دون جزاء)',xg:'xG (muestra sin penaltis)|xG (penalty-free sample)|xG (sans penalty)|xG (ohne Elfmeter)|xG (دون جزاء)',
  targetMatched:'A puerta (muestra sin penaltis propios)|On target (no own penalties)|Cadrés (sans penalty propre)|Torschüsse (ohne eigene Elfmeter)|على المرمى (دون جزاء للفريق)',
  goalsTargetMatched:'Goles (muestra sin penaltis propios)|Goals (no own penalties)|Buts (sans penalty propre)|Tore (ohne eigene Elfmeter)|أهداف (دون جزاء للفريق)',
@@ -49,13 +50,42 @@ const tabs={
 const percent=new Set(['passPct','possession']);
 const fmt=(v,d=2)=>Number.isFinite(v)?new Intl.NumberFormat(lang(),{maximumFractionDigits:d}).format(v):'—';
 const axisLabel=k=>t(labels[k])+(percent.has(k)?'':' · '+t(msg.per));
-const state={tab:'finish',club:'',rival:'',venue:'',range:'all',ledger:null};
+const state={tab:'finish',club:'',rival:'',venue:'',range:'all',day:null,ledger:null,goalEvents:null};
 const params=new URLSearchParams(location.search);
 for(const k of ['club','rival'])if(Object.hasOwn(clubs,params.get('team'+k)))state[k]=params.get('team'+k);
 if(Object.hasOwn(clubs,params.get('clubId')))state.club=params.get('clubId');
 if(Object.hasOwn(tabs,params.get('focus')))state.tab=params.get('focus');
 if(['1','3','5'].includes(params.get('range')))state.range=params.get('range');
 for(const k of ['venue','range'])if((k==='venue'?['','home','away']:['all','5','3','1']).includes(params.get('team'+k)))state[k]=params.get('team'+k);
+state.day=state.club&&/^\d{4}-\d\d-\d\d$/.test(params.get('matchDate'))?params.get('matchDate'):null;
+if(state.day)state.range='all';
+function fixture(){
+ if(!state.day||!state.club||!state.ledger)return null;
+ const games=state.ledger.matches.filter(m=>m.date===state.day&&m.sides.some(s=>s.team===state.club));
+ return games.length===1?games[0]:null;
+}
+function route(url){
+ if(url.startsWith('#'))return url;
+ const teamPage=url.includes('#actual');
+ const p=new URLSearchParams({league,season,lang:lang()});
+ if(state.club){
+  p.set('team',teamPage?pilotName(clubs[state.club]):clubs[state.club]);
+  p.set('clubId',state.club);
+ }
+ if(teamPage){
+  p.set('view','tactics');p.set('phase','break');
+  if(state.day)p.set('matchDate',state.day);
+  else if(state.range!=='all')p.set('range',state.range);
+  return './piloto-isl.html?'+p+'#actual';
+ }
+ if(state.day||state.range==='1'&&state.club){
+  const game=state.day?fixture():state.ledger?.matches.filter(m=>m.sides.some(s=>s.team===state.club))
+    .sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(!game)return null;
+  p.set('mode','single');p.set('matches',game.id);
+ }else if(['3','5'].includes(state.range))p.set('mode','last'+state.range);
+ return url+'?'+p;
+}
 function crest(id){
  const badge=clubCrest(clubs[id]);
  badge.classList.add('analytics-crest');
@@ -68,7 +98,7 @@ function options(){
  const c=[['',t(msg.all)],...Object.entries(clubs).sort((a,b)=>a[1].localeCompare(b[1]))];
  fill('teamClub',c,state.club);fill('teamRival',c,state.rival);
  fill('teamVenue',[['',t(msg.all)],['home',t(msg.home)],['away',t(msg.away)]],state.venue);
- fill('teamRange',[['all',t(msg.all)],['5',t(msg.last5)],['3',t(msg.last3)],['1',t(msg.last1)]],state.range);
+ fill('teamRange',[['all',t(msg.all)],['5',t(msg.last5)],['3',t(msg.last3)],['1',t(msg.last1)],...(state.day?[['single',state.day]]:[])],state.day?'single':state.range);
  for(const [id,key] of [['labelClub','filterClub'],['labelRival','rival'],['labelVenue','venue'],['labelRange','range'],['analyticsMainTitle','title'],['methodTitle','methodology'],['methodText','coverage'],['methodPenalty','pen'],['methodCorner','corner']])$(id).textContent=t(msg[key]);
  const menu=$('analyticsTabs');menu.replaceChildren();
  for(const [id,tab] of Object.entries(tabs)){
@@ -80,8 +110,8 @@ function options(){
   ['Laboratorio de partido|Match lab|Laboratoire du match|Spiellabor|مختبر المباراة','./analisis-partidos.html'],
   ['Progresión por puesto|Positional progression|Progression par poste|Progression nach Position|التقدم حسب المركز','#legacyProgression']
  ]){
-  const a=make('a',t(name));a.href=url.startsWith('#')?url:url+'?'+new URLSearchParams({league,season,lang:lang(),...(state.club?{team:clubs[state.club],clubId:state.club}:{})});
-  if(url.includes('#actual'))a.href='./piloto-isl.html?'+new URLSearchParams({league,season,lang:lang(),...(state.club?{team:clubs[state.club],clubId:state.club}:{})})+'#actual';
+  const a=make('a',t(name)),href=route(url);
+  if(href)a.href=href;else a.setAttribute('aria-disabled','true');
   if(url.startsWith('#'))a.onclick=()=>{$('legacyProgression').open=true};
   menu.append(a);
  }
@@ -90,11 +120,14 @@ function persist(){
  const p=new URLSearchParams(location.search);for(const k of ['club','rival','venue','range'])p.set('team'+k,state[k]);p.set('focus',state.tab);p.set('lang',lang());
  if(state.club)p.set('clubId',state.club);else p.delete('clubId');
  if(state.range!=='all')p.set('range',state.range);else p.delete('range');
- p.delete('matchDate');
+ if(state.day)p.set('matchDate',state.day);else p.delete('matchDate');
  history.replaceState(null,'','?'+p+location.hash);
- window.dispatchEvent(new CustomEvent('fa360-context',{detail:{name:clubs[state.club]||'',range:state.range,day:null,origin:'leagueAnalytics'}}));
+ window.dispatchEvent(new CustomEvent('fa360-context',{detail:{name:clubs[state.club]||'',range:state.range,day:state.day,origin:'leagueAnalytics'}}));
 }
-function choose(id){state.club=id;persist();render()}
+function choose(id){
+ if(id!==state.club&&!fixture()?.sides.some(s=>s.team===id))state.day=null;
+ state.club=id;persist();render();
+}
 const avg=(rows,key)=>median(rows.map(r=>r.metrics[key].value));
 function plot(rows,x,y){
  const valid=scatterRows(rows,x,y),box=make('article',undefined,'analytics-card');
@@ -139,22 +172,35 @@ function rank(rows,key,low){
 function render(){
  options();
  if(!state.ledger){$('analyticsStatus').textContent=t(msg.missingDoc);return}
- const rows=leagueRows(state.ledger,state),tab=tabs[state.tab],charts=$('analyticsCharts'),ranks=$('analyticsRanks');
+ const rows=leagueRows(state.ledger,{...state,matchId:state.day?fixture()?.id||'unresolved':''}),tab=tabs[state.tab],charts=$('analyticsCharts'),ranks=$('analyticsRanks');
  const ids=new Set(rows.flatMap(r=>r.matchIds));
- $('analyticsStatus').textContent=t(msg.sample)+' '+state.ledger.through+' · '+ids.size+' '+t(msg.games)+ ' · '+t(msg.source);
+ $('analyticsStatus').textContent=(state.day?state.day+' · ':'')+t(msg.sample)+' '+state.ledger.through+' · '+ids.size+' '+t(msg.games)+ ' · '+t(msg.source);
  charts.replaceChildren(...tab.pairs.map(([x,y])=>plot(rows,x,y)));ranks.replaceChildren(...tab.rank.map(key=>rank(rows,key,tab.low?.includes(key))));
 }
-for(const [id,key] of [['teamClub','club'],['teamRival','rival'],['teamVenue','venue'],['teamRange','range']])$(id).onchange=()=>{state[key]=$(id).value;persist();render()};
+for(const [id,key] of [['teamClub','club'],['teamRival','rival'],['teamVenue','venue'],['teamRange','range']])$(id).onchange=()=>{
+ if(key==='club')return choose($(id).value);
+ if(key==='range')state.day=null;
+ state[key]=$(id).value;persist();render();
+};
 window.addEventListener('fa360-language',render);
 window.addEventListener('fa360-context',e=>{
  const d=e.detail||{};if(d.origin==='leagueAnalytics')return;
- const chosen=Object.entries(clubs).find(([id,name])=>name===d.name||id===['656','505','1101','1102','496','2354','498','1874','506','504','1499','1252','3234'][d.index])?.[0]||'';
- if(chosen!==state.club){state.club=chosen;render()}
- if(chosen&&!d.day&&['all','5','3','1'].includes(d.range)&&state.range!==d.range){state.range=d.range;render()}
+ state.club=clubIds[d.index]||Object.keys(clubs).find(id=>clubs[id]===d.name)||'';
+ state.day=state.club&&d.day||null;
+ if(state.day)state.range='all';
+ else if(['all','5','3','1'].includes(d.range))state.range=d.range;
+ const p=new URLSearchParams(location.search);
+ p.set('teamclub',state.club);p.set('teamrange',state.range);
+ history.replaceState(history.state,'','?'+p+location.hash);
+ render();
 });
 options();
 try{
- const response=await fetch('./data/verified/isl-team-phases-2026-12-22.json',{cache:'no-store'});
- if(!response.ok)throw Error('ledger');
- state.ledger=await response.json();render();
+ const read=async file=>{
+  const response=await fetch('./data/verified/isl-'+file+'-2026-12-22.json',{cache:'no-store'});
+  if(!response.ok)throw Error('ledger');
+  return response.json();
+ };
+ [state.ledger,state.goalEvents]=await Promise.all([read('team-phases'),read('goal-events').catch(()=>null)]);
+ render();
 }catch(e){state.ledger=null;render()}

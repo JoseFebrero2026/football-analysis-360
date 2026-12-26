@@ -54,7 +54,7 @@ function draw(fromLeague=false){
  const [role,shape,venue,min,metric]=['pos','shape','venue','min','metric'].map(id=>{const v=$(id).value;current.set(id,v);return v});
  const club=clubSelect.value,opponent=rivalSelect.value,range=period.value;
  const index=names.indexOf(data.clubs[club]),day=data.matches[range]?.date||null;
- for(const key of ['clubId','opponent','range','matchDate'])if(fromLeague!==true||!['clubId','range'].includes(key))current.delete(key);
+ for(const key of ['clubId','opponent','range','matchDate'])if(fromLeague!==true||!['clubId','range','matchDate'].includes(key))current.delete(key);
  if(fromLeague!==true&&index>=0)current.set('clubId',clubIds[index]);
  if(opponent)current.set('opponent',opponent);
  if(fromLeague!==true){if(day&&club)current.set('matchDate',day);else if(range!=='all')current.set('range',range);}
@@ -98,6 +98,6 @@ $('pos').onchange=()=>{
 };
 for(const id of ['shape','venue','min','metric'])$(id).onchange=draw;
 addEventListener('fa360-context',e=>{const d=e.detail||{};if(d.origin!=='leagueAnalytics')return;
- clubSelect.value=clubs.find(([,name])=>name===d.name)?.[0]||'';periods(d.range);draw(true);
+ clubSelect.value=clubs.find(([,name])=>name===d.name)?.[0]||'';periods(d.range,d.day);draw(true);
 });
 addEventListener('fa360-language',draw);draw();

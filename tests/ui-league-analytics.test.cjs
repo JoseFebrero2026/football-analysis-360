@@ -38,3 +38,27 @@ test('CSU16 · Analítica unificada: 4 rankings, 2 dispersiones, filtros, tres t
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'),'RTL mobile width');
  });
 });
+
+test('CSU16 · Goa–Kerala sigue seleccionado en Analítica y Laboratorio tras cambiar de pestaña',{skip:!chrome,timeout:55000},async()=>{
+ await withPage('analitica-avanzada.html?clubId=496&matchDate=2026-11-29',async({evaluate,wait})=>{
+  await wait('document.querySelector("#fa-period")?.value==="194669" && document.querySelectorAll("#analyticsRanks li").length>0');
+  await evaluate('document.querySelector("#analyticsTabs [data-tab=defence]").click()');
+  assert.equal(await evaluate('document.querySelector("#teamRange").value'),'single');
+  assert.equal(await evaluate('document.querySelector("#fa-period").value'),'194669');
+  assert.equal(await evaluate('new URLSearchParams(location.search).get("matchDate")'),'2026-11-29');
+  assert.deepEqual(await evaluate('[...new Set([...document.querySelectorAll("#analyticsRanks li")].map(el=>el.dataset.team))].sort()'),['496','498']);
+  const lab=new URL(await evaluate('document.querySelector("#analyticsTabs a[href*=analisis-partidos]").href'));
+  assert.equal(lab.searchParams.get('mode'),'single');assert.equal(lab.searchParams.get('matches'),'194669');
+  assert.equal(lab.searchParams.get('team'),'FC Goa');
+  await evaluate('(()=>{const r=document.getElementById("teamRange");r.value="3";r.dispatchEvent(new Event("change"))})()');
+  assert.equal(await evaluate('new URLSearchParams(location.search).has("matchDate")'),false);
+  assert.equal(await evaluate('document.querySelector("#fa-period").value'),'3');
+  const href=await evaluate('document.querySelector("#analyticsTabs a[href*=piloto-isl]").href');
+  const next=new URL(href).searchParams;
+  assert.equal(next.get('phase'),'break');assert.equal(next.get('range'),'3');assert.equal(next.get('view'),'tactics');
+  await evaluate('location.assign('+JSON.stringify(href)+')');
+  await wait('document.querySelector("#fa-scope")?.value==="3" && !!document.querySelector(".fr-review")');
+  assert.equal(await evaluate('document.querySelector(".fp-nav [aria-pressed=true]").dataset.phase'),'break');
+  assert.equal(await evaluate('document.querySelector(".fa-team").dataset.team'),'496');
+ });
+});

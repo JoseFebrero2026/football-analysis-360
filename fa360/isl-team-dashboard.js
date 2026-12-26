@@ -20,7 +20,7 @@ export async function enableTeams({make,one,tr,lang,link,option,day,labelled,cre
  filters.after(board);
  const initial=new URLSearchParams(location.search);
  let fallback,active='',scope=initial.get('range')||'all',view=initial.get('view')==='tactics'?'tactics':'summary',metric='ppg',others=[];
- const fieldState={};
+ const fieldState=initial.get('phase')==='break'?{phase:'break',shots:'break'}:{};
  let fixtureDay=initial.get('matchDate');
  const shortDate=d=>new Intl.DateTimeFormat(lang(),{day:'2-digit',month:'short',timeZone:'UTC'}).format(new Date(d));
  const fmt=n=>n==null?'N/D':n.toLocaleString(lang(),{minimumFractionDigits:2,maximumFractionDigits:2});

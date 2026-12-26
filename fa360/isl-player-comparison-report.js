@@ -8,6 +8,7 @@ import {
   formatMetricMeasure,
   officialPlayerSource
 } from "./isl-player-current-engine.js?v=20261211-per-appearance";
+import {withReviewedPositions,reviewedPosition} from './isl-positions-dec26.mjs';
 import {createCurrentPlayerComparisonPdf} from "./isl-player-comparison-pdf.js?v=20261212-ios-export";
 
 const SCHEMA = "fa360.isl.current-player-comparison-report-v1";
@@ -36,7 +37,7 @@ export function buildCurrentPlayerComparisonReport(data, ids, {metric = "goals",
   if (!KEYS.includes(metric)) throw Error("La métrica principal del informe no está documentada.");
   if (!instant(generatedAt) || Date.parse(generatedAt) < Date.parse(data.checked_at)) throw Error("La fecha del informe debe ser válida y posterior a la recopilación de los datos.");
   if (!Array.isArray(ids) || ids.some(id => !(typeof id === "string" || Number.isSafeInteger(id)))) throw Error("Selecciona entre dos y cinco identidades distintas.");
-  const selectedIds = ids.map(String), snapshot = clone(data);
+  const selectedIds = ids.map(String), snapshot = clone(withReviewedPositions(data,Date.parse(generatedAt)));
   const comparison = comparePlayerMetrics(snapshot, selectedIds, {metric, basis});
   const primaryMetric = comparison.metrics.some(item => item.key === metric) ? metric : comparison.metrics[0].key;
   const reading = {...buildPlayerComparisonReading(snapshot, selectedIds, {metric, basis}), evidence: null};
@@ -91,11 +92,19 @@ export function buildCurrentPlayerComparisonReport(data, ids, {metric = "goals",
   });
 }
 
+// A later roster check cannot change the collection date of any metric.
+function validPositionDate(player,model) {
+  const p=player.position, date=Date.parse(p.checked_at);
+  if(date<=Date.parse(model.checkedAt))return true;
+  const reviewed=reviewedPosition(player);
+  return model.snapshotDate==='2026-12-25' && date<=Date.parse(model.generatedAt) &&
+    reviewed && ['value','source_url','checked_at','season'].every(k=>p[k]===reviewed[k]);
+}
 function validateReport(model) {
   if (!model || model.schema !== SCHEMA || model.version !== VERSION || model.competition !== "IND_1_super-league" || model.season !== "2026/27" || model.provider !== "ISL" || !KEYS.includes(model.primaryMetric) || !instant(model.generatedAt) || !instant(model.checkedAt) || Date.parse(model.generatedAt) < Date.parse(model.checkedAt) || !Array.isArray(model.players) || model.players.length < 2 || model.players.length > 5 || !Array.isArray(model.selectedIds) || model.selectedIds.length !== model.players.length || new Set(model.selectedIds).size !== model.selectedIds.length || !Array.isArray(model.metrics) || !Array.isArray(model.sources) || !Array.isArray(model.limits) || !Array.isArray(model.reading?.cards) || model.minutesAvailable !== false || typeof model.sourceDatesDiffer !== "boolean") throw Error("Informe comparativo ISL incompatible o incompleto.");
   for (const [index, player] of model.players.entries()) {
     if (player.isl_player_id !== model.selectedIds[index] || !officialPlayerSource(player.profile_url) || !new URL(player.profile_url).pathname.includes("-" + player.isl_player_id + "-") || !player.name || !player.club_name || player.minutes !== null || player.per90 !== null) throw Error("Identidad o exposición incompatible en el informe.");
-    if (player.position && (!officialPlayerSource(player.position.source_url) || player.position.season !== model.season || !Number.isFinite(Date.parse(player.position.checked_at)) || Date.parse(player.position.checked_at) > Date.parse(model.checkedAt))) throw Error("Posición sin fuente compatible en el informe.");
+    if (player.position && (!officialPlayerSource(player.position.source_url) || player.position.season !== model.season || !Number.isFinite(Date.parse(player.position.checked_at)) || !validPositionDate(player,model))) throw Error("Posición sin fuente compatible en el informe.");
   }
   if (!["total", "per_appearance"].includes(model.basis) || model.reading.basis !== model.basis) throw Error("La base del informe y de su lectura debe ser total o por PJ publicado y coincidir.");
   if (model.metrics.some(metric => !metric || !KEYS.includes(metric.key))) throw Error("Categoría incompatible en el informe.");

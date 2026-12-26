@@ -1,5 +1,6 @@
+import {withReviewedPositions} from './isl-positions-dec26.mjs';
 import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,measuredMetricOf,formatMetricMeasure,positionOf,hasGoalkeeperMetrics,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261211-per-appearance";
-import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-per-appearance";
+import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=210b";
 import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
 import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-per-appearance";
 import {canonicalStudyTeam} from "./team-study-context.js?v=20261211-team-fixtures";
@@ -30,7 +31,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const metric=input("metric","Métrica"),basis=input("basis","Mostrar cifras"),club=input("club","Club"),query=input("query","Jugador / ID","input"),position=input("position","Posición documentada"),order=input("order","Orden");
  const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
  option(basis,"total","Totales");option(basis,"per_appearance","Por partido jugado (PJ)");
- option(order,"highest","Mayor total");option(order,"lowest","Menor total");option(order,"name","Nombre");
+ option(order,"highest","Valor más alto");option(order,"lowest","Valor más bajo");option(order,"name","Nombre");
  const basisNote=make("p",undefined,"icp-note icp-basis-note");host.append(basisNote);
  const isRate=()=>basis.value==="per_appearance";
  const measureText=v=>v.available?(isRate()?formatMetricMeasure(v.measuredValue,basis.value)+" por PJ · "+v.value+" / "+v.appearances+" PJ":v.value+" · "+v.appearances+" PJ"):"N/D";
@@ -139,7 +140,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const report=make("button","Preparar informe para el técnico","icp-report-open");report.type="button";
   report.addEventListener("click",()=>{
    try{
-    const model=buildCurrentPlayerComparisonReport(state.data,state.selected,{metric:metric.value,basis:basis.value,generatedAt:new Date().toISOString()});
+    const model=buildCurrentPlayerComparisonReport(state.source,state.selected,{metric:metric.value,basis:basis.value,generatedAt:new Date().toISOString()});
     openCurrentPlayerComparisonReport(model);
     message.textContent="Vista previa preparada. Puedes añadir tu valoración e imprimir o guardar PDF.";
    }catch(error){message.textContent="No se pudo preparar el informe. "+String(error.message||error)}
@@ -172,7 +173,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   status.dataset.warning=String(!!state.error);
   if(!data){status.textContent=state.loading?"Consultando estadísticas individuales…":"N/D · No se pudo obtener una colección válida. "+(state.error||"");return}
   host.dataset.basis=basis.value;
-  order.options[0].textContent=isRate()?"Mayor por PJ":"Mayor total";order.options[1].textContent=isRate()?"Menor por PJ":"Menor total";
+  order.options[0].textContent=isRate()?"Mayor por PJ":"Valor más alto";order.options[1].textContent=isRate()?"Menor por PJ":"Valor más bajo";
   basisNote.textContent=isRate()?"Por PJ = total / partidos jugados publicados para esa misma métrica. Una aparición puede durar pocos minutos o el partido completo; esta tasa no equivale a una tasa por 90. Porterías a cero / PJ no es un porcentaje de paradas.":"Totales publicados. Puedes cambiar a «Por partido jugado» para tener en cuenta el número de apariciones de cada jugador.";
   modes.hidden=!GOALKEEPER_METRIC_KEYS.some(key=>data.sources[key]);
   allMode.setAttribute("aria-pressed",String(state.group==="all"));keepersMode.setAttribute("aria-pressed",String(state.group==="goalkeepers"));
@@ -213,7 +214,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
    const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value,basis.value):(view?.location?.search||""),data);
    const squad=!state.data&&canonicalStudyTeam(new URLSearchParams(view?.location?.search||"").get("squad"));
-   state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
+   state.source=data;state.data=withReviewedPositions(data);state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
    const match=squad&&[...clubNames].find(([,name])=>canonicalStudyTeam(name)===squad);
    if(match)club.value=match[0];
    if(state.group==="goalkeepers")scatter.open();

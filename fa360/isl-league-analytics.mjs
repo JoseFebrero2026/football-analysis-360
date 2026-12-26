@@ -1,5 +1,6 @@
-// FA360 · ISL 2026/27 · comparison based exclusively on the versioned team-phase ledger.
+// FA360 · ISL 2026/27 · comparison from the phase ledger and verified official goal events.
 // Neither missing samples nor penalties are imputed. Each metric exposes its own denominator.
+import {validateOfficialGoals} from './isl-current-goals-engine.js';
 import {validatePhases,corners} from './isl-phases.js';
 export const clubs=Object.freeze({
  '656':'Bengaluru FC','505':'Chennaiyin FC','1101':'Churchill Brothers SC','1102':'East Bengal FC',
@@ -12,28 +13,39 @@ const mean=(rows,read)=>entry(rows.length?sum(rows,read)/rows.length:null,rows.l
 const weighted=(rows,num,den)=> {
  const d=sum(rows,den);return entry(d?100*sum(rows,num)/d:null,d?rows.length:0);
 };
-export function leagueRows(doc,{rival='',venue='',range='all'}={}){
+// Keep scoreline goals intact. A missing match report cannot establish zero own goals.
+function finishingGoals(m,i,report){
+ const sides=['home','away'];
+ if(!report||report.date!==m.date||sides.some((side,j)=>
+  report[side]!==clubs[m.sides[j].team]||report[side+'Goals']!==m.sides[j].gf))return null;
+ const goals=m.sides[i].gf-m.sides[i].scoredPenalties-report.goals.filter(g=>g.side===sides[i]&&g.ownGoal).length;
+ return goals>=0?goals:null;
+}
+export function leagueRows(doc,{rival='',venue='',range='all',goalEvents=null,matchId=''}={}){
+ const reports=new Map(goalEvents?validateOfficialGoals(goalEvents).matches.map(m=>[m.id,m]):[]);
  const matches=validatePhases(doc).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  if(matches.some(m=>m.sides.some(s=>!Object.hasOwn(clubs,s.team))))throw Error('Club ID not in ISL 2026/27');
  if(rival&&!Object.hasOwn(clubs,rival)||!['','home','away'].includes(venue)||!['all','5','3','1'].includes(range))throw Error('Invalid scope');
  return Object.entries(clubs).map(([id,name])=>{
   let rows=matches.flatMap(m=>{
+   if(matchId&&matchId!==m.id)return [];
    const i=m.sides.findIndex(s=>s.team===id);
    if(i<0||(venue&&i!==(venue==='home'?0:1))||(rival&&m.sides[1-i].team!==rival))return [];
-   return [{id:m.id,date:m.date,s:m.sides[i],opp:m.sides[1-i],match:m}];
+   return [{id:m.id,date:m.date,s:m.sides[i],opp:m.sides[1-i],finish:finishingGoals(m,i,reports.get(m.id))}];
   });
   if(range!=='all')rows=rows.slice(-Number(range));
   // The phase ledger has whole-match xG only. Restrict BOTH axes to penalty-free matches.
-  const noPen=rows.filter(r=>!r.s.penalties&&!r.opp.penalties);
-  const noPenOwn=rows.filter(r=>!r.s.penalties);
+  const verified=rows.filter(r=>r.finish!==null);
+  const noPen=verified.filter(r=>!r.s.penalties&&!r.opp.penalties);
+  const noPenOwn=verified.filter(r=>!r.s.penalties);
   const passRows=rows.filter(r=>r.s.attempts>0);
   const cornerRows=rows.filter(r=>corners(r.id,r.s)!==null&&corners(r.id,r.opp)!==null);
   const metrics={
    attempts:mean(rows,r=>r.s.attempts),completed:mean(rows,r=>r.s.completed),
    passPct:weighted(passRows,r=>r.s.completed,r=>r.s.attempts),possession:mean(rows,r=>r.s.possession),
-   shots:mean(rows,r=>r.s.shots),target:mean(rows,r=>r.s.target),goals:mean(rows,r=>r.s.gf-r.s.scoredPenalties),
-   goalsMatched:mean(noPen,r=>r.s.gf),xg:mean(noPen,r=>r.s.xg),
-   targetMatched:mean(noPenOwn,r=>r.s.target),goalsTargetMatched:mean(noPenOwn,r=>r.s.gf),
+   shots:mean(rows,r=>r.s.shots),target:mean(rows,r=>r.s.target),goals:mean(verified,r=>r.finish),
+   goalsMatched:mean(noPen,r=>r.finish),xg:mean(noPen,r=>r.s.xg),
+   targetMatched:mean(noPenOwn,r=>r.s.target),goalsTargetMatched:mean(noPenOwn,r=>r.finish),
    against:mean(rows,r=>r.opp.gf-r.opp.scoredPenalties),faced:mean(rows,r=>r.opp.shots),
    tackles:mean(rows,r=>r.s.tackles),interceptions:mean(rows,r=>r.s.interceptions),
    clearances:mean(rows,r=>r.s.clearances),saves:mean(rows,r=>r.s.saves),
