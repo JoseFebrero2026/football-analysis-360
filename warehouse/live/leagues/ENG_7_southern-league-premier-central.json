@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_7_southern-league-premier-central",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 114,
-    "fixtures": 121,
+    "matches": 115,
+    "fixtures": 120,
     "teams": 22,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3095,9 +3095,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_7_southern-league-premier-central_664115618589f0702cb8",
       "league": "ENG_7_southern-league-premier-central",
@@ -3106,8 +3104,27 @@
       "time": "20:45",
       "round": "14",
       "home": "Redditch",
-      "away": "Worcester"
-    },
+      "away": "Worcester",
+      "home_goals": 1,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_7_southern-league-premier-central_54bec29e7fcefc81d3e3",
       "league": "ENG_7_southern-league-premier-central",
@@ -4314,19 +4331,19 @@
       "team": "Worcester",
       "league": "ENG_7_southern-league-premier-central",
       "season": "2026/27",
-      "played": 10,
-      "wins": 8,
+      "played": 11,
+      "wins": 9,
       "draws": 0,
       "losses": 2,
-      "goals_for": 22,
-      "goals_against": 13,
+      "goals_for": 24,
+      "goals_against": 14,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 24
+      "points": 27
     },
     {
       "team": "Anstey Nomads",
@@ -4512,12 +4529,12 @@
       "team": "Redditch",
       "league": "ENG_7_southern-league-premier-central",
       "season": "2026/27",
-      "played": 11,
+      "played": 12,
       "wins": 4,
       "draws": 2,
-      "losses": 5,
-      "goals_for": 14,
-      "goals_against": 17,
+      "losses": 6,
+      "goals_for": 15,
+      "goals_against": 19,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,

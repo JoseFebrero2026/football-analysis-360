@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "WAL_1_cymru-premier",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 105,
-    "fixtures": 81,
+    "matches": 106,
+    "fixtures": 80,
     "teams": 16,
     "named_goal_events": 0,
     "players_identified": 0
@@ -2852,9 +2852,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "WAL_1_cymru-premier_c0eb48648ef75e6e22a7",
       "league": "WAL_1_cymru-premier",
@@ -2863,8 +2861,27 @@
       "time": "20:45",
       "round": "19",
       "home": "Caernarfon",
-      "away": "Haverfordwest"
-    },
+      "away": "Haverfordwest",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "WAL_1_cymru-premier_edceeae5424f6a494250",
       "league": "WAL_1_cymru-premier",
@@ -3776,6 +3793,24 @@
       "points": 21
     },
     {
+      "team": "Caernarfon",
+      "league": "WAL_1_cymru-premier",
+      "season": "2026/27",
+      "played": 13,
+      "wins": 5,
+      "draws": 4,
+      "losses": 4,
+      "goals_for": 28,
+      "goals_against": 16,
+      "shots": 5,
+      "shots_matches": 1,
+      "target": 3,
+      "target_matches": 1,
+      "corners": 11,
+      "corners_matches": 1,
+      "points": 19
+    },
+    {
       "team": "Flint",
       "league": "WAL_1_cymru-premier",
       "season": "2026/27",
@@ -3812,24 +3847,6 @@
       "points": 19
     },
     {
-      "team": "Caernarfon",
-      "league": "WAL_1_cymru-premier",
-      "season": "2026/27",
-      "played": 12,
-      "wins": 5,
-      "draws": 3,
-      "losses": 4,
-      "goals_for": 28,
-      "goals_against": 16,
-      "shots": 5,
-      "shots_matches": 1,
-      "target": 3,
-      "target_matches": 1,
-      "corners": 11,
-      "corners_matches": 1,
-      "points": 18
-    },
-    {
       "team": "Barry",
       "league": "WAL_1_cymru-premier",
       "season": "2026/27",
@@ -3851,9 +3868,9 @@
       "team": "Haverfordwest",
       "league": "WAL_1_cymru-premier",
       "season": "2026/27",
-      "played": 12,
+      "played": 13,
       "wins": 5,
-      "draws": 0,
+      "draws": 1,
       "losses": 7,
       "goals_for": 13,
       "goals_against": 14,
@@ -3863,7 +3880,7 @@
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 15
+      "points": 16
     },
     {
       "team": "Briton Ferry",

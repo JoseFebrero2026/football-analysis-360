@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "SAU_1_pro-league",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 142,
-    "fixtures": 164,
+    "matches": 144,
+    "fixtures": 162,
     "teams": 18,
-    "named_goal_events": 431,
-    "players_identified": 154
+    "named_goal_events": 443,
+    "players_identified": 156
   },
   "matches": [
     {
@@ -3851,18 +3851,6 @@
         "away_yellow": 1
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
-      "league": "SAU_1_pro-league",
-      "season": "2026/27",
-      "date": "2026-12-21",
-      "time": "15:45",
-      "round": "15",
-      "home": "Al Riyadh",
-      "away": "Al Hilal"
     },
     {
       "id": "SAU_1_pro-league_00da69994cbac548e517",
@@ -3872,8 +3860,54 @@
       "time": "18:00",
       "round": "15",
       "home": "Al Ittihad",
-      "away": "Al Shabab"
+      "away": "Al Shabab",
+      "home_goals": 4,
+      "away_goals": 4,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 17,
+        "home_target": 10,
+        "away_target": 5,
+        "home_corners": 4,
+        "away_corners": 3,
+        "home_fouls": 17,
+        "away_fouls": 15,
+        "home_yellow": 1,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
+      "league": "SAU_1_pro-league",
+      "season": "2026/27",
+      "date": "2026-12-21",
+      "time": "15:45",
+      "round": "15",
+      "home": "Al Riyadh",
+      "away": "Al Hilal",
+      "home_goals": 0,
+      "away_goals": 4,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 5,
+        "away_shots": 30,
+        "home_target": 3,
+        "away_target": 13,
+        "home_corners": 0,
+        "away_corners": 9,
+        "home_fouls": 11,
+        "away_fouls": 11,
+        "home_yellow": 1,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "SAU_1_pro-league_a9da94c353f3007a350c",
       "league": "SAU_1_pro-league",
@@ -5500,19 +5534,19 @@
       "team": "Al Hilal",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 15,
-      "wins": 13,
+      "played": 16,
+      "wins": 14,
       "draws": 1,
       "losses": 1,
-      "goals_for": 41,
+      "goals_for": 45,
       "goals_against": 12,
-      "shots": 284,
-      "shots_matches": 15,
-      "target": 98,
-      "target_matches": 15,
-      "corners": 102,
-      "corners_matches": 15,
-      "points": 40
+      "shots": 314,
+      "shots_matches": 16,
+      "target": 111,
+      "target_matches": 16,
+      "corners": 111,
+      "corners_matches": 16,
+      "points": 43
     },
     {
       "team": "Al Nassr",
@@ -5572,37 +5606,37 @@
       "team": "Al Ittihad",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 9,
-      "draws": 5,
+      "draws": 6,
       "losses": 1,
-      "goals_for": 27,
-      "goals_against": 14,
-      "shots": 211,
-      "shots_matches": 15,
-      "target": 70,
-      "target_matches": 15,
-      "corners": 80,
-      "corners_matches": 15,
-      "points": 32
+      "goals_for": 31,
+      "goals_against": 18,
+      "shots": 228,
+      "shots_matches": 16,
+      "target": 80,
+      "target_matches": 16,
+      "corners": 84,
+      "corners_matches": 16,
+      "points": 33
     },
     {
       "team": "Al Shabab",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 6,
-      "draws": 5,
+      "draws": 6,
       "losses": 4,
-      "goals_for": 27,
-      "goals_against": 19,
-      "shots": 229,
-      "shots_matches": 15,
-      "target": 91,
-      "target_matches": 15,
-      "corners": 83,
-      "corners_matches": 15,
-      "points": 23
+      "goals_for": 31,
+      "goals_against": 23,
+      "shots": 246,
+      "shots_matches": 16,
+      "target": 96,
+      "target_matches": 16,
+      "corners": 86,
+      "corners_matches": 16,
+      "points": 24
     },
     {
       "team": "Neom SC",
@@ -5752,18 +5786,18 @@
       "team": "Al Riyadh",
       "league": "SAU_1_pro-league",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 3,
       "draws": 4,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 13,
-      "goals_against": 34,
-      "shots": 155,
-      "shots_matches": 15,
-      "target": 44,
-      "target_matches": 15,
+      "goals_against": 38,
+      "shots": 160,
+      "shots_matches": 16,
+      "target": 47,
+      "target_matches": 16,
       "corners": 52,
-      "corners_matches": 15,
+      "corners_matches": 16,
       "points": 13
     },
     {
@@ -5831,7 +5865,7 @@
     {
       "name": "Youssef En-Nesyri",
       "team": null,
-      "goals": 12,
+      "goals": 13,
       "club_unknown": true
     },
     {
@@ -5841,13 +5875,19 @@
       "club_unknown": true
     },
     {
+      "name": "Ollie Watkins",
+      "team": null,
+      "goals": 11,
+      "club_unknown": true
+    },
+    {
       "name": "Julien Domingues",
       "team": null,
       "goals": 10,
       "club_unknown": true
     },
     {
-      "name": "Ollie Watkins",
+      "name": "Yannick Carrasco",
       "team": null,
       "goals": 10,
       "club_unknown": true
@@ -5871,19 +5911,13 @@
       "club_unknown": true
     },
     {
-      "name": "Tijjani Reijnders",
-      "team": null,
-      "goals": 8,
-      "club_unknown": true
-    },
-    {
-      "name": "Yannick Carrasco",
-      "team": null,
-      "goals": 8,
-      "club_unknown": true
-    },
-    {
       "name": "Gabriel Martinelli",
+      "team": null,
+      "goals": 9,
+      "club_unknown": true
+    },
+    {
+      "name": "Tijjani Reijnders",
       "team": null,
       "goals": 8,
       "club_unknown": true
@@ -5896,6 +5930,18 @@
     },
     {
       "name": "Alexandre Lacazette",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "George Ilenikhena",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
+      "name": "Steven Bergwijn",
       "team": null,
       "goals": 7,
       "club_unknown": true
@@ -5919,12 +5965,6 @@
       "club_unknown": true
     },
     {
-      "name": "George Ilenikhena",
-      "team": null,
-      "goals": 6,
-      "club_unknown": true
-    },
-    {
       "name": "Iker Kortajarena",
       "team": null,
       "goals": 6,
@@ -5932,12 +5972,6 @@
     },
     {
       "name": "Francisco Trincão",
-      "team": null,
-      "goals": 6,
-      "club_unknown": true
-    },
-    {
-      "name": "Steven Bergwijn",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -5979,6 +6013,12 @@
       "club_unknown": true
     },
     {
+      "name": "Josh Brownhill",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
       "name": "Lukás Haraslín",
       "team": null,
       "goals": 5,
@@ -5986,6 +6026,12 @@
     },
     {
       "name": "Lázaro",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Roger Martínez",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -6016,18 +6062,6 @@
     },
     {
       "name": "Théo Bongonda",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
-      "name": "Josh Brownhill",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
-      "name": "Roger Martínez",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -6202,6 +6236,12 @@
     },
     {
       "name": "Michy Batshuayi",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Theo Hernández",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -6406,12 +6446,6 @@
     },
     {
       "name": "Saleh Al-Jamaan",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Theo Hernández",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -6742,6 +6776,18 @@
     },
     {
       "name": "Enzo Millot",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mohamed Kanno",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Saleh Al-Shehri",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -10192,6 +10238,102 @@
       "match_id": "SAU_1_pro-league_e9dd7563d6db6071f40f",
       "minute": 49,
       "scorer": "Younes El Bahraoui",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
+      "minute": 26,
+      "scorer": "Mohamed Kanno",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
+      "minute": 43,
+      "scorer": "Gabriel Martinelli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
+      "minute": 46,
+      "scorer": "Ollie Watkins",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_d62ce506fdaddb7f95a5",
+      "minute": 60,
+      "scorer": "Theo Hernández",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 4,
+      "scorer": "Josh Brownhill",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 13,
+      "scorer": "Steven Bergwijn",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 29,
+      "scorer": "Yannick Carrasco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 32,
+      "scorer": "Youssef En-Nesyri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 44,
+      "scorer": "Roger Martínez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 88,
+      "scorer": "Saleh Al-Shehri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 90,
+      "scorer": "Yannick Carrasco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SAU_1_pro-league_00da69994cbac548e517",
+      "minute": 94,
+      "scorer": "George Ilenikhena",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_1_premier-league",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,10 +11,10 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 159,
-    "fixtures": 221,
+    "matches": 160,
+    "fixtures": 220,
     "teams": 20,
-    "named_goal_events": 371,
+    "named_goal_events": 372,
     "players_identified": 176
   },
   "matches": [
@@ -4073,14 +4073,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "16",
       "home": "Leeds",
       "away": "Fulham",
       "home_goals": 3,
       "away_goals": 0,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 0,
+      "half_away": 0,
       "stats": {
         "home_shots": 15,
         "away_shots": 5,
@@ -4100,14 +4100,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "13:30",
+      "time": "12:30",
       "round": "16",
       "home": "Brentford",
       "away": "Newcastle",
       "home_goals": 1,
       "away_goals": 4,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 1,
       "stats": {
         "home_shots": 16,
         "away_shots": 19,
@@ -4127,14 +4127,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "16",
       "home": "Bournemouth",
       "away": "Coventry",
       "home_goals": 1,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 22,
         "away_shots": 7,
@@ -4154,14 +4154,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "16",
       "home": "Man City",
       "away": "Hull",
       "home_goals": 2,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 25,
         "away_shots": 6,
@@ -4181,14 +4181,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "18:30",
+      "time": "17:30",
       "round": "16",
       "home": "Liverpool",
       "away": "Spurs",
       "home_goals": 2,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 21,
         "away_shots": 18,
@@ -4208,14 +4208,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "15:00",
+      "time": "14:00",
       "round": "16",
       "home": "Sunderland",
       "away": "Crystal Palace",
       "home_goals": 2,
       "away_goals": 2,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 0,
+      "half_away": 2,
       "stats": {
         "home_shots": 16,
         "away_shots": 7,
@@ -4235,14 +4235,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "17:30",
+      "time": "16:30",
       "round": "16",
       "home": "Arsenal",
       "away": "Man Utd",
       "home_goals": 3,
       "away_goals": 2,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 2,
+      "half_away": 1,
       "stats": {
         "home_shots": 11,
         "away_shots": 16,
@@ -4262,14 +4262,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "15:00",
+      "time": "14:00",
       "round": "16",
       "home": "Nott'm Forest",
       "away": "Everton",
       "home_goals": 2,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 18,
         "away_shots": 8,
@@ -4289,14 +4289,14 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-20",
-      "time": "15:00",
+      "time": "14:00",
       "round": "16",
       "home": "Brighton",
       "away": "Ipswich",
       "home_goals": 4,
       "away_goals": 0,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 26,
         "away_shots": 6,
@@ -4310,19 +4310,36 @@
         "away_yellow": 2
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_1_premier-league_fa1182bc53af259b7d20",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2026-12-21",
-      "time": "21:00",
+      "time": "20:00",
       "round": "16",
       "home": "Chelsea",
-      "away": "Aston Villa"
-    },
+      "away": "Aston Villa",
+      "home_goals": 0,
+      "away_goals": 2,
+      "half_home": 0,
+      "half_away": 2,
+      "stats": {
+        "home_shots": 19,
+        "away_shots": 8,
+        "home_target": 5,
+        "away_target": 3,
+        "home_corners": 8,
+        "away_corners": 0,
+        "home_fouls": 12,
+        "away_fouls": 24,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_1_premier-league_68dccd38e950b6c4d332",
       "league": "ENG_1_premier-league",
@@ -5024,14 +5041,24 @@
       "away": "Man Utd"
     },
     {
-      "id": "ENG_1_premier-league_b8dfaedf0cd6fd0735e7",
+      "id": "ENG_1_premier-league_0966b7bf88dd43860ebf",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-05",
+      "time": "21:00",
+      "round": "24",
+      "home": "Leeds",
+      "away": "Bournemouth"
+    },
+    {
+      "id": "ENG_1_premier-league_1287dd0dec09e802fa4f",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-06",
-      "time": "16:00",
+      "time": "13:30",
       "round": "24",
-      "home": "Arsenal",
-      "away": "Liverpool"
+      "home": "Ipswich",
+      "away": "Spurs"
     },
     {
       "id": "ENG_1_premier-league_9da13a0a901a0906b8fc",
@@ -5054,56 +5081,6 @@
       "away": "Coventry"
     },
     {
-      "id": "ENG_1_premier-league_b5035ee8322e18ab42ef",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-06",
-      "time": "16:00",
-      "round": "24",
-      "home": "Everton",
-      "away": "Newcastle"
-    },
-    {
-      "id": "ENG_1_premier-league_542bd50cb7f8a6a661ad",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-06",
-      "time": "16:00",
-      "round": "24",
-      "home": "Fulham",
-      "away": "Man City"
-    },
-    {
-      "id": "ENG_1_premier-league_1287dd0dec09e802fa4f",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-06",
-      "time": "16:00",
-      "round": "24",
-      "home": "Ipswich",
-      "away": "Spurs"
-    },
-    {
-      "id": "ENG_1_premier-league_984b32dab245746ddb3c",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-06",
-      "time": "16:00",
-      "round": "24",
-      "home": "Leeds",
-      "away": "Bournemouth"
-    },
-    {
-      "id": "ENG_1_premier-league_e2044c29db2dda7479bc",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-06",
-      "time": "16:00",
-      "round": "24",
-      "home": "Man Utd",
-      "away": "Chelsea"
-    },
-    {
       "id": "ENG_1_premier-league_64665ab5ff51e11fee5f",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
@@ -5124,41 +5101,101 @@
       "away": "Aston Villa"
     },
     {
-      "id": "ENG_1_premier-league_9278409e517a6599580e",
+      "id": "ENG_1_premier-league_e2044c29db2dda7479bc",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
-      "date": "2027-02-10",
-      "time": "21:00",
+      "date": "2027-02-06",
+      "time": "18:30",
+      "round": "24",
+      "home": "Man Utd",
+      "away": "Chelsea"
+    },
+    {
+      "id": "ENG_1_premier-league_3de0291bc22ace4cd6c9",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-07",
+      "time": "15:00",
+      "round": "24",
+      "home": "Everton",
+      "away": "Newcastle"
+    },
+    {
+      "id": "ENG_1_premier-league_f8c676736fa84902d923",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-07",
+      "time": "15:00",
+      "round": "24",
+      "home": "Fulham",
+      "away": "Man City"
+    },
+    {
+      "id": "ENG_1_premier-league_20158f5a6f202f0c74b8",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-07",
+      "time": "17:30",
+      "round": "24",
+      "home": "Arsenal",
+      "away": "Liverpool"
+    },
+    {
+      "id": "ENG_1_premier-league_a00f2a75f573a48dff0b",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-09",
+      "time": "20:30",
       "round": "25",
       "home": "Aston Villa",
       "away": "Bournemouth"
+    },
+    {
+      "id": "ENG_1_premier-league_11a44b686edf7b52aa5a",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-09",
+      "time": "20:30",
+      "round": "25",
+      "home": "Crystal Palace",
+      "away": "Brentford"
+    },
+    {
+      "id": "ENG_1_premier-league_bc28b7f277e211082a51",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-09",
+      "time": "20:30",
+      "round": "25",
+      "home": "Hull",
+      "away": "Sunderland"
+    },
+    {
+      "id": "ENG_1_premier-league_6dea7060345524941219",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-09",
+      "time": "21:15",
+      "round": "25",
+      "home": "Man Utd",
+      "away": "Brighton"
     },
     {
       "id": "ENG_1_premier-league_2102238b3e80c2b87b07",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-10",
-      "time": "21:00",
+      "time": "20:30",
       "round": "25",
       "home": "Coventry",
       "away": "Liverpool"
-    },
-    {
-      "id": "ENG_1_premier-league_295c72e1006c255656f2",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-10",
-      "time": "21:00",
-      "round": "25",
-      "home": "Crystal Palace",
-      "away": "Brentford"
     },
     {
       "id": "ENG_1_premier-league_5bd0b3c0423e5988d86a",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-10",
-      "time": "21:00",
+      "time": "20:30",
       "round": "25",
       "home": "Everton",
       "away": "Leeds"
@@ -5168,47 +5205,17 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-10",
-      "time": "21:00",
+      "time": "20:30",
       "round": "25",
       "home": "Fulham",
       "away": "Nott'm Forest"
-    },
-    {
-      "id": "ENG_1_premier-league_68f57b81928d388c8538",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-10",
-      "time": "21:00",
-      "round": "25",
-      "home": "Hull",
-      "away": "Sunderland"
-    },
-    {
-      "id": "ENG_1_premier-league_8896f9ce612f13db1b35",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-10",
-      "time": "21:00",
-      "round": "25",
-      "home": "Ipswich",
-      "away": "Arsenal"
-    },
-    {
-      "id": "ENG_1_premier-league_c8afd27982eba87a6c61",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-10",
-      "time": "21:00",
-      "round": "25",
-      "home": "Man Utd",
-      "away": "Brighton"
     },
     {
       "id": "ENG_1_premier-league_a069664f1df326fddf4b",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-10",
-      "time": "21:00",
+      "time": "20:30",
       "round": "25",
       "home": "Newcastle",
       "away": "Chelsea"
@@ -5218,17 +5225,27 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-10",
-      "time": "21:00",
+      "time": "21:15",
       "round": "25",
       "home": "Spurs",
       "away": "Man City"
+    },
+    {
+      "id": "ENG_1_premier-league_151926c48ccdec16bb6d",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-11",
+      "time": "21:00",
+      "round": "25",
+      "home": "Ipswich",
+      "away": "Arsenal"
     },
     {
       "id": "ENG_1_premier-league_d0321506344097027778",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-20",
-      "time": "16:00",
+      "time": "13:30",
       "round": "26",
       "home": "Arsenal",
       "away": "Fulham"
@@ -5254,16 +5271,6 @@
       "away": "Coventry"
     },
     {
-      "id": "ENG_1_premier-league_81435002cb5de9000273",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-20",
-      "time": "16:00",
-      "round": "26",
-      "home": "Brighton",
-      "away": "Spurs"
-    },
-    {
       "id": "ENG_1_premier-league_d0e0b8a3f2cfde08f5f4",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
@@ -5284,36 +5291,6 @@
       "away": "Aston Villa"
     },
     {
-      "id": "ENG_1_premier-league_715e837dab3b51ff8b16",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-20",
-      "time": "16:00",
-      "round": "26",
-      "home": "Liverpool",
-      "away": "Hull"
-    },
-    {
-      "id": "ENG_1_premier-league_b9d923523a6e5032c4d6",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-20",
-      "time": "16:00",
-      "round": "26",
-      "home": "Man City",
-      "away": "Newcastle"
-    },
-    {
-      "id": "ENG_1_premier-league_9d085b40e06eb629fca6",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-20",
-      "time": "16:00",
-      "round": "26",
-      "home": "Nott'm Forest",
-      "away": "Man Utd"
-    },
-    {
       "id": "ENG_1_premier-league_c606bfdec98796024c6e",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
@@ -5324,14 +5301,64 @@
       "away": "Everton"
     },
     {
-      "id": "ENG_1_premier-league_7267b8c8bbffeb4349ec",
+      "id": "ENG_1_premier-league_b9d923523a6e5032c4d6",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-20",
+      "time": "18:30",
+      "round": "26",
+      "home": "Man City",
+      "away": "Newcastle"
+    },
+    {
+      "id": "ENG_1_premier-league_e8e85ab80d9987a44605",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-21",
+      "time": "15:00",
+      "round": "26",
+      "home": "Liverpool",
+      "away": "Hull"
+    },
+    {
+      "id": "ENG_1_premier-league_a8afed730587c9f1a378",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-21",
+      "time": "17:30",
+      "round": "26",
+      "home": "Nott'm Forest",
+      "away": "Man Utd"
+    },
+    {
+      "id": "ENG_1_premier-league_d8e9eb1cf912d8f6eacd",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-22",
+      "time": "21:00",
+      "round": "26",
+      "home": "Brighton",
+      "away": "Spurs"
+    },
+    {
+      "id": "ENG_1_premier-league_d67c4f4195127f5976a2",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-26",
+      "time": "21:00",
+      "round": "27",
+      "home": "Fulham",
+      "away": "Leeds"
+    },
+    {
+      "id": "ENG_1_premier-league_d6c98a72441249278c24",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-27",
-      "time": "16:00",
+      "time": "13:30",
       "round": "27",
-      "home": "Aston Villa",
-      "away": "Chelsea"
+      "home": "Hull",
+      "away": "Man City"
     },
     {
       "id": "ENG_1_premier-league_1beb90bbf17647a6a457",
@@ -5364,26 +5391,6 @@
       "away": "Nott'm Forest"
     },
     {
-      "id": "ENG_1_premier-league_88de7b1e0611cc822911",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-27",
-      "time": "16:00",
-      "round": "27",
-      "home": "Fulham",
-      "away": "Leeds"
-    },
-    {
-      "id": "ENG_1_premier-league_d6c98a72441249278c24",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-27",
-      "time": "16:00",
-      "round": "27",
-      "home": "Hull",
-      "away": "Man City"
-    },
-    {
       "id": "ENG_1_premier-league_1c989cbcd019bfd92174",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
@@ -5392,16 +5399,6 @@
       "round": "27",
       "home": "Ipswich",
       "away": "Brighton"
-    },
-    {
-      "id": "ENG_1_premier-league_7a485dd12e06d93dee56",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "date": "2027-02-27",
-      "time": "16:00",
-      "round": "27",
-      "home": "Man Utd",
-      "away": "Arsenal"
     },
     {
       "id": "ENG_1_premier-league_641cdc15fc4845a29f3c",
@@ -5418,10 +5415,30 @@
       "league": "ENG_1_premier-league",
       "season": "2026/27",
       "date": "2027-02-27",
-      "time": "16:00",
+      "time": "18:30",
       "round": "27",
       "home": "Spurs",
       "away": "Liverpool"
+    },
+    {
+      "id": "ENG_1_premier-league_ce99017f051d7a312522",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-28",
+      "time": "15:00",
+      "round": "27",
+      "home": "Aston Villa",
+      "away": "Chelsea"
+    },
+    {
+      "id": "ENG_1_premier-league_843ec3c153fb3fd32690",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "date": "2027-02-28",
+      "time": "17:30",
+      "round": "27",
+      "home": "Man Utd",
+      "away": "Arsenal"
     },
     {
       "id": "ENG_1_premier-league_0f4e4d64ee09bda75848",
@@ -6634,6 +6651,24 @@
       "points": 25
     },
     {
+      "team": "Aston Villa",
+      "league": "ENG_1_premier-league",
+      "season": "2026/27",
+      "played": 16,
+      "wins": 6,
+      "draws": 7,
+      "losses": 3,
+      "goals_for": 29,
+      "goals_against": 23,
+      "shots": 220,
+      "shots_matches": 16,
+      "target": 70,
+      "target_matches": 16,
+      "corners": 75,
+      "corners_matches": 16,
+      "points": 25
+    },
+    {
       "team": "Newcastle",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
@@ -6673,18 +6708,18 @@
       "team": "Chelsea",
       "league": "ENG_1_premier-league",
       "season": "2026/27",
-      "played": 15,
+      "played": 16,
       "wins": 7,
       "draws": 2,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 30,
-      "goals_against": 27,
-      "shots": 212,
-      "shots_matches": 15,
-      "target": 85,
-      "target_matches": 15,
-      "corners": 85,
-      "corners_matches": 15,
+      "goals_against": 29,
+      "shots": 231,
+      "shots_matches": 16,
+      "target": 90,
+      "target_matches": 16,
+      "corners": 93,
+      "corners_matches": 16,
       "points": 23
     },
     {
@@ -6704,24 +6739,6 @@
       "corners": 90,
       "corners_matches": 16,
       "points": 23
-    },
-    {
-      "team": "Aston Villa",
-      "league": "ENG_1_premier-league",
-      "season": "2026/27",
-      "played": 15,
-      "wins": 5,
-      "draws": 7,
-      "losses": 3,
-      "goals_for": 27,
-      "goals_against": 23,
-      "shots": 212,
-      "shots_matches": 15,
-      "target": 67,
-      "target_matches": 15,
-      "corners": 75,
-      "corners_matches": 15,
-      "points": 22
     },
     {
       "team": "Spurs",
@@ -6942,6 +6959,12 @@
       "club_unknown": true
     },
     {
+      "name": "Alysson",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
       "name": "Kai Havertz",
       "team": null,
       "goals": 5,
@@ -6991,12 +7014,6 @@
     },
     {
       "name": "Oliver McBurnie",
-      "team": null,
-      "goals": 5,
-      "club_unknown": true
-    },
-    {
-      "name": "Alysson",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -10909,6 +10926,14 @@
       "match_id": "ENG_1_premier-league_3e5826a8c7611e9cd527",
       "minute": 49,
       "scorer": "Kai Havertz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ENG_1_premier-league_fa1182bc53af259b7d20",
+      "minute": 37,
+      "scorer": "Alysson",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

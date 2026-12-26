@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "GER_3_3-liga",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -14,8 +14,8 @@
     "matches": 180,
     "fixtures": 200,
     "teams": 20,
-    "named_goal_events": 465,
-    "players_identified": 240
+    "named_goal_events": 468,
+    "players_identified": 241
   },
   "matches": [
     {
@@ -4808,8 +4808,8 @@
       "away": "TSV Havelse",
       "home_goals": 4,
       "away_goals": 3,
-      "half_home": 0,
-      "half_away": 0,
+      "half_home": 2,
+      "half_away": 2,
       "stats": {
         "home_shots": 12,
         "away_shots": 14,
@@ -7479,6 +7479,12 @@
       "club_unknown": true
     },
     {
+      "name": "Janne Sietan",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
       "name": "Boujellab",
       "team": null,
       "goals": 3,
@@ -7659,12 +7665,6 @@
       "club_unknown": true
     },
     {
-      "name": "Janne Sietan",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
       "name": "Luca Molinari",
       "team": null,
       "goals": 2,
@@ -7834,6 +7834,12 @@
     },
     {
       "name": "S.-J. Lee",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "F. Schleusener",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -12402,6 +12408,30 @@
       "match_id": "GER_3_3-liga_11d682329d01f453bf7b",
       "minute": 92,
       "scorer": "R. Velasco",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_955f121b7a3f3571efbe",
+      "minute": 7,
+      "scorer": "Janne Sietan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_955f121b7a3f3571efbe",
+      "minute": 21,
+      "scorer": "F. Schleusener",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "GER_3_3-liga_955f121b7a3f3571efbe",
+      "minute": 57,
+      "scorer": "F. Schleusener",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

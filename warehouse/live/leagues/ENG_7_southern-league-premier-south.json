@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ENG_7_southern-league-premier-south",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,8 +11,8 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 116,
-    "fixtures": 119,
+    "matches": 117,
+    "fixtures": 118,
     "teams": 22,
     "named_goal_events": 0,
     "players_identified": 0
@@ -3149,9 +3149,7 @@
         "away_yellow": null
       },
       "original_provider": "soccerway"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ENG_7_southern-league-premier-south_9884e4bf90a3ef8ae929",
       "league": "ENG_7_southern-league-premier-south",
@@ -3160,8 +3158,27 @@
       "time": "20:45",
       "round": "15",
       "home": "Taunton",
-      "away": "Frome"
-    },
+      "away": "Frome",
+      "home_goals": 2,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": null,
+        "away_shots": null,
+        "home_target": null,
+        "away_target": null,
+        "home_corners": null,
+        "away_corners": null,
+        "home_fouls": null,
+        "away_fouls": null,
+        "home_yellow": null,
+        "away_yellow": null
+      },
+      "original_provider": "soccerway"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ENG_7_southern-league-premier-south_331212eeef0722159d72",
       "league": "ENG_7_southern-league-premier-south",
@@ -4471,6 +4488,24 @@
       "points": 17
     },
     {
+      "team": "Taunton",
+      "league": "ENG_7_southern-league-premier-south",
+      "season": "2026/27",
+      "played": 8,
+      "wins": 5,
+      "draws": 1,
+      "losses": 2,
+      "goals_for": 21,
+      "goals_against": 8,
+      "shots": 0,
+      "shots_matches": 0,
+      "target": 0,
+      "target_matches": 0,
+      "corners": 0,
+      "corners_matches": 0,
+      "points": 16
+    },
+    {
       "team": "Chertsey",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
@@ -4487,24 +4522,6 @@
       "corners": 0,
       "corners_matches": 0,
       "points": 16
-    },
-    {
-      "team": "Taunton",
-      "league": "ENG_7_southern-league-premier-south",
-      "season": "2026/27",
-      "played": 7,
-      "wins": 5,
-      "draws": 0,
-      "losses": 2,
-      "goals_for": 19,
-      "goals_against": 6,
-      "shots": 0,
-      "shots_matches": 0,
-      "target": 0,
-      "target_matches": 0,
-      "corners": 0,
-      "corners_matches": 0,
-      "points": 15
     },
     {
       "team": "Hanwell Town",
@@ -4636,19 +4653,19 @@
       "team": "Frome",
       "league": "ENG_7_southern-league-premier-south",
       "season": "2026/27",
-      "played": 8,
+      "played": 9,
       "wins": 3,
-      "draws": 1,
+      "draws": 2,
       "losses": 4,
-      "goals_for": 16,
-      "goals_against": 16,
+      "goals_for": 18,
+      "goals_against": 18,
       "shots": 0,
       "shots_matches": 0,
       "target": 0,
       "target_matches": 0,
       "corners": 0,
       "corners_matches": 0,
-      "points": 10
+      "points": 11
     },
     {
       "team": "Malvern Town",

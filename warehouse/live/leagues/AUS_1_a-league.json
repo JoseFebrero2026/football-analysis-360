@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "AUS_1_a-league",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 45,
-    "fixtures": 111,
+    "matches": 46,
+    "fixtures": 110,
     "teams": 12,
-    "named_goal_events": 106,
-    "players_identified": 60
+    "named_goal_events": 110,
+    "players_identified": 62
   },
   "matches": [
     {
@@ -1232,9 +1232,7 @@
         "away_yellow": 2
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "AUS_1_a-league_503a9e2efd271226d91c",
       "league": "AUS_1_a-league",
@@ -1243,8 +1241,27 @@
       "time": "09:00",
       "round": "10",
       "home": "Macarthur FC",
-      "away": "Central Coast Mariners FC"
-    },
+      "away": "Central Coast Mariners FC",
+      "home_goals": 2,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 27,
+        "away_shots": 14,
+        "home_target": 8,
+        "away_target": 6,
+        "home_corners": 11,
+        "away_corners": 4,
+        "home_fouls": 6,
+        "away_fouls": 4,
+        "home_yellow": 0,
+        "away_yellow": 0
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "AUS_1_a-league_4b093017031e8388845d",
       "league": "AUS_1_a-league",
@@ -1290,7 +1307,7 @@
       "league": "AUS_1_a-league",
       "season": "2026/27",
       "date": "2026-12-29",
-      "time": "09:00",
+      "time": "09:45",
       "round": "11",
       "home": "Melbourne Victory",
       "away": "Wellington Phoenix"
@@ -2384,24 +2401,6 @@
       "points": 15
     },
     {
-      "team": "Macarthur FC",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 7,
-      "wins": 4,
-      "draws": 2,
-      "losses": 1,
-      "goals_for": 9,
-      "goals_against": 5,
-      "shots": 60,
-      "shots_matches": 7,
-      "target": 26,
-      "target_matches": 7,
-      "corners": 31,
-      "corners_matches": 7,
-      "points": 14
-    },
-    {
       "team": "Western Sydney Wanderers FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
@@ -2416,6 +2415,24 @@
       "target": 51,
       "target_matches": 8,
       "corners": 48,
+      "corners_matches": 8,
+      "points": 14
+    },
+    {
+      "team": "Macarthur FC",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 8,
+      "wins": 4,
+      "draws": 2,
+      "losses": 2,
+      "goals_for": 11,
+      "goals_against": 8,
+      "shots": 87,
+      "shots_matches": 8,
+      "target": 34,
+      "target_matches": 8,
+      "corners": 42,
       "corners_matches": 8,
       "points": 14
     },
@@ -2510,6 +2527,24 @@
       "points": 7
     },
     {
+      "team": "Central Coast Mariners FC",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 8,
+      "wins": 1,
+      "draws": 3,
+      "losses": 4,
+      "goals_for": 9,
+      "goals_against": 15,
+      "shots": 102,
+      "shots_matches": 8,
+      "target": 34,
+      "target_matches": 8,
+      "corners": 31,
+      "corners_matches": 8,
+      "points": 6
+    },
+    {
       "team": "Newcastle Jets",
       "league": "AUS_1_a-league",
       "season": "2026/27",
@@ -2525,24 +2560,6 @@
       "target_matches": 6,
       "corners": 46,
       "corners_matches": 6,
-      "points": 3
-    },
-    {
-      "team": "Central Coast Mariners FC",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 7,
-      "wins": 0,
-      "draws": 3,
-      "losses": 4,
-      "goals_for": 6,
-      "goals_against": 13,
-      "shots": 88,
-      "shots_matches": 7,
-      "target": 28,
-      "target_matches": 7,
-      "corners": 27,
-      "corners_matches": 7,
       "points": 3
     },
     {
@@ -2566,6 +2583,12 @@
   ],
   "scorers": [
     {
+      "name": "Oliver Lavale",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
       "name": "Lachlan Bayliss",
       "team": null,
       "goals": 5,
@@ -2581,12 +2604,6 @@
       "name": "Brandon Borrello",
       "team": null,
       "goals": 5,
-      "club_unknown": true
-    },
-    {
-      "name": "Oliver Lavale",
-      "team": null,
-      "goals": 4,
       "club_unknown": true
     },
     {
@@ -2921,6 +2938,18 @@
     },
     {
       "name": "Panashe Madanha",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Kai Kennedy",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Noah Mccann",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -3771,6 +3800,38 @@
       "match_id": "AUS_1_a-league_2dfc6e1f37b04d83f2b2",
       "minute": 89,
       "scorer": "Juan Muñiz",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_503a9e2efd271226d91c",
+      "minute": 14,
+      "scorer": "Oliver Lavale",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_503a9e2efd271226d91c",
+      "minute": 20,
+      "scorer": "Kai Kennedy",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_503a9e2efd271226d91c",
+      "minute": 52,
+      "scorer": "Noah Mccann",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_503a9e2efd271226d91c",
+      "minute": 56,
+      "scorer": "Oliver Lavale",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

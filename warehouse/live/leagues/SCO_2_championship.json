@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "SCO_2_championship",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,10 +11,10 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 94,
-    "fixtures": 86,
+    "matches": 96,
+    "fixtures": 84,
     "teams": 10,
-    "named_goal_events": 226,
+    "named_goal_events": 228,
     "players_identified": 107
   },
   "matches": [
@@ -2426,14 +2426,14 @@
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-18",
-      "time": "20:30",
+      "time": "19:30",
       "round": "19",
       "home": "Queen's Park",
       "away": "Raith Rovers",
       "home_goals": 1,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 8,
         "away_shots": 14,
@@ -2453,14 +2453,14 @@
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "19",
       "home": "Partick Thistle",
       "away": "Ayr United",
       "home_goals": 2,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 0,
       "stats": {
         "home_shots": 15,
         "away_shots": 6,
@@ -2480,14 +2480,14 @@
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "19",
       "home": "Greenock Morton",
       "away": "Arbroath",
       "home_goals": 0,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 0,
+      "half_away": 0,
       "stats": {
         "home_shots": 8,
         "away_shots": 9,
@@ -2507,14 +2507,14 @@
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "19",
       "home": "Livingston",
       "away": "Dunfermline Athletic",
       "home_goals": 0,
       "away_goals": 2,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 0,
+      "half_away": 2,
       "stats": {
         "home_shots": 9,
         "away_shots": 11,
@@ -2534,14 +2534,14 @@
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-19",
-      "time": "16:00",
+      "time": "15:00",
       "round": "19",
       "home": "Stenhousemuir",
       "away": "Inverness Caledonian Thistle",
       "home_goals": 2,
       "away_goals": 1,
-      "half_home": null,
-      "half_away": null,
+      "half_home": 1,
+      "half_away": 1,
       "stats": {
         "home_shots": 6,
         "away_shots": 16,
@@ -2555,29 +2555,63 @@
         "away_yellow": 2
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
-    {
-      "id": "SCO_2_championship_8f388077fe2df8de6ae5",
-      "league": "SCO_2_championship",
-      "season": "2026/27",
-      "date": "2026-12-23",
-      "time": "20:30",
-      "round": "20",
-      "home": "Arbroath",
-      "away": "Inverness Caledonian Thistle"
     },
     {
       "id": "SCO_2_championship_1116b4d2ae9d9910f1a4",
       "league": "SCO_2_championship",
       "season": "2026/27",
       "date": "2026-12-23",
-      "time": "20:45",
+      "time": "19:45",
       "round": "20",
       "home": "Ayr United",
-      "away": "Greenock Morton"
+      "away": "Greenock Morton",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": 0,
+      "half_away": 0,
+      "stats": {
+        "home_shots": 21,
+        "away_shots": 2,
+        "home_target": 0,
+        "away_target": 0,
+        "home_corners": 12,
+        "away_corners": 0,
+        "home_fouls": 8,
+        "away_fouls": 12,
+        "home_yellow": 1,
+        "away_yellow": 5
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "SCO_2_championship_8f388077fe2df8de6ae5",
+      "league": "SCO_2_championship",
+      "season": "2026/27",
+      "date": "2026-12-23",
+      "time": "19:30",
+      "round": "20",
+      "home": "Arbroath",
+      "away": "Inverness Caledonian Thistle",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": 0,
+      "half_away": 0,
+      "stats": {
+        "home_shots": 7,
+        "away_shots": 7,
+        "home_target": 0,
+        "away_target": 0,
+        "home_corners": 2,
+        "away_corners": 9,
+        "home_fouls": 11,
+        "away_fouls": 9,
+        "home_yellow": 5,
+        "away_yellow": 1
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "SCO_2_championship_1fe7878a9fc481827b6b",
       "league": "SCO_2_championship",
@@ -3496,19 +3530,19 @@
       "team": "Inverness Caledonian Thistle",
       "league": "SCO_2_championship",
       "season": "2026/27",
-      "played": 19,
-      "wins": 7,
+      "played": 20,
+      "wins": 8,
       "draws": 6,
       "losses": 6,
-      "goals_for": 26,
+      "goals_for": 27,
       "goals_against": 23,
-      "shots": 111,
-      "shots_matches": 19,
+      "shots": 118,
+      "shots_matches": 20,
       "target": 17,
-      "target_matches": 19,
-      "corners": 60,
-      "corners_matches": 19,
-      "points": 27
+      "target_matches": 20,
+      "corners": 69,
+      "corners_matches": 20,
+      "points": 30
     },
     {
       "team": "Raith Rovers",
@@ -3529,57 +3563,57 @@
       "points": 26
     },
     {
-      "team": "Arbroath",
+      "team": "Ayr United",
       "league": "SCO_2_championship",
       "season": "2026/27",
       "played": 19,
       "wins": 7,
-      "draws": 2,
-      "losses": 10,
-      "goals_for": 18,
-      "goals_against": 30,
-      "shots": 68,
+      "draws": 4,
+      "losses": 8,
+      "goals_for": 21,
+      "goals_against": 22,
+      "shots": 86,
       "shots_matches": 19,
-      "target": 13,
+      "target": 10,
       "target_matches": 19,
       "corners": 39,
       "corners_matches": 19,
-      "points": 23
+      "points": 25
     },
     {
-      "team": "Ayr United",
+      "team": "Arbroath",
       "league": "SCO_2_championship",
       "season": "2026/27",
-      "played": 18,
-      "wins": 6,
-      "draws": 4,
-      "losses": 8,
-      "goals_for": 20,
-      "goals_against": 22,
-      "shots": 65,
-      "shots_matches": 18,
-      "target": 10,
-      "target_matches": 18,
-      "corners": 27,
-      "corners_matches": 18,
-      "points": 22
+      "played": 20,
+      "wins": 7,
+      "draws": 2,
+      "losses": 11,
+      "goals_for": 18,
+      "goals_against": 31,
+      "shots": 75,
+      "shots_matches": 20,
+      "target": 13,
+      "target_matches": 20,
+      "corners": 41,
+      "corners_matches": 20,
+      "points": 23
     },
     {
       "team": "Greenock Morton",
       "league": "SCO_2_championship",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 5,
       "draws": 1,
-      "losses": 12,
+      "losses": 13,
       "goals_for": 20,
-      "goals_against": 31,
-      "shots": 56,
-      "shots_matches": 18,
+      "goals_against": 32,
+      "shots": 58,
+      "shots_matches": 19,
       "target": 7,
-      "target_matches": 18,
+      "target_matches": 19,
       "corners": 28,
-      "corners_matches": 18,
+      "corners_matches": 19,
       "points": 16
     },
     {
@@ -3669,6 +3703,12 @@
       "club_unknown": true
     },
     {
+      "name": "Layton Stewart",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
       "name": "Michael Garrity",
       "team": null,
       "goals": 4,
@@ -3747,12 +3787,6 @@
       "club_unknown": true
     },
     {
-      "name": "Layton Stewart",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
       "name": "Alfie Stewart",
       "team": null,
       "goals": 3,
@@ -3790,6 +3824,12 @@
     },
     {
       "name": "Thomas O'Brien",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Jamie Murphy",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -4006,12 +4046,6 @@
     },
     {
       "name": "Greg Buchan",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Jamie Murphy",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -6050,6 +6084,22 @@
       "match_id": "SCO_2_championship_a0e091e5488a6621d933",
       "minute": 93,
       "scorer": "Ewan O'Reilly",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_2_championship_8f388077fe2df8de6ae5",
+      "minute": 84,
+      "scorer": "Layton Stewart",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_2_championship_1116b4d2ae9d9910f1a4",
+      "minute": 83,
+      "scorer": "Jamie Murphy",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

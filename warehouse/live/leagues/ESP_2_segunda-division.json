@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ESP_2_segunda-division",
   "season": "2026/27",
-  "updated_at": "2026-12-21T08:31:50.967Z",
+  "updated_at": "2026-12-26T16:31:25.617Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,10 +11,10 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 208,
-    "fixtures": 243,
+    "matches": 209,
+    "fixtures": 242,
     "teams": 22,
-    "named_goal_events": 555,
+    "named_goal_events": 559,
     "players_identified": 244
   },
   "matches": [
@@ -5633,9 +5633,7 @@
         "away_yellow": 1
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ESP_2_segunda-division_b5cadcaea088b4871e4d",
       "league": "ESP_2_segunda-division",
@@ -5644,8 +5642,27 @@
       "time": "20:30",
       "round": "20",
       "home": "RC Celta Fortuna",
-      "away": "Eldense"
-    },
+      "away": "Eldense",
+      "home_goals": 1,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 12,
+        "away_shots": 15,
+        "home_target": 2,
+        "away_target": 4,
+        "home_corners": 4,
+        "away_corners": 4,
+        "home_fouls": 8,
+        "away_fouls": 19,
+        "home_yellow": 2,
+        "away_yellow": 4
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ESP_2_segunda-division_8ee4f6f9e33bcace5c0e",
       "league": "ESP_2_segunda-division",
@@ -8321,6 +8338,24 @@
       "points": 24
     },
     {
+      "team": "Eldense",
+      "league": "ESP_2_segunda-division",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 7,
+      "draws": 3,
+      "losses": 9,
+      "goals_for": 23,
+      "goals_against": 27,
+      "shots": 263,
+      "shots_matches": 19,
+      "target": 87,
+      "target_matches": 19,
+      "corners": 103,
+      "corners_matches": 19,
+      "points": 24
+    },
+    {
       "team": "FC Andorra",
       "league": "ESP_2_segunda-division",
       "season": "2026/27",
@@ -8337,24 +8372,6 @@
       "corners": 96,
       "corners_matches": 19,
       "points": 23
-    },
-    {
-      "team": "Eldense",
-      "league": "ESP_2_segunda-division",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 6,
-      "draws": 3,
-      "losses": 9,
-      "goals_for": 20,
-      "goals_against": 26,
-      "shots": 248,
-      "shots_matches": 18,
-      "target": 83,
-      "target_matches": 18,
-      "corners": 99,
-      "corners_matches": 18,
-      "points": 21
     },
     {
       "team": "Leganés",
@@ -8414,18 +8431,18 @@
       "team": "RC Celta Fortuna",
       "league": "ESP_2_segunda-division",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 3,
       "draws": 7,
-      "losses": 8,
-      "goals_for": 23,
-      "goals_against": 31,
-      "shots": 215,
-      "shots_matches": 18,
-      "target": 86,
-      "target_matches": 18,
-      "corners": 71,
-      "corners_matches": 18,
+      "losses": 9,
+      "goals_for": 24,
+      "goals_against": 34,
+      "shots": 227,
+      "shots_matches": 19,
+      "target": 88,
+      "target_matches": 19,
+      "corners": 75,
+      "corners_matches": 19,
       "points": 16
     },
     {
@@ -8467,6 +8484,12 @@
   ],
   "scorers": [
     {
+      "name": "Alvaro Marin",
+      "team": null,
+      "goals": 10,
+      "club_unknown": true
+    },
+    {
       "name": "Percan",
       "team": null,
       "goals": 10,
@@ -8480,12 +8503,6 @@
     },
     {
       "name": "Enric Gallego",
-      "team": null,
-      "goals": 9,
-      "club_unknown": true
-    },
-    {
-      "name": "Alvaro Marin",
       "team": null,
       "goals": 9,
       "club_unknown": true
@@ -8540,6 +8557,12 @@
     },
     {
       "name": "Jorge Pascual Medina",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Roberto López",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -8678,12 +8701,6 @@
     },
     {
       "name": "Jefté",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
-      "name": "Roberto López",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -9224,6 +9241,12 @@
     },
     {
       "name": "Kevin Villodres",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Manuel Nieto",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -9776,12 +9799,6 @@
     },
     {
       "name": "Víctor Valverde Da Silva",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Manuel Nieto",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -14368,6 +14385,38 @@
       "match_id": "ESP_2_segunda-division_c3d3ee77f33f8911e8df",
       "minute": 60,
       "scorer": "Israel Suero",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_2_segunda-division_b5cadcaea088b4871e4d",
+      "minute": 26,
+      "scorer": "Alvaro Marin",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_2_segunda-division_b5cadcaea088b4871e4d",
+      "minute": 38,
+      "scorer": "Roberto López",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_2_segunda-division_b5cadcaea088b4871e4d",
+      "minute": 41,
+      "scorer": "Manuel Nieto",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ESP_2_segunda-division_b5cadcaea088b4871e4d",
+      "minute": 48,
+      "scorer": "Roberto López",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"
