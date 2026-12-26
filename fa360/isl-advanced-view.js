@@ -19,8 +19,9 @@ formation(params.get('shape')||'4-2-3-1');
 for(const id of ['metric','min','venue'])setOption(id,params.get(id));
 function draw(){
  const lang=document.documentElement.lang, fmt=(n,d=0)=>n.toLocaleString(lang,{minimumFractionDigits:d,maximumFractionDigits:d});
- const [role,shape,venue,min,metric]=['pos','shape','venue','min','metric'].map(id=>{const v=$(id).value;params.set(id,v);return v});
- params.delete('lang');history.replaceState(null,'','?'+params);
+ const current=new URLSearchParams(location.search);
+ const [role,shape,venue,min,metric]=['pos','shape','venue','min','metric'].map(id=>{const v=$(id).value;current.set(id,v);return v});
+ history.replaceState(null,'','?'+current+location.hash);
  const group=new Map();
  for(const g of all){
   if(g.t.fm!==shape||venue&&venue!==(g.fixture.h===g.p.club?'home':'away'))continue;
