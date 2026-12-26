@@ -1,0 +1,82 @@
+/* CSU16 / #209. Page-scoped adaptation; consume the shared tokens and components. */
+.fa-scouting{
+  --navy:var(--fa-navy);--gold:var(--fa-yellow);--muted:var(--fa-secondary);
+  --line:var(--fa-border);--bg:var(--fa-canvas);
+}
+.fa-scouting .scout-header{background:white;color:var(--fa-navy);border:0}
+.fa-scouting .scout-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:72px;padding-block:8px;
+}
+.fa-scouting .scout-brand{flex:none;display:block}
+.fa-scouting .scout-brand img{display:block;width:145px;height:52px;object-fit:contain}
+.fa-scouting .scout-technical{color:var(--fa-navy);font-size:14px;font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.fa-scouting .scout-topbar #ligas-proyecto{margin:0;padding:0;border:0;background:transparent;flex:1;justify-content:flex-end}
+.fa-scouting .scout-topbar #ligas-proyecto select{max-width:100%;color:var(--fa-navy);border-color:var(--fa-border)}
+.fa-scouting .scout-navband{background:var(--fa-navy);color:white;border-block-start:3px solid var(--fa-yellow)}
+.fa-scouting #scoutingNavigation{gap:6px 20px;min-block-size:48px}
+.fa-scouting #scoutingNavigation a{padding-inline:3px;white-space:nowrap;font-size:14px}
+.fa-scouting #scoutingNavigation a[aria-current=page]{color:var(--fa-yellow)}
+.fa-scouting main.fa-frame{padding-block:16px}
+.fa-scouting .scout-title{display:flex;align-items:center;justify-content:space-between;gap:14px;border:0;border-inline-start:5px solid var(--fa-yellow);background:linear-gradient(103deg,var(--fa-navy),var(--fa-navy-secondary));border-radius:var(--fa-radius);padding:13px var(--fa-gap);margin:0}
+.fa-scouting .scout-kicker{font-size:12px;font-weight:700;letter-spacing:.06em;color:#d5e0f0;unicode-bidi:isolate}
+.fa-scouting .scout-title h1{font-weight:700;line-height:1.2;font-size:clamp(25px,2.5vw,36px);margin:3px 0}
+.fa-scouting .scout-title p{font-size:14px;margin:2px 0 0;color:#e7eef9}
+.fa-scouting .scout-context{border:1px solid #ffffff55;border-radius:9px;padding:8px 14px;text-align:end;flex:none}
+.fa-scouting .scout-context :is(small,strong){display:block}
+.fa-scouting .scout-context small{color:#e7eef9;font-size:11px}
+.fa-scouting .scout-context strong{color:var(--fa-yellow);font-variant-numeric:tabular-nums}
+.fa-scouting .fa360-current-players{
+  --icp-primary:var(--fa-navy-secondary);--icp-navy:var(--fa-text);
+  margin:var(--fa-gap) 0;padding:var(--fa-gap);border-color:var(--fa-border);
+  border-radius:var(--fa-radius);box-shadow:none;min-width:0;
+  scroll-margin-block-start:14px
+}
+.fa-scouting .icp-heading h2{font-size:clamp(20px,1.8vw,27px);margin-block:4px}
+.fa-scouting .icp-heading p{margin-block:5px}
+.fa-scouting :is(.icp-status,.icp-dates,.icp-collection-switch){margin-block:10px}
+.fa-scouting .icp-dates>div{background:var(--fa-canvas);border-color:var(--fa-border);padding:8px 12px;min-width:0;overflow-wrap:anywhere}
+.fa-scouting .icp-controls label{font-weight:700;color:var(--fa-secondary)}
+.fa-scouting :is(.icp-controls input,.icp-controls select){margin-top:0;border-color:#c1cede}
+.fa-scouting .fa360-current-players .icp-refresh:hover,.fa-scouting .fa360-current-players .icp-report-open:hover{background:var(--fa-navy);border-color:var(--fa-navy)}
+.fa-scouting .icp-scatter-dot{fill:var(--fa-navy-secondary)}
+.fa-scouting .icp-comparison{background:var(--fa-canvas);border-color:var(--fa-border)}
+.fa-scouting .icp-reading-card,.fa-scouting .icp-scatter{border-color:var(--fa-border)}
+.fa-scouting .hub-section{margin-block:var(--fa-gap)}
+.fa-scouting .hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:var(--fa-gap)}
+.fa-scouting .hub-grid .card{display:flex;flex-direction:column;gap:7px;border-color:var(--fa-border);border-block-start:3px solid var(--fa-yellow);border-radius:var(--fa-radius);box-shadow:none;padding:var(--fa-gap);min-width:0;overflow-wrap:anywhere}
+.fa-scouting .hub-grid .card.private{border-block-start-color:var(--fa-navy-secondary)}
+.fa-scouting .hub-grid .tag{align-self:flex-start;font-size:11px}
+.fa-scouting .hub-grid a{display:inline-flex;align-items:center;min-height:44px;color:var(--fa-navy-secondary);font-weight:700}
+.fa-scouting .hub-grid h2,.fa-scouting .hub-grid h3{margin:0;font-size:clamp(17px,1.3vw,21px)}
+.fa-scouting .hub-grid p{margin:0;font-size:14px;color:var(--fa-secondary)}
+.fa-scouting .scout-disclosure{margin-block:var(--fa-gap);background:white;border:1px solid var(--fa-border);border-radius:var(--fa-radius);padding-inline:var(--fa-gap)}
+.fa-scouting .scout-disclosure>summary{cursor:pointer;font-weight:700;color:var(--fa-navy);padding-block:14px;min-block-size:44px}
+.fa-scouting .scout-disclosure[open]{padding-block-end:var(--fa-gap)}
+.fa-scouting .scout-disclosure .hub-section{margin-block:8px var(--fa-gap)}
+.fa-scouting .scout-disclosure .panel{box-shadow:none;border-color:var(--fa-border);margin:8px 0 0}
+.fa-scouting .hub-section .kpis{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.fa-scouting :is(.icp-chosen,.icp-selection-status,.icp-pager,.icp-table-scroll){min-width:0}
+.fa-scouting .icp-table-scroll{max-width:100%}
+@media(max-width:900px){
+  .fa-scouting .scout-topbar{flex-wrap:wrap}
+  .fa-scouting .scout-topbar #ligas-proyecto{order:3;flex-basis:100%;justify-content:flex-start}
+  .fa-scouting #scoutingNavigation{gap:1px 13px}
+}
+@media(max-width:650px){
+  .fa-scouting .scout-topbar{gap:4px}
+  .fa-scouting .scout-brand img{width:120px;height:44px}
+  .fa-scouting .scout-topbar #ligas-proyecto{gap:4px 8px;font-size:12px}
+  .fa-scouting #scoutingNavigation a{font-size:13px;min-block-size:44px}
+  .fa-scouting main.fa-frame{padding-block:12px}
+  .fa-scouting .scout-context{display:none} /* The season remains in the heading. */
+  .fa-scouting .scout-title{padding:10px 12px}
+  .fa-scouting .icp-heading{display:flex;flex-wrap:wrap;gap:4px}
+  .fa-scouting .icp-refresh{margin:2px 0}
+  .fa-scouting .icp-dates{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .fa-scouting .icp-dates>div:last-child{grid-column:1/-1}
+  .fa-scouting .icp-dates>div{padding:7px 8px}
+  .fa-scouting .icp-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:340px){.fa-scouting .icp-controls{grid-template-columns:1fr}}
+@media print{.fa-scouting .scout-header,.fa-scouting .scout-disclosure{display:none!important}.fa-scouting main.fa-frame{padding:0}.fa-scouting .fa360-current-players{padding:0;border:0}}
