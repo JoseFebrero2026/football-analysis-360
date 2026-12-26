@@ -178,13 +178,33 @@ test('CSU16 · vídeo local aislado, decisión compartida y desconexión al camb
   await wait('!document.querySelector("video").seeking');
   await evaluate('document.querySelector("#stop").click()');
   assert.match(await evaluate('document.querySelector("#notice").textContent'),/0:00:12/);
+  // This synthetic file only covers the full window if its origin is correct.
+  await evaluate('document.querySelector("#aligned").click()');
+  assert.ok(await evaluate('document.querySelector("#same").disabled && document.querySelector("#localJump").disabled'));
+  const origin=val=>evaluate('document.querySelector("#offset").value="'+val+'";document.querySelector("#offset").dispatchEvent(new Event("input"))');
+  await origin('0:20:60');
+  assert.equal(await evaluate('document.querySelector("#offset").getAttribute("aria-invalid")'),'true');
+  await origin('0:20:00');
+  assert.match(await evaluate('document.querySelector("#localTimes").textContent'),/0:02:02.*0:02:30/);
+  // Chromium requires a user gesture to start playback, as in the ABP player.
+  await send("Runtime.evaluate",{expression:'document.querySelector("#localJump").click()',userGesture:true});
+  await wait('document.querySelector("video").currentTime>=122 && !document.querySelector("video").paused');
+  await evaluate('document.querySelector("video").currentTime=151');
+  await wait('document.querySelector("video").currentTime===150 && document.querySelector("video").paused');
+  assert.ok(await evaluate('document.querySelector("#review").value==="pending" && document.querySelector("#review option[value=yes]").disabled'));
+  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:840,deviceScaleFactor:1,mobile:true});
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+  await send('Emulation.setDeviceMetricsOverride',{width:1152,height:850,deviceScaleFactor:1,mobile:false});
   await evaluate('document.querySelector("#viewing").value="full";document.querySelector("#viewing").dispatchEvent(new Event("change"))');
   await evaluate('document.querySelector("#review").value="no";document.querySelector("#review").dispatchEvent(new Event("change"))');
   assert.equal(await evaluate('localStorage.getItem("fa360.isl.26-27.review.194653-4")'),'no');
   await evaluate('document.querySelector("#forward").click()');
   assert.ok(await evaluate('document.querySelector("video").src.startsWith("blob:")&&document.querySelector("#play").disabled'));
+  assert.ok(await evaluate('document.querySelector("#aligned").checked && document.querySelector("#offset").value==="0:20:00"'));
   await evaluate('document.querySelector("#game").selectedIndex=0;document.querySelector("#game").dispatchEvent(new Event("change"))');
   assert.equal(await evaluate('document.querySelectorAll("video[src],iframe").length'),0);
+  assert.ok(await evaluate('!document.querySelector("#aligned").checked && document.querySelector("#offset").value==="0:00:00" && document.querySelector("#localPanel").hidden'));
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:840,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
  });
@@ -251,7 +271,7 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('filter','anchor');await change('game','194651');
   assert.equal(await evaluate('document.querySelector("#event").value'),'194651-38');
   assert.match(await evaluate('document.querySelector("#cue").textContent'),/33:36.*1:04:55.*34:53/);
-  assert.equal(await evaluate('document.querySelector("#broadcast").href'),'https://www.youtube.com/watch?v=Ay1gYmJoFMk&t=3895s');
+  assert.equal(await evaluate('document.querySelector("#broadcast").href'),'https://www.youtube.com/watch?v=Ay1gYmJoFMk&t=3974s');
   await change('filter','stills');await change('game','194653');
   assert.match(await evaluate('document.querySelector("#preview").textContent'),/previas.*0:22:13.*banda/);
   assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
@@ -266,10 +286,10 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   assert.match(await evaluate('document.querySelector("#preview").textContent'),/oculta el reloj/);
   await change('game','194641');
   assert.equal(await evaluate('document.querySelector("#game").value'),'194641');
-  assert.equal(await evaluate('document.querySelector("#broadcast").href.includes("&t=")'),false);
+  assert.match(await evaluate('document.querySelector("#broadcast").href'),/DdsyDa5Tils&t=3952s$/);
   assert.equal(await evaluate('document.querySelector("#reference").hidden && !document.querySelector("#preview").hidden'),true);
   assert.equal(await evaluate('document.querySelectorAll("#marks button").length'),2);
-  assert.match(await evaluate('document.querySelector("#marks bdi").textContent'),/1:05:49/);
+  assert.match(await evaluate('document.querySelector("#marks bdi").textContent'),/1:05:52/);
   await evaluate('document.querySelector("#broadcast").addEventListener("click",e=>e.preventDefault(),{once:true});document.querySelector("#broadcast").click();document.querySelector("#marks button:last-child").click()');
   assert.equal(await evaluate('document.querySelector("#event").value'),'194641-66');
   assert.ok(await evaluate('document.querySelector("#broadcast").hidden&&!document.querySelector("#reopen").hidden'));
@@ -368,5 +388,34 @@ test('Revisión · evita reabrir señales tras volver a la ficha y mantiene sepa
   assert.equal(await evaluate('document.querySelector("#narration").hidden'),true);
   assert.equal(await evaluate('document.querySelector("#review").value'),"pending");
   assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+ });
+});
+
+test('Revisión · ampliar la cola de una emisión no vuelve a abrirla ni cambia el club, la jugada o la fase',{skip:!chrome,timeout:60000},async()=>{
+ await withPage('revision-isl.html?event=194638-5&filter=cross&lang=es',async({evaluate,wait,send})=>{
+  await wait('document.querySelector("#event")?.value==="194638-5"');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate('document.querySelector("#matchQueue").hidden'),false);
+  assert.match(await evaluate('document.querySelector("#matchQueue").textContent'),/· 5$/);
+  assert.match(await evaluate('document.querySelector("#broadcast").href'),/r7fCiGAMU3w&t=2088s$/);
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+  await evaluate('document.querySelector("#broadcast").addEventListener("click",e=>e.preventDefault(),{once:true});document.querySelector("#broadcast").click();document.querySelector("#matchQueue").click()');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"open");
+  assert.equal(await evaluate('document.querySelector("#event").value'),"194638-5");
+  assert.ok(await evaluate('document.querySelector("#matchQueue").hidden'));
+  assert.equal(await evaluate('document.querySelectorAll("#marks button").length'),5);
+  await evaluate('document.querySelector("#marks button:nth-child(4)").click()');
+  assert.equal(await evaluate('document.querySelector("#event").value'),"194638-92");
+  assert.ok(await evaluate('document.querySelector("#broadcast").hidden'));
+  assert.equal(await evaluate('document.querySelector("#review").value'),"pending");
+  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+ });
+ await withPage('revision-isl.html?club=1874&phase=attack&event=194638-5&filter=priority&lang=es',async({evaluate,wait})=>{
+  await wait('document.querySelector("#event")?.value==="194638-5"');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"priority");
+  assert.equal(await evaluate('document.querySelector("#event").options.length'),2);
+  await evaluate('document.querySelector("#matchQueue").click()');
+  assert.deepEqual(await evaluate('["club","phase","filter","event"].map(x=>document.getElementById(x).value)'),["1874","attack","open","194638-5"]);
+  assert.equal(await evaluate('document.querySelector("#event").options.length'),3);
  });
 });

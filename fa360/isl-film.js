@@ -1,5 +1,6 @@
+import {localTarget,originSeconds} from './isl-review-local.js?v=2';
 import {alternatives} from './isl-review-editions.js?v=2';
-import {narration} from './isl-review-narration.js?v=1';
+import {narration} from './isl-review-narration.js?v=3';
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=4';
@@ -45,6 +46,7 @@ function state(r){
 const observations=setupNotes(t);
 const filters={
  all:['Todas|All|Toutes|Alle|الكل',()=>true],
+ priority:['Salidas prioritarias por verificar|Priority breaks to check|Contres prioritaires à vérifier|Vorrangig zu prüfende Konter|هجمات ذات أولوية للمراجعة',r=>narration(r)?.priority&&state(r)==='pending'],
  narrated:['Con referencia de narración|Commentary cues|Repères du commentaire|Kommentarmarken|علامات التعليق',r=>!!narration(r)],
  cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
  finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
@@ -86,19 +88,58 @@ for(const [id,s] of Object.entries({pending:'Pendiente|Pending|En attente|Offen|
  review.add(new Option(t(s),id));
 
 let rows=[],current,url,begin=null,limit=null,cut=null,timer;
+const aligned=$('#aligned'),offset=$('#offset'),jump=$('#localJump');
+const localLabels={
+ commentary:'Ver fragmento de narración|Play commentary window|Lire le passage commenté|Kommentarausschnitt abspielen|عرض مقطع التعليق',
+ previous:'Ver acción anterior|Play preceding action|Voir l’action précédente|Vorige Aktion ansehen|عرض اللقطة السابقة',
+ still:'Ir a la vista previa|Jump to preview time|Aller au repère visuel|Zur Vorschaumarke|الانتقال إلى وقت المعاينة'
+};
+label('#offsetLabel','Inicio del archivo en la emisión (h:mm:ss)|File start in broadcast (h:mm:ss)|Début du fichier dans la diffusion (h:mm:ss)|Dateibeginn in der Übertragung (h:mm:ss)|بداية الملف في البث (h:mm:ss)');
+function mapping(){
+ const origin=originSeconds(offset.value);
+ return aligned.checked&&url?localTarget(current,current.edition,origin,v.duration):null;
+}
+function showLocal(){
+ $('#localPanel').hidden=!url;
+ $('#mapping').hidden=!aligned.checked;
+ // A fragment must never inherit the absolute seek of a complete recording.
+ same.disabled=aligned.checked;
+ if(!url)return;
+ $('#confirmFeed').textContent=t('Mi archivo usa esta emisión en inglés, completa o recortada|My file uses this English feed, full or excerpt|Mon fichier reprend cette diffusion anglaise, complète ou partielle|Meine Datei stammt aus dieser englischen Übertragung, vollständig oder als Ausschnitt|ملفي من هذا البث الإنجليزي كاملاً أو مقطعاً')+' · '+current.edition;
+ const target=mapping(),invalid=originSeconds(offset.value)===null;
+ offset.setAttribute('aria-invalid',String(invalid));
+ jump.disabled=!target;
+ jump.textContent=target?t(localLabels[target.kind]):t('Ir a la jugada|Go to action|Voir l’action|Zur Szene|الانتقال إلى اللقطة');
+ $('#localTimes').textContent=target?'≈ '+stamp(target.start)+(target.end===undefined?'':' – '+stamp(target.end)):'';
+ $('#localHelp').textContent=t(invalid?'Introduce h:mm:ss, por ejemplo 0:20:00.|Enter h:mm:ss, e.g. 0:20:00.|Saisir h:mm:ss, ex. 0:20:00.|h:mm:ss eingeben, z. B. 0:20:00.|أدخل h:mm:ss مثل 0:20:00.':
+  !target?'Sin referencia utilizable en este archivo. Revisa el inicio o marca el corte a mano.|No usable cue in this file. Check the start or mark manually.|Repère indisponible. Vérifiez le début ou marquez manuellement.|Keine passende Marke. Start prüfen oder manuell markieren.|لا توجد علامة متاحة. تحقق من البداية أو حدد يدوياً.':
+  'Tiempo orientativo en el archivo. Comprueba la jugada completa antes de decidir.|Approximate file time. Watch the entire play before deciding.|Temps indicatif du fichier. Vérifiez toute l’action avant de décider.|Ungefähre Dateizeit. Vor der Entscheidung die ganze Szene prüfen.|وقت تقريبي في الملف. راجع اللقطة كاملة قبل القرار.');
+}
+aligned.onchange=()=>{same.checked=false;reset();controls()};
+offset.oninput=()=>{reset();controls()};
+jump.onclick=()=>{
+ const target=mapping();
+ if(!target)return;
+ reset();
+ if(target.end===undefined){v.currentTime=target.start;return}
+ begin=target.start;cut=target.end;play.disabled=false;
+ notice.textContent=stamp(begin)+' – '+stamp(cut);
+ play.click();
+};
 function reset(){
  clearTimeout(timer);limit=null;begin=cut=null;$('#stop').disabled=true;v.pause();play.disabled=true;notice.textContent='';
 }
 function release(){
- reset();same.checked=false;seek.disabled=mark.disabled=slow.disabled=$('#remove').disabled=true;
+ reset();aligned.checked=false;offset.value='0:00:00';same.checked=false;seek.disabled=mark.disabled=slow.disabled=$('#remove').disabled=true;
  v.removeAttribute('src');v.load();v.hidden=true;$('#empty').hidden=false;
  if(url)URL.revokeObjectURL(url);
- url=null;file.value='';slow.textContent='½ ×';
+ url=null;file.value='';slow.textContent='½ ×';showLocal();
 }
 function controls(){
  const loaded=!!url&&Number.isFinite(v.duration)&&v.duration>0;
+ showLocal();
  mark.disabled=slow.disabled=!loaded;
- seek.disabled=!(loaded&&same.checked&&(current?.cue?current.cue.times[1]<=v.duration:current?.anchor?.start<v.duration));
+ seek.disabled=!(loaded&&!aligned.checked&&same.checked&&(current?.cue?current.cue.times[1]<=v.duration:current?.anchor?.start<v.duration));
 }
 function enforce(){
  clearTimeout(timer);
@@ -204,6 +245,17 @@ function editionChoices(r,resolved){
  }
 }
 function guide(r,group){
+ // Offer the rest of the pending actions for this feed without opening a
+ // second tab. Keep the club and perspective chosen by the analyst.
+ const expand=$('#matchQueue');
+ const pending=rows.filter(x=>x.match===r.match&&x.edition===r.edition&&inScope(x)&&state(x)==='pending');
+ expand.hidden=!pending.includes(r)||!pending.some(x=>!group.includes(x));
+ expand.textContent=t('Ver pendientes de esta emisión|Show pending actions on this feed|Afficher les actions en attente sur cette diffusion|Offene Szenen dieser Übertragung anzeigen|عرض اللقطات المعلقة في هذا البث')+' · '+pending.length;
+ expand.onclick=()=>{
+  if(expand.hidden)return;
+  refresh(r.key,'open');
+  $('#marks button[aria-current=true]')?.focus();
+ };
  const marks=$('#marks');
  marks.replaceChildren();
  const options=group.filter(x=>x.edition===r.edition&&!linkedFinish(x));
@@ -226,7 +278,8 @@ function guide(r,group){
 function paint(r){
  if(!r)return;
  if(current?.match!==r.match)$('#editions').open=false;
- if(current?.match!==r.match&&url)release();else reset();
+ if(url&&(current?.match!==r.match||current.edition!==r.edition))release();
+ else if(current?.key!==r.key)reset();
  current=r;
  const ctx=reviewContext(r);
  const group=rows.filter(x=>inScope(x)&&x.match===r.match&&filters[filter.value][1](x));
