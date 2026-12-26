@@ -12,6 +12,11 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  const {actions}=await import("../fa360/abp-library.js");
  const {matches}=require("../data/verified/isl-advanced-spatial-2026-12-16.json");
  const ends=Object.fromEntries(actions(matches,"496","FromCorner","for").filter(r=>r.times).map(r=>[r.key,r.times[1]]));
+ // The 22 December fixture is later than the spatial archive's cutoff.
+ const {cornerIntervals}=await import("../fa360/isl-intervals-dec22.js");
+ for(const [id,,eventNo,team,,,end] of cornerIntervals){
+  if(team==="496")ends[id+"-isl"+eventNo]=end;
+ }
  await evaluate("window.cornerEnds="+JSON.stringify(ends)+";true");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
@@ -70,7 +75,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 
 },`window.loaded=[];window.jumps=[];window.YT={Player:class {
- constructor(host,options){window.frameSrc=host.src;window.shotClock=Number(new URL(host.src).searchParams.get("start"));window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>{window.shotClock=window.cornerEnds[document.querySelector("article.current").id];this.events.onStateChange({target:this,data:0})};queueMicrotask(()=>this.events.onReady({target:this}))}
+ constructor(host,options){window.frameSrc=host.src;window.shotClock=Number(new URL(host.src).searchParams.get("start"));window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>{const id=document.querySelector("article.current").id;window.shotClock=window.cornerEnds[id];if(!Number.isFinite(window.shotClock))throw Error("Falta el segundo final de "+id);this.events.onStateChange({target:this,data:0})};queueMicrotask(()=>this.events.onReady({target:this}))}
  seekTo(t,allow){window.jumps.push([t,allow]);window.shotClock=t}
  mute(){window.mutedFirst=true}
  getPlayerState(){return -1}
