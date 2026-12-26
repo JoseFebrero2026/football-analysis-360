@@ -250,6 +250,8 @@ test('ISL · 107 jugadas en 49 partidos con alternativa, sin copiar el reloj de 
    feeds.set(id,row.match);
    if(row.key==='194640-50'&&id==='R6Rj00R4Mcs'){
     assert.equal(url.searchParams.get('t'),'4109s');assert.deepEqual(marks,[4109,4121,4133,4144]);
+   }else if(row.key==='194653-4'&&id==='eyp-0lqcYeE'){
+    assert.equal(url.searchParams.get('t'),'1313s');assert.deepEqual(marks,[1313,1322,1331,1339]);
    }else{assert.equal(url.searchParams.has('t'),false);assert.deepEqual(marks,[])}
   }
  }

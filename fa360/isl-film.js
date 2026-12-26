@@ -1,4 +1,4 @@
-import {alternatives} from './isl-review-editions.js?v=1';
+import {alternatives} from './isl-review-editions.js?v=2';
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=4';
@@ -234,6 +234,10 @@ function paint(r){
   const address=new URL(location.href);
   address.searchParams.set('event',r.key);
   if(club.value==='all')address.searchParams.delete('club');else address.searchParams.set('club',club.value);
+  for(const control of [phase,filter]){
+   if(control.value==='all')address.searchParams.delete(control.id);
+   else address.searchParams.set(control.id,control.value);
+  }
   history.replaceState(null,'',address);
  }catch{}
  $('#back').disabled=event.selectedIndex===0;$('#forward').disabled=event.selectedIndex===group.length-1;
@@ -293,11 +297,11 @@ function paint(r){
  }
  controls();
 }
-function refresh(preferred){
+function refresh(preferred,mode=filter.value||'all'){
  const pool=rows.filter(inScope);
  const pending=pool.filter(filters.open[1]).length;
  $('#progress').textContent=pending+' / '+pool.length+' · '+t(filters.open[0]);
- const mode=filter.value||'all';
+
  filter.replaceChildren(...Object.entries(filters).map(([id,[title,fn]])=>{
   const n=pool.filter(fn).length,o=new Option(t(title)+' · '+n,id);o.disabled=!n;return o;
  }));
@@ -353,7 +357,15 @@ try{
  for(const [id,name] of [...names].sort((a,b)=>a[1].localeCompare(b[1])))club.add(new Option(name,id));
  const requested=query.get('club'),item=rows.find(r=>r.key===query.get('event'));
  if(names.has(requested)&&(!item||Object.hasOwn(item.clubs,requested)))club.value=requested;
- setClub();refresh(query.get('event'));
+ setClub();
+ // Restore the review list after returning from a broadcast on mobile.
+ // The explicit event takes priority over stale or incompatible filters.
+ const side=query.get('phase'),mode=query.get('filter');
+ if(!phase.disabled&&[...phase.options].some(o=>o.value===side&&!o.disabled)){
+  phase.value=side;
+  if(item&&!inScope(item))phase.value='all';
+ }
+ refresh(item?.key,Object.hasOwn(filters,mode)&&(!item||filters[mode][1](item))?mode:'all');
 }catch{
  document.querySelector('main').textContent=t('No se pudo cargar el registro ISL|Unable to load ISL log|Registre ISL indisponible|ISL-Daten fehlen|تعذر تحميل سجل الدوري');
 }

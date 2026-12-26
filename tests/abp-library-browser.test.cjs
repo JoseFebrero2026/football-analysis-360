@@ -491,3 +491,34 @@ window.YT={Player:class {
  seekTo(t){window.reads=0;window.jumps.push(t);window.clock=t}
  playVideo(){} pauseVideo(){} destroy(){}
 }}`));
+
+test("Videoteca · retomar tras una espera conserva la emisión y no salta la jugada",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa&scope=IND_1_super-league_105bcfa4a8697e84fa18",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("article .one").length===3');
+ await evaluate('document.querySelector("#play").click()');
+ await wait('window.ready===true');
+ await evaluate('document.querySelector("#next").click();window.shift=5000');
+ await wait('!document.querySelector("#retryClip").hidden');
+ await evaluate('window.signal(0);window.signal(3)');
+ await wait('!document.querySelector("#retryClip").hidden');
+ assert.equal(await evaluate('window.reloads'),0);
+ assert.deepEqual(await evaluate('window.jumps'),[4636]);
+ await evaluate('document.querySelector("#retryClip").click()');
+ await wait('window.reads>=3');
+ assert.deepEqual(await evaluate('window.jumps'),[4636,4636]);
+ assert.equal(await evaluate('window.instances'),1);
+ assert.equal(await evaluate('document.querySelector("#retryClip").hidden'),true);
+ await evaluate('window.clock=4667');
+ await wait('document.querySelector("#status").textContent==="Fin de la acción."');
+ assert.equal(await evaluate('window.reloads'),0);
+},offlineISL+`
+window.jumps=[];window.instances=window.reloads=window.shift=0;window.clock=2075;
+const realNow=Date.now;Date.now=()=>realNow()+window.shift;
+const later=window.setTimeout.bind(window);window.setTimeout=(f,d,...args)=>later(f,d===9000?180:d,...args);
+window.YT={Player:class {
+ constructor(frame,opts){window.instances++;frame.removeAttribute("src");window.signal=data=>opts.events.onStateChange({target:this,data});queueMicrotask(()=>{opts.events.onReady({target:this});window.ready=true})}
+ getPlayerState(){return 1}
+ getCurrentTime(){window.reads++;return window.clock}
+ seekTo(t){window.reads=0;window.jumps.push(t);if(window.jumps.length>1)window.clock=t}
+ loadVideoById(){window.reloads++}
+ playVideo(){} pauseVideo(){} destroy(){}
+}}`));

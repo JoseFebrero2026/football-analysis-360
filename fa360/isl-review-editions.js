@@ -59,9 +59,10 @@ export function alternatives(row){
  if(!source||source[0]!==row.edition)return [];
  return source.slice(1).flatMap((id,index)=>{
   if(!id||!/^[\w-]{11}$/.test(id)||id===row.edition)return [];
-  // These hover labels belong only to the second English Delhi feed.
+  // Each preview belongs to one action and one specific broadcast.
   // They bracket a search window, not the instant of contact.
-  const marks=row.key==='194640-50'&&id==='R6Rj00R4Mcs'?[4109,4121,4133,4144]:[];
+  const marks=row.key==='194640-50'&&id==='R6Rj00R4Mcs'?[4109,4121,4133,4144]:
+   row.key==='194653-4'&&id==='eyp-0lqcYeE'?[1313,1322,1331,1339]:[];
   const href='https://www.youtube.com/watch?v='+id+(marks.length?'&t='+marks[0]+'s':'');
   return [{id,kind:['hi','vertical','other'][index],href,marks}];
  });
