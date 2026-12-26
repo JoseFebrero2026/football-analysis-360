@@ -69,7 +69,7 @@ function displayTime(n){return Number(n.toFixed(1)).toLocaleString("es-ES")+" s"
 
 const clock=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 let timer,watch;
-let queue=[],pos=-1,player,api,generation=0;
+let queue=[],pos=-1,player,jumpInPlayer,api,generation=0;
 function youtube(){
  if(window.YT?.Player)return Promise.resolve();
  if(!api)api=new Promise((resolve,reject)=>{
@@ -84,7 +84,7 @@ function stop(){
  clearTimeout(timer);clearInterval(watch);$("direct").hidden=true;
  $("mark").hidden=true;$("mark").onclick=null;
  const video=$("screen").querySelector("video");if(video)video.pause();
- generation++;player?.destroy?.();player=null;pos=-1;
+ jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
  $("screen").replaceChildren();$("source").hidden=true;$("source").removeAttribute("href");$("copySource").replaceChildren();
  $("prev").disabled=$("next").disabled=true;
  $("status").textContent="";
@@ -179,6 +179,7 @@ function localPlay(i,sequence,token,existing=null){
 async function play(i,automatic=true,sequence=false){
  if(!queue[i]||(presentation&&!queue[i].local))return;
  for(const open of document.querySelectorAll("#cornerArchive details[open]"))open.open=false;
+ if(automatic&&!queue[i].local&&$("reuse").checked&&jumpInPlayer?.(i,sequence))return;
  stop();select(i);
  const token=generation;
  if(queue[i].local){localPlay(i,sequence,token);return}
@@ -209,7 +210,7 @@ async function play(i,automatic=true,sequence=false){
   started=false;clearTimeout(timer);clearInterval(watch);
   if(!sequence||pos+1>=queue.length){
    if(sequence)updateResume(null);
-   finished=true;generation++;player=null;p.destroy();$("screen").replaceChildren();$("direct").hidden=true;
+   finished=true;generation++;jumpInPlayer=null;player=null;p.destroy();$("screen").replaceChildren();$("direct").hidden=true;
    $("status").textContent=sequence?"Fin de la selección.":"Fin de la acción.";return
   }
   if(queue[pos+1].local){play(pos+1,true,true);return}
@@ -260,6 +261,25 @@ async function play(i,automatic=true,sequence=false){
    onReady:e=>{
      if(!current())return;
      const p=e.target,state=p.getPlayerState();
+     // Keep the active embed for user-selected clips from the same broadcast.
+     // A seek may not trigger a new PLAYING event when already playing.
+     jumpInPlayer=(index,continuous)=>{
+      const target=queue[index];
+      if(!current()||finished||!started||seeking||pos===index||
+         queue[pos].video!==target.video||typeof p.seekTo!=="function")return false;
+      try{
+       if(![1,2].includes(p.getPlayerState()))return false;
+       if(p.getVideoData && p.getVideoData()?.video_id!==target.video)return false;
+       sequence=continuous;
+       select(index);
+       frame.title=fixture(target.match)+" · "+label(target);
+       started=false;seeking=target;monitor();
+       p.seekTo(target.times[0],true);p.playVideo();
+       if(p.getPlayerState()===1)stateChanged({target:p,data:1});
+       $("screen").scrollIntoView({block:"center"});
+       return true;
+      }catch{return false}
+     };
      // A spectator may already have pressed Play while the API was loading.
      if(state===1){if(!started)stateChanged({target:p,data:1});return}
      if(state===2||state===3||started)return;

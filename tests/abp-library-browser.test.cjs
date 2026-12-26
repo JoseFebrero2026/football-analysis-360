@@ -440,3 +440,29 @@ test("Videoteca · la protección local pasa a partidos completos y la activaci�
  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"0"}))');
  assert.equal(await evaluate('document.querySelector("#localOnly").getAttribute("aria-pressed")'),"true");
 },offlineISL));
+
+test("Videoteca · siguiente y anterior conservan el reproductor del partido y el límite del corte",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?view=goals&team=FC+Goa&scope=IND_1_super-league_105bcfa4a8697e84fa18",async({evaluate,wait})=>{
+ await wait('document.querySelectorAll("article .one").length===3');
+ await evaluate('document.querySelector("#play").click()');
+ await wait("window.ready===true");
+ await evaluate('document.querySelector("#next").click()');
+ await wait('window.jumps.length===1');
+ assert.equal(await evaluate('window.jumps[0]'),4636);
+ await wait('window.reads>=3');
+ await evaluate('document.querySelector("#prev").click()');
+ await wait('window.jumps.length===2');
+ assert.equal(await evaluate('window.jumps[1]'),2075);
+ assert.equal(await evaluate('window.instances'),1);
+ await wait('window.reads>=3');
+ await evaluate('window.clock=2105');
+ await wait('document.getElementById("status").textContent==="Fin de la acción."');
+ assert.equal(await evaluate('document.querySelectorAll("#screen iframe").length'),0);
+},offlineISL+`
+window.jumps=[];window.instances=0;window.clock=2075;window.reads=0;
+window.YT={Player:class {
+ constructor(frame,opts){window.instances++;frame.removeAttribute("src");queueMicrotask(()=>{opts.events.onReady({target:this});window.ready=true})}
+ getPlayerState(){return 1}
+ getCurrentTime(){window.reads++;return window.clock}
+ seekTo(t){window.reads=0;window.jumps.push(t);window.clock=t}
+ playVideo(){} pauseVideo(){} destroy(){}
+}}`));
