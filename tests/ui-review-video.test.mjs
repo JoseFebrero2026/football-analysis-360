@@ -120,7 +120,7 @@ test('ISL · faltas al portero y centros previos conservan la decisión pendient
  }
  assert.equal(foulDetail(rows.find(r=>r.key==='194643-84')).player,'Gaurav Bora');
  const data=reviewExport(rows,r=>linkedFinish(r)?'finish':r.key==='194641-37'?'no':'pending',
-  r=>r===jackson||linkedFinish(r)?{control:'duel'}:{});
+  r=>r===jackson||linkedFinish(r)?{control:'duel'}:r.key==='194641-37'?{viewing:'full'}:{});
  assert.equal(data.events.length,2);
  assert.deepEqual(data.events.find(e=>e.id===jackson.key),{id:'194679-52',match:'194679',matchSeconds:2152,candidateTeam:'496',opponent:'1499',verdict:'pending',notes:{control:'duel'}});
 });
@@ -179,4 +179,53 @@ test('ISL · las vistas previas pertenecen a la misma edición y mantienen la du
   assert.equal(description.split('|').filter(Boolean).length,5);
   assert(labels.length>1&&labels.every((n,i)=>Number.isInteger(n)&&n>=0&&(!i||labels[i-1]<n)));
  }
+});
+
+import {reviewKey,observationKey,canDecide,readLocalVerdict,writeLocalVerdict,resetVerdictForViewingChange,reviewStorageChanged} from '../fa360/isl-review-state.js';
+test('ISL · misma regla de veredictos locales, sin revivir decisiones antiguas',()=>{
+ const row=rows.find(r=>r.key==='194679-52'),map=new Map();
+ const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const review=reviewKey(row),observation=observationKey(row);
+ assert.ok(reviewStorageChanged(review)&&reviewStorageChanged(observation)&&reviewStorageChanged(null));
+ assert.equal(reviewStorageChanged('other'),false);
+ for(const viewing of ['','ad','buffer','stills','partial','unknown']){
+  storage.setItem(observation,JSON.stringify({viewing}));
+  for(const verdict of ['yes','no']){
+   storage.setItem(review,verdict); // legacy verdict made without the full sequence
+   assert.equal(canDecide(row,storage),false);
+   assert.equal(readLocalVerdict(row,storage),'pending');
+   assert.equal(writeLocalVerdict(row,verdict,storage),false);
+  }
+  resetVerdictForViewingChange(row,'full',storage);
+  storage.setItem(observation,JSON.stringify({viewing:'full'}));
+  assert.equal(readLocalVerdict(row,storage),'pending');
+ }
+ storage.setItem(observation,JSON.stringify({viewing:'full'}));
+ for(const verdict of ['yes','no']){
+  assert.equal(writeLocalVerdict(row,verdict,storage),true);
+  assert.equal(readLocalVerdict(row,storage),verdict);
+ }
+ resetVerdictForViewingChange(row,'partial',storage);
+ storage.setItem(observation,JSON.stringify({viewing:'partial'}));
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ assert.equal(storage.getItem(review),'pending');
+ assert.equal(writeLocalVerdict(row,'pending',storage),true);
+ storage.setItem(observation,'malformed');
+ storage.setItem(review,'yes');
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ assert.equal(writeLocalVerdict(row,'yes',storage),false);
+ map.delete(observation);
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ const broken={getItem(){throw Error('unavailable')},setItem(){throw Error('unavailable')}};
+ assert.equal(readLocalVerdict(row,broken),'pending');
+ assert.equal(writeLocalVerdict(row,'yes',broken),false);
+});
+test('ISL · exportar excluye un veredicto previo sin secuencia completa',()=>{
+ const row=rows.find(r=>r.key==='194679-52');
+ for(const viewing of ['ad','buffer','stills','partial','']){
+  const report=reviewExport([row],()=> 'yes',()=>({viewing}));
+  assert.equal(report.events[0].verdict,'pending');
+ }
+ assert.equal(reviewExport([row],()=> 'no',()=>({})).events.length,0);
+ assert.equal(reviewExport([row],()=> 'no',()=>({viewing:'full'})).events[0].verdict,'no');
 });
