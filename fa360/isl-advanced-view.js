@@ -48,17 +48,18 @@ function periods(preferred,day){
 }
 periods(params.get('range'),params.get('matchDate'));
 clubSelect.onchange=()=>{periods(['1','3','5'].includes(period.value)?period.value:'all');draw()};
-function draw(){
+function draw(fromLeague=false){
+ const current=new URLSearchParams(location.search);
  const lang=document.documentElement.lang, fmt=(n,d=0)=>n.toLocaleString(lang,{minimumFractionDigits:d,maximumFractionDigits:d});
- const [role,shape,venue,min,metric]=['pos','shape','venue','min','metric'].map(id=>{const v=$(id).value;params.set(id,v);return v});
+ const [role,shape,venue,min,metric]=['pos','shape','venue','min','metric'].map(id=>{const v=$(id).value;current.set(id,v);return v});
  const club=clubSelect.value,opponent=rivalSelect.value,range=period.value;
  const index=names.indexOf(data.clubs[club]),day=data.matches[range]?.date||null;
- for(const key of ['clubId','opponent','range','matchDate'])params.delete(key);
- if(index>=0)params.set('clubId',clubIds[index]);
- if(opponent)params.set('opponent',opponent);
- if(day&&club)params.set('matchDate',day);else if(range!=='all')params.set('range',range);
- params.set('lang',lang);history.replaceState(null,'','?'+params);
- window.dispatchEvent(new CustomEvent('fa360-context',{detail:{index,range,day}}));
+ for(const key of ['clubId','opponent','range','matchDate'])if(fromLeague!==true||!['clubId','range'].includes(key))current.delete(key);
+ if(fromLeague!==true&&index>=0)current.set('clubId',clubIds[index]);
+ if(opponent)current.set('opponent',opponent);
+ if(fromLeague!==true){if(day&&club)current.set('matchDate',day);else if(range!=='all')current.set('range',range);}
+ current.set('lang',lang);history.replaceState(null,'','?'+current+location.hash);
+ if(fromLeague!==true)window.dispatchEvent(new CustomEvent('fa360-context',{detail:{index,range,day}}));
  const last=['1','3','5'].includes(range)?new Set([...period.options].filter(o=>data.matches[o.value]).slice(0,+range).map(o=>o.value)):null;
  const group=new Map();
  for(const g of all){
@@ -96,4 +97,7 @@ $('pos').onchange=()=>{
  draw();
 };
 for(const id of ['shape','venue','min','metric'])$(id).onchange=draw;
+addEventListener('fa360-context',e=>{const d=e.detail||{};if(d.origin!=='leagueAnalytics')return;
+ clubSelect.value=clubs.find(([,name])=>name===d.name)?.[0]||'';periods(d.range);draw(true);
+});
 addEventListener('fa360-language',draw);draw();
