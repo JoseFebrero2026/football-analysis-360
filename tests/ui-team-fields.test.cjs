@@ -16,10 +16,35 @@ test('CSU16 · seis campos integrados, cambio de club, filtros y ampliación',{s
   await change('.fr-tools select:nth-child(4)','yellow');
   assert.ok(await evaluate('document.querySelectorAll(".fr-list .fr-card").length>0'));
   await change('.fr-tools select:nth-child(4)','all');
-  await change('.fr-list select','yes');
-  assert.equal(await evaluate('document.querySelectorAll(".fr-list article[data-review=yes]").length'),1);
+  const eventKey=await evaluate('new URL(document.querySelector(".fr-list article:has(select) a[href*=revision-isl]").href).searchParams.get("event")');
+  assert.ok(eventKey);
+  const observationKey='fa360.isl.26-27.observation.'+eventKey,reviewKey='fa360.isl.26-27.review.'+eventKey;
+  const put=(key,value)=>evaluate('(()=>{const k='+JSON.stringify(key)+',v='+JSON.stringify(value)+';localStorage.setItem(k,v);window.dispatchEvent(new StorageEvent("storage",{key:k,newValue:v}))})()');
+  const select='.fr-list article:has(a[href*="event='+eventKey+'"]) select';
+  const rowStatus='document.querySelector('+JSON.stringify(select)+')?.closest("article")?.dataset.review';
+  const yesDisabled='document.querySelector('+JSON.stringify(select+' option[value=yes]')+')?.disabled';
+  const noDisabled='document.querySelector('+JSON.stringify(select+' option[value=no]')+')?.disabled';
+  for(const viewing of ['', 'ad', 'buffer', 'stills', 'partial']){
+   await put(observationKey,JSON.stringify({viewing}));
+   await put(reviewKey,'yes'); // Legacy verdict must not enter local counts.
+   assert.equal(await evaluate(rowStatus),'pending');
+   assert.equal(await evaluate(yesDisabled),true);
+   assert.equal(await evaluate(noDisabled),true);
+   for(const verdict of ['yes','no']){
+    await change(select,verdict);
+    assert.equal(await evaluate(rowStatus),'pending');
+   }
+  }
+  await put(reviewKey,'pending');
+  await put(observationKey,JSON.stringify({viewing:'full'}));
+  assert.equal(await evaluate(yesDisabled),false);
+  await change(select,'yes');
+  assert.equal(await evaluate(rowStatus),'yes');
+  // The other route reports interrupted playback. The tactics view immediately reopens the pending state.
+  await put(observationKey,JSON.stringify({viewing:'buffer'}));
+  assert.equal(await evaluate(rowStatus),'pending');
+  await put(reviewKey,'pending');
   await fs.mkdir('warehouse-qa',{recursive:true});
-  await change('.fr-list article[data-review=yes] select','pending');
   await evaluate('document.querySelector(".fr-list [data-review=src] button").click()');
   assert.equal(await evaluate('document.querySelectorAll(".fr-preview svg>circle").length'),2);
   assert.match(await evaluate('document.querySelector(".fr-list [data-review=src] a[href*=partidos-isl]").href'),/scope=194665.*view=full/);
@@ -250,11 +275,22 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   assert.ok(await evaluate('document.querySelector("#broadcast").hidden&&!document.querySelector("#reopen").hidden'));
   await evaluate('document.querySelector("#reopen").click()');
   assert.equal(await evaluate('document.querySelector("#broadcast").hidden'),false);
-  for(const v of ['ad','buffer','partial','stills']){
+  for(const v of ['ad','buffer','partial','stills','']){
    await change('viewing',v);
-   await change('review','yes');
+   await evaluate('localStorage.setItem("fa360.isl.26-27.review.194641-66","yes"); window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.26-27.review.194641-66",newValue:"yes"}))');
    assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
-   assert.ok(await evaluate('document.querySelector("#review option[value=yes]").disabled'));
+   for(const verdict of ['yes','no']){
+    await change('review',verdict);
+    assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
+    assert.ok(await evaluate('document.querySelector("#review option[value='+verdict+']").disabled'));
+   }
+   await change('viewing','full');
+   // Previous verdict is not revived when the user marks the full sequence.
+   assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
+   await change('review','no');
+   assert.equal(await evaluate('document.querySelector("#review").value'),'no');
+   await change('viewing','partial');
+   assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
   }
   await change('viewing','ad');
   await change('filter','interrupted');
