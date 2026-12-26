@@ -228,7 +228,14 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('viewing','stills');await change('outcome','unclear');
   const vis=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
   await fs.writeFile('warehouse-qa/csu16-guide.png',Buffer.from(vis.data,'base64'));
-  await change('filter','manual');
+  await change('filter','manual');await change('game','194638');
+  assert.equal(await evaluate('document.querySelector("#event").value'),'194638-5');
+  assert.match(await evaluate('document.querySelector("#preview").textContent'),/previas.*0:34:43.*Dorsal 8/);
+  assert.equal(await evaluate('document.querySelector("#reference").hidden'),true);
+  await change('game','194640');
+  assert.match(await evaluate('document.querySelector("#preview").textContent'),/oculta el reloj/);
+  await change('game','194641');
+  assert.equal(await evaluate('document.querySelector("#game").value'),'194641');
   assert.equal(await evaluate('document.querySelector("#broadcast").href.includes("&t=")'),false);
   assert.equal(await evaluate('document.querySelector("#reference").hidden && document.querySelector("#preview").hidden'),true);
   assert.equal(await evaluate('document.querySelector("#viewing").value'),'');
