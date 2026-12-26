@@ -1,8 +1,9 @@
-import {logContext} from './isl-review-log.js?v=2';
+import {logContext} from './isl-review-log.js?v=3';
 const mb='https://kolkatafootball.com/indian_super_league_2026-27/isl_mohunbagan_2026-27.html';
 const eb='https://www.kolkatafootball.com/indian_super_league_2026-27/isl_eastbengal_2026-27.html';
 // The scope of a source is deliberately narrow. A foul, save or cross is not a verified counter.
 const evidence={
+ '194679-52':['https://www.daijiworld.com/news/newsDisplay?newsID=1337559','rebound','Eid · Bob Jackson'],
  '194689-119':[mb,'crossShot','Dražić → Manvir Singh · Akash Mishra','https://scoretab.in/football/match/17212474'],
  '194638-5':[mb,'keeper','Zeljković → Gurmeet Singh'],
  '194640-50':[mb,'disagreement','Dražić / Mehtab Singh → Figueira','https://promatch24.com/match/1683823/'],
@@ -18,6 +19,9 @@ const evidence={
  '194643-84':[eb,'priorSave','Dani Ramírez · Abdul Kadir']
 };
 const labels={
+ rebound:'Parada y rechace según la crónica. Salida por comprobar|Report describes a save and rebound. Check for a break|Arrêt et rebond selon le compte rendu. Sortie à vérifier|Bericht nennt Parade und Abpraller. Konter prüfen|يذكر التقرير تصدياً وكرة مرتدة. تحقق من الانطلاق',
+ unknown:'Falta recibida|Player fouled|Faute subie|Gefoulter Spieler|تعرض لمخالفة',
+ goalkeeper:'Falta sobre el portero en campo propio|Goalkeeper fouled in own half|Faute sur le gardien dans son camp|Foul am Torwart in eigener Hälfte|مخالفة على الحارس في نصف ملعبه',
  conflict:'Las fuentes discrepan sobre quién recibió la falta|Sources disagree on the player fouled|Désaccord sur la victime de la faute|Widerspruch zum gefoulten Spieler|اختلاف حول اللاعب المتضرر',
  own:'Falta recibida en campo propio|Fouled in own half|Faute subie dans son camp|Foul in eigener Hälfte erhalten|تعرض لمخالفة في نصف ملعبه',
  opp:'Falta recibida en campo rival|Fouled in attacking half|Faute subie dans le camp adverse|Foul in gegnerischer Hälfte erhalten|تعرض لمخالفة في نصف ملعب الخصم',
@@ -34,8 +38,9 @@ const labels={
 export function foulDetail(r){
  const pair=logContext[r.key]?.foul;
  if(!pair||r.end[2]!=='Foul'||r.team!==pair[2]||1+Math.floor(r.end[3]/60)!==pair[1])return null;
- const [id,minute,club,player,zone]=pair;
- return {url:'https://scoretab.in/football/match/'+id,player,zone,club,minute,label:labels[zone],conflict:r.key==='194654-118'};
+ const [id,minute,club,player,zone,keeper]=pair;
+ const url=id==='kerala'?evidence[r.key][0]:'https://scoretab.in/football/match/'+id;
+ return {url,player,zone,club,minute,keeper,label:labels[keeper&&zone==='own'?'goalkeeper':zone],conflict:r.key==='194654-118'};
 }
 export function report(r){
  const entry=evidence[r.key];
@@ -52,10 +57,10 @@ export function linkedFinish(r){
   r.next[2]==='Blocked Shot'&&r.next[3]===3799;
 }
 export function reviewContext(r){
- const {restart,between=[]}=logContext[r.key]||{};
+ const {restart,delivery,between=[]}=logContext[r.key]||{};
  const gap=r.end[3]-r.previous[3];
  const category=linkedFinish(r)?'finish':r.end[2]==='Cross'?'cross':'foul';
- return {category,restart,between,gap,short:category==='foul'&&gap>0&&gap<=3,
+ return {category,restart,delivery,between,gap,short:category==='foul'&&gap>0&&gap<=3,
   after:r.next&&!r.next[5]?r.next[3]-r.end[3]:null,
   setPiece:r.previous[2]==='Corner'||!!restart,
   stopped:between.some(e=>e[2]==='Substitution'),report:report(r)};

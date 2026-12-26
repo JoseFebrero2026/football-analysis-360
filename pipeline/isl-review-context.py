@@ -1,5 +1,6 @@
 """Run with the ISL v10.1 zip. Reconcile all non-shot pairs against the original match logs."""
 from pathlib import Path
+from collections import Counter
 import gzip, json, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
     doc = json.loads(gzip.decompress(z.read('state.json.gz')))
@@ -28,10 +29,11 @@ def active(match,club,pid,prior):
                 present=False
         if e['event'] in ('Red Card','Second Yellow Card') and e['offensive_player']['player_id']==pid:
             present=False
-    return present
+    return player if present else None
 
 result={}
 seen=set()
+received=Counter()
 for f in batch['matches']:
     events=feed[f['id']]
     for row in f['reviews']:
@@ -49,16 +51,30 @@ for f in batch['matches']:
             ref,minute,club,offender,target,name,recipient,zone=sources[key]
             assert last['event']=='Foul' and last['offensive_player']['player_id']==offender
             assert clock(last)//60+1==minute and club==row['team'] and str(last['team_id'])!=club
-            assert active(f['id'],club,target,events[:i])
+            receiver=active(f['id'],club,target,events[:i])
+            assert receiver
+            # Season totals or a restart taker cannot identify a recipient. Use the
+            # per-match total only as an upper bound on the editorial crosswalk.
+            group=(f['id'],club,target)
+            received[group]+=1
+            assert received[group]<=receiver['events']['fouls_suffered'],key
             assert active(f['id'],str(last['team_id']),offender,events[:i])
-            assert zone in ('own','opp','right') and ref>0 and name and recipient
-            data['foul']=[ref,minute,club,recipient,zone]
+            assert name and recipient
+            if ref=='kerala':
+                assert key=='194653-4' and zone=='unknown'
+            else:
+                assert zone in ('own','opp','right') and isinstance(ref,int) and ref>0
+            data['foul']=[ref,minute,club,recipient,zone,receiver['is_goalkeeper']]
         if i>=2:
             prior=events[i-2]
             if (prior['event'] in ('Corner','Free Kick','Throw-In','Goal Kick') and
                 prior['status_id']==first['status_id'] and prior['team_id']==first['team_id'] and
                 not prior['time']['additional_minutes'] and 0<=clock(first)-clock(prior)<=15):
                 data['restart']=item(prior)
+            if (prior['event']=='Cross' and first['event'] in ('On Target','Off Target','Blocked Shot')
+                and prior['status_id']==first['status_id'] and prior['team_id']==first['team_id']
+                and not prior['time']['additional_minutes'] and 0<=clock(first)-clock(prior)<=15):
+                data['delivery']=item(prior)
         intervening=[]
         for action in events[i+1:]:
             assert action['status_id']==last['status_id'] and clock(action)>=clock(last)

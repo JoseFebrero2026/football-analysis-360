@@ -1,4 +1,5 @@
-import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=2';
+import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=3';
+import {setupNotes} from './isl-review-notes.js?v=1';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
@@ -39,11 +40,13 @@ function state(r){
  try{const tag=localStorage.getItem(key(r));if(['yes','no'].includes(tag))return tag}catch{}
  return 'pending';
 }
+const observations=setupNotes(t);
 const filters={
  all:['Todas|All|Toutes|Alle|الكل',()=>true],
  cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
  finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
  press:['Con referencia escrita|Written evidence|Source écrite|Schriftliche Quelle|مرجع مكتوب',r=>!!reviewContext(r).report],
+ keeper:['Faltas sobre porteros|Goalkeeper fouls suffered|Fautes sur gardien|Fouls am Torwart|مخالفات على الحراس',r=>{const f=foulDetail(r);return f?.keeper&&!f.conflict}],
  recipient:['Quién recibe la falta|Player fouled|Joueur touché|Gefoulter Spieler|اللاعب المتضرر',r=>{const f=foulDetail(r);return f&&!f.conflict}],
  short:['Falta a 1–3 s|Foul within 1–3 s|Faute à 1–3 s|Foul nach 1–3 s|مخالفة بعد ١–٣ ث',r=>reviewContext(r).short],
  set:['Reanudación previa|Previous restart|Reprise précédente|Voriger Standard|استئناف سابق',r=>reviewContext(r).setPiece],
@@ -128,6 +131,7 @@ function paint(r){
  const resolved=linkedFinish(r);
  review.hidden=$('#reviewLabel').hidden=$('#note').hidden=resolved;
  review.value=state(r);
+ observations.show(r,resolved);
  reviewPitch($('#pitch'),r,club.value==='all'?r.team:club.value,t);
  const proof=$('#proof');proof.hidden=!ctx.report;proof.replaceChildren();
  if(ctx.report){
@@ -149,11 +153,11 @@ function paint(r){
  $('#back').disabled=event.selectedIndex===0;$('#forward').disabled=event.selectedIndex===group.length-1;
  $('#pair').textContent=pair(r);
  const list=$('#timeline');list.replaceChildren();
- for(const e of [ctx.restart,r.previous,r.end,...ctx.between,r.next].filter(Boolean)){
+ for(const e of [ctx.delivery,ctx.restart,r.previous,r.end,...ctx.between,r.next].filter(Boolean)){
   const li=document.createElement('li'),clock=document.createElement('time'),body=document.createElement('div'),club=document.createElement('span');
   clock.textContent=e===r.next&&e[5]?Math.floor(e[3]/60)+'+'+e[5]+'′':time(e[3]);
   if(e===r.end)li.className='focus';
-  if(e===ctx.restart||ctx.between.includes(e))li.className='extra';
+  if(e===ctx.delivery||e===ctx.restart||ctx.between.includes(e))li.className='extra';
   const prefix=e===r.previous?'1 · ':e===r.end?'2 · ':'';
   body.textContent=prefix+t(kind[e[2]])+(e[4]?' · '+e[4]:'');
   if(e===r.end||e===r.next&&ctx.after!==null){
@@ -168,6 +172,7 @@ function paint(r){
  const advice=resolved?'El centro acaba en remate. Falta comprobar si hubo contraataque.|The cross led to a shot. Was it a counter?|Le centre aboutit à un tir. Était-ce un contre ?|Flanke mit Abschluss. War es ein Konter?|انتهت العرضية بتسديدة. هل كانت هجمة مرتدة؟':
   r.key==='194664-28'?'Acta 20:59 y videoteca 22′. Sin enlace automático hasta identificar el lanzamiento.|Clock 20:59 vs 22′ label. No automatic match.|Horloge 20:59 et repère 22′. Pas de lien automatique.|Uhr 20:59 und Marke 22′. Keine automatische Zuordnung.|الساعة 20:59 والعنوان 22′. لا ربط تلقائي.':
   r.key==='194653-4'?'Korou progresa y Bhutia corta la acción. ¿Hubo recuperación tras el córner o empezó otra posesión?|Korou advances before Bhutia fouls. Did it start at the corner or in a new possession?|Korou avance, Bhutia intervient. Sortie après le corner ou autre possession ?|Korou geht vor, Bhutia foult. Nach der Ecke oder neuer Ballbesitz?|تقدم كورو وتدخل بوتيا. هل بدأت الهجمة بعد الركنية أم في استحواذ جديد؟':
+  foulDetail(r)?.keeper?'¿El portero llegó a controlar y lanzar la transición o se pitó la falta durante la disputa?|Did the keeper control and start a break, or was the foul during the duel?|Le gardien a-t-il lancé le contre ou la faute survient-elle dans le duel ?|Konnte der Torwart einen Konter einleiten oder fiel der Pfiff im Zweikampf?|هل سيطر الحارس وبدأ الهجمة أم وقعت المخالفة أثناء الصراع؟':
   ctx.short?'Solo 1–3 s entre eventos. ¿Hubo control y salida o fue una disputa por el balón?|Only 1–3 s between events. Control and break or a duel?|Seulement 1–3 s. Contrôle et départ ou duel ?|Nur 1–3 s. Ballkontrolle und Konter oder Zweikampf?|١–٣ ث فقط. هل تحكم الفريق وانطلق أم كان صراعاً على الكرة؟':
   r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
  $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
@@ -215,7 +220,12 @@ review.onchange=()=>{
  catch{review.value=state(current);notice.textContent=t('No se pudo guardar|Could not save|Échec de sauvegarde|Speichern fehlgeschlagen|تعذر الحفظ');return}
  refresh(current.key);
 };
-window.addEventListener('storage',e=>{if(current&&e.key?.startsWith('fa360.isl.26-27.review.'))refresh(current.key)});
+window.addEventListener('storage',e=>{
+ if(!current)return;
+ if(e.key===null||e.key.startsWith('fa360.isl.26-27.review.'))refresh(current.key);
+ else if(e.key===observations.key(current))observations.show(current,linkedFinish(current));
+});
+$('#export').onclick=()=>observations.download(rows,state);
 try{
  const data=await fetch('./data/verified/isl-review-index-2026-12-26.json?v=2').then(r=>r.json());
  rows=data.rows;

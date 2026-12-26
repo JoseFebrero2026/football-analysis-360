@@ -53,3 +53,13 @@ li.extra time{color:#465c70;font-size:14px}
 @media(max-width:600px){#club,#phase{flex-basis:100%}.screen{aspect-ratio:auto}#empty{padding:10px}#pitch svg{height:134px}}
 
 [hidden]{display:none!important}
+#observations{min-width:0;margin:14px 0;border:1px solid #c4d6db;background:#f4f9fa;border-radius:12px;padding:12px}
+#observations legend{font-weight:700;color:#124b59;padding:0 6px}
+#choices{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#choices label{min-width:0;font-size:14px;font-weight:650}
+#choices select{display:block;width:100%;font-weight:400;margin-top:5px}
+#choices label:last-child{grid-column:1/-1}
+#saved{display:block;color:#126054;font-size:14px}
+#saved:not(:empty){margin-top:8px}
+#export{color:#124b59}
+@media(max-width:960px){#choices{grid-template-columns:1fr}}

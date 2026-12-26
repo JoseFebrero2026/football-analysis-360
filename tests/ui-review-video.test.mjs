@@ -50,7 +50,7 @@ test('ISL · separar el remate documentado de la fase, sin retirar los demás ce
  assert.equal(linkedFinish({...closed[0],next:null}),false);
  assert.equal(rows.filter(r=>reviewContext(r).category==='cross').length,5);
  assert.equal(rows.filter(r=>reviewContext(r).category==='foul').length,102);
- assert.equal(rows.filter(report).length,53);
+ assert.equal(rows.filter(report).length,57);
  for(const row of rows.filter(report)){
   const ref=report(row);
   assert.equal(ref.label.split('|').length,5);
@@ -83,15 +83,15 @@ import {foulDetail} from '../fa360/isl-review-evidence.js';
 test('ISL · contrastar el receptor de la falta sin confundirlo con quien saca el tiro libre',()=>{
  const sources=JSON.parse(readFileSync(new URL('../data/verified/isl-foul-sources-2026-12-26.json',import.meta.url)));
  const pairs=rows.filter(foulDetail);
- assert.equal(pairs.length,44);
- assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,43);
+ assert.equal(pairs.length,52);
+ assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,51);
  for(const r of pairs){
   const [ref,minute,club,offender,target,,recipient,zone]=sources[r.key],f=foulDetail(r);
   assert.equal(r.end[2],'Foul');
   assert.notEqual(offender,target);
   assert.equal(club,r.team);
   assert.equal(minute,Math.floor(r.end[3]/60)+1);
-  assert.deepEqual([f.player,f.zone,f.url],[recipient,zone,'https://scoretab.in/football/match/'+ref]);
+  assert.deepEqual([f.player,f.zone,f.url],[recipient,zone,ref==='kerala'?'https://keralablastersfc.in/match-report-cfc-vs-kbfc/':'https://scoretab.in/football/match/'+ref]);
   assert.equal(foulDetail({...r,team:r.end[1]}),null);
  }
  const row=key=>rows.find(r=>r.key===key);
@@ -100,4 +100,24 @@ test('ISL · contrastar el receptor de la falta sin confundirlo con quien saca e
  assert.equal(report(row('194654-118')).scope,'conflict');
  assert.equal(foulDetail(row('194689-140')).player,'Liston Colaço');
  assert.equal(row('194664-28').cue,undefined);
+});
+import {reviewExport} from '../fa360/isl-review-notes.js';
+test('ISL · faltas al portero y centros previos conservan la decisión pendiente',()=>{
+ const keepers=rows.filter(r=>foulDetail(r)?.keeper&&!foulDetail(r).conflict);
+ assert.deepEqual(keepers.map(r=>r.key).sort(),['194637-112','194637-118','194641-37','194658-5','194664-28','194679-52','194692-157']);
+ assert(keepers.every(r=>!linkedFinish(r)&&foulDetail(r).zone==='own'));
+ const jackson=keepers.find(r=>r.key==='194679-52');
+ assert.equal(report(jackson).scope,'rebound');
+ assert.deepEqual(reviewContext(jackson).delivery,[50,'1499','Cross',2145,'Rahul KP']);
+ assert.equal(reviewContext(jackson).gap,3);
+ assert.equal(rows.filter(r=>reviewContext(r).delivery).length,5);
+ for(const r of rows){
+  const cross=reviewContext(r).delivery;
+  if(cross)assert(cross[1]===r.previous[1]&&cross[3]<=r.previous[3]&&r.previous[3]-cross[3]<=15);
+ }
+ assert.equal(foulDetail(rows.find(r=>r.key==='194643-84')).player,'Gaurav Bora');
+ const data=reviewExport(rows,r=>linkedFinish(r)?'finish':r.key==='194641-37'?'no':'pending',
+  r=>r===jackson||linkedFinish(r)?{control:'duel'}:{});
+ assert.equal(data.events.length,2);
+ assert.deepEqual(data.events.find(e=>e.id===jackson.key),{id:'194679-52',match:'194679',matchSeconds:2152,candidateTeam:'496',opponent:'1499',verdict:'pending',notes:{control:'duel'}});
 });
