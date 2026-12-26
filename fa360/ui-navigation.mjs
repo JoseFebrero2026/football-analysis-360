@@ -23,7 +23,7 @@ export const islAreas = Object.freeze([
   area('scouting','./scouting.html',
     ['Scouting','Scouting','Recrutement','Scouting','استكشاف المواهب']),
   area('analytics','./analitica-avanzada.html',
-    ['Analítica avanzada','Advanced analytics','Analyse avancée','Erweiterte Analyse','التحليلات المتقدمة'])
+    ['Analítica avanzada','Advanced analytics','Analyses avancées','Erweiterte Analyse','التحليلات المتقدمة'])
 ]);
 const analysisLabels = [
   ['Análisis de competición','Competition analysis','Analyse de la compétition','Wettbewerbsanalyse','تحليل البطولة'],

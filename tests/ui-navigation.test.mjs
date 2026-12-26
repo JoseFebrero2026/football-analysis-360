@@ -69,3 +69,8 @@ test('CSU16 · 13 clubes y seis módulos mantienen liga, muestra, idiomas e iden
   }
  }
 });
+test('CSU16 · rótulo francés coherente en portada, navegación y analítica',()=>{
+ const title=navigation({...opts,lang:'fr'}).find(x=>x.key==='analytics').text;
+ assert.equal(title,'Analyses avancées');
+ assert.ok(read('fa360/isl-league-analytics-view.mjs').includes('|'+title+'|'));
+});

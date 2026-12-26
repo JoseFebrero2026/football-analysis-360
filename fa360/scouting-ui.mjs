@@ -1,6 +1,6 @@
 // CSU16 / #209: scoped presentation only on top of the authoritative shared workspace.
 // The common header/navigation/context and the data component are owned by their shared modules.
-import {languages} from './ui-navigation.mjs?v=209j';
+import {languages} from './ui-navigation.mjs?v=210a';
 const copy={
   examples:['Estudios y ejemplos de FC Goa','FC Goa studies and examples','Études et exemples du FC Goa','Studien und Beispiele des FC Goa','دراسات وأمثلة نادي غوا'],
   otherTools:['Más herramientas','More tools','Autres outils','Weitere Werkzeuge','أدوات إضافية'],

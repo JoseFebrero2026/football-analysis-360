@@ -123,3 +123,27 @@ for(const [area,route,ready] of [
   });
  });
 }
+
+test('CSU16 · siglas durante la carga, error de escudo e imagen disponible',{skip:!chrome,timeout:40000},async()=>{
+ await withPage('presentacion-csu14.html',async({evaluate,wait})=>{
+  await wait('document.querySelectorAll(".fa-clubs .fa-badge").length===13');
+  const values=await evaluate(`(async()=>{
+   const {clubCrest}=await import(new URL('./fa360/isl-crest.js?v=1',location.href).href);
+   const original=document.createElement.bind(document);
+   let image;
+   try{
+    document.createElement=(tag,...args)=>{
+     if(tag==='img'){image=original(tag);Object.defineProperty(image,'src',{value:'',writable:true});return image}
+     return original(tag,...args);
+    };
+    const c=clubCrest('Churchill Brothers SC'),before=c.textContent;
+    image.dispatchEvent(new Event('error'));
+    const d=clubCrest('Sporting Club Delhi'),fallback=d.textContent;
+    Object.defineProperty(image,'naturalWidth',{value:50});
+    image.dispatchEvent(new Event('load'));
+    return [before,c.textContent,fallback,d.querySelector('img')===image];
+   }finally{document.createElement=original}
+  })()`);
+  assert.deepEqual(values,['CB','CB','SD',true]);
+ });
+});

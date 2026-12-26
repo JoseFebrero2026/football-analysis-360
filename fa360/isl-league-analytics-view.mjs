@@ -1,4 +1,5 @@
-import {languages} from './ui-navigation.mjs?v=209j';
+import {clubCrest} from './isl-crest.js?v=1';
+import {languages} from './ui-navigation.mjs?v=210a';
 import {clubs,leagueRows,median,ranking,scatterRows} from './isl-league-analytics.mjs';
 const league='IND_1_super-league',season='2026/27';
 const $=id=>document.getElementById(id);
@@ -6,7 +7,7 @@ const lang=()=>document.documentElement.lang.split('-')[0];
 const t=s=>s.split('|')[Math.max(0,languages.indexOf(lang()))]||s.split('|')[0];
 const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
 const msg={
- title:'Analítica avanzada|Advanced analytics|Analyse avancée|Erweiterte Analyse|التحليلات المتقدمة',
+ title:'Analítica avanzada|Advanced analytics|Analyses avancées|Erweiterte Analyse|التحليلات المتقدمة',
  filterClub:'Equipo destacado|Highlight club|Club sélectionné|Verein hervorheben|تمييز النادي',
  rival:'Rival|Opponent|Adversaire|Gegner|الخصم',
  venue:'Localía|Venue|Lieu|Spielort|المكان',
@@ -56,11 +57,9 @@ if(Object.hasOwn(tabs,params.get('focus')))state.tab=params.get('focus');
 if(['1','3','5'].includes(params.get('range')))state.range=params.get('range');
 for(const k of ['venue','range'])if((k==='venue'?['','home','away']:['all','5','3','1']).includes(params.get('team'+k)))state[k]=params.get('team'+k);
 function crest(id){
- const name=clubs[id],theme=window.FA360ClubTheme?.identify(league,name==='Churchill Brothers SC'?'Churchill Brothers':name);
- const el=make('span',name.split(' ').slice(0,2).map(a=>a[0]).join(''));
- el.setAttribute('aria-hidden','true');
- if(theme?.crest){const img=make('img',undefined,'analytics-crest');img.alt='';img.src=theme.crest;img.onerror=()=>img.replaceWith(el);return img}
- return el;
+ const badge=clubCrest(clubs[id]);
+ badge.classList.add('analytics-crest');
+ return badge;
 }
 function fill(id,values,value){
  const select=$(id);select.replaceChildren(...values.map(([key,name])=>new Option(name,key)));select.value=value;

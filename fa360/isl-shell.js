@@ -1,6 +1,7 @@
+import {clubCrest as crest} from './isl-crest.js?v=1';
 import {clubs,clubIds,pilotName,regulations,leagueOverview,fromReports} from './isl-summary.js?v=209d';
 import {cities,localTime,fixtures,scheduleSource,scheduleChecked} from './isl-calendar.js';
-import {mountNavigation,languages} from './ui-navigation.mjs?v=209j';
+import {mountNavigation,languages} from './ui-navigation.mjs?v=210a';
 const home=document.getElementById('funciones-principales');
 const league='IND_1_super-league',season='2026/27';
 const one=selector=>document.querySelector(selector);
@@ -32,16 +33,6 @@ function seasonPicker(){
  return select;
 }
 const short=['Bengaluru','Chennaiyin','Churchill','East Bengal','Goa','Inter Kashi','Kerala','Mohun Bagan','Mumbai City','NorthEast','Odisha','Punjab','SC Delhi'];
-function crest(name){
- const theme=window.FA360ClubTheme?.identify(league,name==='Churchill Brothers SC'?'Churchill Brothers':name);
- const spot=make('span',name.slice(0,2).toUpperCase(),'fa-badge');
- if(theme?.crest){
-  const img=make('img');img.alt='';img.decoding='async';
-  img.onerror=()=>spot.textContent=name.slice(0,2).toUpperCase();
-  spot.replaceChildren(img);img.src=theme.crest;
- }
- return spot;
-}
 const teams=one('#currentClub');
 const nav=home||one('header nav');
 const params=new URLSearchParams(location.search);

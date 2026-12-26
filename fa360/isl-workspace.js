@@ -1,5 +1,5 @@
 // One ISL menu. Context lives in the route so a fresh visit can start with all clubs.
-import {mountNavigation,languages} from './ui-navigation.mjs?v=209j';
+import {mountNavigation,languages} from './ui-navigation.mjs?v=210a';
 import {clubs,clubIds,pilotName} from './isl-summary.js?v=209d';
 const league='IND_1_super-league',season='2026/27';
 const areaNames={'estadisticas-isl':'competition','piloto-isl':'teams','directorio-jugadores':'players',
