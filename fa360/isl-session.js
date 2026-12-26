@@ -1,0 +1,69 @@
+import {browserTools} from './isl-browser.js?v=1';
+import {narration} from './isl-review-narration.js?v=3';
+const $=id=>document.getElementById(id);
+const time=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
+const stamp=n=>Math.floor(n/3600)+':'+time(n%3600);
+export function clips(data){
+ if(data.season!=='2026/27')throw Error('Temporada incorrecta');
+ return data.rows.flatMap(r=>{
+  const ref=narration(r);
+  if(!ref||!Number.isInteger(ref.start)||!Number.isInteger(ref.end)||ref.start<0||
+   ref.end<=ref.start||ref.end-ref.start>30||!/^[-\w]{11}$/.test(r.edition))return [];
+  const {date,key,edition:video,clubs}=r,home={name:clubs[r.home]},away={name:clubs[r.away]};
+  return [{key,video,match:{id:r.match,date,home,away},times:[ref.start,ref.end],pair:home.name+' – '+away.name,
+   description:time(r.previous[3])+' – '+time(r.end[3]),leagueTeam:clubs[r.team],
+   priority:ref.priority,goa:Object.hasOwn(clubs,'496'),question:ref.question.split('|')[0]}];
+ }).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.video.localeCompare(b.video)||a.times[0]-b.times[0]);
+}
+export function prepare(data,query,play,stop,paused){
+ const all=clips(data),queue=[],type=$('type');
+ if(!all.length)throw Error('Sin referencias');
+ let index=0;
+ function select(i){
+  const row=queue[i];index=i;
+  $('summary').textContent='JUGADA '+(i+1)+' / '+queue.length+'   ·   '+row.match.date;
+  $('pair').textContent=row.pair;
+  $('times').textContent='Partido '+row.description+'  ·  Emisión ≈ '+row.times.map(stamp).join(' – ');
+  $('question').textContent=row.question;
+  $('local').href='./revision-isl.html?filter=narrated&event='+row.key;
+  $('local').hidden=false;
+  const url=new URL('sesion-isl.html',location.href);
+  url.searchParams.set('event',row.key);
+  if(type.value!=='all')url.searchParams.set('group',type.value);
+  history.replaceState(null,'',url);
+  $('browser').replaceChildren(browserTools(url));
+  $('one').disabled=$('play').disabled=false;
+  $('prev').disabled=i===0;$('next').disabled=i===queue.length-1;
+  Array.from($('clips').children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)));
+  const active=$('clips').children[i];
+  if($('clips').clientHeight<$('clips').scrollHeight)
+   $('clips').scrollTop=active.offsetTop-$('clips').children[0].offsetTop;
+ }
+ function render(key){
+  stop();
+  queue.splice(0,queue.length,...all.filter(r=>type.value==='all'||r[type.value]===true));
+  $('clips').replaceChildren(...queue.map((r,i)=>{
+   const b=document.createElement('button'),s=document.createElement('span');
+   b.textContent=r.pair;
+   s.textContent=r.description+'  ·  '+(r.times[1]-r.times[0])+' s'+(r.priority?'  ·  Prioritaria':'');
+   b.append(s);
+   // Selecting a row alone must never start a remote video.
+   b.onclick=()=>{if(i!==index){if(!paused(queue[i]))stop();else{$('source').hidden=true;$('source').removeAttribute('href');$('status').textContent='Pulsa Ver en línea para ir al nuevo corte.'}select(i)}$('one').focus()};
+   return b;
+  }));
+  select(Math.max(0,queue.findIndex(r=>r.key===key)));
+ }
+ for(const opt of type.options)opt.textContent+=' · '+all.filter(r=>opt.value==='all'||r[opt.value]===true).length;
+ const key=query.get('event'),group=query.get('group');
+ if(key&&!all.some(r=>r.key===key))throw Error('Jugada desconocida');
+ if(['goa','priority'].includes(group)&&(!key||all.find(r=>r.key===key)[group]))type.value=group;
+ type.onchange=()=>render(queue[index].key);
+ $('play').onclick=()=>play(index,true);$('one').onclick=()=>play(index,false);
+ $('prev').onclick=()=>play(index-1,false);$('next').onclick=()=>play(index+1,false);
+ render(key);
+ return {queue,select,lock(){
+  $('status').textContent='Reproducción detenida. Se ha activado el modo local en otra pestaña.';
+  $('one').disabled=$('play').disabled=$('next').disabled=$('prev').disabled=true;
+  $('clips').hidden=true;type.disabled=true;
+ }};
+}

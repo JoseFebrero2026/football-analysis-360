@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Revisión de vídeo ISL · FOOTBALL ANALYSIS 360°</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.42 system-ui,sans-serif;color:#112b40;background:#eef3f5}header{background:#0c2137;color:#fff;border-bottom:4px solid #ffd35f}header div,main{max-width:1160px;margin:auto;padding:18px}
+header b{color:#ffd35f}header span{float:right}main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}
+section,aside{padding:18px;background:white;border-radius:14px;min-width:0}button,a,select{font:inherit;font-weight:650;color:#124b59;min-height:44px;padding:10px 13px;border:0;background:#e5eff1;border-radius:8px;text-decoration:none;cursor:pointer}
+button:hover,a:hover{box-shadow:inset 0 0 0 2px #258595}button:disabled{opacity:.45;cursor:default}a{display:inline-flex;align-items:center}h1{font-size:clamp(20px,2.3vw,28px);line-height:1.2;margin:7px 0}
+#now,small,#status,#summary{color:#355e67;font-weight:650;font-size:14px}#times{font-variant-numeric:tabular-nums;font-weight:750;color:#124b59}#question{min-height:3em}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+#screen:not(:empty){aspect-ratio:16/9;min-height:202px;background:#0c2137}iframe{border:0;height:100%;width:100%;display:block}
+#clips{max-height:70vh;overflow:auto;overscroll-behavior:contain}#clips button{width:100%;text-align:left;background:white;margin:3px 0;border:1px solid #dce5ea}#clips button[aria-current=true],#one{background:#124b59;color:white}#clips span{display:block;font-weight:450;font-size:14px}#clips button[aria-current=true] span{color:#ffdf87}#type{width:100%;margin:12px 0}
+#tools{border-top:1px solid #ccd9de;padding-top:12px}#tools p,.fine{font-size:14px;color:#456177}#tools a,#tools button,#source,#copySource button{font-size:14px}#copySource input{max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:780px){main{grid-template-columns:100%;padding:10px}header div{font-size:13px;padding:14px 10px}section,aside{padding:13px}#clips{max-height:none}button,a{font-size:15px}#question{min-height:auto}}
+</style>
+</head>
+<body data-session>
+<header><div><b>FOOTBALL ANALYSIS 360°</b><span>ISL 2026/27</span></div></header>
+<main><section>
+<small id="summary" role="status">Cargando jugadas…</small>
+<h1 id="pair">Revisión de transiciones</h1>
+<div id="times"></div>
+<p id="question"></p>
+<div class="bar"><a id="local" hidden>Usar mi vídeo sin anuncios</a><button id="one" disabled>▶ Ver en línea</button></div>
+<div id="screen"></div>
+<div id="now" hidden></div><p id="status" role="status"></p>
+<div class="bar"><button id="prev" disabled>← Ver anterior</button><button id="next" disabled>Ver siguiente →</button><button id="play" disabled>▶ Ver en línea desde aquí</button></div>
+<p class="fine">Los tiempos de la narración inglesa son orientativos. Cada corte dura hasta 30 s. La reproducción en línea usa YouTube y puede incluir anuncios.</p>
+<button id="retryClip" hidden>Retomar sin recargar</button><button id="direct" hidden>Reproducir manualmente</button>
+<div id="tools">
+<strong>Ver en el navegador</strong>
+<p>Para reducir los anuncios puedes abrir esta sesión en Brave con sus protecciones activadas. Si usas la aplicación de YouTube, se aplican las condiciones de tu cuenta.</p>
+<div class="bar"><div id="browser"></div><a href="https://brave.com/youtube-ad-blocker/" target="_blank" rel="noreferrer">Acerca de Brave ↗</a></div>
+
+<div class="bar"><a id="source" target="_blank" rel="noopener" hidden></a><div id="copySource"></div></div>
+<a href="./videoteca-abp.html">Goles y balón parado</a>
+</div>
+<input id="reuse" type="checkbox" checked hidden><button id="mark" hidden></button>
+</section>
+<aside><strong>Jugadas por partido</strong>
+<select id="type" aria-label="Filtrar jugadas"><option value="all">Todas</option><option value="goa">FC Goa</option><option value="priority">Prioritarias</option></select>
+<div id="clips"></div></aside></main>
+<script type="module" src="./fa360/abp-view.js?v=26session1"></script>
+</body></html>

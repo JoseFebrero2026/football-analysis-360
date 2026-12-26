@@ -46,7 +46,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal")).backgroundColor'),"rgb(57, 255, 20)");
  await evaluate("window.shotClock=3541");
  await wait('document.querySelector("#status").textContent==="Fin de la acción."');
- assert.equal(await evaluate('document.querySelector("#screen iframe")'),null);
+ assert.equal(await evaluate('document.querySelectorAll("#screen iframe").length'),1);
  await evaluate('window.shotClock=0;document.querySelector("#play").click();document.querySelector("#direct").click()');
  const manual=await evaluate('document.querySelector("#screen iframe").src');
  assert.equal(new URL(manual).hostname,"www.youtube-nocookie.com");
@@ -481,6 +481,17 @@ test("Videoteca · siguiente y anterior conservan el reproductor del partido y e
  await wait('window.reads>=3');
  await evaluate('window.clock=2105');
  await wait('document.getElementById("status").textContent==="Fin de la acción."');
+ assert.equal(await evaluate('document.querySelectorAll("#screen iframe").length'),1);
+ await evaluate('document.querySelector("#next").click()');
+ await wait('window.jumps.length===3&&window.reads>=3');
+ assert.equal(await evaluate('window.jumps.at(-1)'),4636);
+ await evaluate('window.clock=4667');
+ await wait('document.getElementById("status").textContent==="Fin de la acción."');
+ await evaluate('document.querySelectorAll("article .one")[1].click()');
+ await wait('window.jumps.length===4');
+ assert.equal(await evaluate('window.jumps.at(-1)'),4636);
+ assert.equal(await evaluate('window.instances'),1);
+ await evaluate('document.querySelector("#localOnly").click()');
  assert.equal(await evaluate('document.querySelectorAll("#screen iframe").length'),0);
 },offlineISL+`
 window.jumps=[];window.instances=0;window.clock=2075;window.reads=0;
