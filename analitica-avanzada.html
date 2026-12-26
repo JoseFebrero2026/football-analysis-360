@@ -15,11 +15,22 @@ h2{font-size:21px;margin:0 0 12px}table{border-collapse:collapse;width:100%;text
 .track{display:flex;align-items:center;gap:12px;color:#0c5262;min-width:165px}.meter{display:block;width:100%;height:10px;background:#e5eff2;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#187680;border-radius:8px}
 .scroll{overflow:auto}.stats{margin-block:18px 22px}td small{display:block;font-weight:500}footer{margin:14px 0;color:#49626d}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}section{padding:12px}nav{font-size:14px}td,th{padding:9px}td:first-child,th:first-child{position:sticky;inset-inline-start:0;background:white;white-space:normal;min-width:130px;max-width:150px}}
-</style></head><body>
-<header><div class="wrap"><nav><b dir="ltr">FOOTBALL ANALYSIS 360°</b><a href="piloto-isl.html">Indian Super League</a><a href="progresion-isl.html">Progresión y creación</a><a href="minutos-isl.html">Minutos por puesto</a><a href="videoteca-abp.html">Videoteca</a></nav>
-<h1>Analítica avanzada</h1><b dir="ltr">ISL 2026/27</b>
-<p>Misma posición y sistema inicial. Solo se suman tramos documentados. Las tasas describen la muestra seleccionada, no la temporada completa.</p></div></header>
-<main>
+</style>
+<link rel="stylesheet" href="./assets/fa360-ui.css?v=210a"><link rel="stylesheet" href="./assets/fa360-league-analytics.css?v=1"><script defer src="./assets/fa360-club-theme.js"></script><script type="module" src="./fa360/isl-workspace.js?v=210a"></script></head><body class="fa360-ui fa-analytics">
+<header><div class="wrap"><nav><b dir="ltr">FOOTBALL ANALYSIS 360°</b><a href="piloto-isl.html">Indian Super League</a><a href="progresion-isl.html">Progresión y creación</a><a href="minutos-isl.html">Minutos por puesto</a><a href="videoteca-abp.html">Videoteca</a></nav><h1 id="analyticsMainTitle" data-no-i18n>Analítica avanzada</h1><p hidden>Misma posición y sistema inicial. Solo se suman tramos documentados.</p></div></header>
+<main class="fa-frame">
+<div class="analytics-filters" data-no-i18n>
+<label><span id="labelClub">Equipo destacado</span><select id="teamClub"></select></label>
+<label><span id="labelRival">Rival</span><select id="teamRival"></select></label>
+<label><span id="labelVenue">Localía</span><select id="teamVenue"></select></label>
+<label><span id="labelRange">Muestra por equipo</span><select id="teamRange"></select></label>
+</div>
+<div id="analyticsTabs" class="analytics-subtabs" data-no-i18n></div>
+<div id="analyticsStatus" class="analytics-coverage" role="status" data-no-i18n>Consultando actas…</div>
+<div id="analyticsCharts" class="analytics-panels" data-no-i18n></div>
+<div id="analyticsRanks" class="analytics-panels" data-no-i18n></div>
+<details class="analytics-legacy" data-no-i18n><summary id="methodTitle">Método y cobertura</summary><p id="methodText"></p><p id="methodPenalty"></p><p id="methodCorner"></p></details>
+<details class="analytics-legacy" id="legacyProgression" open><summary>Progresión y creación por puesto y sistema inicial</summary><p>Misma posición y sistema inicial. Solo se suman tramos documentados. Las tasas describen la muestra seleccionada, no la temporada completa.</p>
 <section class="filters">
 <label>Posición documentada<select id="pos"></select></label>
 <label>Sistema inicial<select id="shape"></select></label>
@@ -31,5 +42,5 @@ h2{font-size:21px;margin:0 0 12px}table{border-collapse:collapse;width:100%;text
 <div class="stats" aria-live="polite"><article><small>Jugadores</small><strong id="players"></strong></article><article><small>Partidos</small><strong id="games"></strong></article><article><small>Minutos documentados</small><strong id="minutes"></strong></article><article><small>Mediana del grupo</small><strong id="median"></strong></article></div>
 <div class="scroll"><table><thead><tr><th>Jugador</th><th>Tasa por 90 minutos</th><th>Minutos</th><th>Partidos</th><th>Aciertos</th><th>Intentos</th><th>Fuentes</th></tr></thead><tbody id="ranking"></tbody></table></div>
 <p id="noRows" hidden>Sin muestra con estos filtros</p></section>
-<footer><b>Fuentes</b> · ISL · FotMob · StepOut · FA360 · 22/12/2026</footer>
-</main><script type="module" src="./fa360/isl-advanced-view.js?v=20261225q"></script></body></html>
+</details><footer><b>Fuentes</b> · ISL · FotMob · StepOut · FA360 · 22/12/2026</footer>
+</main><script type="module" src="./fa360/isl-advanced-view.js?v=20261226-analytics"></script><script type="module" src="./fa360/isl-league-analytics-view.mjs?v=210a"></script></body></html>

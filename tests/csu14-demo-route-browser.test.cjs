@@ -61,7 +61,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     assert.equal(punjabLink.searchParams.get("mode"), "selected");
     assert.deepEqual(punjabLink.searchParams.get("matches").split(","), ["194648","194672"]);
     await capture("01b-guion-demo");
-    await click('header nav a[href="./piloto-isl.html"]');
+    await click('#funciones-principales a[data-area="teams"]');
     await wait('location.pathname.endsWith("/piloto-isl.html") && document.querySelector("#currentClub")?.disabled === false');
 
     await evaluate('const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:["2026-12-25T12:00:00Z"]))}}');
@@ -122,7 +122,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     // Keep the historical route above, then rehearse the current public route.
     await click('header nav a[href="./presentacion-csu14.html"]');
     await wait('location.pathname.endsWith("/presentacion-csu14.html")');
-    await click('header nav a[href="./scouting.html#islCurrentPlayers"]');
+    await click('#guion-demo a[href="./scouting.html#islCurrentPlayers"]');
     await wait('document.querySelector(".icp-case-preset") && !document.querySelector(".icp-refresh").disabled');
     await evaluate('document.querySelector("#icp-metric").value="shots";document.querySelector("#icp-metric").dispatchEvent(new Event("change"))');
     await click(".icp-case-preset");
@@ -138,7 +138,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     assert.equal(caseLink.searchParams.get("from"), "scouting");
     await evaluate('document.querySelector(".icp-chosen").scrollIntoView({behavior:"instant"})');
     await capture("05-comparacion-nemil-chiki");
-    await click('header nav a[href="./presentacion-csu14.html"]');
+    await click('header.fa-workspace .fa-logo[href*="presentacion-csu14.html"]');
     await wait('location.pathname.endsWith("/presentacion-csu14.html") && !!document.querySelector("#demoMultiAnalysis")');
     await click("#demoMultiAnalysis");
     await wait('location.pathname.endsWith("/analisis-partidos.html") && ["ready","partial"].includes(document.querySelector("#analysisStatus")?.dataset.state) && document.querySelector("#analysisDeepStudy")?.hidden === false && document.querySelector("#analysisDeepStudy").getClientRects().length > 0');

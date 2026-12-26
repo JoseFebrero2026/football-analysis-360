@@ -99,11 +99,25 @@ Thank you,
 [Your name]
 FOOTBALL ANALYSIS 360°`};
 }
+// Only for an explicitly selected, continuous extract of the reference edit.
+// Keep the complete interval or omit it. Never shift a boundary into the file.
+export function excerptCuts(rows,offset,duration){
+ if(!Number.isSafeInteger(offset)||!Number.isFinite(duration)||duration<=0)
+  throw Error("Comprueba la duración del archivo y la diferencia de tiempo.");
+ const cuts=new Map();
+ for(const {key,times} of rows){
+  if(!Array.isArray(times)||times.length!==2||!times.every(Number.isFinite))continue;
+  const [a,b]=times.map(t=>t+offset);
+  if(a>=0&&b<=duration&&b>a&&b-a<=30)cuts.set(key,[a,b]);
+ }
+ if(!cuts.size)throw Error("Ningún corte completo en el fragmento. Revisa la diferencia en segundos.");
+ return cuts;
+}
 export function requestsFor(matches,recordings,broadcasts){
  const rows=new Map();
  for(const m of matches){
   const number=matchNumbers[m.id]||m.id;
-  if(recordings.has(m.id)||!/^\d+$/.test(number)||!/^[-\w]{11}$/.test(broadcasts[m.id]||''))continue;
+  if((recordings.has(m.id)&&!recordings.get?.(m.id)?.partial)||!/^\d+$/.test(number)||!/^[-\w]{11}$/.test(broadcasts[m.id]||''))continue;
   rows.set(number,[number,m.date,m.home.name,m.away.name,'Full match','https://www.youtube.com/watch?v='+broadcasts[m.id],
    'Request only - permission required for local playback and private coaching analysis']);
  }

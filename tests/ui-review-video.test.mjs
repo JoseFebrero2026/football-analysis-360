@@ -1,0 +1,231 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {build,target} from '../pipeline/isl-review-index.mjs';
+import {navigation} from '../fa360/ui-navigation.mjs';
+const {rows}=JSON.parse(readFileSync(target));
+test('ISL · las 108 jugadas se reproducen desde el acta y no duplican perspectivas',()=>{
+ assert.equal(build(),readFileSync(target,'utf8'));
+ assert.equal(rows.length,108);
+ assert.equal(new Set(rows.map(r=>r.match)).size,49);
+ assert.equal(rows.filter(r=>r.end[2]==='Foul').length,102);
+ assert.equal(rows.filter(r=>r.next?.[2]==='Free Kick').length,39);
+ assert.equal(rows.filter(r=>r.yellow!=null).length,9);
+ assert.equal(rows.filter(r=>r.before?.id).length,30);
+ assert.equal(rows.filter(r=>r.after?.id).length,5);
+ assert(rows.every(r=>r.clubs[r.home]&&r.clubs[r.away]&&!r.source&&!r.confirmed));
+ const crosses=rows.filter(r=>r.end[2]==='Cross');
+ assert.equal(crosses.length,6);
+ assert.deepEqual(crosses.filter(r=>r.after?.id&&r.team===r.next[1]).map(r=>r.next[3]-r.end[3]).sort((a,b)=>a-b),[6,20,28,56]);
+});
+test('ISL · separar reloj, referencia de la acción anterior y desenlace',()=>{
+ const byKey=key=>rows.find(r=>r.key===key);
+ assert.equal(rows.filter(r=>r.cue).length,32);
+ assert.equal(rows.filter(r=>r.cue&&r.previous[2]==='Corner').length,27);
+ assert.equal(byKey('194653-4').end[3],217);
+ assert.deepEqual(byKey('194653-4').cue.times,[1310,1335]);
+ assert.equal(byKey('194647-41').cue.times[0],3055);
+ assert.equal(byKey('194689-140').cue.method,'sequence');
+ assert.equal(byKey('194664-28').cue,undefined);
+ assert.equal(byKey('194689-119').after.phase,'RegularPlay');
+ assert.equal(byKey('194689-119').cue,undefined);
+});
+test('ISL · reproductor aislado y biblioteca local por defecto en los cinco idiomas',()=>{
+ const html=readFileSync(new URL('../revision-isl.html',import.meta.url),'utf8');
+ assert.match(html,/media-src blob:; connect-src 'self'; frame-src 'none'/);
+ assert.doesNotMatch(html,/<iframe|https?:|autoplay/i);
+ for(const lang of ['es','ar','en','de','fr']){
+  const links=navigation({league:'IND_1_super-league',season:'2026/27',lang});
+  assert.deepEqual(links.filter(x=>x.href.includes('source=local')).map(x=>x.key),['library']);
+ }
+});
+import {reviewContext,linkedFinish,report} from '../fa360/isl-review-evidence.js';
+import {logContext} from '../fa360/isl-review-log.js';
+test('ISL · separar el remate documentado de la fase, sin retirar los demás centros por el reloj',()=>{
+ const closed=rows.filter(linkedFinish);
+ assert.deepEqual(closed.map(r=>r.key),['194689-119']);
+ assert.equal(closed[0].after.id,'s_2NUTvH');
+ assert.equal(closed[0].after.phase,'RegularPlay');
+ assert.equal(report(closed[0]).scope,'crossShot');
+ assert.equal(linkedFinish({...closed[0],next:null}),false);
+ assert.equal(rows.filter(r=>reviewContext(r).category==='cross').length,5);
+ assert.equal(rows.filter(r=>reviewContext(r).category==='foul').length,102);
+ assert.equal(rows.filter(report).length,63);
+ for(const row of rows.filter(report)){
+  const ref=report(row);
+  assert.equal(ref.label.split('|').length,5);
+  assert.match(ref.url,/^https:/);
+ }
+});
+test('ISL · contexto de 108 pares, tiempos de reinicio, tarjetas de otros jugadores e interrupciones',()=>{
+ const details=rows.map(reviewContext);
+ assert.equal(details.filter(x=>x.stopped).length,12);
+ assert.equal(details.filter(x=>x.short).length,16);
+ assert.equal(details.filter(x=>x.setPiece).length,45);
+ assert.equal(details.filter(x=>x.restart).length,17);
+ assert.equal(details.flatMap(x=>x.between).filter(e=>e[2]==='Yellow Card').length,2);
+ assert.equal(rows.filter(r=>r.cue?.reference).length,3);
+ for(const key of Object.keys(logContext))assert(rows.some(r=>r.key===key));
+ for(const r of rows){
+  const {restart,between}=reviewContext(r);
+  if(restart){
+   assert.equal(restart[1],r.previous[1]);
+   assert(r.previous[3]>=restart[3]&&r.previous[3]-restart[3]<=15);
+  }
+  if(r.cue?.reference)assert.equal(restart[0],r.cue.reference);
+  for(const e of between){
+   assert(e[3]>=r.end[3]&&e[3]<=r.next[3]);
+   if(e[2]==='Yellow Card')assert.notEqual(e[1],r.end[1]);
+  }
+ }
+});
+import {foulDetail} from '../fa360/isl-review-evidence.js';
+test('ISL · contrastar el receptor de la falta sin confundirlo con quien saca el tiro libre',()=>{
+ const sources=JSON.parse(readFileSync(new URL('../data/verified/isl-foul-sources-2026-12-26.json',import.meta.url)));
+ const pairs=rows.filter(foulDetail);
+ assert.equal(pairs.length,54);
+ assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,53);
+ for(const r of pairs){
+  const [ref,minute,club,offender,target,,recipient,zone]=sources[r.key],f=foulDetail(r);
+  assert.equal(r.end[2],'Foul');
+  assert.notEqual(offender,target);
+  assert.equal(club,r.team);
+  if(['194651-38','194688-13'].includes(r.key)){
+   assert.equal(minute*60,r.end[3]);
+   assert.equal(foulDetail({...r,end:r.end.map((x,i)=>i===3?x+1:x)}),null);
+  }else assert.equal(minute,Math.floor(r.end[3]/60)+1);
+  assert.deepEqual([f.player,f.zone,f.url],[recipient,zone,ref==='kerala'?'https://keralablastersfc.in/match-report-cfc-vs-kbfc/':'https://scoretab.in/football/match/'+ref]);
+  assert.equal(foulDetail({...r,team:r.end[1]}),null);
+ }
+ const row=key=>rows.find(r=>r.key===key);
+ assert.equal(foulDetail(row('194656-66')).player,'Wayne Vaz');
+ assert.equal(row('194656-66').next[4],'Albino');
+ assert.equal(report(row('194654-118')).scope,'conflict');
+ assert.equal(foulDetail(row('194689-140')).player,'Liston Colaço');
+ assert.equal(row('194664-28').cue,undefined);
+});
+import {reviewExport} from '../fa360/isl-review-notes.js';
+test('ISL · faltas al portero y centros previos conservan la decisión pendiente',()=>{
+ const keepers=rows.filter(r=>foulDetail(r)?.keeper&&!foulDetail(r).conflict);
+ assert.deepEqual(keepers.map(r=>r.key).sort(),['194637-112','194637-118','194641-37','194658-5','194664-28','194679-52','194692-157']);
+ assert(keepers.every(r=>!linkedFinish(r)&&foulDetail(r).zone==='own'));
+ const jackson=keepers.find(r=>r.key==='194679-52');
+ assert.equal(report(jackson).scope,'rebound');
+ assert.deepEqual(reviewContext(jackson).delivery,[50,'1499','Cross',2145,'Rahul KP']);
+ assert.equal(reviewContext(jackson).gap,3);
+ assert.equal(rows.filter(r=>reviewContext(r).delivery).length,5);
+ for(const r of rows){
+  const cross=reviewContext(r).delivery;
+  if(cross)assert(cross[1]===r.previous[1]&&cross[3]<=r.previous[3]&&r.previous[3]-cross[3]<=15);
+ }
+ assert.equal(foulDetail(rows.find(r=>r.key==='194643-84')).player,'Gaurav Bora');
+ const data=reviewExport(rows,r=>linkedFinish(r)?'finish':r.key==='194641-37'?'no':'pending',
+  r=>r===jackson||linkedFinish(r)?{control:'duel'}:r.key==='194641-37'?{viewing:'full'}:{});
+ assert.equal(data.events.length,2);
+ assert.deepEqual(data.events.find(e=>e.id===jackson.key),{id:'194679-52',match:'194679',matchSeconds:2152,candidateTeam:'496',opponent:'1499',verdict:'pending',notes:{control:'duel'}});
+});
+test('ISL · manos sin receptor y dos centros con contexto adicional',()=>{
+ const hands=rows.filter(r=>report(r)?.scope==='handball');
+ assert.deepEqual(hands.map(r=>r.key).sort(),['194656-110','194692-169']);
+ for(const r of hands){
+  assert.equal(foulDetail(r),null);
+  assert.equal(r.previous[2],'Cross');
+  assert.equal(reviewContext(r).category,'foul');
+ }
+ assert.equal(rows.filter(r=>report(r)?.scope==='opposingShot'&&r.next[1]!==r.team).length,1);
+ assert.equal(rows.filter(r=>report(r)?.scope==='laterFoul'&&r.next[2]==='Foul').length,1);
+});
+import {preview,broadcast,missingClock} from '../fa360/isl-review-previews.js';
+test('ISL · 107 candidatas, 32 referencias previas, 44 guías y 31 búsquedas desde el inicio',()=>{
+ const open=rows.filter(r=>!linkedFinish(r));
+ assert.equal(open.length,107);
+ assert.equal(open.filter(r=>r.cue).length,32);
+ assert.equal(open.filter(r=>r.anchor).length,44);
+ assert.equal(open.filter(r=>!r.anchor&&!r.cue).length,31);
+ assert(!open.find(r=>r.key==='194664-28').anchor);
+ for(const r of rows){
+  const url=new URL(broadcast(r));
+  assert.equal(url.origin,'https://www.youtube.com');
+  assert.equal(url.searchParams.get('v'),r.edition);
+  if(r.cue)assert.equal(r.cue.edition,r.edition);
+  if(r.anchor){
+   assert(!r.cue&&!linkedFinish(r)&&r.clubs[r.anchor.team]);
+   assert(r.anchor.clock<r.previous[3]);
+   assert.equal(r.anchor.clock<2700,r.previous[3]<2700);
+  }
+  const s=r.cue?.times[0]??r.anchor?.start;
+  assert.equal(url.searchParams.get('t'),s==null?null:s+'s');
+ }
+ assert.equal(broadcast({edition:'oops&list=1'}),undefined);
+});
+test('ISL · las vistas previas pertenecen a la misma edición y mantienen la duda táctica',()=>{
+ const sampled=rows.filter(preview);
+ assert.equal(sampled.length,105);
+ assert.equal(sampled.filter(r=>r.end[2]==='Foul').length,102);
+ assert.deepEqual(rows.filter(r=>!linkedFinish(r)&&!preview(r)).map(r=>r.key),['194640-50','194689-24']);
+ assert.equal(sampled.filter(r=>r.cue).length,32);
+ assert(rows.filter(r=>r.cue).every(r=>preview(r).labels.some(n=>n>=r.cue.times[0]&&n<=r.cue.times[1])));
+ const crosses=rows.filter(r=>reviewContext(r).category==='cross');
+ assert.equal(crosses.filter(preview).length,3);
+ assert.deepEqual(crosses.filter(missingClock).map(r=>r.key),['194640-50','194689-24']);
+ for(const r of crosses.filter(missingClock)){
+  assert(!preview(r));
+  assert.equal(missingClock(r).split('|').length,5);
+ }
+ for(const r of sampled){
+  assert(!linkedFinish(r)&&!r.confirmed&&!r.source);
+  assert(!preview({...r,edition:'invalid'}));
+  const {description,labels}=preview(r);
+  assert.equal(description.split('|').filter(Boolean).length,5);
+  assert(labels.length>1&&labels.every((n,i)=>Number.isInteger(n)&&n>=0&&(!i||labels[i-1]<n)));
+ }
+});
+
+import {reviewKey,observationKey,canDecide,readLocalVerdict,writeLocalVerdict,resetVerdictForViewingChange,reviewStorageChanged} from '../fa360/isl-review-state.js';
+test('ISL · misma regla de veredictos locales, sin revivir decisiones antiguas',()=>{
+ const row=rows.find(r=>r.key==='194679-52'),map=new Map();
+ const storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const review=reviewKey(row),observation=observationKey(row);
+ assert.ok(reviewStorageChanged(review)&&reviewStorageChanged(observation)&&reviewStorageChanged(null));
+ assert.equal(reviewStorageChanged('other'),false);
+ for(const viewing of ['','ad','buffer','stills','partial','unknown']){
+  storage.setItem(observation,JSON.stringify({viewing}));
+  for(const verdict of ['yes','no']){
+   storage.setItem(review,verdict); // legacy verdict made without the full sequence
+   assert.equal(canDecide(row,storage),false);
+   assert.equal(readLocalVerdict(row,storage),'pending');
+   assert.equal(writeLocalVerdict(row,verdict,storage),false);
+  }
+  resetVerdictForViewingChange(row,'full',storage);
+  storage.setItem(observation,JSON.stringify({viewing:'full'}));
+  assert.equal(readLocalVerdict(row,storage),'pending');
+ }
+ storage.setItem(observation,JSON.stringify({viewing:'full'}));
+ for(const verdict of ['yes','no']){
+  assert.equal(writeLocalVerdict(row,verdict,storage),true);
+  assert.equal(readLocalVerdict(row,storage),verdict);
+ }
+ resetVerdictForViewingChange(row,'partial',storage);
+ storage.setItem(observation,JSON.stringify({viewing:'partial'}));
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ assert.equal(storage.getItem(review),'pending');
+ assert.equal(writeLocalVerdict(row,'pending',storage),true);
+ storage.setItem(observation,'malformed');
+ storage.setItem(review,'yes');
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ assert.equal(writeLocalVerdict(row,'yes',storage),false);
+ map.delete(observation);
+ assert.equal(readLocalVerdict(row,storage),'pending');
+ const broken={getItem(){throw Error('unavailable')},setItem(){throw Error('unavailable')}};
+ assert.equal(readLocalVerdict(row,broken),'pending');
+ assert.equal(writeLocalVerdict(row,'yes',broken),false);
+});
+test('ISL · exportar excluye un veredicto previo sin secuencia completa',()=>{
+ const row=rows.find(r=>r.key==='194679-52');
+ for(const viewing of ['ad','buffer','stills','partial','']){
+  const report=reviewExport([row],()=> 'yes',()=>({viewing}));
+  assert.equal(report.events[0].verdict,'pending');
+ }
+ assert.equal(reviewExport([row],()=> 'no',()=>({})).events.length,0);
+ assert.equal(reviewExport([row],()=> 'no',()=>({viewing:'full'})).events[0].verdict,'no');
+});
