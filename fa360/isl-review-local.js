@@ -1,4 +1,4 @@
-import {narration} from './isl-review-narration.js?v=2';
+import {narration} from './isl-review-narration.js?v=3';
 import {preview} from './isl-review-previews.js?v=3';
 
 // File time zero corresponds to this point on the original broadcast clock.

@@ -5,6 +5,20 @@
 // Priority indicates a search order only. It is not a tactical verdict.
 const priority=new Set(['194653-4','194638-5','194638-92','194648-26','194648-101','194672-38']);
 const windows={
+ // 194637-112 is deliberately absent. The commentary describes a replay
+ // after the original corner. Keep the earlier action's existing cue.
+ '194637-118':['ug5A-PvAtuE',4988,6756,6784,
+  '¿Kadir asegura el centro entre dos rivales? Comprueba si puede sacar antes del parón.|Does Kadir claim the cross between two opponents? Check for a release before the stoppage.|Kadir capte-t-il le centre entre deux adversaires ? Vérifier la relance avant l’arrêt.|Fängt Kadir die Flanke zwischen zwei Gegnern? Abspiel vor der Unterbrechung prüfen.|هل أمسك قادر بالعرضية بين منافسين؟ تحقق من التمرير قبل التوقف.'],
+ '194641-37':['DdsyDa5Tils',2053,3952,3980,
+  '¿Tiwari atrapa el centro y puede iniciar la salida o se detiene el juego tras el choque?|Does Tiwari catch the cross and start a break or does the collision stop play?|Tiwari capte-t-il le centre et relance-t-il ou le choc arrête-t-il le jeu ?|Kann Tiwari nach der Flanke abspielen oder wird das Spiel nach dem Zusammenprall unterbrochen?|هل أمسك تيواري بالعرضية وبدأ الهجمة أم توقف اللعب بعد الاصطدام؟'],
+ '194641-66':['DdsyDa5Tils',2893,5737,5766,
+  'Tras el tiro bloqueado de Vaz, comprueba el control de Odisha y si el árbitro detiene el juego por la entrada.|After the blocked Vaz shot, check Odisha’s control and whether play stops for the challenge.|Après le tir contré de Vaz, vérifier la maîtrise d’Odisha et si le duel entraîne un arrêt.|Nach dem geblockten Schuss von Vaz Ballkontrolle von Odisha und Spielunterbrechung prüfen.|بعد صد تسديدة فاز تحقق من سيطرة أوديشا وما إذا أوقف الحكم اللعب بعد التدخل.'],
+ // The automatic captions and the log differ on names in both Goa actions.
+ // Use the restart and cross as locators only. Do not reassign players.
+ '194651-34':['Ay1gYmJoFMk',2026,3900,3928,
+  'Tras el córner en corto de Delhi, ¿controla Goa antes del agarrón? Los nombres de la narración y el registro no coinciden.|Do Goa gain control after Delhi’s short corner before the hold? Commentary and log names differ.|Goa contrôle-t-il après le corner court de Delhi avant la retenue ? Les noms diffèrent entre commentaire et relevé.|Kontrolliert Goa nach Delhis kurzer Ecke vor dem Halten den Ball? Namen in Kommentar und Protokoll weichen ab.|هل سيطر غوا بعد ركنية دلهي القصيرة قبل المسك؟ تختلف الأسماء بين التعليق والسجل.'],
+ '194651-38':['Ay1gYmJoFMk',2100,3974,4003,
+  'Tras el centro de Udanta, ¿controla Delhi o hay contacto en el salto? Comprueba los dorsales. La narración y el registro discrepan.|After Udanta’s cross, do Delhi gain control or is there contact in the air? Check shirt numbers. Commentary and log differ.|Après le centre d’Udanta, Delhi contrôle-t-il ou y a-t-il contact en l’air ? Vérifier les numéros. Le commentaire et le relevé divergent.|Nach Udantas Flanke Ballkontrolle für Delhi oder Kontakt im Luftduell? Rückennummern prüfen. Kommentar und Protokoll weichen ab.|بعد عرضية أودانتا هل سيطر دلهي أم حصل احتكاك هوائي؟ تحقق من الأرقام لاختلاف التعليق والسجل.'],
  '194653-4':['raS61rqsQQI',217,1322,1350,
   '¿Intercepta Korou el córner en corto e inicia una carrera antes de la falta de Bhutia?|Does Korou intercept the short corner and run before Bhutia fouls him?|Korou intercepte-t-il le corner court et démarre-t-il avant la faute de Bhutia ?|Fängt Korou die kurze Ecke ab und startet vor Bhutias Foul?|هل قطع كورو الركنية القصيرة وانطلق قبل مخالفة بهوتيا؟'],
  '194638-5':['r7fCiGAMU3w',188,2088,2115,

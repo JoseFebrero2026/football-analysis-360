@@ -264,10 +264,10 @@ test('ISL · 107 jugadas en 49 partidos con alternativa, sin copiar el reloj de 
 import {narration} from '../fa360/isl-review-narration.js';
 test('ISL · marcas del comentario en inglés por emisión, sin veredictos ni cambio de reloj',()=>{
  const flagged=rows.filter(narration);
- assert.equal(flagged.length,21);
+ assert.equal(flagged.length,26);
  assert.deepEqual(flagged.filter(r=>narration(r).priority).map(r=>r.key).sort(),['194638-5','194638-92','194648-101','194648-26','194653-4','194672-38']);
  assert.deepEqual(flagged.filter(r=>r.end[2]==='Cross').map(r=>r.key).sort(),['194638-5','194648-26','194672-8']);
- assert.equal(new Set(flagged.map(x=>x.edition)).size,11);
+ assert.equal(new Set(flagged.map(x=>x.edition)).size,14);
  for(const r of flagged){
   const original=JSON.stringify(r);
   const {start,end,question}=narration(r);
@@ -309,8 +309,8 @@ test('ISL · referencias locales separadas por tipo y emisión, sin extrapolar l
    assert.deepEqual(localTarget(r,r.edition,start,end-start),{kind,start:0,end:end-start});
   }
  }
- assert.deepEqual(counts,{previous:24,still:59,commentary:21});
- assert.deepEqual(goa,{previous:2,still:5,commentary:11});
+ assert.deepEqual(counts,{previous:23,still:55,commentary:26});
+ assert.deepEqual(goa,{previous:1,still:4,commentary:13});
 });
 test('ISL · el fragmento conserva su propio reloj y exige la referencia completa',()=>{
  const row=rows.find(r=>r.key==='194653-4');

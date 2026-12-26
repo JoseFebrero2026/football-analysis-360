@@ -270,7 +270,7 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('filter','anchor');await change('game','194651');
   assert.equal(await evaluate('document.querySelector("#event").value'),'194651-38');
   assert.match(await evaluate('document.querySelector("#cue").textContent'),/33:36.*1:04:55.*34:53/);
-  assert.equal(await evaluate('document.querySelector("#broadcast").href'),'https://www.youtube.com/watch?v=Ay1gYmJoFMk&t=3895s');
+  assert.equal(await evaluate('document.querySelector("#broadcast").href'),'https://www.youtube.com/watch?v=Ay1gYmJoFMk&t=3974s');
   await change('filter','stills');await change('game','194653');
   assert.match(await evaluate('document.querySelector("#preview").textContent'),/previas.*0:22:13.*banda/);
   assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
@@ -285,10 +285,10 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   assert.match(await evaluate('document.querySelector("#preview").textContent'),/oculta el reloj/);
   await change('game','194641');
   assert.equal(await evaluate('document.querySelector("#game").value'),'194641');
-  assert.equal(await evaluate('document.querySelector("#broadcast").href.includes("&t=")'),false);
+  assert.match(await evaluate('document.querySelector("#broadcast").href'),/DdsyDa5Tils&t=3952s$/);
   assert.equal(await evaluate('document.querySelector("#reference").hidden && !document.querySelector("#preview").hidden'),true);
   assert.equal(await evaluate('document.querySelectorAll("#marks button").length'),2);
-  assert.match(await evaluate('document.querySelector("#marks bdi").textContent'),/1:05:49/);
+  assert.match(await evaluate('document.querySelector("#marks bdi").textContent'),/1:05:52/);
   await evaluate('document.querySelector("#broadcast").addEventListener("click",e=>e.preventDefault(),{once:true});document.querySelector("#broadcast").click();document.querySelector("#marks button:last-child").click()');
   assert.equal(await evaluate('document.querySelector("#event").value'),'194641-66');
   assert.ok(await evaluate('document.querySelector("#broadcast").hidden&&!document.querySelector("#reopen").hidden'));
