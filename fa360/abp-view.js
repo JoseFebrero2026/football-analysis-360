@@ -1,3 +1,4 @@
+import {browserTools} from './isl-browser.js?v=1';
 import {draft,bindClips,requestInventory,excerptCuts} from './isl-clip-request.js?v=20261225t';
 import {matchesKind,recordingBatch,archivedCorners,cornerExclusions,cornerCoverage,broadcasts,actions,goals,kinds,playlist,link,cut,goalLabel,recordingCuts} from "./abp-library.js?v=isl25r";
 import {initialSource,rememberSource,protectSource} from "./isl-video-source.js?v=20261225s";
@@ -10,9 +11,10 @@ const showAccess=location.hash==="#access"||query.get("panel")==="access";
 if(showAccess)$("access").open=true;
 let goalMode=query.get("view")==="goals";
 const selectRows=(...args)=>(goalMode?goals:actions)(...args);
-const actionName=r=>goalMode?"Gol":matchesKind(r,"CornerGoal")?"Gol tras córner":kinds[r.situation];
+const session=document.body.hasAttribute("data-session");
+const actionName=r=>session?"Revisión":goalMode?"Gol":matchesKind(r,"CornerGoal")?"Gol tras córner":kinds[r.situation];
 const cornerGoalTitle="Goles tras córner";
-const abpTitle=document.title,abpHelp=$("coverageText").textContent;
+const abpTitle=document.title,abpHelp=$("coverageText")?.textContent;
 function configureView(){
  $("kind").closest("label").hidden=goalMode;
  if(!goalMode){
@@ -32,12 +34,14 @@ function configureView(){
  $("switchView").textContent="Ver balón parado";
  $("coverageText").textContent="Cada gol se asigna al equipo que suma el tanto, incluso en propia puerta. Los minutos son del partido. Los intervalos se estiman por narración o por el reloj y las imágenes de la emisión. Desmarca «Solo acciones con corte» para ver también los goles registrados sin tiempo de vídeo.";
 }
+if(!session){
 configureView();
 $("letter").value=draft;
 $("copyLetter").onclick=async()=>{
  try{await navigator.clipboard.writeText(draft);$("copied").textContent="Solicitud copiada."}
  catch{$("letter").focus();$("letter").select();$("copied").textContent="Selecciona Copiar en el menú del dispositivo."}
 };
+}
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const fixture=m=>m.home.name+" – "+m.away.name;
 const label=r=>r.key==="194672-s_1pJSG9"?"72′ · Falta de Gogoi · remate de Ajaraie":r.key==="194672-s_0t3Uk5"?"5′ · Córner en corto de NorthEast · rematador en revisión":r.key==="194684-s_2mQQLd"?"49′ · Primer córner de Mumbai · Puipuia · Remate de "+r.playerName:r.resultingOwnGoal?"56′ · Remate de Stephen Eze · Gol en propia puerta de Pratik Chaudhari":r.match.id==="194665"&&r.id==="s_2g8kss"?"52′ · Córner de NorthEast · remate de "+r.playerName+" (53′)":(r.minute?r.minute+(r.addedMinutes?"+"+r.addedMinutes:"")+"′ · "+r.playerName:r.description);
@@ -68,7 +72,7 @@ function badge(node,r){
 function displayTime(n){return Number(n.toFixed(1)).toLocaleString("es-ES")+" s"}
 
 const clock=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
-let timer,watch;
+let timer,watch,parked=false;
 let queue=[],pos=-1,player,jumpInPlayer,api,generation=0;
 function youtube(){
  if(window.YT?.Player)return Promise.resolve();
@@ -85,7 +89,7 @@ function stop(){
  $("retryClip").hidden=true;$("retryClip").onclick=null;
  $("mark").hidden=true;$("mark").onclick=null;
  const video=$("screen").querySelector("video");if(video)video.pause();
- jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
+ parked=false;jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
  $("screen").replaceChildren();$("source").hidden=true;$("source").removeAttribute("href");$("copySource").replaceChildren();
  $("prev").disabled=$("next").disabled=true;
  $("status").textContent="";
@@ -93,6 +97,7 @@ function stop(){
 // Store only the action ID and source type. Never persist files or blob URLs.
 let progressKey="";
 function updateResume(row){
+ if(session)return;
  const button=$("resume");
  button.hidden=true;button.onclick=null;
  try{
@@ -109,10 +114,15 @@ function updateResume(row){
 }
 function select(i){
  pos=i;const r=queue[i];updateResume(r);
+ if(session)sessionUI.select(i);
+ else if(!r.local){
+  const url=new URL(location.href);url.searchParams.set("event",r.key);
+  $("sessionLink").replaceChildren(browserTools(url));
+ }
  $("now").textContent=(i+1)+" / "+queue.length+" · "+fixture(r.match)+" · "+label(r);
  badge($("now"),r);
  $("copySource").replaceChildren();
- if(!r.local){$("copySource").append(browserCopy(link(r)));$("source").textContent="Abrir en YouTube · "+clock(r.times[0])+" ↗";$("source").href=link(r);$("source").hidden=false}
+ if(!r.local){if(!session)$("copySource").append(browserCopy(link(r)));$("source").textContent="Abrir en YouTube · "+clock(r.times[0])+" ↗";$("source").href=link(r);$("source").hidden=false}
  $("prev").disabled=i===0;$("next").disabled=i===queue.length-1;
  document.querySelectorAll("article").forEach(n=>n.classList.toggle("current",n.id===r.key));
  $("status").textContent="Cargando · "+actionName(r)+" · "+direction(r);
@@ -229,14 +239,19 @@ async function play(i,automatic=true,sequence=false){
   retry.hidden=true;
   if(!sequence||pos+1>=queue.length){
    if(sequence)updateResume(null);
-   finished=true;generation++;jumpInPlayer=null;player=null;p.destroy();$("screen").replaceChildren();$("direct").hidden=true;
+   finished=true;$("direct").hidden=true;
+   // Preserve the paused player for replay and further cuts. Changing source,
+   // filters, local mode or match still destroys it through stop().
+   if(!$("reuse").checked||!jumpInPlayer||typeof p.seekTo!=="function"){
+    generation++;jumpInPlayer=null;player=null;p.destroy();$("screen").replaceChildren();
+   }else{parked=true;if(p.getPlayerState()===1)p.pauseVideo()}
    $("status").textContent=sequence?"Fin de la selección.":"Fin de la acción.";return
   }
   if(queue[pos+1].local){play(pos+1,true,true);return}
   const previous=queue[pos];
   select(pos+1);
   const r=queue[pos];
-  if($("reuse").checked && previous.video===r.video && r.times[0]>=previous.times[1] && typeof p.seekTo==="function"){
+  if($("reuse").checked && previous.video===r.video && typeof p.seekTo==="function"){
    try{
     seekCut(p,r);
     return;
@@ -245,8 +260,12 @@ async function play(i,automatic=true,sequence=false){
   reloadCut(p,r);
  }
  function stateChanged(e){
-    if(!current()||finished)return;
+    if(!current())return;
     const p=e.target,r=queue[pos];
+    if(finished){
+     if(e.data===1){p.pauseVideo();hint("Corte finalizado. Elige otra jugada o repite el corte con los controles de FA360.")}
+     return;
+    }
     if(e.data===1){
      started=!seeking;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
      const desc=actionName(r)+" · "+direction(r);
@@ -293,12 +312,12 @@ async function play(i,automatic=true,sequence=false){
      // A seek may not trigger a new PLAYING event when already playing.
      jumpInPlayer=(index,continuous)=>{
       const target=queue[index];
-      if(!current()||finished||!started||seeking||pos===index||
+      if(!current()||(!finished&&!started)||seeking||
          queue[pos].video!==target.video||typeof p.seekTo!=="function")return false;
       try{
-       if(![1,2].includes(p.getPlayerState()))return false;
+       if(!finished&&![0,1,2,3].includes(p.getPlayerState()))return false;
        if(p.getVideoData && p.getVideoData()?.video_id!==target.video)return false;
-       sequence=continuous;
+       parked=false;finished=false;sequence=continuous;
        select(index);
        frame.title=fixture(target.match)+" · "+label(target);
        seekCut(p,target);
@@ -312,7 +331,7 @@ async function play(i,automatic=true,sequence=false){
      p.mute();
      p.playVideo();
     },
-   onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
+   onError:e=>{if(!current())return;jumpInPlayer=null;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
     hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
    onAutoplayBlocked:manualStart,
    onStateChange:stateChanged
@@ -762,6 +781,9 @@ async function init(){
   if(focus)params.set("event",focus);
   if(query.has("lang"))params.set("lang",document.documentElement.lang);
   history.replaceState(null,"","?"+params);
+  $("browserOption").hidden=presentation;
+  $("sessionLink").replaceChildren();
+  if(!presentation)$("sessionLink").append(browserTools(new URL(location.href)));
   const selection=field("scope");
   window.dispatchEvent(new CustomEvent("fa360-context",{detail:{
    name:field("team"),range:/^last[135]$/.test(selection)?selection.slice(4):'all',
@@ -1005,4 +1027,15 @@ async function init(){
  render(query.get("event"));
  if(showAccess)$("access").scrollIntoView({block:"start"});
 }
-init().catch(()=>{$("summary").textContent="No se pudo cargar la videoteca. Vuelve a abrir la página."});
+let sessionUI;
+async function startSession(){
+ const {prepare}=await import("./isl-session.js?v=1");
+ const data=await json("./data/verified/isl-review-index-2026-12-26.json?v=3");
+ sessionUI=prepare(data,query,(index,continuous)=>{
+  presentation=false;
+  play(index,true,continuous);
+ },stop,row=>parked&&queue[pos]?.video===row.video);
+ queue=sessionUI.queue;
+ protectSource(()=>{presentation=true;stop();sessionUI.lock()});
+}
+(session?startSession():init()).catch(()=>{$("summary").textContent="No se pudo cargar la videoteca. Vuelve a abrir la página."});
