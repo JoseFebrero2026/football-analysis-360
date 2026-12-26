@@ -65,14 +65,14 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 
 },`window.loaded=[];window.jumps=[];window.YT={Player:class {
- constructor(host,options){window.frameSrc=host.src;window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ constructor(host,options){window.frameSrc=host.src;window.shotClock=Number(new URL(host.src).searchParams.get("start"));window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
  seekTo(t,allow){window.jumps.push([t,allow]);window.shotClock=t}
  mute(){window.mutedFirst=true}
  getPlayerState(){return -1}
  getCurrentTime(){window.lastTick=window.shotClock;return window.shotClock||0}
  pauseVideo(){this.events.onStateChange({target:this,data:2})}
  playVideo(){window.startedMuted=window.mutedFirst===true;this.events.onStateChange({target:this,data:1})}
- loadVideoById(args){window.loaded.push(args);this.events.onStateChange({target:this,data:1})}
+ loadVideoById(args){window.shotClock=args.startSeconds;window.loaded.push(args);this.events.onStateChange({target:this,data:1})}
  destroy(){}
 }};window.fetch=new Proxy(window.fetch,{apply(target,self,args){return String(args[0]).startsWith("https:")?Promise.reject(Error("offline")):Reflect.apply(target,self,args)}});`));
 test("ABP local · archivo generado en el navegador, sin iframe ni envío",{skip:!chrome,timeout:60000},async()=>withPage("videoteca-abp.html?team=FC+Goa&kind=FromCorner&side=for&scope=194685",async({evaluate,wait,send})=>{

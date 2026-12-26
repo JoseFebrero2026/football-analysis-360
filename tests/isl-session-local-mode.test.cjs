@@ -3,7 +3,7 @@ const {chrome,withPage}=require('./helpers/browser.cjs');
 const route='sesion-isl.html?event=194651-34&group=goa';
 const noRemote=()=>`!document.querySelector('iframe,script[src*="youtube"]')`;
 async function check({evaluate,wait}){
- await wait('document.querySelector("#local").hidden===false');
+ await wait('document.querySelector("#local")?.hidden===false');
  assert.equal(await evaluate('document.querySelector("#one").disabled'),true);
  assert.equal(await evaluate('document.querySelector("#play").disabled'),true);
  assert.ok(await evaluate(noRemote()));
@@ -22,14 +22,14 @@ for(const [name,url,init] of [
  ['preferencia persistida',route,'localStorage.setItem("fa360.isl.localOnly","1")']
 ]) test('Sesión nueva · conserva modo local · '+name,{skip:!chrome,timeout:60000},()=>withPage(url,check,init));
 test('Sesión online · bloqueo desde otra pestaña no borra la lista local',{skip:!chrome,timeout:60000},()=>withPage(route,async({evaluate,wait})=>{
- await wait('document.querySelector("#one").disabled===false');
+ await wait('document.querySelector("#one")?.disabled===false');
  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"1"}))');
  await check({evaluate,wait});
  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"0"}))');
  assert.equal(await evaluate('document.querySelector("#one").disabled'),true);
 }));
 test('Sesión online · misma edición, fin de corte y bloqueo al activar local',{skip:!chrome,timeout:60000},()=>withPage(route,async({evaluate,wait,send})=>{
- await wait('document.querySelector("#one").disabled===false');
+ await wait('document.querySelector("#one")?.disabled===false');
  await send('Network.enable');
  await send('Network.setBlockedURLs',{urls:['*youtube.com*','*youtube-nocookie.com*']});
  await evaluate('document.querySelector("#one").click()');
@@ -55,13 +55,13 @@ test('Sesión online · misma edición, fin de corte y bloqueo al activar local'
  seekTo(t){window.reads=0;window.jumps.push(t);window.clock=t} playVideo(){} pauseVideo(){} destroy(){window.destroyed++}
 }}`));
 test('Sesión · elegir archivo local recuerda esa modalidad al volver',{skip:!chrome,timeout:60000},()=>withPage(route,async({evaluate,wait})=>{
- await wait('document.querySelector("#one").disabled===false');
+ await wait('document.querySelector("#one")?.disabled===false');
  await evaluate('document.querySelector("#local").click()');
  await wait('location.pathname.endsWith("revision-isl.html")');
  assert.equal(await evaluate('localStorage.getItem("fa360.isl.localOnly")'),"1");
  assert.ok(await evaluate(noRemote()));
  await evaluate('history.back()');
- await wait('location.pathname.endsWith("sesion-isl.html")&&document.querySelector("#local").hidden===false');
+ await wait('location.pathname.endsWith("sesion-isl.html")&&document.querySelector("#local")?.hidden===false');
  assert.equal(await evaluate('document.querySelector("#one").disabled'),true);
  assert.ok(await evaluate(noRemote()));
 }));
