@@ -160,7 +160,9 @@ test('ISL · 107 candidatas, 32 referencias previas, 44 guías y 31 búsquedas d
 });
 test('ISL · las vistas previas pertenecen a la misma edición y mantienen la duda táctica',()=>{
  const sampled=rows.filter(preview);
- assert.equal(sampled.length,35);
+ assert.equal(sampled.length,105);
+ assert.equal(sampled.filter(r=>r.end[2]==='Foul').length,102);
+ assert.deepEqual(rows.filter(r=>!linkedFinish(r)&&!preview(r)).map(r=>r.key),['194640-50','194689-24']);
  assert.equal(sampled.filter(r=>r.cue).length,32);
  assert(rows.filter(r=>r.cue).every(r=>preview(r).labels.some(n=>n>=r.cue.times[0]&&n<=r.cue.times[1])));
  const crosses=rows.filter(r=>reviewContext(r).category==='cross');

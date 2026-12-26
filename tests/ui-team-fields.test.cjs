@@ -149,6 +149,11 @@ test('CSU16 · vídeo local aislado, decisión compartida y desconexión al camb
   await evaluate('document.querySelector("#same").click();document.querySelector("#start").click()');
   assert.equal(await evaluate('document.querySelector("#seek").disabled'),true);
   assert.match(await evaluate('document.querySelector("#notice").textContent'),/0:00:30/);
+  await evaluate('document.querySelector("video").currentTime=12');
+  await wait('!document.querySelector("video").seeking');
+  await evaluate('document.querySelector("#stop").click()');
+  assert.match(await evaluate('document.querySelector("#notice").textContent'),/0:00:12/);
+  await evaluate('document.querySelector("#viewing").value="full";document.querySelector("#viewing").dispatchEvent(new Event("change"))');
   await evaluate('document.querySelector("#review").value="no";document.querySelector("#review").dispatchEvent(new Event("change"))');
   assert.equal(await evaluate('localStorage.getItem("fa360.isl.26-27.review.194653-4")'),'no');
   await evaluate('document.querySelector("#forward").click()');
@@ -237,7 +242,24 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   await change('game','194641');
   assert.equal(await evaluate('document.querySelector("#game").value'),'194641');
   assert.equal(await evaluate('document.querySelector("#broadcast").href.includes("&t=")'),false);
-  assert.equal(await evaluate('document.querySelector("#reference").hidden && document.querySelector("#preview").hidden'),true);
+  assert.equal(await evaluate('document.querySelector("#reference").hidden && !document.querySelector("#preview").hidden'),true);
+  assert.equal(await evaluate('document.querySelectorAll("#marks button").length'),2);
+  assert.match(await evaluate('document.querySelector("#marks bdi").textContent'),/1:05:49/);
+  await evaluate('document.querySelector("#broadcast").addEventListener("click",e=>e.preventDefault(),{once:true});document.querySelector("#broadcast").click();document.querySelector("#marks button:last-child").click()');
+  assert.equal(await evaluate('document.querySelector("#event").value'),'194641-66');
+  assert.ok(await evaluate('document.querySelector("#broadcast").hidden&&!document.querySelector("#reopen").hidden'));
+  await evaluate('document.querySelector("#reopen").click()');
+  assert.equal(await evaluate('document.querySelector("#broadcast").hidden'),false);
+  for(const v of ['ad','buffer','partial','stills']){
+   await change('viewing',v);
+   await change('review','yes');
+   assert.equal(await evaluate('document.querySelector("#review").value'),'pending');
+   assert.ok(await evaluate('document.querySelector("#review option[value=yes]").disabled'));
+  }
+  await change('viewing','ad');
+  await change('filter','interrupted');
+  assert.equal(await evaluate('document.querySelector("#event").value'),'194641-66');
+  await change('viewing','');
   assert.equal(await evaluate('document.querySelector("#viewing").value'),'');
   await change('filter','stills');await change('game','194653');
   assert.equal(await evaluate('document.querySelector("#viewing").value'),'stills');

@@ -2,6 +2,8 @@
 const questions={
  viewing:['Material visto|Footage reviewed|Images consultées|Gesichtetes Material|المادة المشاهدة',{
   stills:'Fotogramas sueltos|Stills only|Images isolées|Einzelbilder|صور منفصلة',
+  ad:'Interrupción por publicidad|Ad interruption|Coupure publicitaire|Werbeunterbrechung|انقطاع بسبب إعلان',
+  buffer:'Reproducción bloqueada|Playback stalled|Lecture bloquée|Wiedergabe stockt|توقف التشغيل',
   partial:'Fragmento de vídeo|Partial video|Extrait vidéo|Videoausschnitt|جزء من الفيديو',
   full:'Secuencia completa|Full sequence|Séquence complète|Ganze Szene|لقطة كاملة'}],
  control:['Control del balón|Ball control|Maîtrise du ballon|Ballkontrolle|السيطرة على الكرة',{
@@ -87,5 +89,8 @@ export function setupNotes(t){
   link.download='FA360-ISL-2026-27.json';document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  }
- return {show,key,download};
+ function viewing(r){
+  try{return read(r).viewing}catch{return undefined}
+ }
+ return {show,key,download,viewing};
 }

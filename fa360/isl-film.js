@@ -1,6 +1,6 @@
-import {preview,broadcast,missingClock} from './isl-review-previews.js?v=2';
+import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
-import {setupNotes} from './isl-review-notes.js?v=2';
+import {setupNotes} from './isl-review-notes.js?v=3';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
@@ -60,6 +60,7 @@ const filters={
  anchor:['Buscar desde otro córner|Search from earlier corner|Depuis un autre corner|Ab früherer Ecke|البحث من ركنية سابقة',r=>!!r.anchor],
  manual:['Buscar en el partido completo|Search full match|Rechercher dans le match entier|Im ganzen Spiel suchen|بحث في المباراة كاملة',r=>!r.cue&&!r.anchor&&!linkedFinish(r)],
  stills:['Con fotogramas parciales|Preview stills|Aperçus partiels|Vorschaubilder|صور جزئية',r=>!!preview(r)],
+ interrupted:['Interrumpidas por anuncios o bloqueo|Ads or stalls|Publicité ou blocage|Werbung oder Störung|إعلان أو توقف',r=>['ad','buffer'].includes(observations.viewing(r))],
  open:['Pendientes|Pending|En attente|Offen|قيد المراجعة',r=>state(r)==='pending']
 };
 label('#title','Transiciones · Revisión de jugadas|Transitions · Event review|Transitions · Revue des actions|Umschalten · Szenenprüfung|مراجعة التحولات');
@@ -67,21 +68,24 @@ label('#offline','Vídeo local sin anuncios del reproductor|Local video without 
 label('#hint','Abre una grabación autorizada. El archivo se queda en tu dispositivo.|Open an authorised recording. It stays on this device.|Ouvrez une vidéo autorisée. Elle reste sur cet appareil.|Autorisierte Aufnahme öffnen. Sie bleibt auf diesem Gerät.|افتح تسجيلاً مصرحاً به. يبقى الملف على جهازك.');
 label('#open span','Abrir vídeo|Open video|Ouvrir|Video öffnen|فتح فيديو');
 label('#remove','Cerrar|Close|Fermer|Schließen|إغلاق');
+label('#stop','Marcar fin|Mark end|Marquer la fin|Ende setzen|تحديد النهاية');
+label('#reopen','Mostrar enlace de nuevo|Show link again|Réafficher le lien|Link erneut anzeigen|إظهار الرابط مجددا');
+label('#guideTitle','Un partido, una pestaña|One tab per match|Un onglet par match|Ein Tab pro Spiel|علامة تبويب لكل مباراة');
+label('#guideHelp','Mantén abierta la emisión. Elige aquí la jugada y mueve la barra de YouTube al tiempo orientativo indicado en negrita.|Keep the broadcast open. Pick a play here and move the YouTube slider to the approximate time in bold.|Gardez la diffusion ouverte. Choisissez une action et avancez sur YouTube au temps indicatif en gras.|Übertragung geöffnet lassen. Szene wählen und in YouTube zur fett markierten ungefähren Zeit springen.|أبق البث مفتوحًا واختر اللقطة هنا ثم حرك شريط يوتيوب إلى الوقت التقريبي بالخط العريض.');
 label('#start','Marcar inicio|Mark start|Début|Start setzen|تحديد البداية');
 label('#play','Ver hasta 30 s|Play up to 30 s|Lire 30 s maxi|Bis 30 s|عرض حتى 30 ث');
 label('#reference span','Es la misma emisión completa|Same full broadcast|Même diffusion intégrale|Dieselbe vollständige Übertragung|نفس البث الكامل');
 label('#seek','Ir a la referencia|Go to cue|Aller au repère|Zur Marke|الانتقال للمرجع');
 label('#clock','Reloj del partido · Acta ISL|Match clock · ISL feed|Temps de jeu · ISL|Spielzeit · ISL|توقيت المباراة · ISL');
 label('#reviewLabel','¿Hubo transición sin remate?|Transition without a shot?|Transition sans tir ?|Umschalten ohne Abschluss?|تحول دون تسديدة؟');
-label('#note','Decisión local para ambos equipos. No altera las estadísticas.|Local decision for both teams. Statistics unchanged.|Décision locale pour les deux équipes, hors statistiques.|Lokale Prüfung für beide Teams, ohne Statistikänderung.|قرار محلي للفريقين لا يغيّر الإحصائيات.');
 for(const [id,s] of Object.entries({filter:'Filtro|Filter|Filtre|Filter|تصفية',game:'Partido|Match|Match|Spiel|مباراة',event:'Jugada|Event|Action|Aktion|لقطة',back:'Anterior|Previous|Précédente|Zurück|السابق',forward:'Siguiente|Next|Suivante|Weiter|التالي'}))
  $('#'+id).setAttribute('aria-label',t(s));
 for(const [id,s] of Object.entries({pending:'Pendiente|Pending|En attente|Offen|قيد المراجعة',yes:'Sí, confirmada|Yes, confirmed|Oui, confirmée|Ja, bestätigt|نعم، مؤكدة',no:'No, descartada|No, dismissed|Non, écartée|Nein, ausgeschlossen|لا، مستبعدة'}))
  review.add(new Option(t(s),id));
 
-let rows=[],current,url,begin=null,limit=null,timer;
+let rows=[],current,url,begin=null,limit=null,cut=null,timer;
 function reset(){
- clearTimeout(timer);limit=null;begin=null;v.pause();play.disabled=true;notice.textContent='';
+ clearTimeout(timer);limit=null;begin=cut=null;$('#stop').disabled=true;v.pause();play.disabled=true;notice.textContent='';
 }
 function release(){
  reset();same.checked=false;seek.disabled=mark.disabled=slow.disabled=$('#remove').disabled=true;
@@ -117,14 +121,55 @@ seek.onclick=()=>{if(!seek.disabled){reset();v.currentTime=current.cue?.times[0]
 slow.onclick=()=>{v.playbackRate=v.playbackRate===1 ? 0.5 : 1;slow.textContent=v.playbackRate===1?'½ ×':'1 ×'};
 mark.onclick=()=>{
  reset();begin=v.currentTime;
- play.disabled=begin>=v.duration;notice.textContent=stamp(begin)+' – '+stamp(Math.min(begin+30,v.duration));
+ $('#stop').disabled=play.disabled=begin>=v.duration;notice.textContent=stamp(begin)+' – '+stamp(Math.min(begin+30,v.duration));
+};
+$('#stop').onclick=()=>{
+ if(begin==null)return;
+ if(v.currentTime<=begin||v.currentTime>begin+30){
+  notice.textContent=t('Elige un fin dentro de los 30 s posteriores al inicio.|Choose an end within 30 s of the start.|Choisir une fin dans les 30 s après le début.|Ende innerhalb von 30 s wählen.|حدد النهاية خلال 30 ثانية من البداية.');
+  return;
+ }
+ cut=v.currentTime;limit=null;clearTimeout(timer);v.pause();
+ notice.textContent=stamp(begin)+' – '+stamp(cut);
 };
 play.onclick=async()=>{
  if(begin==null)return;
- v.currentTime=begin;limit=Math.min(begin+30,v.duration);
+ v.currentTime=begin;limit=cut??Math.min(begin+30,v.duration);
  try{await v.play()}catch(e){if(e.name!=='AbortError')notice.textContent=t('Error de reproducción|Playback error|Erreur de lecture|Wiedergabefehler|خطأ تشغيل')}
 };
 function pair(r){return [r.clubs[r.home],r.clubs[r.away]].join(' · ')}
+// Navigating the match guide never opens or reloads the external player.
+const launched=new Set();
+function updateLink(){
+ const seen=launched.has(current.edition);
+ $('#broadcast').hidden=seen||!broadcast(current);
+ $('#reopen').hidden=!seen;
+}
+$('#broadcast').addEventListener('click',()=>{
+ launched.add(current.edition);
+ updateLink();
+});
+$('#reopen').onclick=()=>{launched.delete(current.edition);updateLink();$('#broadcast').focus()};
+function guide(r,group){
+ const marks=$('#marks');
+ marks.replaceChildren();
+ const options=group.filter(x=>x.edition===r.edition&&!linkedFinish(x));
+ $('#guide').hidden=options.length<2||linkedFinish(r);
+ for(const row of options){
+  const button=document.createElement('button'),target=document.createElement('bdi');
+  const seconds=row.key==='194664-28'?undefined:(row.cue?.times[0]??preview(row)?.labels[0]??row.anchor?.start);
+  target.dir='ltr';
+  target.textContent=Number.isInteger(seconds)?'≈ '+stamp(seconds):'—';
+  button.textContent=time(row.end[3])+' · '+row.end[4];
+  button.append(target);
+  button.setAttribute('aria-current',String(row===r));
+  button.onclick=()=>{
+   if(row===current)return;
+   paint(row);marks.querySelector('[aria-current=true]')?.focus({preventScroll:true});
+  };
+  marks.append(button);
+ }
+}
 function paint(r){
  if(!r)return;
  if(current?.match!==r.match&&url)release();else reset();
@@ -136,7 +181,7 @@ function paint(r){
  const resolved=linkedFinish(r);
  review.hidden=$('#reviewLabel').hidden=$('#note').hidden=resolved;
  review.value=state(r);
- observations.show(r,resolved);
+ observations.show(r,resolved);lockDecision();
  reviewPitch($('#pitch'),r,club.value==='all'?r.team:club.value,t);
  const proof=$('#proof');proof.hidden=!ctx.report;proof.replaceChildren();
  if(ctx.report){
@@ -183,7 +228,8 @@ function paint(r){
   r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
  $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
  const link=$('#broadcast'),href=broadcast(r);
- link.hidden=!href;link.removeAttribute('href');
+ guide(r,group);updateLink();
+ link.removeAttribute('href');
  if(href)link.href=href;
  link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
  label('#ads','YouTube · Puede incluir anuncios|YouTube · Ads possible|YouTube · Publicité possible|YouTube · Werbung möglich|YouTube · قد تظهر إعلانات');
@@ -241,8 +287,22 @@ game.onchange=()=>paint(rows.find(r=>inScope(r)&&r.match===game.value&&filters[f
 event.onchange=()=>paint(rows.find(r=>r.key===event.value));
 $('#back').onclick=()=>{event.selectedIndex--;event.onchange()};
 $('#forward').onclick=()=>{event.selectedIndex++;event.onchange()};
+const partial=()=>$('#viewing').value!=='full';
+function lockDecision(){
+ if(partial())label('#note','Para decidir, registra la secuencia completa en «Material visto».|Record the full sequence under Footage reviewed to decide.|Indiquez la séquence complète dans Images consultées pour décider.|Für eine Entscheidung die ganze Szene als gesichtet markieren.|سجل مشاهدة اللقطة كاملة قبل اتخاذ القرار.');
+ else label('#note','Decisión local para ambos equipos. No altera las estadísticas.|Local decision for both teams. Statistics unchanged.|Décision locale pour les deux équipes, hors statistiques.|Lokale Entscheidung für beide Teams. Statistik unverändert.|قرار محلي للفريقين. لا يؤثر في الإحصائيات.');
+ for(const option of review.options)option.disabled=partial()&&option.value!=='pending';
+}
+$('#viewing').addEventListener('change',()=>{
+ if(!current||linkedFinish(current))return;
+ if(partial()&&state(current)!=='pending'){
+  try{localStorage.setItem(key(current),'pending')}catch{return}
+ }
+ refresh(current.key);
+});
 review.onchange=()=>{
  if(linkedFinish(current))return;
+ if(partial()&&review.value!=='pending'){review.value=state(current);return}
  try{localStorage.setItem(key(current),review.value)}
  catch{review.value=state(current);notice.textContent=t('No se pudo guardar|Could not save|Échec de sauvegarde|Speichern fehlgeschlagen|تعذر الحفظ');return}
  refresh(current.key);
@@ -250,7 +310,7 @@ review.onchange=()=>{
 window.addEventListener('storage',e=>{
  if(!current)return;
  if(e.key===null||e.key.startsWith('fa360.isl.26-27.review.'))refresh(current.key);
- else if(e.key===observations.key(current))observations.show(current,linkedFinish(current));
+ else if(e.key?.startsWith('fa360.isl.26-27.observation.'))refresh(current.key);
 });
 $('#export').onclick=()=>observations.download(rows,state);
 try{

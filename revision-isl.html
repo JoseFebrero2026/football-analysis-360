@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Revisión de transiciones · FOOTBALL ANALYSIS 360°</title>
-<link rel="stylesheet" href="./assets/fa360-film.css?v=4">
+<link rel="stylesheet" href="./assets/fa360-film.css?v=5">
 </head>
 <body>
 <header><div><strong>FOOTBALL ANALYSIS <b>360°</b></strong><span>ISL &nbsp; 2026/27</span></div></header>
@@ -17,9 +17,10 @@
 <section>
 <div id="desk">
  <div class="screen"><video controls playsinline hidden></video><div id="empty"><div id="pitch"></div><strong id="offline"></strong><p id="hint"></p></div></div>
- <div class="external"><a id="broadcast" target="_blank" rel="noopener noreferrer"></a><small id="ads"></small></div>
+ <div class="external"><a id="broadcast" target="_blank" rel="noopener noreferrer"></a><button id="reopen" hidden></button><small id="ads"></small></div>
+ <div id="guide" hidden><strong id="guideTitle"></strong><p id="guideHelp"></p><div id="marks"></div></div>
  <div id="preview" hidden></div>
- <div class="bar"><label id="open"><span></span><input type="file" accept="video/*" id="file"></label><button id="remove" disabled></button><button id="slow" disabled>½ ×</button><button id="start" disabled></button><button id="play" disabled></button></div>
+ <div class="bar"><label id="open"><span></span><input type="file" accept="video/*" id="file"></label><button id="remove" disabled></button><button id="slow" disabled>½ ×</button><button id="start" disabled></button><button id="stop" disabled></button><button id="play" disabled></button></div>
  <div id="reference" hidden><p id="cue"></p><label><input type="checkbox" id="same"><span></span></label><button id="seek" disabled></button></div>
  <p id="notice" role="status"></p>
  <fieldset id="observations" hidden><legend></legend><div id="choices"></div>
@@ -36,6 +37,6 @@
 </article>
 </section>
 </main>
-<script type="module" src="./fa360/isl-film.js?v=7"></script>
+<script type="module" src="./fa360/isl-film.js?v=8"></script>
 </body>
 </html>
