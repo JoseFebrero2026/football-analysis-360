@@ -1029,13 +1029,15 @@ async function init(){
 }
 let sessionUI;
 async function startSession(){
- const {prepare}=await import("./isl-session.js?v=1");
+ const {prepare}=await import("./isl-session.js?v=2");
  const data=await json("./data/verified/isl-review-index-2026-12-26.json?v=3");
  sessionUI=prepare(data,query,(index,continuous)=>{
-  presentation=false;
+  if(presentation)return;
   play(index,true,continuous);
- },stop,row=>parked&&queue[pos]?.video===row.video);
+ },stop,row=>parked&&queue[pos]?.video===row.video,presentation);
  queue=sessionUI.queue;
- protectSource(()=>{presentation=true;stop();sessionUI.lock()});
+ const lockSession=()=>{presentation=true;stop();sessionUI.lock()};
+ $("local").onclick=()=>{rememberSource(true);lockSession()};
+ protectSource(lockSession);
 }
 (session?startSession():init()).catch(()=>{$("summary").textContent="No se pudo cargar la videoteca. Vuelve a abrir la página."});

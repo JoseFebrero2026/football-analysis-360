@@ -15,25 +15,29 @@ export function clips(data){
    priority:ref.priority,goa:Object.hasOwn(clubs,'496'),question:ref.question.split('|')[0]}];
  }).sort((a,b)=>a.match.date.localeCompare(b.match.date)||a.video.localeCompare(b.video)||a.times[0]-b.times[0]);
 }
-export function prepare(data,query,play,stop,paused){
+export function prepare(data,query,play,stop,paused,localOnly=false){
  const all=clips(data),queue=[],type=$('type');
  if(!all.length)throw Error('Sin referencias');
- let index=0;
+ let index=0,locked=localOnly;
  function select(i){
   const row=queue[i];index=i;
   $('summary').textContent='JUGADA '+(i+1)+' / '+queue.length+'   ·   '+row.match.date;
   $('pair').textContent=row.pair;
   $('times').textContent='Partido '+row.description+'  ·  Emisión ≈ '+row.times.map(stamp).join(' – ');
   $('question').textContent=row.question;
-  $('local').href='./revision-isl.html?filter=narrated&event='+row.key;
+  $('local').href='./revision-isl.html?filter=narrated&source=local&event='+row.key;
   $('local').hidden=false;
   const url=new URL('sesion-isl.html',location.href);
   url.searchParams.set('event',row.key);
   if(type.value!=='all')url.searchParams.set('group',type.value);
+  if(locked)url.searchParams.set('source','local');
   history.replaceState(null,'',url);
-  $('browser').replaceChildren(browserTools(url));
-  $('one').disabled=$('play').disabled=false;
-  $('prev').disabled=i===0;$('next').disabled=i===queue.length-1;
+  $('browser').replaceChildren(...(locked?[]:[browserTools(url)]));
+  $('onlineTools').hidden=locked;
+  $('abpLink').href='./videoteca-abp.html'+(locked?'?source=local':'');
+  $('one').disabled=$('play').disabled=locked;
+  $('prev').disabled=locked||i===0;$('next').disabled=locked||i===queue.length-1;
+  if(locked)$('status').textContent='Modo sin anuncios del reproductor: selecciona una jugada y abre una grabación autorizada. No se abrirá YouTube.';
   Array.from($('clips').children).forEach((b,n)=>b.setAttribute('aria-current',String(n===i)));
   const active=$('clips').children[i];
   if($('clips').clientHeight<$('clips').scrollHeight)
@@ -62,8 +66,6 @@ export function prepare(data,query,play,stop,paused){
  $('prev').onclick=()=>play(index-1,false);$('next').onclick=()=>play(index+1,false);
  render(key);
  return {queue,select,lock(){
-  $('status').textContent='Reproducción detenida. Se ha activado el modo local en otra pestaña.';
-  $('one').disabled=$('play').disabled=$('next').disabled=$('prev').disabled=true;
-  $('clips').hidden=true;type.disabled=true;
+  locked=true;select(index);
  }};
 }
