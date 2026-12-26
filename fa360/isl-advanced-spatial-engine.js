@@ -11,15 +11,17 @@ const id=(value,prefix)=>typeof value==="string"&&new RegExp("^"+prefix+"_[A-Za-
 const requireTrue=(test,msg)=>{if(!test)throw Error("Evidencia espacial avanzada no disponible: "+msg)};
 const r10=x=>Math.round(x*1e10)/1e10;
 export function validateAdvancedSpatial(doc){
+ const full=doc?.supplement==='2026-12-26';
+ const size=full?62:53;
  requireTrue(RECORD(doc)&&doc.schema==="fa360.isl-advanced-spatial-v1"&&doc.competition===COMP&&doc.season===SEASON&&
   doc.cutoff==="2026-12-14"&&doc.reviewedOn==="2026-12-16"&&doc.source==="PitchAPI"&&doc.sourceArchiveArtifact===16943321421&&
   doc.measurement?.shots==="shot_origin_meters_105x68"&&doc.measurement?.networks==="directed_completed_passes_first_substitution"&&
   doc.measurement?.nodes==="average_origin_of_completed_passes_provider_105x68_not_player_average_position"&&
-  Array.isArray(doc.matches)&&doc.matches.length===53&&doc.coverage?.matches===53,"temporada, fuente o catálogo incompatible");
+  Array.isArray(doc.matches)&&doc.matches.length===size&&doc.coverage?.matches===size,"temporada, fuente o catálogo incompatible");
  const matchIds=new Set(),cross=new Map(),fixtureKeys=new Set();let shots=0,networks=0,links=0,unlocated=0;
  for(const match of doc.matches){
   requireTrue(RECORD(match)&&/^[1-9]\d+$/.test(match.id)&&!matchIds.has(match.id)&&id(match.providerMatchId,"m")&&
-   /^\d{4}-\d\d-\d\d$/.test(match.date)&&match.date<="2026-12-14"&&
+   /^\d{4}-\d\d-\d\d$/.test(match.date)&&match.date<=(full?"2026-12-22":"2026-12-14")&&
    match.sourceUrl==="https://www.indiansuperleague.com/matchcentre/"+match.id&&
    Array.isArray(match.score)&&match.score.length===2&&match.score.every(INT)&&
    Array.isArray(match.shots)&&Array.isArray(match.networks)&&match.networks.length===2,
@@ -54,7 +56,8 @@ export function validateAdvancedSpatial(doc){
   const networkTeams=new Set();
   for(const network of match.networks){
    requireTrue(RECORD(network)&&local.has(network.teamId)&&!networkTeams.has(network.teamId)&&
-    network.windowKind==="first_substitution"&&INT(network.windowSeconds)&&network.windowSeconds>0&&
+    ((network.windowKind==="first_substitution"&&INT(network.windowSeconds)&&network.windowSeconds>0)||
+     (full&&match.id==='194688'&&network.teamId==='3234'&&network.windowKind==='full_match'&&network.windowSeconds===null))&&
     Array.isArray(network.nodes)&&network.nodes.length>=10&&network.nodes.length<=12&&Array.isArray(network.links)&&network.links.length>0&&INT(network.passCount),"ventana o equipo de pases incompatible");
    networkTeams.add(network.teamId);networks++;
    const nodes=new Set();
@@ -126,7 +129,7 @@ export function enrichSpatialSelection(model,doc){
   }
   if(selectedTeam){const n=m.networks.find(x=>x.teamId===selectedTeam);if(n)networks.push({match:m,network:n});}
   reportSources.push({matchId:m.id,family:"advanced-shots-and-passes",provider:"PitchAPI",
-   path:"./data/verified/isl-advanced-spatial-2026-12-16.json",sourceUrl:m.sourceUrl,reviewedOn:doc.reviewedOn});
+   path:m.supplementPath||"./data/verified/isl-advanced-spatial-2026-12-16.json",sourceUrl:m.sourceUrl,reviewedOn:m.supplementPath?doc.supplement:doc.reviewedOn});
  }
  const ids=matches.map(m=>m.id),totalPlayers=new Map(),connections=new Map();
  for(const {match:m,network:n} of networks){
@@ -160,7 +163,7 @@ export function enrichSpatialSelection(model,doc){
   nodes,links,perMatch,totalPasses:networks.reduce((sum,x)=>sum+x.network.passCount,0),
   windows:networks.map(x=>({matchId:x.match.id,seconds:x.network.windowSeconds})),
   reason:selectedTeam?
-   "Pases dirigidos y origen medio de pases completados; sólo hasta la primera sustitución de cada encuentro. Los nodos NO representan posiciones medias reales.":
+   "Pases dirigidos y origen medio de pases completados; hasta el primer cambio o partido completo si no se registran cambios. Los nodos NO representan posiciones medias reales.":
    "Elige un equipo para no mezclar los pases de clubes diferentes."};
  return {...model,
   shotsFor:shotModel(favour,ids,true),shotsAgainst:selectedTeam?shotModel(against,ids,true):shotModel([],[],false,"Selecciona un equipo para mostrar remates recibidos."),

@@ -1,5 +1,6 @@
+import {withReviewedPositions} from './isl-positions-dec26.mjs';
 import {PLAYER_METRICS,GOALKEEPER_METRIC_KEYS,GOA_KERALA_COMPARISON_IDS,validatePlayerMetricsManifest,validatePlayerMetricsPair,metricOf,measuredMetricOf,formatMetricMeasure,positionOf,hasGoalkeeperMetrics,availablePlayerMetrics,filterPlayerMetrics,comparePlayerMetrics,buildPlayerComparisonReading} from "./isl-player-current-engine.js?v=20261211-per-appearance";
-import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=20261211-per-appearance";
+import {buildCurrentPlayerComparisonReport,openCurrentPlayerComparisonReport} from "./isl-player-comparison-report.js?v=210b";
 import {readComparisonContext,comparisonQuery,buildComparisonLink} from "./isl-player-comparison-context.js?v=20261211-demo-ready";
 import {mountPlayerScatter} from "./isl-player-scatter.js?v=20261211-per-appearance";
 import {canonicalStudyTeam} from "./team-study-context.js?v=20261211-team-fixtures";
@@ -25,18 +26,19 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const modes=make("div",undefined,"icp-collection-switch"),allMode=make("button","Todos los jugadores","icp-all-mode"),keepersMode=make("button","Comparar porteros","icp-goalkeepers-mode");
  allMode.type=keepersMode.type="button";modes.setAttribute("role","group");modes.setAttribute("aria-label","Grupo de jugadores");modes.append(allMode,keepersMode);modes.hidden=true;host.append(modes);
  const controls=make("div",undefined,"icp-controls");host.append(controls);
+ if(doc.querySelector?.('.fa-workspace'))host.insertBefore(controls,status);
  const input=(key,label,type="select")=>{const box=make("label",label),control=make(type);control.id="icp-"+key;control.dataset.filter=key;if(type==="input"){control.type="search";control.placeholder="Nombre o ID oficial"}box.append(control);controls.append(box);return control};
  const metric=input("metric","Métrica"),basis=input("basis","Mostrar cifras"),club=input("club","Club"),query=input("query","Jugador / ID","input"),position=input("position","Posición documentada"),order=input("order","Orden");
  const option=(select,value,label)=>{const o=make("option",label);o.value=value;select.append(o)};
  option(basis,"total","Totales");option(basis,"per_appearance","Por partido jugado (PJ)");
- option(order,"highest","Mayor total");option(order,"lowest","Menor total");option(order,"name","Nombre");
+ option(order,"highest","Valor más alto");option(order,"lowest","Valor más bajo");option(order,"name","Nombre");
  const basisNote=make("p",undefined,"icp-note icp-basis-note");host.append(basisNote);
  const isRate=()=>basis.value==="per_appearance";
  const measureText=v=>v.available?(isRate()?formatMetricMeasure(v.measuredValue,basis.value)+" por PJ · "+v.value+" / "+v.appearances+" PJ":v.value+" · "+v.appearances+" PJ"):"N/D";
  const coverage=make("p",undefined,"icp-coverage");host.append(coverage);
  const scatter=mountPlayerScatter(host,{onToggle:toggle});
  const chosen=make("div",undefined,"icp-chosen"),message=make("p",undefined,"icp-selection-status");message.setAttribute("role","status");message.setAttribute("aria-live","polite");host.append(chosen,message);
- const comparison=make("section",undefined,"icp-comparison");comparison.setAttribute("aria-label","Comparación de jugadores actuales");host.append(comparison);
+ const comparison=make("section",undefined,"icp-comparison");comparison.id="fa-comparison";comparison.setAttribute("aria-label","Comparación de jugadores actuales");host.append(comparison);
  const resultCount=make("p",undefined,"icp-count"),list=make("div",undefined,"icp-list");host.append(resultCount,list);
  const pager=make("div",undefined,"icp-pager"),prev=make("button","Anterior"),next=make("button","Siguiente"),page=make("span");prev.type=next.type="button";prev.className="icp-prev";next.className="icp-next";pager.append(prev,page,next);host.append(pager);
  const limits=make("p","Esta colección reúne jugadores que aparecen en las categorías consultadas; no es el censo de futbolistas de la liga. Una cifra ausente significa N/D. Los PJ corresponden a cada métrica. Sin minutos acreditados no se calculan tasas por 90 minutos.","icp-limits");host.append(limits);
@@ -51,6 +53,15 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   if(!view?.location||!view.history)return;
   const url=new URL(view.location.href),params=new URLSearchParams(query);
   for(const key of ["compare","metric","basis"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}
+  if(doc.querySelector?.('.fa-workspace')){
+   const name=clubNames.get(club.value)||'';
+   if(url.searchParams.get('squad')!==name)url.searchParams.delete('matchDate');
+   url.searchParams.delete('clubId');
+   if(name)url.searchParams.set('squad',name);else url.searchParams.delete('squad');
+   try{if(url.href!==view.location.href)view.history.replaceState(view.history.state,"",url.href)}catch{message.textContent="Selección local. No se pudo actualizar el enlace."}
+   view.dispatchEvent(new CustomEvent('fa360-context',{detail:{name,day:url.searchParams.get("matchDate")}}));
+   return;
+  }
   if(url.href===view.location.href)return;
   try{view.history.replaceState(view.history.state,"",url.href)}
   catch{message.textContent="La selección se conserva en esta página, pero no se pudo actualizar el enlace para recuperarla."}
@@ -129,7 +140,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   const report=make("button","Preparar informe para el técnico","icp-report-open");report.type="button";
   report.addEventListener("click",()=>{
    try{
-    const model=buildCurrentPlayerComparisonReport(state.data,state.selected,{metric:metric.value,basis:basis.value,generatedAt:new Date().toISOString()});
+    const model=buildCurrentPlayerComparisonReport(state.source,state.selected,{metric:metric.value,basis:basis.value,generatedAt:new Date().toISOString()});
     openCurrentPlayerComparisonReport(model);
     message.textContent="Vista previa preparada. Puedes añadir tu valoración e imprimir o guardar PDF.";
    }catch(error){message.textContent="No se pudo preparar el informe. "+String(error.message||error)}
@@ -162,7 +173,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   status.dataset.warning=String(!!state.error);
   if(!data){status.textContent=state.loading?"Consultando estadísticas individuales…":"N/D · No se pudo obtener una colección válida. "+(state.error||"");return}
   host.dataset.basis=basis.value;
-  order.options[0].textContent=isRate()?"Mayor por PJ":"Mayor total";order.options[1].textContent=isRate()?"Menor por PJ":"Menor total";
+  order.options[0].textContent=isRate()?"Mayor por PJ":"Valor más alto";order.options[1].textContent=isRate()?"Menor por PJ":"Valor más bajo";
   basisNote.textContent=isRate()?"Por PJ = total / partidos jugados publicados para esa misma métrica. Una aparición puede durar pocos minutos o el partido completo; esta tasa no equivale a una tasa por 90. Porterías a cero / PJ no es un porcentaje de paradas.":"Totales publicados. Puedes cambiar a «Por partido jugado» para tener en cuenta el número de apariciones de cada jugador.";
   modes.hidden=!GOALKEEPER_METRIC_KEYS.some(key=>data.sources[key]);
   allMode.setAttribute("aria-pressed",String(state.group==="all"));keepersMode.setAttribute("aria-pressed",String(state.group==="goalkeepers"));
@@ -202,9 +213,12 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    const data=validatePlayerMetricsPair(manifest,await r.json());
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
    const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value,basis.value):(view?.location?.search||""),data);
-   state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
+   const squad=!state.data&&canonicalStudyTeam(new URLSearchParams(view?.location?.search||"").get("squad"));
+   state.source=data;state.data=withReviewedPositions(data);state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
+   const match=squad&&[...clubNames].find(([,name])=>canonicalStudyTeam(name)===squad);
+   if(match)club.value=match[0];
    if(state.group==="goalkeepers")scatter.open();
-   message.textContent=context.notice||"";syncComparisonContext();
+   message.textContent=squad&&!match?"N/D · No hay plantilla publicada de "+squad+". Se muestran todos los clubes.":context.notice||"";syncComparisonContext();
   }catch(e){state.error=String(e.message||e)}}).finally(()=>{state.loading=false;pending=null;render()});return pending;
  }
  for(const control of [metric,basis,club,position,order])control.addEventListener("change",()=>{state.page=0;message.textContent="";if(control===metric){state.group=GOALKEEPER_METRIC_KEYS.includes(metric.value)?"goalkeepers":"all";populateMetrics()}if(control===metric||control===basis||control===club)syncComparisonContext();render()});query.addEventListener("input",()=>{state.page=0;render()});

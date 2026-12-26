@@ -544,3 +544,33 @@ test('Contraste espacial de córneres · origen de acciones CN y actas por parti
  assert.deepEqual(origin(194679).map(r=>r[0]),[913,1286,2272]);
  assert.deepEqual(origin(194653).filter(r=>r[3]>=980&&r[3]<=1060).map(r=>r[5]),[71,71]);
 });
+
+test("ISL · 62 partidos, 13 balances y 172 goles hasta el 22 de diciembre",()=>{
+ // https://www.indiansuperleague.com/standings · 2026/27, PJ, G, E, P, GF, GC.
+ const standings={"Bengaluru FC":[9,6,3,0,16,8],"Mohun Bagan Super Giant":[11,6,2,3,16,13],"NorthEast United FC":[10,5,3,2,17,7],"Chennaiyin FC":[10,5,3,2,18,9],"FC Goa":[10,5,3,2,19,14],"Kerala Blasters FC":[9,3,5,1,11,8],"Sporting Club Delhi":[10,3,4,3,16,14],"Punjab FC":[9,3,4,2,9,10],"East Bengal FC":[8,3,2,3,19,13],"Churchill Brothers SC":[10,3,1,6,11,23],"Mumbai City FC":[10,1,3,6,7,16],"Odisha FC":[8,0,3,5,8,14],"Inter Kashi":[10,0,2,8,5,23]};
+ const ledger=JSON.parse(readFileSync(new URL("../fa360/abp-view.js",import.meta.url),"utf8").split("const cornerBook=")[1].split(";")[0]);
+ const streams=JSON.parse(readFileSync(new URL("../data/verified/isl-streams.json",import.meta.url))).matches.filter(x=>x.replay&&x.date<="2026-12-22");
+ const totals=Object.fromEntries(Object.keys(standings).map(name=>[name,[0,0,0,0,0,0]]));
+ const cuts=new Set();
+ assert.equal(new Set(streams.map(x=>x.video)).size,62);
+ assert.equal(streams.length,62);
+ for(const item of streams){
+  const c=ledger[item.id];
+  const m=matches.find(x=>x.id===item.id)??{...item,home:{id:c.home,name:item.home},away:{id:c.away,name:item.away},score:c.score,shots:null};
+  assert.deepEqual([m.date,m.home.name,m.away.name,broadcasts[m.id]],[item.date,item.home,item.away,item.video]);
+  assert.ok(playlist(actions([m],m.home.id)).length>0);
+  for(const [i,team] of [m.home,m.away].entries()){
+   const gf=m.score[i],ga=m.score[1-i],row=totals[team.name];
+   row[0]++;row[gf>ga?1:gf===ga?2:3]++;row[4]+=gf;row[5]+=ga;
+   const clips=playlist(goals([m],team.id));
+   assert.deepEqual(["for","against"].map(side=>clips.filter(r=>r.side===side).length),[gf,ga],item.id);
+   for(const r of clips){
+    const [a,b]=r.times;
+    assert.ok(a>=0&&b>a&&b-a<=30);
+    cuts.add(r.video+":"+a);
+   }
+  }
+ }
+ assert.equal(cuts.size,172);
+ assert.deepEqual(totals,standings);
+});
