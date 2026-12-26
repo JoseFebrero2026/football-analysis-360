@@ -82,6 +82,7 @@ function youtube(){
 }
 function stop(){
  clearTimeout(timer);clearInterval(watch);$("direct").hidden=true;
+ $("retryClip").hidden=true;$("retryClip").onclick=null;
  $("mark").hidden=true;$("mark").onclick=null;
  const video=$("screen").querySelector("video");if(video)video.pause();
  jumpInPlayer=null;generation++;player?.destroy?.();player=null;pos=-1;
@@ -190,7 +191,19 @@ async function play(i,automatic=true,sequence=false){
  if(!automatic){$("status").textContent="Toca ▶ en el vídeo para ver esta acción. En modo manual no se enlazan los cortes.";return}
  const current=()=>token===generation;
  const hint=message=>{if(current())$("status").textContent=message};
- const fail=()=>hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶ dentro del visor.");
+ const retry=$("retryClip");
+ const language=Math.max(0,["es","en","fr","de","ar"].indexOf(document.documentElement.lang.split("-")[0]));
+ retry.textContent=["Retomar sin recargar","Resume without reloading","Reprendre sans recharger","Ohne Neuladen fortsetzen","استئناف دون إعادة التحميل"][language];
+ const fail=()=>{
+  if(!current()||finished||!retry.hidden)return;
+  if(!retry.onclick){hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶ dentro del visor.");return}
+  retry.hidden=false;
+  hint(["Si hay publicidad, espera a que termine. Después puedes retomar el corte sin recargar.",
+   "Wait for any ad to finish, then resume the clip without reloading.",
+   "Attendez la fin de la publicité, puis reprenez l’extrait sans recharger.",
+   "Warte bis zum Ende der Werbung und setze den Clip ohne Neuladen fort.",
+   "انتظر انتهاء الإعلان ثم استأنف المقطع دون إعادة التحميل."][language]);
+ };
  let started=false,finished=false,seeking=null;
  function reloadCut(p,r){
   if(!current()||queue[pos]!==r)return;
@@ -200,14 +213,20 @@ async function play(i,automatic=true,sequence=false){
  const manualStart=()=>{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo para iniciar la jugada.")}};
  function monitor(){
   clearTimeout(timer);clearInterval(watch);
-  timer=setTimeout(()=>{
-   if(current()&&seeking&&player)reloadCut(player,seeking);
-   else fail();
-  },9000);
+  // Slow buffering is not a reason to request a new stream.
+  retry.hidden=true;
+  timer=setTimeout(fail,9000);
+ }
+ function seekCut(p,r){
+  started=false;seeking=r;monitor();
+  p.seekTo(r.times[0],true);
+  p.playVideo();
+  if(p.getPlayerState()===1)stateChanged({target:p,data:1});
  }
  function advance(p){
   if(!current()||!started||finished)return;
   started=false;clearTimeout(timer);clearInterval(watch);
+  retry.hidden=true;
   if(!sequence||pos+1>=queue.length){
    if(sequence)updateResume(null);
    finished=true;generation++;jumpInPlayer=null;player=null;p.destroy();$("screen").replaceChildren();$("direct").hidden=true;
@@ -218,10 +237,8 @@ async function play(i,automatic=true,sequence=false){
   select(pos+1);
   const r=queue[pos];
   if($("reuse").checked && previous.video===r.video && r.times[0]>=previous.times[1] && typeof p.seekTo==="function"){
-   seeking=r;monitor();
    try{
-    p.seekTo(r.times[0],true);
-    p.playVideo();
+    seekCut(p,r);
     return;
    }catch{/* Fall back to the original bounded load. */}
   }
@@ -231,7 +248,7 @@ async function play(i,automatic=true,sequence=false){
     if(!current()||finished)return;
     const p=e.target,r=queue[pos];
     if(e.data===1){
-     started=!seeking;clearTimeout(timer);clearInterval(watch);
+     started=!seeking;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
      const desc=actionName(r)+" · "+direction(r);
      hint(desc);
      let last=p.getCurrentTime(),since=Date.now();
@@ -240,14 +257,14 @@ async function play(i,automatic=true,sequence=false){
       const t=p.getCurrentTime();
       // After seekTo YouTube ignores endSeconds. Check the clock even on the last cut.
       if(seeking===r){
-       if(t<r.times[0]-2 || t>=r.times[1]){
-        if(Date.now()-since>3500)reloadCut(p,r);
+       if(!Number.isFinite(t)||t<r.times[0]-2 || t>=r.times[1]){
+        if(Date.now()-since>3500)fail();
         return;
        }
-       seeking=null;started=true;
+       seeking=null;started=true;last=t;since=Date.now();retry.hidden=true;hint(desc);
       }
       if(t>=r.times[1]-0.15){p.pauseVideo();advance(p);return}
-      if(t>last){since=Date.now();last=t;hint(desc)}
+      if(t>last){since=Date.now();last=t;retry.hidden=true;hint(desc)}
       else if(Date.now()-since>10000)fail();
      },100);
     }else if(e.data===0)advance(p);
@@ -261,6 +278,17 @@ async function play(i,automatic=true,sequence=false){
    onReady:e=>{
      if(!current())return;
      const p=e.target,state=p.getPlayerState();
+     if(typeof p.seekTo==="function")retry.onclick=()=>{
+      if(!current()||finished||retry.hidden)return;
+      const r=queue[pos];
+      try{
+       if(p.getVideoData&&p.getVideoData()?.video_id!==r.video)throw Error();
+       seekCut(p,r);
+      }catch{
+       clearTimeout(timer);clearInterval(watch);retry.hidden=true;
+       hint("No se pudo retomar el corte. Prueba la reproducción manual.");
+      }
+     };
      // Keep the active embed for user-selected clips from the same broadcast.
      // A seek may not trigger a new PLAYING event when already playing.
      jumpInPlayer=(index,continuous)=>{
@@ -273,9 +301,7 @@ async function play(i,automatic=true,sequence=false){
        sequence=continuous;
        select(index);
        frame.title=fixture(target.match)+" · "+label(target);
-       started=false;seeking=target;monitor();
-       p.seekTo(target.times[0],true);p.playVideo();
-       if(p.getPlayerState()===1)stateChanged({target:p,data:1});
+       seekCut(p,target);
        $("screen").scrollIntoView({block:"center"});
        return true;
       }catch{return false}
@@ -286,7 +312,7 @@ async function play(i,automatic=true,sequence=false){
      p.mute();
      p.playVideo();
     },
-   onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);
+   onError:e=>{if(!current())return;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
     hint([101,150].includes(e.data)?"El canal limita la reproducción integrada. Abre la acción en YouTube.":"Vídeo no disponible en este visor. Prueba el modo manual o YouTube.")},
    onAutoplayBlocked:manualStart,
    onStateChange:stateChanged

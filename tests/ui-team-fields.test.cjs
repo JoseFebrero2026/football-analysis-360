@@ -327,3 +327,20 @@ test('CSU16 · alternativas manuales sin carga de terceros, sin arrastrar marcas
   assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
  });
 });
+
+test('Revisión · mantiene fase, pendientes y jugada al regresar de una emisión',{skip:!chrome,timeout:65000},async()=>{
+ await withPage('revision-isl.html?event=194651-34&club=496&phase=attack&filter=open&lang=es',async({wait,evaluate})=>{
+  await wait('document.querySelector("#event")?.value==="194651-34"');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"open");
+  assert.equal(await evaluate('document.querySelector("#phase").value'),"attack");
+  await evaluate('document.querySelector("#phase").value="defend";document.querySelector("#phase").onchange()');
+  assert.equal(await evaluate('new URL(location.href).searchParams.get("phase")'),"defend");
+  assert.equal(await evaluate('new URL(location.href).searchParams.get("event")'),await evaluate('document.querySelector("#event").value'));
+ });
+ await withPage('revision-isl.html?event=194653-4&filter=finish&lang=es',async({wait,evaluate})=>{
+  await wait('document.querySelector("#event")?.value==="194653-4"');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"all");
+  assert.match(await evaluate('document.querySelector("#editionLinks a[data-feed=hi]").href'),/eyp-0lqcYeE&t=1313s$/);
+  assert.match(await evaluate('document.querySelector("#editionMarks").textContent'),/0:21:53.*0:22:19/);
+ });
+});
