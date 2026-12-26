@@ -50,7 +50,7 @@ test('ISL · separar el remate documentado de la fase, sin retirar los demás ce
  assert.equal(linkedFinish({...closed[0],next:null}),false);
  assert.equal(rows.filter(r=>reviewContext(r).category==='cross').length,5);
  assert.equal(rows.filter(r=>reviewContext(r).category==='foul').length,102);
- assert.equal(rows.filter(report).length,13);
+ assert.equal(rows.filter(report).length,53);
  for(const row of rows.filter(report)){
   const ref=report(row);
   assert.equal(ref.label.split('|').length,5);
@@ -78,4 +78,26 @@ test('ISL · contexto de 108 pares, tiempos de reinicio, tarjetas de otros jugad
    if(e[2]==='Yellow Card')assert.notEqual(e[1],r.end[1]);
   }
  }
+});
+import {foulDetail} from '../fa360/isl-review-evidence.js';
+test('ISL · contrastar el receptor de la falta sin confundirlo con quien saca el tiro libre',()=>{
+ const sources=JSON.parse(readFileSync(new URL('../data/verified/isl-foul-sources-2026-12-26.json',import.meta.url)));
+ const pairs=rows.filter(foulDetail);
+ assert.equal(pairs.length,44);
+ assert.equal(pairs.filter(r=>!foulDetail(r).conflict).length,43);
+ for(const r of pairs){
+  const [ref,minute,club,offender,target,,recipient,zone]=sources[r.key],f=foulDetail(r);
+  assert.equal(r.end[2],'Foul');
+  assert.notEqual(offender,target);
+  assert.equal(club,r.team);
+  assert.equal(minute,Math.floor(r.end[3]/60)+1);
+  assert.deepEqual([f.player,f.zone,f.url],[recipient,zone,'https://scoretab.in/football/match/'+ref]);
+  assert.equal(foulDetail({...r,team:r.end[1]}),null);
+ }
+ const row=key=>rows.find(r=>r.key===key);
+ assert.equal(foulDetail(row('194656-66')).player,'Wayne Vaz');
+ assert.equal(row('194656-66').next[4],'Albino');
+ assert.equal(report(row('194654-118')).scope,'conflict');
+ assert.equal(foulDetail(row('194689-140')).player,'Liston Colaço');
+ assert.equal(row('194664-28').cue,undefined);
 });

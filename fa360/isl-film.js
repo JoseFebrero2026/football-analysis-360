@@ -1,4 +1,4 @@
-import {reviewContext,linkedFinish} from './isl-review-evidence.js?v=1';
+import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=2';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
@@ -44,6 +44,7 @@ const filters={
  cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
  finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
  press:['Con referencia escrita|Written evidence|Source écrite|Schriftliche Quelle|مرجع مكتوب',r=>!!reviewContext(r).report],
+ recipient:['Quién recibe la falta|Player fouled|Joueur touché|Gefoulter Spieler|اللاعب المتضرر',r=>{const f=foulDetail(r);return f&&!f.conflict}],
  short:['Falta a 1–3 s|Foul within 1–3 s|Faute à 1–3 s|Foul nach 1–3 s|مخالفة بعد ١–٣ ث',r=>reviewContext(r).short],
  set:['Reanudación previa|Previous restart|Reprise précédente|Voriger Standard|استئناف سابق',r=>reviewContext(r).setPiece],
  subs:['Cambio intermedio|Substitution in between|Changement intermédiaire|Wechsel dazwischen|تبديل بين الإجراءين',r=>reviewContext(r).stopped],
@@ -53,7 +54,7 @@ const filters={
  cue:['Con referencia de vídeo|Video reference|Repère vidéo|Videomarke|مرجع الفيديو',r=>!!r.cue],
  open:['Pendientes|Pending|En attente|Offen|قيد المراجعة',r=>state(r)==='pending']
 };
-label('#title','Transiciones sin remate · Revisión|Transitions without shots · Review|Transitions sans tir · Revue|Umschalten ohne Abschluss · Prüfung|مراجعة التحولات دون تسديدة');
+label('#title','Transiciones · Revisión de jugadas|Transitions · Event review|Transitions · Revue des actions|Umschalten · Szenenprüfung|مراجعة التحولات');
 label('#offline','Vídeo local sin anuncios del reproductor|Local video without player ads|Vidéo locale sans publicité du lecteur|Lokales Video ohne Player-Werbung|فيديو محلي دون إعلانات المشغل');
 label('#hint','Abre una grabación autorizada. El archivo se queda en tu dispositivo.|Open an authorised recording. It stays on this device.|Ouvrez une vidéo autorisée. Elle reste sur cet appareil.|Autorisierte Aufnahme öffnen. Sie bleibt auf diesem Gerät.|افتح تسجيلاً مصرحاً به. يبقى الملف على جهازك.');
 label('#open span','Abrir vídeo|Open video|Ouvrir|Video öffnen|فتح فيديو');
@@ -130,9 +131,11 @@ function paint(r){
  reviewPitch($('#pitch'),r,club.value==='all'?r.team:club.value,t);
  const proof=$('#proof');proof.hidden=!ctx.report;proof.replaceChildren();
  if(ctx.report){
-  const {url,other,label,players}=ctx.report;
+  const {url,other,label,players,scope}=ctx.report;
+  const f=foulDetail(r);
   proof.append(t(label)+' · '+players,document.createElement('br'));
-  for(const link of [url,other].filter(Boolean)){
+  if(f&&!f.conflict&&scope!=='recipient')proof.append(t(f.label)+' · '+f.player,document.createElement('br'));
+  for(const link of new Set([url,other,f?.url].filter(Boolean))){
    const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';
    a.textContent=new URL(link).hostname.replace(/^www\./,'')+' ↗';proof.append(a);
   }

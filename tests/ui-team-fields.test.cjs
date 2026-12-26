@@ -180,6 +180,11 @@ test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplic
   assert.equal(await evaluate('document.querySelector("#review").hidden'),false);
   await change('club','all');await change('filter','subs');await change('game','194689');
   assert.match(await evaluate('document.querySelector("#timeline").textContent'),/Sustitución/);
+  assert.match(await evaluate('document.querySelector("#proof").textContent'),/Liston Colaço/);
+  assert.match(await evaluate('document.querySelector("#filter option[value=recipient]").textContent'),/43/);
+  await change('filter','all');await change('game','194654');await change('event','194654-118');
+  assert.match(await evaluate('document.querySelector("#proof").textContent'),/discrepan/);
+  assert.equal(await evaluate('document.querySelectorAll("#proof a").length'),2);
   assert.equal(await evaluate('document.querySelectorAll("video[src],iframe").length'),0);
  });
 });

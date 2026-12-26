@@ -1,15 +1,15 @@
-import {logContext} from './isl-review-log.js?v=1';
+import {logContext} from './isl-review-log.js?v=2';
 const mb='https://kolkatafootball.com/indian_super_league_2026-27/isl_mohunbagan_2026-27.html';
 const eb='https://www.kolkatafootball.com/indian_super_league_2026-27/isl_eastbengal_2026-27.html';
 // The scope of a source is deliberately narrow. A foul, save or cross is not a verified counter.
 const evidence={
- '194689-119':[mb,'crossShot','Dražić → Manvir Singh · Akash Mishra'],
+ '194689-119':[mb,'crossShot','Dražić → Manvir Singh · Akash Mishra','https://scoretab.in/football/match/17212474'],
  '194638-5':[mb,'keeper','Zeljković → Gurmeet Singh'],
  '194640-50':[mb,'disagreement','Dražić / Mehtab Singh → Figueira','https://promatch24.com/match/1683823/'],
  '194672-8':['https://www.indiansuperleague.com/news/ethyan-and-ajaraie-star-as-northeast-united-fc-cruise-to-3-0-victory-over-punjab-fc','save','Alfred Planas · Gurmeet Singh'],
  '194653-4':['https://keralablastersfc.in/match-report-cfc-vs-kbfc/','tactical','Bhutia · Korou'],
  '194638-92':['https://promatch24.com/match/1683734/','fouled','Pramveer · Miguel Figueira'],
- '194654-118':[mb,'fouled','Tangri · Ricky Shabong'],
+ '194654-118':[mb,'conflict','Ricky Shabong / Muhammad Suhail'],
  '194656-66':['https://khelnow.com/football/indian-football-isl-inter-kashi-vs-fc-goa-player-ratings','fouled','Chiki · Wayne Vaz'],
  '194684-78':[eb,'fouled','Chungnunga · Luka Majcen'],
  '194638-23':[mb,'block','Ajaraie · Alberto Rodríguez'],
@@ -18,6 +18,10 @@ const evidence={
  '194643-84':[eb,'priorSave','Dani Ramírez · Abdul Kadir']
 };
 const labels={
+ conflict:'Las fuentes discrepan sobre quién recibió la falta|Sources disagree on the player fouled|Désaccord sur la victime de la faute|Widerspruch zum gefoulten Spieler|اختلاف حول اللاعب المتضرر',
+ own:'Falta recibida en campo propio|Fouled in own half|Faute subie dans son camp|Foul in eigener Hälfte erhalten|تعرض لمخالفة في نصف ملعبه',
+ opp:'Falta recibida en campo rival|Fouled in attacking half|Faute subie dans le camp adverse|Foul in gegnerischer Hälfte erhalten|تعرض لمخالفة في نصف ملعب الخصم',
+ right:'Falta recibida en banda derecha|Fouled on the right wing|Faute subie à droite|Foul rechts erhalten|تعرض لمخالفة في الجهة اليمنى',
  crossShot:'Centro y remate bloqueado · Origen sin verificar|Cross and blocked shot · Origin unverified|Centre et tir contré · Origine à vérifier|Flanke und geblockter Schuss · Ursprung offen|عرضية وتسديدة محجوبة · البداية قيد المراجعة',
  keeper:'Centro al portero · Verificar si retiene|Cross to keeper · Check control|Centre au gardien · Prise à vérifier|Flanke zum Torwart · Ballkontrolle prüfen|عرضية للحارس · تحقق من السيطرة',
  disagreement:'Las fuentes discrepan sobre el último pase del tiro posterior|Sources disagree on the final pass before the later shot|Désaccord sur la dernière passe avant le tir|Quellen widersprechen sich beim letzten Pass|اختلاف حول التمريرة الأخيرة قبل التسديدة',
@@ -27,9 +31,18 @@ const labels={
  block:'Tiro previo y bloqueo|Prior shot and block|Tir précédent et contre|Voriger Schuss und Block|التسديدة السابقة والصد',
  priorSave:'Tiro previo y parada|Prior shot and save|Tir précédent et arrêt|Voriger Schuss und Parade|التسديدة السابقة والتصدي'
 };
+export function foulDetail(r){
+ const pair=logContext[r.key]?.foul;
+ if(!pair||r.end[2]!=='Foul'||r.team!==pair[2]||1+Math.floor(r.end[3]/60)!==pair[1])return null;
+ const [id,minute,club,player,zone]=pair;
+ return {url:'https://scoretab.in/football/match/'+id,player,zone,club,minute,label:labels[zone],conflict:r.key==='194654-118'};
+}
 export function report(r){
  const entry=evidence[r.key];
- if(!entry)return null;
+ if(!entry){
+  const f=foulDetail(r);
+  return f?{url:f.url,scope:'recipient',label:f.label,players:f.player}:null;
+ }
  const [url,scope,players,other]=entry;
  return {url,other,scope,players,label:labels[scope]};
 }

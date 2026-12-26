@@ -1,4 +1,4 @@
-import {linkedFinish,report} from './isl-review-evidence.js?v=1';
+import {linkedFinish,report,foulDetail} from './isl-review-evidence.js?v=2';
 import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209i';
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209i';
 import {comparison,phasePlayers} from './isl-phases.js';
@@ -151,7 +151,7 @@ function transitionList(m,tr,day){
  const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
  const counts=html('p');counts.setAttribute('aria-live','polite');
  const evidence=pick(context,[['all',tr('Todo el contexto','All contexts','Tous les contextes','Alle Kontexte','كل السياقات')],
-  ['yellow',yellow],['free',restart],['corner',tr('Tras córner','After corner','Après corner','Nach Ecke','بعد ركنية')],
+  ['recipient',tr('Quién recibe la falta','Player fouled','Joueur touché','Gefoulter Spieler','اللاعب المتضرر')],['yellow',yellow],['free',restart],['corner',tr('Tras córner','After corner','Après corner','Nach Ecke','بعد ركنية')],
   ['cross',tr('Tras centro','After cross','Après centre','Nach Flanke','بعد عرضية')]],show);
  tools.append(side,outcome,status,evidence);
  area.append(title,tools,counts,list,html('small',tr('La crónica confirma la contra. PitchAPI clasifica solo el remate. El resto son pares de acciones consecutivas del acta a ≤15 s. Los tiempos son del acta. La acción siguiente puede ser otra posesión. Las decisiones se guardan en este dispositivo y quedan fuera de las medias.',
@@ -181,7 +181,7 @@ function transitionList(m,tr,day){
  function show(){
   const rows=m.review.reviews.filter(r=>(side.value==='all'||r.attack===(side.value==='for'))&&
    (status.value==='all'||status.value===tag(r))&&
-   (evidence.value==='all'||evidence.value==='yellow'&&r.yellow!=null||
+   (evidence.value==='all'||evidence.value==='recipient'&&foulDetail(r)?.conflict===false||evidence.value==='yellow'&&r.yellow!=null||
     evidence.value==='free'&&r.end[2]==='Foul'&&r.next?.[2]==='Free Kick'&&r.next[1]===r.team||
     evidence.value==='corner'&&r.previous?.[2]==='Corner'||evidence.value==='cross'&&r.previous?.[2]==='Cross')&&
    (outcome.value==='any'||outcome.value===(linkedFinish(r)||isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
@@ -199,6 +199,8 @@ function transitionList(m,tr,day){
    if(r.yellow!=null)detail.append(html('strong',yellow+' · '+matchTime(r.yellow),'fr-card'));
    const evidenceNote=report(r);
    if(evidenceNote&&r.key!=='194653-4')detail.append(html('div',tr(...evidenceNote.label.split('|'))+' · '+evidenceNote.players));
+   const fouled=foulDetail(r);
+   if(fouled&&!fouled.conflict&&evidenceNote?.scope!=='recipient')detail.append(html('div',tr(...fouled.label.split('|'))+' · '+fouled.player));
    if(r.key==='194653-4')detail.append(' ',refLink('https://keralablastersfc.in/match-report-cfc-vs-kbfc/',tr('Falta táctica sobre Korou','Tactical foul on Korou','Faute tactique sur Korou','Taktisches Foul an Korou','خطأ تكتيكي على كورو')));
    if(r.next){
     const [,club,action,sec,name,add]=r.next;
