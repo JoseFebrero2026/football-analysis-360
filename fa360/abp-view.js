@@ -256,6 +256,15 @@ async function play(i,automatic=true,sequence=false){
   p.playVideo();
   if(p.getPlayerState()===1)stateChanged({target:p,data:1});
  }
+ function reachedEnd(p,t){
+  return started&&requested===queue[pos]&&sameFeed(p,requested)&&
+   Number.isFinite(t)&&t>=requested.times[1]-0.15&&t<=requested.times[1]+1;
+ }
+ function interrupted(){
+  started=false;
+  clearInterval(watch);clearTimeout(timer);
+  fail();
+ }
  function advance(p){
   if(!current()||!started||finished||requested!==queue[pos])return;
   started=false;clearTimeout(timer);clearInterval(watch);
@@ -315,12 +324,18 @@ async function play(i,automatic=true,sequence=false){
        }
        seeking=null;started=true;last=t;since=Date.now();retry.hidden=true;hint(desc);
       }
-      if(t>=r.times[1]-0.15){p.pauseVideo();advance(p);return}
+      if(t>=r.times[1]-0.15){
+       const done=reachedEnd(p,t);
+       p.pauseVideo();
+       if(done)advance(p);else interrupted();
+       return;
+      }
       if(t>last){since=Date.now();last=t;retry.hidden=true;hint(desc)}
       else if(Date.now()-since>10000)fail();
      },100);
     }else if(e.data===0){
-     if(!started||queue[pos]!==r){clearInterval(watch);fail();return}
+     // ENDED may be provisional, even after PLAYING inside this cut.
+     if(!reachedEnd(p,p.getCurrentTime())){interrupted();return}
      advance(p);
     }
     else if(e.data===2){clearTimeout(timer);clearInterval(watch);hint("En pausa · toca ▶ para continuar.")}

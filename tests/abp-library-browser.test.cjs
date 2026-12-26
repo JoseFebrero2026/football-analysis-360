@@ -8,6 +8,16 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('document.querySelector("#recordingMatch").options.length'),7);
  await wait('document.querySelector("#play")?.disabled===false');
  assert.equal(await evaluate('document.querySelector("#queue").textContent'),"11:37");
+ // Signal a genuine end at the actual time of each corner, including after seekTo.
+ const {actions}=await import("../fa360/abp-library.js");
+ const {matches}=require("../data/verified/isl-advanced-spatial-2026-12-16.json");
+ const ends=Object.fromEntries(actions(matches,"496","FromCorner","for").filter(r=>r.times).map(r=>[r.key,r.times[1]]));
+ // The 22 December fixture is later than the spatial archive's cutoff.
+ const {cornerIntervals}=await import("../fa360/isl-intervals-dec22.js");
+ for(const [id,,eventNo,team,,,end] of cornerIntervals){
+  if(team==="496")ends[id+"-isl"+eventNo]=end;
+ }
+ await evaluate("window.cornerEnds="+JSON.stringify(ends)+";true");
  await evaluate('document.querySelector("#play").click()');
  await wait("window.loaded.length===1");
  assert.equal(await evaluate("window.loaded[0].videoId"),"KDvN0-x_IeM");
@@ -18,7 +28,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.match(await evaluate('document.querySelector("#status").textContent'),/dentro del vídeo/);
  let jumps=0;
  for(const [video,starts] of [["KDvN0-x_IeM",[7671,8207]],["mqe2MK5Flw0",[1615,4978,7286,7309]],["sZXF1bHiSnY",[3773,4285]],["JTWVWk4gnXU",[7432]],["qg-2RG0C8Ck",[6594,6653,6880,7084,7581,7645,7987,8468]],["q31odCjdzVo",[2712,4273,4316,7433,8556]]]){
-  if(jumps)await evaluate("window.shotClock=0;window.finish()");
+  if(jumps)await evaluate("window.finish()");
   assert.equal(await evaluate("window.loaded.at(-1).videoId"),video);
   for(const start of starts){
    await evaluate("window.finish()");
@@ -65,7 +75,7 @@ test("Videoteca · Goa · secuencia de córners, cambio de partido y filtros",{s
  assert.equal(await evaluate('getComputedStyle(document.querySelector("#now .goal.against")).backgroundColor'),"rgb(255, 37, 37)");
 
 },`window.loaded=[];window.jumps=[];window.YT={Player:class {
- constructor(host,options){window.frameSrc=host.src;window.shotClock=Number(new URL(host.src).searchParams.get("start"));window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>this.events.onStateChange({target:this,data:0});queueMicrotask(()=>this.events.onReady({target:this}))}
+ constructor(host,options){window.frameSrc=host.src;window.shotClock=Number(new URL(host.src).searchParams.get("start"));window.loaded.push({videoId:new URL(host.src).pathname.split("/").pop()});host.removeAttribute("src");this.events=options.events;window.blockStart=()=>this.events.onAutoplayBlocked();window.finish=()=>{const id=document.querySelector("article.current").id;window.shotClock=window.cornerEnds[id];if(!Number.isFinite(window.shotClock))throw Error("Falta el segundo final de "+id);this.events.onStateChange({target:this,data:0})};queueMicrotask(()=>this.events.onReady({target:this}))}
  seekTo(t,allow){window.jumps.push([t,allow]);window.shotClock=t}
  mute(){window.mutedFirst=true}
  getPlayerState(){return -1}
