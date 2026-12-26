@@ -370,3 +370,32 @@ test('Revisión · evita reabrir señales tras volver a la ficha y mantiene sepa
   assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
  });
 });
+
+test('Revisión · ampliar la cola de una emisión no vuelve a abrirla ni cambia el club, la jugada o la fase',{skip:!chrome,timeout:60000},async()=>{
+ await withPage('revision-isl.html?event=194638-5&filter=cross&lang=es',async({evaluate,wait,send})=>{
+  await wait('document.querySelector("#event")?.value==="194638-5"');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  assert.equal(await evaluate('document.querySelector("#matchQueue").hidden'),false);
+  assert.match(await evaluate('document.querySelector("#matchQueue").textContent'),/· 5$/);
+  assert.match(await evaluate('document.querySelector("#broadcast").href'),/r7fCiGAMU3w&t=2088s$/);
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+  await evaluate('document.querySelector("#broadcast").addEventListener("click",e=>e.preventDefault(),{once:true});document.querySelector("#broadcast").click();document.querySelector("#matchQueue").click()');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"open");
+  assert.equal(await evaluate('document.querySelector("#event").value'),"194638-5");
+  assert.ok(await evaluate('document.querySelector("#matchQueue").hidden'));
+  assert.equal(await evaluate('document.querySelectorAll("#marks button").length'),5);
+  await evaluate('document.querySelector("#marks button:nth-child(4)").click()');
+  assert.equal(await evaluate('document.querySelector("#event").value'),"194638-92");
+  assert.ok(await evaluate('document.querySelector("#broadcast").hidden'));
+  assert.equal(await evaluate('document.querySelector("#review").value'),"pending");
+  assert.equal(await evaluate('performance.getEntriesByType("resource").filter(e=>e.name.includes("youtube.com")).length'),0);
+ });
+ await withPage('revision-isl.html?club=1874&phase=attack&event=194638-5&filter=priority&lang=es',async({evaluate,wait})=>{
+  await wait('document.querySelector("#event")?.value==="194638-5"');
+  assert.equal(await evaluate('document.querySelector("#filter").value'),"priority");
+  assert.equal(await evaluate('document.querySelector("#event").options.length'),2);
+  await evaluate('document.querySelector("#matchQueue").click()');
+  assert.deepEqual(await evaluate('["club","phase","filter","event"].map(x=>document.getElementById(x).value)'),["1874","attack","open","194638-5"]);
+  assert.equal(await evaluate('document.querySelector("#event").options.length'),3);
+ });
+});

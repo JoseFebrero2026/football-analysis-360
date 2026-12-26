@@ -1,7 +1,30 @@
 // ISL 2026/27, 26 Dec. Search windows from the English broadcast's automatic
 // subtitles, checked against the match log. Not ball contacts, clips or verdicts.
 // [feed, match clock at end, first and last search labels, review question]
+// A cross and the next shot can belong to separate possessions.
+// Priority indicates a search order only. It is not a tactical verdict.
+const priority=new Set(['194653-4','194638-5','194638-92','194648-26','194648-101','194672-38']);
 const windows={
+ '194653-4':['raS61rqsQQI',217,1322,1350,
+  '¿Intercepta Korou el córner en corto e inicia una carrera antes de la falta de Bhutia?|Does Korou intercept the short corner and run before Bhutia fouls him?|Korou intercepte-t-il le corner court et démarre-t-il avant la faute de Bhutia ?|Fängt Korou die kurze Ecke ab und startet vor Bhutias Foul?|هل قطع كورو الركنية القصيرة وانطلق قبل مخالفة بهوتيا؟'],
+ '194638-5':['r7fCiGAMU3w',188,2088,2115,
+  '¿Gurmeet controla el centro de Zeljković y saca antes del tiro posterior de Chhangte?|Does Gurmeet claim Zeljković’s cross and release before Chhangte’s later shot?|Gurmeet capte-t-il le centre de Zeljković et relance-t-il avant le tir de Chhangte ?|Fängt Gurmeet die Flanke von Zeljković und eröffnet vor Chhangtes späterem Schuss neu?|هل أمسك غورميت بعرضية زيليكوفيتش ووزع الكرة قبل تسديدة تشانغتي اللاحقة؟'],
+ '194638-23':['r7fCiGAMU3w',917,2822,2851,
+  'Tras el bloqueo de Alberto, ¿Apuia logra salir de la presión de Ajaraie?|After Alberto’s block, does Apuia escape Ajaraie’s pressure?|Après le contre d’Alberto, Apuia échappe-t-il au pressing d’Ajaraie ?|Kann sich Apuia nach Albertos Block von Ajaraie lösen?|هل خرج أبويا من ضغط أجاراي بعد صد ألبرتو للتسديدة؟'],
+ '194638-31':['r7fCiGAMU3w',1432,3334,3359,
+  'Tras el cabezazo, ¿controla NorthEast antes de la falta cerca del área?|After the header, do NorthEast gain control before the foul near the box?|Après la tête, NorthEast contrôle-t-il avant la faute près de la surface ?|Kontrolliert NorthEast nach dem Kopfball den Ball vor dem Foul am Strafraum?|هل سيطر نورث إيست بعد الرأسية وقبل المخالفة قرب المنطقة؟'],
+ '194638-92':['r7fCiGAMU3w',4164,7263,7288,
+  'Tras el bloqueo del tiro de Barla, ¿conduce Figueira antes del choque con Pramveer?|After Barla’s shot is blocked, does Figueira carry before the collision with Pramveer?|Après le tir contré de Barla, Figueira conduit-il le ballon avant le choc avec Pramveer ?|Geht Figueira nach Barlas geblocktem Schuss vor dem Zusammenstoß mit Pramveer ins Dribbling?|هل تقدم فيغيرا بالكرة بعد صد تسديدة بارلا وقبل الاصطدام ببرامفير؟'],
+ '194638-95':['r7fCiGAMU3w',4236,7342,7369,
+  '¿Moyano llega a enlazar la salida antes de la falta de Liston?|Does Moyano link the break before Liston’s foul?|Moyano lance-t-il la sortie avant la faute de Liston ?|Leitet Moyano vor Listons Foul den Angriff ein?|هل بدأ مويانو الخروج بالكرة قبل مخالفة ليستون؟'],
+ '194648-26':['tadc1bC4AGE',1295,3185,3215,
+  '¿El saque rápido de Kadir llega a Vincy y termina el ataque con su centro sin remate?|Does Kadir’s quick release reach Vincy and end with his cross without a shot?|La relance rapide de Kadir trouve-t-elle Vincy puis le centre reste-t-il sans tir ?|Erreicht Kadirs schneller Abwurf Vincy und bleibt dessen Flanke ohne Abschluss?|هل وصل توزيع قادر السريع إلى فينسي وانتهت الهجمة بعرضيته دون تسديدة؟'],
+ '194648-101':['tadc1bC4AGE',3969,6976,7005,
+  '¿Churchill controla y progresa antes de la falta de Lhungdim o sigue en disputa el balón?|Do Churchill gain control and advance before Lhungdim’s foul or is the ball contested?|Churchill contrôle-t-il et avance-t-il avant la faute de Lhungdim ou le ballon est-il disputé ?|Kommt Churchill vor Lhungdims Foul kontrolliert voran oder ist der Ball noch umkämpft?|هل تقدم تشرشل بالكرة قبل مخالفة لونغديم أم ظلت الكرة محل تنافس؟'],
+ '194672-8':['5axKMopyqOw',278,2057,2083,
+  '¿Punjab mantiene la posesión entre el centro de Planas y su tiro posterior? Sigue la segunda jugada.|Do Punjab keep possession between Planas’s cross and his later shot? Follow the second ball.|Le Punjab garde-t-il le ballon entre le centre de Planas et son tir ? Suivre le second ballon.|Behält Punjab zwischen der Flanke von Planas und seinem Schuss den Ball? Zweiten Ball prüfen.|هل احتفظ البنجاب بالكرة بين عرضية بلاناس وتسديدته اللاحقة؟ تابع الكرة الثانية.'],
+ '194672-38':['5axKMopyqOw',1987,3773,3797,
+  '¿NorthEast avanza durante la ventaja antes de que el árbitro vuelva a la falta de Lhungdim?|Do NorthEast advance during advantage before play returns to Lhungdim’s foul?|NorthEast progresse-t-il pendant l’avantage avant le retour à la faute de Lhungdim ?|Kommt NorthEast während des Vorteils voran, bevor Lhungdims Foul geahndet wird?|هل تقدم نورث إيست أثناء إتاحة الفرصة قبل الرجوع لمخالفة لونغديم؟'],
  '194685-36':['qg-2RG0C8Ck',1937,3393,3416,
   'Tras el córner, ¿controla Ortiz antes de la presión de Vincy?|After the corner, does Ortiz control before Vincy presses?|Après le corner, Ortiz contrôle-t-il avant le pressing de Vincy ?|Kontrolliert Ortiz den Ball nach der Ecke vor Vincys Pressing?|هل سيطر أورتيز بعد الركنية قبل ضغط فينسي؟'],
  '194665-68':['KDvN0-x_IeM',3312,6093,6118,
@@ -25,10 +48,11 @@ const windows={
  '194659-113':['Pk5JUphLm5o',5240,8254,8279,
   'Tras el centro de Perovic, verifica la posible mano y cómo se reanuda el juego.|Check the possible handball and restart after Perovic’s cross.|Vérifier la main éventuelle et la reprise après le centre de Perovic.|Mögliches Handspiel und Spielfortsetzung nach Perovics Flanke prüfen.|تحقق من احتمال لمس الكرة باليد وكيفية استئناف اللعب بعد عرضية بيروفيتش.']
 };
+const crosses=new Set(['194638-5','194648-26','194672-8']);
 export function narration(row){
  const entry=Object.hasOwn(windows,row.key)&&windows[row.key];
  if(!entry||entry[0]!==row.edition||row.key.split('-')[0]!==String(row.match)||
-    row.end[2]!=='Foul'||row.end[3]!==entry[1])return null;
+    row.end[2]!== (crosses.has(row.key)?'Cross':'Foul')||row.end[3]!==entry[1])return null;
  const [,,start,end,question]=entry;
- return {start,end,question};
+ return {start,end,question,priority:priority.has(row.key)};
 }

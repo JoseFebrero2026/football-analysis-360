@@ -264,8 +264,10 @@ test('ISL · 107 jugadas en 49 partidos con alternativa, sin copiar el reloj de 
 import {narration} from '../fa360/isl-review-narration.js';
 test('ISL · marcas del comentario en inglés por emisión, sin veredictos ni cambio de reloj',()=>{
  const flagged=rows.filter(narration);
- assert.equal(flagged.length,11);
- assert.equal(new Set(flagged.map(x=>x.edition)).size,7);
+ assert.equal(flagged.length,21);
+ assert.deepEqual(flagged.filter(r=>narration(r).priority).map(r=>r.key).sort(),['194638-5','194638-92','194648-101','194648-26','194653-4','194672-38']);
+ assert.deepEqual(flagged.filter(r=>r.end[2]==='Cross').map(r=>r.key).sort(),['194638-5','194648-26','194672-8']);
+ assert.equal(new Set(flagged.map(x=>x.edition)).size,11);
  for(const r of flagged){
   const original=JSON.stringify(r);
   const {start,end,question}=narration(r);
@@ -273,6 +275,8 @@ test('ISL · marcas del comentario en inglés por emisión, sin veredictos ni ca
   assert.equal(question.split('|').filter(x=>x.trim()).length,5);
   assert.equal(narration({...r,edition:'different'}),null);
   assert.equal(narration({...r,match:'000000'}),null);
+  const recoded=structuredClone(r);recoded.end[2]=r.end[2]==='Foul'?'Cross':'Foul';
+  assert.equal(narration(recoded),null);
   const changed=structuredClone(r);changed.end[3]++;
   assert.equal(narration(changed),null);
   assert.ok(!linkedFinish(r));

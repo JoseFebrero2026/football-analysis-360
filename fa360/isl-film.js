@@ -1,5 +1,5 @@
 import {alternatives} from './isl-review-editions.js?v=2';
-import {narration} from './isl-review-narration.js?v=1';
+import {narration} from './isl-review-narration.js?v=2';
 import {preview,broadcast,missingClock} from './isl-review-previews.js?v=3';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=4';
@@ -45,6 +45,7 @@ function state(r){
 const observations=setupNotes(t);
 const filters={
  all:['Todas|All|Toutes|Alle|الكل',()=>true],
+ priority:['Salidas prioritarias por verificar|Priority breaks to check|Contres prioritaires à vérifier|Vorrangig zu prüfende Konter|هجمات ذات أولوية للمراجعة',r=>narration(r)?.priority&&state(r)==='pending'],
  narrated:['Con referencia de narración|Commentary cues|Repères du commentaire|Kommentarmarken|علامات التعليق',r=>!!narration(r)],
  cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
  finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
@@ -204,6 +205,17 @@ function editionChoices(r,resolved){
  }
 }
 function guide(r,group){
+ // Offer the rest of the pending actions for this feed without opening a
+ // second tab. Keep the club and perspective chosen by the analyst.
+ const expand=$('#matchQueue');
+ const pending=rows.filter(x=>x.match===r.match&&x.edition===r.edition&&inScope(x)&&state(x)==='pending');
+ expand.hidden=!pending.includes(r)||!pending.some(x=>!group.includes(x));
+ expand.textContent=t('Ver pendientes de esta emisión|Show pending actions on this feed|Afficher les actions en attente sur cette diffusion|Offene Szenen dieser Übertragung anzeigen|عرض اللقطات المعلقة في هذا البث')+' · '+pending.length;
+ expand.onclick=()=>{
+  if(expand.hidden)return;
+  refresh(r.key,'open');
+  $('#marks button[aria-current=true]')?.focus();
+ };
  const marks=$('#marks');
  marks.replaceChildren();
  const options=group.filter(x=>x.edition===r.edition&&!linkedFinish(x));
