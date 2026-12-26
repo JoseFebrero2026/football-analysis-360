@@ -75,3 +75,46 @@ test('CSU16 · escudo → equipos, cambio de muestra, comparación y acceso tác
   }
  });
 });
+
+for(const [area,route,ready] of [
+ ['players','directorio-jugadores.html?lang=es&squad=Odisha+FC&range=3','document.querySelector("#icp-club")?.value'],
+ ['scouting','scouting.html','document.querySelector("#icp-club")?.options.length>1'],
+ ['library','videoteca-abp.html?source=local&team=Odisha+FC&scope=last3','document.querySelector("#team")?.value==="Odisha FC"'],
+ ['analytics','analitica-avanzada.html?clubId=1499&range=3','document.querySelector("#fa-club")?.value==="OFC"']
+]){
+ test('CSU16 · cabecera compartida y navegación sin perder filtros · '+area,{skip:!chrome,timeout:60000},async()=>{
+  await withPage(route,async({evaluate,send,wait})=>{
+   await wait('document.querySelectorAll(".fa-workspace [data-area]").length===6 && '+ready);
+   assert.equal(await evaluate('document.querySelector(".fa-tabs [aria-current]").dataset.area'),area);
+   const link=async k=>new URL(await evaluate('document.querySelector("[data-area='+k+']").href')).searchParams;
+   if(area==='scouting'){
+    assert.equal(await evaluate('document.querySelector("#icp-club").value'),'');
+    assert.equal((await link('teams')).get('team'),null);
+   }else{
+    assert.equal((await link('teams')).get('team'),'Odisha FC');
+    assert.equal((await link('teams')).get('range'),'3');
+   }
+   assert.equal((await link('library')).get('source'),'local');
+   if(area==='library')assert.equal(await evaluate('document.querySelectorAll("iframe,script[src*=youtube]").length'),0);
+   await fs.mkdir('warehouse-qa',{recursive:true});
+   for(const width of [1366,1024,390]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:768,mobile:width===390,deviceScaleFactor:1});
+    await evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
+    const shot=await send('Page.captureScreenshot',{format:'png'});
+    await fs.writeFile('warehouse-qa/csu16-'+area+'-'+width+'.png',Buffer.from(shot.data,'base64'));
+    assert.ok(await evaluate('[...document.querySelectorAll(".fa-workspace [data-area],.fa-identity>*")].every(el=>el.getBoundingClientRect().right<=innerWidth+1&&el.getBoundingClientRect().left>=-1)'),String(width));
+   }
+   for(const lang of ['en','fr','de','ar']){
+    await evaluate('(()=>{const s=document.querySelector("fa-language").shadowRoot.querySelector("select");s.value="'+lang+'";s.dispatchEvent(new Event("change"))})()');
+    assert.equal((await link('teams')).get('lang'),lang);
+    assert.equal(await evaluate('document.querySelectorAll(".fa-tabs [aria-current]").length'),1);
+   }
+   assert.equal(await evaluate('document.documentElement.dir'),'rtl');
+   if(area==='analytics'){
+    await evaluate('(()=>{const s=document.getElementById("fa-club");s.value="";s.dispatchEvent(new Event("change"))})()');
+    assert.equal((await link('teams')).get('team'),null);
+    assert.equal((await link('teams')).get('range'),null);
+   }
+  });
+ });
+}

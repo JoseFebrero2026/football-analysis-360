@@ -283,3 +283,52 @@
  .fa-teams .fa-bar{font-size:13px}
 }
 @media(max-width:940px){.fa-teams .fa-team .fa-comparison{grid-template-columns:minmax(0,1fr)}}
+
+/* CSU16. The six ISL routes share a compact header and retain their own controls. */
+.fa360-ui header.fa-workspace{position:relative;inset:auto;display:block;margin:0;padding:0;background:var(--fa-navy);color:white;border:0;border-block-end:3px solid var(--fa-yellow);box-shadow:none}
+.fa360-ui .fa-workspace :is(.fa-identity,.fa-tabs,.fa-tools){box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;width:100%;max-width:1600px;margin:auto;padding:0 var(--fa-gutter);gap:0 clamp(12px,1.8vw,32px)}
+.fa360-ui .fa-workspace .fa-identity{background:#fff;color:var(--fa-navy);min-height:62px;padding-block:5px;gap:6px 14px}
+.fa360-ui .fa-identity .fa-section-name{font-size:16px;line-height:1.2;color:var(--fa-navy);margin-inline-end:auto;letter-spacing:0}
+.fa360-ui .fa-workspace .fa-identity a{display:flex;min-height:44px;align-items:center;text-decoration:none;color:var(--fa-navy);font-size:14px;font-weight:700;padding:0;background:none}
+.fa360-ui .fa-workspace .fa-logo img{display:block;inline-size:140px;block-size:48px;object-fit:contain}
+.fa360-ui .fa-identity select{box-sizing:border-box;padding:0 9px;width:auto;max-width:100%;min-width:0;min-height:44px;border:1px solid var(--fa-border);border-radius:8px;color:var(--fa-navy);font:600 14px system-ui;background:white;margin:0}
+.fa360-ui .fa-workspace .fa-tabs a{padding:0;margin:0;color:#eef3ff;border:0;border-block-end:3px solid transparent;border-radius:0;background:none;min-height:46px;font:600 15px/1.2 system-ui;white-space:normal}
+.fa360-ui .fa-workspace .fa-tabs a:is(:hover,[aria-current]){color:var(--fa-yellow);border-block-end-color:var(--fa-yellow)}
+.fa360-ui .fa-workspace :is(.fa-tabs,.fa-tools) a:focus-visible{outline:2px solid var(--fa-yellow);outline-offset:-2px}
+.fa360-ui .fa-workspace .fa-tools{border-block-start:1px solid #ffffff28;background:var(--fa-navy-secondary)}
+.fa360-ui .fa-workspace .fa-tools a{display:flex;align-items:center;min-height:42px;padding:0;font-size:14px;font-weight:600;line-height:1.2;color:#fff;text-decoration:none}
+.fa360-ui .fa-workspace .fa-tools a:hover{text-decoration:underline}
+.fa360-ui .fa-project-inline{display:none}
+body:is(.fa-players,.fa-scouting,.fa-library,.fa-analytics) main{width:100%;max-width:1600px;box-sizing:border-box;margin:auto;padding:var(--fa-gap) var(--fa-gutter)}
+.fa360-ui .fa360-current-players{--icp-primary:var(--fa-navy-secondary);margin:0 0 var(--fa-gap);border:1px solid var(--fa-border);border-radius:var(--fa-radius);background:white;color:var(--fa-text);box-shadow:none;scroll-margin-block-start:195px}
+.fa360-ui .icp-heading h2,.fa360-ui.fa-analytics main h1,.fa360-ui.fa-library main h1{margin-block:4px 8px;font-size:clamp(22px,2.2vw,29px);letter-spacing:-.025em;color:var(--fa-navy)}
+.fa360-ui .icp-heading p,.fa360-ui.fa-analytics main>p{font-size:15px;color:var(--fa-secondary);margin-block:5px 12px}
+.fa360-ui :is(.icp-controls,.fa-controls) :is(input,select){min-height:44px}
+.fa360-ui :is(.hub-grid .card,.panel,.stats article,.icp-comparison){border-radius:var(--fa-radius);border-color:var(--fa-border);box-shadow:none}
+.fa360-ui .hub-grid .card{border-top-color:var(--fa-yellow)}
+.fa360-ui.fa-analytics main .filters{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;gap:12px}
+.fa360-ui.fa-analytics main .filters select{min-width:0;max-width:100%}
+.fa360-ui.fa-analytics main .meter i{background:var(--fa-navy-secondary)}
+@media(max-width:960px){
+ .fa360-ui .fa-workspace .fa-tabs{column-gap:14px}
+ .fa360-ui .fa-workspace .fa-tabs a{font-size:14px}
+ .fa360-ui.fa-analytics main .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ .fa360-ui .fa-workspace .fa-identity{gap:4px 10px}
+ .fa360-ui .fa-workspace .fa-logo img{inline-size:112px;block-size:40px}
+ .fa360-ui .fa-workspace .fa-identity .fa-section-name{font-size:15px;max-width:53%;overflow-wrap:anywhere}
+ .fa360-ui .fa-workspace .fa-identity .fa-tech{font-size:12px}
+ .fa360-ui .fa-identity select{font-size:12px;max-width:44%;padding:0 4px}
+ .fa360-ui .fa-workspace .fa-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 5px}
+ .fa360-ui .fa-workspace .fa-tabs a{font-size:13px;text-align:center;justify-content:center;min-width:0;overflow-wrap:anywhere}
+ .fa360-ui .fa-workspace .fa-tools{column-gap:12px}
+ .fa360-ui .fa-workspace .fa-tools a{font-size:13px}
+ .fa360-ui .fa360-current-players{scroll-margin-block-start:310px}
+ .fa-competition .fa-table-scroll :is(td,th):nth-child(10){position:sticky;inset-inline-end:0;z-index:1}
+ .fa-competition .fa-table-scroll td:nth-child(10){background:#fff4cd}
+}
+@media(max-width:380px){.fa360-ui.fa-analytics main .filters{grid-template-columns:1fr}}
+@media print{.fa360-ui .fa-workspace :is(.fa-tabs,.fa-tools,select,.fa-tech){display:none}}
+.fa360-ui:has(.fa-workspace) .fa-season-picker{display:none}
+.fa360-ui .fa-workspace .fa-tabs{overflow:visible}

@@ -36,7 +36,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
  const coverage=make("p",undefined,"icp-coverage");host.append(coverage);
  const scatter=mountPlayerScatter(host,{onToggle:toggle});
  const chosen=make("div",undefined,"icp-chosen"),message=make("p",undefined,"icp-selection-status");message.setAttribute("role","status");message.setAttribute("aria-live","polite");host.append(chosen,message);
- const comparison=make("section",undefined,"icp-comparison");comparison.setAttribute("aria-label","Comparación de jugadores actuales");host.append(comparison);
+ const comparison=make("section",undefined,"icp-comparison");comparison.id="fa-comparison";comparison.setAttribute("aria-label","Comparación de jugadores actuales");host.append(comparison);
  const resultCount=make("p",undefined,"icp-count"),list=make("div",undefined,"icp-list");host.append(resultCount,list);
  const pager=make("div",undefined,"icp-pager"),prev=make("button","Anterior"),next=make("button","Siguiente"),page=make("span");prev.type=next.type="button";prev.className="icp-prev";next.className="icp-next";pager.append(prev,page,next);host.append(pager);
  const limits=make("p","Esta colección reúne jugadores que aparecen en las categorías consultadas; no es el censo de futbolistas de la liga. Una cifra ausente significa N/D. Los PJ corresponden a cada métrica. Sin minutos acreditados no se calculan tasas por 90 minutos.","icp-limits");host.append(limits);
@@ -51,6 +51,15 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
   if(!view?.location||!view.history)return;
   const url=new URL(view.location.href),params=new URLSearchParams(query);
   for(const key of ["compare","metric","basis"]){url.searchParams.delete(key);if(params.has(key))url.searchParams.set(key,params.get(key))}
+  if(doc.querySelector?.('.fa-workspace')){
+   const name=clubNames.get(club.value)||'';
+   if(url.searchParams.get('squad')!==name)url.searchParams.delete('matchDate');
+   url.searchParams.delete('clubId');
+   if(name)url.searchParams.set('squad',name);else url.searchParams.delete('squad');
+   try{if(url.href!==view.location.href)view.history.replaceState(view.history.state,"",url.href)}catch{message.textContent="Selección local. No se pudo actualizar el enlace."}
+   view.dispatchEvent(new CustomEvent('fa360-context',{detail:{name,day:url.searchParams.get("matchDate")}}));
+   return;
+  }
   if(url.href===view.location.href)return;
   try{view.history.replaceState(view.history.state,"",url.href)}
   catch{message.textContent="La selección se conserva en esta página, pero no se pudo actualizar el enlace para recuperarla."}
@@ -202,7 +211,7 @@ export function mountCurrentPlayers(host,{fetcher=globalThis.fetch,manifestUrl=P
    const data=validatePlayerMetricsPair(manifest,await r.json());
    if(state.data&&Date.parse(data.checked_at)<Date.parse(state.data.checked_at))throw Error("La colección recibida es anterior a la copia visible.");
    const context=readComparisonContext(state.data?comparisonQuery(state.selected,metric.value,basis.value):(view?.location?.search||""),data);
-   const squad=!state.data&&originPage==="directorio-jugadores"&&canonicalStudyTeam(new URLSearchParams(view?.location?.search||"").get("squad"));
+   const squad=!state.data&&canonicalStudyTeam(new URLSearchParams(view?.location?.search||"").get("squad"));
    state.data=data;state.error=null;state.selected=context.selected;state.group=GOALKEEPER_METRIC_KEYS.includes(context.metric)?"goalkeepers":"all";populate();metric.value=context.metric;basis.value=context.basis;
    const match=squad&&[...clubNames].find(([,name])=>canonicalStudyTeam(name)===squad);
    if(match)club.value=match[0];

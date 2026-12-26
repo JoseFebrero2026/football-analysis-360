@@ -628,6 +628,10 @@ async function init(){
   $("scope").value=[...$("scope").options].some(o=>o.value===previous)?previous:"all";
  }
  scopes();restore("scope");
+ if(field('team')&&query.has('matchDate')&&!query.has('scope')){
+  const candidates=sample(clubs.find(c=>c.name===field('team'))).filter(m=>m.date===query.get('matchDate'));
+  if(candidates.length===1)$('scope').value=candidates[0].id;
+ }
  if(query.get("event")||query.get("pending")==="1")$("timed").checked=false;
  // Audit the actual cut selection, including timed rows excluded by local-only mode.
  function preparation(rows){
@@ -718,7 +722,13 @@ async function init(){
   if(goalMode)params.set("view","goals");
   $("switchView").href="?"+new URLSearchParams({...(presentation?{source:"local"}:{}),view:goalMode?"abp":"goals",team:field("team"),scope:field("scope"),side:field("side")});
   if(focus)params.set("event",focus);
+  if(query.has("lang"))params.set("lang",document.documentElement.lang);
   history.replaceState(null,"","?"+params);
+  const selection=field("scope");
+  window.dispatchEvent(new CustomEvent("fa360-context",{detail:{
+   name:field("team"),range:/^last[135]$/.test(selection)?selection.slice(4):'all',
+   day:club?sample(club).find(m=>m.id===selection)?.date||null:null
+  }}));
   $("seasonVideos").href="partidos-isl.html?view=full&"+new URLSearchParams({team:field("team"),scope:field("scope")});
   if(presentation)$("seasonVideos").href+="&source=local";
   $("requestMatches").href="partidos-isl.html?view=full"+(presentation?"&source=local":"");
