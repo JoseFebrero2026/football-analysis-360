@@ -229,3 +229,30 @@ test('ISL · exportar excluye un veredicto previo sin secuencia completa',()=>{
  assert.equal(reviewExport([row],()=> 'no',()=>({})).events.length,0);
  assert.equal(reviewExport([row],()=> 'no',()=>({viewing:'full'})).events[0].verdict,'no');
 });
+
+import {alternatives} from '../fa360/isl-review-editions.js';
+test('ISL · 107 jugadas en 49 partidos con alternativa, sin copiar el reloj de otra edición',()=>{
+ const open=rows.filter(r=>!linkedFinish(r)),feeds=new Map();
+ const catalog=JSON.parse(readFileSync(new URL('../data/verified/isl-streams.json',import.meta.url))).matches;
+ for(const row of open){
+  const entry=catalog.find(m=>m.video===row.edition);
+  assert.deepEqual([entry.video,entry.date,entry.home,entry.away],[row.edition,row.date,row.clubs[row.home],row.clubs[row.away]]);
+  assert.deepEqual(alternatives({...row,edition:'otra'}),[]);
+  const list=alternatives(row);
+  assert.ok(list.length>0&&list.length<=2);
+  assert.equal(new Set(list.map(x=>x.id)).size,list.length);
+  for(const {id,href,marks} of list){
+   const url=new URL(href);
+   assert.equal(url.origin,'https://www.youtube.com');
+   assert.equal(url.searchParams.get('v'),id);
+   assert(!catalog.some(m=>m.video===id));
+   if(feeds.has(id))assert.equal(feeds.get(id),row.match);
+   feeds.set(id,row.match);
+   if(row.key==='194640-50'&&id==='R6Rj00R4Mcs'){
+    assert.equal(url.searchParams.get('t'),'4109s');assert.deepEqual(marks,[4109,4121,4133,4144]);
+   }else{assert.equal(url.searchParams.has('t'),false);assert.deepEqual(marks,[])}
+  }
+ }
+ assert.equal(new Set(feeds.values()).size,49);assert.equal(feeds.size,97);
+ assert.equal(open.filter(r=>!r.cue&&preview(r)&&r.key!=='194664-28').length,72);
+});

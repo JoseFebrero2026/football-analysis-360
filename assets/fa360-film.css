@@ -77,3 +77,11 @@ li.extra time{color:#465c70;font-size:14px}
 #marks button{font-variant-numeric:tabular-nums;font-weight:500;padding:6px 10px}
 #marks bdi{display:block;font-weight:750}
 #marks button[aria-current=true]{background:#124b59;color:white;border-color:#124b59}
+
+#editions{margin:0 0 12px;padding:0 12px;border:1px solid #b1cbd2;border-radius:10px;background:#f4fafb;overflow-wrap:anywhere}
+#editions summary{padding-block:13px;font-size:15px;font-weight:700;color:#124b59;cursor:pointer}
+#editionTime{margin-top:0}
+#editionLinks{display:flex;gap:8px;flex-wrap:wrap;margin-block:10px}
+#editionLinks a{display:flex;align-items:center;min-height:44px;padding:8px 12px;color:white;background:#124b59;font-weight:650;border-radius:8px;text-decoration:none;font-size:14px}
+#editionLinks a:hover,#editionLinks a:focus-visible{background:#102940;text-decoration:underline}
+#editionMarks{margin-bottom:12px;font-variant-numeric:tabular-nums}
