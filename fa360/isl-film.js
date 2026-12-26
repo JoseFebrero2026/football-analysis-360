@@ -1,3 +1,5 @@
+import {reviewContext,linkedFinish} from './isl-review-evidence.js?v=1';
+import {reviewPitch} from './isl-review-pitch.js?v=1';
 // Standalone local workstation. No third-party player or stored media.
 const $=s=>document.querySelector(s);
 const query=new URLSearchParams(location.search);
@@ -9,6 +11,8 @@ const label=(id,s)=>$(id).textContent=t(s);
 const time=sec=>[Math.floor(sec/60),Math.floor(sec%60)].map(n=>String(n).padStart(2,'0')).join(':');
 const stamp=s=>[Math.floor(s/3600),time(s%3600)].join(':');
 const kind={
+ 'Substitution':'Sustitución|Substitution|Remplacement|Wechsel|تبديل',
+ 'Yellow Card':'Amarilla|Yellow card|Carton jaune|Gelbe Karte|بطاقة صفراء',
  Corner:'Córner|Corner|Corner|Ecke|ركنية',Cross:'Centro|Cross|Centre|Flanke|عرضية',
  Foul:'Falta|Foul|Faute|Foul|مخالفة','Free Kick':'Tiro libre|Free kick|Coup franc|Freistoß|ركلة حرة',
  'Goal Kick':'Saque de meta|Goal kick|Six mètres|Abstoß|ركلة مرمى',
@@ -21,13 +25,28 @@ const kind={
 const filter=$('#filter'),game=$('#game'),event=$('#event'),review=$('#review'),file=$('#file'),v=$('video');
 const notice=$('#notice'),same=$('#same'),seek=$('#seek'),play=$('#play'),slow=$('#slow'),mark=$('#start');
 const key=r=>'fa360.isl.26-27.review.'+r.key;
+const club=$('#club'),phase=$('#phase');
+const teamTitle='Equipo|Team|Équipe|Team|الفريق',phaseTitle='Fase|Phase|Phase|Phase|المرحلة';
+club.setAttribute('aria-label',t(teamTitle));phase.setAttribute('aria-label',t(phaseTitle));
+const phases={all:'Ambas fases|Both phases|Les deux phases|Beide Phasen|المرحلتان',
+ attack:'Ofensiva|Attack|Offensive|Offensiv|هجومية',defend:'Defensiva|Defence|Défensive|Defensiv|دفاعية'};
+function inScope(r){
+ return club.value==='all'||(Object.hasOwn(r.clubs,club.value)&&
+  (phase.value==='all'||(phase.value==='attack')===(r.team===club.value)));
+}
 function state(r){
+ if(linkedFinish(r))return 'finish';
  try{const tag=localStorage.getItem(key(r));if(['yes','no'].includes(tag))return tag}catch{}
  return 'pending';
 }
 const filters={
  all:['Todas|All|Toutes|Alle|الكل',()=>true],
- cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>r.end[2]==='Cross'],
+ cross:['Centros por verificar|Crosses to check|Centres à vérifier|Flanken prüfen|عرضيات للمراجعة',r=>reviewContext(r).category==='cross'],
+ finish:['Centro con remate|Cross with shot|Centre avec tir|Flanke mit Abschluss|عرضية وتسديدة',linkedFinish],
+ press:['Con referencia escrita|Written evidence|Source écrite|Schriftliche Quelle|مرجع مكتوب',r=>!!reviewContext(r).report],
+ short:['Falta a 1–3 s|Foul within 1–3 s|Faute à 1–3 s|Foul nach 1–3 s|مخالفة بعد ١–٣ ث',r=>reviewContext(r).short],
+ set:['Reanudación previa|Previous restart|Reprise précédente|Voriger Standard|استئناف سابق',r=>reviewContext(r).setPiece],
+ subs:['Cambio intermedio|Substitution in between|Changement intermédiaire|Wechsel dazwischen|تبديل بين الإجراءين',r=>reviewContext(r).stopped],
  foul:['Faltas|Fouls|Fautes|Fouls|مخالفات',r=>r.end[2]==='Foul'],
  yellow:['Amarillas|Yellow cards|Cartons jaunes|Gelbe Karten|إنذارات',r=>r.yellow!=null],
  restart:['Tiro libre posterior|Free kick next|Coup franc suivant|Freistoß danach|ركلة حرة تالية',r=>r.next?.[2]==='Free Kick'],
@@ -101,59 +120,109 @@ function paint(r){
  if(!r)return;
  if(current?.match!==r.match&&url)release();else reset();
  current=r;
- const group=rows.filter(x=>x.match===r.match&&filters[filter.value][1](x));
+ const ctx=reviewContext(r);
+ const group=rows.filter(x=>inScope(x)&&x.match===r.match&&filters[filter.value][1](x));
  event.replaceChildren(...group.map(x=>new Option(time(x.end[3])+' · '+x.end[4]+' · '+t(kind[x.end[2]]),x.key)));
- event.value=r.key;review.value=state(r);
+ event.value=r.key;
+ const resolved=linkedFinish(r);
+ review.hidden=$('#reviewLabel').hidden=$('#note').hidden=resolved;
+ review.value=state(r);
+ reviewPitch($('#pitch'),r,club.value==='all'?r.team:club.value,t);
+ const proof=$('#proof');proof.hidden=!ctx.report;proof.replaceChildren();
+ if(ctx.report){
+  const {url,other,label,players}=ctx.report;
+  proof.append(t(label)+' · '+players,document.createElement('br'));
+  for(const link of [url,other].filter(Boolean)){
+   const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';
+   a.textContent=new URL(link).hostname.replace(/^www\./,'')+' ↗';proof.append(a);
+  }
+ }
+ try{
+  const address=new URL(location.href);
+  address.searchParams.set('event',r.key);
+  if(club.value==='all')address.searchParams.delete('club');else address.searchParams.set('club',club.value);
+  history.replaceState(null,'',address);
+ }catch{}
  $('#back').disabled=event.selectedIndex===0;$('#forward').disabled=event.selectedIndex===group.length-1;
  $('#pair').textContent=pair(r);
  const list=$('#timeline');list.replaceChildren();
- for(const e of [r.previous,r.end,r.next].filter(Boolean)){
+ for(const e of [ctx.restart,r.previous,r.end,...ctx.between,r.next].filter(Boolean)){
   const li=document.createElement('li'),clock=document.createElement('time'),body=document.createElement('div'),club=document.createElement('span');
   clock.textContent=e===r.next&&e[5]?Math.floor(e[3]/60)+'+'+e[5]+'′':time(e[3]);
-  body.textContent=t(kind[e[2]])+' · '+(e[4]||'—');
+  if(e===r.end)li.className='focus';
+  if(e===ctx.restart||ctx.between.includes(e))li.className='extra';
+  const prefix=e===r.previous?'1 · ':e===r.end?'2 · ':'';
+  body.textContent=prefix+t(kind[e[2]])+(e[4]?' · '+e[4]:'');
+  if(e===r.end||e===r.next&&ctx.after!==null){
+   const elapsed=document.createElement('small');
+   elapsed.textContent=e===r.end?'+'+ctx.gap+' s':t('Desde 2|Since 2|Depuis 2|Seit 2|من ٢')+' · +'+ctx.after+' s';
+   body.append(elapsed);
+  }
   club.textContent=r.clubs[e[1]]+(e===r.end&&r.yellow!=null?' · 🟨 '+time(r.yellow):'');
   body.append(club);li.append(clock,body);list.append(li);
  }
- const q=r.end[2]==='Cross'?'¿Mantuvo la posesión tras el centro hasta un remate?|Did possession continue to a shot after the cross?|La possession après le centre mène-t-elle à un tir ?|Blieb der Ball bis zum Abschluss im Besitz?|هل استمرت الحيازة بعد العرضية حتى التسديد؟':
- '¿Controló el balón y salió al ataque antes de la falta? Revisa la reacción rival tras pérdida.|Did they control and break before the foul? Check the response to losing the ball.|Contrôle et contre avant la faute ? Vérifier la réaction à la perte.|Kontrolle und Konter vor dem Foul? Reaktion auf Ballverlust prüfen.|هل سيطر الفريق وانطلق قبل المخالفة؟ راجع رد الفعل بعد الفقد.';
- $('#question').textContent=r.clubs[r.team]+' · '+t(q);
+ const q='¿Controló el balón y salió al ataque antes de la falta? Revisa la reacción rival tras pérdida.|Did they control and break before the foul? Check the response to losing the ball.|Contrôle et contre avant la faute ? Vérifier la réaction à la perte.|Kontrolle und Konter vor dem Foul? Reaktion auf Ballverlust prüfen.|هل سيطر الفريق وانطلق قبل المخالفة؟ راجع رد الفعل بعد الفقد.';
+ const advice=resolved?'El centro acaba en remate. Falta comprobar si hubo contraataque.|The cross led to a shot. Was it a counter?|Le centre aboutit à un tir. Était-ce un contre ?|Flanke mit Abschluss. War es ein Konter?|انتهت العرضية بتسديدة. هل كانت هجمة مرتدة؟':
+  r.key==='194664-28'?'Acta 20:59 y videoteca 22′. Sin enlace automático hasta identificar el lanzamiento.|Clock 20:59 vs 22′ label. No automatic match.|Horloge 20:59 et repère 22′. Pas de lien automatique.|Uhr 20:59 und Marke 22′. Keine automatische Zuordnung.|الساعة 20:59 والعنوان 22′. لا ربط تلقائي.':
+  r.key==='194653-4'?'Korou progresa y Bhutia corta la acción. ¿Hubo recuperación tras el córner o empezó otra posesión?|Korou advances before Bhutia fouls. Did it start at the corner or in a new possession?|Korou avance, Bhutia intervient. Sortie après le corner ou autre possession ?|Korou geht vor, Bhutia foult. Nach der Ecke oder neuer Ballbesitz?|تقدم كورو وتدخل بوتيا. هل بدأت الهجمة بعد الركنية أم في استحواذ جديد؟':
+  ctx.short?'Solo 1–3 s entre eventos. ¿Hubo control y salida o fue una disputa por el balón?|Only 1–3 s between events. Control and break or a duel?|Seulement 1–3 s. Contrôle et départ ou duel ?|Nur 1–3 s. Ballkontrolle und Konter oder Zweikampf?|١–٣ ث فقط. هل تحكم الفريق وانطلق أم كان صراعاً على الكرة؟':
+  r.end[2]==='Cross'?'¿Hubo recuperación y salida? Comprueba si el centro acabó la posesión o si hubo remate en la misma jugada.|Did they regain and break? Check whether the cross ended possession or led to a shot.|Récupération et contre ? Vérifier si le centre a mis fin à la possession ou mené au tir.|Ballgewinn und Konter? Ballverlust oder Abschluss nach der Flanke?|هل استعاد الفريق الكرة وانطلق؟ تحقق من نهاية الاستحواذ أو حصول تسديدة.':q;
+ $('#question').textContent=r.clubs[r.team]+' · '+t(advice);
  $('#reference').hidden=!r.cue;
  if(r.cue){
   const {method,edition,times}=r.cue;
-  $('#cue').textContent=t('Referencia de la acción anterior|Previous event reference|Repère de l’action précédente|Marke der vorigen Aktion|مرجع الحدث السابق')+
+  $('#cue').textContent=r.cue.reference?t('Córner anterior|Earlier corner|Corner précédent|Vorige Ecke|الركنية السابقة')+' · '+times.map(stamp).join(' – ')+' · '+edition:t('Referencia de la acción anterior|Previous event reference|Repère de l’action précédente|Marke der vorigen Aktion|مرجع الحدث السابق')+
     (method==='sequence'?' ≈ ':' · ')+times.map(stamp).join(' – ')+' · '+edition;
  }
  controls();
 }
 function refresh(preferred){
- const pending=rows.filter(filters.open[1]).length;
- $('#progress').textContent=pending+' / '+rows.length+' · '+t(filters.open[0]);
+ const pool=rows.filter(inScope);
+ const pending=pool.filter(filters.open[1]).length;
+ $('#progress').textContent=pending+' / '+pool.length+' · '+t(filters.open[0]);
  const mode=filter.value||'all';
  filter.replaceChildren(...Object.entries(filters).map(([id,[title,fn]])=>{
-  const n=rows.filter(fn).length,o=new Option(t(title)+' · '+n,id);o.disabled=!n;return o;
+  const n=pool.filter(fn).length,o=new Option(t(title)+' · '+n,id);o.disabled=!n;return o;
  }));
- filter.value=mode==='open'&&!pending?'all':mode;
- const subset=rows.filter(filters[filter.value][1]),games=new Map(subset.map(r=>[r.match,r]));
+ filter.value=pool.some(filters[mode][1])?mode:'all';
+ const subset=pool.filter(filters[filter.value][1]),games=new Map(subset.map(r=>[r.match,r]));
  game.replaceChildren(...Array.from(games,([id,r])=>new Option(r.date+' · '+pair(r)+' ('+subset.filter(x=>x.match===id).length+')',id)));
  const selected=subset.find(r=>r.key===preferred)||subset.find(r=>r.match===current?.match)||subset[0];
  game.value=selected.match;paint(selected);
 }
-filter.onchange=()=>refresh(current.key);
-game.onchange=()=>paint(rows.find(r=>r.match===game.value&&filters[filter.value][1](r)));
+function setClub(){
+ const selectedPhase=phase.value||'all';
+ phase.replaceChildren(...Object.entries(phases).map(([id,title])=>{
+  const n=rows.filter(r=>club.value==='all'||Object.hasOwn(r.clubs,club.value)&&
+   (id==='all'||(id==='attack')===(r.team===club.value))).length;
+  const option=new Option(t(title)+' · '+n,id);option.disabled=!n;return option;
+ }));
+ phase.disabled=club.value==='all';
+ phase.value=!phase.disabled&&[...phase.options].some(o=>o.value===selectedPhase&&!o.disabled)?selectedPhase:'all';
+}
+club.onchange=()=>{setClub();refresh(current.key)};
+phase.onchange=filter.onchange=()=>refresh(current.key);
+game.onchange=()=>paint(rows.find(r=>inScope(r)&&r.match===game.value&&filters[filter.value][1](r)));
 event.onchange=()=>paint(rows.find(r=>r.key===event.value));
 $('#back').onclick=()=>{event.selectedIndex--;event.onchange()};
 $('#forward').onclick=()=>{event.selectedIndex++;event.onchange()};
 review.onchange=()=>{
+ if(linkedFinish(current))return;
  try{localStorage.setItem(key(current),review.value)}
  catch{review.value=state(current);notice.textContent=t('No se pudo guardar|Could not save|Échec de sauvegarde|Speichern fehlgeschlagen|تعذر الحفظ');return}
  refresh(current.key);
 };
 window.addEventListener('storage',e=>{if(current&&e.key?.startsWith('fa360.isl.26-27.review.'))refresh(current.key)});
 try{
- const data=await fetch('./data/verified/isl-review-index-2026-12-26.json').then(r=>r.json());
+ const data=await fetch('./data/verified/isl-review-index-2026-12-26.json?v=2').then(r=>r.json());
  rows=data.rows;
  if(data.season!=='2026/27'||!rows.length)throw Error();
- refresh(query.get('event'));
+ club.add(new Option(t('Todos los equipos|All teams|Toutes les équipes|Alle Teams|كل الفرق'),'all'));
+ const names=new Map(rows.flatMap(r=>Object.entries(r.clubs)));
+ for(const [id,name] of [...names].sort((a,b)=>a[1].localeCompare(b[1])))club.add(new Option(name,id));
+ const requested=query.get('club'),item=rows.find(r=>r.key===query.get('event'));
+ if(names.has(requested)&&(!item||Object.hasOwn(item.clubs,requested)))club.value=requested;
+ setClub();refresh(query.get('event'));
 }catch{
  document.querySelector('main').textContent=t('No se pudo cargar el registro ISL|Unable to load ISL log|Registre ISL indisponible|ISL-Daten fehlen|تعذر تحميل سجل الدوري');
 }

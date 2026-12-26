@@ -159,3 +159,27 @@ test('CSU16 · vídeo local aislado, decisión compartida y desconexión al camb
   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
  });
 });
+
+test('CSU16 · continuidad documentada, filtro por club y perspectiva sin duplicar la jugada',{skip:!chrome,timeout:60000},async()=>{
+ await withPage('revision-isl.html?event=194689-119&lang=es',async({wait,evaluate,send})=>{
+  const change=async(id,val)=>evaluate('(()=>{const s=document.getElementById('+JSON.stringify(id)+');s.value='+JSON.stringify(val)+';s.dispatchEvent(new Event("change"))})()');
+  await wait('document.querySelector("#event")?.value==="194689-119"');
+  assert.equal(await evaluate('document.querySelector("#review").hidden'),true);
+  assert.match(await evaluate('document.querySelector("#progress").textContent'),/107 \/ 108/);
+  assert.match(await evaluate('document.querySelector("#proof").textContent'),/Manvir Singh/);
+  assert.equal(await evaluate('document.querySelectorAll("#pitch svg text").length'),2);
+  assert.match(await evaluate('document.querySelector("#timeline").textContent'),/\+6 s/);
+  await send('Emulation.setDeviceMetricsOverride',{width:1152,height:900,deviceScaleFactor:1,mobile:false});
+  await fs.mkdir('warehouse-qa',{recursive:true});
+  const snap=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
+  await fs.writeFile('warehouse-qa/csu16-continuity.png',Buffer.from(snap.data,'base64'));
+  await change('club','506');await change('phase','defend');
+  assert.equal(await evaluate('document.querySelector("#event").value'),'194689-119');
+  await change('filter','cross');
+  assert.equal(await evaluate('document.querySelector("#event").value'),'194689-24');
+  assert.equal(await evaluate('document.querySelector("#review").hidden'),false);
+  await change('club','all');await change('filter','subs');await change('game','194689');
+  assert.match(await evaluate('document.querySelector("#timeline").textContent'),/Sustitución/);
+  assert.equal(await evaluate('document.querySelectorAll("video[src],iframe").length'),0);
+ });
+});

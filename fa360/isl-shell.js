@@ -276,7 +276,7 @@ if(nav&&!window.FA360LeagueProjectRedirecting){
  else {
   const back=make('a','FOOTBALL ANALYSIS 360°');back.href='./presentacion-csu14.html';
   one('header strong').replaceChildren(back);
-  if(teams)import('./isl-team-dashboard.js?v=209j').then(({enableTeams})=>
+  if(teams)import('./isl-team-dashboard.js?v=209k').then(({enableTeams})=>
    enableTeams({make,one,tr,lang,link,option,day,labelled,crest,seasonPicker,loadReports,teamLink}));
   else enableCompetition().catch(()=>one('.fa-board')?.remove());
  }

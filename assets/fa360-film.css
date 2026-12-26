@@ -20,7 +20,7 @@ section{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr);gap
 article,#desk{background:#fff;padding:18px;border-radius:16px;border:1px solid #d2e1e5}
 .screen{display:grid;place-items:center;aspect-ratio:16/9;color:#fff;background:linear-gradient(135deg,#124b59,#102940);border-radius:10px;overflow:hidden;margin-bottom:12px}
 video{width:100%;aspect-ratio:16/9;background:#071523}
-#empty{width:80%;text-align:center}#empty strong{color:#ffeea7;font-size:clamp(17px,2vw,23px)}
+#empty{width:95%;text-align:center}#empty strong{color:#ffeea7;font-size:clamp(17px,2vw,23px)}
 p{font-size:14px;margin-top:8px}
 #desk .bar{justify-content:flex-start;gap:6px}
 #open{position:relative;background:#ffd366;border-color:#ffd366;display:grid;place-items:center;overflow:hidden}
@@ -34,8 +34,22 @@ h2{font-size:20px;margin:4px 0 12px;line-height:1.24}
 ol{list-style:none;padding:0}
 li{display:grid;grid-template-columns:64px 1fr;gap:6px;border-top:1px solid #dde8ea;padding:10px 0;font-size:15px}
 li time{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;color:#126054}
-li:nth-child(2){background:#fff5d5}
+li.focus{background:#fff5d5}
 li span{display:block;color:#475e6c;font-size:13px}
 #reviewLabel{display:block;font-weight:680;margin:15px 0 6px}#review{width:100%}
 #note,#notice{color:#465c70}
 @media(max-width:850px){section{grid-template-columns:100%}#desk,article{padding:12px}.bar{gap:5px}header div{gap:2px;padding:8px 0}main{padding:14px 0}#empty{width:94%}}
+#club,#phase{flex:1 1 235px}
+.screen{min-height:260px}
+#pitch svg{width:100%;height:clamp(105px,16vw,215px);display:block}
+#pitch p{margin:0 0 6px;font-size:13px;font-weight:650}
+#empty{padding:12px 0}
+#empty strong{font-size:16px}#hint{margin:3px 0 0;font-size:13px}
+#proof{margin-top:10px;font-size:14px;color:#133f53;background:#edf4fa;padding:11px;border-radius:8px}
+#proof a{display:inline-block;color:#124b59;font-weight:bold;padding:6px 12px 0 0}
+li.extra{font-size:14px;background:#f4f6f9;color:#455969}
+li.extra time{color:#465c70;font-size:14px}
+#timeline small{font-size:12px;display:block}
+@media(max-width:600px){#club,#phase{flex-basis:100%}.screen{aspect-ratio:auto}#empty{padding:10px}#pitch svg{height:134px}}
+
+[hidden]{display:none!important}

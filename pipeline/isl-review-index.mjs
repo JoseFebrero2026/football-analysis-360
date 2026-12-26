@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {actions,broadcasts,windows} from '../fa360/abp-library.js';
+import {logContext} from '../fa360/isl-review-log.js';
 import {shotCode} from '../fa360/isl-shot-filter.js';
 import {validateReview,isShot} from '../fa360/isl-transition-review.js';
 
@@ -108,6 +109,11 @@ export function build(){
     if(c)cue={method,id:c.id,times:c.times};
    }else if(before?.id&&windows[stream]?.[before.id]){
     cue={method:'shot',id:before.id,times:windows[stream][before.id]};
+   }
+   const earlier=logContext[f.id+'-'+e[0]]?.restart;
+   if(!cue&&earlier?.[2]==='Corner'){
+    const [method,c]=corner(f,records.corners,earlier);
+    if(method==='event')cue={method,id:c.id,times:c.times,reference:earlier[0]};
    }
    if(cue){
     assert.equal(broadcasts[stream],film.video);

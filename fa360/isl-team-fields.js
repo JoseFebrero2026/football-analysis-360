@@ -1,3 +1,4 @@
+import {linkedFinish,report} from './isl-review-evidence.js?v=1';
 import {zoneSum,isShot,shirtLabels,reviewPoints,replayLink} from './isl-transition-review.js?v=209i';
 import {loadTactics,filterShots,shotPoint,fullStudy} from './isl-team-tactics.js?v=209i';
 import {comparison,phasePlayers} from './isl-phases.js';
@@ -145,7 +146,8 @@ function transitionList(m,tr,day){
  const yellow=tr('Amarilla al infractor','Offender booked','Jaune au fautif','Gelb für den Verursacher','إنذار للمخالف');
  const restart=tr('Falta y tiro libre rival','Foul then opponent free kick','Faute puis coup franc adverse','Foul und gegnerischer Freistoß','خطأ ثم ركلة حرة للمنافس');
  const context=tr('Siguiente acción del acta','Next logged action','Action suivante du rapport','Nächste erfasste Aktion','الحدث التالي المسجل');
- const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['classified',classified],['regular',regular],['pending',review],['yes',accepted],['no',dismiss]],show);
+ const finish=tr('Centro con remate','Cross with shot','Centre avec tir','Flanke mit Abschluss','عرضية وتسديدة');
+ const status=pick(review,[['all',tr('Todos los estados','All statuses','Tous les états','Alle Status','كل الحالات')],['src',source],['classified',classified],['regular',regular],['finish',finish],['pending',review],['yes',accepted],['no',dismiss]],show);
  const title=html('h4',tr('Transiciones · revisión por jugada','Transitions · event review','Transitions · revue des actions','Umschalten · Szenen','التحولات · مراجعة اللعب'));
  const counts=html('p');counts.setAttribute('aria-live','polite');
  const evidence=pick(context,[['all',tr('Todo el contexto','All contexts','Tous les contextes','Alle Kontexte','كل السياقات')],
@@ -169,6 +171,7 @@ function transitionList(m,tr,day){
   if(area.isConnected&&e.key?.startsWith('fa360.isl.26-27.review.'))show();
  },{signal:reviewListener.signal});
  function tag(r){
+  if(linkedFinish(r))return 'finish';
   if(r.source)return 'src';
   if(r.classified)return 'classified';
   if(r.regular)return 'regular';
@@ -181,9 +184,9 @@ function transitionList(m,tr,day){
    (evidence.value==='all'||evidence.value==='yellow'&&r.yellow!=null||
     evidence.value==='free'&&r.end[2]==='Foul'&&r.next?.[2]==='Free Kick'&&r.next[1]===r.team||
     evidence.value==='corner'&&r.previous?.[2]==='Corner'||evidence.value==='cross'&&r.previous?.[2]==='Cross')&&
-   (outcome.value==='any'||outcome.value===(isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
+   (outcome.value==='any'||outcome.value===(linkedFinish(r)||isShot(r.end[2])?'shot':r.end[2]==='Cross'?'cross':'halt')))
    .sort((a,b)=>Number(!!b.source)-Number(!!a.source)||Number(!!b.classified)-Number(!!a.classified)||b.date.localeCompare(a.date)||a.end[3]-b.end[3]);
-  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,'PitchAPI '+rows.filter(r=>r.classified||r.regular).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
+  counts.textContent=rows.length?[source+' '+rows.filter(r=>r.source).length,'PitchAPI '+rows.filter(r=>r.classified||r.regular).length,finish+' '+rows.filter(linkedFinish).length,review+' '+rows.filter(r=>tag(r)==='pending').length,accepted+' '+rows.filter(r=>tag(r)==='yes').length,dismiss+' '+rows.filter(r=>tag(r)==='no').length].join(' · '):
    tr('Sin secuencias documentadas con este filtro','No documented sequences in this filter','Aucune séquence documentée','Keine belegten Szenen','لا توجد تسلسلات موثقة');
   list.replaceChildren();
   for(const r of rows){
@@ -194,13 +197,16 @@ function transitionList(m,tr,day){
    detail.append(typeLabel,' · ',refLink(r.url,day(r.date)+' · '+r.opponent),
     html('div',(r.previous?desc(r.previous)+' → ':'')+desc(r.end)));
    if(r.yellow!=null)detail.append(html('strong',yellow+' · '+matchTime(r.yellow),'fr-card'));
+   const evidenceNote=report(r);
+   if(evidenceNote&&r.key!=='194653-4')detail.append(html('div',tr(...evidenceNote.label.split('|'))+' · '+evidenceNote.players));
    if(r.key==='194653-4')detail.append(' ',refLink('https://keralablastersfc.in/match-report-cfc-vs-kbfc/',tr('Falta táctica sobre Korou','Tactical foul on Korou','Faute tactique sur Korou','Taktisches Foul an Korou','خطأ تكتيكي على كورو')));
    if(r.next){
     const [,club,action,sec,name,add]=r.next;
     detail.append(html('div',context+' · '+matchTime(sec,add)+' '+type(action)+' · '+(name||'N/D')+' ('+(r.nextClub||club)+')','fr-next'));
    }
    line.append(detail);
-   if(r.source)line.append(refLink(r.source,source));
+   if(linkedFinish(r))line.append(refLink(evidenceNote.url,finish+' · '+matchTime(r.next[3])));
+   else if(r.source)line.append(refLink(r.source,source));
    else if(r.regular)line.append(html('b',regular+' · '+r.regular.minuteLabel));
    else if(r.classified)line.append(html('b',classified+' · '+r.classified.minuteLabel));
    else{
@@ -234,7 +240,7 @@ function transitionList(m,tr,day){
     toggle.setAttribute('aria-expanded','false');line.append(toggle);
    }
    if(!r.source&&!isShot(r.end[2])){
-    const q=new URLSearchParams({event:r.key,lang:document.documentElement.lang||'es'});
+    const q=new URLSearchParams({event:r.key,club:m.teamId,lang:document.documentElement.lang||'es'});
     line.append(refLink('./revision-isl.html?'+q,tr('Revisar vídeo local','Review local video','Vidéo locale','Lokales Video','مراجعة فيديو محلي')));
    }
    list.append(line);

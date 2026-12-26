@@ -20,7 +20,7 @@ test('ISL · las 108 jugadas se reproducen desde el acta y no duplican perspecti
 });
 test('ISL · separar reloj, referencia de la acción anterior y desenlace',()=>{
  const byKey=key=>rows.find(r=>r.key===key);
- assert.equal(rows.filter(r=>r.cue).length,29);
+ assert.equal(rows.filter(r=>r.cue).length,32);
  assert.equal(rows.filter(r=>r.cue&&r.previous[2]==='Corner').length,27);
  assert.equal(byKey('194653-4').end[3],217);
  assert.deepEqual(byKey('194653-4').cue.times,[1310,1335]);
@@ -37,5 +37,45 @@ test('ISL · reproductor aislado y biblioteca local por defecto en los cinco idi
  for(const lang of ['es','ar','en','de','fr']){
   const links=navigation({league:'IND_1_super-league',season:'2026/27',lang});
   assert.deepEqual(links.filter(x=>x.href.includes('source=local')).map(x=>x.key),['library']);
+ }
+});
+import {reviewContext,linkedFinish,report} from '../fa360/isl-review-evidence.js';
+import {logContext} from '../fa360/isl-review-log.js';
+test('ISL · separar el remate documentado de la fase, sin retirar los demás centros por el reloj',()=>{
+ const closed=rows.filter(linkedFinish);
+ assert.deepEqual(closed.map(r=>r.key),['194689-119']);
+ assert.equal(closed[0].after.id,'s_2NUTvH');
+ assert.equal(closed[0].after.phase,'RegularPlay');
+ assert.equal(report(closed[0]).scope,'crossShot');
+ assert.equal(linkedFinish({...closed[0],next:null}),false);
+ assert.equal(rows.filter(r=>reviewContext(r).category==='cross').length,5);
+ assert.equal(rows.filter(r=>reviewContext(r).category==='foul').length,102);
+ assert.equal(rows.filter(report).length,13);
+ for(const row of rows.filter(report)){
+  const ref=report(row);
+  assert.equal(ref.label.split('|').length,5);
+  assert.match(ref.url,/^https:/);
+ }
+});
+test('ISL · contexto de 108 pares, tiempos de reinicio, tarjetas de otros jugadores e interrupciones',()=>{
+ const details=rows.map(reviewContext);
+ assert.equal(details.filter(x=>x.stopped).length,12);
+ assert.equal(details.filter(x=>x.short).length,16);
+ assert.equal(details.filter(x=>x.setPiece).length,45);
+ assert.equal(details.filter(x=>x.restart).length,17);
+ assert.equal(details.flatMap(x=>x.between).filter(e=>e[2]==='Yellow Card').length,2);
+ assert.equal(rows.filter(r=>r.cue?.reference).length,3);
+ for(const key of Object.keys(logContext))assert(rows.some(r=>r.key===key));
+ for(const r of rows){
+  const {restart,between}=reviewContext(r);
+  if(restart){
+   assert.equal(restart[1],r.previous[1]);
+   assert(r.previous[3]>=restart[3]&&r.previous[3]-restart[3]<=15);
+  }
+  if(r.cue?.reference)assert.equal(restart[0],r.cue.reference);
+  for(const e of between){
+   assert(e[3]>=r.end[3]&&e[3]<=r.next[3]);
+   if(e[2]==='Yellow Card')assert.notEqual(e[1],r.end[1]);
+  }
  }
 });

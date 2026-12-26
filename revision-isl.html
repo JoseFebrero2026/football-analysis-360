@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Revisión de transiciones · FOOTBALL ANALYSIS 360°</title>
-<link rel="stylesheet" href="./assets/fa360-film.css?v=1">
+<link rel="stylesheet" href="./assets/fa360-film.css?v=2">
 </head>
 <body>
 <header><div><strong>FOOTBALL ANALYSIS <b>360°</b></strong><span>ISL &nbsp; 2026/27</span></div></header>
 <main>
 <div class="bar"><h1 id="title">Transiciones</h1><strong id="progress" aria-live="polite"></strong></div>
+<div class="bar"><select id="club"></select><select id="phase"></select></div>
 <div class="bar"><select id="filter"></select><select id="game"></select></div>
 <div class="bar"><button id="back">←</button><select id="event"></select><button id="forward">→</button></div>
 <section>
 <div id="desk">
- <div class="screen"><video controls playsinline hidden></video><div id="empty"><strong id="offline"></strong><p id="hint"></p></div></div>
+ <div class="screen"><video controls playsinline hidden></video><div id="empty"><div id="pitch"></div><strong id="offline"></strong><p id="hint"></p></div></div>
  <div class="bar"><label id="open"><span></span><input type="file" accept="video/*" id="file"></label><button id="remove" disabled></button><button id="slow" disabled>½ ×</button><button id="start" disabled></button><button id="play" disabled></button></div>
  <div id="reference" hidden><p id="cue"></p><label><input type="checkbox" id="same"><span></span></label><button id="seek" disabled></button></div>
  <p id="notice" role="status"></p>
@@ -23,12 +24,12 @@
 <article>
  <small id="clock"></small><h2 id="pair"></h2>
  <ol id="timeline"></ol>
- <p id="question"></p>
+ <div id="proof" hidden></div><p id="question"></p>
  <label id="reviewLabel" for="review"></label><select id="review"></select>
  <p id="note"></p>
 </article>
 </section>
 </main>
-<script type="module" src="./fa360/isl-film.js?v=1"></script>
+<script type="module" src="./fa360/isl-film.js?v=2"></script>
 </body>
 </html>
