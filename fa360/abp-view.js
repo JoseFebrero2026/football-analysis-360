@@ -208,33 +208,56 @@ async function play(i,automatic=true,sequence=false){
   if(!current()||finished||!retry.hidden)return;
   if(!retry.onclick){hint("El vídeo no avanza. Pulsa «Reproducir manualmente» y después ▶ dentro del visor.");return}
   retry.hidden=false;
-  hint(["Si hay publicidad, espera a que termine. Después puedes retomar el corte sin recargar.",
+  hint(["El reloj no avanza. Si hay un anuncio, espera a que termine. Después pulsa «Retomar sin recargar».",
    "Wait for any ad to finish, then resume the clip without reloading.",
    "Attendez la fin de la publicité, puis reprenez l’extrait sans recharger.",
    "Warte bis zum Ende der Werbung und setze den Clip ohne Neuladen fort.",
    "انتظر انتهاء الإعلان ثم استأنف المقطع دون إعادة التحميل."][language]);
  };
- let started=false,finished=false,seeking=null;
+ let started=false,finished=false,seeking=null,requested=queue[i];
+ // While the API loads or buffers, keep one frame and the latest user choice.
+ // requested is the cut sent to the player, queue[pos] is the desired cut.
+ function pending(index,continuous){
+  if(!current()||requested.video!==queue[index].video)return false;
+  sequence=continuous;
+  if(index!==pos){
+   select(index);
+   frame.title=fixture(queue[index].match)+" · "+label(queue[index]);
+  }
+  $("screen").scrollIntoView({block:"center"});
+  return true;
+ }
+ jumpInPlayer=pending;
+ function inside(t,r){
+  return Number.isFinite(t)&&t>=Math.max(0,r.times[0]-2)&&t<r.times[1];
+ }
+ function sameFeed(p,r){
+  const id=p.getVideoData?.()?.video_id;
+  return !id||id===r.video;
+ }
  function reloadCut(p,r){
   if(!current()||queue[pos]!==r)return;
-  seeking=null;started=false;monitor();
+  requested=r;seeking=null;started=false;monitor();
   p.loadVideoById({videoId:r.video,startSeconds:r.times[0],endSeconds:r.times[1]});
  }
- const manualStart=()=>{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo para iniciar la jugada.")}};
- function monitor(){
+ let buffering=false;
+ const manualStart=()=>{if(current()){buffering=false;clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo para iniciar la jugada.")}};
+ function monitor(continuing=false){
+  if(continuing&&buffering)return;
+  buffering=true;
   clearTimeout(timer);clearInterval(watch);
   // Slow buffering is not a reason to request a new stream.
   retry.hidden=true;
   timer=setTimeout(fail,9000);
  }
  function seekCut(p,r){
-  started=false;seeking=r;monitor();
+  requested=r;started=false;seeking=r;monitor();
   p.seekTo(r.times[0],true);
   p.playVideo();
   if(p.getPlayerState()===1)stateChanged({target:p,data:1});
  }
  function advance(p){
-  if(!current()||!started||finished)return;
+  if(!current()||!started||finished||requested!==queue[pos])return;
   started=false;clearTimeout(timer);clearInterval(watch);
   retry.hidden=true;
   if(!sequence||pos+1>=queue.length){
@@ -261,23 +284,33 @@ async function play(i,automatic=true,sequence=false){
  }
  function stateChanged(e){
     if(!current())return;
-    const p=e.target,r=queue[pos];
+    const p=e.target,r=requested;
     if(finished){
      if(e.data===1){p.pauseVideo();hint("Corte finalizado. Elige otra jugada o repite el corte con los controles de FA360.")}
      return;
     }
+    if(e.data!==3)buffering=false;
     if(e.data===1){
-     started=!seeking;clearTimeout(timer);clearInterval(watch);retry.hidden=true;
+     // Provisional PLAYING/ENDED before the correct clock must not consume a cut.
+     const first=p.getCurrentTime();
+     started=!seeking&&queue[pos]===r&&sameFeed(p,r)&&inside(first,r);
+     clearTimeout(timer);clearInterval(watch);retry.hidden=true;
      const desc=actionName(r)+" · "+direction(r);
-     hint(desc);
-     let last=p.getCurrentTime(),since=Date.now();
+     if(started)hint(desc);
+     let last=first,since=Date.now();
      watch=setInterval(()=>{
-      if(!current()||queue[pos]!==r)return;
-      const t=p.getCurrentTime();
-      // After seekTo YouTube ignores endSeconds. Check the clock even on the last cut.
-      if(seeking===r){
-       if(!Number.isFinite(t)||t<r.times[0]-2 || t>=r.times[1]){
-        if(Date.now()-since>3500)fail();
+      if(!current()||finished||requested!==r)return;
+      const t=p.getCurrentTime(),desired=queue[pos];
+      if(requested!==desired){
+       if(sameFeed(p,desired)&&inside(t,requested))seekCut(p,desired);
+       else if(Date.now()-since>9000)fail();
+       return;
+      }
+      if(desired!==r)return;
+      // seekTo drops endSeconds. Require the right clock before using it.
+      if(!started){
+       if(!sameFeed(p,r)||!inside(t,r)){
+        if(Date.now()-since>(seeking?3500:9000))fail();
         return;
        }
        seeking=null;started=true;last=t;since=Date.now();retry.hidden=true;hint(desc);
@@ -286,9 +319,12 @@ async function play(i,automatic=true,sequence=false){
       if(t>last){since=Date.now();last=t;retry.hidden=true;hint(desc)}
       else if(Date.now()-since>10000)fail();
      },100);
-    }else if(e.data===0)advance(p);
+    }else if(e.data===0){
+     if(!started||queue[pos]!==r){clearInterval(watch);fail();return}
+     advance(p);
+    }
     else if(e.data===2){clearTimeout(timer);clearInterval(watch);hint("En pausa · toca ▶ para continuar.")}
-    else if(e.data===3)monitor();
+    else if(e.data===3)monitor(true);
    }
  monitor();
  try{
@@ -297,11 +333,12 @@ async function play(i,automatic=true,sequence=false){
    onReady:e=>{
      if(!current())return;
      const p=e.target,state=p.getPlayerState();
+     if(typeof p.seekTo!=="function"&&requested!==queue[pos]){stop();$("status").textContent="El visor no admite el salto. Selecciona de nuevo la jugada.";return}
      if(typeof p.seekTo==="function")retry.onclick=()=>{
       if(!current()||finished||retry.hidden)return;
       const r=queue[pos];
       try{
-       if(p.getVideoData&&p.getVideoData()?.video_id!==r.video)throw Error();
+       if(!sameFeed(p,r))throw Error();
        seekCut(p,r);
       }catch{
        clearTimeout(timer);clearInterval(watch);retry.hidden=true;
@@ -312,11 +349,13 @@ async function play(i,automatic=true,sequence=false){
      // A seek may not trigger a new PLAYING event when already playing.
      jumpInPlayer=(index,continuous)=>{
       const target=queue[index];
-      if(!current()||(!finished&&!started)||seeking||
-         queue[pos].video!==target.video||typeof p.seekTo!=="function")return false;
+      if(!current()||requested.video!==target.video||typeof p.seekTo!=="function")return false;
       try{
-       if(!finished&&![0,1,2,3].includes(p.getPlayerState()))return false;
-       if(p.getVideoData && p.getVideoData()?.video_id!==target.video)return false;
+       if(!finished&&p.getPlayerState()!==2&&(!started||seeking||p.getPlayerState()===3||!sameFeed(p,target))){
+        return pending(index,continuous);
+       }
+       if(!finished&&![0,1,2].includes(p.getPlayerState()))return false;
+       if(!sameFeed(p,target))return false;
        parked=false;finished=false;sequence=continuous;
        select(index);
        frame.title=fixture(target.match)+" · "+label(target);
@@ -336,7 +375,7 @@ async function play(i,automatic=true,sequence=false){
    onAutoplayBlocked:manualStart,
    onStateChange:stateChanged
   }});
- }catch{if(current()){clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo. El control de la secuencia no está disponible.")}}
+ }catch{if(current()){jumpInPlayer=null;clearTimeout(timer);hint("Pulsa ▶ dentro del vídeo. El control de la secuencia no está disponible.")}}
 }
 $("direct").onclick=()=>play(pos,false);
 $("play").onclick=()=>play(0,true,true);$("prev").onclick=()=>play(pos-1);$("next").onclick=()=>play(pos+1);
@@ -1036,7 +1075,24 @@ async function startSession(){
   play(index,true,continuous);
  },stop,row=>parked&&queue[pos]?.video===row.video,presentation);
  queue=sessionUI.queue;
- const lockSession=()=>{presentation=true;stop();sessionUI.lock()};
+ const account=$("sessionAccount");
+ account.checked=false;
+ account.disabled=presentation;
+ account.onchange=()=>{
+  if(presentation){account.checked=false;return}
+  const index=queue.findIndex(r=>r.key===new URL(location.href).searchParams.get("event"));
+  stop();
+  accountPlayer=account.checked;
+  if(index>=0)sessionUI.select(index);
+  $("status").textContent="Preferencia aplicada. Pulsa Ver en línea para iniciar el corte.";
+ };
+ const lockSession=()=>{
+  presentation=true;
+  accountPlayer=false;
+  account.checked=false;
+  account.disabled=true;
+  stop();sessionUI.lock();
+ };
  $("local").onclick=()=>{rememberSource(true);lockSession()};
  protectSource(lockSession);
 }
