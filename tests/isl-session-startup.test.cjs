@@ -63,3 +63,31 @@ scenario("la sesión de cuenta es voluntaria y el modo local la cancela",async({
  await evaluate('window.dispatchEvent(new StorageEvent("storage",{key:"fa360.isl.localOnly",newValue:"1"}))');
  assert.ok(await evaluate('!document.querySelector("iframe")&&document.querySelector("#one").disabled&&!document.querySelector("#sessionAccount").checked&&document.querySelector("#sessionAccount").disabled'));
 });
+
+scenario("fin en el primer segundo o a los cuatro segundos conserva la jugada hasta su final real",async({evaluate,wait})=>{
+ await evaluate('document.querySelector("#play").click()');
+ await wait("window.loads===1");
+ await evaluate("window.ready()");
+ for(const t of [3900,3904,3920]){
+  await evaluate("window.clock=3900;window.signal(1);window.clock="+t+";window.signal(0)");
+  assert.deepEqual(await evaluate("window.jumps"),[]);
+  assert.match(await evaluate("location.search"),/event=194651-34/);
+  assert.ok(await evaluate('!document.querySelector("#retryClip").hidden'));
+ }
+ await evaluate("window.clock=3901;window.signal(1);window.clock=3928;window.signal(0)");
+ assert.deepEqual(await evaluate("window.jumps"),[3974]);
+ assert.match(await evaluate("location.search"),/event=194651-38/);
+ assert.equal(await evaluate("window.loads"),1);
+});
+scenario("retomar tras un fin anticipado conserva el reproductor y permite Siguiente",async({evaluate,wait})=>{
+ await evaluate('document.querySelector("#one").click()');
+ await wait("window.loads===1");
+ await evaluate("window.ready();window.clock=3900;window.signal(1);window.clock=3904;window.signal(0)");
+ await evaluate('document.querySelector("#retryClip").click()');
+ assert.deepEqual(await evaluate("window.jumps"),[3900]);
+ await evaluate("window.signal(1)");
+ await wait('document.querySelector("#status").textContent.includes("Revisión")');
+ await evaluate('document.querySelector("#next").click()');
+ assert.deepEqual(await evaluate("window.jumps"),[3900,3974]);
+ assert.equal(await evaluate("window.loads"),1);
+});
