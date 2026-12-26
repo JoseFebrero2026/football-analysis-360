@@ -135,7 +135,7 @@ test('ISL · manos sin receptor y dos centros con contexto adicional',()=>{
  assert.equal(rows.filter(r=>report(r)?.scope==='opposingShot'&&r.next[1]!==r.team).length,1);
  assert.equal(rows.filter(r=>report(r)?.scope==='laterFoul'&&r.next[2]==='Foul').length,1);
 });
-import {preview,broadcast} from '../fa360/isl-review-previews.js';
+import {preview,broadcast,missingClock} from '../fa360/isl-review-previews.js';
 test('ISL · 107 candidatas, 32 referencias previas, 44 guías y 31 búsquedas desde el inicio',()=>{
  const open=rows.filter(r=>!linkedFinish(r));
  assert.equal(open.length,107);
@@ -160,7 +160,16 @@ test('ISL · 107 candidatas, 32 referencias previas, 44 guías y 31 búsquedas d
 });
 test('ISL · las vistas previas pertenecen a la misma edición y mantienen la duda táctica',()=>{
  const sampled=rows.filter(preview);
- assert.equal(sampled.length,11);
+ assert.equal(sampled.length,35);
+ assert.equal(sampled.filter(r=>r.cue).length,32);
+ assert(rows.filter(r=>r.cue).every(r=>preview(r).labels.some(n=>n>=r.cue.times[0]&&n<=r.cue.times[1])));
+ const crosses=rows.filter(r=>reviewContext(r).category==='cross');
+ assert.equal(crosses.filter(preview).length,3);
+ assert.deepEqual(crosses.filter(missingClock).map(r=>r.key),['194640-50','194689-24']);
+ for(const r of crosses.filter(missingClock)){
+  assert(!preview(r));
+  assert.equal(missingClock(r).split('|').length,5);
+ }
  for(const r of sampled){
   assert(!linkedFinish(r)&&!r.confirmed&&!r.source);
   assert(!preview({...r,edition:'invalid'}));

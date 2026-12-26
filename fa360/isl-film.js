@@ -1,4 +1,4 @@
-import {preview,broadcast} from './isl-review-previews.js?v=1';
+import {preview,broadcast,missingClock} from './isl-review-previews.js?v=2';
 import {reviewContext,linkedFinish,foulDetail} from './isl-review-evidence.js?v=4';
 import {setupNotes} from './isl-review-notes.js?v=2';
 import {reviewPitch} from './isl-review-pitch.js?v=1';
@@ -188,10 +188,12 @@ function paint(r){
  link.textContent=t(r.cue||r.anchor?'Abrir desde la referencia|Open from cue|Ouvrir au repère|Ab Marke öffnen|فتح من المرجع':'Abrir partido completo|Open full match|Ouvrir le match|Ganzes Spiel öffnen|فتح المباراة كاملة')+' ↗';
  label('#ads','YouTube · Puede incluir anuncios|YouTube · Ads possible|YouTube · Publicité possible|YouTube · Werbung möglich|YouTube · قد تظهر إعلانات');
  const still=preview(r),box=$('#preview');
- box.hidden=!still;box.replaceChildren();
+ const problem=missingClock(r);
+ box.hidden=!still&&!problem;box.replaceChildren();
+ if(problem)box.textContent=t(problem);
  if(still){
   const heading=document.createElement('strong'),stamps=document.createElement('bdi');
-  heading.textContent=t('Vistas previas · Falta la secuencia continua|Previews · Continuous footage needed|Aperçus · Séquence continue à vérifier|Vorschaubilder · Durchgehende Szene fehlt|معاينات · يلزم فيديو متصل');
+  heading.textContent=t('Vistas previas de YouTube · Falta la secuencia continua|YouTube previews · Continuous footage needed|Aperçus YouTube · Séquence continue à vérifier|YouTube-Vorschaubilder · Durchgehende Szene fehlt|معاينات يوتيوب · يلزم فيديو متصل');
   stamps.dir='ltr';stamps.textContent=still.labels.map(stamp).join(' · ');
   box.append(heading,stamps,t(still.description));
  }
