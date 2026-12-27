@@ -69,7 +69,7 @@ export function selectedRows({results,team,games,mapCatalog,studyCatalog}){
  return selection;
 }
 export function compose({selection,mapCatalog,studyCatalog,mapEvidence,advanced}){
- const model=aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence});
+ const model=aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence,groupReviewedPlayers:true});
  const result=enrichSpatialSelection(model,advanced);
  const byId=new Map(advanced?.matches.map(m=>[m.id,m])||[]);
  const shots=new Map(result.shotsFor.matchIds.flatMap(id=>byId.get(id).shots.map(s=>[id+':'+s.id,s])));
@@ -78,7 +78,6 @@ export function compose({selection,mapCatalog,studyCatalog,mapEvidence,advanced}
   for(const event of group.events){
    const source=shots.get(event.id);
    event.situation=source?.situation;
-   if(source?.flag)event.flag=source.flag;
   }
  }
  const lanes=attackingThirdLaneActivity(result.heat);
@@ -135,6 +134,13 @@ export async function loadTactics(input){
  const resolved=await Promise.allSettled(jobs);
  const model=compose({selection,mapEvidence,mapCatalog,studyCatalog,advanced});
  addRecovered(model,recovered,advanced);
+ // Preserve the calendar keys internally, but share stable match-centre IDs
+ // so links also work when the other view falls back to archived reports.
+ model.selection.studyKeys=model.covered.map(row=>{
+  if(!row.spatial)return row.key;
+  const match=advanced.matches.find(m=>m.date===row.date&&m.home.id===row.homeId&&m.away.id===row.awayId);
+  return match?.id||row.key;
+ });
  model.documented=documentedFixtures(input,mapCatalog,advanced,recovered||[]);
  attachPhases(model,phases||[]);
  model.review=reviewModel(model,review||[]);
@@ -157,5 +163,5 @@ export function shotPoint(event){
 }
 export function fullStudy(selection,language){
  return './analisis-partidos.html?'+new URLSearchParams({league:selection.competition,season:selection.season,team:selection.teamName,
-  studyFrom:'piloto-isl',mode:selection.mode,matches:selection.matchKeys.join(','),lang:language});
+  studyFrom:'piloto-isl',mode:selection.mode,matches:(selection.studyKeys||selection.matchKeys).join(','),lang:language});
 }

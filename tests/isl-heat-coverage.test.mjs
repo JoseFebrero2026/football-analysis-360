@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fromReports,leagueOverview,record} from '../fa360/isl-summary.js';
 import {buildSpatialSelectionIndex,selectSpatialMatches,aggregateSpatialSelection} from '../fa360/multi-match-spatial-engine.js';
-import {loadSpatialEvidence,loadTactics} from '../fa360/isl-team-tactics.js';
+import {shotSet} from '../fa360/isl-shot-filter.js';
+import {loadSpatialEvidence,loadTactics,fullStudy} from '../fa360/isl-team-tactics.js';
 import {addRecovered,spatialFixture} from '../fa360/isl-recovered-grids.js';
 import {enrichSpatialSelection} from '../fa360/isl-advanced-spatial-engine.js';
 import {mapIdentityForAppearance} from '../fa360/isl-map-identities.js';
@@ -22,7 +23,7 @@ test('ISL · estudio completo y Equipos concilian todos los partidos y las 192 c
  assert.equal(complete,true);
  function study(team,mode='played'){
   const selection=selectSpatialMatches(index,{team,mode});
-  const m=enrichSpatialSelection(aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence}),advanced);
+  const m=enrichSpatialSelection(aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence,groupReviewedPlayers:true}),advanced);
   addRecovered(m,recovered,advanced);
   return m;
  }
@@ -40,12 +41,15 @@ test('ISL · estudio completo y Equipos concilian todos los partidos y las 192 c
  }
  addRecovered(league,recovered,advanced);
  assert.equal(league.heat.actions,84487);
+ assert.equal(shotSet(league.shotsFor.events,true).rows.length,599);
  const fields=Array(192).fill(0);
  for(const club of leagueOverview(results).teams){
   for(const [scope,mode] of [['all','played'],['5','last5'],['3','last3']]){
    const m=study(club.id,mode);
    const team=await loadTactics({results,team:club.id,games:record(club,scope).games});
    assert.deepEqual(m.heat.field,team.heat.field);
+   const href=new URL(fullStudy(team.selection,'es'),'https://example.org');
+   assert.deepEqual(href.searchParams.get('matches').split(','),m.shotsFor.matchIds);
    assert.deepEqual(m.selection.matchKeys,team.selection.matchKeys);
    assert.deepEqual(m.heat.matchIds,team.heat.matchIds);
    assert.equal(m.heat.matchIds.length,scope==='all'?club.played:Number(scope));
@@ -62,7 +66,7 @@ test('ISL · estudio completo y Equipos concilian todos los partidos y las 192 c
 
 test('ISL · cruce por aparición sin cambiar las sumas ni confundir a los dorsales 7',()=>{
  const selection=selectSpatialMatches(index,{mode:'played'});
- const model=aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence});
+ const model=aggregateSpatialSelection({selection,mapCatalog,studyCatalog,mapEvidence,groupReviewedPlayers:true});
  const linked=model.players.flatMap(p=>p.identities||[]);
  const first=linked.filter(x=>x.islId!=='186153');
  assert.equal(first.length,33);

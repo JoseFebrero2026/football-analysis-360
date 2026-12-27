@@ -46,7 +46,7 @@ test("HTTP, verification HTML, broken Atom and invalid dates preserve exact cata
 }));
 
 test("first failure publishes only status, and a corrupt cache is not reported as usable",async()=>temporary(async dir=>{
- const failed=await refreshISLVideos({output:dir,now:NOW,fetchImpl:async()=>({ok:false,status:503})});
+ const failed=await refreshISLVideos({output:dir,now:NOW,sleep:async()=>{},fetchImpl:async()=>({ok:false,status:503})});
  assert.equal(failed.status.status,"unavailable");assert.equal(failed.status.last_success_at,null);
  await assert.rejects(fs.access(path.join(dir,VIDEO_CATALOG_FILE)));
  assert.equal(JSON.parse(await read(dir,VIDEO_STATUS_FILE)).video_links,0);
@@ -73,3 +73,32 @@ test("atomic JSON writer cleans temporary files and preserves old bytes if seria
  assert.equal(await fs.readFile(file,"utf8"),before);
  assert.deepEqual(await fs.readdir(path.dirname(file)),["isl-catalog.json"]);
 }));
+
+test("ISL · reintentos del canal tras un 503 sin atribuir reproducción ni alterar el último catálogo válido",async()=>temporary(async dir=>{
+ const waits=[],sleep=async ms=>{waits.push(ms)};
+ let calls=0;
+ const recovered=await refreshISLVideos({output:dir,now:NOW,sleep,fetchImpl:async url=>{
+  assert.equal(url,OFFICIAL_FEED_URL);
+  return ++calls===1?new Response("",{status:503,headers:{"Retry-After":"4"}}):new Response(feed());
+ }});
+ assert.deepEqual(waits,[4000]);
+ assert.equal(calls,2);assert.equal(recovered.status.status,"ok");
+ assert.equal(recovered.status.playback_verified,false);
+ const before=await read(dir,VIDEO_CATALOG_FILE);
+ calls=0;waits.length=0;
+ const failed=await refreshISLVideos({output:dir,now:"2026-12-27T08:00:00.000Z",sleep,
+  fetchImpl:async()=>{calls++;return new Response("",{status:503})}});
+ assert.equal(calls,3);assert.deepEqual(waits,[1000,2000]);
+ assert.equal(failed.status.status,"stale");assert.equal(failed.status.last_success_at,NOW);
+ assert.equal(failed.status.metadata_rechecked,0);
+ assert.equal(await read(dir,VIDEO_CATALOG_FILE),before);
+}));
+
+test("ISL · no insistir ante acceso denegado ni superar el plazo de Retry-After",async()=>{
+ for(const status of [403,429,503]){
+  let calls=0;
+  await assert.rejects(fetchVideoMetadata(OFFICIAL_FEED_URL,{sleep:async()=>assert.fail("unexpected wait"),
+   fetchImpl:async()=>{calls++;return new Response("",{status,headers:{"Retry-After":status===503?"90":"1"}})}}),new RegExp("HTTP "+status));
+  assert.equal(calls,1);
+ }
+});

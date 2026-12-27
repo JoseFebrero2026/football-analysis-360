@@ -231,7 +231,7 @@ function shotSummary(events, matchIds, available, reason = null) {
  * Shot x/y retain original acting_ltr coordinates in BOTH arrays. A defensive
  * display may explicitly rotate them; stored data and IDs remain unchanged.
  */
-export function aggregateSpatialSelection({selection, mapCatalog = null, studyCatalog = null, mapEvidence = {}, spatial = null} = {}) {
+export function aggregateSpatialSelection({selection, mapCatalog = null, studyCatalog = null, mapEvidence = {}, spatial = null, groupReviewedPlayers = false} = {}) {
   validateSelection(selection);
   requireValue(record(mapEvidence), "diccionario de mapas inválido.");
   const heat = {available: false, field: emptyField(), actions: 0, matchIds: [], frame: "acting_ltr", columns: 16, rows: 12};
@@ -269,10 +269,11 @@ export function aggregateSpatialSelection({selection, mapCatalog = null, studyCa
             usedIdentities.add(link.islId);
           }
           // For the verified Odisha appearance use Eid's continuing provider key.
-          const key = team.id + ":" + (link?.islId === "186153" ? "p_2exh3X" : player.pitchapi_player_id);
+          const id = groupReviewedPlayers && link?.islId === "186153" ? "p_2exh3X" : player.pitchapi_player_id;
+          const key = team.id + ":" + id;
           let accumulated = players.get(key);
           if (!accumulated) {
-            accumulated = {key, id: player.pitchapi_player_id, teamId: team.id, providerTeamId: team.raw.pitchapi_team_id,
+            accumulated = {key, id, teamId: team.id, providerTeamId: team.raw.pitchapi_team_id,
               teamName: team.name, name: player.name, field: emptyField(), actions: 0, matchIds: []};
             players.set(key, accumulated);
           }
