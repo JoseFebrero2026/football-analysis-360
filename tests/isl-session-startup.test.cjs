@@ -126,9 +126,9 @@ scenario("Solo este partido conserva la emisión y termina al cerrar Goa–Delhi
  assert.ok(await evaluate('document.querySelector("#screen").hidden&&!document.querySelector("#source").hasAttribute("href")'));
  assert.deepEqual(await evaluate('window.jumps'),[]);
  await evaluate('document.querySelector("#play").click();window.signal(1)');
- await wait('document.querySelector("#status").textContent.includes("Revisión")');
+ await wait('document.querySelector("#status").textContent==="Revisión · FC Goa"');
  await evaluate('window.clock=3928;window.signal(0);window.signal(1)');
- await wait('document.querySelector("#status").textContent.includes("Revisión")');
+ await wait('document.querySelector("#status").textContent==="Revisión · Sporting Club Delhi"');
  assert.deepEqual(await evaluate('window.jumps'),[3900,3974]);
  await evaluate('window.clock=4003;window.signal(0)');
  assert.equal(await evaluate('document.querySelector("#status").textContent'),"Fin de la selección.");

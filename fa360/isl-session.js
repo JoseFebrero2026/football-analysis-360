@@ -51,6 +51,7 @@ export function prepare(data,query,play,stop,paused,localOnly=false){
   history.replaceState(null,'',url);
   $('browser').replaceChildren(...(locked?[]:[browserTools(url)]));
   $('onlineTools').hidden=locked;
+  if(locked)$('browserHelp').removeAttribute('href');
   showFeeds(row,locked);
   $('abpLink').href='./videoteca-abp.html'+(locked?'?source=local':'');
   $('one').disabled=$('play').disabled=locked;
