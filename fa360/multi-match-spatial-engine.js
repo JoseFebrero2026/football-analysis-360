@@ -1,5 +1,6 @@
 // Selection and accumulation of reviewed, match-level evidence. A calendar row
 // is not spatial evidence: each indicator retains its own contributing matches.
+import {mapIdentityForAppearance} from "./isl-map-identities.js";
 import {buildStudyFixtureIndex} from "./match-study-fixtures.js";
 import {validatePlayerMapCatalog, validatePlayerMapEvidence} from "./isl-player-map-catalog.js";
 import {validateMatchStudyCatalog} from "./match-study-catalog.js";
@@ -81,6 +82,7 @@ export function buildSpatialSelectionIndex({mapCatalog = null, studyCatalog = nu
     let row = matches[i];
     const raw = row.origin === "current-results" ? daily.get(row.fixtureId) : weekly.get(row.fixtureId);
     const official = raw ? officialIdentity(raw) : {id: row.studyId, conflict: false};
+    row.officialId = official.id;
     const entry = byPair.get(pairKey(row)), claimed = byId.get(official.id);
     if (entry) represented.add(entry.id);
     if (claimed) represented.add(claimed.id);
@@ -259,8 +261,15 @@ export function aggregateSpatialSelection({selection, mapCatalog = null, studyCa
       if ((verifiedMap || model) && doc) {
         const teams = doc.teams.map((team, index) => ({raw: team, id: index === 0 ? row.homeId : row.awayId,
           name: index === 0 ? row.home : row.away})).filter(team => !selection.teamId || team.id === selection.teamId);
+        const usedIdentities = new Set();
         for (const team of teams) for (const player of team.raw.players) {
-          const key = team.id + ":" + player.pitchapi_player_id;
+          const link = mapIdentityForAppearance(doc, team.id, team.raw.side, player);
+          if (link) {
+            requireValue(!usedIdentities.has(link.islId), "identidad duplicada en la misma acta.");
+            usedIdentities.add(link.islId);
+          }
+          // For the verified Odisha appearance use Eid's continuing provider key.
+          const key = team.id + ":" + (link?.islId === "186153" ? "p_2exh3X" : player.pitchapi_player_id);
           let accumulated = players.get(key);
           if (!accumulated) {
             accumulated = {key, id: player.pitchapi_player_id, teamId: team.id, providerTeamId: team.raw.pitchapi_team_id,
@@ -268,6 +277,8 @@ export function aggregateSpatialSelection({selection, mapCatalog = null, studyCa
             players.set(key, accumulated);
           }
           requireValue(accumulated.providerTeamId === team.raw.pitchapi_team_id, "un club cambia de identidad de proveedor entre mapas.");
+          requireValue(!accumulated.matchIds.includes(evidenceId), "jugador repetido en un partido.");
+          if (link) (accumulated.identities ??= []).push(link);
           addField(accumulated.field, player.cells); addField(heat.field, player.cells);
           accumulated.actions += player.actions; heat.actions += player.actions;
           requireValue(whole(accumulated.actions) && whole(heat.actions), "total de acciones acumuladas fuera de rango.");

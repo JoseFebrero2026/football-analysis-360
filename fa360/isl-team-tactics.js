@@ -1,11 +1,11 @@
-import {validateRecovered,addRecovered,agrees} from './isl-recovered-grids.js?v=209i';
+import {validateRecovered,addRecovered,agrees} from './isl-recovered-grids.js?v=1227';
 import {reviewModel,validateReview} from './isl-transition-review.js?v=209i';
 // The dashboard owns the selected result rows. Never fill a missing match
 // with an older one from the spatial catalogue.
-import {buildSpatialSelectionIndex,selectSpatialMatches,aggregateSpatialSelection} from './multi-match-spatial-engine.js';
+import {buildSpatialSelectionIndex,selectSpatialMatches,aggregateSpatialSelection} from './multi-match-spatial-engine.js?v=1227';
 import {validatePlayerMapCatalog,validatePlayerMapEvidence} from './isl-player-map-catalog.js';
 import {validateMatchStudyCatalog} from './match-study-catalog.js';
-import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from './isl-advanced-spatial-engine.js?v=209i';
+import {validateAdvancedSpatial,enrichSpatialSelection,attackingThirdLaneActivity} from './isl-advanced-spatial-engine.js?v=1227';
 import {shotSet} from './isl-shot-filter.js?v=209i';
 
 import {validatePhases,attachPhases,setPiece,fastBreak} from './isl-phases.js';
@@ -29,7 +29,7 @@ async function read(path,hash){
 async function advancedBatch(){
  const m=await read('./data/verified/isl-advanced-spatial-current.json');
  if(m.schema!=='fa360.isl-advanced-spatial-manifest-v1'||m.competition!=='IND_1_super-league'||m.season!=='2026/27'||
-    m.path!=='./data/verified/isl-advanced-spatial-2026-12-16.json'||m.sourceArtifactId!==16943321421||!/^[a-f0-9]{64}$/.test(m.sha256))throw Error('Lote incompatible');
+    m.path!=='./data/verified/isl-advanced-spatial-2026-12-16.json'||m.coverage?.matches!==53||m.sourceArtifactId!==16943321421||!/^[a-f0-9]{64}$/.test(m.sha256))throw Error('Lote incompatible');
  return validateAdvancedSpatial(await read(m.path,m.sha256));
 }
 const supplements=[
@@ -104,19 +104,28 @@ export function documentedFixtures(input,mapCatalog,advanced,recovered=[]){
    entry.teams[0].islClubId===m.home.id&&entry.teams[1].islClubId===m.away.id&&entry.score.every((v,i)=>v===m.score[i]));
  }).sort((a,b)=>b.date.localeCompare(a.date));
 }
-export async function loadTactics(input){
- const optional=p=>p.catch(()=>null);
- const [mapCatalog,studyCatalog,base,previous,review,phases,batch]=await Promise.all([
-  optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
-  optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
+// One verified archive for both the team dashboard and the full study.
+const optional=p=>p.catch(()=>null);
+export async function loadSpatialEvidence(){
+ const [base,previous,phases,batch]=await Promise.all([
   optional(memo('events',advancedBatch)),
-  optional(memo('recovered',async()=>validateRecovered(await read('./data/verified/isl-recovered-grids-2026-12-25.json')))),
-  optional(memo('review',async()=>validateReview(await read('./data/verified/isl-transition-review-2026-12-22.json')))),
+  optional(memo('recovered',async()=>validateRecovered(await read('./data/verified/isl-recovered-grids-2026-12-25.json',
+   'dba300de685fce06f4d191a7e0f5242edf6a1a48d6b943cd2227af2b9186ac66')))),
   optional(memo('phases',async()=>validatePhases(await read('./data/verified/isl-team-phases-2026-12-22.json')))),
   optional(memo('supplements',()=>Promise.all(supplements.map(([id,hash])=>read(locationOf(id),hash)))))
  ]);
- const merged=base&&previous&&batch&&phases&&await optional(memo('extended',async()=>extendSpatial(base,previous,batch,phases)));
- const {advanced,recovered}=merged||{advanced:base,recovered:previous};
+ // The seven recovered maps are independent of the two newer exports.
+ const merged=base&&batch&&phases&&await optional(memo('extended',async()=>extendSpatial(base,[],batch,phases)));
+ return {advanced:merged?.advanced||base,recovered:[...(previous||[]),...(merged?.recovered||[])],
+  phases,complete:Boolean(merged&&previous)};
+}
+export async function loadTactics(input){
+ const [mapCatalog,studyCatalog,review,{advanced,recovered,phases,complete}]=await Promise.all([
+  optional(memo('maps',async()=>validatePlayerMapCatalog(await read('./data/verified/isl-player-map-catalog.json')))),
+  optional(memo('studies',async()=>validateMatchStudyCatalog(await read('./data/verified/isl-match-study-catalog.json')))),
+  optional(memo('review',async()=>validateReview(await read('./data/verified/isl-transition-review-2026-12-22.json')))),
+  loadSpatialEvidence()
+ ]);
  const selection=selectedRows({...input,mapCatalog,studyCatalog});
  const mapEvidence={};
  const jobs=selection.matches.filter(r=>r.mapId&&!r.conflictReason).map(async row=>{
@@ -129,7 +138,7 @@ export async function loadTactics(input){
  model.documented=documentedFixtures(input,mapCatalog,advanced,recovered||[]);
  attachPhases(model,phases||[]);
  model.review=reviewModel(model,review||[]);
- model.failed=!merged||!recovered||!review||!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
+ model.failed=!complete||!review||!phases||!advanced||!mapCatalog||!studyCatalog||resolved.some(j=>j.status==='rejected');
  return model;
 }
 export function filterShots(group,key){

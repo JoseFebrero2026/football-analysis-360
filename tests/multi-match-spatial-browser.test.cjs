@@ -156,7 +156,7 @@ test("Campogramas: limpiar deja la muestra vacía; marcar todos conserva los enc
  assert.match(await evaluate('document.querySelector("#analysisSources").textContent'),/Sin resultado registrado/);
 },multiMatchSetup()));
 
-test("Campogramas: toda la competición cuenta cada remate una vez y Libia limpia el ámbito anterior",options,async()=>withPage("analisis-partidos.html",async({send,evaluate,wait})=>{
+test("Campogramas: toda la competición cuenta cada remate una vez y Libia limpia el ámbito anterior",options,async()=>withPage("analisis-partidos.html?mode=all",async({send,evaluate,wait})=>{
  await wait(ready({selectionCount:9,heatMatches:7,heatActions:9375,shotMatches:2,shotsFor:75,shotsAgainst:0}));
  assert.equal(await evaluate('document.querySelector("#analysisTeam").value'),"");
  assert.equal(await evaluate('document.querySelector("#analysisMode").value'),"all");
@@ -547,3 +547,41 @@ test("ISL actual: remate clickable muestra identidad y mapa del jugador, red rea
  assert.equal(step.selector,"194669");
  assert.match(step.sources,/194669/);
 },multiMatchSetup({publishedMaps:true,allowAdvanced:true})));
+
+test("ISL · 62 mapas al abrir, selección y enlaces desde Equipos sin depender del calendario remoto",options,async()=>{
+ const offline=`const originalFetch=window.fetch.bind(window);
+ window.fetch=(url,init)=>String(url).startsWith('https://raw.githubusercontent.com/')?
+  Promise.resolve(new Response('',{status:503})):originalFetch(url,init);`;
+ await withPage("analisis-partidos.html",async({evaluate,wait,send})=>{
+  await wait(ready({selectionCount:62,heatMatches:62,heatActions:84487,shotMatches:62,shotsFor:1791}));
+  assert.equal(await evaluate('document.querySelectorAll("#analysisSources tbody tr").length'),62);
+  assert.equal(await evaluate('[...document.querySelectorAll("#analysisSources tbody tr")].every(r=>r.cells[1].textContent==="Sí"&&r.cells[2].textContent==="Sí")'),true);
+  assert.match(await evaluate('document.querySelector("#analysisHeatNote").textContent'),/348/);
+  await choose(evaluate,"analysisMode","selected");
+  await click(evaluate,"analysisClearMatches");
+  await click(evaluate,"analysisWithMaps");
+  await wait(ready({selectionCount:62,heatMatches:62,heatActions:84487}));
+  assert.equal((await checked(evaluate)).length,62);
+  await choose(evaluate,"analysisMode","played");
+  await choose(evaluate,"analysisTeam","FC Goa");
+  for(const [mode,count] of [["played",10],["last5",5],["last3",3]]){
+   await choose(evaluate,"analysisMode",mode);
+   await wait(ready({selectionCount:count,heatMatches:count,shotMatches:count,passMatches:count}));
+   assert.equal(await evaluate('document.querySelector("#analysisHeat svg").dataset.matches'),String(count));
+  }
+  for(const width of [1366,1024,390]){
+   await send("Emulation.setDeviceMetricsOverride",{width,height:950,deviceScaleFactor:1,mobile:false});
+   await frame(evaluate);
+   assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+   await evaluate('document.querySelector("#analysisHeatCard").scrollIntoView({block:"center",behavior:"instant"})');
+   const shot=await send('Page.captureScreenshot',{format:'png'});
+   await fs.mkdir(path.join(__dirname,'../warehouse-qa'),{recursive:true});
+   await fs.writeFile(path.join(__dirname,'../warehouse-qa/isl-maps-goa-'+width+'.png'),Buffer.from(shot.data,'base64'));
+  }
+ },offline);
+ await withPage("analisis-partidos.html?team=FC+Goa&studyFrom=piloto-isl&mode=single&matches=194651",async({evaluate,wait})=>{
+  await wait(ready({selectionCount:1,heatMatches:1,heatActions:852,shotMatches:1,passMatches:1}));
+  assert.match(await evaluate('document.querySelector("#analysisSources").textContent'),/194651/);
+  assert.match(await evaluate('document.querySelector("#analysisHeatNote").textContent'),/22 acciones/);
+ },offline);
+});
