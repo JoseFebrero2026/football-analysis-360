@@ -543,3 +543,56 @@ window.YT={Player:class {
  loadVideoById(){window.reloads++}
  playVideo(){} pauseVideo(){} destroy(){}
 }}`));
+
+const goaDelhi='videoteca-abp.html?team=FC+Goa&scope=194651';
+const filterPlayer=offlineISL+`
+window.loads=0;window.jumps=[];window.destroyed=0;window.clock=3312;window.mode=1;
+window.YT={Player:class {
+ constructor(frame,opts){
+  window.loads++;frame.removeAttribute("src");
+  window.signal=data=>{window.mode=data;opts.events.onStateChange({target:this,data})};
+  queueMicrotask(()=>{opts.events.onReady({target:this});window.ready=true});
+ }
+ getPlayerState(){return window.mode}
+ getCurrentTime(){return window.clock}
+ getVideoData(){return {video_id:"Ay1gYmJoFMk"}}
+ pauseVideo(){window.signal(2)}
+ seekTo(t){window.jumps.push(t);window.clock=t}
+ playVideo(){window.signal(1)}
+ destroy(){window.destroyed++}
+}}`;
+test("Goa–Delhi · córner, gol y cambio de fase con un solo reproductor",{skip:!chrome,timeout:60000},()=>withPage(goaDelhi,async({evaluate,wait,send})=>{
+ await send("Network.enable");
+ await send("Network.setBlockedURLs",{urls:["*youtube.com*","*youtube-nocookie.com*"]});
+ await wait('document.querySelector("#play")?.disabled===false&&!!document.querySelector("article .one")');
+ const click=id=>evaluate('document.getElementById("'+id+'").click()');
+ await click("play");await wait("window.ready===true");
+ await click("online");
+ assert.ok(await evaluate('window.mode===1&&window.destroyed===0'));
+ await click("switchView");
+ assert.ok(await evaluate('window.mode===2&&document.querySelector("#screen").hidden'));
+ assert.ok(await evaluate('!document.querySelector("#source[href],#copySource button")&&document.querySelector("#next").disabled'));
+ await evaluate("window.signal(1);window.signal(0)");
+ assert.deepEqual(await evaluate("window.jumps"),[]);
+ await click("play");
+ await wait('document.querySelector("#status").textContent.includes("Gol")');
+ assert.deepEqual(await evaluate("window.jumps"),[6116]);
+ await evaluate('document.querySelector("#side").value="for";document.querySelector("#side").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.equal(await evaluate("window.mode"),2);
+ await click("play");
+ await wait('document.querySelector("#status").textContent.includes("Gol")');
+ assert.deepEqual(await evaluate("window.jumps"),[6116,8728]);
+ assert.equal(await evaluate("window.loads"),1);
+ await click("localOnly");
+ assert.ok(await evaluate('window.destroyed===1&&!document.querySelector("#screen iframe")&&document.querySelector("#transitionLink").href.includes("source=local")'));
+},filterPlayer));
+test("Goa–Delhi · descartar la emisión si el nuevo filtro excluye ese partido",{skip:!chrome,timeout:60000},()=>withPage(goaDelhi,async({evaluate,wait,send})=>{
+ await send("Network.enable");
+ await send("Network.setBlockedURLs",{urls:["*youtube.com*","*youtube-nocookie.com*"]});
+ await wait('!!document.querySelector("article .one")');
+ await evaluate('document.querySelector("#play").click()');
+ await wait("window.ready===true");
+ await evaluate('document.querySelector("#scope").value="194685";document.querySelector("#scope").dispatchEvent(new Event("change",{bubbles:true}))');
+ assert.ok(await evaluate('window.destroyed===1&&!document.querySelector("#screen iframe")'));
+ assert.deepEqual(await evaluate("window.jumps"),[]);
+},filterPlayer));

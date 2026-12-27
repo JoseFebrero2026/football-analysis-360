@@ -114,3 +114,32 @@ scenario("elegir otra fila de Goa–Delhi pausa sin recargar ni iniciar la sigui
  await evaluate('document.querySelector("#clips button:nth-child(3)").click()');
  assert.ok(await evaluate('!document.querySelector("iframe")'));
 });
+
+scenario("Solo este partido conserva la emisión y termina al cerrar Goa–Delhi",async({evaluate,wait})=>{
+ await evaluate('document.querySelector("#one").click()');
+ await wait('window.loads===1');
+ await evaluate('window.ready();window.clock=3901;window.signal(1)');
+ await evaluate('document.querySelector("#type").value="match";document.querySelector("#type").dispatchEvent(new Event("change"))');
+ assert.equal(await evaluate('document.querySelectorAll("#clips button").length'),2);
+ assert.match(await evaluate('location.search'),/group=match/);
+ assert.equal(await evaluate('window.mode'),2);
+ assert.ok(await evaluate('document.querySelector("#screen").hidden&&!document.querySelector("#source").hasAttribute("href")'));
+ assert.deepEqual(await evaluate('window.jumps'),[]);
+ await evaluate('document.querySelector("#play").click();window.signal(1)');
+ await wait('document.querySelector("#status").textContent==="Revisión · FC Goa"');
+ await evaluate('window.clock=3928;window.signal(0);window.signal(1)');
+ await wait('document.querySelector("#status").textContent==="Revisión · Sporting Club Delhi"');
+ assert.deepEqual(await evaluate('window.jumps'),[3900,3974]);
+ await evaluate('window.clock=4003;window.signal(0)');
+ assert.equal(await evaluate('document.querySelector("#status").textContent'),"Fin de la selección.");
+ assert.equal(await evaluate('window.loads'),1);
+ assert.match(await evaluate('location.search'),/event=194651-38/);
+ assert.ok(await evaluate('document.querySelector("#next").disabled'));
+});
+test("Solo este partido desde enlace conserva la segunda jugada y el modo local",{skip:!chrome,timeout:60000},()=>withPage("sesion-isl.html?event=194651-38&group=match&source=local",async({wait,evaluate})=>{
+ await wait('document.querySelector("#local")?.hidden===false');
+ assert.equal(await evaluate('document.querySelector("#type").value'),'match');
+ assert.equal(await evaluate('document.querySelectorAll("#clips button").length'),2);
+ assert.match(await evaluate('document.querySelector("#summary").textContent'),/2 \/ 2/);
+ assert.ok(await evaluate('!document.querySelector("iframe,a[href*=youtube]")&&document.querySelector("#one").disabled'));
+}));
