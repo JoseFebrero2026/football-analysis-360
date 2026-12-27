@@ -52,7 +52,7 @@ test("CSU14: recorrido público por PJ, campogramas por muestra, estudio detalla
     const homeAnalysis = new URL(await evaluate('document.querySelector("#homeMultiAnalysis").href'));
     assert.equal(homeAnalysis.pathname, analysisLink.pathname);
     for (const key of ["league","season"]) assert.equal(homeAnalysis.searchParams.get(key), analysisLink.searchParams.get(key));
-    assert.equal(homeAnalysis.searchParams.get("mode"), "all");
+    assert.equal(homeAnalysis.searchParams.get("mode"), "played");
     assert.equal(homeAnalysis.searchParams.has("team"), false);
     assert.equal(homeAnalysis.searchParams.has("matches"), false);
     const punjabLink = new URL(await evaluate('document.querySelector("#demoPunjabAnalysis").href'));

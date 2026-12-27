@@ -109,7 +109,7 @@ export function enrichSpatialSelection(model,doc){
  for(const row of model.selection.matches){
   if(row.kind!=="played"||row.conflictReason)continue;
   const found=byFixture.get(JSON.stringify([row.date,row.homeId,row.awayId]));
-  if(!found)continue;
+  if(!found||row.officialId&&row.officialId!==found.id)continue;
   requireTrue(row.score?.[0]===found.score[0]&&row.score?.[1]===found.score[1]&&
    (!row.mapId||row.mapId===found.id)&&(!row.studyId||row.studyId===found.id),"evidencia avanzada de otro encuentro");
   matches.push(found);
@@ -124,6 +124,7 @@ export function enrichSpatialSelection(model,doc){
     playerId:s.playerId,playerName:s.playerName,minute:s.minute,addedMinutes:s.addedMinutes,
     minuteLabel:s.minute+(s.addedMinutes?"+"+s.addedMinutes:"")+"′",
     period:s.period,outcome:s.outcome,goal:s.goal,ownGoal:s.ownGoal,
+    ...(s.flag?{flag:s.flag}:{}),
     x:r10(s.x/105*100),y:r10(s.y/68*100),xg:s.xg};
    if(!selectedTeam||event.teamId===selectedTeam)favour.push(event);else against.push(event);
   }

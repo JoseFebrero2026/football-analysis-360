@@ -28,31 +28,47 @@ export function agrees(f,m){
  return f.id===m.id&&f.provider===m.providerMatchId&&f.date===m.date&&f.score.every((n,i)=>n===m.score[i])&&
   [m.home,m.away].every((t,i)=>t.id===f.sides[i].club&&t.providerId===f.sides[i].provider);
 }
+// Keep the calendar key for saved URLs. Resolve the official ID independently.
+export function spatialFixture(row,advanced){
+ if(row.kind!=='played'||row.conflictReason)return null;
+ return advanced?.matches.find(m=>m.date===row.date&&m.home.id===row.homeId&&m.away.id===row.awayId&&
+  row.score?.every((v,i)=>v===m.score[i])&&
+  [row.officialId,row.mapId,row.studyId].every(id=>!id||id===m.id))||null;
+}
 export function addRecovered(model,records,advanced){
  if(!advanced||!records)return;
  const h=model.heat;
+ const players=new Map(model.players.map(p=>[p.key,p]));
+ model.covered??=model.selection.matches.map(row=>({...row,grid:h.matchIds.includes(row.mapId||row.studyId)}));
  for(const row of model.covered){
-  if(row.grid||row.conflictReason||!row.spatial)continue;
-  const m=advanced.matches.find(x=>x.date===row.date&&x.home.id===row.homeId&&x.away.id===row.awayId);
+  if(row.grid||row.mapId)continue;
+  const m=spatialFixture(row,advanced);
   const f=m&&records.find(x=>agrees(x,m));
-  if(!f||h.matchIds.includes(f.id)||!row.score.every((v,i)=>v===f.score[i]))continue;
-  const s=f.sides.find(t=>t.club===model.teamId);
-  if(!s)continue;
-  const covered=sum(s.players.map(p=>p[2]));
-  row.unassigned=s.actions-covered;
-  row.grid=true;row.recovered=true;
-  h.available=true;h.matchIds.push(f.id);h.actions+=s.actions;
-  s.field.forEach((v,i)=>{h.field[i]+=v});
-  for(const [id,name,n,cells] of s.players){
-   const key=s.club+':'+id;
-   let p=model.players.find(p=>p.key===key);
-   if(!p){
-    p={id,key,name,teamName:model.teamName,teamId:s.club,providerTeamId:s.provider,actions:0,field:Array(192).fill(0),matchIds:[]};
-    model.players.push(p);
+  if(!f||!model.shotsFor.matchIds.includes(m.id)||h.matchIds.includes(f.id))continue;
+  const sides=f.sides.filter(t=>!model.teamId||t.club===model.teamId);
+  if(!sides.length)continue;
+  row.grid=true;row.recovered=true;row.unassigned=0;
+  // Both teams contribute to a league map, but its denominator is fixtures.
+  h.available=true;h.matchIds.push(f.id);
+  model.sources.push({matchId:f.id,family:'heat',provider:'PitchAPI',sourceUrl:m.sourceUrl,
+   path:m.supplementPath||'./data/verified/isl-recovered-grids-2026-12-25.json',
+   reviewedOn:m.supplementPath?advanced.supplement:'2026-12-25'});
+  for(const s of sides){
+   row.unassigned+=s.actions-sum(s.players.map(p=>p[2]));
+   h.actions+=s.actions;
+   s.field.forEach((v,i)=>{h.field[i]+=v});
+   for(const [id,name,n,cells] of s.players){
+    const key=s.club+':'+id;
+    let p=players.get(key);
+    if(!p){
+     p={id,key,name,teamName:s.club===row.homeId?row.home:row.away,teamId:s.club,
+      providerTeamId:s.provider,actions:0,field:Array(192).fill(0),matchIds:[]};
+     players.set(key,p);model.players.push(p);
+    }
+    check(p.providerTeamId===s.provider&&!p.matchIds.includes(f.id));
+    for(const [i,v] of cells)p.field[i]+=v;
+    p.actions+=n;p.matchIds.push(f.id);
    }
-   check(p.providerTeamId===s.provider&&!p.matchIds.includes(f.id));
-   for(const [i,v] of cells)p.field[i]+=v;
-   p.actions+=n;p.matchIds.push(f.id);
   }
  }
  model.coverage.heatCount=h.matchIds.length;
