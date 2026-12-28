@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "SCO_1_premiership",
   "season": "2026/27",
-  "updated_at": "2026-12-26T16:31:25.617Z",
+  "updated_at": "2026-12-28T08:35:41.707Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 111,
-    "fixtures": 87,
+    "matches": 117,
+    "fixtures": 81,
     "teams": 12,
-    "named_goal_events": 344,
-    "players_identified": 140
+    "named_goal_events": 363,
+    "players_identified": 145
   },
   "matches": [
     {
@@ -3014,9 +3014,7 @@
         "away_yellow": 4
       },
       "original_provider": "fixturedl"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "SCO_1_premiership_0960f58ad8fb48e09178",
       "league": "SCO_1_premiership",
@@ -3025,37 +3023,24 @@
       "time": "16:00",
       "round": "20",
       "home": "Celtic",
-      "away": "Motherwell"
-    },
-    {
-      "id": "SCO_1_premiership_71ccf0cb128f65e39adf",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "date": "2026-12-26",
-      "time": "16:00",
-      "round": "20",
-      "home": "Dundee",
-      "away": "St. Mirren"
-    },
-    {
-      "id": "SCO_1_premiership_c8e229e0cb15a5c18370",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "date": "2026-12-26",
-      "time": "16:00",
-      "round": "20",
-      "home": "Falkirk",
-      "away": "Dundee United"
-    },
-    {
-      "id": "SCO_1_premiership_69cd623e9d1a4e76f430",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "date": "2026-12-26",
-      "time": "16:00",
-      "round": "20",
-      "home": "St. Johnstone",
-      "away": "Aberdeen"
+      "away": "Motherwell",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 22,
+        "away_shots": 9,
+        "home_target": 7,
+        "away_target": 2,
+        "home_corners": 7,
+        "away_corners": 4,
+        "home_fouls": 10,
+        "away_fouls": 5,
+        "home_yellow": 1,
+        "away_yellow": 1
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
@@ -3065,7 +3050,105 @@
       "time": "18:45",
       "round": "20",
       "home": "Kilmarnock",
-      "away": "Rangers"
+      "away": "Rangers",
+      "home_goals": 1,
+      "away_goals": 4,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 13,
+        "away_shots": 24,
+        "home_target": 3,
+        "away_target": 7,
+        "home_corners": 7,
+        "away_corners": 13,
+        "home_fouls": 15,
+        "away_fouls": 3,
+        "home_yellow": 2,
+        "away_yellow": 0
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "date": "2026-12-26",
+      "time": "16:00",
+      "round": "20",
+      "home": "St. Johnstone",
+      "away": "Aberdeen",
+      "home_goals": 2,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 11,
+        "away_shots": 14,
+        "home_target": 3,
+        "away_target": 7,
+        "home_corners": 6,
+        "away_corners": 5,
+        "home_fouls": 12,
+        "away_fouls": 11,
+        "home_yellow": 2,
+        "away_yellow": 0
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "date": "2026-12-26",
+      "time": "16:00",
+      "round": "20",
+      "home": "Dundee",
+      "away": "St. Mirren",
+      "home_goals": 3,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 10,
+        "away_shots": 11,
+        "home_target": 3,
+        "away_target": 2,
+        "home_corners": 4,
+        "away_corners": 5,
+        "home_fouls": 8,
+        "away_fouls": 17,
+        "home_yellow": 0,
+        "away_yellow": 6
+      },
+      "original_provider": "fixturedl"
+    },
+    {
+      "id": "SCO_1_premiership_c8e229e0cb15a5c18370",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "date": "2026-12-26",
+      "time": "16:00",
+      "round": "20",
+      "home": "Falkirk",
+      "away": "Dundee United",
+      "home_goals": 0,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 18,
+        "away_shots": 15,
+        "home_target": 3,
+        "away_target": 3,
+        "home_corners": 4,
+        "away_corners": 9,
+        "home_fouls": 9,
+        "away_fouls": 15,
+        "home_yellow": 3,
+        "away_yellow": 3
+      },
+      "original_provider": "fixturedl"
     },
     {
       "id": "SCO_1_premiership_29f7558273b4b9bbcaca",
@@ -3075,8 +3158,27 @@
       "time": "13:00",
       "round": "20",
       "home": "Heart of Midlothian",
-      "away": "Hibernian"
-    },
+      "away": "Hibernian",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 10,
+        "home_target": 6,
+        "away_target": 2,
+        "home_corners": 5,
+        "away_corners": 6,
+        "home_fouls": 19,
+        "away_fouls": 14,
+        "home_yellow": 4,
+        "away_yellow": 4
+      },
+      "original_provider": "fixturedl"
+    }
+  ],
+  "fixtures": [
     {
       "id": "SCO_1_premiership_dec59fffa0b38414658b",
       "league": "SCO_1_premiership",
@@ -3893,197 +3995,197 @@
       "team": "Rangers",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
-      "wins": 14,
+      "played": 19,
+      "wins": 15,
       "draws": 3,
       "losses": 1,
-      "goals_for": 37,
-      "goals_against": 15,
-      "shots": 371,
-      "shots_matches": 18,
-      "target": 121,
-      "target_matches": 18,
-      "corners": 131,
-      "corners_matches": 18,
-      "points": 45
+      "goals_for": 41,
+      "goals_against": 16,
+      "shots": 395,
+      "shots_matches": 19,
+      "target": 128,
+      "target_matches": 19,
+      "corners": 144,
+      "corners_matches": 19,
+      "points": 48
     },
     {
       "team": "Celtic",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 14,
-      "draws": 1,
+      "draws": 2,
       "losses": 3,
-      "goals_for": 44,
-      "goals_against": 16,
-      "shots": 375,
-      "shots_matches": 18,
-      "target": 143,
-      "target_matches": 18,
-      "corners": 160,
-      "corners_matches": 18,
-      "points": 43
+      "goals_for": 45,
+      "goals_against": 17,
+      "shots": 397,
+      "shots_matches": 19,
+      "target": 150,
+      "target_matches": 19,
+      "corners": 167,
+      "corners_matches": 19,
+      "points": 44
     },
     {
       "team": "Heart of Midlothian",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
-      "wins": 11,
+      "played": 19,
+      "wins": 12,
       "draws": 2,
       "losses": 5,
-      "goals_for": 50,
+      "goals_for": 51,
       "goals_against": 28,
-      "shots": 313,
-      "shots_matches": 18,
-      "target": 114,
-      "target_matches": 18,
-      "corners": 111,
-      "corners_matches": 18,
-      "points": 35
-    },
-    {
-      "team": "Falkirk",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "played": 19,
-      "wins": 7,
-      "draws": 6,
-      "losses": 6,
-      "goals_for": 26,
-      "goals_against": 21,
-      "shots": 211,
+      "shots": 330,
       "shots_matches": 19,
-      "target": 76,
+      "target": 120,
       "target_matches": 19,
-      "corners": 80,
+      "corners": 116,
       "corners_matches": 19,
-      "points": 27
+      "points": 38
     },
     {
       "team": "Dundee United",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
-      "wins": 7,
+      "played": 19,
+      "wins": 8,
       "draws": 5,
       "losses": 6,
-      "goals_for": 26,
+      "goals_for": 27,
       "goals_against": 30,
-      "shots": 280,
-      "shots_matches": 18,
-      "target": 105,
-      "target_matches": 18,
-      "corners": 123,
-      "corners_matches": 18,
-      "points": 26
+      "shots": 295,
+      "shots_matches": 19,
+      "target": 108,
+      "target_matches": 19,
+      "corners": 132,
+      "corners_matches": 19,
+      "points": 29
+    },
+    {
+      "team": "Falkirk",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "played": 20,
+      "wins": 7,
+      "draws": 6,
+      "losses": 7,
+      "goals_for": 26,
+      "goals_against": 22,
+      "shots": 229,
+      "shots_matches": 20,
+      "target": 79,
+      "target_matches": 20,
+      "corners": 84,
+      "corners_matches": 20,
+      "points": 27
+    },
+    {
+      "team": "Dundee",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "played": 20,
+      "wins": 7,
+      "draws": 2,
+      "losses": 11,
+      "goals_for": 25,
+      "goals_against": 37,
+      "shots": 237,
+      "shots_matches": 20,
+      "target": 73,
+      "target_matches": 20,
+      "corners": 86,
+      "corners_matches": 20,
+      "points": 23
+    },
+    {
+      "team": "Motherwell",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "played": 20,
+      "wins": 5,
+      "draws": 6,
+      "losses": 9,
+      "goals_for": 23,
+      "goals_against": 29,
+      "shots": 259,
+      "shots_matches": 20,
+      "target": 88,
+      "target_matches": 20,
+      "corners": 107,
+      "corners_matches": 20,
+      "points": 21
     },
     {
       "team": "St. Johnstone",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 5,
       "draws": 6,
-      "losses": 7,
-      "goals_for": 29,
-      "goals_against": 35,
-      "shots": 210,
-      "shots_matches": 18,
-      "target": 65,
-      "target_matches": 18,
-      "corners": 66,
-      "corners_matches": 18,
+      "losses": 8,
+      "goals_for": 31,
+      "goals_against": 38,
+      "shots": 221,
+      "shots_matches": 19,
+      "target": 68,
+      "target_matches": 19,
+      "corners": 72,
+      "corners_matches": 19,
+      "points": 21
+    },
+    {
+      "team": "Aberdeen",
+      "league": "SCO_1_premiership",
+      "season": "2026/27",
+      "played": 20,
+      "wins": 6,
+      "draws": 3,
+      "losses": 11,
+      "goals_for": 25,
+      "goals_against": 34,
+      "shots": 265,
+      "shots_matches": 20,
+      "target": 81,
+      "target_matches": 20,
+      "corners": 112,
+      "corners_matches": 20,
       "points": 21
     },
     {
       "team": "St. Mirren",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 19,
+      "played": 20,
       "wins": 6,
       "draws": 3,
-      "losses": 10,
-      "goals_for": 22,
-      "goals_against": 38,
-      "shots": 238,
-      "shots_matches": 19,
-      "target": 77,
-      "target_matches": 19,
-      "corners": 82,
-      "corners_matches": 19,
-      "points": 21
-    },
-    {
-      "team": "Motherwell",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "played": 19,
-      "wins": 5,
-      "draws": 5,
-      "losses": 9,
-      "goals_for": 22,
-      "goals_against": 28,
-      "shots": 250,
-      "shots_matches": 19,
-      "target": 86,
-      "target_matches": 19,
-      "corners": 103,
-      "corners_matches": 19,
-      "points": 20
-    },
-    {
-      "team": "Dundee",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
-      "played": 19,
-      "wins": 6,
-      "draws": 2,
       "losses": 11,
-      "goals_for": 22,
-      "goals_against": 35,
-      "shots": 227,
-      "shots_matches": 19,
-      "target": 70,
-      "target_matches": 19,
-      "corners": 82,
-      "corners_matches": 19,
-      "points": 20
+      "goals_for": 24,
+      "goals_against": 41,
+      "shots": 249,
+      "shots_matches": 20,
+      "target": 79,
+      "target_matches": 20,
+      "corners": 87,
+      "corners_matches": 20,
+      "points": 21
     },
     {
       "team": "Hibernian",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 18,
-      "wins": 5,
-      "draws": 3,
-      "losses": 10,
-      "goals_for": 22,
-      "goals_against": 30,
-      "shots": 266,
-      "shots_matches": 18,
-      "target": 68,
-      "target_matches": 18,
-      "corners": 104,
-      "corners_matches": 18,
-      "points": 18
-    },
-    {
-      "team": "Aberdeen",
-      "league": "SCO_1_premiership",
-      "season": "2026/27",
       "played": 19,
       "wins": 5,
       "draws": 3,
       "losses": 11,
       "goals_for": 22,
-      "goals_against": 32,
-      "shots": 251,
+      "goals_against": 31,
+      "shots": 276,
       "shots_matches": 19,
-      "target": 74,
+      "target": 70,
       "target_matches": 19,
-      "corners": 107,
+      "corners": 110,
       "corners_matches": 19,
       "points": 18
     },
@@ -4091,18 +4193,18 @@
       "team": "Kilmarnock",
       "league": "SCO_1_premiership",
       "season": "2026/27",
-      "played": 19,
+      "played": 20,
       "wins": 5,
       "draws": 3,
-      "losses": 11,
-      "goals_for": 24,
-      "goals_against": 38,
-      "shots": 247,
-      "shots_matches": 19,
-      "target": 88,
-      "target_matches": 19,
-      "corners": 97,
-      "corners_matches": 19,
+      "losses": 12,
+      "goals_for": 25,
+      "goals_against": 42,
+      "shots": 260,
+      "shots_matches": 20,
+      "target": 91,
+      "target_matches": 20,
+      "corners": 104,
+      "corners_matches": 20,
       "points": 18
     }
   ],
@@ -4116,7 +4218,7 @@
     {
       "name": "Ryan Naderi",
       "team": null,
-      "goals": 12,
+      "goals": 13,
       "club_unknown": true
     },
     {
@@ -4134,13 +4236,13 @@
     {
       "name": "Kevin Nisbet",
       "team": null,
-      "goals": 7,
+      "goals": 8,
       "club_unknown": true
     },
     {
       "name": "Greg Kiltie",
       "team": null,
-      "goals": 7,
+      "goals": 8,
       "club_unknown": true
     },
     {
@@ -4174,6 +4276,12 @@
       "club_unknown": true
     },
     {
+      "name": "Joe Westley",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
       "name": "Calvin Miller",
       "team": null,
       "goals": 5,
@@ -4192,7 +4300,19 @@
       "club_unknown": true
     },
     {
+      "name": "Ashley Hay",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
       "name": "Kevin Kelsy",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Cathal McCarthy",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -4223,12 +4343,6 @@
     },
     {
       "name": "Martin Boyle",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
-      "name": "Joe Westley",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -4288,9 +4402,9 @@
       "club_unknown": true
     },
     {
-      "name": "Cathal McCarthy",
+      "name": "Cheick Diabaté",
       "team": null,
-      "goals": 4,
+      "goals": 3,
       "club_unknown": true
     },
     {
@@ -4354,13 +4468,13 @@
       "club_unknown": true
     },
     {
-      "name": "Ashley Hay",
+      "name": "Brad Lyons",
       "team": null,
       "goals": 3,
       "club_unknown": true
     },
     {
-      "name": "Brad Lyons",
+      "name": "Kim Min-Su",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -4369,12 +4483,6 @@
       "name": "Malachi Walcott",
       "team": null,
       "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "Cheick Diabaté",
-      "team": null,
-      "goals": 2,
       "club_unknown": true
     },
     {
@@ -4402,7 +4510,19 @@
       "club_unknown": true
     },
     {
+      "name": "Colby Donovan",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "Tawanda Maswanhise",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Paul Nsio",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -4433,6 +4553,12 @@
     },
     {
       "name": "Seb Palmer-Houlden",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Dylan Levitt",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -4552,13 +4678,19 @@
       "club_unknown": true
     },
     {
-      "name": "Ethan Laidlaw",
+      "name": "Emmanuel Fernandez",
       "team": null,
       "goals": 2,
       "club_unknown": true
     },
     {
-      "name": "Kim Min-Su",
+      "name": "Hicham Mahou",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Ethan Laidlaw",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -4606,12 +4738,6 @@
       "club_unknown": true
     },
     {
-      "name": "Colby Donovan",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Ruari Paton",
       "team": null,
       "goals": 1,
@@ -4636,12 +4762,6 @@
       "club_unknown": true
     },
     {
-      "name": "Paul Nsio",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Samuel Ramos",
       "team": null,
       "goals": 1,
@@ -4649,12 +4769,6 @@
     },
     {
       "name": "Jardell Kanga",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Dylan Levitt",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -4828,12 +4942,6 @@
       "club_unknown": true
     },
     {
-      "name": "Emmanuel Fernandez",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Jake Girdwood-Reich",
       "team": null,
       "goals": 1,
@@ -4847,12 +4955,6 @@
     },
     {
       "name": "Djeidi Gassama",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Hicham Mahou",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -4943,6 +5045,36 @@
     },
     {
       "name": "Joel Van Den Berg",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ethan Hamilton",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Bert Esselink",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Mats Knoester",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Tony Yogane",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jordi Altena",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -7697,6 +7829,158 @@
       "match_id": "SCO_1_premiership_4aec87d08ecf01b6c798",
       "minute": 77,
       "scorer": "Malachi Walcott",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_0960f58ad8fb48e09178",
+      "minute": 85,
+      "scorer": "Dylan Levitt",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_0960f58ad8fb48e09178",
+      "minute": 94,
+      "scorer": "Colby Donovan",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "minute": 39,
+      "scorer": "Ashley Hay",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "minute": 45,
+      "scorer": "Joe Westley",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "minute": 62,
+      "scorer": "Ashley Hay",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "minute": 83,
+      "scorer": "Ethan Hamilton",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_71ccf0cb128f65e39adf",
+      "minute": 85,
+      "scorer": "Paul Nsio",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_c8e229e0cb15a5c18370",
+      "minute": 30,
+      "scorer": "Bert Esselink",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "minute": 6,
+      "scorer": "Kevin Nisbet",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "minute": 10,
+      "scorer": "Mats Knoester",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "minute": 34,
+      "scorer": "Cheick Diabaté",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "minute": 61,
+      "scorer": "Tony Yogane",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_69cd623e9d1a4e76f430",
+      "minute": 77,
+      "scorer": "Hicham Mahou",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
+      "minute": 6,
+      "scorer": "Emmanuel Fernandez",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
+      "minute": 32,
+      "scorer": "Ryan Naderi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
+      "minute": 56,
+      "scorer": "Cathal McCarthy",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
+      "minute": 70,
+      "scorer": "Kim Min-Su",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_5c2b8bb068c60b89d3a0",
+      "minute": 75,
+      "scorer": "Greg Kiltie",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "SCO_1_premiership_29f7558273b4b9bbcaca",
+      "minute": 68,
+      "scorer": "Jordi Altena",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

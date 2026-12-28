@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "ITA_2_serie-b",
   "season": "2026/27",
-  "updated_at": "2026-12-26T16:31:25.617Z",
+  "updated_at": "2026-12-28T08:35:41.707Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 180,
-    "fixtures": 200,
+    "matches": 190,
+    "fixtures": 190,
     "teams": 20,
-    "named_goal_events": 484,
-    "players_identified": 214
+    "named_goal_events": 508,
+    "players_identified": 218
   },
   "matches": [
     {
@@ -4877,9 +4877,7 @@
         "away_yellow": 2
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "ITA_2_serie-b_04271542eeb430de7b5b",
       "league": "ITA_2_serie-b",
@@ -4888,47 +4886,24 @@
       "time": "17:15",
       "round": "16",
       "home": "US Avellino",
-      "away": "Juve Stabia"
-    },
-    {
-      "id": "ITA_2_serie-b_c4782bf9d3a0eefa2b2a",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "date": "2026-12-27",
-      "time": "12:30",
-      "round": "16",
-      "home": "Modena",
-      "away": "Palermo"
-    },
-    {
-      "id": "ITA_2_serie-b_67f76e6f51c4aeb1b64c",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "date": "2026-12-27",
-      "time": "15:00",
-      "round": "16",
-      "home": "Arezzo",
-      "away": "Vicenza"
-    },
-    {
-      "id": "ITA_2_serie-b_cce93bfadb387ecd35d1",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "date": "2026-12-27",
-      "time": "15:00",
-      "round": "16",
-      "home": "Catanzaro",
-      "away": "Empoli"
-    },
-    {
-      "id": "ITA_2_serie-b_55aad7717853d87b25b1",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "date": "2026-12-27",
-      "time": "15:00",
-      "round": "16",
-      "home": "Cremonese",
-      "away": "Ascoli"
+      "away": "Juve Stabia",
+      "home_goals": 6,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 18,
+        "home_target": 10,
+        "away_target": 4,
+        "home_corners": 3,
+        "away_corners": 5,
+        "home_fouls": 14,
+        "away_fouls": 11,
+        "home_yellow": 1,
+        "away_yellow": 2
+      },
+      "original_provider": "espn"
     },
     {
       "id": "ITA_2_serie-b_514bb0d066964f21570c",
@@ -4938,17 +4913,78 @@
       "time": "15:00",
       "round": "16",
       "home": "Mantova",
-      "away": "Padova"
+      "away": "Padova",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 13,
+        "away_shots": 7,
+        "home_target": 4,
+        "away_target": 2,
+        "home_corners": 7,
+        "away_corners": 4,
+        "home_fouls": 16,
+        "away_fouls": 16,
+        "home_yellow": 2,
+        "away_yellow": 2
+      },
+      "original_provider": "espn"
     },
     {
-      "id": "ITA_2_serie-b_dfb3da0e358024d475c5",
+      "id": "ITA_2_serie-b_55aad7717853d87b25b1",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
       "date": "2026-12-27",
       "time": "15:00",
       "round": "16",
-      "home": "Sudtirol",
-      "away": "Carrarese"
+      "home": "Cremonese",
+      "away": "Ascoli",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 18,
+        "away_shots": 11,
+        "home_target": 2,
+        "away_target": 2,
+        "home_corners": 10,
+        "away_corners": 5,
+        "home_fouls": 8,
+        "away_fouls": 10,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
+    },
+    {
+      "id": "ITA_2_serie-b_67f76e6f51c4aeb1b64c",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "date": "2026-12-27",
+      "time": "15:00",
+      "round": "16",
+      "home": "Arezzo",
+      "away": "Vicenza",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 16,
+        "away_shots": 18,
+        "home_target": 6,
+        "away_target": 5,
+        "home_corners": 5,
+        "away_corners": 5,
+        "home_fouls": 14,
+        "away_fouls": 17,
+        "home_yellow": 1,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
     },
     {
       "id": "ITA_2_serie-b_6974197178724a2b6b34",
@@ -4958,7 +4994,24 @@
       "time": "15:00",
       "round": "16",
       "home": "Virtus Entella",
-      "away": "Benevento"
+      "away": "Benevento",
+      "home_goals": 1,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 10,
+        "away_shots": 11,
+        "home_target": 3,
+        "away_target": 3,
+        "home_corners": 4,
+        "away_corners": 5,
+        "home_fouls": 13,
+        "away_fouls": 10,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
     },
     {
       "id": "ITA_2_serie-b_81aff1793d81c0afcf97",
@@ -4968,7 +5021,24 @@
       "time": "17:15",
       "round": "16",
       "home": "Cesena",
-      "away": "Pisa"
+      "away": "Pisa",
+      "home_goals": 2,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 11,
+        "away_shots": 16,
+        "home_target": 7,
+        "away_target": 4,
+        "home_corners": 4,
+        "away_corners": 4,
+        "home_fouls": 16,
+        "away_fouls": 7,
+        "home_yellow": 1,
+        "away_yellow": 1
+      },
+      "original_provider": "espn"
     },
     {
       "id": "ITA_2_serie-b_be485dec8120868889ca",
@@ -4978,8 +5048,108 @@
       "time": "19:30",
       "round": "16",
       "home": "Sampdoria",
-      "away": "Hellas Verona"
+      "away": "Hellas Verona",
+      "home_goals": 2,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 20,
+        "home_target": 5,
+        "away_target": 8,
+        "home_corners": 6,
+        "away_corners": 8,
+        "home_fouls": 8,
+        "away_fouls": 14,
+        "home_yellow": 1,
+        "away_yellow": 0
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "ITA_2_serie-b_c4782bf9d3a0eefa2b2a",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "round": "16",
+      "home": "Modena",
+      "away": "Palermo",
+      "home_goals": 1,
+      "away_goals": 1,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 20,
+        "away_shots": 10,
+        "home_target": 5,
+        "away_target": 2,
+        "home_corners": 3,
+        "away_corners": 1,
+        "home_fouls": 11,
+        "away_fouls": 17,
+        "home_yellow": 2,
+        "away_yellow": 1
+      },
+      "original_provider": "espn"
+    },
+    {
+      "id": "ITA_2_serie-b_cce93bfadb387ecd35d1",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "date": "2026-12-27",
+      "time": "15:00",
+      "round": "16",
+      "home": "Catanzaro",
+      "away": "Empoli",
+      "home_goals": 0,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 25,
+        "away_shots": 17,
+        "home_target": 4,
+        "away_target": 4,
+        "home_corners": 7,
+        "away_corners": 8,
+        "home_fouls": 13,
+        "away_fouls": 17,
+        "home_yellow": 2,
+        "away_yellow": 4
+      },
+      "original_provider": "espn"
+    },
+    {
+      "id": "ITA_2_serie-b_dfb3da0e358024d475c5",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "date": "2026-12-27",
+      "time": "15:00",
+      "round": "16",
+      "home": "Sudtirol",
+      "away": "Carrarese",
+      "home_goals": 0,
+      "away_goals": 3,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 15,
+        "away_shots": 17,
+        "home_target": 1,
+        "away_target": 5,
+        "home_corners": 1,
+        "away_corners": 4,
+        "home_fouls": 8,
+        "away_fouls": 25,
+        "home_yellow": 3,
+        "away_yellow": 2
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "ITA_2_serie-b_9d19a03fea4d16ed0f6e",
       "league": "ITA_2_serie-b",
@@ -6886,361 +7056,361 @@
       "team": "Palermo",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 12,
-      "draws": 5,
+      "draws": 6,
       "losses": 1,
-      "goals_for": 43,
-      "goals_against": 21,
-      "shots": 309,
-      "shots_matches": 18,
-      "target": 110,
-      "target_matches": 18,
-      "corners": 77,
-      "corners_matches": 18,
-      "points": 41
+      "goals_for": 44,
+      "goals_against": 22,
+      "shots": 319,
+      "shots_matches": 19,
+      "target": 112,
+      "target_matches": 19,
+      "corners": 78,
+      "corners_matches": 19,
+      "points": 42
     },
     {
       "team": "Modena",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 12,
-      "draws": 3,
+      "draws": 4,
       "losses": 3,
-      "goals_for": 32,
-      "goals_against": 12,
-      "shots": 305,
-      "shots_matches": 18,
-      "target": 92,
-      "target_matches": 18,
-      "corners": 94,
-      "corners_matches": 18,
-      "points": 39
+      "goals_for": 33,
+      "goals_against": 13,
+      "shots": 325,
+      "shots_matches": 19,
+      "target": 97,
+      "target_matches": 19,
+      "corners": 97,
+      "corners_matches": 19,
+      "points": 40
     },
     {
       "team": "Mantova",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 9,
+      "played": 19,
+      "wins": 10,
       "draws": 6,
       "losses": 3,
-      "goals_for": 30,
+      "goals_for": 31,
       "goals_against": 20,
-      "shots": 262,
-      "shots_matches": 18,
-      "target": 102,
-      "target_matches": 18,
-      "corners": 89,
-      "corners_matches": 18,
-      "points": 33
-    },
-    {
-      "team": "Sudtirol",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 7,
-      "draws": 7,
-      "losses": 4,
-      "goals_for": 20,
-      "goals_against": 19,
-      "shots": 217,
-      "shots_matches": 18,
-      "target": 68,
-      "target_matches": 18,
-      "corners": 55,
-      "corners_matches": 18,
-      "points": 28
+      "shots": 275,
+      "shots_matches": 19,
+      "target": 106,
+      "target_matches": 19,
+      "corners": 96,
+      "corners_matches": 19,
+      "points": 36
     },
     {
       "team": "US Avellino",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 7,
+      "played": 19,
+      "wins": 8,
       "draws": 6,
       "losses": 5,
-      "goals_for": 28,
+      "goals_for": 34,
       "goals_against": 20,
-      "shots": 276,
-      "shots_matches": 18,
-      "target": 92,
-      "target_matches": 18,
-      "corners": 79,
-      "corners_matches": 18,
-      "points": 27
-    },
-    {
-      "team": "Ascoli",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 6,
-      "draws": 9,
-      "losses": 3,
-      "goals_for": 28,
-      "goals_against": 22,
-      "shots": 251,
-      "shots_matches": 18,
-      "target": 84,
-      "target_matches": 18,
-      "corners": 104,
-      "corners_matches": 18,
-      "points": 27
+      "shots": 293,
+      "shots_matches": 19,
+      "target": 102,
+      "target_matches": 19,
+      "corners": 82,
+      "corners_matches": 19,
+      "points": 30
     },
     {
       "team": "Carrarese",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 8,
+      "played": 19,
+      "wins": 9,
       "draws": 3,
       "losses": 7,
-      "goals_for": 21,
+      "goals_for": 24,
       "goals_against": 18,
-      "shots": 251,
-      "shots_matches": 18,
+      "shots": 268,
+      "shots_matches": 19,
+      "target": 74,
+      "target_matches": 19,
+      "corners": 91,
+      "corners_matches": 19,
+      "points": 30
+    },
+    {
+      "team": "Ascoli",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 6,
+      "draws": 10,
+      "losses": 3,
+      "goals_for": 29,
+      "goals_against": 23,
+      "shots": 262,
+      "shots_matches": 19,
+      "target": 86,
+      "target_matches": 19,
+      "corners": 109,
+      "corners_matches": 19,
+      "points": 28
+    },
+    {
+      "team": "Sudtirol",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 7,
+      "draws": 7,
+      "losses": 5,
+      "goals_for": 20,
+      "goals_against": 22,
+      "shots": 232,
+      "shots_matches": 19,
       "target": 69,
-      "target_matches": 18,
-      "corners": 87,
-      "corners_matches": 18,
-      "points": 27
+      "target_matches": 19,
+      "corners": 56,
+      "corners_matches": 19,
+      "points": 28
     },
     {
       "team": "Benevento",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 7,
       "draws": 5,
+      "losses": 7,
+      "goals_for": 30,
+      "goals_against": 23,
+      "shots": 302,
+      "shots_matches": 19,
+      "target": 88,
+      "target_matches": 19,
+      "corners": 103,
+      "corners_matches": 19,
+      "points": 26
+    },
+    {
+      "team": "Hellas Verona",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 6,
+      "draws": 7,
       "losses": 6,
       "goals_for": 30,
-      "goals_against": 22,
-      "shots": 291,
-      "shots_matches": 18,
-      "target": 85,
-      "target_matches": 18,
-      "corners": 98,
-      "corners_matches": 18,
-      "points": 26
+      "goals_against": 26,
+      "shots": 321,
+      "shots_matches": 19,
+      "target": 104,
+      "target_matches": 19,
+      "corners": 123,
+      "corners_matches": 19,
+      "points": 25
+    },
+    {
+      "team": "Cesena",
+      "league": "ITA_2_serie-b",
+      "season": "2026/27",
+      "played": 19,
+      "wins": 6,
+      "draws": 7,
+      "losses": 6,
+      "goals_for": 23,
+      "goals_against": 23,
+      "shots": 260,
+      "shots_matches": 19,
+      "target": 81,
+      "target_matches": 19,
+      "corners": 83,
+      "corners_matches": 19,
+      "points": 25
     },
     {
       "team": "Pisa",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 6,
       "draws": 6,
-      "losses": 6,
+      "losses": 7,
       "goals_for": 26,
-      "goals_against": 26,
-      "shots": 316,
-      "shots_matches": 18,
-      "target": 106,
-      "target_matches": 18,
-      "corners": 127,
-      "corners_matches": 18,
+      "goals_against": 28,
+      "shots": 332,
+      "shots_matches": 19,
+      "target": 110,
+      "target_matches": 19,
+      "corners": 131,
+      "corners_matches": 19,
       "points": 24
     },
     {
-      "team": "Juve Stabia",
+      "team": "Cremonese",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 6,
-      "draws": 5,
-      "losses": 7,
-      "goals_for": 22,
-      "goals_against": 26,
-      "shots": 258,
-      "shots_matches": 18,
-      "target": 79,
-      "target_matches": 18,
-      "corners": 90,
-      "corners_matches": 18,
+      "played": 19,
+      "wins": 5,
+      "draws": 8,
+      "losses": 6,
+      "goals_for": 24,
+      "goals_against": 23,
+      "shots": 248,
+      "shots_matches": 19,
+      "target": 73,
+      "target_matches": 19,
+      "corners": 83,
+      "corners_matches": 19,
       "points": 23
     },
     {
       "team": "Sampdoria",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 7,
       "draws": 2,
-      "losses": 9,
-      "goals_for": 20,
-      "goals_against": 27,
-      "shots": 249,
-      "shots_matches": 18,
-      "target": 79,
-      "target_matches": 18,
-      "corners": 96,
-      "corners_matches": 18,
+      "losses": 10,
+      "goals_for": 22,
+      "goals_against": 30,
+      "shots": 266,
+      "shots_matches": 19,
+      "target": 84,
+      "target_matches": 19,
+      "corners": 102,
+      "corners_matches": 19,
       "points": 23
     },
     {
-      "team": "Hellas Verona",
+      "team": "Juve Stabia",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 5,
-      "draws": 7,
-      "losses": 6,
-      "goals_for": 27,
-      "goals_against": 24,
-      "shots": 301,
-      "shots_matches": 18,
-      "target": 96,
-      "target_matches": 18,
-      "corners": 115,
-      "corners_matches": 18,
-      "points": 22
-    },
-    {
-      "team": "Cremonese",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 5,
-      "draws": 7,
-      "losses": 6,
-      "goals_for": 23,
-      "goals_against": 22,
-      "shots": 230,
-      "shots_matches": 18,
-      "target": 71,
-      "target_matches": 18,
-      "corners": 73,
-      "corners_matches": 18,
-      "points": 22
-    },
-    {
-      "team": "Cesena",
-      "league": "ITA_2_serie-b",
-      "season": "2026/27",
-      "played": 18,
-      "wins": 5,
-      "draws": 7,
-      "losses": 6,
-      "goals_for": 21,
-      "goals_against": 23,
-      "shots": 249,
-      "shots_matches": 18,
-      "target": 74,
-      "target_matches": 18,
-      "corners": 79,
-      "corners_matches": 18,
-      "points": 22
+      "played": 19,
+      "wins": 6,
+      "draws": 5,
+      "losses": 8,
+      "goals_for": 22,
+      "goals_against": 32,
+      "shots": 276,
+      "shots_matches": 19,
+      "target": 83,
+      "target_matches": 19,
+      "corners": 95,
+      "corners_matches": 19,
+      "points": 23
     },
     {
       "team": "Arezzo",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 6,
-      "draws": 4,
+      "draws": 5,
       "losses": 8,
-      "goals_for": 15,
-      "goals_against": 29,
-      "shots": 214,
-      "shots_matches": 18,
-      "target": 66,
-      "target_matches": 18,
-      "corners": 76,
-      "corners_matches": 18,
-      "points": 22
+      "goals_for": 16,
+      "goals_against": 30,
+      "shots": 230,
+      "shots_matches": 19,
+      "target": 72,
+      "target_matches": 19,
+      "corners": 81,
+      "corners_matches": 19,
+      "points": 23
     },
     {
       "team": "Catanzaro",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 5,
-      "draws": 5,
+      "draws": 6,
       "losses": 8,
       "goals_for": 24,
       "goals_against": 30,
-      "shots": 242,
-      "shots_matches": 18,
-      "target": 77,
-      "target_matches": 18,
-      "corners": 88,
-      "corners_matches": 18,
-      "points": 20
+      "shots": 267,
+      "shots_matches": 19,
+      "target": 81,
+      "target_matches": 19,
+      "corners": 95,
+      "corners_matches": 19,
+      "points": 21
     },
     {
       "team": "Padova",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 5,
       "draws": 5,
-      "losses": 8,
+      "losses": 9,
       "goals_for": 19,
-      "goals_against": 25,
-      "shots": 197,
-      "shots_matches": 18,
-      "target": 55,
-      "target_matches": 18,
-      "corners": 72,
-      "corners_matches": 18,
+      "goals_against": 26,
+      "shots": 204,
+      "shots_matches": 19,
+      "target": 57,
+      "target_matches": 19,
+      "corners": 76,
+      "corners_matches": 19,
       "points": 20
     },
     {
       "team": "Virtus Entella",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
-      "wins": 3,
+      "played": 19,
+      "wins": 4,
       "draws": 5,
       "losses": 10,
-      "goals_for": 15,
+      "goals_for": 16,
       "goals_against": 28,
-      "shots": 233,
-      "shots_matches": 18,
-      "target": 62,
-      "target_matches": 18,
-      "corners": 71,
-      "corners_matches": 18,
-      "points": 14
+      "shots": 243,
+      "shots_matches": 19,
+      "target": 65,
+      "target_matches": 19,
+      "corners": 75,
+      "corners_matches": 19,
+      "points": 17
     },
     {
       "team": "Empoli",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 3,
-      "draws": 5,
+      "draws": 6,
       "losses": 10,
       "goals_for": 20,
       "goals_against": 34,
-      "shots": 210,
-      "shots_matches": 18,
-      "target": 66,
-      "target_matches": 18,
-      "corners": 86,
-      "corners_matches": 18,
-      "points": 14
+      "shots": 227,
+      "shots_matches": 19,
+      "target": 70,
+      "target_matches": 19,
+      "corners": 94,
+      "corners_matches": 19,
+      "points": 15
     },
     {
       "team": "Vicenza",
       "league": "ITA_2_serie-b",
       "season": "2026/27",
-      "played": 18,
+      "played": 19,
       "wins": 2,
-      "draws": 6,
+      "draws": 7,
       "losses": 10,
-      "goals_for": 20,
-      "goals_against": 36,
-      "shots": 209,
-      "shots_matches": 18,
-      "target": 56,
-      "target_matches": 18,
-      "corners": 91,
-      "corners_matches": 18,
-      "points": 12
+      "goals_for": 21,
+      "goals_against": 37,
+      "shots": 227,
+      "shots_matches": 19,
+      "target": 61,
+      "target_matches": 19,
+      "corners": 96,
+      "corners_matches": 19,
+      "points": 13
     }
   ],
   "scorers": [
@@ -7263,25 +7433,31 @@
       "club_unknown": true
     },
     {
+      "name": "Walid Cheddira",
+      "team": null,
+      "goals": 12,
+      "club_unknown": true
+    },
+    {
       "name": "Daniel Mosquera",
       "team": null,
       "goals": 12,
       "club_unknown": true
     },
     {
-      "name": "Walid Cheddira",
+      "name": "Federico Bonazzoli",
       "team": null,
       "goals": 10,
       "club_unknown": true
     },
     {
-      "name": "Federico Bonazzoli",
+      "name": "Dominic Vavassori",
       "team": null,
-      "goals": 9,
+      "goals": 10,
       "club_unknown": true
     },
     {
-      "name": "Dominic Vavassori",
+      "name": "Raffaele Russo",
       "team": null,
       "goals": 9,
       "club_unknown": true
@@ -7290,12 +7466,6 @@
       "name": "Joel Pohjanpalo",
       "team": null,
       "goals": 8,
-      "club_unknown": true
-    },
-    {
-      "name": "Raffaele Russo",
-      "team": null,
-      "goals": 7,
       "club_unknown": true
     },
     {
@@ -7317,7 +7487,19 @@
       "club_unknown": true
     },
     {
+      "name": "Daniele Montevago",
+      "team": null,
+      "goals": 7,
+      "club_unknown": true
+    },
+    {
       "name": "Francesco Salvemini",
+      "team": null,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Fabio Abiuso",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -7329,7 +7511,7 @@
       "club_unknown": true
     },
     {
-      "name": "Daniele Montevago",
+      "name": "Tommaso Rubino",
       "team": null,
       "goals": 6,
       "club_unknown": true
@@ -7341,13 +7523,25 @@
       "club_unknown": true
     },
     {
+      "name": "Samuele Mulattieri",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
       "name": "Andrea Silipo",
       "team": null,
       "goals": 5,
       "club_unknown": true
     },
     {
-      "name": "Fabio Abiuso",
+      "name": "Gennaro Tutino",
+      "team": null,
+      "goals": 5,
+      "club_unknown": true
+    },
+    {
+      "name": "Amin Sarr",
       "team": null,
       "goals": 5,
       "club_unknown": true
@@ -7377,25 +7571,19 @@
       "club_unknown": true
     },
     {
-      "name": "Tommaso Rubino",
-      "team": null,
-      "goals": 5,
-      "club_unknown": true
-    },
-    {
       "name": "Tommaso Marras",
       "team": null,
       "goals": 5,
       "club_unknown": true
     },
     {
-      "name": "Giacomo Olzer",
+      "name": "Gabriele Parlanti",
       "team": null,
-      "goals": 4,
+      "goals": 5,
       "club_unknown": true
     },
     {
-      "name": "Amin Sarr",
+      "name": "Giacomo Olzer",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -7437,6 +7625,12 @@
       "club_unknown": true
     },
     {
+      "name": "Leonardo Mancuso",
+      "team": null,
+      "goals": 4,
+      "club_unknown": true
+    },
+    {
       "name": "Ettore Gliozzi",
       "team": null,
       "goals": 4,
@@ -7450,12 +7644,6 @@
     },
     {
       "name": "Tommaso Berti",
-      "team": null,
-      "goals": 4,
-      "club_unknown": true
-    },
-    {
-      "name": "Gabriele Parlanti",
       "team": null,
       "goals": 4,
       "club_unknown": true
@@ -7479,19 +7667,13 @@
       "club_unknown": true
     },
     {
-      "name": "Samuele Mulattieri",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
       "name": "Simone D'Uffizi",
       "team": null,
       "goals": 3,
       "club_unknown": true
     },
     {
-      "name": "Gennaro Tutino",
+      "name": "Antonio Fiori",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7504,6 +7686,12 @@
     },
     {
       "name": "Michele Besaggio",
+      "team": null,
+      "goals": 3,
+      "club_unknown": true
+    },
+    {
+      "name": "Brando Moruzzi",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7534,12 +7722,6 @@
     },
     {
       "name": "Fabio Rispoli",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "Leonardo Mancuso",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -7623,19 +7805,7 @@
       "club_unknown": true
     },
     {
-      "name": "Antonio Fiori",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
       "name": "Andrea Tiritiello",
-      "team": null,
-      "goals": 2,
-      "club_unknown": true
-    },
-    {
-      "name": "Brando Moruzzi",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -7678,6 +7848,12 @@
     },
     {
       "name": "Luigi Cuppone",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
+      "name": "Andrea Franzoni",
       "team": null,
       "goals": 2,
       "club_unknown": true
@@ -7821,6 +7997,12 @@
       "club_unknown": true
     },
     {
+      "name": "Luca Pandolfi",
+      "team": null,
+      "goals": 2,
+      "club_unknown": true
+    },
+    {
       "name": "Marco D'Alessandro",
       "team": null,
       "goals": 1,
@@ -7954,12 +8136,6 @@
     },
     {
       "name": "Davide Lamesta",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
-      "name": "Andrea Franzoni",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -8271,12 +8447,6 @@
       "club_unknown": true
     },
     {
-      "name": "Luca Pandolfi",
-      "team": null,
-      "goals": 1,
-      "club_unknown": true
-    },
-    {
       "name": "Marco Ruggero",
       "team": null,
       "goals": 1,
@@ -8524,6 +8694,30 @@
     },
     {
       "name": "Ruggero Frosinini",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Riccardo Marchizza",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Giacomo De Pieri",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Lorenzo Ignacchiti",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Xavello Djave Lyam Druiventak",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -12398,6 +12592,198 @@
       "match_id": "ITA_2_serie-b_2267005fb0638766f4a0",
       "minute": 76,
       "scorer": "Joel Pohjanpalo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 19,
+      "scorer": "Raffaele Russo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 36,
+      "scorer": "Walid Cheddira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 44,
+      "scorer": "Walid Cheddira",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 73,
+      "scorer": "Raffaele Russo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 79,
+      "scorer": "Brando Moruzzi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_04271542eeb430de7b5b",
+      "minute": 91,
+      "scorer": "Luca Pandolfi",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_c4782bf9d3a0eefa2b2a",
+      "minute": 36,
+      "scorer": "Dominic Vavassori",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_c4782bf9d3a0eefa2b2a",
+      "minute": 74,
+      "scorer": "Daniele Montevago",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_67f76e6f51c4aeb1b64c",
+      "minute": 41,
+      "scorer": "Riccardo Marchizza",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_67f76e6f51c4aeb1b64c",
+      "minute": 42,
+      "scorer": "Leonardo Mancuso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_55aad7717853d87b25b1",
+      "minute": 59,
+      "scorer": "Federico Bonazzoli",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_55aad7717853d87b25b1",
+      "minute": 75,
+      "scorer": "Giacomo De Pieri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_514bb0d066964f21570c",
+      "minute": 51,
+      "scorer": "Lorenzo Ignacchiti",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_dfb3da0e358024d475c5",
+      "minute": 5,
+      "scorer": "Fabio Abiuso",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_dfb3da0e358024d475c5",
+      "minute": 23,
+      "scorer": "Gabriele Parlanti",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_dfb3da0e358024d475c5",
+      "minute": 67,
+      "scorer": "Tommaso Rubino",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_6974197178724a2b6b34",
+      "minute": 11,
+      "scorer": "Andrea Franzoni",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_81aff1793d81c0afcf97",
+      "minute": 15,
+      "scorer": "Xavello Djave Lyam Druiventak",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_81aff1793d81c0afcf97",
+      "minute": 48,
+      "scorer": "Antonio Fiori",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_be485dec8120868889ca",
+      "minute": 42,
+      "scorer": "Gennaro Tutino",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_be485dec8120868889ca",
+      "minute": 48,
+      "scorer": "Samuele Mulattieri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_be485dec8120868889ca",
+      "minute": 59,
+      "scorer": "Gennaro Tutino",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_be485dec8120868889ca",
+      "minute": 62,
+      "scorer": "Samuele Mulattieri",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "ITA_2_serie-b_be485dec8120868889ca",
+      "minute": 67,
+      "scorer": "Amin Sarr",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"

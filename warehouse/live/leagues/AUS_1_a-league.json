@@ -2,7 +2,7 @@
   "schema": "fa360.league-v1",
   "competition": "AUS_1_a-league",
   "season": "2026/27",
-  "updated_at": "2026-12-26T16:31:25.617Z",
+  "updated_at": "2026-12-28T08:35:41.707Z",
   "provenance": {
     "provider": "open-matchday",
     "url": "https://github.com/oladeeayo/open-matchday",
@@ -11,11 +11,11 @@
     "attribution": "open-matchday and its upstream providers"
   },
   "coverage": {
-    "matches": 46,
-    "fixtures": 110,
+    "matches": 49,
+    "fixtures": 107,
     "teams": 12,
-    "named_goal_events": 110,
-    "players_identified": 62
+    "named_goal_events": 120,
+    "players_identified": 68
   },
   "matches": [
     {
@@ -1259,9 +1259,7 @@
         "away_yellow": 0
       },
       "original_provider": "espn"
-    }
-  ],
-  "fixtures": [
+    },
     {
       "id": "AUS_1_a-league_4b093017031e8388845d",
       "league": "AUS_1_a-league",
@@ -1270,17 +1268,24 @@
       "time": "09:40",
       "round": "10",
       "home": "Western Sydney Wanderers FC",
-      "away": "Newcastle Jets"
-    },
-    {
-      "id": "AUS_1_a-league_706ba515ea397ae2ccdf",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "date": "2026-12-27",
-      "time": "08:00",
-      "round": "10",
-      "home": "Melbourne City FC",
-      "away": "Auckland FC"
+      "away": "Newcastle Jets",
+      "home_goals": 4,
+      "away_goals": 2,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 28,
+        "away_shots": 11,
+        "home_target": 14,
+        "away_target": 4,
+        "home_corners": 8,
+        "away_corners": 4,
+        "home_fouls": 14,
+        "away_fouls": 8,
+        "home_yellow": 2,
+        "away_yellow": 3
+      },
+      "original_provider": "espn"
     },
     {
       "id": "AUS_1_a-league_6f6c6dd6dd6f5ae079d9",
@@ -1290,8 +1295,54 @@
       "time": "10:00",
       "round": "10",
       "home": "Adelaide United FC",
-      "away": "Central Coast Mariners FC"
+      "away": "Central Coast Mariners FC",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 21,
+        "away_shots": 10,
+        "home_target": 11,
+        "away_target": 0,
+        "home_corners": 10,
+        "away_corners": 6,
+        "home_fouls": 9,
+        "away_fouls": 8,
+        "home_yellow": 1,
+        "away_yellow": 1
+      },
+      "original_provider": "espn"
     },
+    {
+      "id": "AUS_1_a-league_706ba515ea397ae2ccdf",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "date": "2026-12-27",
+      "time": "08:00",
+      "round": "10",
+      "home": "Melbourne City FC",
+      "away": "Auckland FC",
+      "home_goals": 3,
+      "away_goals": 0,
+      "half_home": null,
+      "half_away": null,
+      "stats": {
+        "home_shots": 17,
+        "away_shots": 8,
+        "home_target": 5,
+        "away_target": 3,
+        "home_corners": 5,
+        "away_corners": 2,
+        "home_fouls": 12,
+        "away_fouls": 14,
+        "home_yellow": 3,
+        "away_yellow": 2
+      },
+      "original_provider": "espn"
+    }
+  ],
+  "fixtures": [
     {
       "id": "AUS_1_a-league_442b6cc1c0aeae594e6c",
       "league": "AUS_1_a-league",
@@ -2365,6 +2416,24 @@
   ],
   "teams": [
     {
+      "team": "Western Sydney Wanderers FC",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 9,
+      "wins": 5,
+      "draws": 2,
+      "losses": 2,
+      "goals_for": 19,
+      "goals_against": 14,
+      "shots": 172,
+      "shots_matches": 9,
+      "target": 65,
+      "target_matches": 9,
+      "corners": 56,
+      "corners_matches": 9,
+      "points": 17
+    },
+    {
       "team": "Wellington Phoenix",
       "league": "AUS_1_a-league",
       "season": "2026/27",
@@ -2401,24 +2470,6 @@
       "points": 15
     },
     {
-      "team": "Western Sydney Wanderers FC",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 8,
-      "wins": 4,
-      "draws": 2,
-      "losses": 2,
-      "goals_for": 15,
-      "goals_against": 12,
-      "shots": 144,
-      "shots_matches": 8,
-      "target": 51,
-      "target_matches": 8,
-      "corners": 48,
-      "corners_matches": 8,
-      "points": 14
-    },
-    {
       "team": "Macarthur FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
@@ -2433,6 +2484,24 @@
       "target": 34,
       "target_matches": 8,
       "corners": 42,
+      "corners_matches": 8,
+      "points": 14
+    },
+    {
+      "team": "Melbourne City FC",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 8,
+      "wins": 4,
+      "draws": 2,
+      "losses": 2,
+      "goals_for": 10,
+      "goals_against": 8,
+      "shots": 105,
+      "shots_matches": 8,
+      "target": 26,
+      "target_matches": 8,
+      "corners": 36,
       "corners_matches": 8,
       "points": 14
     },
@@ -2458,37 +2527,19 @@
       "team": "Auckland FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
-      "played": 8,
+      "played": 9,
       "wins": 3,
       "draws": 3,
-      "losses": 2,
+      "losses": 3,
       "goals_for": 13,
-      "goals_against": 12,
-      "shots": 112,
-      "shots_matches": 8,
-      "target": 33,
-      "target_matches": 8,
-      "corners": 37,
-      "corners_matches": 8,
+      "goals_against": 15,
+      "shots": 120,
+      "shots_matches": 9,
+      "target": 36,
+      "target_matches": 9,
+      "corners": 39,
+      "corners_matches": 9,
       "points": 12
-    },
-    {
-      "team": "Melbourne City FC",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 7,
-      "wins": 3,
-      "draws": 2,
-      "losses": 2,
-      "goals_for": 7,
-      "goals_against": 8,
-      "shots": 88,
-      "shots_matches": 7,
-      "target": 21,
-      "target_matches": 7,
-      "corners": 31,
-      "corners_matches": 7,
-      "points": 11
     },
     {
       "team": "Melbourne Victory",
@@ -2530,68 +2581,74 @@
       "team": "Central Coast Mariners FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
-      "played": 8,
+      "played": 9,
       "wins": 1,
       "draws": 3,
-      "losses": 4,
+      "losses": 5,
       "goals_for": 9,
-      "goals_against": 15,
-      "shots": 102,
-      "shots_matches": 8,
+      "goals_against": 18,
+      "shots": 112,
+      "shots_matches": 9,
       "target": 34,
-      "target_matches": 8,
-      "corners": 31,
-      "corners_matches": 8,
+      "target_matches": 9,
+      "corners": 37,
+      "corners_matches": 9,
       "points": 6
-    },
-    {
-      "team": "Newcastle Jets",
-      "league": "AUS_1_a-league",
-      "season": "2026/27",
-      "played": 6,
-      "wins": 0,
-      "draws": 3,
-      "losses": 3,
-      "goals_for": 6,
-      "goals_against": 11,
-      "shots": 86,
-      "shots_matches": 6,
-      "target": 30,
-      "target_matches": 6,
-      "corners": 46,
-      "corners_matches": 6,
-      "points": 3
     },
     {
       "team": "Adelaide United FC",
       "league": "AUS_1_a-league",
       "season": "2026/27",
-      "played": 8,
-      "wins": 0,
+      "played": 9,
+      "wins": 1,
       "draws": 2,
       "losses": 6,
-      "goals_for": 7,
+      "goals_for": 10,
       "goals_against": 17,
-      "shots": 127,
-      "shots_matches": 8,
-      "target": 39,
-      "target_matches": 8,
-      "corners": 52,
-      "corners_matches": 8,
-      "points": 2
+      "shots": 148,
+      "shots_matches": 9,
+      "target": 50,
+      "target_matches": 9,
+      "corners": 62,
+      "corners_matches": 9,
+      "points": 5
+    },
+    {
+      "team": "Newcastle Jets",
+      "league": "AUS_1_a-league",
+      "season": "2026/27",
+      "played": 7,
+      "wins": 0,
+      "draws": 3,
+      "losses": 4,
+      "goals_for": 8,
+      "goals_against": 15,
+      "shots": 97,
+      "shots_matches": 7,
+      "target": 34,
+      "target_matches": 7,
+      "corners": 50,
+      "corners_matches": 7,
+      "points": 3
     }
   ],
   "scorers": [
     {
-      "name": "Oliver Lavale",
+      "name": "Brandon Borrello",
       "team": null,
-      "goals": 6,
+      "goals": 7,
       "club_unknown": true
     },
     {
       "name": "Lachlan Bayliss",
       "team": null,
-      "goals": 5,
+      "goals": 6,
+      "club_unknown": true
+    },
+    {
+      "name": "Oliver Lavale",
+      "team": null,
+      "goals": 6,
       "club_unknown": true
     },
     {
@@ -2601,9 +2658,9 @@
       "club_unknown": true
     },
     {
-      "name": "Brandon Borrello",
+      "name": "William Gillion",
       "team": null,
-      "goals": 5,
+      "goals": 4,
       "club_unknown": true
     },
     {
@@ -2620,12 +2677,6 @@
     },
     {
       "name": "Lachlan Brook",
-      "team": null,
-      "goals": 3,
-      "club_unknown": true
-    },
-    {
-      "name": "William Gillion",
       "team": null,
       "goals": 3,
       "club_unknown": true
@@ -2950,6 +3001,42 @@
     },
     {
       "name": "Noah Mccann",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "German Ferreyra",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Joe Lolley",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Max Caputo",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Ethan Alagich",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Harry Crawford",
+      "team": null,
+      "goals": 1,
+      "club_unknown": true
+    },
+    {
+      "name": "Jonny Yull",
       "team": null,
       "goals": 1,
       "club_unknown": true
@@ -3832,6 +3919,86 @@
       "match_id": "AUS_1_a-league_503a9e2efd271226d91c",
       "minute": 56,
       "scorer": "Oliver Lavale",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_4b093017031e8388845d",
+      "minute": 4,
+      "scorer": "Brandon Borrello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_4b093017031e8388845d",
+      "minute": 12,
+      "scorer": "German Ferreyra",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_4b093017031e8388845d",
+      "minute": 42,
+      "scorer": "Brandon Borrello",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_4b093017031e8388845d",
+      "minute": 74,
+      "scorer": "Joe Lolley",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_4b093017031e8388845d",
+      "minute": 85,
+      "scorer": "William Gillion",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_706ba515ea397ae2ccdf",
+      "minute": 51,
+      "scorer": "Lachlan Bayliss",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_706ba515ea397ae2ccdf",
+      "minute": 79,
+      "scorer": "Max Caputo",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_6f6c6dd6dd6f5ae079d9",
+      "minute": 22,
+      "scorer": "Ethan Alagich",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_6f6c6dd6dd6f5ae079d9",
+      "minute": 54,
+      "scorer": "Harry Crawford",
+      "team": null,
+      "source": "open-matchday",
+      "team_verification": "missing_in_source"
+    },
+    {
+      "match_id": "AUS_1_a-league_6f6c6dd6dd6f5ae079d9",
+      "minute": 76,
+      "scorer": "Jonny Yull",
       "team": null,
       "source": "open-matchday",
       "team_verification": "missing_in_source"
